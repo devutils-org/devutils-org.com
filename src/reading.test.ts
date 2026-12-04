@@ -8,7 +8,8 @@ test('curated tool links resolve to translated lessons and do not spill into unr
   const pages = libraryPages(loadEntries())
   for (const locale of ['en', 'fr'] as const) {
     for (const tool of ['omn', 'atfq', 'distroproof', 'xpac', 'vmanyware']) {
-      const html = toolReadingHtml(tool, locale)
+      const html = toolReadingHtml(tool, locale, true)
+      assert.equal(toolReadingHtml(tool, locale, false), '')
       assert.ok(html.includes('related-reading'))
       for (const [, href] of html.matchAll(/href="([^"]+)"/g)) assert.ok(pages.some(p => p.route === href && p.locale === locale), `${tool}: ${href}`)
     }

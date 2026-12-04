@@ -1,5 +1,6 @@
 import { renderPractice, initPractice } from '../practice/practice.ts'
 import { toolReadingHtml } from '../reading.ts'
+import { LIBRARY_PUBLISHED } from '../features.ts'
 import { tools, repoUrl, inLang } from '../tools.ts'
 import { pageOf, route, translation } from '../pages.ts'
 import { initSectionNavigation } from '../section-navigation.ts'
@@ -303,7 +304,7 @@ export function toolPageHtml(page: Page) {
     footer: html`
     <a class="logo" href="${homeOf(tool)}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${tool.name} · ${page.footer ?? tool.line}</span>
-    <a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>
+    ${LIBRARY_PUBLISHED ? `<a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>` : ''}
     <a href="${route(pageOf('contributions', tool.lang))}">Contributions</a>
     ${repoLink(tool, page.licensePath ?? '', `${tool.license ?? w.repository} ${icon('arrow-up-right')}`)}`,
   }

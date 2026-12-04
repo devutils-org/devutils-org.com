@@ -7,6 +7,7 @@ import { seoDocument, bookDescription } from '../src/seo-audit.ts'
 
 import { loadEntries } from '../src/library/load.ts'
 import { libraryPages, libraryTitle } from '../src/library/render.ts'
+import { LIBRARY_PUBLISHED } from '../src/features.ts'
 
 const dist = resolve(import.meta.dirname, '../dist')
 const urls = new Set<string>()
@@ -50,7 +51,7 @@ for (const file of (await readdir(bookDir)).filter(file => file.endsWith('.html'
   await writeFile(path, html)
   bookEntries.push(`  <url><loc>${esc(url)}</loc></url>`)
 }
-const library = libraryPages(loadEntries())
+const library = LIBRARY_PUBLISHED ? libraryPages(loadEntries()) : []
 const libraryEntries = []
 for (const page of library) {
   const url = `${SITE}${page.route}`

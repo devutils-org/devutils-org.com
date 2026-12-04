@@ -1,4 +1,5 @@
 import { esc } from './html.ts'
+import { LIBRARY_PUBLISHED } from './features.ts'
 import type { Lang } from './i18n.ts'
 
 // Curated connections: these lessons explain how to interpret evidence; they
@@ -16,7 +17,9 @@ const instruments = [
   { id: 'vmanyware', route: 'vmanyware', name: 'VMAnyware', text: ['Explore a project for preparing Linux environments on Proxmox; provisioning is still in development.', 'Découvrir un projet d’environnements Linux sur Proxmox ; le provisionnement reste en développement.'] },
 ] as const
 
-export function toolReadingHtml(tool: string, locale: Lang = 'en') {
+// the lessons are library pages: nothing to link to while it is unpublished (src/features.ts)
+export function toolReadingHtml(tool: string, locale: Lang = 'en', published = LIBRARY_PUBLISHED) {
+  if (!published) return ''
   const selected = lessons.filter(l => (l.tools as readonly string[]).includes(tool))
   if (!selected.length) return ''
   const fr = locale === 'fr', i = fr ? 1 : 0

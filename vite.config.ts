@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { libraryPlugin } from './src/library/plugin.ts'
+import { LIBRARY_PUBLISHED } from './src/features.ts'
 import { globalNavigation } from './src/navigation.ts'
 import { pages } from './src/pages.ts'
 import { head, toolPage } from './src/shell.ts'
@@ -27,7 +28,7 @@ function pageShells(): Plugin {
 // One entry per page of src/pages.ts.
 export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
-  plugins: [pageShells(), libraryPlugin()],
+  plugins: [pageShells(), ...(LIBRARY_PUBLISHED ? [libraryPlugin()] : [])],
   build: {
     chunkSizeWarningLimit: 800,
     // the SSR build (src/prerender.ts) takes its entry from the command line

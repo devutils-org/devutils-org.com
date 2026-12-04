@@ -4,6 +4,8 @@ import { loadEntries } from '../src/library/load.ts'
 import { libraryPages } from '../src/library/render.ts'
 import { searchFiles } from '../src/library/search-index.ts'
 import { close } from 'pagefind'
+import { LIBRARY_PUBLISHED } from '../src/features.ts'
+if (!LIBRARY_PUBLISHED) { console.log('Pagefind: library not published, no search index'); await close(); process.exit(0) }
 const start = performance.now()
 try {
   const files = await searchFiles(libraryPages(loadEntries()))
