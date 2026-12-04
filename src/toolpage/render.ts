@@ -306,7 +306,7 @@ export function toolPageHtml(page: Page) {
     <span>${tool.name} · ${page.footer ?? tool.line}</span>
     ${LIBRARY_PUBLISHED ? `<a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>` : ''}
     <a href="${route(pageOf('contributions', tool.lang))}">Contributions</a>
-    ${repoLink(tool, page.licensePath ?? '', `${tool.license ?? w.repository} ${icon('arrow-up-right')}`)}`,
+    ${repoLink(tool, page.licensePath ?? '', `${tool.license || w.repository} ${icon('arrow-up-right')}`)}`,
   }
 }
 

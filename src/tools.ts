@@ -177,6 +177,36 @@ export const tools: Tool[] = [
       statusNote: 'parcours natifs/API testés · validation réelle en attente',
     },
   },
+  {
+    id: 'archi-bench',
+    name: 'Archi-Bench',
+    glyph: '⧗',
+    verb: 'Compare',
+    color: '#d99cff',
+    line: 'Compare complete stacks, from browser to data.',
+    body:
+      'Go, Rust, Node and Python services on PostgreSQL, Go variants with Redis, MongoDB, gRPC, GraphQL, Kafka, NGINX and Traefik, ' +
+      'driven by k6 under the same scenario and budget. Only the static results are public.',
+    step: 'Run the same scenario against different stacks, and compare latency, errors and dropped arrivals against a budget.',
+    flowDetail: 'A run builds the stack in containers, warms up, measures, and checks the campaign against its budget before publishing static results. Reference figures are measured on Linux.',
+    status: 'Prototype',
+    statusNote: 'pilot campaign published · 9/9 runs within budget',
+    license: '',
+    command: './bench/run go-rest-postgres --scenario read-heavy',
+    repo: 'archi-bench',
+    repoPrivate: true,
+    fr: {
+      verb: 'Comparer',
+      line: 'Comparer des piles complètes, du navigateur aux données.',
+      body:
+        'Des services Go, Rust, Node et Python sur PostgreSQL, des variantes Go avec Redis, MongoDB, gRPC, GraphQL, Kafka, NGINX et Traefik, ' +
+        'soumis par k6 au même scénario et au même budget. Seuls les résultats statiques sont publics.',
+      step: 'Lancer le même scénario sur des piles différentes, et comparer latence, erreurs et arrivées abandonnées face à un budget.',
+      flowDetail: 'Une exécution construit la pile en conteneurs, chauffe, mesure, puis vérifie la campagne face à son budget avant de publier des résultats statiques. Les chiffres de référence sont mesurés sous Linux.',
+      status: 'Prototype',
+      statusNote: 'campagne pilote publiée · 9 exécutions sur 9 dans le budget',
+    },
+  },
 ]
 
 export const repoUrl = (t: Tool) => `${ORG_URL}/${t.repo}`

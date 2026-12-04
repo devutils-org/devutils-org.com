@@ -11,6 +11,8 @@ import distroproof from './toolpage/distroproof.ts'
 import xpac from './toolpage/xpac.ts'
 import vmanyware from './toolpage/vmanyware.ts'
 import together from './toolpage/together.ts'
+import archiBench from './toolpage/archi-bench.ts'
+import aegis from './toolpage/aegis.ts'
 import design from './toolpage/design.ts'
 import omnFr from './omn/page.fr.ts'
 import atfqFr from './toolpage/atfq.fr.ts'
@@ -18,6 +20,8 @@ import distroproofFr from './toolpage/distroproof.fr.ts'
 import xpacFr from './toolpage/xpac.fr.ts'
 import vmanywareFr from './toolpage/vmanyware.fr.ts'
 import togetherFr from './toolpage/together.fr.ts'
+import archiBenchFr from './toolpage/archi-bench.fr.ts'
+import aegisFr from './toolpage/aegis.fr.ts'
 import designFr from './toolpage/design.fr.ts'
 
 import toolsHub from './toolpage/tools.ts'
@@ -52,12 +56,16 @@ const content: Record<string, Record<string, string>> = {
   xpac: toolPageHtml(xpac),
   vmanyware: toolPageHtml(vmanyware),
   together: toolPageHtml(together),
+  'archi-bench': toolPageHtml(archiBench),
+  aegis: toolPageHtml(aegis),
   design: toolPageHtml(design),
   'main-fr': homeHtml('fr'),
   'omn-fr': toolPageHtml(omnFr),
   'atfq-fr': toolPageHtml(atfqFr),
   'distroproof-fr': toolPageHtml(distroproofFr),
   'xpac-fr': toolPageHtml(xpacFr),
+  'archi-bench-fr': toolPageHtml(archiBenchFr),
+  'aegis-fr': toolPageHtml(aegisFr),
   'vmanyware-fr': toolPageHtml(vmanywareFr),
   'together-fr': toolPageHtml(togetherFr),
   'design-fr': toolPageHtml(designFr),

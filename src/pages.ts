@@ -170,6 +170,32 @@ const written: Page[] = [
     },
   },
   {
+    key: 'archi-bench',
+    file: 'tools/archi-bench/index.html',
+    title: 'Archi-Bench — Compare software stacks from browser to data',
+    description: 'Run the same workload against Go, Rust, Node and Python stacks on PostgreSQL, Redis, MongoDB, gRPC or Kafka, and compare latency and errors against a budget.',
+    shape: 'mark',
+    css: toolCss,
+    content: '/src/toolpage/archi-bench.ts',
+    fr: {
+      title: 'Archi-Bench — Comparer des piles logicielles, du front aux données',
+      description: 'Soumettre la même charge à des piles Go, Rust, Node et Python sur PostgreSQL, Redis, MongoDB, gRPC ou Kafka, et comparer latence et erreurs face à un budget.',
+    },
+  },
+  {
+    key: 'aegis',
+    file: 'aegis/index.html',
+    title: 'Aegis — An experimental Linux CPU scheduler · devutils',
+    description: 'Aegis, an experimental Linux CPU scheduler built on sched_ext, eBPF and Rust, measured against EEVDF. Its measurements live on its own site.',
+    shape: 'mark',
+    css: toolCss,
+    content: '/src/toolpage/aegis.ts',
+    fr: {
+      title: 'Aegis — Un ordonnanceur CPU Linux expérimental · devutils',
+      description: 'Aegis, un ordonnanceur CPU Linux expérimental fondé sur sched_ext, eBPF et Rust, mesuré face à EEVDF. Ses mesures sont publiées sur son propre site.',
+    },
+  },
+  {
     key: 'together',
     file: 'together/index.html',
     title: 'Together — How the devutils tools check each other',
