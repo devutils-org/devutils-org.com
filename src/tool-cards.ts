@@ -7,6 +7,8 @@ import { esc, pad, icon } from './html.ts'
 export function toolCardsHtml(lang: Lang = 'en') {
   const w = words[lang].card
   const local = tools.map(t => inLang(t, lang))
+  // the first card spans two of three columns; so does the last when a row would otherwise end with a hole
+  const wideLast = (local.length + 1) % 3 === 2
   return local
       .map((t, i) => {
         const page = pages.find((p) => p.key === t.id && p.lang === lang)
@@ -14,7 +16,7 @@ export function toolCardsHtml(lang: Lang = 'en') {
           ? `<a href="${route(page)}">${w.landing} ${icon('arrow-right')}</a>`
           : `<span class="soon">${w.soon}</span>`
         return `
-    <article class="tool-card glass reveal${i === 0 ? ' featured' : ''}" style="--tc:${t.color};--d:${(i % 3) * 0.08}s" data-i="${i}">
+    <article class="tool-card glass reveal${i === 0 ? ' featured' : ''}${wideLast && i === local.length - 1 ? ' wide' : ''}" style="--tc:${t.color};--d:${(i % 3) * 0.08}s" data-i="${i}">
       <div>
         <span class="tool-glyph">${t.glyph}</span>
         <small>${pad(i)} / ${t.verb.toUpperCase()}</small>

@@ -184,7 +184,7 @@ const written: Page[] = [
   },
   {
     key: 'aegis',
-    file: 'aegis/index.html',
+    file: 'tools/aegis/index.html',
     title: 'Aegis — An experimental Linux CPU scheduler · devutils',
     description: 'Aegis, an experimental Linux CPU scheduler built on sched_ext, eBPF and Rust, measured against EEVDF. Its measurements live on its own site.',
     shape: 'mark',
