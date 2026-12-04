@@ -183,6 +183,19 @@ const written: Page[] = [
     },
   },
   {
+    key: 'ui-ux-bench',
+    file: 'tools/ui-ux-bench/index.html',
+    title: 'UI-UX-Bench — Compare AI design tools on the same briefs',
+    description: 'Skills, component, effect and animation libraries applied to five identical briefs, compared side by side with browser checks and documented limits.',
+    shape: 'mark',
+    css: toolCss,
+    content: '/src/toolpage/ui-ux-bench.ts',
+    fr: {
+      title: 'UI-UX-Bench — Comparer des outils de design IA',
+      description: 'Skills, bibliothèques de composants, d’effets et d’animation appliqués à cinq briefs identiques, comparés côte à côte avec contrôles navigateur et limites documentées.',
+    },
+  },
+  {
     key: 'aegis',
     file: 'tools/aegis/index.html',
     title: 'Aegis — An experimental Linux CPU scheduler · devutils',

@@ -88,7 +88,7 @@ const sections: Renderers = {
 
   flow: (s, tool) => html`${open(s)}
     ${heading(s)}
-    <div class="flow-cards glass" style="--flow-columns:${s.steps.length}">
+    <div class="flow-cards glass" style="--flow-columns:${s.steps.length > 6 ? Math.ceil(s.steps.length / 2) : s.steps.length}">
       ${renderFlowCards(s.steps.map((step) => ({ ...step, color: step.color ?? tool.color })), s.scene)}
     </div>
     ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}

@@ -237,6 +237,36 @@ export const tools: Tool[] = [
       statusNote: 'campagne pilote publiée · 9 exécutions sur 9 dans le budget',
     },
   },
+  {
+    id: 'ui-ux-bench',
+    name: 'UI-UX-Bench',
+    glyph: '◩',
+    verb: 'Judge',
+    color: '#f59fc0',
+    line: 'Compare AI design tools on the same five briefs.',
+    body:
+      'Skills, component libraries, effects and animation libraries applied to five identical briefs — SaaS, dashboard, editorial, ' +
+      'e-commerce and a business app — side by side in one gallery, with browser checks and no score without evidence.',
+    step: 'Apply each design tool to the same brief, then compare the results side by side on desktop and mobile.',
+    flowDetail: 'Five reference pages in HTML and React, exploratory variants per tool and pattern, browser checks of the initial views and accessibility audits. Subjective preference is kept apart from measurements.',
+    status: 'Exploratory',
+    statusNote: '14 tools · 5 briefs · 70 exploratory prototypes',
+    license: '',
+    command: null,
+    repo: 'ui-ux-bench',
+    repoPrivate: true,
+    fr: {
+      verb: 'Juger',
+      line: 'Comparer des outils de design IA sur les cinq mêmes briefs.',
+      body:
+        'Skills, bibliothèques de composants, d’effets et d’animation appliqués à cinq briefs identiques — SaaS, dashboard, éditorial, ' +
+        'e-commerce et application métier — côte à côte dans une galerie, avec des contrôles navigateur et aucune note sans preuve.',
+      step: 'Appliquer chaque outil de design au même brief, puis comparer les résultats côte à côte sur ordinateur et mobile.',
+      flowDetail: 'Cinq pages témoins en HTML et React, des variantes exploratoires par outil et par pattern, des contrôles navigateur des vues initiales et des audits d’accessibilité. La préférence subjective reste séparée des mesures.',
+      status: 'Exploratoire',
+      statusNote: '14 outils · 5 briefs · 70 prototypes exploratoires',
+    },
+  },
 ]
 
 export const repoUrl = (t: Tool) => `${ORG_URL}/${t.repo}`

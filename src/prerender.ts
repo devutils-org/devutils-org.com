@@ -13,6 +13,7 @@ import vmanyware from './toolpage/vmanyware.ts'
 import together from './toolpage/together.ts'
 import archiBench from './toolpage/archi-bench.ts'
 import aegis from './toolpage/aegis.ts'
+import uiUxBench from './toolpage/ui-ux-bench.ts'
 import design from './toolpage/design.ts'
 import omnFr from './omn/page.fr.ts'
 import atfqFr from './toolpage/atfq.fr.ts'
@@ -22,6 +23,7 @@ import vmanywareFr from './toolpage/vmanyware.fr.ts'
 import togetherFr from './toolpage/together.fr.ts'
 import archiBenchFr from './toolpage/archi-bench.fr.ts'
 import aegisFr from './toolpage/aegis.fr.ts'
+import uiUxBenchFr from './toolpage/ui-ux-bench.fr.ts'
 import designFr from './toolpage/design.fr.ts'
 
 import toolsHub from './toolpage/tools.ts'
@@ -58,6 +60,7 @@ const content: Record<string, Record<string, string>> = {
   together: toolPageHtml(together),
   'archi-bench': toolPageHtml(archiBench),
   aegis: toolPageHtml(aegis),
+  'ui-ux-bench': toolPageHtml(uiUxBench),
   design: toolPageHtml(design),
   'main-fr': homeHtml('fr'),
   'omn-fr': toolPageHtml(omnFr),
@@ -66,6 +69,7 @@ const content: Record<string, Record<string, string>> = {
   'xpac-fr': toolPageHtml(xpacFr),
   'archi-bench-fr': toolPageHtml(archiBenchFr),
   'aegis-fr': toolPageHtml(aegisFr),
+  'ui-ux-bench-fr': toolPageHtml(uiUxBenchFr),
   'vmanyware-fr': toolPageHtml(vmanywareFr),
   'together-fr': toolPageHtml(togetherFr),
   'design-fr': toolPageHtml(designFr),
