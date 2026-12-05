@@ -7,11 +7,12 @@ import { cli as atfqCli } from '../toolpage/atfq.ts'
 import { ansiToHtml } from '../omn/ansi.ts'
 import request from '../omn/captures/request.ansi?raw'
 import { projects } from '../contributions/projects.ts'
+import { toolHref } from './shell.ts'
 
 export const byId = (id: string) => tools.find((t) => t.id === id) as Tool
 export { repoUrl, projects }
 
-export const page = (t: Tool) => `/tools/${t.id}/`
+export const page = (t: Tool) => toolHref(t.id)
 
 // The four you can install today, the four still in the lab.
 export const ready = ['omn', 'atfq', 'distroproof', 'xpac'].map(byId)

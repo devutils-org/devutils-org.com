@@ -15,7 +15,9 @@ export const copyable = (cmd: string, label = 'Copy the command') => `
     <button type="button" class="copy" data-copy="${cmd.replace(/"/g, '&quot;')}" aria-label="${label}">${svg.copy}</button></div>`
 
 // where this variant of the prototype lives (/lab/, /lab/aegis/, …)
-export const opts = { base: '/lab/', themeSwitch: false }
+export const opts: { base: string; themeSwitch: boolean; pages: Record<string, string> } = { base: '/lab/', themeSwitch: false, pages: {} }
+// a tool's page: the redesigned one where this variant has it
+export const toolHref = (id: string) => opts.pages[id] ?? `/tools/${id}/`
 
 const themeButton = () => opts.themeSwitch ? `<button type="button" class="theme-switch" data-theme-switch aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.8a5.2 5.2 0 0 1 0 10.4Z" fill="currentColor"/></svg></button>` : ''
 
@@ -36,8 +38,8 @@ export const footer = () => `
   <footer class="foot">
     <div class="wrap foot-grid">
       <div><a class="brand" href="${opts.base}">${svg.cube}<span>devutils</span></a><p>Linux tools that show their work. Built and tested in the open.</p></div>
-      <nav aria-label="Tools"><strong>Ready</strong><a href="/tools/omn/">Omniscient</a><a href="/tools/atfq/">ATFQ</a><a href="/tools/distroproof/">distroproof</a><a href="/tools/xpac/">xpac</a></nav>
-      <nav aria-label="In the lab"><strong>In the lab</strong><a href="/tools/vmanyware/">VMAnyware</a><a href="/tools/aegis/">Aegis</a><a href="/tools/archi-bench/">Archi-Bench</a><a href="/tools/ui-ux-bench/">UI-UX-Bench</a></nav>
+      <nav aria-label="Tools"><strong>Ready</strong><a href="${toolHref('omn')}">Omniscient</a><a href="${toolHref('atfq')}">ATFQ</a><a href="${toolHref('distroproof')}">distroproof</a><a href="${toolHref('xpac')}">xpac</a></nav>
+      <nav aria-label="In the lab"><strong>In the lab</strong><a href="${toolHref('vmanyware')}">VMAnyware</a><a href="${toolHref('aegis')}">Aegis</a><a href="${toolHref('archi-bench')}">Archi-Bench</a><a href="${toolHref('ui-ux-bench')}">UI-UX-Bench</a></nav>
       <nav aria-label="Project"><strong>Project</strong><a href="/together/">How they fit</a><a href="/contributions/">Contributions</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
     </div>
     <div class="wrap foot-end"><span>MIT / Apache-2.0 for the released tools</span><a href="https://github.com/devutils-org">github.com/devutils-org ${svg.out}</a></div>

@@ -2,5 +2,5 @@
 import '../aegis.css'
 import { opts } from '../shell.ts'
 import { renderHome } from '../home.ts'
-Object.assign(opts, { base: '/lab/aegis/', themeSwitch: true })
+Object.assign(opts, { base: '/lab/aegis/', themeSwitch: true, pages: { aegis: '/lab/aegis/tools/aegis/' } })
 renderHome()

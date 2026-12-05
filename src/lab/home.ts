@@ -1,7 +1,7 @@
 // The redesign prototype: the landing page (/lab/).
 import { demos, proof, crossings, promises, contributions, lab, ready, page } from './content.ts'
 import { nav, footer, copyable, svg, wire } from './shell.ts'
-import { opts } from './shell.ts'
+import { opts, toolHref } from './shell.ts'
 import { videos, player, poster, src, transcript } from './videos.ts'
 
 const terminal = (label: string, html: string, wide = false) => `
@@ -71,7 +71,7 @@ const watch = () => {
         <div class="phone">${player(first)}</div>
         <div class="watch-caption">
           <p><strong data-video-name>${first.name}</strong> · <span data-video-hook>${first.hook}</span></p>
-          <a class="text-link" data-video-link href="/tools/${first.id}/">Read the page ${svg.arrow}</a>
+          <a class="text-link" data-video-link href="${toolHref(first.id)}">Read the page ${svg.arrow}</a>
         </div>
         <details class="transcript"><summary>Read the narration</summary><p data-transcript>Loading…</p></details>
       </div>
@@ -102,7 +102,7 @@ function wireWatch() {
     video.play().catch(() => {})
     stage.querySelector('[data-video-name]')!.textContent = v.name
     stage.querySelector('[data-video-hook]')!.textContent = v.hook
-    stage.querySelector<HTMLAnchorElement>('[data-video-link]')!.href = `/tools/${v.id}/`
+    stage.querySelector<HTMLAnchorElement>('[data-video-link]')!.href = toolHref(v.id)
     for (const f of stage.querySelectorAll<HTMLElement>('[data-facts]')) f.hidden = f.dataset.facts !== v.id
     if (details.open) load()
   })
@@ -218,10 +218,10 @@ const start = () => `
 <span class="c">$</span> cargo install --path .</code></pre>
       <button type="button" class="copy" data-copy="git clone https://github.com/devutils-org/atfq&#10;cd atfq&#10;cargo install --path ." aria-label="Copy the install commands">${svg.copy}</button>
     </div>
-    <p class="fine">From source with a Rust toolchain. Signed static binaries are on <a href="/tools/atfq/#start">ATFQ’s page</a>.</p>
+    <p class="fine">From source with a Rust toolchain. Signed static binaries are on <a href="${toolHref('atfq')}#start">ATFQ’s page</a>.</p>
     <div class="actions center">
       <a class="btn primary" href="${opts.base}tools/">Compare the ${ready.length + lab.length} tools ${svg.arrow}</a>
-      <a class="btn ghost" href="/tools/atfq/">ATFQ’s page</a>
+      <a class="btn ghost" href="${toolHref('atfq')}">ATFQ’s page</a>
     </div>
   </section>`
 
