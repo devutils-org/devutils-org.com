@@ -3,6 +3,12 @@ import './lab.css'
 import { ready, lab, page, repoUrl, touches } from './content.ts'
 import { nav, footer, copyable, svg, wire } from './shell.ts'
 import type { Tool } from '../tools.ts'
+import { videoOf, player, poster } from './videos.ts'
+
+const watchBtn = (t: Tool) => {
+  const v = videoOf(t.id)
+  return v ? `<button type="button" class="watch-btn" data-watch="${v.id}" aria-haspopup="dialog"><img src="${poster(v.id)}" alt="" width="27" height="48" loading="lazy" /><span>Watch</span><small>${v.length}</small></button>` : ''
+}
 
 // Omniscient’s status is its field, not a stage: it ships releases.
 const stage = (t: Tool) => (/\d/.test(t.status) || !ready.includes(t) ? t.status : 'Released')
@@ -25,7 +31,7 @@ const big = (t: Tool) => `
     <ul class="facts">${facts(t)}</ul>
     ${t.command ? copyable(t.command, `Copy the ${t.name} command`) : ''}
     <footer>
-      <a class="btn primary small" href="${page(t)}">Open ${t.name} ${svg.arrow}</a>
+      <div class="actions-row"><a class="btn primary small" href="${page(t)}">Open ${t.name} ${svg.arrow}</a>${watchBtn(t)}</div>
       ${repo(t)}
     </footer>
   </article>`
@@ -41,7 +47,7 @@ const small = (t: Tool) => `
     <p>${t.body}</p>
     <ul class="facts">${facts(t)}</ul>
     <footer>
-      <a class="btn ghost small" href="${page(t)}">Read the page ${svg.arrow}</a>
+      <div class="actions-row"><a class="btn ghost small" href="${page(t)}">Read the page ${svg.arrow}</a>${watchBtn(t)}</div>
       ${repo(t)}
     </footer>
   </article>`
@@ -117,5 +123,28 @@ const html = `
   </main>
   ${footer()}`
 
-document.body.innerHTML = html
+document.body.innerHTML = html + `
+  <dialog class="video" aria-label="Explainer video">
+    <button type="button" class="close" aria-label="Close the video"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="phone"></div>
+    <p></p>
+  </dialog>`
 wire()
+
+// one dialog, filled with the video that was asked for; closing stops it
+const dialog = document.querySelector<HTMLDialogElement>('dialog.video')!
+let opener: HTMLElement | null = null
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-watch]')
+  if (!b) return
+  const v = videoOf(b.dataset.watch!)!
+  opener = b
+  dialog.querySelector('.phone')!.innerHTML = player(v)
+  dialog.querySelector('p')!.textContent = `${v.name} · ${v.hook}`
+  dialog.setAttribute('aria-label', `${v.name} explainer`)
+  dialog.showModal()
+  dialog.querySelector('video')!.play().catch(() => {})
+})
+dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
+dialog.addEventListener('close', () => { dialog.querySelector('.phone')!.innerHTML = ''; opener?.focus() })

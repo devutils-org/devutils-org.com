@@ -2,6 +2,7 @@
 import './lab.css'
 import { demos, proof, crossings, promises, contributions, lab, ready, page } from './content.ts'
 import { nav, footer, copyable, svg, wire } from './shell.ts'
+import { videos, player, poster, src, transcript } from './videos.ts'
 
 const terminal = (label: string, html: string, wide = false) => `
   <figure class="term${wide ? ' wide' : ''}">
@@ -35,6 +36,77 @@ const proofBar = () => `
       ${proof.map((p) => `<div class="rise"><strong>${p.n}</strong><p>${p.text}</p></div>`).join('')}
     </div>
   </section>`
+
+
+// Aegis first: the figures below are its own narration's.
+const aegisFacts = [
+  { n: '106×', text: 'shorter worst-case wait for the editor beside a kernel compile: 4.3 ms down to 40 µs' },
+  { n: '+3%', text: 'the compile itself finishes faster, not slower' },
+  { n: '1st', text: 'of 9 schedulers compared, Linux’s own included' },
+]
+
+const watch = () => {
+  const [first] = videos
+  return `
+  <section class="band watch" id="watch" aria-labelledby="w-title">
+    <div class="wrap watch-grid">
+      <div class="watch-copy">
+        <div class="rise">
+          <h2 id="w-title">One minute per tool.<br /><span>Start with Aegis.</span></h2>
+          <p class="lede">Aegis is a CPU scheduler for Linux, still experimental. Start a kernel build and your editor keeps its turn: here is what it measured.</p>
+        </div>
+        <dl class="watch-facts rise" data-facts="aegis">
+          ${aegisFacts.map((f) => `<div><dt>${f.n}</dt><dd>${f.text}</dd></div>`).join('')}
+        </dl>
+        <p class="note rise" data-facts="aegis">The price, said in the video too: on saturated servers it gives up 3 to 4% of throughput.</p>
+        <div class="rail rise" role="group" aria-label="The other videos">
+          ${videos.map((v, i) => `
+          <button type="button" class="rail-item" data-video="${v.id}" aria-pressed="${i === 0}">
+            <img src="${poster(v.id)}" alt="" width="54" height="96" loading="lazy" />
+            <span><strong>${v.name}</strong><small>${v.hook}</small><em>${v.length}</em></span>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="watch-stage rise">
+        <div class="phone">${player(first)}</div>
+        <div class="watch-caption">
+          <p><strong data-video-name>${first.name}</strong> · <span data-video-hook>${first.hook}</span></p>
+          <a class="text-link" data-video-link href="/tools/${first.id}/">Read the page ${svg.arrow}</a>
+        </div>
+        <details class="transcript"><summary>Read the narration</summary><p data-transcript>Loading…</p></details>
+      </div>
+    </div>
+  </section>`
+}
+
+function wireWatch() {
+  const stage = document.querySelector<HTMLElement>('.watch')
+  if (!stage) return
+  const video = stage.querySelector('video')!
+  const text = stage.querySelector<HTMLElement>('[data-transcript]')!
+  const details = stage.querySelector('details')!
+  let current = videos[0].id
+  const load = async () => { text.textContent = (await transcript(current)) || 'The narration is in the video’s captions.' }
+  details.addEventListener('toggle', () => { if (details.open) load() })
+  stage.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-video]')
+    if (!b || b.dataset.video === current) return
+    const v = videos.find((x) => x.id === b.dataset.video)!
+    current = v.id
+    for (const o of stage.querySelectorAll('[data-video]')) o.setAttribute('aria-pressed', String(o === b))
+    video.pause()
+    video.poster = poster(v.id)
+    video.querySelector('source')!.src = src(v.id)
+    video.setAttribute('aria-label', `${v.name} explainer, ${v.length}, narrated with captions`)
+    video.load()
+    video.play().catch(() => {})
+    stage.querySelector('[data-video-name]')!.textContent = v.name
+    stage.querySelector('[data-video-hook]')!.textContent = v.hook
+    stage.querySelector<HTMLAnchorElement>('[data-video-link]')!.href = `/tools/${v.id}/`
+    for (const f of stage.querySelectorAll<HTMLElement>('[data-facts]')) f.hidden = f.dataset.facts !== v.id
+    if (details.open) load()
+  })
+}
 
 const questions = () => `
   <section class="band" id="questions" aria-labelledby="q-title">
@@ -153,5 +225,6 @@ const start = () => `
     </div>
   </section>`
 
-document.body.innerHTML = `${nav('home')}<main id="main">${hero()}${proofBar()}${questions()}${chain()}${promise()}${labRow()}${elsewhere()}${start()}</main>${footer()}`
+document.body.innerHTML = `${nav('home')}<main id="main">${hero()}${proofBar()}${watch()}${questions()}${chain()}${promise()}${labRow()}${elsewhere()}${start()}</main>${footer()}`
 wire()
+wireWatch()
