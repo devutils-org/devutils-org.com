@@ -35,6 +35,10 @@ import contributions from './contributions/index.ts'
 import contributionsFr from './contributions/index.fr.ts'
 import rug from './contributions/rug.ts'
 import rugFr from './contributions/rug.fr.ts'
+import zml from './contributions/zml.ts'
+import zmlFr from './contributions/zml.fr.ts'
+import kyber from './contributions/kyber.ts'
+import kyberFr from './contributions/kyber.fr.ts'
 
 import { blogPage, minishellPage } from './blog/content.ts'
 
@@ -52,6 +56,10 @@ const content: Record<string, Record<string, string>> = {
   'contributions-fr': toolPageHtml(contributionsFr),
   'contributions-rug': toolPageHtml(rug),
   'contributions-rug-fr': toolPageHtml(rugFr),
+  'contributions-zml': toolPageHtml(zml),
+  'contributions-zml-fr': toolPageHtml(zmlFr),
+  'contributions-kyber': toolPageHtml(kyber),
+  'contributions-kyber-fr': toolPageHtml(kyberFr),
   omn: toolPageHtml(omn),
   atfq: toolPageHtml(atfq),
   distroproof: toolPageHtml(distroproof),

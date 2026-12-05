@@ -61,3 +61,23 @@ test('published summaries cover every benchmark shape and agree with measured ra
   }
   assert.deepEqual(JSON.parse(readFileSync(resolve(root, 'public/contributions/rug/method.json'), 'utf8')), evidence)
 })
+
+test('the ZML and Kyber records link every fork PR, state their fork status and stay clear of private findings', async () => {
+  const { zmlPage, kyberPage } = await import('./forks.ts')
+  const { zmlEvidence, kyberEvidence } = await import('./projects.ts')
+  for (const lang of ['en', 'fr'] as const) {
+    const index = toolPageHtml(contributionsPage(lang)).main
+    for (const [key, page, ev] of [['contributions-zml', zmlPage, zmlEvidence], ['contributions-kyber', kyberPage, kyberEvidence]] as const) {
+      const { nav, main } = toolPageHtml(page(lang))
+      assert.match(index, new RegExp(`href="${route(pageOf(key, lang))}"`))
+      const ids = new Set([...main.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))
+      for (const [, id] of nav.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `missing section ${id}`)
+      for (const pr of ev.pullRequests) assert.ok(main.includes(pr.url), pr.url)
+      assert.equal((main.match(/contribution-status open/g) ?? []).length, ev.pullRequests.filter(p => p.state === 'OPEN' && !p.mergedAt).length)
+      assert.match(main, lang === 'en' ? /Not yet proposed to/ : /Pas encore proposées à/)
+      assert.doesNotMatch(main, /\/home\/moha|file:\/\//)
+      // Security findings go to maintainers privately, never on the site.
+      assert.doesNotMatch(main, /development.key|XDG_RUNTIME_DIR|\/tmp\/kyber|enumerate_displays|socket director|vulnerab|faille|use-after-free|hardening|durcissement/i)
+    }
+  }
+})

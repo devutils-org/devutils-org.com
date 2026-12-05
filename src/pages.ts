@@ -248,6 +248,32 @@ const written: Page[] = [
     },
   },
   {
+    key: 'contributions-zml',
+    file: 'contributions/zml/index.html',
+    title: 'ZML — CPU optimizations, fixes and tests · devutils',
+    description: 'ZML contributions: two CPU optimizations that decode Qwen3.5-0.8B 4.8× faster with identical tokens, plus export fixes, tests and docs.',
+    shape: 'mark',
+    css: [...toolCss, '/src/contributions/contributions.css'],
+    content: '/src/contributions/zml.ts',
+    fr: {
+      title: 'ZML — Optimisations CPU, correctifs et tests · devutils',
+      description: 'Contributions ZML : deux optimisations CPU, décodage de Qwen3.5-0.8B 4,8 fois plus rapide à tokens identiques, correctifs d’export, tests et doc.',
+    },
+  },
+  {
+    key: 'contributions-kyber',
+    file: 'contributions/kyber/index.html',
+    title: 'Kyber — Capture, reliability and documentation · devutils',
+    description: 'Kyber contributions: virtual X capture back to 60 fps with 4× lower latency, reliability fixes, config warnings and a corrected Linux guide.',
+    shape: 'mark',
+    css: [...toolCss, '/src/contributions/contributions.css'],
+    content: '/src/contributions/kyber.ts',
+    fr: {
+      title: 'Kyber — Capture, fiabilité et documentation · devutils',
+      description: 'Contributions Kyber : capture X virtuelle à 60 i/s, latence divisée par 4, correctifs de fiabilité, avertissements de config et guide Linux corrigé.',
+    },
+  },
+  {
     key: 'design',
     file: 'design/index.html',
     title: 'Design — The devutils mark and art direction',
