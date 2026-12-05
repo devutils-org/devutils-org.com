@@ -109,8 +109,23 @@ def tools():
     return s.svg('Isometric illustration: the eight devutils tools as stations on one platform')
 
 
+def chain():
+    # The chain of the together page: one guest, five steps in a row.
+    s = Scene(40, 120, 60)
+    s.platform(13.4, 1.6, pad=0.5)
+    names = ['build', 'boot', 'provision', 'cross', 'judge']
+    hs = [0.9, 1.3, 1.1, 1.7, 1.0]
+    for i, n in enumerate(names):
+        x = i * 2.9
+        if i:
+            s.block(x - 1.25, .45, .18, w=.5, hatch=False)
+        top = s.block(x, 0, hs[i], w=.9, accent=n == 'cross')
+        s.label(top, n, accent=n == 'cross', dy=-34)
+    return s.svg('Isometric illustration: the chain, five steps in a row: build, boot, provision, cross, judge')
+
+
 out = Path(__file__).resolve().parent.parent / 'public' / 'iso'
 out.mkdir(parents=True, exist_ok=True)
-for name, make in [('home', home), ('tools', tools)]:
+for name, make in [('home', home), ('tools', tools), ('chain', chain)]:
     (out / f'{name}.svg').write_text(make())
     print('wrote', out / f'{name}.svg')
