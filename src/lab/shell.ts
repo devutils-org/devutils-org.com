@@ -14,23 +14,28 @@ export const copyable = (cmd: string, label = 'Copy the command') => `
   <div class="cmd"><code tabindex="0"><span aria-hidden="true">$ </span>${cmd.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>
     <button type="button" class="copy" data-copy="${cmd.replace(/"/g, '&quot;')}" aria-label="${label}">${svg.copy}</button></div>`
 
+// where this variant of the prototype lives (/lab/, /lab/aegis/, …)
+export const opts = { base: '/lab/', themeSwitch: false }
+
+const themeButton = () => opts.themeSwitch ? `<button type="button" class="theme-switch" data-theme-switch aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.8a5.2 5.2 0 0 1 0 10.4Z" fill="currentColor"/></svg></button>` : ''
+
 export const nav = (current: 'home' | 'tools') => `
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar">
-    <a class="brand" href="/lab/" aria-label="devutils, home">${svg.cube}<span>devutils</span></a>
+    <a class="brand" href="${opts.base}" aria-label="devutils, home">${svg.cube}<span>devutils</span></a>
     <nav aria-label="Main navigation">
-      <a href="/lab/tools/"${current === 'tools' ? ' aria-current="page"' : ''}>Tools</a>
+      <a href="${opts.base}tools/"${current === 'tools' ? ' aria-current="page"' : ''}>Tools</a>
       <a href="/together/">How they fit</a>
       <a href="/contributions/">Contributions</a>
       <a href="/about/">About</a>
     </nav>
-    <a class="btn ghost small" href="https://github.com/devutils-org" aria-label="devutils on GitHub">${svg.github}<span>GitHub</span></a>
+    ${themeButton()}<a class="btn ghost small" href="https://github.com/devutils-org" aria-label="devutils on GitHub">${svg.github}<span>GitHub</span></a>
   </header>`
 
 export const footer = () => `
   <footer class="foot">
     <div class="wrap foot-grid">
-      <div><a class="brand" href="/lab/">${svg.cube}<span>devutils</span></a><p>Linux tools that show their work. Built and tested in the open.</p></div>
+      <div><a class="brand" href="${opts.base}">${svg.cube}<span>devutils</span></a><p>Linux tools that show their work. Built and tested in the open.</p></div>
       <nav aria-label="Tools"><strong>Ready</strong><a href="/tools/omn/">Omniscient</a><a href="/tools/atfq/">ATFQ</a><a href="/tools/distroproof/">distroproof</a><a href="/tools/xpac/">xpac</a></nav>
       <nav aria-label="In the lab"><strong>In the lab</strong><a href="/tools/vmanyware/">VMAnyware</a><a href="/tools/aegis/">Aegis</a><a href="/tools/archi-bench/">Archi-Bench</a><a href="/tools/ui-ux-bench/">UI-UX-Bench</a></nav>
       <nav aria-label="Project"><strong>Project</strong><a href="/together/">How they fit</a><a href="/contributions/">Contributions</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
@@ -39,6 +44,13 @@ export const footer = () => `
   </footer>`
 
 export function wire() {
+  // light / dark, remembered; the system's choice until then
+  document.querySelector('[data-theme-switch]')?.addEventListener('click', () => {
+    const root = document.documentElement
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+    root.dataset.theme = dark ? 'light' : 'dark'
+    try { localStorage.setItem('lab-theme', root.dataset.theme) } catch {}
+  })
   // copy buttons
   document.addEventListener('click', async (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-copy]')

@@ -1,7 +1,7 @@
 // The redesign prototype: the landing page (/lab/).
-import './lab.css'
 import { demos, proof, crossings, promises, contributions, lab, ready, page } from './content.ts'
 import { nav, footer, copyable, svg, wire } from './shell.ts'
+import { opts } from './shell.ts'
 import { videos, player, poster, src, transcript } from './videos.ts'
 
 const terminal = (label: string, html: string, wide = false) => `
@@ -19,7 +19,7 @@ const hero = () => {
       <h1>Linux tools that<br /><span>show their work.</span></h1>
       <p class="lede">Measure a program, explain a number, test on twenty distros, reconcile your packages. Every answer says what was measured, how, and where it stops.</p>
       <div class="actions">
-        <a class="btn primary" href="/lab/tools/">Browse the tools ${svg.arrow}</a>
+        <a class="btn primary" href="${opts.base}tools/">Browse the tools ${svg.arrow}</a>
         <a class="btn ghost" href="#questions">See them answer</a>
       </div>
     </div>
@@ -220,11 +220,13 @@ const start = () => `
     </div>
     <p class="fine">From source with a Rust toolchain. Signed static binaries are on <a href="/tools/atfq/#start">ATFQ’s page</a>.</p>
     <div class="actions center">
-      <a class="btn primary" href="/lab/tools/">Compare the ${ready.length + lab.length} tools ${svg.arrow}</a>
+      <a class="btn primary" href="${opts.base}tools/">Compare the ${ready.length + lab.length} tools ${svg.arrow}</a>
       <a class="btn ghost" href="/tools/atfq/">ATFQ’s page</a>
     </div>
   </section>`
 
+export function renderHome() {
 document.body.innerHTML = `${nav('home')}<main id="main">${hero()}${proofBar()}${watch()}${questions()}${chain()}${promise()}${labRow()}${elsewhere()}${start()}</main>${footer()}`
 wire()
 wireWatch()
+}

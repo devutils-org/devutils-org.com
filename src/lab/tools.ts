@@ -1,7 +1,7 @@
 // The redesign prototype: the tools page (/lab/tools/).
-import './lab.css'
 import { ready, lab, page, repoUrl, touches } from './content.ts'
 import { nav, footer, copyable, svg, wire } from './shell.ts'
+import { opts } from './shell.ts'
 import type { Tool } from '../tools.ts'
 import { videoOf, player, poster } from './videos.ts'
 
@@ -54,7 +54,7 @@ const small = (t: Tool) => `
 
 const jump = (ts: Tool[]) => ts.map((t) => `<a href="#${t.id}">${t.name}</a>`).join('')
 
-const html = `
+const page_ = () => `
   ${nav('tools')}
   <main id="main">
     <section class="hero tools-hero wrap">
@@ -117,13 +117,14 @@ const html = `
       <p>distroproof tests Omniscient, Omniscient holds the others to their read-only promise, xpac installs the reference tools. See the chain that runs them together.</p>
       <div class="actions center">
         <a class="btn primary" href="/together/">How they fit ${svg.arrow}</a>
-        <a class="btn ghost" href="/lab/">Back to the start</a>
+        <a class="btn ghost" href="${opts.base}">Back to the start</a>
       </div>
     </section>
   </main>
   ${footer()}`
 
-document.body.innerHTML = html + `
+export function renderTools() {
+document.body.innerHTML = page_() + `
   <dialog class="video" aria-label="Explainer video">
     <button type="button" class="close" aria-label="Close the video"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="phone"></div>
@@ -148,3 +149,4 @@ document.addEventListener('click', (e) => {
 dialog.querySelector('.close')!.addEventListener('click', () => dialog.close())
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
 dialog.addEventListener('close', () => { dialog.querySelector('.phone')!.innerHTML = ''; opener?.focus() })
+}
