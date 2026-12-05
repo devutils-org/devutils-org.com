@@ -41,7 +41,7 @@ function hero(h: Page['hero']) {
 
 const heading = (s: { eyebrow: string; title: [string, string]; text: string }) => html`
   <div class="section-heading">
-    <div><p class="eyebrow">${s.eyebrow}</p><h2>${s.title[0]}<br />${s.title[1]}</h2></div>
+    <div><p class="eyebrow">${s.eyebrow}</p><h2>${s.title[0]}<br /><span class="second">${s.title[1]}</span></h2></div>
     <p>${s.text}</p>
   </div>`
 
@@ -61,7 +61,7 @@ const sections: Renderers = {
     <section class="section overview" id="${s.id ?? 'overview'}" data-scene="${s.scene}" aria-labelledby="${s.scene}-title">
       <div class="overview-heading">
         <p class="eyebrow">${s.eyebrow}</p>
-        <h2 id="${s.scene}-title">${s.title[0]}<br />${s.title[1]}</h2>
+        <h2 id="${s.scene}-title">${s.title[0]}<br /><span class="second">${s.title[1]}</span></h2>
         <p>${s.text}</p>
       </div>
       <dl class="overview-facts">
@@ -215,7 +215,7 @@ const sections: Renderers = {
     <section class="section start" id="start" data-scene="start">
       <div class="stage stage-start" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /></div>
       <p class="eyebrow">${s.eyebrow}</p>
-      <h2>${s.title[0]}<br />${s.title[1]}</h2>
+      <h2>${s.title[0]}<br /><span class="second">${s.title[1]}</span></h2>
       <p>${s.text}</p>
       ${(s.command ? [] : (s.installs ?? (s.install ? [{ label: s.installLabel ?? '', code: s.install } as Install] : []))).filter(b => b.code.trim())
         .map(

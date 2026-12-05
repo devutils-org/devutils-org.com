@@ -85,6 +85,7 @@ export async function initPage({ scenes, shape = 'mark' }: { scenes: Record<stri
   let scene: Scene
   try {
     if (debug.has('no3d')) throw new Error('turned off by ?debug=no3d')
+    if (document.documentElement.classList.contains('da-blueprint')) throw new Error('the blueprint art direction draws no 3D')
     // the text first: the 3D starts once the page has painted and is idle
     await new Promise((done) => ('requestIdleCallback' in window ? requestIdleCallback(done, { timeout: 500 }) : setTimeout(done, 50)))
     const { createScene } = await import('./scene.ts')

@@ -1,0 +1,161 @@
+/* Art-direction test: "blueprint 3D lavande", the explainer videos' look
+   (devutils-videos/src/lib/theme.ts). Light paper on a fine grid, ink
+   outlines, one violet accent, Inter display at 800, mono only for code and
+   data, isometric drawings instead of the glass mark. Everything is scoped
+   under html.da-blueprint: ?da=blueprint turns it on, ?da=off back off. */
+
+@font-face { font-family: 'Inter DA'; src: url(/fonts/inter-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter DA'; src: url(/fonts/inter-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Inter DA'; src: url(/fonts/inter-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Inter DA'; src: url(/fonts/inter-latin-800-normal.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono DA'; src: url(/fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+
+html.da-blueprint {
+  color-scheme: light;
+  --paper: #f4f2fb;
+  --sheet: #fdfcff;
+  --ink: #17162a;
+  --body: #3f3c58;
+  --muted: #5d5a78;
+  --fine: #6b6886;
+  --accent: #6c5cf0;
+  --accent-ink: #5141d6;
+  --accent-wash: #6c5cf014;
+  --neutral: #d9d6ea;
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --line: #17162a1f;
+  --glass-line: var(--ink);
+  --cyan: var(--accent);
+  --purple: var(--accent);
+  --radius-panel: 6px;
+  --radius-control: 6px;
+  --radius-small: 4px;
+  --shadow: 8px 8px 0 #17162a14;
+  --shadow-hover: 10px 10px 0 #6c5cf026;
+  --mono: 'JetBrains Mono DA', ui-monospace, monospace;
+}
+.da-blueprint body {
+  background: var(--paper);
+  background-image: linear-gradient(#17162a0b 1px, transparent 1px), linear-gradient(90deg, #17162a0b 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: var(--ink);
+  font-family: 'Inter DA', Inter, system-ui, sans-serif;
+}
+.da-blueprint ::selection { background: var(--accent); color: #fff; }
+.da-blueprint :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.da-blueprint #scene, .da-blueprint .scene-lights, .da-blueprint .hero-grid, .da-blueprint .horizon, .da-blueprint .hero .stage:after { display: none !important; }
+
+/* ---------- navigation ---------- */
+.da-blueprint .nav { background: #f4f2fbe6; border-bottom: 1.5px solid var(--ink); backdrop-filter: blur(8px); }
+.da-blueprint .logo { color: var(--ink); font-weight: 800; letter-spacing: -.04em; }
+.da-blueprint .logo-icon { filter: saturate(1.6) brightness(.62) contrast(1.25); }
+.da-blueprint .nav nav, .da-blueprint .site-nav .site-links { color: var(--muted); }
+.da-blueprint .nav nav a:hover, .da-blueprint .site-nav .site-links a:hover { color: var(--ink); }
+.da-blueprint .site-nav .site-links a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--accent); }
+.da-blueprint .github, .da-blueprint .lang-switch { color: var(--ink); background: var(--sheet); border: 1.5px solid var(--ink); border-radius: var(--radius-control); backdrop-filter: none; }
+.da-blueprint .github:hover, .da-blueprint .lang-switch:hover { color: var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+.da-blueprint .alpha { color: var(--muted); border-color: var(--ink); }
+.da-blueprint :is(.page-rail, .page-contents) a { color: var(--muted); }
+.da-blueprint :is(.page-rail, .page-contents) [data-section-link][aria-current] { color: var(--ink); text-shadow: none; }
+.da-blueprint .page-rail a[aria-current]:before { background: var(--accent); }
+.da-blueprint .page-rail-resources { border-color: var(--line); }
+
+/* ---------- type ---------- */
+.da-blueprint :is(h1, h2, h3) { color: var(--ink); text-wrap: balance; }
+.da-blueprint h1 { font-weight: 800; letter-spacing: -.045em; font-size: clamp(56px, 7vw, 100px); line-height: .98; }
+.da-blueprint h1 span { color: var(--accent); background: none; -webkit-background-clip: border-box; }
+.da-blueprint h2 { font-weight: 800; letter-spacing: -.04em; line-height: 1.06; }
+.da-blueprint h3 { font-weight: 700; letter-spacing: -.02em; }
+.da-blueprint p { text-wrap: pretty; }
+.da-blueprint .hero-copy, .da-blueprint .home-platform, .da-blueprint .section-heading > p, .da-blueprint .overview-heading > p:last-child { color: var(--body); }
+/* Impeccable bans kickers above headings: the heading carries the section. */
+.da-blueprint .section .eyebrow, .da-blueprint .start > .eyebrow { display: none; }
+.da-blueprint .fine, .da-blueprint .start > small, .da-blueprint footer > span { color: var(--fine); }
+.da-blueprint code, .da-blueprint .cmd, .da-blueprint pre { font-variant-numeric: tabular-nums; }
+
+/* ---------- hero: the isometric drawing replaces the glass mark ---------- */
+.da-blueprint .hero { border-color: transparent; }
+.da-blueprint .hero .stage-fallback, .da-blueprint .stage-start { display: none !important; }
+.da-blueprint .hero .stage { height: 380px; width: 760px; max-width: 100%; background: url(/iso/home.svg) center / contain no-repeat; }
+.da-blueprint [data-page="tools"] .hero .stage { background-image: url(/iso/tools.svg); height: 440px; }
+.da-blueprint .tool-page:not([data-page="tools"]) .hero .stage { background-image: url(/iso/tools.svg); height: 300px; }
+
+/* ---------- surfaces ---------- */
+.da-blueprint .section { border-bottom: 1.5px solid var(--line); }
+.da-blueprint .glass, .da-blueprint .tool-card, .da-blueprint .use-case, .da-blueprint .home-routes > a, .da-blueprint .use-case:first-child {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: none !important;
+  transition: transform .18s ease-out, box-shadow .18s ease-out;
+}
+.da-blueprint .glass:after, .da-blueprint .tool-card:before, .da-blueprint .flow-back:after { display: none; }
+.da-blueprint :is(a.glass, .tool-card, .use-case, .home-routes > a):hover { border-color: var(--ink); transform: translate(-2px, -2px); box-shadow: var(--shadow-hover); }
+.da-blueprint .use-case:first-child { background: var(--sheet); }
+.da-blueprint :is(.use-case, .home-routes, .tool-card) :is(p, .line, p.body) { color: var(--body); }
+.da-blueprint .tool-card .line { color: var(--ink); font-weight: 500; }
+.da-blueprint :is(.use-case-top, .home-routes, .tool-card, .flow-card) small, .da-blueprint .tool-card .note, .da-blueprint .use-case-footer small { color: var(--fine); }
+.da-blueprint .use-case-footer, .da-blueprint .tool-links { border-color: var(--line); color: var(--ink); }
+.da-blueprint .use-case-footer a, .da-blueprint .tool-links a, .da-blueprint .inline-link, .da-blueprint .home #flow .inline-link { color: var(--accent-ink); font-weight: 600; }
+.da-blueprint .use-case-footer a:hover, .da-blueprint .tool-links a:hover, .da-blueprint .inline-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.da-blueprint .repo-private, .da-blueprint .repo-unavailable { color: var(--fine); opacity: 1; }
+
+/* Unicode glyphs stood in for icons: draw one isometric block per tool instead. */
+.da-blueprint :is(.tool-glyph, .flow-glyph, .family-glyph) {
+  display: inline-block; width: 26px; min-width: 26px; height: 26px; flex: none; font-size: 0 !important; color: transparent !important; text-shadow: none !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 2 23 7.5 13 13 3 7.5Z' fill='%23a99bff' stroke='%2317162a' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M3 7.5 13 13v11L3 18.5Z' fill='%237d6ef2' stroke='%2317162a' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M23 7.5 13 13v11l10-5.5Z' fill='%236c5cf0' stroke='%2317162a' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.da-blueprint .status, .da-blueprint .chip { color: var(--ink); background: var(--accent-wash); border: 1.5px solid var(--ink); border-radius: var(--radius-small); }
+
+/* terminals and commands stay dark, as in the videos */
+.da-blueprint .tool-card .cmd, .da-blueprint .command, .da-blueprint .install pre, .da-blueprint .receipt pre, .da-blueprint .terminal, .da-blueprint .shell {
+  background: var(--ink); color: #e9e6ff; border: 1.5px solid var(--ink); border-radius: var(--radius-small);
+}
+.da-blueprint .tool-card .cmd:before, .da-blueprint .command code:before { color: var(--accent-ink); color: #a99bff; }
+
+/* the role grid (Observe / Explain / ...) */
+.da-blueprint .flow-cards { background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: var(--shadow); }
+.da-blueprint .flow-front { background: none; border-color: var(--line); }
+.da-blueprint .flow-back { background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: var(--shadow-hover); }
+.da-blueprint .flow-card strong { color: var(--ink); font-weight: 700; }
+.da-blueprint .flow-back small { color: var(--accent-ink); }
+.da-blueprint :is(.flow-description, .flow-detail) { color: var(--body); }
+
+/* overview facts: the side bar becomes a full rule, per the craft floor */
+.da-blueprint .overview-facts > div { border-left: 0 !important; border-top: 1.5px solid var(--ink); padding-left: 0 !important; padding-top: 16px; }
+.da-blueprint .overview-facts dt { color: var(--ink); font-weight: 700; }
+.da-blueprint .overview-facts dd { color: var(--body); }
+
+/* ---------- actions ---------- */
+.da-blueprint .primary, .da-blueprint .secondary { border-radius: var(--radius-control); font-weight: 600; transition: transform .15s ease-out, box-shadow .15s ease-out, background .15s; }
+.da-blueprint .primary { color: #fff; background: var(--accent); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.da-blueprint .primary:hover { background: var(--accent-ink); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.da-blueprint .primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.da-blueprint .secondary { color: var(--ink); background: var(--sheet); border: 1.5px solid var(--ink); backdrop-filter: none; }
+.da-blueprint .secondary:hover { background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+
+/* ---------- final section and footer ---------- */
+.da-blueprint .start { background: none; }
+.da-blueprint .start h2 { font-size: clamp(40px, 5vw, 60px); }
+.da-blueprint footer { color: var(--muted); border-top: 1.5px solid var(--ink); }
+.da-blueprint footer .logo { color: var(--ink); }
+.da-blueprint footer a:hover { color: var(--accent-ink); }
+
+/* reveal: already visible, a short rise (exponential ease-out) */
+.da-blueprint .reveal { transition-duration: .5s; transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
+
+/* mobile menu */
+.da-blueprint .nav-menu { background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: var(--shadow); }
+.da-blueprint .nav-toggle span { background: var(--ink); }
+@media (max-width: 600px) {
+  .da-blueprint .hero .stage { height: 260px; }
+  .da-blueprint h1 { font-size: clamp(44px, 12vw, 64px); }
+}
+
+/* the role grid: no hover-only content on paper, so the cards stay short */
+.da-blueprint .flow-card { height: 220px; }
+.da-blueprint .flow-glyph { width: 30px; height: 30px; margin-bottom: 26px; }
+/* the videos' signature: the second line of a title in violet */
+.da-blueprint h2 .second { color: var(--accent); }

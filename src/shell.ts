@@ -45,7 +45,8 @@ export function head(page: SitePage) {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="627" />
     <meta name="twitter:card" content="summary_large_image" />
-    ${['/src/style.css', ...page.css].map((href) => `<link rel="stylesheet" href="${href}" />`).join('\n    ')}
+    ${['/src/style.css', ...page.css, '/src/themes/blueprint.css'].map((href) => `<link rel="stylesheet" href="${href}" />`).join('\n    ')}
+    <script>/* art-direction test: ?da=blueprint turns it on, ?da=off back off */try{const q=new URLSearchParams(location.search).get('da');if(q)q==='off'?localStorage.removeItem('da'):localStorage.setItem('da',q);if(localStorage.getItem('da')==='blueprint')document.documentElement.classList.add('da-blueprint')}catch{}</script>
     <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/tools/atfq/book/*"}}]},"eagerness":"moderate"}]}</script>
     <noscript><style>:root .reveal { opacity: 1; transform: none; } :root .stage-fallback { display: block; }</style></noscript>
   </head>`
@@ -57,7 +58,7 @@ export function toolPage(page: SitePage) {
   return `<!doctype html>
 <html lang="${page.lang}">
   ${head(page)}
-  <body class="tool-page">
+  <body class="tool-page" data-page="${page.key.replace(/-fr$/, '')}">
     <a class="skip" href="#main">${words[page.lang].skip}</a>
     <canvas id="scene" aria-hidden="true"></canvas>
     <header class="nav site-nav" id="nav"></header>
