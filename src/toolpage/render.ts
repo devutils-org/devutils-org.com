@@ -213,7 +213,7 @@ const sections: Renderers = {
 
   start: (s, tool) => html`
     <section class="section start" id="start" data-scene="start">
-      <div class="stage stage-start" aria-hidden="true"></div>
+      <div class="stage stage-start" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /></div>
       <p class="eyebrow">${s.eyebrow}</p>
       <h2>${s.title[0]}<br />${s.title[1]}</h2>
       <p>${s.text}</p>
@@ -306,7 +306,7 @@ export function toolPageHtml(page: Page) {
     <span>${tool.name} · ${page.footer ?? tool.line}</span>
     ${LIBRARY_PUBLISHED ? `<a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>` : ''}
     <a href="${route(pageOf('contributions', tool.lang))}">Contributions</a>
-    ${repoLink(tool, page.licensePath ?? '', `${tool.license || w.repository} ${icon('arrow-up-right')}`)}`,
+    ${tool.repoPrivate ? `<span class="repo-private">${w.card.repoPrivate}</span>` : repoLink(tool, page.licensePath ?? '', `${page.repoLabel ?? (tool.license || w.repository)} ${icon('arrow-up-right')}`)}`,
   }
 }
 

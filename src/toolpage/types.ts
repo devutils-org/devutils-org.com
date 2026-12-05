@@ -120,4 +120,7 @@ export interface Page {
   footer?: string
   // where the footer's licence link points in the repository
   licensePath?: string
+  // the footer's repository link text, in place of the licence (contribution
+  // records link the upstream project, whose licence is not the site's)
+  repoLabel?: string
 }

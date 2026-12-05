@@ -16,11 +16,11 @@ export function renderPractice(toolId: string, lang: Lang = 'en') {
     <div class="capture-tabs glass" role="tablist" aria-label="${w.targets}">
       ${stories.map((story, i) => `<button type="button" role="tab" id="practice-tab-${i}" aria-controls="practice-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${escape(story.target)}</button>`).join('')}
     </div>
-    ${stories.map((story, i) => `<article class="practice-story glass" role="tabpanel" tabindex="0" id="practice-panel-${i}" aria-labelledby="practice-tab-${i}" ${i ? 'hidden' : ''}>
+    ${stories.map((story, i) => `<div class="practice-story glass" role="tabpanel" tabindex="0" id="practice-panel-${i}" aria-labelledby="practice-tab-${i}" ${i ? 'hidden' : ''}>
       <header><small>${escape(story.kind)}</small><h3>${escape(story.title)}</h3></header>
       <dl>${[[w.problem, story.problem], [w.finding, story.finding], [w.result, story.outcome]].map(([label, text]) => `<div><dt>${label}</dt><dd>${escape(text ?? '')}</dd></div>`).join('')}</dl>
       <footer class="practice-evidence"><p>${escape(story.limit)}</p><small>${escape(story.evidence)}</small>${story.link ? `<a class="inline-link" href="${escape(story.link[0])}">${escape(story.link[1])} →</a>` : ''}</footer>
-    </article>`).join('')}
+    </div>`).join('')}
   </section>`
 }
 
