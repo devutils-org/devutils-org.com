@@ -23,6 +23,11 @@ export const universes = [
   ['poster', 'Poster'],
   ['panel', 'Panel'],
   ['friendly', 'Friendly'],
+  ['film', 'Film'],
+  ['spec', 'Spec sheet'],
+  ['collage', 'Collage'],
+  ['index', 'Index'],
+  ['scrap', 'Scrapbook'],
 ] as const
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
