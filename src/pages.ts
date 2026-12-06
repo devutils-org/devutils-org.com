@@ -291,7 +291,7 @@ const written: Page[] = [
     key: 'library-history', file: 'library/history/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'history',
     title: 'History — How the computing stack was built · devutils',
     description: 'How the computing stack was built, in order: from the first formal logic to language models, each event with its layer, its people and a source.',
-    fr: { title: 'Histoire — Comment la pile informatique s’est construite · devutils', description: 'Comment la pile informatique s’est construite, dans l’ordre : de la première logique formelle aux modèles de langage, avec couche, personnes et source.' },
+    fr: { title: 'Histoire — Comment s’est construite la pile informatique', description: 'Comment la pile informatique s’est construite, dans l’ordre : de la première logique formelle aux modèles de langage, avec couche, personnes et source.' },
   },
   {
     key: 'library-figures', file: 'library/figures/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'figures',

@@ -24,7 +24,7 @@ function mix(a: string, b: string, t: number) {
 }
 export function colorOf(id: string) {
   if (id === 'foundations') return '#e6fbff'
-  if (id === 'security') return '#f2d58a'
+  if (id === 'security') return '#9fe8c2'
   const i = stack.findIndex((l) => l.id === id)
   const x = (i / (stack.length - 1)) * (ramp.length - 1)
   const k = Math.min(Math.floor(x), ramp.length - 2)

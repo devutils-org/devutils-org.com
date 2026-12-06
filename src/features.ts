@@ -12,4 +12,4 @@ export const LIBRARY_PUBLISHED = false
 // order and its figures, at /library/. Built and previewable, but kept out of
 // search engines, the sitemap and the navigation until it is published; the
 // earlier library above stays set aside, sources untouched.
-export const STACK_PUBLISHED = false
+export const STACK_PUBLISHED = true
