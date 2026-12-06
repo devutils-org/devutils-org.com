@@ -97,10 +97,10 @@ export const tools: Tool[] = [
     glyph: '◴',
     verb: 'Schedule',
     color: '#d08cff',
-    line: 'An experimental Linux CPU scheduler.',
+    line: 'Your window stays smooth, even at full load.',
     body:
-      'Loaded through sched_ext and driven from Rust, it classifies every task from eBPF counters and lets interactive work ' +
-      'go ahead of computation. Measured against EEVDF, with its gains and its losses.',
+      'An experimental Linux CPU scheduler: it recognizes the tasks that must respond and lets them go first. ' +
+      'Measured against EEVDF on two machines, with its gains and its costs.',
     step: 'Keep the machine responsive under load: interactive tasks go ahead of computation, and the kernel falls back to EEVDF if Aegis stops.',
     flowDetail: 'Observe each task with eBPF counters, classify it as interactive, CPU-bound or I/O, then act on wakeup. One machine, Linux 6.12 or later, root required.',
     status: 'Experimental',
@@ -111,10 +111,10 @@ export const tools: Tool[] = [
     repoPrivate: true,
     fr: {
       verb: 'Ordonnancer',
-      line: 'Un ordonnanceur CPU Linux expérimental.',
+      line: 'Votre fenêtre reste fluide, même à pleine charge.',
       body:
-        'Chargé via sched_ext et piloté depuis Rust, il classe chaque tâche à partir de compteurs eBPF et fait passer le travail interactif ' +
-        'devant le calcul. Mesuré face à EEVDF, avec ses gains et ses pertes.',
+        'Un ordonnanceur CPU Linux expérimental : il reconnaît les tâches qui doivent répondre et les fait passer d’abord. ' +
+        'Mesuré face à EEVDF sur deux machines, avec ses gains et ses coûts.',
       step: 'Garder la machine réactive sous charge : les tâches interactives passent devant le calcul, et le noyau revient à EEVDF si Aegis s’arrête.',
       flowDetail: 'Observer chaque tâche avec des compteurs eBPF, la classer interactive, calcul ou E/S, puis agir au réveil. Une machine, Linux 6.12 ou plus récent, droits root nécessaires.',
       status: 'Expérimental',
