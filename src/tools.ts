@@ -32,6 +32,7 @@ export const ORG = 'devutils-org'
 export const ORG_URL = `https://github.com/${ORG}`
 
 export const tools: Tool[] = [
+  // in the order the site shows them: the four to start with, then the others
   {
     id: 'omn',
     name: 'Omniscient',
@@ -62,35 +63,6 @@ export const tools: Tool[] = [
     },
   },
   {
-    id: 'atfq',
-    name: 'ATFQ',
-    glyph: '?',
-    verb: 'Explain',
-    color: '#8fdcff',
-    line: 'A Linux companion for the terminal.',
-    body:
-      'Short answers first, your machine’s real state second, the deep “why” only if you want it. ' +
-      'Never runs your commands, never changes the system, never touches the network.',
-    step: 'Ask what a number means — free vs available, a zombie, a swap storm — and read it against your machine’s live state.',
-    flowDetail: 'Get a short answer first, then explore the deeper explanation. The embedded Linux companion works offline and never changes your system.',
-    status: 'v0.1',
-    statusNote: 'x86_64 + aarch64 binaries',
-    license: 'MIT / Apache-2.0',
-    command: 'atfq free --why',
-    repo: 'atfq',
-    fr: {
-      verb: 'Expliquer',
-      line: 'Un compagnon Linux pour le terminal.',
-      body:
-        'La réponse courte d’abord, l’état réel de votre machine ensuite, le « pourquoi » détaillé seulement si vous le voulez. ' +
-        'Il n’exécute jamais vos commandes, ne modifie jamais le système et ne touche jamais au réseau.',
-      step: 'Demander ce que veut dire un chiffre — mémoire libre ou disponible, un processus zombie, une tempête de swap — et le lire face à l’état de votre machine.',
-      flowDetail: 'Une réponse courte d’abord, puis l’explication approfondie. Le compagnon Linux intégré fonctionne hors ligne et ne modifie jamais votre système.',
-      status: 'v0.1',
-      statusNote: 'binaires x86_64 + aarch64',
-    },
-  },
-  {
     id: 'distroproof',
     name: 'distroproof',
     glyph: '⧉',
@@ -117,64 +89,6 @@ export const tools: Tool[] = [
       flowDetail: 'Comparer noyaux, bibliothèques et permissions sur une matrice de machines virtuelles. Lire les différences d’environnement à côté des résultats, au lieu de déboguer un échec sans contexte.',
       status: 'v0.1',
       statusNote: '20 images de distributions · étude de cas Omniscient : 27 défauts trouvés',
-    },
-  },
-  {
-    id: 'xpac',
-    name: 'xpac',
-    glyph: '▥',
-    verb: 'Reconcile',
-    color: '#aea0ff',
-    line: 'Package inventory, provenance and conservative plans.',
-    body:
-      'Lists what is installed and why, explains dependencies, and reconciles packages and dotfiles against a ' +
-      'declarative TOML profile — through a plan you can read, save and dry-run first.',
-    step: 'Know why each package is there, then converge the machine to a TOML profile through a plan you read before it runs.',
-    flowDetail: 'Inspect inventory and dependencies across seven package providers. Save or dry-run the plan, then explicitly confirm changes before execution.',
-    status: 'v0.1',
-    statusNote: 'seven native executors · signed release binaries',
-    license: 'MIT / Apache-2.0',
-    command: 'xpac plan -f system.toml',
-    repo: 'xpac',
-    fr: {
-      verb: 'Mettre en ordre',
-      line: 'L’inventaire des paquets, leur provenance et des plans prudents.',
-      body:
-        'Liste ce qui est installé et pourquoi, explique les dépendances, et aligne paquets et fichiers de configuration sur un ' +
-        'profil TOML déclaratif — par un plan que vous pouvez lire, enregistrer et simuler d’abord.',
-      step: 'Savoir pourquoi chaque paquet est là, puis amener la machine à un profil TOML par un plan que vous lisez avant qu’il s’exécute.',
-      flowDetail: 'Inspecter l’inventaire et les dépendances de sept gestionnaires de paquets. Enregistrer ou simuler le plan, puis confirmer explicitement les changements avant leur exécution.',
-      status: 'v0.1',
-      statusNote: 'sept exécuteurs natifs · binaires de release signés',
-    },
-  },
-  {
-    id: 'vmanyware',
-    name: 'VMAnyware',
-    glyph: '◰',
-    verb: 'Provision',
-    color: '#c38aff',
-    line: 'Reproducible environments on your own Proxmox homelab.',
-    body:
-      'Define an environment once, provision it on Proxmox, then manage and reach it from desktop or mobile. ' +
-      'A native client and a self-hosted control plane.',
-    step: 'Describe an environment once, provision it on your own Proxmox host, and reach it over SSH from desktop or phone.',
-    flowDetail: 'Native/generated-provider checks cover provisioning, lifecycle, SSH and recovery. Declared packages/final snapshots and recorded stage views pass joined Linux native journeys with explicit review. Current Android runtime and real homelab acceptance remain open.',
-    status: 'In development',
-    statusNote: 'native/API workflows tested · real homelab acceptance pending',
-    license: 'MIT / Apache-2.0',
-    command: null,
-    repo: 'VMAnyware',
-    fr: {
-      verb: 'Déployer',
-      line: 'Des environnements reproductibles sur votre propre homelab Proxmox.',
-      body:
-        'Décrivez un environnement une fois, créez-le sur Proxmox, puis gérez-le et accédez-y depuis votre ordinateur ou votre téléphone. ' +
-        'Une application native et un serveur de contrôle hébergé chez vous.',
-      step: 'Décrire un environnement une fois, le créer sur votre propre serveur Proxmox, et s’y connecter en SSH depuis l’ordinateur ou le téléphone.',
-      flowDetail: 'Les parcours natifs et les tests avec fournisseur simulé couvrent création, cycle de vie, SSH et reprise. Paquets, snapshot final et lecture des étapes passent les parcours Linux natifs avec revue explicite. L’APK actuel et le homelab réel restent à valider.',
-      status: 'En développement',
-      statusNote: 'parcours natifs/API testés · validation réelle en attente',
     },
   },
   {
@@ -235,6 +149,93 @@ export const tools: Tool[] = [
       flowDetail: 'Une exécution construit la pile en conteneurs, chauffe, mesure, puis vérifie la campagne face à son budget avant de publier des résultats statiques. Les chiffres de référence sont mesurés sous Linux.',
       status: 'Prototype',
       statusNote: 'campagne pilote publiée · 9 exécutions sur 9 dans le budget',
+    },
+  },
+  {
+    id: 'atfq',
+    name: 'ATFQ',
+    glyph: '?',
+    verb: 'Explain',
+    color: '#8fdcff',
+    line: 'A Linux companion for the terminal.',
+    body:
+      'Short answers first, your machine’s real state second, the deep “why” only if you want it. ' +
+      'Never runs your commands, never changes the system, never touches the network.',
+    step: 'Ask what a number means — free vs available, a zombie, a swap storm — and read it against your machine’s live state.',
+    flowDetail: 'Get a short answer first, then explore the deeper explanation. The embedded Linux companion works offline and never changes your system.',
+    status: 'v0.1',
+    statusNote: 'x86_64 + aarch64 binaries',
+    license: 'MIT / Apache-2.0',
+    command: 'atfq free --why',
+    repo: 'atfq',
+    fr: {
+      verb: 'Expliquer',
+      line: 'Un compagnon Linux pour le terminal.',
+      body:
+        'La réponse courte d’abord, l’état réel de votre machine ensuite, le « pourquoi » détaillé seulement si vous le voulez. ' +
+        'Il n’exécute jamais vos commandes, ne modifie jamais le système et ne touche jamais au réseau.',
+      step: 'Demander ce que veut dire un chiffre — mémoire libre ou disponible, un processus zombie, une tempête de swap — et le lire face à l’état de votre machine.',
+      flowDetail: 'Une réponse courte d’abord, puis l’explication approfondie. Le compagnon Linux intégré fonctionne hors ligne et ne modifie jamais votre système.',
+      status: 'v0.1',
+      statusNote: 'binaires x86_64 + aarch64',
+    },
+  },
+  {
+    id: 'vmanyware',
+    name: 'VMAnyware',
+    glyph: '◰',
+    verb: 'Provision',
+    color: '#c38aff',
+    line: 'Reproducible environments on your own Proxmox homelab.',
+    body:
+      'Define an environment once, provision it on Proxmox, then manage and reach it from desktop or mobile. ' +
+      'A native client and a self-hosted control plane.',
+    step: 'Describe an environment once, provision it on your own Proxmox host, and reach it over SSH from desktop or phone.',
+    flowDetail: 'Native/generated-provider checks cover provisioning, lifecycle, SSH and recovery. Declared packages/final snapshots and recorded stage views pass joined Linux native journeys with explicit review. Current Android runtime and real homelab acceptance remain open.',
+    status: 'In development',
+    statusNote: 'native/API workflows tested · real homelab acceptance pending',
+    license: 'MIT / Apache-2.0',
+    command: null,
+    repo: 'VMAnyware',
+    fr: {
+      verb: 'Déployer',
+      line: 'Des environnements reproductibles sur votre propre homelab Proxmox.',
+      body:
+        'Décrivez un environnement une fois, créez-le sur Proxmox, puis gérez-le et accédez-y depuis votre ordinateur ou votre téléphone. ' +
+        'Une application native et un serveur de contrôle hébergé chez vous.',
+      step: 'Décrire un environnement une fois, le créer sur votre propre serveur Proxmox, et s’y connecter en SSH depuis l’ordinateur ou le téléphone.',
+      flowDetail: 'Les parcours natifs et les tests avec fournisseur simulé couvrent création, cycle de vie, SSH et reprise. Paquets, snapshot final et lecture des étapes passent les parcours Linux natifs avec revue explicite. L’APK actuel et le homelab réel restent à valider.',
+      status: 'En développement',
+      statusNote: 'parcours natifs/API testés · validation réelle en attente',
+    },
+  },
+  {
+    id: 'xpac',
+    name: 'xpac',
+    glyph: '▥',
+    verb: 'Reconcile',
+    color: '#aea0ff',
+    line: 'Package inventory, provenance and conservative plans.',
+    body:
+      'Lists what is installed and why, explains dependencies, and reconciles packages and dotfiles against a ' +
+      'declarative TOML profile — through a plan you can read, save and dry-run first.',
+    step: 'Know why each package is there, then converge the machine to a TOML profile through a plan you read before it runs.',
+    flowDetail: 'Inspect inventory and dependencies across seven package providers. Save or dry-run the plan, then explicitly confirm changes before execution.',
+    status: 'v0.1',
+    statusNote: 'seven native executors · signed release binaries',
+    license: 'MIT / Apache-2.0',
+    command: 'xpac plan -f system.toml',
+    repo: 'xpac',
+    fr: {
+      verb: 'Mettre en ordre',
+      line: 'L’inventaire des paquets, leur provenance et des plans prudents.',
+      body:
+        'Liste ce qui est installé et pourquoi, explique les dépendances, et aligne paquets et fichiers de configuration sur un ' +
+        'profil TOML déclaratif — par un plan que vous pouvez lire, enregistrer et simuler d’abord.',
+      step: 'Savoir pourquoi chaque paquet est là, puis amener la machine à un profil TOML par un plan que vous lisez avant qu’il s’exécute.',
+      flowDetail: 'Inspecter l’inventaire et les dépendances de sept gestionnaires de paquets. Enregistrer ou simuler le plan, puis confirmer explicitement les changements avant leur exécution.',
+      status: 'v0.1',
+      statusNote: 'sept exécuteurs natifs · binaires de release signés',
     },
   },
   {

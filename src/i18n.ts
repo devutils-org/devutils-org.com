@@ -33,7 +33,6 @@ const en = {
     result: 'Result',
   },
   card: {
-    landing: 'Landing page',
     soon: 'Landing page · soon',
     repoPrivate: 'Repository · private',
   },
@@ -77,7 +76,6 @@ const fr: Words = {
     result: 'Résultat',
   },
   card: {
-    landing: 'Page de l’outil',
     soon: 'Page de l’outil · bientôt',
     repoPrivate: 'Dépôt · privé',
   },
