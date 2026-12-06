@@ -215,7 +215,7 @@ const sections: Renderers = {
     <section class="section start" id="start" data-scene="start">
       <p class="eyebrow">${s.eyebrow}</p>
       <h2>${s.title[0]}<br />${s.title[1]}</h2>
-      <p>${s.text}</p>
+      ${s.text ? `<p>${s.text}</p>` : ''}
       ${(s.command ? [] : (s.installs ?? (s.install ? [{ label: s.installLabel ?? '', code: s.install } as Install] : []))).filter(b => b.code.trim())
         .map(
           (b, i) => html`

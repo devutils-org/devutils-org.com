@@ -34,7 +34,6 @@ export const fragment = (shape: Shape) => /* glsl */ `
   uniform mat3 uInvRot;   // world → mark
   uniform vec2 uPointer;  // pointer, in mark units from the centre
   uniform float uState;   // 0: the mark; 1: scattered by the pointer
-  uniform float uLight;   // 1 in the light theme: smoked glass, grey and see-through
 
   const vec3 BG = vec3(0.0196, 0.0196, 0.0275);
   const vec3 CYAN = vec3(0.51, 0.91, 1.0);
@@ -159,13 +158,7 @@ export const fragment = (shape: Shape) => /* glsl */ `
       if (cover > 0.0) {
         vec3 c = shade(ro + rd * (hit > 0.0 ? hit : tMin), rd, q, px);
         c += (hash(gl_FragCoord.xy + uTime) - 0.5) / 255.0; // dither the gradients
-        if (uLight > 0.5) {
-          // the same light and shade, without colour, on a dark grey; 70 % opaque
-          float l = clamp(dot(c, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-          c = vec3(0.05 + 0.6 * l * l * l); // dark body, bright reflections
-          float alpha = 0.55 + 0.35 * l; // see-through where it is dark
-          col = vec4(c * cover * alpha, cover * alpha);
-        } else col = vec4(c * cover, cover);
+        col = vec4(c * cover, cover);
       }
     }
     gl_FragColor = col;
@@ -341,7 +334,7 @@ export function createScene({ canvas, shape: shapeName = 'mark', reducedMotion =
       if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) return
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fallback(gl.getProgramInfoLog(prog))
       gl.useProgram(prog)
-      u = Object.fromEntries(['uCenter', 'uScale', 'uTime', 'uAngle', 'uInvRot', 'uPointer', 'uState', 'uLight'].map((n) => [n, gl.getUniformLocation(prog, n)]))
+      u = Object.fromEntries(['uCenter', 'uScale', 'uTime', 'uAngle', 'uInvRot', 'uPointer', 'uState'].map((n) => [n, gl.getUniformLocation(prog, n)]))
     }
     const dt = then === null ? 0 : Math.min((now - then) / 1000, 0.05)
     then = now
@@ -438,7 +431,6 @@ export function createScene({ canvas, shape: shapeName = 'mark', reducedMotion =
     gl.uniformMatrix3fv(u.uInvRot, false, invRot)
     gl.uniform2f(u.uPointer, cur.px, cur.py)
     gl.uniform1f(u.uState, cur.state)
-    gl.uniform1f(u.uLight, document.documentElement.dataset.theme === 'light' ? 1 : 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }

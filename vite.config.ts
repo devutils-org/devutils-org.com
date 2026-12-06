@@ -4,7 +4,6 @@ import { libraryPlugin } from './src/library/plugin.ts'
 import { LIBRARY_PUBLISHED } from './src/features.ts'
 import { globalNavigation } from './src/navigation.ts'
 import { pages } from './src/pages.ts'
-import { lightTheme } from './src/light-theme.ts'
 import { head, toolPage } from './src/shell.ts'
 
 // Each page's <head>, and a tool page's whole document, from src/pages.ts
@@ -29,7 +28,6 @@ function pageShells(): Plugin {
 // One entry per page of src/pages.ts.
 export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
-  css: { postcss: { plugins: [lightTheme()] } },
   plugins: [pageShells(), ...(LIBRARY_PUBLISHED ? [libraryPlugin()] : [])],
   build: {
     chunkSizeWarningLimit: 800,

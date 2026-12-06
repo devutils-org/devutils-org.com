@@ -88,8 +88,10 @@ export type Section =
   // the tool's "In practice" stories (src/practice/cases.ts), here rather than before `start`
   | { type: 'practice'; scene?: undefined; wire?: undefined; mark?: undefined }
   | (Base &
-      Heading & {
+      Omit<Heading, 'text'> & {
         type: 'start'
+        // what to do first; the closing section may go without it
+        text?: string
         small: string
         // the install blocks: several, or one from installLabel and install
         installs?: Install[]

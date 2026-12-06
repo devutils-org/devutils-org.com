@@ -169,8 +169,6 @@ requests:
       scene: 'start',
       eyebrow: 'GET STARTED / OPEN SOURCE',
       title: ['See beyond', 'the surface.'],
-      text: 'Download the archive for your C library, run <code>omn list</code> to see what this machine can serve, then point <code>omn top</code> at your program. eBPF sources need capabilities and suitable kernel settings.',
-      command: omn.command ?? undefined,
       actions: `${repoLink(omn, '/blob/main/docs/install.md', `Install Omniscient <span>${icon('arrow-up-right')}</span>`, 'primary')}
         ${repoLink(omn, '/tree/main/docs', 'Read the docs', 'secondary')}`,
       small: 'x86_64 archives: glibc 2.17+ or musl · Rust 1.82+ to build · availability is probed per source',
