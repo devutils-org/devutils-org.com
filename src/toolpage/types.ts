@@ -4,6 +4,7 @@
 
 import type { Tool } from '../tools.ts'
 import type { Lang } from '../i18n.ts'
+import type { ShapeName } from '../shapes.ts'
 
 // where the glass mark goes while a section holds the middle of the viewport
 export interface SceneState {
@@ -70,7 +71,8 @@ export interface Install {
 export type Section =
   | (Base & Heading & { type: 'intro'; columns: [string, string][] })
   | (Base & Heading & { type: 'cards'; cards: { glyph: string; label: string; title: string; text: string; status?: string; tone?: 'ok' | 'wip' | 'no'; cmd?: string }[] })
-  | (Base & Heading & { type: 'flow'; steps: FlowStep[]; fine?: string })
+  // stage: a glass shape beside the heading, the page's only 3D
+  | (Base & Heading & { type: 'flow'; steps: FlowStep[]; fine?: string; stage?: ShapeName })
   | (Base & Heading & { type: 'terminal'; tabs: TerminalTab[]; fine?: string; pre?: string; size?: string; after?: string })
   | (Base & Heading & { type: 'table'; head: string[]; rows: string[][]; fine?: string })
   | (Base & Heading & { type: 'receipts'; cards: { label: string; title: string; text: string; pre?: string }[] })

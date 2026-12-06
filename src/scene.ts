@@ -24,6 +24,54 @@ export const vertexShader = /* glsl */ `
   }
 `
 
+// the glass itself, shared by the raymarched shapes and the meshes: the
+// lights behind it, refracted, two strip reflections and an edge tint.
+// Needs uTime declared before it.
+const glassGLSL = /* glsl */ `
+  const vec3 BG = vec3(0.0196, 0.0196, 0.0275);
+  const vec3 CYAN = vec3(0.51, 0.91, 1.0);
+  const vec3 VIOLET = vec3(0.72, 0.63, 1.0);
+  const vec3 TINT = vec3(0.957, 0.937, 0.98);
+
+  // the backdrop, in mark units around the mark: what the CSS lights layer
+  // draws behind the canvas (LIGHTS, below), seen here through the glass
+  vec3 backdrop(vec2 q) {
+    vec2 a = vec2(-0.55, 0.4);
+    vec2 b = vec2(0.65, -0.35);
+    vec3 c = BG;
+    c += CYAN * 0.15 * exp(-dot(q - a, q - a) * 0.8);
+    c += VIOLET * 0.17 * exp(-dot(q - b, q - b) * 0.7);
+    c += mix(CYAN, VIOLET, 0.5) * 0.045 * exp(-abs(length(q) - 1.18) * 5.0);
+    return c;
+  }
+
+  // the glass at point p with normal n, seen along rd; isDisc tints a part
+  vec3 glassShade(vec3 p, vec3 n, vec3 rd, vec2 q, float isDisc) {
+    float cosi = clamp(dot(n, -rd), 0.0, 1.0);
+    float fr = pow(1.0 - cosi, 3.0);
+
+    // refraction: the backdrop seen through the glass, a little frosted
+    vec2 o = refract(rd, n, 1.0 / 1.45).xy * 0.5;
+    o *= min(1.0, 0.35 / max(length(o), 1e-4)); // no jumps at grazing angles
+    vec3 through = (backdrop(q + o) + backdrop(q + o * 1.15 + 0.03) + backdrop(q + o * 0.85 - 0.03)) / 3.0;
+    // mostly clear: a faint tint, darker where the light crosses more glass
+    vec3 glass = through * mix(1.05, 0.9, cosi) + TINT * mix(0.03, 0.045, isDisc);
+
+    // reflections: two soft strip lights and a key highlight
+    vec3 rl = reflect(rd, n);
+    float s1 = smoothstep(0.6, 1.0, dot(rl, normalize(vec3(-0.6, 0.75, 0.35))));
+    float s2 = smoothstep(0.7, 1.0, dot(rl, normalize(vec3(0.75, -0.35, 0.5))));
+    float key = pow(max(dot(rl, normalize(vec3(0.25, 0.55, 0.8))), 0.0), 40.0);
+    vec3 refl = CYAN * s1 * 0.6 + VIOLET * s2 * 0.55 + vec3(key) * 0.8;
+
+    // a soft tint on the edges, drifting slowly across the shape
+    vec3 film = mix(CYAN, VIOLET, 0.5 + 0.5 * sin(uTime * 0.3 + p.x * 1.2 - p.y * 0.8));
+
+    return glass + refl * (0.3 + fr * 0.9) + film * fr * 0.75;
+  }
+
+`
+
 export const fragment = (shape: Shape) => /* glsl */ `
   precision highp float;
 
@@ -35,10 +83,6 @@ export const fragment = (shape: Shape) => /* glsl */ `
   uniform vec2 uPointer;  // pointer, in mark units from the centre
   uniform float uState;   // 0: the mark; 1: scattered by the pointer
 
-  const vec3 BG = vec3(0.0196, 0.0196, 0.0275);
-  const vec3 CYAN = vec3(0.51, 0.91, 1.0);
-  const vec3 VIOLET = vec3(0.72, 0.63, 1.0);
-  const vec3 TINT = vec3(0.957, 0.937, 0.98);
 
   float smin(float a, float b, float k) {
     float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
@@ -85,43 +129,13 @@ export const fragment = (shape: Shape) => /* glsl */ `
       k.yxy * map(p + k.yxy) + k.xxx * map(p + k.xxx));
   }
 
-  // the backdrop, in mark units around the mark: what the CSS lights layer
-  // draws behind the canvas (LIGHTS, below), seen here through the glass
-  vec3 backdrop(vec2 q) {
-    vec2 a = vec2(-0.55, 0.4);
-    vec2 b = vec2(0.65, -0.35);
-    vec3 c = BG;
-    c += CYAN * 0.15 * exp(-dot(q - a, q - a) * 0.8);
-    c += VIOLET * 0.17 * exp(-dot(q - b, q - b) * 0.7);
-    c += mix(CYAN, VIOLET, 0.5) * 0.045 * exp(-abs(length(q) - 1.18) * 5.0);
-    return c;
-  }
+  ${glassGLSL}
 
   vec3 shade(vec3 p, vec3 rd, vec2 q, float px) {
     float isDisc;
     map(p, isDisc); // the shape's id: a light tint on that part
     vec3 n = normalAt(p, max(0.001, 0.75 * px));
-    float cosi = clamp(dot(n, -rd), 0.0, 1.0);
-    float fr = pow(1.0 - cosi, 3.0);
-
-    // refraction: the backdrop seen through the glass, a little frosted
-    vec2 o = refract(rd, n, 1.0 / 1.45).xy * 0.5;
-    o *= min(1.0, 0.35 / max(length(o), 1e-4)); // no jumps at grazing angles
-    vec3 through = (backdrop(q + o) + backdrop(q + o * 1.15 + 0.03) + backdrop(q + o * 0.85 - 0.03)) / 3.0;
-    // mostly clear: a faint tint, darker where the light crosses more glass
-    vec3 glass = through * mix(1.05, 0.9, cosi) + TINT * mix(0.03, 0.045, isDisc);
-
-    // reflections: two soft strip lights and a key highlight
-    vec3 rl = reflect(rd, n);
-    float s1 = smoothstep(0.6, 1.0, dot(rl, normalize(vec3(-0.6, 0.75, 0.35))));
-    float s2 = smoothstep(0.7, 1.0, dot(rl, normalize(vec3(0.75, -0.35, 0.5))));
-    float key = pow(max(dot(rl, normalize(vec3(0.25, 0.55, 0.8))), 0.0), 40.0);
-    vec3 refl = CYAN * s1 * 0.6 + VIOLET * s2 * 0.55 + vec3(key) * 0.8;
-
-    // a soft tint on the edges, drifting slowly across the shape
-    vec3 film = mix(CYAN, VIOLET, 0.5 + 0.5 * sin(uTime * 0.3 + p.x * 1.2 - p.y * 0.8));
-
-    return glass + refl * (0.3 + fr * 0.9) + film * fr * 0.75;
+    return glassShade(p, n, rd, q, isDisc);
   }
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -165,6 +179,80 @@ export const fragment = (shape: Shape) => /* glsl */ `
   }
 `
 
+// A mesh (shape.mesh) is drawn as triangles with the same glass: the vertex
+// shader turns it as the raymarcher would and projects it from the same
+// camera (D = 6, the plane z = 0 at uScale px a unit). It sways slowly at rest
+// and turns to the pointer when it is near (uState).
+export const meshVertex = /* glsl */ `
+  attribute vec3 position;
+  attribute vec3 normal;
+  uniform vec2 uCenter;
+  uniform float uScale;
+  uniform float uRes;
+  uniform mat3 uInvRot;
+  uniform float uTime;
+  uniform float uState;
+  uniform vec2 uPointer;
+  varying vec3 vP;
+  varying vec3 vN;
+  mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1, 0, 0, 0, c, s, 0, -s, c); }
+  mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0, -s, 0, 1, 0, s, 0, c); }
+  void main() {
+    float st = uState * uState * (3.0 - 2.0 * uState);
+    float yaw = mix(0.3 * sin(uTime * 0.32), clamp(-uPointer.x * 0.45, -0.6, 0.6), st);
+    float pitch = mix(0.05 * sin(uTime * 0.23), clamp(uPointer.y * 0.25, -0.3, 0.3), st);
+    mat3 toShape = rotX(pitch) * rotY(yaw) * uInvRot; // world → shape
+    mat3 toWorld = mat3(toShape[0][0], toShape[1][0], toShape[2][0], toShape[0][1], toShape[1][1], toShape[2][1], toShape[0][2], toShape[1][2], toShape[2][2]);
+    vec3 w = toWorld * position * 1.15 + vec3(0.0, 0.025 * sin(uTime * 0.9), 0.0);
+    vP = w;
+    vN = toWorld * normal;
+    vec2 q = w.xy * 6.0 / (6.0 - w.z);
+    gl_Position = vec4((uCenter + q * uScale) / uRes * 2.0 - 1.0, -w.z * 0.25, 1.0);
+  }
+`
+
+export const meshFragment = /* glsl */ `
+  precision highp float;
+  uniform vec2 uCenter;
+  uniform float uScale;
+  uniform float uTime;
+  varying vec3 vP;
+  varying vec3 vN;
+  ${glassGLSL}
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void main() {
+    vec2 q = (gl_FragCoord.xy - uCenter) / uScale;
+    vec3 rd = normalize(vP - vec3(0.0, 0.0, 6.0));
+    vec3 n = normalize(vN);
+    if (dot(n, rd) > 0.0) n = -n;
+    vec3 c = glassShade(vP, n, rd, q, 0.0);
+    c += (hash(gl_FragCoord.xy + uTime) - 0.5) / 255.0;
+    gl_FragColor = vec4(c, 1.0);
+  }
+`
+
+// a mesh file (scripts/suzanne.py): vertex and triangle counts, then int16
+// positions (unit radius), int8 normals and uint16 triangles, 4-byte aligned
+async function loadMesh(gl: WebGLRenderingContext, url: string) {
+  const buf = await (await fetch(url)).arrayBuffer()
+  const [nv, nt] = new Uint32Array(buf, 0, 2)
+  let at = 12
+  const pos = new Int16Array(buf, at, nv * 3); at += Math.ceil((nv * 6) / 4) * 4
+  const nor = new Int8Array(buf, at, nv * 3); at += Math.ceil((nv * 3) / 4) * 4
+  const idx = new Uint16Array(buf, at, nt * 3)
+  const vb = (data: ArrayBufferView, loc: number, type: number) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 3, type, true, 0, 0)
+  }
+  vb(pos, 0, gl.SHORT)
+  vb(nor, 1, gl.BYTE)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW)
+  return nt * 3
+}
+
 const damp = (a: number, b: number, rate: number, dt: number) => a + (b - a) * (1 - Math.exp(-rate * dt))
 
 // The lights behind the glass, as backdrop() draws them: two still glows and a
@@ -201,6 +289,7 @@ export function program(gl: WebGLRenderingContext, vs: string, fs: string) {
   gl.attachShader(p, compile(gl.VERTEX_SHADER, vs))
   gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs))
   gl.bindAttribLocation(p, 0, 'position')
+  gl.bindAttribLocation(p, 1, 'normal')
   gl.linkProgram(p)
   // Linking the raymarcher takes a while. Where the driver can do it on its
   // own thread, frames wait for it instead of the page freezing on it.
@@ -229,18 +318,27 @@ export interface SceneOptions {
 
 export function createScene({ canvas, shape: shapeName = 'mark', reducedMotion = false, res, scrollRes = 1, lights: withLights = true }: SceneOptions) {
   const shape = shapes[shapeName]
-  const context = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
+  const mesh = shape.mesh
+  // a mesh needs depth, and its edges antialiasing; the raymarcher does both itself
+  const context = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: !!mesh, depth: !!mesh, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
   if (!context) throw new Error('no hardware-accelerated WebGL')
   const gl: WebGLRenderingContext = context
   if (software(gl)) throw new Error('WebGL runs in software here')
-  const prog = program(gl, vertexShader, fragment(shape))
+  const prog = mesh ? program(gl, meshVertex, meshFragment) : program(gl, vertexShader, fragment(shape))
   const parallel = gl.getExtension('KHR_parallel_shader_compile')
   let u: Record<string, WebGLUniformLocation | null> | null = null // uniform locations, once the program is linked
-  // one triangle that covers the canvas
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0)
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0)
+  // one triangle that covers the canvas, or the mesh once it has loaded
+  let count = 0
+  if (mesh) {
+    loadMesh(gl, mesh).then((n) => (count = n), (err) => fallback(String(err)))
+    gl.enable(gl.DEPTH_TEST)
+  } else {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0)
+    count = 3
+  }
   gl.clearColor(0, 0, 0, 0)
 
   const lights = document.createElement('div')
@@ -330,11 +428,12 @@ export function createScene({ canvas, shape: shapeName = 'mark', reducedMotion =
   function frame(now: number) {
     if (stopped) return
     requestAnimationFrame(frame)
+    if (!count) return
     if (!u) {
       if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) return
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return fallback(gl.getProgramInfoLog(prog))
       gl.useProgram(prog)
-      u = Object.fromEntries(['uCenter', 'uScale', 'uTime', 'uAngle', 'uInvRot', 'uPointer', 'uState'].map((n) => [n, gl.getUniformLocation(prog, n)]))
+      u = Object.fromEntries(['uCenter', 'uScale', 'uTime', 'uAngle', 'uInvRot', 'uPointer', 'uState', 'uRes'].map((n) => [n, gl.getUniformLocation(prog, n)]))
     }
     const dt = then === null ? 0 : Math.min((now - then) / 1000, 0.05)
     then = now
@@ -431,8 +530,14 @@ export function createScene({ canvas, shape: shapeName = 'mark', reducedMotion =
     gl.uniformMatrix3fv(u.uInvRot, false, invRot)
     gl.uniform2f(u.uPointer, cur.px, cur.py)
     gl.uniform1f(u.uState, cur.state)
-    gl.clear(gl.COLOR_BUFFER_BIT)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (mesh) {
+      gl.uniform1f(u.uRes, canvas.width)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0)
+    } else {
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
   }
   requestAnimationFrame(frame)
 

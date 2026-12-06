@@ -121,7 +121,7 @@ requests:
       type: 'flow',
       id: 'workflow',
       scene: 'workflow',
-      mark: { opacity: 0.8 },
+      stage: 'suzanne',
       eyebrow: 'UN SCÉNARIO PRÉVU / SUZANNE',
       title: ['Une requête.', 'Chaque couche en vue.'],
       text: 'Demandez à un moteur de dessiner Suzanne en 3D et d’enregistrer l’image. Suivez chaque passage de relais à travers la machine.',

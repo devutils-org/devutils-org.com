@@ -46,7 +46,7 @@ for (const s of list) {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link failed')
   gl.useProgram(prog)
   const u = (n: string) => gl.getUniformLocation(prog, n)
-  const t = { mark: 0, omn: 0, distroproof: 9.3, xpac: 4.1, vmanyware: 3.6 }[s.shape]
+  const t = { mark: 0, omn: 0, distroproof: 9.3, xpac: 4.1, vmanyware: 3.6, suzanne: 0 }[s.shape]
   const [rx, ry] = shape.rot, b = ry + t * shape.spin
   const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(b), sy = Math.sin(b)
   gl.uniform2f(u('uCenter'), s.x, H - s.y)

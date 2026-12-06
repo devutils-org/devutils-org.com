@@ -15,6 +15,8 @@ export interface Shape {
   rot: [number, number]
   spin: number
   glsl: string
+  // a mesh file drawn instead of the distance function
+  mesh?: string
 }
 
 // The atfq mark, cut into six blocks — the ball (a sphere), the ring as four arcs, the
@@ -211,5 +213,16 @@ const vmanyware: Shape = {
     }`,
 }
 
-export const shapes = { mark, omn, distroproof, xpac, vmanyware }
+// Suzanne, Blender's test head, which the Omniscient scenario renders: the
+// mesh Blender adds with Add > Mesh > Monkey, subdivided twice
+// (scripts/suzanne.py → public/suzanne.bin), drawn in the same glass.
+const suzanne: Shape = {
+  bound: 1.35,
+  rot: [0, 0],
+  spin: 0,
+  glsl: '',
+  mesh: '/suzanne.bin',
+}
+
+export const shapes = { mark, omn, distroproof, xpac, vmanyware, suzanne }
 export type ShapeName = keyof typeof shapes

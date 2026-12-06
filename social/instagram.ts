@@ -188,7 +188,7 @@ function drawGlass(list: Placed[]) {
     // a pose: a moment of each shape's own slow motion, tilted as on the site.
     // Omniscient at time 0, as in the LinkedIn visual; distroproof when its
     // bead rests on the middle target (two seconds per target, 4 × 2.2 + 0.5).
-    const t = { omn: 0, mark: 0, distroproof: 9.3, xpac: 4.1, vmanyware: 3.6 }[look[s.id].shape]
+    const t = { omn: 0, mark: 0, distroproof: 9.3, xpac: 4.1, vmanyware: 3.6, suzanne: 0 }[look[s.id].shape]
     const [rx, ry] = shape.rot
     // the turn of the earlier pose, which faces the grid square on
     const b = ry + (look[s.id].shape === 'distroproof' ? 5.3 : t) * shape.spin

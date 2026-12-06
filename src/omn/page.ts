@@ -121,7 +121,7 @@ requests:
       type: 'flow',
       id: 'workflow',
       scene: 'workflow',
-      mark: { opacity: 0.8 },
+      stage: 'suzanne',
       eyebrow: 'A PLANNED SCENARIO / SUZANNE',
       title: ['One request.', 'Every layer in view.'],
       text: 'Ask an engine to render Suzanne in 3D and save the result. Follow each handoff across the machine.',

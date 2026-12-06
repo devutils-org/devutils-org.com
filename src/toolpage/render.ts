@@ -45,6 +45,13 @@ const heading = (s: { eyebrow: string; title: [string, string]; text: string }) 
     <p>${s.text}</p>
   </div>`
 
+// the heading with a glass shape over its text, on the right
+const stageHeading = (s: { eyebrow: string; title: [string, string]; text: string }) => html`
+  <div class="section-heading has-stage">
+    <div><p class="eyebrow">${s.eyebrow}</p><h2>${s.title[0]}<br />${s.title[1]}</h2></div>
+    <div class="heading-side"><div class="stage stage-glass" aria-hidden="true"></div><p>${s.text}</p></div>
+  </div>`
+
 const open = (s: { id?: string; class?: string; scene: string }) => `<section class="section${s.class ? ` ${s.class}` : ''}" ${s.id ? `id="${s.id}"` : ''} data-scene="${s.scene}">`
 
 // A link into the page's repository; while the repository is private, the
@@ -87,7 +94,7 @@ const sections: Renderers = {
   </section>`,
 
   flow: (s, tool) => html`${open(s)}
-    ${heading(s)}
+    ${s.stage ? stageHeading(s) : heading(s)}
     <div class="flow-cards glass" style="--flow-columns:${s.steps.length > 6 ? Math.ceil(s.steps.length / 2) : s.steps.length}">
       ${renderFlowCards(s.steps.map((step) => ({ ...step, color: step.color ?? tool.color })), s.scene)}
     </div>
@@ -338,6 +345,14 @@ export async function renderToolPage(page: Page) {
       // low and near the edge: behind the glass panels, clear of the headings
       scenes[s.scene] = { ...(i % 2 ? { fx: 0.1, fy: 0.7, size: 0.25, opacity: 0.7 } : { fx: 0.9, fy: 0.7, size: 0.25, opacity: 0.75 }), ...s.mark }
     })
-  // the 3D mark is the home page's; a page opens straight on its text
+  // the 3D mark is the home page's; a page opens straight on its text. A
+  // section with a stage is the exception: its shape shows there, nowhere else.
+  const staged = page.sections.find((s) => s.type === 'flow' && s.stage)
+  if (staged && staged.type === 'flow' && staged.stage) {
+    for (const key of Object.keys(scenes)) scenes[key] = { fx: 0.8, fy: 0.35, size: 0.12, opacity: 0 }
+    scenes[staged.scene] = { opacity: 1 }
+    await initPage({ scenes, shape: staged.stage })
+    return
+  }
   await initPage({ scenes, shape: pageOf(pageTool(page).id).shape, three: false })
 }
