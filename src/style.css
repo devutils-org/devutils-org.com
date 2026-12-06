@@ -281,25 +281,24 @@ h2 { letter-spacing: -1.8px; margin: 0; font-size: 44px; font-weight: 500; line-
 .start .stage-start { width: 100%; }
 
 /* pipeline (flow) */
-.flow-cards { --flow-inset-y: 30px; --flow-inset-x: 24px; display: grid; grid-template-columns: repeat(var(--flow-columns, 5), minmax(0, 1fr)); border-radius: var(--radius-panel); }
+.flow-cards { --flow-inset-y: 8px; --flow-inset-x: 6px; display: grid; grid-template-columns: repeat(var(--flow-columns, 5), minmax(0, 1fr)); border-radius: var(--radius-panel); }
 .flow-cards + .fine { margin-top: calc(var(--flow-inset-y, 30px) + 28px); }
 .flow-card { position: relative; min-width: 0; height: 330px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; text-align: left; }
 .flow-card[aria-expanded="true"] { z-index: 3; }
 .flow-card-inner { display: block; position: relative; width: 100%; height: 100%; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
-.flow-card[aria-expanded="true"] .flow-card-inner { transform: translateY(-3px); }
 .flow-front, .flow-back { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 26px 22px; }
 .flow-front { justify-content: center; border-right: 1px solid var(--line); background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--tc) 6%, transparent), transparent 75%); transition: opacity .35s ease, visibility 0s; }
 .flow-card:last-child .flow-front { border-right: 0; }
 .flow-glyph { color: var(--tc); font: 30px var(--mono); margin-bottom: 35px; text-shadow: 0 0 18px color-mix(in srgb, var(--tc) 50%, transparent); }
 .flow-card small { color: #a9abbb; font: 10px/1.6 var(--mono); letter-spacing: 1px; }
 .flow-card strong { display: block; margin: 14px 0 20px; font-size: 23px; font-weight: 400; }
-.flow-back { inset: calc(-1 * var(--flow-inset-y)) calc(-1 * var(--flow-inset-x)); opacity: 0; visibility: hidden; transform: translateY(6px); clip-path: inset(var(--flow-inset-y) var(--flow-inset-x) round var(--radius-panel)); pointer-events: none; border: 1px solid #ffffff25; border-radius: var(--radius-panel); background: linear-gradient(135deg, #ffffff0f, #ffffff03 55%), #0a0b10dc; box-shadow: inset 0 1px 0 #ffffff1c, 0 20px 50px -25px #000b; transition: opacity .45s ease, transform .55s cubic-bezier(.22, 1, .36, 1), clip-path .55s cubic-bezier(.22, 1, .36, 1), visibility 0s .55s; }
-.flow-card[aria-expanded="true"] .flow-front { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
-.flow-card[aria-expanded="true"] .flow-back { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); clip-path: inset(0 round var(--radius-panel)); transition-delay: 0s; }
-.flow-back > * { opacity: 0; transform: translateY(5px); transition: opacity .3s ease, transform .4s ease; }
-.flow-card[aria-expanded="true"] .flow-back > * { opacity: 1; transform: none; transition-delay: .09s; }
-.flow-card[aria-expanded="true"] .flow-description { transition-delay: .14s; }
-.flow-card[aria-expanded="true"] .flow-detail { transition-delay: .19s; }
+.flow-back { inset: calc(-1 * var(--flow-inset-y)) calc(-1 * var(--flow-inset-x)); opacity: 0; visibility: hidden; transform: translateY(2px); clip-path: inset(var(--flow-inset-y) var(--flow-inset-x) round var(--radius-control)); pointer-events: none; border: 1px solid #ffffff25; border-radius: var(--radius-panel); background: linear-gradient(135deg, #ffffff0f, #ffffff03 55%), #0a0b10dc; box-shadow: inset 0 1px 0 #ffffff1c, 0 20px 50px -25px #000b; transition: opacity .18s ease-out, transform .22s ease-out, clip-path .22s ease-out, visibility 0s .22s; }
+.flow-card[aria-expanded="true"] .flow-front { opacity: 0; visibility: hidden; transition: opacity .2s ease-out, visibility 0s .2s; }
+.flow-card[aria-expanded="true"] .flow-back { opacity: 1; visibility: visible; pointer-events: auto; transform: none; clip-path: inset(0 round var(--radius-panel)); transition: opacity .24s ease-out, transform .38s cubic-bezier(.16, 1, .3, 1), clip-path .38s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+.flow-back > * { opacity: 0; transform: translateY(3px); transition: opacity .15s ease-out, transform .15s ease-out; }
+.flow-card[aria-expanded="true"] .flow-back > * { opacity: 1; transform: none; transition: opacity .26s ease-out .06s, transform .32s cubic-bezier(.16, 1, .3, 1) .06s; }
+.flow-card[aria-expanded="true"] .flow-description { transition-delay: .09s; }
+.flow-card[aria-expanded="true"] .flow-detail { transition-delay: .12s; }
 .flow-back strong { margin: 10px 0 18px; }
 .flow-back { border-color: color-mix(in srgb, var(--tc) 40%, transparent); }
 .flow-back small { color: var(--tc); }
@@ -308,8 +307,8 @@ h2 { letter-spacing: -1.8px; margin: 0; font-size: 44px; font-weight: 500; line-
 .flow-detail { color: #a9adbf; margin-top: 16px; font-size: 14px; line-height: 1.65; }
 .flow-example { color: var(--tc); font-size: 13px; line-height: 1.7; margin-top: 18px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
-  .flow-card-inner, .flow-front, .flow-back, .flow-back > *, .flow-card[aria-expanded="true"] .flow-front { transition: none; }
-  .flow-card[aria-expanded="true"] .flow-card-inner { transform: none; }
+  .flow-back, .flow-back > *, .flow-card[aria-expanded="true"] .flow-back, .flow-card[aria-expanded="true"] .flow-back > * { transform: none; clip-path: inset(0 round var(--radius-panel)); }
+  .flow-back, .flow-card[aria-expanded="true"] .flow-back, .flow-front, .flow-card[aria-expanded="true"] .flow-front, .flow-back > *, .flow-card[aria-expanded="true"] .flow-back > * { transition: opacity .15s ease-out, visibility 0s; }
 }
 
 /* receipts: a claim beside the real output that backs it (tool pages) */
@@ -702,3 +701,7 @@ footer > .repo-private { color: var(--muted); }
   .tool-grid > .tool-card:not(.featured) .status { margin-left: auto; }
 }
 
+
+/* a closing section without a paragraph or a command: the same rhythm */
+:is(.home, .tool-page) .start > h2 + .actions { margin-top: 40px; }
+:is(.home, .tool-page) .start > .actions + small { display: block; max-width: 760px; margin: 28px auto 0; }
