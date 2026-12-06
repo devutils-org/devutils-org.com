@@ -81,7 +81,9 @@ export function libraryPages(entries: Entry[]): LibraryPage[] {
   }
   const routes = new Set<string>()
   for (const p of result) { if (routes.has(p.route)) throw new Error(`Duplicate generated route: ${p.route}`); routes.add(p.route) }
-  for (const p of result) if (existingPages.some(e => existingRoute(e) === p.route)) throw new Error(`Generated route conflicts with existing site: ${p.route}`)
+  // the new library's views (src/stack/) now hold /library/; the two are never
+  // published together (src/features.test.ts)
+  for (const p of result) if (existingPages.some(e => !e.view && existingRoute(e) === p.route)) throw new Error(`Generated route conflicts with existing site: ${p.route}`)
   return result
 }
 export function documentHtml(page: LibraryPage, pages: LibraryPage[], css = '/src/library/styles.css', baseCss = '/src/style.css', client = '/src/library/client.ts') {

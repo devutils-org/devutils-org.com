@@ -1,0 +1,68 @@
+// The library in the browser: the site's navigation, the layer being read
+// marked in the map's diagram, the history's layer filter and the figures'
+// search. Everything reads without it.
+
+import { initPage } from '../page.ts'
+import { stackHtml, type View } from './render.ts'
+import type { Lang } from '../i18n.ts'
+
+export function initStack() {
+  const body = document.body
+  const view = body.dataset.view as View
+  const lang = (document.documentElement.lang === 'fr' ? 'fr' : 'en') as Lang
+  // the dev server serves the empty frame; the build fills it beforehand
+  if (!document.querySelector('#main')?.firstElementChild) {
+    for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
+  }
+  initPage({ scenes: {}, three: false })
+  if (view === 'map') markLayer()
+  if (view === 'history') filterHistory()
+  if (view === 'figures') searchFigures()
+}
+
+// the slab of the layer under the reading line
+function markLayer() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.diagram a')]
+  const sections = [...document.querySelectorAll<HTMLElement>('.layer')]
+  const mark = () => {
+    const line = innerHeight * 0.35
+    let current: HTMLElement | undefined
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s
+    for (const a of links) {
+      if (current && a.hash === `#${current.id}`) a.setAttribute('aria-current', 'location')
+      else a.removeAttribute('aria-current')
+    }
+  }
+  let queued = false
+  addEventListener('scroll', () => queued || ((queued = true), requestAnimationFrame(() => ((queued = false), mark()))), { passive: true })
+  mark()
+}
+
+function filterHistory() {
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')]
+  const items = [...document.querySelectorAll<HTMLElement>('.event')]
+  const periods = [...document.querySelectorAll<HTMLElement>('[data-period]')]
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const layer = chip.dataset.layer ?? ''
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === chip))
+      for (const item of items) item.hidden = !!layer && item.dataset.layer !== layer
+      for (const p of periods) p.hidden = ![...p.querySelectorAll<HTMLElement>('.event')].some((e) => !e.hidden)
+    })
+  }
+}
+
+function searchFigures() {
+  const input = document.querySelector<HTMLInputElement>('#figure-search')
+  const none = document.querySelector<HTMLElement>('#figure-none')
+  if (!input || !none) return
+  const items = [...document.querySelectorAll<HTMLElement>('.figure')]
+  const groups = [...document.querySelectorAll<HTMLElement>('.figure-group')]
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  input.addEventListener('input', () => {
+    const q = fold(input.value.trim())
+    for (const item of items) item.hidden = !!q && !(item.dataset.name ?? '').includes(q) && !fold(item.textContent ?? '').includes(q)
+    for (const g of groups) g.hidden = !g.querySelector('.figure:not([hidden])')
+    none.hidden = items.some((i) => !i.hidden)
+  })
+}

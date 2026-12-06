@@ -4,7 +4,7 @@ import { libraryPlugin } from './src/library/plugin.ts'
 import { LIBRARY_PUBLISHED } from './src/features.ts'
 import { globalNavigation } from './src/navigation.ts'
 import { pages } from './src/pages.ts'
-import { head, toolPage } from './src/shell.ts'
+import { head, toolPage, stackPage } from './src/shell.ts'
 
 // Each page's <head>, and a tool page's whole document, from src/pages.ts
 // (src/shell.ts): the HTML files in the repository are placeholders for them.
@@ -16,6 +16,7 @@ function pageShells(): Plugin {
       handler(html, { filename }) {
         const page = pages.find((p) => resolve(import.meta.dirname, p.file) === filename)
         if (!page) return html
+        if (page.view) return stackPage(page)
         if (page.content) return toolPage(page)
         if (!/<head>[\s\S]*?<\/head>/.test(html)) throw new Error(`${page.file}: no <head> to fill`)
         if (page.key === 'main') html = html.replace(/<nav aria-label="(?:Main navigation|Navigation principale)">[\s\S]*?<\/nav>/, globalNavigation(page.lang))

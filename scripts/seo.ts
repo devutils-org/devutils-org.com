@@ -7,7 +7,7 @@ import { seoDocument, bookDescription } from '../src/seo-audit.ts'
 
 import { loadEntries } from '../src/library/load.ts'
 import { libraryPages, libraryTitle } from '../src/library/render.ts'
-import { LIBRARY_PUBLISHED } from '../src/features.ts'
+import { LIBRARY_PUBLISHED, STACK_PUBLISHED } from '../src/features.ts'
 
 const dist = resolve(import.meta.dirname, '../dist')
 const urls = new Set<string>()
@@ -68,7 +68,8 @@ for (const page of library) {
   if (!html.includes('application/ld+json') || !html.includes(`property="og:url" content="${url}"`)) throw new Error(`Missing discovery metadata: ${page.route}`)
   if (!page.noindex) libraryEntries.push(`  <url><loc>${esc(url)}</loc>${page.updated ? `<lastmod>${page.updated}</lastmod>` : ''}${alternates.map(p=>`<xhtml:link rel="alternate" hreflang="${p.locale}" href="${SITE}${p.route}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${english.route}"/></url>`)
 }
-const entries = pages.map(page => {
+// the library views stay out of the sitemap until published (src/features.ts)
+const entries = pages.filter(page => !page.view || STACK_PUBLISHED).map(page => {
   const other = translation(page)
   const english = page.lang === 'en' ? page : other
   return `  <url><loc>${esc(`${SITE}${route(page)}`)}</loc>${[page, other].map(p => `<xhtml:link rel="alternate" hreflang="${p.lang}" href="${esc(`${SITE}${route(p)}`)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${esc(`${SITE}${route(english)}`)}"/></url>`

@@ -1,10 +1,11 @@
 import type { Lang } from './i18n.ts'
-import { LIBRARY_PUBLISHED } from './features.ts'
+import { STACK_PUBLISHED } from './features.ts'
 import { tools, inLang } from './tools.ts'
 import { pages, route } from './pages.ts'
 export type SiteSection = 'tools' | 'library' | 'contributions' | 'blog' | 'about'
 export function siteSection(key: string): SiteSection | undefined {
   if(key === 'main') return undefined
+  if(key.startsWith('library')) return 'library'
   if(key.startsWith('blog')) return 'blog'
   if(key.startsWith('contributions')) return 'contributions'
   if(key === 'about' || key === 'design') return 'about'
@@ -48,7 +49,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
 
   return `<nav class="site-links" aria-label="${t('Main navigation', 'Navigation principale')}">${[
     group('tools', `${prefix}/#tools`, t('Tools', 'Outils'), toolsPanel),
-    LIBRARY_PUBLISHED ? `<a href="${prefix}/library/"${active === 'library' ? ' aria-current="true"' : ''}>${t('Library', 'Bibliothèque')}</a>` : '',
+    STACK_PUBLISHED ? `<a href="${prefix}/library/"${active === 'library' ? ' aria-current="true"' : ''}>${t('Library', 'Bibliothèque')}</a>` : '',
     group('contributions', `${prefix}/contributions/`, 'Contributions', contributionsPanel),
     group('blog', `${prefix}/blog/`, 'Blog', blogPanel),
     group('about', `${prefix}/about/`, t('About', 'À propos'), aboutPanel),

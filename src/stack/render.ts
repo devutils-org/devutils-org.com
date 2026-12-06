@@ -1,0 +1,206 @@
+// The library's three views, as HTML: the map of the stack, the history in
+// order, and the figures. Written at build time (src/prerender.ts) and, in
+// the dev server, in the browser (src/stack/client.ts).
+
+import type { Lang } from '../i18n.ts'
+import { esc, icon } from '../html.ts'
+import { globalNavigation } from '../navigation.ts'
+import { pageOf, route, translation } from '../pages.ts'
+import { words } from '../i18n.ts'
+import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.ts'
+import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
+import { events, periods, type Event } from './events.ts'
+
+export type View = 'map' | 'history' | 'figures'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures' }
+
+const html = String.raw
+
+// the light of the brand, ice to violet, from the bottom of the stack to the top
+const ramp = ['#9cf5ff', '#8fdcff', '#96b9ff', '#aea0ff', '#c38aff']
+function mix(a: string, b: string, t: number) {
+  const n = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
+  return `#${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t).toString(16).padStart(2, '0')).join('')}`
+}
+export function colorOf(id: string) {
+  if (id === 'foundations') return '#e6fbff'
+  if (id === 'security') return '#f2d58a'
+  const i = stack.findIndex((l) => l.id === id)
+  const x = (i / (stack.length - 1)) * (ramp.length - 1)
+  const k = Math.min(Math.floor(x), ramp.length - 2)
+  return mix(ramp[k], ramp[k + 1], x - k)
+}
+
+const indexOf = (id: string) => {
+  const i = stack.findIndex((l) => l.id === id)
+  return i < 0 ? '' : String(i + 1).padStart(2, '0')
+}
+
+function words2(lang: Lang) {
+  const fr = lang === 'fr'
+  const t = (en: string, french: string) => (fr ? french : en)
+  return {
+    t,
+    library: t('Library', 'Bibliothèque'),
+    views: { map: t('Map', 'Carte'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures') } as Record<View, string>,
+    viewsLabel: t('Library views', 'Vues de la bibliothèque'),
+    layers: t('Layers', 'Couches'),
+    takes: t('Takes', 'Reçoit'),
+    gives: t('Gives', 'Donne'),
+    ideas: t('Key ideas', 'Idées clés'),
+    milestones: t('Milestones', 'Jalons'),
+    people: t('People', 'Personnes'),
+    source: t('Source', 'Source'),
+    all: t('All', 'Toutes'),
+    filter: t('Show a layer', 'Afficher une couche'),
+    search: t('Find a person', 'Chercher une personne'),
+    beside: t('Beside every layer', 'À côté de chaque couche'),
+    none: t('Nobody matches.', 'Personne ne correspond.'),
+  }
+}
+
+const tx = (text: T, lang: Lang) => text[lang === 'fr' ? 1 : 0]
+const href = (view: View, lang: Lang, hash = '') => `${route(pageOf(keys[view], lang))}${hash ? `#${hash}` : ''}`
+
+function layerTag(id: string, lang: Lang) {
+  const layer = layerOf(id)
+  return `<a class="layer-tag" href="${href('map', lang, id)}" style="--lc:${colorOf(id)}"><i aria-hidden="true"></i>${tx(layer.name, lang)}</a>`
+}
+
+// ----- the map -----
+
+function diagram(lang: Lang, w: ReturnType<typeof words2>) {
+  const slab = (l: Layer) => `<li><a href="#${l.id}" style="--lc:${colorOf(l.id)}"><b>${indexOf(l.id)}</b><span>${tx(l.name, lang)}</span></a></li>`
+  const rail = (l: Layer) => `<a class="rail rail-${l.id}" href="#${l.id}" style="--lc:${colorOf(l.id)}"><span>${tx(l.name, lang)}</span></a>`
+  return html`<nav class="diagram" aria-label="${w.layers}">
+    ${rail(rails[0])}
+    <ol reversed>${[...stack].reverse().map(slab).join('')}</ol>
+    ${rail(rails[1])}
+  </nav>`
+}
+
+function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
+  const people = figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year)
+  const milestones = events.filter((e) => e.layer === l.id)
+  const num = indexOf(l.id)
+  return html`<section class="layer" id="${l.id}" style="--lc:${colorOf(l.id)}" aria-labelledby="${l.id}-title">
+    <h2 id="${l.id}-title">${num ? `<span class="num">${num}</span>` : `<span class="num rail-mark" aria-hidden="true"></span>`}${tx(l.name, lang)}</h2>
+    <p class="layer-line">${tx(l.line, lang)}</p>
+    <dl class="between">
+      <div><dt>${icon('arrow-down')} ${w.takes}</dt><dd>${tx(l.takes, lang)}</dd></div>
+      <div><dt><span class="up">${icon('arrow-down')}</span> ${w.gives}</dt><dd>${tx(l.gives, lang)}</dd></div>
+    </dl>
+    <h3 class="sr">${w.ideas}</h3>
+    <dl class="ideas">${l.concepts.map(([term, line]) => `<div><dt>${tx(term, lang)}</dt><dd>${tx(line, lang)}</dd></div>`).join('')}</dl>
+    ${milestones.length || people.length ? html`<div class="links">
+      ${milestones.length ? html`<div><h3>${w.milestones}</h3><ul class="milestones">${milestones.map((e) => `<li><a href="${href('history', lang, e.id)}"><b>${yearLabel(e.year, e.circa, lang)}</b> ${tx(e.title, lang)}</a></li>`).join('')}</ul></div>` : ''}
+      ${people.length ? html`<div><h3>${w.people}</h3><p class="people">${people.map((f) => `<a href="${href('figures', lang, f.id)}">${esc(f.name)}</a>`).join('')}</p></div>` : ''}
+    </div>` : ''}
+  </section>`
+}
+
+function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
+  return html`<div class="atlas">
+    <aside class="atlas-side">${diagram(lang, w)}</aside>
+    <div class="atlas-body">
+      ${stack.map((l) => layerSection(l, lang, w)).join('')}
+      <h2 class="beside">${w.beside}</h2>
+      ${rails.map((l) => layerSection(l, lang, w)).join('')}
+    </div>
+  </div>`
+}
+
+// ----- the history -----
+
+function filters(lang: Lang, w: ReturnType<typeof words2>, used: Set<string>) {
+  const chip = (id: string, label: string) => `<button type="button" class="chip" data-layer="${id}" aria-pressed="${id === '' ? 'true' : 'false'}" style="--lc:${id ? colorOf(id) : 'var(--fg)'}"><i aria-hidden="true"></i>${label}</button>`
+  return `<div class="filters" role="group" aria-label="${w.filter}">${chip('', w.all)}${allLayers.filter((l) => used.has(l.id)).map((l) => chip(l.id, tx(l.name, lang))).join('')}</div>`
+}
+
+function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
+  return html`<li class="event" id="${e.id}" data-layer="${e.layer}" style="--lc:${colorOf(e.layer)}">
+    <p class="year">${yearLabel(e.year, e.circa, lang)}</p>
+    <div class="event-body">
+      <h3>${tx(e.title, lang)}</h3>
+      <p>${tx(e.line, lang)}</p>
+      <p class="meta">${layerTag(e.layer, lang)}${e.figures.map((id) => `<a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a>`).join('')}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
+    </div>
+  </li>`
+}
+
+function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
+  const groups = periods.map((p) => ({ p, list: events.filter((e) => e.year >= p.from && e.year <= p.to) })).filter((g) => g.list.length)
+  return html`<div class="reading">
+    ${filters(lang, w, new Set(events.map((e) => e.layer)))}
+    ${groups.map(({ p, list }) => html`<section class="period" data-period>
+      <h2>${tx(p.name, lang)} <small>${Number.isFinite(p.from) ? `${p.from}–${Number.isFinite(p.to) ? p.to : ''}` : `${w.t('until', 'jusqu’à')} ${p.to + 1}`}</small></h2>
+      <ol class="timeline">${list.map((e) => eventItem(e, lang, w)).join('')}</ol>
+    </section>`).join('')}
+  </div>`
+}
+
+// ----- the figures -----
+
+function figureItem(f: Figure, lang: Lang) {
+  const seen = events.filter((e) => e.figures.includes(f.id))
+  return html`<li class="figure" id="${f.id}" data-name="${esc(f.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))}">
+    <h3>${esc(f.name)} <small>${yearLabel(f.year, f.circa, lang)}</small></h3>
+    <p>${tx(f.gave, lang)}</p>
+    ${seen.length ? `<p class="meta">${seen.map((e) => `<a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a>`).join('')}</p>` : ''}
+  </li>`
+}
+
+function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
+  const groups = allLayers.map((l) => ({ l, list: figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year) })).filter((g) => g.list.length)
+  return html`<div class="reading">
+    <div class="finder">
+      <label class="search-box"><span class="sr">${w.search}</span>${icon('search')}<input type="search" id="figure-search" placeholder="${w.search}" autocomplete="off" spellcheck="false" /></label>
+      <nav class="jump" aria-label="${w.layers}">${groups.map(({ l }) => `<a href="#layer-${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i>${tx(l.name, lang)}</a>`).join('')}</nav>
+    </div>
+    <p class="none" id="figure-none" hidden>${w.none}</p>
+    ${groups.map(({ l, list }) => html`<section class="figure-group" id="layer-${l.id}" style="--lc:${colorOf(l.id)}">
+      <h2>${indexOf(l.id) ? `<span class="num">${indexOf(l.id)}</span>` : ''}${tx(l.name, lang)} <small>${list.length}</small></h2>
+      <ol class="figure-list">${list.map((f) => figureItem(f, lang)).join('')}</ol>
+    </section>`).join('')}
+  </div>`
+}
+
+// ----- the frame -----
+
+const intro: Record<View, (w: ReturnType<typeof words2>) => [string, string]> = {
+  map: (w) => [w.t('The computing stack, on one map.', 'La pile informatique, sur une seule carte.'), w.t('Seventeen layers from physics to AI, and two that run beside them all. For each: what it does, what it relies on, what it gives the layer above, and who shaped it. A map, not a course.', 'Dix-sept couches de la physique à l’IA, et deux qui les longent toutes. Pour chacune : ce qu’elle fait, ce sur quoi elle repose, ce qu’elle donne à la couche du dessus, et qui l’a façonnée. Une carte, pas un cours.')],
+  history: (w) => [w.t('How the stack was built, in order.', 'Comment la pile s’est construite, dans l’ordre.'), w.t(`${events.length} events, from the first formal logic to language models. Each one names its layer, its people and a source.`, `${events.length} événements, de la première logique formelle aux modèles de langage. Chacun nomme sa couche, ses personnes et une source.`)],
+  figures: (w) => [w.t('The people behind each layer.', 'Les personnes derrière chaque couche.'), w.t(`${figures.length} people, grouped by the layer they shaped, each with what they brought.`, `${figures.length} personnes, rangées par couche, chacune avec ce qu’elle a apporté.`)],
+}
+
+export function stackHtml(view: View, lang: Lang = 'en') {
+  const w = words2(lang)
+  const here = pageOf(keys[view], lang)
+  const other = translation(here)
+  const lw = words[lang]
+  const [title, lede] = intro[view](w)
+  const tabs = (['map', 'history', 'figures'] as View[]).map((v) => `<a href="${href(v, lang)}"${v === view ? ' aria-current="page"' : ''}>${w.views[v]}</a>`).join('')
+  return {
+    nav: html`
+    <div class="logo">
+      <a class="crumb-home" href="${route(pageOf('main', lang))}" aria-label="${lw.home}"><img class="logo-icon" src="/mark.svg" alt="" /><span>devutils</span></a>
+      <span class="crumb-sep">/</span>
+      <a href="${href('map', lang)}">${w.library}</a>
+    </div>
+    ${globalNavigation(lang, 'library')}
+    <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${lw.other.title}">${lw.other.label}</a>
+    <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
+    main: html`
+    <header class="stack-head">
+      <nav class="tabs" aria-label="${w.viewsLabel}">${tabs}</nav>
+      <h1>${title}</h1>
+      <p class="lede">${lede}</p>
+    </header>
+    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : figuresMain(lang, w)}`,
+    footer: html`
+    <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
+    <span>${w.library} · ${w.views[view]}</span>
+    <a href="${route(pageOf('contributions', lang))}">Contributions</a>
+    <a href="https://github.com/devutils-org/devutils-org.com">MIT / Apache-2.0 ${icon('arrow-up-right')}</a>`,
+  }
+}

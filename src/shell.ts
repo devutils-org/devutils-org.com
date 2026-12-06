@@ -7,6 +7,7 @@ import { esc } from './html.ts'
 import { words } from './i18n.ts'
 
 import { SITE } from './site.ts'
+import { STACK_PUBLISHED } from './features.ts'
 
 // Also on every page: the speculation rules that load a page the pointer
 // rests on, and the style that shows the reveal-on-scroll content when
@@ -28,6 +29,7 @@ export function head(page: SitePage) {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="${esc(page.description)}" />
     <meta name="theme-color" content="#050507" />
+    ${page.view && !STACK_PUBLISHED ? '<meta name="robots" content="noindex,follow" />' : ''}
     <title>${esc(page.title)}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>
@@ -67,6 +69,27 @@ export function toolPage(page: SitePage) {
       import { renderToolPage } from '/src/toolpage/render.ts'
       import page from '${page.content}'
       renderToolPage(page)
+    </script>
+  </body>
+</html>
+`
+}
+
+// A library view: the same frame as a tool page, without the 3D, filled by
+// src/stack/render.ts at build time or, failing that, in the browser.
+export function stackPage(page: SitePage) {
+  return `<!doctype html>
+<html lang="${page.lang}">
+  ${head(page)}
+  <body class="tool-page stack-page" data-view="${page.view}">
+    <a class="skip" href="#main">${words[page.lang].skip}</a>
+    <canvas id="scene" aria-hidden="true" hidden></canvas>
+    <header class="nav site-nav" id="nav"></header>
+    <main id="main"></main>
+    <footer id="footer"></footer>
+    <script type="module">
+      import { initStack } from '/src/stack/client.ts'
+      initStack()
     </script>
   </body>
 </html>

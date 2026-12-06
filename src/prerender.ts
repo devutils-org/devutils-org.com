@@ -39,6 +39,7 @@ import kyber from './contributions/kyber.ts'
 import kyberFr from './contributions/kyber.fr.ts'
 
 import { blogPage, minishellPage } from './blog/content.ts'
+import { stackHtml } from './stack/render.ts'
 
 const content: Record<string, Record<string, string>> = {
   blog: toolPageHtml(blogPage('en')),
@@ -77,6 +78,12 @@ const content: Record<string, Record<string, string>> = {
   'vmanyware-fr': toolPageHtml(vmanywareFr),
   'together-fr': toolPageHtml(togetherFr),
   'design-fr': toolPageHtml(designFr),
+  library: stackHtml('map', 'en'),
+  'library-fr': stackHtml('map', 'fr'),
+  'library-history': stackHtml('history', 'en'),
+  'library-history-fr': stackHtml('history', 'fr'),
+  'library-figures': stackHtml('figures', 'en'),
+  'library-figures-fr': stackHtml('figures', 'fr'),
 }
 
 for (const name of Object.keys(content)) {

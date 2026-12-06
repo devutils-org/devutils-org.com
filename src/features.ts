@@ -7,3 +7,9 @@
 // and restore the library entry points of index.html and fr/index.html (the
 // "Library" route card and the secondary home action, see git history).
 export const LIBRARY_PUBLISHED = false
+
+// The new library (src/stack/): the computing stack as a map, its history in
+// order and its figures, at /library/. Built and previewable, but kept out of
+// search engines, the sitemap and the navigation until it is published; the
+// earlier library above stays set aside, sources untouched.
+export const STACK_PUBLISHED = false

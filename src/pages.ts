@@ -36,6 +36,8 @@ interface Page extends Words {
   preview?: string
   // the brand on its social visuals
   brand?: string
+  // a library view (src/stack/render.ts), instead of a content module
+  view?: 'map' | 'history' | 'figures'
   fr: Words
 }
 
@@ -278,6 +280,24 @@ const written: Page[] = [
       title: 'Design — Le logo devutils et ce qu’il défend',
       description: 'Le logo devutils, un Q devenu nœud de graphe : son origine, le sens de chaque partie, ce que défend la marque, les formes des outils et ses couleurs.',
     },
+  },
+  {
+    key: 'library', file: 'library/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'map',
+    title: 'Library — The computing stack, on one map · devutils',
+    description: 'The computing stack from physics to AI on one map: what each layer does, what it relies on, what it gives the layer above, and who shaped it.',
+    fr: { title: 'Bibliothèque — La pile informatique, sur une carte · devutils', description: 'La pile informatique de la physique à l’IA sur une seule carte : ce que fait chaque couche, ce sur quoi elle repose, ce qu’elle donne, et qui l’a façonnée.' },
+  },
+  {
+    key: 'library-history', file: 'library/history/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'history',
+    title: 'History — How the computing stack was built · devutils',
+    description: 'How the computing stack was built, in order: from the first formal logic to language models, each event with its layer, its people and a source.',
+    fr: { title: 'Histoire — Comment la pile informatique s’est construite · devutils', description: 'Comment la pile informatique s’est construite, dans l’ordre : de la première logique formelle aux modèles de langage, avec couche, personnes et source.' },
+  },
+  {
+    key: 'library-figures', file: 'library/figures/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'figures',
+    title: 'Figures — The people behind the computing stack · devutils',
+    description: 'The people behind each layer of the computing stack, grouped by the layer they shaped, each with what they brought, in one line.',
+    fr: { title: 'Figures — Les personnes derrière la pile informatique · devutils', description: 'Les personnes derrière chaque couche de la pile informatique, rangées par couche, chacune avec ce qu’elle a apporté, en une ligne.' },
   },
 ]
 

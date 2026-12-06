@@ -25,7 +25,7 @@ test('every tool has a page', () => {
 test('the home page keeps its own body; a tool page is all generated', () => {
   for (const page of pages) {
     const file = readFileSync(resolve(root, page.file), 'utf8')
-    if (page.content) assert.doesNotMatch(file, /<body/, `${page.file} is generated from src/pages.ts: keep it a placeholder`)
+    if (page.content || page.view) assert.doesNotMatch(file, /<body/, `${page.file} is generated from src/pages.ts: keep it a placeholder`)
     else assert.match(file, /<head>[\s\S]*<\/head>[\s\S]*<body/)
   }
 })

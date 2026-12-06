@@ -49,7 +49,8 @@ test('published manifest is deterministic, preserves English-only articles and o
 test('generated documents have unique IDs, working internal links and real no-JS article content', () => {
   const pages = libraryPages(entries)
   const docs = new Map(pages.map(p => [p.route, documentHtml(p, pages)]))
-  const old = new Set(existing.map(route))
+  // the new library's views (src/stack/) hold /library/ while this one is set aside
+  const old = new Set(existing.filter(p => !p.view).map(route))
   for (const [path, html] of docs) {
     assert.equal((html.match(/<h1>/g) ?? []).length, 1, path)
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])
