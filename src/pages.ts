@@ -64,10 +64,10 @@ const written: Page[] = [
   },
   {
     key: 'about', file: 'about/index.html', shape: 'mark', css: toolCss,
-    title: 'About — The devutils project',
-    description: 'The devutils project: Linux tools, a computing library, open-source contributions and visual identity.',
+    title: 'About — Who makes devutils, and how',
+    description: 'devutils is the work of one self-taught developer at 42 Paris: the path down the stack, why the tools exist, the books behind them and how the work is measured and decided.',
     content: '/src/toolpage/about.ts',
-    fr: { title: 'À propos — Le projet devutils', description: 'Le projet devutils : outils Linux, bibliothèque informatique, contributions open source et identité visuelle.' },
+    fr: { title: 'À propos — Qui fait devutils, et comment', description: 'devutils, le travail d’un développeur autodidacte à 42 Paris : son parcours, pourquoi les outils existent, ses lectures et sa méthode de travail.' },
   },
   {
     key: 'main',
