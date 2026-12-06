@@ -15,6 +15,7 @@ export const universes = [
   ['data', 'Data story'],
   ['zine', 'Zine'],
   ['kit', 'Kit'],
+  ['combo', 'Proof + Field + Data'],
 ] as const
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
