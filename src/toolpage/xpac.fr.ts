@@ -136,16 +136,8 @@ $ xpac demo --snapshot --json   # the same, non-interactive
       scene: 'start',
       eyebrow: 'OPEN SOURCE / LINUX ET MACOS',
       title: ['Connaissez vos paquets', 'avant d’y toucher.'],
-      text: 'Téléchargez-le, puis commencez par la démo — pas besoin de gestionnaire de paquets natif.',
-      installLabel: 'TÉLÉCHARGER · BINAIRE STATIQUE LINUX X86_64',
-      install: `v=v0.1.0 t=x86_64-unknown-linux-musl
-curl -fLO https://github.com/devutils-org/xpac/releases/download/$v/xpac-$v-$t.tar.gz
-gh attestation verify xpac-$v-$t.tar.gz --repo devutils-org/xpac
-tar xzf xpac-$v-$t.tar.gz && mkdir -p ~/.local/bin && install -m 755 xpac-$v-$t/xpac ~/.local/bin/
-
-# then
-xpac demo
-xpac list --provider apt --json`,
+      text: 'Installez-le, puis commencez par la démo : pas besoin de gestionnaire de paquets natif.',
+      installDoc: '/blob/main/docs/install.md',
       small: 'N’essayez de vraies transactions que dans des environnements jetables · MIT / Apache-2.0',
     },
   ],

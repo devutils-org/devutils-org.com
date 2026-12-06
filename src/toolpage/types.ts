@@ -99,6 +99,9 @@ export type Section =
         installs?: Install[]
         installLabel?: string
         install?: string
+        // where the repository explains how to install it (a path or #anchor):
+        // the closing section's first button leads there
+        installDoc?: string
         // one command with a copy button, instead of install blocks
         command?: string
         // HTML of the buttons, instead of the repository's and the home page's

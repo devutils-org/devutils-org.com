@@ -152,16 +152,8 @@ collect = ["results/*.json"]`,
       scene: 'start',
       eyebrow: 'COMMENCER / OPEN SOURCE',
       title: ['Prouvez que ça tient', 'avant qu’ils ne le découvrent.'],
-      text: 'Téléchargez les binaires statiques signés, puis lancez votre première cible.',
-      installLabel: 'TÉLÉCHARGER · BINAIRES STATIQUES X86_64',
-      install: `v=v0.1.0 t=x86_64-unknown-linux-musl
-curl -fLO https://github.com/devutils-org/distroproof/releases/download/$v/distroproof-$v-$t.tar.gz
-gh attestation verify distroproof-$v-$t.tar.gz --repo devutils-org/distroproof
-tar xzf distroproof-$v-$t.tar.gz && export PATH="$PWD/distroproof-$v-$t:$PATH"
-
-# then
-distroproof run --target rocky-8 -- envprobe --json > rocky8.json
-distroproof up       # the matrix in distroproof.toml`,
+      text: 'Des binaires statiques signés pour x86_64 et aarch64. Le guide d’installation vous mène jusqu’à votre première cible.',
+      installDoc: '#install',
       small: 'v0.1 : sonde, matrice de machines virtuelles, rapports et interface terminal · versions x86_64 et aarch64 signées · MIT / Apache-2.0',
     },
   ],

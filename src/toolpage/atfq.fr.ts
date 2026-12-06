@@ -137,20 +137,7 @@ export default {
       eyebrow: '$ ATFQ --VERSION',
       title: ['Posez la question', 'à votre machine.'],
       text: 'Linux uniquement. Les binaires prêts à l’emploi sont statiques : aucune libc particulière n’est requise, Alpine compris. Chaque archive est signée et publie sa somme SHA-256.',
-      installs: [
-        {
-          label: 'PRÊT À L’EMPLOI',
-          note: 'Exemple pour x86-64 ; utilisez <code>aarch64</code> sur ARM.',
-          code: `curl -fLO https://github.com/devutils-org/atfq/releases/latest/download/atfq-x86_64-linux.tar.gz
-gh attestation verify atfq-x86_64-linux.tar.gz --repo devutils-org/atfq
-tar xzf atfq-x86_64-linux.tar.gz
-mkdir -p ~/.local/bin
-install -m 755 atfq-x86_64-linux/atfq ~/.local/bin/`,
-        },
-        { label: 'DEPUIS LES SOURCES', note: 'Avec une chaîne de compilation Rust.', code: 'git clone https://github.com/devutils-org/atfq\ncd atfq\ncargo install --path .' },
-        { label: 'POUR VOTRE AGENT IA', note: 'Cinq outils MCP en lecture seule sur stdio.', code: 'claude mcp add atfq -- atfq mcp' },
-      ],
-      actions: `<a class="primary" href="/tools/atfq/book/" hreflang="en">Lire le livre (en anglais) <span>${icon('arrow-right')}</span></a>\n        <a class="secondary" href="https://github.com/devutils-org/atfq">Lire le code source <span>${icon('arrow-up-right')}</span></a>`,
+      actions: `<a class="primary" href="https://github.com/devutils-org/atfq#install">Installer ATFQ <span>${icon('arrow-up-right')}</span></a>\n        <a class="secondary" href="/tools/atfq/book/" hreflang="en">Lire le livre (en anglais) <span>${icon('arrow-right')}</span></a>`,
       small: 'atfq signifie « Ask The F*cking Question » · MIT OR Apache-2.0, code et contenu',
     },
   ],

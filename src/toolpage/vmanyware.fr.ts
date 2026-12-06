@@ -141,11 +141,7 @@ $ make check            # frontend build/tests, Rust fmt/clippy/tests`,
       eyebrow: 'OPEN SOURCE / EN DÉVELOPPEMENT',
       title: ['Essayez la démo locale', 'sans Proxmox.'],
       text: 'Lancez l’API et la fenêtre native côte à côte, puis vérifiez le service local.',
-      installLabel: 'EN LOCAL · DEPUIS LA RACINE DU DÉPÔT',
-      install: `make doctor
-make install-client
-make server      # in one terminal
-make dev         # in another, then click "Check local service"`,
+      installDoc: '#install',
       small: 'Node.js 22.12+, Rust 1.99.1 et les prérequis de Tauri · iOS demande Xcode, Android son SDK/NDK',
     },
   ],

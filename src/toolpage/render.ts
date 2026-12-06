@@ -101,7 +101,8 @@ const sections: Renderers = {
     ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}
   </section>`,
 
-  terminal: (s, tool) => html`${open(s)}
+  // a terminal capture keeps its columns: too wide to read on a phone, so it is left out there
+  terminal: (s, tool) => html`${open({ ...s, class: 'terminal-section' })}
     ${heading(s)}
     <div class="capture-tabs glass" role="tablist" aria-label="${wordsOf(tool).terminalCaptures}">
       ${s.tabs.map((t, i) => `<button role="tab" type="button" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}">${t.name}</button>`).join('')}
@@ -234,7 +235,7 @@ const sections: Renderers = {
         )
         .join('')}
       <div class="actions">
-        ${s.actions ?? `${repoLink(tool, '', `${wordsOf(tool).openRepo} <span>${icon('arrow-up-right')}</span>`, 'primary')}\n        <a class="secondary" href="${homeOf(tool)}">${wordsOf(tool).allTools}</a>`}
+        ${s.actions ?? `${repoLink(tool, s.installDoc ?? '', `${s.installDoc ? wordsOf(tool).install(tool.name) : wordsOf(tool).openRepo} <span>${icon('arrow-up-right')}</span>`, 'primary')}\n        <a class="secondary" href="${homeOf(tool)}">${wordsOf(tool).allTools}</a>`}
       </div>
       ${s.command ? `<div class="command"><code id="cmd">${esc(s.command)}</code><button data-copy="#cmd" type="button" aria-label="${wordsOf(tool).copyCommand}">${wordsOf(tool).copy}</button></div>` : ''}
       <small>${s.small}</small>
@@ -287,7 +288,8 @@ export function toolPageHtml(page: Page) {
     nav.splice(start < 0 ? nav.length : start, 0, [w.practice.nav, '#in-practice'])
   }
   const navLink = ([label, href]: readonly [string, string | { repo: string }]) => (typeof href === 'string' ? `<a href="${href}">${label}</a>` : repoLink(tool, href.repo, `${label} ${icon('arrow-up-right')}`))
-  const sectionLinks=nav.filter(([,href])=>typeof href==='string'&&href.startsWith('#')).map(([label,href])=>`<a data-section-link href="${href}">${label}</a>`).join('')
+  const terminals=new Set(page.sections.filter((s)=>s.type==='terminal').map((s)=>`#${s.id}`))
+  const sectionLinks=nav.filter(([,href])=>typeof href==='string'&&href.startsWith('#')).map(([label,href])=>`<a data-section-link href="${href}"${terminals.has(href as string)?' data-terminal':''}>${label}</a>`).join('')
   const resources=nav.filter(([,href])=>typeof href!=='string'||!href.startsWith('#')).map(navLink).join('')
   const contentsTitle=tool.lang==='fr'?'Sur cette page':'On this page'
   const contents=`<aside class="page-rail" aria-label="${contentsTitle}"><nav aria-label="${w.sections}">${sectionLinks}</nav>${resources?`<div class="page-rail-resources">${resources}</div>`:''}</aside>`

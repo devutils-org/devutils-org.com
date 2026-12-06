@@ -212,20 +212,7 @@ export default {
       eyebrow: '$ ATFQ --VERSION',
       title: ['Ask your machine', 'the question.'],
       text: 'Linux only. The prebuilt binaries are static: no particular libc needed, Alpine included. Each archive is signed and lists its SHA-256 sum.',
-      installs: [
-        {
-          label: 'PREBUILT',
-          note: 'x86-64 shown; use <code>aarch64</code> on ARM.',
-          code: `curl -fLO https://github.com/devutils-org/atfq/releases/latest/download/atfq-x86_64-linux.tar.gz
-gh attestation verify atfq-x86_64-linux.tar.gz --repo devutils-org/atfq
-tar xzf atfq-x86_64-linux.tar.gz
-mkdir -p ~/.local/bin
-install -m 755 atfq-x86_64-linux/atfq ~/.local/bin/`,
-        },
-        { label: 'FROM SOURCE', note: 'With a Rust toolchain.', code: 'git clone https://github.com/devutils-org/atfq\ncd atfq\ncargo install --path .' },
-        { label: 'FOR YOUR AI AGENT', note: 'Five read-only MCP tools over stdio.', code: 'claude mcp add atfq -- atfq mcp' },
-      ],
-      actions: `<a class="primary" href="book/">Read the book <span>${icon('arrow-right')}</span></a>\n        <a class="secondary" href="https://github.com/devutils-org/atfq">Read the source <span>${icon('arrow-up-right')}</span></a>`,
+      actions: `<a class="primary" href="https://github.com/devutils-org/atfq#install">Install ATFQ <span>${icon('arrow-up-right')}</span></a>\n        <a class="secondary" href="book/">Read the book <span>${icon('arrow-right')}</span></a>`,
       small: 'atfq stands for “Ask The F*cking Question” · MIT OR Apache-2.0, code and content',
     },
   ],
