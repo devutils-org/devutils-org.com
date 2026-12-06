@@ -8,10 +8,10 @@ import { RESULTS } from './archi-bench.ts'
 export default {
   id: 'archi-bench',
   lang: 'fr',
-  nav: [['Piles', '#stacks'], ['Méthode', '#method'], ['État', '#status']],
+  nav: [['Piles', '#stacks'], ['Méthode', '#method'], ['Règles', '#rules'], ['État', '#status']],
   hero: {
-    title: ['La même charge.', 'Des piles différentes.'],
-    copy: 'Comparer des architectures complètes, du navigateur aux données.<br />Un scénario, un budget, une machine.',
+    title: ['Toute la pile.', 'Mesurée honnêtement.'],
+    copy: 'Comparez des architectures complètes, du navigateur aux données,<br />sous un scénario, un budget, une machine.',
     primary: 'Voir les résultats',
   },
   sections: [
@@ -19,9 +19,9 @@ export default {
       type: 'intro',
       id: 'stacks',
       scene: 'stacks',
-      eyebrow: 'UN CONTRAT / PLUSIEURS PILES',
-      title: ['Changer une couche.', 'Mesurer l’écart.'],
-      text: 'Chaque service implémente le même contrat produits, stock et réservations : seul varie le langage, la base de données ou le protocole.',
+      eyebrow: 'POURQUOI / UN ENDPOINT N’EST PAS UNE PILE',
+      title: ['Go ou Rust ? REST ou gRPC ?', 'Un seul endpoint ne le dira pas.'],
+      text: 'Une configuration, c’est tout le chemin : navigateur, protocole, proxy, service, base de données, cache et broker. Chaque pile fait tourner la même petite boutique : la couche que vous changez est la seule chose qui varie.',
       columns: [
         ['Les langages.', 'Des services REST en Go, Rust, Node/Fastify, Node/Express et Python, chacun sur PostgreSQL.'],
         ['Données et protocoles.', 'Des variantes Go avec Redis, MongoDB, gRPC, GraphQL et Kafka, et derrière NGINX ou Traefik.'],
@@ -41,6 +41,20 @@ export default {
         { glyph: '◷', label: 'CHAUFFE', title: 'Chauffer.', code: '--warmup 1s', text: 'Une période de chauffe précède la fenêtre mesurée et reste hors des chiffres.' },
         { glyph: '⧗', label: 'MESURE', title: 'Mesurer.', code: '--duration 3s', text: 'Latence par opération (médiane, p95, p99), erreurs techniques, refus métier et arrivées abandonnées.' },
         { glyph: '✓', label: 'PUBLICATION', title: 'Publier.', code: 'bench/publish-site', text: 'Une campagne est vérifiée face à son budget, puis publiée en données statiques : le site de résultats n’a pas d’API.' },
+      ],
+    },
+    {
+      type: 'cards',
+      id: 'rules',
+      scene: 'rules',
+      eyebrow: 'LES RÈGLES / PAS DE VICTOIRE FACILE',
+      title: ['Un chiffre doit', 'mériter sa place.'],
+      text: 'Un benchmark se gagne facilement par accident. Quatre règles empêchent un chiffre de dire plus que ce qu’il a mesuré.',
+      cards: [
+        { glyph: '▤', label: 'UN CONTRAT', title: 'Même boutique, mêmes règles.', text: 'Lire un produit, lire son stock, réserver une unité. Le stock est toujours lu dans la base principale, et une réservation rejouée ne compte qu’une fois.' },
+        { glyph: '✓', label: 'CONFORMITÉ', title: 'Testé avant d’être mesuré.', text: 'Un chemin n’entre dans la matrice qu’après avoir passé les mêmes tests de conformité. Chaque exécution démarre une pile neuve et vérifie données et conformité avant toute charge.' },
+        { glyph: '⧗', label: 'BUDGET', title: 'Pas de budget, pas de débit.', text: 'Un débit ne compte que si chaque répétition tient un budget fixé à l’avance, puis qu’un rythme au moins 25 % plus élevé a été tenu sur la même pile.' },
+        { glyph: '≠', label: 'UNE VARIABLE', title: 'Deux changements, signalés.', text: 'Changez à la fois le langage et le framework, et le rapport qualifie la comparaison de multivariable : aucune cause unique n’est revendiquée.' },
       ],
     },
     {

@@ -10,7 +10,7 @@ export default {
   nav: [['L’idée', '#idea'], ['Aujourd’hui', '#today'], ['Définition', '#definition'], ['État', '#status']],
   hero: {
     title: ['Votre homelab.', 'De partout.'],
-    copy: 'Gérez votre homelab Proxmox.<br />Décrivez et recréez vos espaces.',
+    copy: 'Arrêtez de reconstruire les mêmes VM à la main.<br />Décrivez un environnement une fois, recréez-le depuis l’ordinateur ou le téléphone.',
     primary: 'L’essayer en local',
   },
   sections: [
@@ -20,7 +20,7 @@ export default {
       scene: 'idea',
       eyebrow: 'L’IDÉE / DÉFINITION ≠ INSTANCE',
       title: ['Décrire une fois.', 'Recréer à volonté.'],
-      text: 'L’environnement survit à la machine virtuelle : supprimez une instance, gardez sa définition, recréez-la quand vous en avez de nouveau besoin.',
+      text: 'Vous reconstruisez sans cesse les mêmes environnements sur votre serveur Proxmox. VMAnyware fait de chacun un fichier que vous gardez : supprimez l’instance, gardez sa définition, recréez-la quand vous en avez de nouveau besoin.',
       columns: [
         ['Hébergé chez vous d’abord.', 'Votre propre serveur ou cluster Proxmox VE, sans cloud ni compte obligatoire chez un fournisseur. Proxmox est le premier fournisseur, derrière un adaptateur — pas le cœur du modèle.'],
         ['Reproductible, pas magique.', 'Les entrées, les versions d’images et de modèles, les étapes de création et les limites sont explicites. Les définitions sont validées strictement et jamais exécutées implicitement.'],

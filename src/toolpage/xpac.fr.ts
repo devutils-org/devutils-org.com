@@ -9,7 +9,7 @@ export default {
   nav: [['Inventaire', '#inventory'], ['Commandes', '#commands'], ['Terminal', '#terminal'], ['État', '#status']],
   hero: {
     title: ['Chaque paquet.', 'Chaque raison.'],
-    copy: 'Comprenez vos logiciels installés.<br />Vérifiez chaque changement.',
+    copy: 'Certains paquets, vous les avez demandés. D’autres sont venus avec.<br />xpac sait lesquels, et pourquoi, avant tout changement.',
     primary: 'Installer xpac',
   },
   sections: [
@@ -17,9 +17,9 @@ export default {
       type: 'intro',
       id: 'inventory',
       scene: 'inventory',
-      eyebrow: 'UN INVENTAIRE / CINQ GESTIONNAIRES DE PAQUETS',
-      title: ['Lire le système.', 'Puis décider.'],
-      text: 'Chaque paquet garde son gestionnaire, son architecture et sa portée : <code>apt:curl:amd64</code>, ce n’est pas juste « curl ».',
+      eyebrow: 'POURQUOI / UN INVENTAIRE, SEPT GESTIONNAIRES DE PAQUETS',
+      title: ['Une machine se remplit.', 'Personne ne sait plus pourquoi.'],
+      text: 'xpac lit chaque gestionnaire de paquets nativement et garde la raison de chaque paquet. Chacun garde son gestionnaire, son architecture et sa portée : <code>apt:curl:amd64</code>, ce n’est pas juste « curl ».',
       columns: [
         ['Natif, pas deviné.', 'La consultation est prise en charge pour APT, Pacman, RPM/DNF, Flatpak (utilisateur par défaut et système), les formules et casks Homebrew, apk et Portage. Aucun gestionnaire n’en remplace un autre en douce.'],
         ['Des plans qui expirent.', 'Un plan enregistré expire, et doit encore correspondre à un plan natif tout frais avant de s’exécuter — pour ne jamais appliquer un plan que le système a dépassé.'],

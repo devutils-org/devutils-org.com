@@ -13,7 +13,7 @@ export default {
   nav: [['Livre (EN)', '/tools/atfq/book/'], ['Fiches', '#cards'], ['Touches', '#keys'], ['Installer', '#start']],
   hero: {
     title: ['Posez la question.', 'Votre machine répond.'],
-    copy: 'Comprenez les chiffres de Linux.<br />Des réponses liées à votre machine.',
+    copy: 'Un compagnon Linux dans votre terminal.<br />Des réponses courtes, à côté des chiffres de votre machine.',
     primary: 'Installer ATFQ',
   },
   sections: [
@@ -21,9 +21,9 @@ export default {
       type: 'intro',
       id: 'overview',
       scene: 'overview',
-      eyebrow: 'UN COMPAGNON LINUX / DANS VOTRE TERMINAL',
-      title: ['Comprendre le chiffre.', 'Sans perdre le fil.'],
-      text: 'Obtenez une réponse concrète sans quitter le terminal. Lisez une courte explication, comparez-la avec votre machine, puis allez plus loin quand vous en avez besoin.',
+      eyebrow: 'POURQUOI / UN CHIFFRE SANS CONTEXTE',
+      title: ['Seulement 1 Go libre.', 'Faut-il s’inquiéter ?'],
+      text: 'En général, non : le chiffre à lire est la mémoire disponible, et l’essentiel du reste est du cache que le noyau rend. ATFQ donne cette réponse dans votre terminal, à côté de ce que votre machine indique vraiment.',
       columns: [
         ['Commencer par la réponse.', 'Des explications simples sur les chiffres de Linux et les questions de tous les jours, avec les pièges et le pourquoi détaillé à côté de chaque fiche.'],
         ['Lire votre machine.', 'Les explications sont posées à côté des faits réels du système, de la mémoire disponible à l’état des processus. Pas besoin de root, et rien n’est modifié.'],

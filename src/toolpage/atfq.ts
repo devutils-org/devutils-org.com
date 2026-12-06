@@ -88,7 +88,7 @@ export default {
   nav: [['Book', 'book/'], ['Cards', '#cards'], ['Keys', '#keys'], ['Install', '#start']],
   hero: {
     title: ['Ask the question.', 'Your machine answers.'],
-    copy: 'Understand Linux metrics.<br />Answers grounded in your machine.',
+    copy: 'A Linux companion in your terminal.<br />Short answers, beside your machine’s own numbers.',
     primary: 'Install ATFQ',
   },
   sections: [
@@ -96,9 +96,9 @@ export default {
       type: 'intro',
       id: 'overview',
       scene: 'overview',
-      eyebrow: 'A LINUX COMPANION / IN YOUR TERMINAL',
-      title: ['Understand the number.', 'Keep your flow.'],
-      text: 'Get a practical answer without leaving the terminal. Read a short explanation, compare it with your machine, then go deeper when you need to.',
+      eyebrow: 'WHY / A NUMBER WITHOUT CONTEXT',
+      title: ['Only 1 GB free.', 'Should you worry?'],
+      text: 'Usually not: the number to read is available memory, and most of the rest is cache the kernel gives back. ATFQ gives that answer in your terminal, next to what your machine actually reports.',
       columns: [
         ['Start with the answer.', 'Plain explanations for Linux metrics and everyday questions, with pitfalls and the deeper why alongside each card.'],
         ['Read your machine.', 'Put explanations beside live system facts, from available memory to process states. No root required and no system changes.'],

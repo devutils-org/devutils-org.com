@@ -12,7 +12,7 @@ export default {
   nav: [['Briefs', '#briefs'], ['Tools', '#tools'], ['Status', '#status']],
   hero: {
     title: ['Same brief.', 'Different tools.'],
-    copy: 'What do AI design tools really add?<br />Five identical briefs, compared side by side.',
+    copy: 'AI design tools promise a lot.<br />Five identical briefs show what each one really adds.',
     primary: 'Open the gallery',
   },
   sections: [

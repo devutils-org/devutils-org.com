@@ -10,10 +10,10 @@ export const RESULTS = 'https://archi-bench.devutils-org.com/'
 
 export default {
   id: 'archi-bench',
-  nav: [['Stacks', '#stacks'], ['Method', '#method'], ['Status', '#status']],
+  nav: [['Stacks', '#stacks'], ['Method', '#method'], ['Rules', '#rules'], ['Status', '#status']],
   hero: {
-    title: ['Same workload.', 'Different stacks.'],
-    copy: 'Compare complete architectures, from browser to data.<br />Under one scenario, one budget, one machine.',
+    title: ['The whole stack.', 'Measured honestly.'],
+    copy: 'Compare complete architectures, from the browser to the data,<br />under one scenario, one budget, one machine.',
     primary: 'See the results',
   },
   sections: [
@@ -21,9 +21,9 @@ export default {
       type: 'intro',
       id: 'stacks',
       scene: 'stacks',
-      eyebrow: 'ONE CONTRACT / MANY STACKS',
-      title: ['Swap one layer.', 'Measure the difference.'],
-      text: 'Every service implements the same product, stock and reservation contract, so a change of language, database or protocol is the only thing that varies.',
+      eyebrow: 'WHY / ONE ENDPOINT IS NOT A STACK',
+      title: ['Go or Rust? REST or gRPC?', 'One endpoint won’t tell you.'],
+      text: 'A configuration is the whole path: browser, protocol, proxy, service, database, cache and broker. Every stack runs the same small shop, so the layer you swap is the only thing that changes.',
       columns: [
         ['Languages.', 'REST services in Go, Rust, Node/Fastify, Node/Express and Python, each on PostgreSQL.'],
         ['Data and protocols.', 'Go variants with Redis, MongoDB, gRPC, GraphQL and Kafka, and behind NGINX or Traefik.'],
@@ -43,6 +43,20 @@ export default {
         { glyph: '◷', label: 'WARM UP', title: 'Warm up.', code: '--warmup 1s', text: 'A warmup period runs before the measured window and is kept out of the figures.' },
         { glyph: '⧗', label: 'MEASURE', title: 'Measure.', code: '--duration 3s', text: 'Per-operation latency (median, p95, p99), technical errors, business rejections and dropped arrivals.' },
         { glyph: '✓', label: 'PUBLISH', title: 'Publish.', code: 'bench/publish-site', text: 'A campaign is checked against its budget, then published as static data: the results site has no API.' },
+      ],
+    },
+    {
+      type: 'cards',
+      id: 'rules',
+      scene: 'rules',
+      eyebrow: 'THE RULES / NO EASY WINS',
+      title: ['A number has to', 'earn its place.'],
+      text: 'A benchmark is easy to win by accident. Four rules keep a figure from saying more than it measured.',
+      cards: [
+        { glyph: '▤', label: 'ONE CONTRACT', title: 'Same shop, same rules.', text: 'Read a product, read its stock, reserve one unit. Stock is always read from the primary database, and a replayed reservation counts only once.' },
+        { glyph: '✓', label: 'CONFORMANCE', title: 'Tested before measured.', text: 'A path joins the matrix only once it passes the same conformance tests. Each run starts a fresh stack and checks fixtures and conformance before any load.' },
+        { glyph: '⧗', label: 'BUDGET', title: 'No budget, no throughput.', text: 'A throughput counts only if every repetition meets a budget fixed in advance, and a rate at least 25% higher was then delivered on the same stack.' },
+        { glyph: '≠', label: 'ONE VARIABLE', title: 'Two changes, flagged.', text: 'Change the language and the framework at once, and the report labels the comparison multivariable: no single cause is claimed.' },
       ],
     },
     {

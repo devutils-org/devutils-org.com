@@ -8,7 +8,7 @@ export default {
   nav: [['Idea', '#idea'], ['Today', '#today'], ['Definition', '#definition'], ['Status', '#status']],
   hero: {
     title: ['Your homelab.', 'From anywhere.'],
-    copy: 'Manage your Proxmox homelab.<br />Describe, then recreate environments.',
+    copy: 'Stop rebuilding the same VMs by hand.<br />Describe an environment once, recreate it from desktop or phone.',
     primary: 'Run it locally',
   },
   sections: [
@@ -18,7 +18,7 @@ export default {
       scene: 'idea',
       eyebrow: 'THE IDEA / DEFINITION ≠ INSTANCE',
       title: ['Define once.', 'Recreate anytime.'],
-      text: 'The environment outlives the VM: delete an instance, keep its definition, recreate it when you need it again.',
+      text: 'You keep rebuilding the same environments on your Proxmox host. VMAnyware turns each one into a file you keep: delete the instance, keep its definition, recreate it when you need it again.',
       columns: [
         ['Self-hosted first.', 'Your own Proxmox VE host or cluster, and no mandatory vendor cloud or account service. Proxmox is the first provider, behind an adapter — not the domain model.'],
         ['Reproducible, not magic.', 'Inputs, image and template versions, provisioning steps and limitations are explicit. Definitions are validated strictly and never executed implicitly.'],

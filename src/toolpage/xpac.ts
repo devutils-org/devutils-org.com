@@ -8,7 +8,7 @@ export default {
   nav: [['Inventory', '#inventory'], ['Commands', '#commands'], ['Terminal', '#terminal'], ['Status', '#status']],
   hero: {
     title: ['Every package.', 'Every reason.'],
-    copy: 'Know what is installed and why.<br />Review changes before applying them.',
+    copy: 'Some packages you asked for. Some came along.<br />xpac knows which, and why, before anything changes.',
     primary: 'Build xpac',
   },
   sections: [
@@ -16,9 +16,9 @@ export default {
       type: 'intro',
       id: 'inventory',
       scene: 'inventory',
-      eyebrow: 'ONE INVENTORY / FIVE PACKAGE MANAGERS',
-      title: ['Read the system.', 'Then decide.'],
-      text: 'Identities keep their provider, architecture and scope: <code>apt:curl:amd64</code> is not just “curl”.',
+      eyebrow: 'WHY / ONE INVENTORY, SEVEN PACKAGE MANAGERS',
+      title: ['A machine fills up.', 'Nobody remembers why.'],
+      text: 'xpac reads every package manager natively and keeps each package’s reason. Identities keep their provider, architecture and scope: <code>apt:curl:amd64</code> is not just “curl”.',
       columns: [
         ['Native, not guessed.', 'Consultation is implemented for APT, Pacman, RPM/DNF, Flatpak (default user and system), Homebrew formulae and casks, apk and Portage. There is no implicit fallback from one provider to another.'],
         ['Plans that expire.', 'A saved plan expires, and must match a fresh native plan before it runs — so you never apply a plan the system has moved past.'],

@@ -10,7 +10,7 @@ export default {
   nav: [['Briefs', '#briefs'], ['Outils', '#tools'], ['État', '#status']],
   hero: {
     title: ['Le même brief.', 'Des outils différents.'],
-    copy: 'Qu’apportent vraiment les outils de design IA ?<br />Cinq briefs identiques, comparés côte à côte.',
+    copy: 'Les outils de design IA promettent beaucoup.<br />Cinq briefs identiques montrent ce que chacun apporte vraiment.',
     primary: 'Ouvrir la galerie',
   },
   sections: [

@@ -127,7 +127,7 @@ export const tools: Tool[] = [
     glyph: '◫',
     verb: 'Compare',
     color: '#e391e6',
-    line: 'Compare complete stacks, from browser to data.',
+    line: 'The whole stack, measured honestly.',
     body:
       'Go, Rust, Node and Python services on PostgreSQL, Go variants with Redis, MongoDB, gRPC, GraphQL, Kafka, NGINX and Traefik, ' +
       'driven by k6 under the same scenario and budget. Only the static results are public.',
@@ -141,7 +141,7 @@ export const tools: Tool[] = [
     repoPrivate: true,
     fr: {
       verb: 'Comparer',
-      line: 'Comparer des piles complètes, du navigateur aux données.',
+      line: 'Toute la pile, mesurée honnêtement.',
       body:
         'Des services Go, Rust, Node et Python sur PostgreSQL, des variantes Go avec Redis, MongoDB, gRPC, GraphQL, Kafka, NGINX et Traefik, ' +
         'soumis par k6 au même scénario et au même budget. Seuls les résultats statiques sont publics.',
@@ -157,7 +157,7 @@ export const tools: Tool[] = [
     glyph: '?',
     verb: 'Explain',
     color: '#8fdcff',
-    line: 'A Linux companion for the terminal.',
+    line: 'Ask the question. Your machine answers.',
     body:
       'Short answers first, your machine’s real state second, the deep “why” only if you want it. ' +
       'Never runs your commands, never changes the system, never touches the network.',
@@ -170,7 +170,7 @@ export const tools: Tool[] = [
     repo: 'atfq',
     fr: {
       verb: 'Expliquer',
-      line: 'Un compagnon Linux pour le terminal.',
+      line: 'Posez la question. Votre machine répond.',
       body:
         'La réponse courte d’abord, l’état réel de votre machine ensuite, le « pourquoi » détaillé seulement si vous le voulez. ' +
         'Il n’exécute jamais vos commandes, ne modifie jamais le système et ne touche jamais au réseau.',
@@ -186,7 +186,7 @@ export const tools: Tool[] = [
     glyph: '◰',
     verb: 'Provision',
     color: '#c38aff',
-    line: 'Reproducible environments on your own Proxmox homelab.',
+    line: 'Your homelab, from anywhere.',
     body:
       'Define an environment once, provision it on Proxmox, then manage and reach it from desktop or mobile. ' +
       'A native client and a self-hosted control plane.',
@@ -199,7 +199,7 @@ export const tools: Tool[] = [
     repo: 'VMAnyware',
     fr: {
       verb: 'Déployer',
-      line: 'Des environnements reproductibles sur votre propre homelab Proxmox.',
+      line: 'Votre homelab, de partout.',
       body:
         'Décrivez un environnement une fois, créez-le sur Proxmox, puis gérez-le et accédez-y depuis votre ordinateur ou votre téléphone. ' +
         'Une application native et un serveur de contrôle hébergé chez vous.',
@@ -215,7 +215,7 @@ export const tools: Tool[] = [
     glyph: '▥',
     verb: 'Reconcile',
     color: '#aea0ff',
-    line: 'Package inventory, provenance and conservative plans.',
+    line: 'Every package. Every reason.',
     body:
       'Lists what is installed and why, explains dependencies, and reconciles packages and dotfiles against a ' +
       'declarative TOML profile — through a plan you can read, save and dry-run first.',
@@ -228,7 +228,7 @@ export const tools: Tool[] = [
     repo: 'xpac',
     fr: {
       verb: 'Mettre en ordre',
-      line: 'L’inventaire des paquets, leur provenance et des plans prudents.',
+      line: 'Chaque paquet. Chaque raison.',
       body:
         'Liste ce qui est installé et pourquoi, explique les dépendances, et aligne paquets et fichiers de configuration sur un ' +
         'profil TOML déclaratif — par un plan que vous pouvez lire, enregistrer et simuler d’abord.',
@@ -244,7 +244,7 @@ export const tools: Tool[] = [
     glyph: '◩',
     verb: 'Judge',
     color: '#f59fc0',
-    line: 'Compare AI design tools on the same five briefs.',
+    line: 'Same brief. Different AI design tools.',
     body:
       'Skills, component libraries, effects and animation libraries applied to five identical briefs — SaaS, dashboard, editorial, ' +
       'e-commerce and a business app — side by side in one gallery, with browser checks and no score without evidence.',
@@ -258,7 +258,7 @@ export const tools: Tool[] = [
     repoPrivate: true,
     fr: {
       verb: 'Juger',
-      line: 'Comparer des outils de design IA sur les cinq mêmes briefs.',
+      line: 'Le même brief. Des outils de design IA différents.',
       body:
         'Skills, bibliothèques de composants, d’effets et d’animation appliqués à cinq briefs identiques — SaaS, dashboard, éditorial, ' +
         'e-commerce et application métier — côte à côte dans une galerie, avec des contrôles navigateur et aucune note sans preuve.',
