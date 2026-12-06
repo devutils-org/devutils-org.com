@@ -1,5 +1,7 @@
 import type { Lang } from './i18n.ts'
 import { LIBRARY_PUBLISHED } from './features.ts'
+import { tools, inLang } from './tools.ts'
+import { pages, route } from './pages.ts'
 export type SiteSection = 'tools' | 'library' | 'contributions' | 'blog' | 'about'
 export function siteSection(key: string): SiteSection | undefined {
   if(key === 'main') return undefined
@@ -8,9 +10,46 @@ export function siteSection(key: string): SiteSection | undefined {
   if(key === 'about' || key === 'design') return 'about'
   return 'tools'
 }
+
+// a page of src/pages.ts in that language: its address, and its title cut in
+// two at the dash ("RUG — Analysis, fixes…" → RUG, Analysis, fixes…)
+function entry(key: string, lang: Lang) {
+  const page = pages.find((p) => p.key === key && p.lang === lang)
+  if (!page) throw new Error(`src/navigation.ts: no page ${key} in ${lang}`)
+  const [name, rest = ''] = page.title.split(' — ')
+  return { href: route(page), name, text: rest.replace(/ · devutils$/, '').replace(/^devutils$/, '') }
+}
+
+// The global navigation: each section is a link, and beside it a button that
+// opens every page of that section, so none is reachable only from the foot
+// of another page. Without JavaScript the links still lead to each section.
 export function globalNavigation(lang: Lang='en', active?:SiteSection) {
-  const prefix=lang==='fr'?'/fr':''
-  const links=[['tools','tools','Tools','Outils'],['library','library','Library','Bibliothèque'],['contributions','contributions','Contributions','Contributions'],['blog','blog','Blog','Blog'],['about','about','About','À propos']] as const
-  const shown=links.filter(([key])=>key!=='library'||LIBRARY_PUBLISHED)
-  return `<nav class="site-links" aria-label="${lang==='fr'?'Navigation principale':'Main navigation'}">${shown.map(([key,path,en,fr])=>`<a href="${prefix}/${path}/"${key===active?' aria-current="true"':''}>${lang==='fr'?fr:en}</a>`).join('')}</nav>`
+  const fr = lang === 'fr', prefix = fr ? '/fr' : ''
+  const t = (en: string, french: string) => (fr ? french : en)
+  const item = (href: string, name: string, text = '') => `<a href="${href}"><b>${name}</b>${text ? `<span>${text}</span>` : ''}</a>`
+  const group = (key: SiteSection, href: string, label: string, panel: string) => `<div class="nav-group"><a class="nav-top" href="${href}"${key === active ? ' aria-current="true"' : ''}>${label}</a><button class="nav-more" type="button" aria-expanded="false" aria-controls="nav-${key}" aria-label="${t(`${label}: all pages`, `${label} : toutes les pages`)}"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="nav-panel" id="nav-${key}">${panel}</div></div>`
+
+  const toolItems = tools.map((tool) => {
+    const page = pages.find((p) => p.key === tool.id && p.lang === lang)
+    return page ? item(route(page), `<i style="--tc:${tool.color}" aria-hidden="true">${tool.glyph}</i>${tool.name}`, inLang(tool, lang).line) : ''
+  }).join('')
+  const together = entry('together', lang)
+  const toolsPanel = `<div class="nav-cols">${toolItems}</div><div class="nav-foot">${item(`${prefix}/#tools`, t('All the tools', 'Tous les outils'), t('Turn each card over to see what it is for.', 'Retournez chaque carte pour voir à quoi elle sert.'))}${item(entry('tools', lang).href, t('Commands and status', 'Commandes et avancement'), t('The catalog, in detail.', 'Le catalogue, en détail.'))}${item(together.href, together.name, together.text)}</div>`
+
+  const contributions = ['contributions-rug', 'contributions-zml', 'contributions-kyber'].map((k) => entry(k, lang))
+  const contributionsPanel = `${item(entry('contributions', lang).href, t('All contributions', 'Toutes les contributions'), t('Fixes proposed to other projects, with their evidence.', 'Correctifs proposés à d’autres projets, avec leurs preuves.'))}${contributions.map((c) => item(c.href, c.name, c.text)).join('')}`
+
+  const minishell = entry('blog-minishell', lang)
+  const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
+
+  const design = entry('design', lang)
+  const aboutPanel = `${item(entry('about', lang).href, t('The project', 'Le projet'), t('What devutils is, and how it works.', 'Ce qu’est devutils, et comment il fonctionne.'))}${item(design.href, design.name, design.text)}`
+
+  return `<nav class="site-links" aria-label="${t('Main navigation', 'Navigation principale')}">${[
+    group('tools', `${prefix}/#tools`, t('Tools', 'Outils'), toolsPanel),
+    LIBRARY_PUBLISHED ? `<a href="${prefix}/library/"${active === 'library' ? ' aria-current="true"' : ''}>${t('Library', 'Bibliothèque')}</a>` : '',
+    group('contributions', `${prefix}/contributions/`, 'Contributions', contributionsPanel),
+    group('blog', `${prefix}/blog/`, 'Blog', blogPanel),
+    group('about', `${prefix}/about/`, t('About', 'À propos'), aboutPanel),
+  ].join('')}</nav>`
 }

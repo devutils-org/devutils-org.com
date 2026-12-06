@@ -36,6 +36,8 @@ const en = {
     landing: 'Landing page',
     soon: 'Landing page · soon',
     repoPrivate: 'Repository · private',
+    turn: 'What is it for?',
+    turnBack: 'Back to the tool',
   },
   family: {
     story: 'Read the story',
@@ -77,6 +79,8 @@ const fr: Words = {
     result: 'Résultat',
   },
   card: {
+    turn: 'À quoi ça sert ?',
+    turnBack: 'Revenir à l’outil',
     landing: 'Page de l’outil',
     soon: 'Page de l’outil · bientôt',
     repoPrivate: 'Dépôt · privé',

@@ -61,7 +61,9 @@ test('generated documents have unique IDs, working internal links and real no-JS
       const dest = docs.get(url.pathname)
       // an anchor in a generated page, or in a static file such as the icon sprite
       const file = resolve('public', url.pathname.slice(1))
-      const target = dest ?? (url.hash && existsSync(file) && statSync(file).isFile() ? readFileSync(file, 'utf8') : undefined)
+      // …or in an existing page, such as the home page's tools (/#tools, from the navigation)
+      const page = resolve(url.pathname.slice(1), 'index.html')
+      const target = dest ?? (url.hash && existsSync(file) && statSync(file).isFile() ? readFileSync(file, 'utf8') : url.hash && old.has(url.pathname) && existsSync(page) ? readFileSync(page, 'utf8') : undefined)
       if (url.hash) assert.ok(target?.includes(`id="${url.hash.slice(1)}"`), `${path}: missing anchor ${href}`)
       else assert.ok(dest || old.has(url.pathname) || existsSync(resolve('public', url.pathname.slice(1))) || existsSync(resolve(url.pathname.slice(1))), `${path}: missing ${href}`)
     }

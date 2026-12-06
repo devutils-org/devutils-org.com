@@ -649,3 +649,46 @@ footer a:hover { color: #fff; }
 footer > a, footer > .repo-private { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
 footer > .repo-private { color: var(--muted); }
 .command button, .install button, [data-copy] { min-height: 32px; min-width: 44px; }
+
+/* tool cards that turn over (home page): two faces in one cell, the card
+   turns edge-on, swaps them and turns back */
+.flip-card { display: grid; cursor: pointer; transition: border-color .25s, background .25s, transform .18s ease-in; }
+.flip-card > .face { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; }
+.flip-card[data-side="back"] > .front { visibility: hidden; }
+.flip-card.turning { transform: perspective(1400px) rotateY(90deg); }
+.flip-card .back > div:first-child { align-items: center; gap: 15px; display: flex; }
+.flip-card .back h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; }
+.flip-card .back p.body { color: #b8b9cb; font-size: 14px; line-height: 1.8; max-width: 60ch; }
+.flip-card .turn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 14px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: 999px; background: #ffffff08; color: #d6d9ea; font: 12px var(--mono); cursor: pointer; }
+.flip-card .turn:hover { color: #fff; border-color: color-mix(in srgb, var(--tc) 50%, #0000); }
+.flip-card .turn .link-icon { width: 12px; height: 12px; }
+.flip-card .tool-links .turn { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .flip-card { transition: border-color .25s, background .25s; } }
+
+/* the global navigation's sections: a link, a small button, a panel of pages */
+.nav-group { position: relative; display: inline-flex; align-items: center; gap: 2px; }
+.nav-more { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.nav-more:hover, .nav-group[data-open] .nav-more { color: #fff; background: #ffffff0d; }
+.nav-more svg { transition: transform .2s; }
+.nav-group[data-open] .nav-more svg { transform: rotate(180deg); }
+.nav-panel { display: none; position: absolute; top: calc(100% + 14px); left: 50%; translate: -50% 0; z-index: 30; width: 340px; padding: 10px; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: #0a0b10f5; box-shadow: 0 24px 60px -20px #000d; backdrop-filter: var(--glass-blur); }
+.nav-panel:before { content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+.nav-group[data-open] .nav-panel { display: block; }
+@media (hover: hover) and (min-width: 1101px) { .nav-group:hover .nav-panel { display: block; } }
+#nav-tools { width: min(640px, calc(100vw - 48px)); left: 0; translate: -30% 0; }
+.nav-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.nav-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.site-nav .site-links .nav-panel a { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-control); white-space: normal; box-shadow: none; }
+.nav-panel a:is(:hover, :focus-visible) { background: #ffffff0a; }
+.nav-panel b { display: flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 500; font-size: 14px; }
+.nav-panel b i { width: 18px; font: 14px var(--mono); font-style: normal; color: var(--tc); text-align: center; }
+.nav-panel span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+@media (max-width: 1100px) {
+  .nav-group { position: static; }
+  .nav-panel, #nav-tools { position: absolute; top: calc(100% + 6px); left: 16px; right: 16px; width: auto; translate: none; max-height: calc(100dvh - 160px); overflow-y: auto; }
+  .nav-cols, .nav-foot { grid-template-columns: minmax(0, 1fr); }
+}
+.flip-card { text-align: left; }
+.flip-card > .face > div:first-child { align-items: center; gap: 15px; display: flex; }
+.flip-card > .face { align-items: stretch; }
+.tool-card.flip-card > .face { align-items: stretch; gap: 0; }

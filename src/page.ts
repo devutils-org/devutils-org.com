@@ -49,6 +49,8 @@ export async function initPage({ scenes, shape = 'mark' }: { scenes: Record<stri
   initNavigation()
   initTopLinks()
   initFlowCards()
+  initFlipCards()
+  initNavGroups()
   revealBlocks()
   $$('.bento article, .command').forEach((el) => el.classList.add('glass'))
 
@@ -200,6 +202,60 @@ export function initFlowCards(root = document) {
 }
 
 // Keep the same navigation links available on desktop and in the mobile menu.
+// A tool card that turns over to the situation it answers (src/tool-cards.ts):
+// its buttons turn it, and so does a click anywhere on it but a link. The card
+// turns edge-on, swaps faces, and turns back; at once without motion.
+// The global navigation's sections (src/navigation.ts): each button opens the
+// pages of its section; one at a time, closed by Escape or a click elsewhere.
+function initNavGroups() {
+  const groups = $$('.nav-group')
+  const close = (except?: Element) => groups.forEach((g) => { if (g === except) return; delete g.dataset.open; $('.nav-more', g).setAttribute('aria-expanded', 'false') })
+  groups.forEach((g) => {
+    const btn = $('.nav-more', g)
+    btn.addEventListener('click', () => {
+      const open = g.dataset.open === undefined
+      close(g)
+      if (open) g.dataset.open = ''
+      else delete g.dataset.open
+      btn.setAttribute('aria-expanded', String(open))
+    })
+  })
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) close() })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    const g = groups.find((x) => x.dataset.open !== undefined)
+    if (!g) return
+    close(); $('.nav-more', g).focus()
+  })
+}
+
+function initFlipCards() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  $$('.flip-card').forEach((card) => {
+    const front = $('.face.front', card), back = $('.face.back', card)
+    const opener = $('.face.front .turn', card)
+    const show = (side: 'front' | 'back') => {
+      card.dataset.side = side
+      back.hidden = side !== 'back'
+      front.inert = side === 'back'
+      opener.setAttribute('aria-expanded', String(side === 'back'))
+      ;(side === 'back' ? $('.turn', back) : opener).focus({ preventScroll: true })
+    }
+    const turn = () => {
+      const next = card.dataset.side === 'back' ? 'front' : 'back'
+      if (still.matches) return show(next)
+      card.classList.add('turning')
+      setTimeout(() => { show(next); card.classList.remove('turning') }, 180)
+    }
+    card.addEventListener('click', (e) => {
+      const t = e.target as Element
+      if (t.closest('a, code, .cmd') && !t.closest('.turn')) return
+      if (getSelection()?.toString()) return
+      turn()
+    })
+  })
+}
+
 function initNavigation() {
   const header = $('.nav')
   if (header.classList.contains('site-nav')) return
