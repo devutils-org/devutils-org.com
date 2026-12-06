@@ -14,6 +14,7 @@ export default {
     title: ['Same brief.', 'Different tools.'],
     copy: 'AI design tools promise a lot.<br />Five identical briefs show what each one really adds.',
     primary: 'Open the gallery',
+    site: [GALLERY, 'Open the gallery'],
   },
   sections: [
     {

@@ -35,7 +35,7 @@ function hero(page: Page, tool: PageTool) {
       <p class="eyebrow">${tool.name}${tool.status ? ` · ${tool.status}` : ''}</p>
       <h1>${h.title[0]} <span>${h.title[1]}</span></h1>
       <p class="hero-copy">${h.copy}</p>
-      
+      ${h.site ? `<div class="hero-actions"><a class="primary" href="${esc(h.site[0])}">${h.site[1]} ${icon('arrow-up-right')}</a></div>` : ''}
     </section>`
 }
 

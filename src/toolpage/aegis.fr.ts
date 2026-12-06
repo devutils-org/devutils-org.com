@@ -12,6 +12,7 @@ export default {
     title: ['Votre fenêtre reste fluide.', 'Même à pleine charge.'],
     copy: 'Aegis est un ordonnanceur CPU Linux expérimental.<br />Il fait passer d’abord les tâches qui doivent répondre, sans ralentir le reste.',
     primary: 'Lire les mesures',
+    site: [AEGIS, 'Ouvrir le site d’Aegis'],
   },
   sections: [
     {

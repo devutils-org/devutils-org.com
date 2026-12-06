@@ -18,6 +18,7 @@ export default {
     title: ['Your window stays smooth.', 'Even at full load.'],
     copy: 'Aegis is an experimental Linux CPU scheduler.<br />It lets the tasks that must respond go first, without slowing the rest.',
     primary: 'Read the measurements',
+    site: [AEGIS, 'Open the Aegis site'],
   },
   sections: [
     {

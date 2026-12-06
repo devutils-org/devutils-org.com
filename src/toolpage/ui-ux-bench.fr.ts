@@ -12,6 +12,7 @@ export default {
     title: ['Le même brief.', 'Des outils différents.'],
     copy: 'Les outils de design IA promettent beaucoup.<br />Cinq briefs identiques montrent ce que chacun apporte vraiment.',
     primary: 'Ouvrir la galerie',
+    site: [GALLERY, 'Ouvrir la galerie'],
   },
   sections: [
     {

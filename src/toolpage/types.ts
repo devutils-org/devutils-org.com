@@ -118,6 +118,8 @@ export interface Page {
     copy: string
     // the second button's label, HTML
     primary: string
+    // the tool's own site, reached from the first screen: [href, label]
+    site?: [string, string]
   }
   sections: Section[]
   // the footer's line after the name, instead of the tool's line

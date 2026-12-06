@@ -13,6 +13,7 @@ export default {
     title: ['Toute la pile.', 'Mesurée honnêtement.'],
     copy: 'Comparez des architectures complètes, du navigateur aux données,<br />sous un scénario, un budget, une machine.',
     primary: 'Voir les résultats',
+    site: [RESULTS, 'Ouvrir les résultats'],
   },
   sections: [
     {

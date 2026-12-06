@@ -15,6 +15,7 @@ export default {
     title: ['The whole stack.', 'Measured honestly.'],
     copy: 'Compare complete architectures, from the browser to the data,<br />under one scenario, one budget, one machine.',
     primary: 'See the results',
+    site: [RESULTS, 'Open the results'],
   },
   sections: [
     {
