@@ -269,14 +269,14 @@ const written: Page[] = [
   {
     key: 'design',
     file: 'design/index.html',
-    title: 'Design — The devutils mark and art direction',
-    description: 'The devutils mark, a Q turned into a graph node, rendered as glass in a shader: its origin in ATFQ, its anatomy, the tool shapes, colours and type.',
+    title: 'Design — The devutils mark and what it stands for',
+    description: 'The devutils mark, a Q turned into a graph node: where it comes from, what each part means, what the brand stands for, its tool shapes and its colours.',
     shape: 'mark',
     css: toolCss,
     content: '/src/toolpage/design.ts',
     fr: {
-      title: 'Design — Le logo devutils et sa direction artistique',
-      description: 'Le logo devutils, un Q devenu nœud de graphe, rendu en verre dans un shader : son origine dans ATFQ, son anatomie, les formes des outils, les couleurs et la typographie.',
+      title: 'Design — Le logo devutils et ce qu’il défend',
+      description: 'Le logo devutils, un Q devenu nœud de graphe : son origine, le sens de chaque partie, ce que défend la marque, les formes des outils et ses couleurs.',
     },
   },
 ]

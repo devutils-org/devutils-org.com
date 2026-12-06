@@ -16,6 +16,14 @@ p code { color: #bbc5e4; font-size: .9em; }
 .family-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; display: grid; }
 /* four cards read as two pairs, not three and an orphan */
 @media (width > 600px) { .family-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
+/* five cards: three, then two wider, instead of a row with a hole */
+@media (width > 900px) {
+  .family-grid:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr); }
+  .family-grid:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .family-grid:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+  /* three receipts: one row */
+  .receipts:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+}
 .family-card { border-radius: var(--radius-panel); padding: 25px; display: block; transition: border-color .25s; }
 .family-card:hover { border-color: #a3b6ff55; }
 .family-card > div { align-items: center; gap: 15px; display: flex; }
