@@ -9,6 +9,7 @@ import { copyFile, readFile, readdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fill } from '../src/fill.ts'
 import { focusableBookCode, initBookAccessibility } from '../src/atfq-book/accessibility.ts'
+import { bookChrome, initBookOnPage } from '../src/atfq-book/chrome.ts'
 
 const { pages }: typeof import('../src/prerender.ts') = await import(resolve(import.meta.dirname, '../.ssr/prerender.js'))
 const dist = resolve(import.meta.dirname, '../dist')
@@ -24,9 +25,9 @@ for (const { file, parts } of pages) {
 const bookDir = resolve(dist, 'tools/atfq/book')
 for (const file of (await readdir(bookDir)).filter(file => file.endsWith('.html'))) {
   const path = resolve(bookDir, file)
-  await writeFile(path, focusableBookCode(await readFile(path, 'utf8')))
+  await writeFile(path, bookChrome(focusableBookCode(await readFile(path, 'utf8'))))
 }
 await copyFile(resolve(import.meta.dirname, '../src/atfq-book/book.css'), resolve(bookDir, 'book.css'))
 const bookScript = resolve(bookDir, 'book.js')
 const enhancement = '\n/* devutils-book-accessibility */'
-await writeFile(bookScript, (await readFile(bookScript, 'utf8')).split(enhancement)[0] + `${enhancement}\n;(${initBookAccessibility.toString()})();\n`)
+await writeFile(bookScript, (await readFile(bookScript, 'utf8')).split(enhancement)[0] + `${enhancement}\n;(${initBookAccessibility.toString()})();\n;(${initBookOnPage.toString()})();\n`)
