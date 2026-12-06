@@ -43,7 +43,8 @@ export function renderFlowCards(steps: (FlowStep & { color: string })[], prefix 
 // goes while that section holds the middle of the viewport. A section with a
 // .stage gets the mark on it; on narrow screens the others get it centred.
 // shape: which glass shape (src/shapes.ts) the page shows.
-export async function initPage({ scenes, shape = 'mark' }: { scenes: Record<string, SceneState>; shape?: ShapeName }) {
+// three: false leaves the 3D out (only the home page has it).
+export async function initPage({ scenes, shape = 'mark', three = true }: { scenes: Record<string, SceneState>; shape?: ShapeName; three?: boolean }) {
   const debug = initDebug()
   initExternalLinks()
   initNavigation()
@@ -84,6 +85,7 @@ export async function initPage({ scenes, shape = 'mark' }: { scenes: Record<stri
   )
 
   // the glass mark
+  if (!three) { $('#scene').hidden = true; return }
   let scene: Scene
   try {
     if (debug.has('no3d')) throw new Error('turned off by ?debug=no3d')

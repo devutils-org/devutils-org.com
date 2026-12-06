@@ -27,18 +27,15 @@ const homeOf = (tool: PageTool) => route(pageOf('main', tool.lang))
 const html = String.raw
 
 // A page's opening: short and to the point, unlike the home page's stage.
-// The tool's name, its two lines, what it does, and the way to start.
+// The tool's name, its two lines and what it does.
 function hero(page: Page, tool: PageTool) {
   const h = page.hero
-  // the way in: the page's start section, or else its first section
-  const ids = page.sections.map((x) => ('id' in x ? x.id : undefined) ?? (x.type === 'start' ? 'start' : undefined)).filter(Boolean)
-  const target = ids.includes('start') ? 'start' : ids[0]
   return html`
     <section class="hero hero-page" data-scene="hero">
       <p class="eyebrow">${tool.name}${tool.status ? ` · ${tool.status}` : ''}</p>
       <h1>${h.title[0]} <span>${h.title[1]}</span></h1>
       <p class="hero-copy">${h.copy}</p>
-      ${target ? `<div class="hero-actions"><a class="primary" href="#${target}">${h.primary}</a></div>` : ''}
+      
     </section>`
 }
 
@@ -216,7 +213,6 @@ const sections: Renderers = {
 
   start: (s, tool) => html`
     <section class="section start" id="start" data-scene="start">
-      <div class="stage stage-start" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /></div>
       <p class="eyebrow">${s.eyebrow}</p>
       <h2>${s.title[0]}<br />${s.title[1]}</h2>
       <p>${s.text}</p>
@@ -342,5 +338,6 @@ export async function renderToolPage(page: Page) {
       // low and near the edge: behind the glass panels, clear of the headings
       scenes[s.scene] = { ...(i % 2 ? { fx: 0.1, fy: 0.7, size: 0.25, opacity: 0.7 } : { fx: 0.9, fy: 0.7, size: 0.25, opacity: 0.75 }), ...s.mark }
     })
-  await initPage({ scenes, shape: pageOf(pageTool(page).id).shape })
+  // the 3D mark is the home page's; a page opens straight on its text
+  await initPage({ scenes, shape: pageOf(pageTool(page).id).shape, three: false })
 }
