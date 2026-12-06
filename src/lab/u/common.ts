@@ -28,6 +28,7 @@ export const universes = [
   ['collage', 'Collage'],
   ['index', 'Index'],
   ['scrap', 'Scrapbook'],
+  ['base', 'Current site, new text'],
 ] as const
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
