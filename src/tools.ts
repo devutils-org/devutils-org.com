@@ -68,10 +68,10 @@ export const tools: Tool[] = [
     glyph: '⧉',
     verb: 'Verify',
     color: '#96b9ff',
-    line: 'Check that your program holds on every distro.',
+    line: 'Works on my machine. Proven on theirs.',
     body:
-      'Boots VMs on the real kernel of each target distro, runs your program there, and compares failing targets ' +
-      'with passing ones using environment facts — libc, BTF, perf policy, lockdown and memlock limits.',
+      'Runs your program on the real kernel of each distro, in throwaway VMs. ' +
+      'When a target fails, it names the difference that likely caused it: missing BTF, a stricter perf policy, musl.',
     step: 'Run the same binary on the real kernel of every target distro, and investigate failures with a report of the environment beside each result.',
     flowDetail: 'Compare kernels, libraries and permissions across a VM matrix. Read the environment differences alongside the test results instead of debugging a bare failure.',
     status: 'v0.1',
@@ -81,10 +81,10 @@ export const tools: Tool[] = [
     repo: 'distroproof',
     fr: {
       verb: 'Vérifier',
-      line: 'Vérifier que votre programme tient sur chaque distribution.',
+      line: 'Ça marche chez moi. Prouvé chez eux.',
       body:
-        'Démarre des machines virtuelles sur le vrai noyau de chaque distribution visée, y lance votre programme, et compare les cibles en échec ' +
-        'à celles qui réussissent grâce aux faits de l’environnement — libc, BTF, politique perf, lockdown et limites memlock.',
+        'Lance votre programme sur le vrai noyau de chaque distribution, dans des machines virtuelles jetables. ' +
+        'Quand une cible échoue, il nomme la différence qui en est probablement la cause : BTF absent, politique perf plus stricte, musl.',
       step: 'Lancer le même binaire sur le vrai noyau de chaque distribution visée, et comprendre les échecs grâce à un rapport sur l’environnement à côté de chaque résultat.',
       flowDetail: 'Comparer noyaux, bibliothèques et permissions sur une matrice de machines virtuelles. Lire les différences d’environnement à côté des résultats, au lieu de déboguer un échec sans contexte.',
       status: 'v0.1',
