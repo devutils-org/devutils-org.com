@@ -3,8 +3,7 @@ import { pages, route } from './pages.ts'
 import { words, type Lang } from './i18n.ts'
 import { esc, pad, icon } from './html.ts'
 
-// The tool cards of the home page: the first four, the ones to start with,
-// are larger. A whole card leads to the tool's page; its repository keeps its
+// The tool cards of the home page, all the same size, two by two. A whole card leads to the tool's page; its repository keeps its
 // own link.
 export function toolCardsHtml(lang: Lang = 'en') {
   const w = words[lang].card
@@ -14,7 +13,7 @@ export function toolCardsHtml(lang: Lang = 'en') {
         const page = pages.find((p) => p.key === t.id && p.lang === lang)
         const name = page ? `<a class="card-link" href="${route(page)}">${t.name}</a>` : t.name
         return `
-    <article class="tool-card glass reveal${i < 4 ? ' featured' : ''}" style="--tc:${t.color};--d:${(i % 4) * 0.06}s" data-i="${i}">
+    <article class="tool-card glass reveal featured" style="--tc:${t.color};--d:${(i % 4) * 0.06}s" data-i="${i}">
       <div>
         <span class="tool-glyph">${t.glyph}</span>
         <small>${pad(i)} / ${t.verb.toUpperCase()}</small>

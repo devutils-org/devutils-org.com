@@ -45,7 +45,7 @@ export const tools: Tool[] = [
       'Each result says where it came from, what was lost and how far to trust it.',
     step: 'Measure a program or a whole machine across CPU, GPU, memory, network and disk — with the evidence beside every number.',
     flowDetail: 'Follow a workload live or replay a recording. See where time goes, what was captured and which measurements are out of reach.',
-    status: 'Linux observability',
+    status: 'v0.1',
     statusNote: '9 families · tested on 17 distro images + 5 variants, arm64 and containers',
     license: 'MIT / Apache-2.0',
     command: 'omn top -- ./your-program',
@@ -58,7 +58,7 @@ export const tools: Tool[] = [
         'Chaque résultat dit d’où il vient, ce qui a été perdu et jusqu’où s’y fier.',
       step: 'Mesurer un programme ou une machine entière, du processeur à la carte graphique, la mémoire, le réseau et le disque — avec la preuve à côté de chaque chiffre.',
       flowDetail: 'Suivre un programme en direct ou rejouer un enregistrement. Voir où passe le temps, ce qui a été capté et quelles mesures sont hors de portée.',
-      status: 'Observabilité Linux',
+      status: 'v0.1',
       statusNote: '9 familles · testé sur 17 images de distributions + 5 variantes, arm64 et conteneurs',
     },
   },
@@ -159,8 +159,8 @@ export const tools: Tool[] = [
     color: '#8fdcff',
     line: 'Ask the question. Your machine answers.',
     body:
-      'Short answers first, your machine’s real state second, the deep “why” only if you want it. ' +
-      'Never runs your commands, never changes the system, never touches the network.',
+      'A Linux question in plain words, answered with your machine’s own numbers: 122 cards and 50 live probes in one offline binary. ' +
+      'It only reads: never runs your commands, never changes the system, never touches the network.',
     step: 'Ask what a number means — free vs available, a zombie, a swap storm — and read it against your machine’s live state.',
     flowDetail: 'Get a short answer first, then explore the deeper explanation. The embedded Linux companion works offline and never changes your system.',
     status: 'v0.1',
@@ -172,8 +172,8 @@ export const tools: Tool[] = [
       verb: 'Expliquer',
       line: 'Posez la question. Votre machine répond.',
       body:
-        'La réponse courte d’abord, l’état réel de votre machine ensuite, le « pourquoi » détaillé seulement si vous le voulez. ' +
-        'Il n’exécute jamais vos commandes, ne modifie jamais le système et ne touche jamais au réseau.',
+        'Une question Linux en mots simples, une réponse avec les chiffres de votre machine : 122 fiches et 50 sondes en direct dans un seul programme hors ligne. ' +
+        'Il ne fait que lire : il n’exécute jamais vos commandes, ne modifie jamais le système et ne touche jamais au réseau.',
       step: 'Demander ce que veut dire un chiffre — mémoire libre ou disponible, un processus zombie, une tempête de swap — et le lire face à l’état de votre machine.',
       flowDetail: 'Une réponse courte d’abord, puis l’explication approfondie. Le compagnon Linux intégré fonctionne hors ligne et ne modifie jamais votre système.',
       status: 'v0.1',
@@ -188,11 +188,11 @@ export const tools: Tool[] = [
     color: '#c38aff',
     line: 'Your homelab, from anywhere.',
     body:
-      'Define an environment once, provision it on Proxmox, then manage and reach it from desktop or mobile. ' +
-      'A native client and a self-hosted control plane.',
+      'Turns an environment into a versioned file: delete the VM, keep its definition, recreate it when you need it again. ' +
+      'Self-hosted on your own Proxmox, with a native app for desktop and phone. No vendor cloud, no mandatory account.',
     step: 'Describe an environment once, provision it on your own Proxmox host, and reach it over SSH from desktop or phone.',
     flowDetail: 'Native/generated-provider checks cover provisioning, lifecycle, SSH and recovery. Declared packages/final snapshots and recorded stage views pass joined Linux native journeys with explicit review. Current Android runtime and real homelab acceptance remain open.',
-    status: 'In development',
+    status: 'Dev',
     statusNote: 'native/API workflows tested · real homelab acceptance pending',
     license: 'MIT / Apache-2.0',
     command: null,
@@ -201,11 +201,11 @@ export const tools: Tool[] = [
       verb: 'Déployer',
       line: 'Votre homelab, de partout.',
       body:
-        'Décrivez un environnement une fois, créez-le sur Proxmox, puis gérez-le et accédez-y depuis votre ordinateur ou votre téléphone. ' +
-        'Une application native et un serveur de contrôle hébergé chez vous.',
+        'Fait d’un environnement un fichier versionné : supprimez la VM, gardez sa définition, recréez-la quand vous en avez besoin. ' +
+        'Hébergé sur votre propre Proxmox, avec une application native pour ordinateur et téléphone. Ni cloud imposé, ni compte obligatoire.',
       step: 'Décrire un environnement une fois, le créer sur votre propre serveur Proxmox, et s’y connecter en SSH depuis l’ordinateur ou le téléphone.',
       flowDetail: 'Les parcours natifs et les tests avec fournisseur simulé couvrent création, cycle de vie, SSH et reprise. Paquets, snapshot final et lecture des étapes passent les parcours Linux natifs avec revue explicite. L’APK actuel et le homelab réel restent à valider.',
-      status: 'En développement',
+      status: 'Dév',
       statusNote: 'parcours natifs/API testés · validation réelle en attente',
     },
   },
@@ -217,8 +217,8 @@ export const tools: Tool[] = [
     color: '#aea0ff',
     line: 'Every package. Every reason.',
     body:
-      'Lists what is installed and why, explains dependencies, and reconciles packages and dotfiles against a ' +
-      'declarative TOML profile — through a plan you can read, save and dry-run first.',
+      'One inventory across seven package managers, with the reason each package is there. ' +
+      'Describe the machine you want in TOML: nothing changes without a plan you can read, and a plan the system has moved past never runs.',
     step: 'Know why each package is there, then converge the machine to a TOML profile through a plan you read before it runs.',
     flowDetail: 'Inspect inventory and dependencies across seven package providers. Save or dry-run the plan, then explicitly confirm changes before execution.',
     status: 'v0.1',
@@ -230,8 +230,8 @@ export const tools: Tool[] = [
       verb: 'Mettre en ordre',
       line: 'Chaque paquet. Chaque raison.',
       body:
-        'Liste ce qui est installé et pourquoi, explique les dépendances, et aligne paquets et fichiers de configuration sur un ' +
-        'profil TOML déclaratif — par un plan que vous pouvez lire, enregistrer et simuler d’abord.',
+        'Un seul inventaire pour sept gestionnaires de paquets, avec la raison de chaque paquet. ' +
+        'Décrivez la machine voulue en TOML : rien ne change sans un plan que vous pouvez lire, et un plan dépassé par le système ne s’exécute jamais.',
       step: 'Savoir pourquoi chaque paquet est là, puis amener la machine à un profil TOML par un plan que vous lisez avant qu’il s’exécute.',
       flowDetail: 'Inspecter l’inventaire et les dépendances de sept gestionnaires de paquets. Enregistrer ou simuler le plan, puis confirmer explicitement les changements avant leur exécution.',
       status: 'v0.1',
@@ -246,11 +246,11 @@ export const tools: Tool[] = [
     color: '#f59fc0',
     line: 'Same brief. Different AI design tools.',
     body:
-      'Skills, component libraries, effects and animation libraries applied to five identical briefs — SaaS, dashboard, editorial, ' +
-      'e-commerce and a business app — side by side in one gallery, with browser checks and no score without evidence.',
+      'Fourteen AI design tools on five identical briefs: a SaaS landing page, a dashboard, an editorial site, a shop and a business app. ' +
+      'Side by side in one gallery, with browser checks and no score without evidence.',
     step: 'Apply each design tool to the same brief, then compare the results side by side on desktop and mobile.',
     flowDetail: 'Five reference pages in HTML and React, exploratory variants per tool and pattern, browser checks of the initial views and accessibility audits. Subjective preference is kept apart from measurements.',
-    status: 'Exploratory',
+    status: 'Exploration',
     statusNote: '14 tools · 5 briefs · 70 exploratory prototypes',
     license: '',
     command: null,
@@ -260,11 +260,11 @@ export const tools: Tool[] = [
       verb: 'Juger',
       line: 'Le même brief. Des outils de design IA différents.',
       body:
-        'Skills, bibliothèques de composants, d’effets et d’animation appliqués à cinq briefs identiques — SaaS, dashboard, éditorial, ' +
-        'e-commerce et application métier — côte à côte dans une galerie, avec des contrôles navigateur et aucune note sans preuve.',
+        'Quatorze outils de design IA sur cinq briefs identiques : une landing page SaaS, un dashboard, un site éditorial, une boutique et une application métier. ' +
+        'Côte à côte dans une galerie, avec des contrôles navigateur et aucune note sans preuve.',
       step: 'Appliquer chaque outil de design au même brief, puis comparer les résultats côte à côte sur ordinateur et mobile.',
       flowDetail: 'Cinq pages témoins en HTML et React, des variantes exploratoires par outil et par pattern, des contrôles navigateur des vues initiales et des audits d’accessibilité. La préférence subjective reste séparée des mesures.',
-      status: 'Exploratoire',
+      status: 'Exploration',
       statusNote: '14 outils · 5 briefs · 70 prototypes exploratoires',
     },
   },

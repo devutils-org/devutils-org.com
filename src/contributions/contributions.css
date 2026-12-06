@@ -1,6 +1,15 @@
 /* Contribution records reuse the site's glass panels and bilingual page shell. */
 .contribution-projects { display: grid; gap: 24px; }
-.contribution-project { padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-panel); }
+.contribution-project { position: relative; padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-panel); transition: border-color .2s; }
+/* the whole card leads to the project's page; the upstream link keeps its own */
+.contribution-project:hover { border-color: #ffffff2e; }
+.contribution-project .card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.contribution-project .card-link:focus-visible { outline: none; }
+.contribution-project:has(.card-link:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.contribution-project-actions a { position: relative; z-index: 2; }
+.contribution-project-actions { justify-content: space-between; }
+.contribution-project .card-go { color: var(--muted); transition: color .2s, translate .2s; }
+.contribution-project:hover .card-go { color: var(--fg); translate: 3px 0; }
 .contribution-project-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .contribution-project-heading .eyebrow { margin: 0; }
 .contribution-project h3 { margin: 28px 0 16px; font-size: clamp(32px, 5vw, 52px); }
@@ -31,6 +40,6 @@
 .contribution-downloads { justify-content: center; }
 @media (width <= 750px) {
   .contribution-metrics { grid-template-columns: 1fr; }
-  .contribution-project-actions { align-items: flex-start; flex-direction: column; }
+  .contribution-project-actions { align-items: center; }
   .contribution-metrics strong { letter-spacing: -1px; }
 }
