@@ -93,9 +93,6 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
     return
   }
   followGlass(scene)
-  const stage = $$('.stay-dark')[0]
-  const ground = () => stage && document.documentElement.style.setProperty('--stage-bottom', `${stage.getBoundingClientRect().bottom + window.scrollY}px`)
-  ground(); window.addEventListener('resize', ground)
 
   const sections = $$('[data-scene]')
   function update() {
@@ -104,8 +101,6 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
     for (const s of sections) if (s.getBoundingClientRect().top <= mid) active = s
     const state = { ...scenes[active.dataset.scene ?? ''], anchor: active.querySelector('.stage') }
     if (window.innerWidth < 700 && !state.anchor) Object.assign(state, { fx: 0.5, size: 0.42 })
-    // in the light theme the glass stays on the dark stage it is drawn for
-    if (document.documentElement.dataset.theme === 'light' && !active.classList.contains('stay-dark')) state.opacity = 0
     scene.setState(state)
   }
   // once per frame at most: each update reads every section's position

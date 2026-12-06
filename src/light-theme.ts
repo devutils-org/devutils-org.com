@@ -61,19 +61,27 @@ export function lightColour(c: string, prop = 'color'): string {
   return `#${hex(rgb[0])}${hex(rgb[1])}${hex(rgb[2])}${a < 1 ? hex(a * 255) : ''}`
 }
 
+// Gradients, in the light theme: the decorative ones go. A glow (radial) is
+// dropped; a sheen (linear) becomes its first colour, flat. A pattern drawn
+// with hard stops (the grid's lines) stays.
+function flatten(value: string): string {
+  let out = '', i = 0
+  for (;;) {
+    const m = /(radial|linear)-gradient\(/g; m.lastIndex = i
+    const hit = m.exec(value)
+    if (!hit) return out + value.slice(i)
+    let depth = 1, j = hit.index + hit[0].length
+    while (j < value.length && depth) { if (value[j] === '(') depth++; else if (value[j] === ')') depth--; j++ }
+    const inner = value.slice(hit.index + hit[0].length, j - 1)
+    const hard = /\b(\d+(?:\.\d+)?px)\b[^,]*,[^,]*\b\1\b/.test(inner)
+    const first = inner.match(COLOUR)?.[0] ?? '#0000'
+    out += value.slice(i, hit.index) + (hard ? value.slice(hit.index, j) : hit[1] === 'radial' ? 'linear-gradient(#0000, #0000)' : `linear-gradient(${first}, ${first})`)
+    i = j
+  }
+}
+
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g
 const SCOPE = ':root[data-theme="light"]'
-
-// An element with .stay-dark keeps the dark theme's colours in the light
-// theme (the home page's stage, where the 3D glass is drawn for a dark ground).
-const PSEUDO = /(::?(?:before|after|placeholder|selection|marker|backdrop|first-line|first-letter|-webkit-[\w-]+))$/
-function stayDark(selector: string) {
-  return selector.split(',').flatMap((x) => {
-    const sel = x.trim()
-    if (/^(:root|html)(?![\w-])/.test(sel)) return [`${SCOPE} .stay-dark`]
-    return [`${SCOPE} .stay-dark ${sel}`, `${SCOPE} ${sel.replace(PSEUDO, '') + '.stay-dark' + (sel.match(PSEUDO)?.[1] ?? '')}`]
-  }).join(', ')
-}
 
 function scope(selector: string) {
   return selector.split(',').map((x) => {
@@ -99,19 +107,12 @@ export function lightTheme(): Plugin {
           if (d.prop === 'color-scheme') { d.value = 'light'; changed = true; continue }
           // --tc, a tool's colour, is set in the HTML (style="--tc:…"): darkened where it is used
           const mapped = /url\(/.test(value) ? value : value.replace(COLOUR, (c) => lightColour(c, d.prop)).replace(/var\(--tc\)/g, 'color-mix(in oklab, var(--tc) 50%, #0a0a1e)')
+          const flat = /^background(-image)?$/.test(d.prop) ? flatten(mapped) : mapped
+          if (flat !== mapped) { d.value = flat; changed = true; continue }
           if (mapped === value) d.remove()
           else { d.value = mapped; changed = true }
         }
-        if (!changed) continue
-        // the original values again, inside .stay-dark
-        const dark = rule.clone({ selector: stayDark(rule.selector) })
-        for (const node of [...dark.nodes]) {
-          if (node.type !== 'decl') { node.remove(); continue }
-          const d = node as Declaration
-          if (d.prop !== 'color-scheme' && !new RegExp(COLOUR.source).test(d.value)) node.remove()
-        }
-        rule.after(light)
-        light.after(dark)
+        if (changed) rule.after(light)
       }
     },
   }
