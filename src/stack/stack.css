@@ -31,7 +31,7 @@
 /* ----- the map: the stack on the left, the layers on the right ----- */
 .atlas { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 72px; align-items: start; }
 .atlas-side { position: sticky; top: 96px; }
-.diagram { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; gap: 6px; }
+.diagram { display: grid; gap: 3px; }
 .diagram ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .diagram ol a {
   display: flex; align-items: center; gap: 10px;
@@ -46,18 +46,19 @@
 .diagram ol a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .diagram ol a:hover { background: color-mix(in srgb, var(--lc) 16%, #0000); color: var(--fg); }
 .diagram ol a[aria-current] { background: color-mix(in srgb, var(--lc) 26%, #0000); border-color: color-mix(in srgb, var(--lc) 60%, #0000); color: var(--fg); }
+.rails-label { margin: 14px 0 3px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.rails { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
 .rail {
-  display: grid; place-items: center;
+  display: flex; align-items: center; gap: 8px;
+  height: 30px; padding: 0 10px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--lc) 7%, #0000);
-  border: 1px solid color-mix(in srgb, var(--lc) 16%, #0000);
-  color: color-mix(in srgb, var(--lc) 70%, #999);
-  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
-  transition: background .15s, color .15s;
+  border: 1px dashed color-mix(in srgb, var(--lc) 35%, #0000);
+  color: var(--text); font-size: 13px;
+  transition: background .15s, border-color .15s, color .15s;
 }
-.rail span { writing-mode: vertical-rl; transform: rotate(180deg); }
-.rail-security span { transform: none; }
-.rail:hover, .rail[aria-current] { background: color-mix(in srgb, var(--lc) 16%, #0000); color: var(--fg); }
+.rail i { width: 7px; height: 7px; border-radius: 2px; background: var(--lc); flex: none; }
+.rail:hover { background: color-mix(in srgb, var(--lc) 10%, #0000); color: var(--fg); }
+.rail[aria-current] { background: color-mix(in srgb, var(--lc) 16%, #0000); border-style: solid; border-color: color-mix(in srgb, var(--lc) 55%, #0000); color: var(--fg); }
 
 .atlas-body { min-width: 0; }
 .layer { padding: 0 0 56px; margin-bottom: 56px; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; }
@@ -142,10 +143,7 @@
 @media (width <= 1000px) {
   .atlas { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .atlas-side { position: static; }
-  .diagram { grid-template-columns: minmax(0, 1fr); }
   .diagram ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-  .rail { padding: 8px; }
-  .rail span, .rail-security span { writing-mode: horizontal-tb; transform: none; }
 }
 @media (width <= 640px) {
   .stack-page main { padding: 0 18px 72px; font-size: 16px; }

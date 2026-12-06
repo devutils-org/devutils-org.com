@@ -71,11 +71,11 @@ function layerTag(id: string, lang: Lang) {
 
 function diagram(lang: Lang, w: ReturnType<typeof words2>) {
   const slab = (l: Layer) => `<li><a href="#${l.id}" style="--lc:${colorOf(l.id)}"><b>${indexOf(l.id)}</b><span>${tx(l.name, lang)}</span></a></li>`
-  const rail = (l: Layer) => `<a class="rail rail-${l.id}" href="#${l.id}" style="--lc:${colorOf(l.id)}"><span>${tx(l.name, lang)}</span></a>`
+  const rail = (l: Layer) => `<li><a class="rail" href="#${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i><span>${tx(l.name, lang)}</span></a></li>`
   return html`<nav class="diagram" aria-label="${w.layers}">
-    ${rail(rails[0])}
     <ol reversed>${[...stack].reverse().map(slab).join('')}</ol>
-    ${rail(rails[1])}
+    <p class="rails-label" aria-hidden="true">${w.beside}</p>
+    <ul class="rails">${rails.map(rail).join('')}</ul>
   </nav>`
 }
 
