@@ -1,0 +1,82 @@
+/* What every plain-words art direction shares: mechanics, not looks. Each
+   direction sets the variables and its own composition. */
+:root { --bg: #fff; --fg: #111; --body: #333; --muted: #555; --card: #fff; --line: #ccc; --acc: #c00; --acc-fg: #fff; --acc2: #036; --track: #e5e5e5;
+  --s-disk: #3f5b78; --s-lock: #8a5608; --s-net: #5d7d4f; --display: system-ui; --text: system-ui; --mono: ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 19px/1.6 var(--text); }
+h1, h2, h3, h4, p, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .85em; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 8px 12px; background: var(--fg); color: var(--bg); }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* glossary */
+.g { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted var(--acc); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.gdef { font-style: italic; opacity: .85; }
+
+/* commands */
+.cmd { display: flex; align-items: center; gap: 8px; max-width: 540px; padding: 6px 6px 6px 14px; background: #111; color: #fff; border-radius: 6px; }
+p.cmd, p.cmd code { color: #fff; }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 6px 0; font-size: 15px; }
+.cmd button { flex: none; min-height: 40px; padding: 0 14px; font: 700 15px var(--text); color: #111; background: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+
+/* claims: open and close */
+.claim > button { display: grid; align-content: start; width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.claim .n small { font-size: .42em; margin-left: .15em; }
+.receipt[hidden] { display: none; }
+.receipt { display: grid; gap: 12px; }
+
+/* request bars (HTML, so text stays readable at any width) */
+.rbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rbars p { font-size: .9em; }
+.rb { display: flex; justify-content: flex-end; height: 16px; margin-top: 4px; background: var(--track); }
+.rb > span { display: block; height: 100%; }
+.rb .st-disk { background: var(--s-disk); } .rb .st-lock { background: var(--s-lock); } .rb .st-net { background: var(--s-net); }
+.rbars.big { gap: 24px; font-size: clamp(18px, 2vw, 24px); }
+.rbars.big .rb { height: 34px; }
+
+/* the real Omniscient screen */
+.screen-scroll { overflow-x: auto; background: #0b0e0d; border-radius: 6px; }
+.term { position: relative; margin: 0; padding: 14px 14px 14px 36px; width: max-content; color: #dfe3ea; font: 12.5px/1.45 'IBM Plex Mono', ui-monospace, monospace; }
+.term [style] { color: var(--c); }
+.term .b { color: #fff; font-weight: 600; } .term .d { color: #a2a8b2; } .term .r { background: #dfe3ea; color: #101412; } .term .y { color: #ffcf6b; }
+.mk { position: absolute; left: 6px; margin-top: -.05em; display: grid; place-items: center; width: 19px; height: 19px; font: 700 12px var(--text); color: #111; background: #ffcf6b; border-radius: 50%; }
+.notes { list-style: none; margin: 0; padding: 0; counter-reset: n; display: grid; gap: 18px; }
+.notes li { counter-increment: n; position: relative; padding-left: 44px; }
+.notes li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; font-weight: 700; color: #111; background: #ffcf6b; border-radius: 50%; }
+.notes h3 { font-size: 1em; }
+.notes p { font-size: .9em; }
+
+/* charts from the combined direction, coloured by variables */
+.fig { padding: 14px; background: var(--card); color: var(--fg); border-radius: 4px; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--text); }
+.fig figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+.k-main { fill: var(--acc2); } .k-acc { fill: var(--acc); } .k-mute { fill: var(--muted); opacity: .55; } .k-track { fill: var(--track); } .o6 { opacity: .55; }
+.k-main-s { stroke: var(--acc2); } .k-mute-s { stroke: var(--muted); } .ln { fill: none; stroke-width: 3; } .grid { stroke: var(--track); }
+svg .t-lab { font-size: 16px; font-weight: 500; fill: var(--fg); } svg .b { font-weight: 700; }
+svg .t-val { font-size: 16px; font-weight: 700; fill: var(--fg); } svg .t-inv { font-size: 15px; font-weight: 700; fill: #fff; } svg .t-axis { font-size: 13px; fill: var(--muted); }
+.hatch-bg { fill: var(--card); } .hatch-ln { stroke: var(--line); stroke-width: 2; }
+.key { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; color: var(--fg); }
+.key li { display: inline-flex; align-items: center; gap: 8px; }
+.key i { width: 13px; height: 13px; background: var(--acc2); } .key i.k-acc { background: var(--acc); } .key i.k-mute { background: var(--muted); opacity: .55; } .key i.o6 { opacity: .55; }
+
+/* folded expert details */
+.deep summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; font-weight: 700; list-style: none; }
+.deep summary::-webkit-details-marker { display: none; }
+.deep summary::before { content: '+'; display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 2px solid currentColor; border-radius: 50%; }
+.deep[open] summary::before { content: '−'; }
+.deep-body { display: grid; gap: 18px; padding-bottom: 28px; max-width: 820px; }
+.tech { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: .92em; }
+
+.video video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; }
+.video figcaption { margin-top: 6px; font-size: 15px; }
+.foot a { display: inline-block; padding: 4px 0; }
+
+/* line drawings */
+.pen { fill: var(--card); stroke: var(--fg); stroke-width: 2; } .pen.wash-a { fill: color-mix(in srgb, var(--acc) 25%, var(--card)); } .pen.wash-b { fill: color-mix(in srgb, var(--acc2) 20%, var(--card)); } .pen.dash { stroke-dasharray: 6 5; } .pen.hatch { fill: url(#hatch); }
+.drawing svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--text); }

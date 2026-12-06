@@ -18,6 +18,11 @@ export const universes = [
   ['combo', 'Proof + Field + Data'],
   ['plain', 'Plain language'],
   ['clear', 'Plain + composition'],
+  ['console', 'Console'],
+  ['gazette', 'Gazette'],
+  ['poster', 'Poster'],
+  ['panel', 'Panel'],
+  ['friendly', 'Friendly'],
 ] as const
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
