@@ -82,3 +82,43 @@ structure or look, nor the two earlier variants (/lab/, /lab/aegis/).
   #e8a400, violet #6e3fa3, grey #8a8f96.
 - **Type.** Red Hat Display for the map and titles, Red Hat Text for text.
 - **Memorable element.** The interactive map.
+
+## Five more
+
+### 6. Runbook — the page is a set of on-call runbooks
+- **Idea.** Visitors arrive with a problem now. Each tool is a runbook: numbered steps (a real
+  sequence), the command, what you should see, what to do if you do not. Steps can be ticked.
+- **Palette.** Paper #f7f8fa, slate #1e2630, pager amber #ffb000, done green #1f7a45, rule #d5d9e0.
+- **Type.** Atkinson Hyperlegible (made for reading under strain), JetBrains Mono for commands.
+- **Memorable element.** A checklist you can work through, with progress.
+
+### 7. Label — read the label before you install
+- **Idea.** Each released tool is a packaged product with a facts panel, like a food label: what it
+  reads, what it writes, what it needs, where it was tested, its limits. The transparency the tools
+  practise, made literal. Lab tools sit on a lower shelf as unlabelled samples.
+- **Palette.** Kraft #c9a77a, ink #111, label white #fff, one spot colour per tool: #0057b8, #d6001c,
+  #00875a, #e06c00.
+- **Type.** Libre Franklin, from hairline to black.
+- **Memorable element.** The facts panel.
+
+### 8. Data story — the numbers, drawn
+- **Idea.** A data-journalism long read: each section is one chart of real data (33 targets and 27
+  defects, 36 against 96 sources, free against available memory, the Aegis ranking), with a short
+  reading of what it means.
+- **Palette.** White, ink #16181d, blue #2257d6, orange #d9531e, greys #9aa0a6 / #e6e8eb.
+- **Type.** Source Serif 4 for prose, Hanken Grotesk for charts and headings.
+- **Memorable element.** The charts carry the argument.
+
+### 9. Zine — made in the open, printed in two colours
+- **Idea.** A risograph zine: two inks overprinting (fluorescent pink, blue), halftone dots, a little
+  misregistration, typewritten notes. The voice of tools made by one person, in public.
+- **Palette.** Paper #f1f1ec, riso pink #ff48b0, riso blue #0078bf, overprint by multiply.
+- **Type.** Bricolage Grotesque, Courier Prime.
+- **Memorable element.** The overprint.
+
+### 10. Kit — tell it your question, get your kit
+- **Idea.** A configurator: pick what you want to know and your machine, and the page assembles the
+  tools and the exact, verified install commands. Conversion-first.
+- **Palette.** Mist #eef3f1, ink #0f1a17, teal #0f6e66, highlight #ffd84d, white.
+- **Type.** Onest, JetBrains Mono.
+- **Memorable element.** The install script that writes itself as you choose.

@@ -10,6 +10,11 @@ export const universes = [
   ['field', 'Field guide'],
   ['proof', 'Proof'],
   ['transit', 'Transit'],
+  ['runbook', 'Runbook'],
+  ['label', 'Label'],
+  ['data', 'Data story'],
+  ['zine', 'Zine'],
+  ['kit', 'Kit'],
 ] as const
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c)
@@ -17,11 +22,11 @@ export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export function switcher(current: string) {
   const nav = document.createElement('nav')
   nav.setAttribute('aria-label', 'Design proposals')
-  nav.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99;display:flex;gap:2px;padding:4px;background:#ffffffee;border:1px solid #0003;border-radius:8px;font:500 13px/1 system-ui,sans-serif;box-shadow:0 2px 10px #0002'
-  nav.innerHTML = universes.map(([id, name], i) => `<a href="/lab/u/${id}/" style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:5px;color:#111;text-decoration:none;${id === current ? 'background:#111;color:#fff' : ''}"${id === current ? ' aria-current="page"' : ''}>${i + 1}<span class="sw-name" style="margin-left:6px">${name}</span></a>`).join('')
+  nav.style.cssText = 'position:fixed;left:12px;bottom:12px;max-width:calc(100% - 24px);flex-wrap:wrap;z-index:99;display:flex;gap:2px;padding:4px;background:#ffffffee;border:1px solid #0003;border-radius:8px;font:500 13px/1 system-ui,sans-serif;box-shadow:0 2px 10px #0002'
+  nav.innerHTML = universes.map(([id, name], i) => `<a href="/lab/u/${id}/" title="${name}" aria-label="${i + 1}, ${name}" style="display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:5px;color:#111;text-decoration:none;${id === current ? 'background:#111;color:#fff' : ''}"${id === current ? ' aria-current="page"' : ''}>${i + 1}<span class="sw-name" style="margin-left:6px">${name}</span></a>`).join('')
   document.body.append(nav)
   const mq = matchMedia('(max-width: 600px)')
-  const fit = () => nav.querySelectorAll<HTMLElement>('.sw-name').forEach((s) => (s.style.display = mq.matches ? 'none' : ''))
+  const fit = () => nav.querySelectorAll<HTMLElement>('.sw-name').forEach((s) => (s.style.display = mq.matches || !s.parentElement!.hasAttribute('aria-current') ? 'none' : ''))
   fit(); mq.addEventListener('change', fit)
 }
 
