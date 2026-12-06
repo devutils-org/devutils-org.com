@@ -9,14 +9,25 @@ const OMN = '/lab/u/base/omn/'
 const T = tools(OMN)
 const figs: Record<string, string> = { omn: requestBars(), atfq: memory(), distroproof: `<div class="drawing">${versionsMini()}</div>`, xpac: `<div class="drawing">${planMini()}</div>` }
 const second = (a: string, b: string) => `${a}<br /><span class="second">${b}</span>`
+// /lab/u/base-tools/: the four tools right under a short headline, before anything else
+const quick = location.pathname.startsWith('/lab/u/base-tools')
+const glyphOf = (id: string) => siteTools.find((x) => x.id === id)!
+const quickTools = `<h2 class="sr">The four tools</h2><div class="quick-tools">${T.map((t, i) => `
+      <article class="quick glass reveal" style="--tc:${glyphOf(t.id).color};--d:${i * 0.06}s">
+        <div class="use-case-top"><span class="tool-glyph" aria-hidden="true">${glyphOf(t.id).glyph}</span><small>${t.ask}</small></div>
+        <h3><a href="${t.href}">${t.name}</a></h3>
+        <p>${t.line}</p>
+        ${command(t.c)}
+        <a class="quick-more" href="${t.href}">Explore ${t.name} ${arrow()}</a>
+      </article>`).join('')}</div>`
 
 document.querySelector('#main')!.innerHTML = `${hatchDefs}
-  <section class="hero" data-scene="hero">
+  <section class="hero${quick ? ' hero-quick' : ''}" data-scene="hero">
     <div class="hero-grid" aria-hidden="true"></div>
     <h1>Tools that show<br /><span>their work.</span></h1>
     <p class="hero-copy">Each one answers a single question about your Linux computer, in plain words.<br />And for every answer, it tells you how it knows.</p>
     <p class="home-platform">Free and open source, for Linux.</p>
-    <div class="stage" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /><div class="horizon"></div></div>
+    ${quick ? quickTools : '<div class="stage" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /><div class="horizon"></div></div>'}
   </section>
 
   <section class="section overview" id="overview" aria-labelledby="overview-title">
@@ -29,7 +40,7 @@ document.querySelector('#main')!.innerHTML = `${hatchDefs}
     </dl>
   </section>
 
-  <section class="section" id="flow" data-scene="flow">
+${quick ? '' : `  <section class="section" id="flow" data-scene="flow">
     <div class="section-heading"><div><p class="eyebrow">FOUR TOOLS / ONE JOB EACH</p><h2>${second('Start with your question.', 'Each tool answers one.')}</h2></div><p>Each one answers a single question about your Linux computer, in plain words. And for every answer, it tells you how it knows.</p></div>
     <div class="use-case-grid" id="use-cases">${T.map((t, i) => {
       const tool = siteTools.find((x) => x.id === t.id)!
@@ -41,7 +52,7 @@ document.querySelector('#main')!.innerHTML = `${hatchDefs}
         <div class="use-case-footer"><a href="${t.href}">Explore ${t.name} ${arrow()}</a></div>
       </article>`
     }).join('')}</div>
-  </section>
+  </section>`}
 
   <section class="section" id="proofs" data-scene="tools">
     <div class="section-heading"><div><p class="eyebrow">MEASURED, NOT CLAIMED</p><h2>${second('Don’t take our word for it.', 'Open any number.')}</h2></div><p>Every number opens to show how it was measured.</p></div>
@@ -66,12 +77,12 @@ document.querySelector('#main')!.innerHTML = `${hatchDefs}
 
   <section class="section start" id="start" data-scene="start">
     <div class="stage stage-start" aria-hidden="true"><img class="stage-fallback" src="/mark.svg" alt="" /></div><p class="eyebrow">ONE QUESTION IS ENOUGH TO START</p><h2>${second('Pick your question.', 'Try the tool that answers it.')}</h2><p>Each tool is free and open source. Each page explains what it can and can’t do.</p>
-    <div class="actions"><a class="primary" href="#flow">See the four tools ${arrow('up-right')}</a><a class="secondary" href="/together/">How the tools test each other</a></div>
+    <div class="actions"><a class="primary" href="${quick ? '#main' : '#flow'}">See the four tools ${arrow('up-right')}</a><a class="secondary" href="/together/">How the tools test each other</a></div>
   </section>`
 
 document.querySelectorAll<HTMLAnchorElement>('[data-org]').forEach((a) => (a.href = ORG_URL))
 wireGlossary()
-switcher('base')
+switcher(quick ? 'base-tools' : 'base')
 await initPage({
   scenes: {
     hero: { opacity: 1 },

@@ -7,7 +7,7 @@ import { icon } from '../../../html.ts'
 
 let cn = 0
 /** the site's own copy box (initPage wires data-copy="#id") */
-export const command = (c: string) => { const id = `c${cn++}`; return `<div class="command glass"><code id="${id}">${esc(c)}</code><button data-copy="#${id}" type="button" aria-label="Copy the command">Copy</button></div>` }
+export const command = (c: string) => { const id = `c${cn++}`; return `<div class="command glass"><code id="${id}" tabindex="0">${esc(c)}</code><button data-copy="#${id}" type="button" aria-label="Copy the command">Copy</button></div>` }
 export const arrow = (dir: 'right' | 'up-right' = 'right') => icon(dir === 'right' ? 'arrow-right' : 'arrow-up-right')
 
 /** a number that opens to how it was measured, as one of the site's glass receipts */
