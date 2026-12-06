@@ -28,7 +28,7 @@ const claims: Claim[] = [
   {
     n: '16', claim: 'distro images xpac’s releases are installed on.', tool: 'xpac',
     how: 'The GNU and musl builds are installed by distroproof on every image, root and lockdown included.',
-    condition: 'Package changes still need a plan you read and confirm, and that plan expires after 300 seconds.',
+    condition: 'Package changes still need a plan you read and confirm; a saved plan carries an expiry and is checked again before it runs.',
   },
   {
     n: '÷106', claim: 'the p99 latency of an interactive task beside a kernel compile.', tool: 'aegis', lab: true,

@@ -7,7 +7,7 @@ const readings: Record<string, { value: string; unit: string; caption: string; r
   atfq: { value: '10.5', unit: 'GiB', caption: 'available of 15.5 GiB', role: 'Memory explainer' },
   omn: { value: '159', unit: 'µs', caption: 'request a001, arrival to reply', role: 'Kernel observer' },
   distroproof: { value: '65', unit: 'diff', caption: 'ubuntu-18.04 against 22.04', role: 'Distro comparator' },
-  xpac: { value: '300', unit: 's', caption: 'a saved plan expires, then revalidates', role: 'Package reconciler' },
+  xpac: { value: '300', unit: 's', caption: 'expiry set on a saved plan, in the README example', role: 'Package reconciler' },
 }
 
 const panel = (d: (typeof demos)[number], i: number) => {
