@@ -191,7 +191,8 @@ function initNavGroups() {
   const closeAll = (except?: Element) => groups.forEach((g) => g !== except && g.dataset.open !== undefined && set(g, false))
   groups.forEach((g) => {
     const btn = $('.nav-more', g)
-    btn.addEventListener('click', () => { const open = g.dataset.open === undefined; closeAll(g); set(g, open) })
+    // the arrow closes whatever is showing, whether a click or the pointer opened it
+    btn.addEventListener('click', () => { const open = getComputedStyle($('.nav-panel', g)).display === 'none'; closeAll(g); set(g, open) })
     g.addEventListener('mouseenter', () => { if (!hover.matches) return; closeAll(g); btn.setAttribute('aria-expanded', 'true') })
     g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) { delete g.dataset.closed; if (!g.matches(':hover')) set(g, false) } })
     g.addEventListener('mouseleave', () => { if (!hover.matches) return; delete g.dataset.open; delete g.dataset.closed; btn.setAttribute('aria-expanded', 'false') })
