@@ -90,6 +90,7 @@ export default {
     title: ['Ask the question.', 'Your machine answers.'],
     copy: 'A Linux companion in your terminal.<br />Short answers, beside your machine’s own numbers.',
     primary: 'Install ATFQ',
+    site: ['book/', 'Read the book'],
   },
   sections: [
     {

@@ -15,6 +15,7 @@ export default {
     title: ['Posez la question.', 'Votre machine répond.'],
     copy: 'Un compagnon Linux dans votre terminal.<br />Des réponses courtes, à côté des chiffres de votre machine.',
     primary: 'Installer ATFQ',
+    site: ['/tools/atfq/book/', 'Lire le livre (en anglais)'],
   },
   sections: [
     {

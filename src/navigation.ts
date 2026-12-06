@@ -34,7 +34,8 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
     return page ? item(route(page), `<i style="--tc:${tool.color}" aria-hidden="true">${tool.glyph}</i>${tool.name}`, inLang(tool, lang).line) : ''
   }).join('')
   const together = entry('together', lang)
-  const toolsPanel = `<div class="nav-cols">${toolItems}</div><div class="nav-foot">${item(`${prefix}/#tools`, t('All the tools', 'Tous les outils'), t('Every tool on one page.', 'Tous les outils sur une page.'))}${item(together.href, together.name, together.text)}</div>`
+  const book = item('/tools/atfq/book/', t('The ATFQ book', 'Le livre d’ATFQ'), t('122 cards on how Linux works, to read in the browser.', '122 fiches sur le fonctionnement de Linux, en anglais.'))
+  const toolsPanel = `<div class="nav-cols">${toolItems}</div><div class="nav-foot">${item(`${prefix}/#tools`, t('All the tools', 'Tous les outils'), t('Every tool on one page.', 'Tous les outils sur une page.'))}${item(together.href, together.name, together.text)}${book}</div>`
 
   const contributions = ['contributions-rug', 'contributions-zml', 'contributions-kyber'].map((k) => entry(k, lang))
   const contributionsPanel = `${item(entry('contributions', lang).href, t('All contributions', 'Toutes les contributions'), t('Fixes proposed to other projects, with their evidence.', 'Correctifs proposés à d’autres projets, avec leurs preuves.'))}${contributions.map((c) => item(c.href, c.name, c.text)).join('')}`
