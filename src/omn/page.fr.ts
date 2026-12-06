@@ -18,10 +18,10 @@ export default {
   lang: 'fr',
   footer: 'directement depuis le noyau, ouvert à l’examen.',
   licensePath: '#license',
-  nav: [['Familles', '#families'], ['Déroulé', '#workflow'], ['Vues', '#interface'], ['En pratique', '#in-practice'], ['Portabilité', '#portability'], ['Docs', { repo: '/tree/main/docs' }]],
+  nav: [['Pourquoi', '#overview'], ['Familles', '#families'], ['Preuves', '#evidence'], ['Vues', '#interface'], ['En pratique', '#in-practice'], ['Portabilité', '#portability'], ['Docs', { repo: '/tree/main/docs' }]],
   hero: {
-    title: ['Voir au-delà', 'de la surface.'],
-    copy: 'Observez vos programmes Linux.<br />Chaque chiffre garde sa preuve.',
+    title: ['Chaque chiffre,', 'avec ses preuves.'],
+    copy: 'Omniscient lit Linux directement depuis le noyau.<br />Chaque résultat dit d’où il vient et jusqu’où s’y fier.',
     primary: `Commencer à observer <span>${icon('arrow-right')}</span>`,
   },
   sections: [
@@ -30,48 +30,33 @@ export default {
       id: 'overview',
       scene: 'intro',
       mark: { opacity: 0.65 },
-      eyebrow: 'UN SEUL OUTIL / UN VOCABULAIRE COMMUN',
-      title: ['Mesurer le système.', 'Garder le sens.'],
-      text: 'Suivez un programme depuis l’activité du noyau jusqu’au temps qu’il passe à attendre. Profils, compteurs et événements partagent un même modèle, et leurs limites restent visibles.',
+      eyebrow: 'POURQUOI OMNISCIENT',
+      title: ['Un chiffre ne suffit pas.', 'Sachez d’où il vient.'],
+      text: 'Les outils de supervision vous donnent une latence, une part de processeur, une courbe de mémoire. Ils disent rarement comment elle a été mesurée, ce qui s’est perdu en route, ou pourquoi deux outils ne sont pas d’accord. Omniscient met ces réponses à côté du chiffre.',
       columns: [
-        ['Partir d’une question.', 'Lancez une enquête avec <code>omn cpu</code>, <code>omn mem</code> ou <code>omn latency</code>. Nommez une source quand vous voulez un contrôle précis.'],
-        ['Voir ce qui est disponible ici.', '<code>omn list</code> sonde cette machine. Droits manquants, matériel non pris en charge et collecteurs absents sont expliqués clairement.'],
-        ['Emporter la preuve.', 'Exportez résultats et profils. Gardez la méthode utilisée, l’état de la machine et le coût de l’observation à côté des chiffres.'],
+        ['Directement depuis le noyau.', 'perf_event_open, eBPF, procfs, sysfs et netlink, lus directement. Ni perf, ni bpftrace, ni bcc en dessous.'],
+        ['Une preuve pour chaque résultat.', 'Chaque résultat nomme sa source et sa méthode, et dit ce qui a été perdu : <code>no loss: every read succeeded</code> fait partie de la sortie.'],
+        ['Un non clair quand il le faut.', 'Lancez <code>omn list</code> pour voir ce que cette machine peut fournir. Quand une source ne peut pas répondre, Omniscient dit pourquoi au lieu de répondre à une autre question.'],
       ],
     },
     {
       type: 'html',
       id: 'families',
       scene: 'families',
-      eyebrow: 'NEUF FAMILLES / DES QUESTIONS LIÉES',
-      title: ['Chaque couche a', 'une histoire à raconter.'],
-      text: 'Choisissez la partie du système que vous voulez comprendre. Ouvrez une famille pour lire son histoire : la question, ses sources, une vraie exécution et ses limites.',
+      eyebrow: 'NEUF FAMILLES / UN SEUL MODÈLE',
+      title: ['Du processeur au GPU,', 'une seule façon de demander.'],
+      text: 'Processeur, mémoire, ordonnanceur, stockage, réseau, carte graphique, processus, énergie et environnements d’exécution partagent un même modèle. Ouvrez une famille pour voir la question à laquelle elle répond, ses sources, une vraie exécution et ses limites.',
       body: familiesBody('fr'),
       wire: wireFamilies,
     },
     {
-      type: 'flow',
-      id: 'workflow',
-      scene: 'workflow',
-      mark: { opacity: 0.8 },
-      eyebrow: 'SUIVRE LE SIGNAL / LE SCÉNARIO SUZANNE',
-      title: ['Une requête.', 'Chaque couche en vue.'],
-      text: 'Demandez à un moteur de dessiner Suzanne en 3D et d’enregistrer l’image. Suivez chaque passage de relais à travers la machine.',
-      steps: [
-        { glyph: '↙\uFE0E', label: 'RÉSEAU', title: 'Recevoir.', code: 'HTTP → render request', text: 'Marquer le début de la requête et transmettre son identité au travail qui en découle.' },
-        { glyph: '⌘', label: 'PROCESSEUR', title: 'Préparer.', code: 'Suzanne → draw commands', text: 'Examiner l’exécution, les retards de l’ordonnanceur et les threads qui préparent Suzanne.' },
-        { glyph: '◇', label: 'CARTE GRAPHIQUE', title: 'Dessiner.', code: 'geometry → frame', text: 'Examiner le rendu à travers ce que la carte et le moteur exposent.' },
-        { glyph: '▱', label: 'DISQUE', title: 'Enregistrer.', code: 'frame → suzanne.png', text: 'Suivre suzanne.png jusqu’à write() ; l’écriture effective sur le disque est une mesure à part.' },
-      ],
-      fine: 'Scénario de capture prévu sous Linux · cette séquence est une illustration. Une seule machine ; l’attribution côté carte graphique dépend du moteur et du pilote. L’écriture d’un fichier et son enregistrement durable sur le disque sont deux choses distinctes.',
-    },
-    {
       type: 'html',
+      id: 'evidence',
       class: 'evidence',
       scene: 'evidence',
       eyebrow: 'CONÇU POUR LA PREUVE',
-      title: ['Voir, c’est bien.', 'Savoir pourquoi, c’est mieux.'],
-      text: 'Un chiffre plausible ne suffit pas. Sachez ce qui l’a produit, ce qui a été perdu et ce qui justifie son attribution.',
+      title: ['Se fier à un chiffre', 'pour de bonnes raisons.'],
+      text: 'Sachez ce qui a produit un résultat, ce qui a été perdu, et ce qui le relie au travail qui vous intéresse.',
       body: `<div class="bento">
       <article class="bento-big">
         <div class="evidence-scale"><span>IDENTITÉ</span><i></i><span>CLÉ</span><i></i><span>RÉVEIL</span><i></i><span>TEMPS</span></div>
@@ -80,9 +65,9 @@ export default {
         ${more('/blob/main/REFERENCE.md#the-number-no-single-source-can-give', `Comprendre les preuves ${icon('arrow-up-right')}`)}
       </article>
       <article>
-        <div class="mini-symbol">[ kernel ]<br /><span>↓</span><br />[ omn ]</div>
-        <h3>Direct par principe.</h3>
-        <p>eBPF, perf_event_open, procfs, sysfs et netlink. Sans perf, bpftrace ni bcc en dessous.</p>
+        <div class="mini-symbol">no loss:<br /><span>every read succeeded</span></div>
+        <h3>Les pertes, affichées.</h3>
+        <p>Les lectures échouées et les relevés en retard sont comptés et affichés avec le résultat : une exécution propre se voit.</p>
       </article>
       <article>
         <div class="mini-symbol">◴ <span>→</span> ◷</div>
@@ -102,9 +87,9 @@ export default {
       class: 'interface',
       scene: 'interface',
       mark: { opacity: 0.55 },
-      eyebrow: 'VOTRE TERMINAL / PLUS DE DIMENSIONS',
-      title: ['La même exécution.', 'Un autre point de vue.'],
-      text: 'Choisissez une requête et gardez-la en vue d’une vue à l’autre. Examinez les fils d’exécution ou les piles d’appels du processeur — le tout tiré d’une seule exécution enregistrée.',
+      eyebrow: 'UN ENREGISTREMENT / TROIS VUES',
+      title: ['Enregistrez une fois.', 'Regardez sous tous les angles.'],
+      text: 'Suivez une requête de son arrivée à la réponse, voyez les threads et les périphériques qui ont fait le travail, ou trouvez les piles d’appels les plus occupées : tout vient de la même exécution enregistrée.',
       pre: 'tui',
       size: '120 × 40',
       tabs: [
@@ -117,7 +102,7 @@ export default {
       <div>
         <p class="eyebrow">DES ENQUÊTES REPRODUCTIBLES</p>
         <h3>La mesure, écrite comme du code.</h3>
-        <p>Essayez une mesure dans le terminal, puis gardez-la dans un fichier de session. YAML, JSON et TOML décrivent les mêmes requêtes. Le programme fait partie de la requête : le lancer en fait à la fois la cible et l’horloge.</p>
+        <p>Gardez une mesure dans un fichier de session et relancez-la plus tard, ou sur une autre machine. YAML, JSON et TOML décrivent les mêmes requêtes, et le programme lancé fait partie de la requête.</p>
         ${more('/tree/main/examples', `Parcourir les sessions ${icon('arrow-up-right')}`)}
       </div>
       <pre class="glass" tabindex="0" aria-label="Exemple de session"><code><i># omn -f examples/mem-rss-run.yml</i>
@@ -132,6 +117,22 @@ requests:
     keys: [task, cgroup]</code></pre>
     </div>`,
     },
+    {
+      type: 'flow',
+      id: 'workflow',
+      scene: 'workflow',
+      mark: { opacity: 0.8 },
+      eyebrow: 'UN SCÉNARIO PRÉVU / SUZANNE',
+      title: ['Une requête.', 'Chaque couche en vue.'],
+      text: 'Demandez à un moteur de dessiner Suzanne en 3D et d’enregistrer l’image. Suivez chaque passage de relais à travers la machine.',
+      steps: [
+        { glyph: '↙\uFE0E', label: 'RÉSEAU', title: 'Recevoir.', code: 'HTTP → render request', text: 'Marquer le début de la requête et transmettre son identité au travail qui en découle.' },
+        { glyph: '⌘', label: 'PROCESSEUR', title: 'Préparer.', code: 'Suzanne → draw commands', text: 'Examiner l’exécution, les retards de l’ordonnanceur et les threads qui préparent Suzanne.' },
+        { glyph: '◇', label: 'CARTE GRAPHIQUE', title: 'Dessiner.', code: 'geometry → frame', text: 'Examiner le rendu à travers ce que la carte et le moteur exposent.' },
+        { glyph: '▱', label: 'DISQUE', title: 'Enregistrer.', code: 'frame → suzanne.png', text: 'Suivre suzanne.png jusqu’à write() ; l’écriture effective sur le disque est une mesure à part.' },
+      ],
+      fine: 'Scénario de capture prévu sous Linux · cette séquence est une illustration. Une seule machine ; l’attribution côté carte graphique dépend du moteur et du pilote. L’écriture d’un fichier et son enregistrement durable sur le disque sont deux choses distinctes.',
+    },
     { type: 'practice' },
     {
       type: 'html',
@@ -139,8 +140,8 @@ requests:
       scene: 'portability',
       mark: { opacity: 0.6 },
       eyebrow: 'TESTÉ AVEC DISTROPROOF / OCTOBRE 2026',
-      title: ['Des noyaux différents.', 'Des limites explicites.'],
-      text: 'Les versions installées ont été testées sur 17 images de distributions et 5 variantes, 3 images arm64 et 8 conteneurs sans root, de Linux 4.15 à 7.2, avec glibc et musl. Le même binaire a trouvé 36 sources utilisables sur Ubuntu 18.04 et 96 sur Fedora — avec une raison pour chaque refus.',
+      title: ['17 images de distributions.', 'Chaque refus expliqué.'],
+      text: 'Testé avec distroproof de Linux 4.15 à 7.2, avec glibc et musl, sur x86_64 et arm64, en machines virtuelles et en conteneurs sans root. Le même binaire a trouvé 36 sources utilisables sur Ubuntu 18.04 et 96 sur Fedora, avec une raison pour chaque refus.',
       body: `<div class="bento">
       <article class="bento-big">
         <h3>La disponibilité confrontée à la réalité.</h3>
@@ -166,12 +167,12 @@ requests:
     {
       type: 'start',
       scene: 'start',
-      eyebrow: 'OPEN SOURCE / CONÇU POUR LINUX',
-      title: ['Posez à votre machine', 'une meilleure question.'],
-      text: 'Choisissez l’archive adaptée à votre bibliothèque C, ou compilez depuis les sources. Lancez <code>omn list</code> pour voir ce que cette machine peut fournir ; les sources eBPF demandent des droits et des réglages du noyau adaptés.',
+      eyebrow: 'COMMENCER / OPEN SOURCE',
+      title: ['Voir au-delà', 'de la surface.'],
+      text: 'Téléchargez l’archive adaptée à votre bibliothèque C, lancez <code>omn list</code> pour voir ce que cette machine peut fournir, puis lancez <code>omn top</code> sur votre programme. Les sources eBPF demandent des droits et des réglages du noyau adaptés.',
       command: omn.command ?? undefined,
       actions: `${repoLink(omn, '/blob/main/docs/install.md', `Installer Omniscient <span>${icon('arrow-up-right')}</span>`, 'primary')}
-        <a class="secondary" href="#start">Commencer à observer</a>`,
+        ${repoLink(omn, '/tree/main/docs', 'Lire la documentation', 'secondary')}`,
       small: 'Archives x86_64 : glibc 2.17+ ou musl · Rust 1.82+ pour compiler · la disponibilité est sondée source par source',
     },
   ],

@@ -64,6 +64,17 @@ export function lightColour(c: string, prop = 'color'): string {
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g
 const SCOPE = ':root[data-theme="light"]'
 
+// An element with .stay-dark keeps the dark theme's colours in the light
+// theme (the home page's stage, where the 3D glass is drawn for a dark ground).
+const PSEUDO = /(::?(?:before|after|placeholder|selection|marker|backdrop|first-line|first-letter|-webkit-[\w-]+))$/
+function stayDark(selector: string) {
+  return selector.split(',').flatMap((x) => {
+    const sel = x.trim()
+    if (/^(:root|html)(?![\w-])/.test(sel)) return [`${SCOPE} .stay-dark`]
+    return [`${SCOPE} .stay-dark ${sel}`, `${SCOPE} ${sel.replace(PSEUDO, '') + '.stay-dark' + (sel.match(PSEUDO)?.[1] ?? '')}`]
+  }).join(', ')
+}
+
 function scope(selector: string) {
   return selector.split(',').map((x) => {
     const sel = x.trim()
@@ -78,7 +89,7 @@ export function lightTheme(): Plugin {
     postcssPlugin: 'devutils-light-theme',
     Once(root) {
       const rules: Rule[] = []
-      root.walkRules((rule) => { const p = rule.parent; if (!(p?.type === 'atrule' && /keyframes$/.test((p as { name?: string }).name ?? ''))) rules.push(rule) })
+      root.walkRules((rule) => { const p = rule.parent; if (!(p?.type === 'atrule' && /keyframes$/.test((p as { name?: string }).name ?? '')) && !rule.selector.includes('data-theme')) rules.push(rule) })
       for (const rule of rules) {
         const light = rule.clone({ selector: scope(rule.selector) })
         let changed = false
@@ -91,7 +102,16 @@ export function lightTheme(): Plugin {
           if (mapped === value) d.remove()
           else { d.value = mapped; changed = true }
         }
-        if (changed) rule.after(light)
+        if (!changed) continue
+        // the original values again, inside .stay-dark
+        const dark = rule.clone({ selector: stayDark(rule.selector) })
+        for (const node of [...dark.nodes]) {
+          if (node.type !== 'decl') { node.remove(); continue }
+          const d = node as Declaration
+          if (d.prop !== 'color-scheme' && !new RegExp(COLOUR.source).test(d.value)) node.remove()
+        }
+        rule.after(light)
+        light.after(dark)
       }
     },
   }

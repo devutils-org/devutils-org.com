@@ -1,4 +1,4 @@
-// What every devutils page shares: the frosted panels, the reveal on scroll,
+// What every devutils page shares: the frosted panels,
 // the glass mark behind the page, the interactive workflow cards and the copy
 // buttons. A page builds its content first, then calls initPage.
 
@@ -52,15 +52,8 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
   initFlowCards()
   initNavGroups()
   initThemeToggle()
-  revealBlocks()
   $$('.bento article, .command').forEach((el) => el.classList.add('glass'))
 
-  // reveal on scroll
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))),
-    { rootMargin: '0px 0px -8% 0px' },
-  )
-  $$('.reveal').forEach((el) => io.observe(el))
 
   // a soft light that follows the pointer across each frosted panel
   $$('.glass, .flow-back').forEach((card) => {
@@ -100,6 +93,9 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
     return
   }
   followGlass(scene)
+  const stage = $$('.stay-dark')[0]
+  const ground = () => stage && document.documentElement.style.setProperty('--stage-bottom', `${stage.getBoundingClientRect().bottom + window.scrollY}px`)
+  ground(); window.addEventListener('resize', ground)
 
   const sections = $$('[data-scene]')
   function update() {
@@ -108,6 +104,8 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
     for (const s of sections) if (s.getBoundingClientRect().top <= mid) active = s
     const state = { ...scenes[active.dataset.scene ?? ''], anchor: active.querySelector('.stage') }
     if (window.innerWidth < 700 && !state.anchor) Object.assign(state, { fx: 0.5, size: 0.42 })
+    // in the light theme the glass stays on the dark stage it is drawn for
+    if (document.documentElement.dataset.theme === 'light' && !active.classList.contains('stay-dark')) state.opacity = 0
     scene.setState(state)
   }
   // once per frame at most: each update reads every section's position
@@ -116,24 +114,6 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('resize', schedule)
   update()
-}
-
-// What fades in as it scrolls into view, beside the cards that are written
-// with .reveal: headings, facts, terminals, tables, install blocks. Siblings
-// come one after another, 0.08 s apart, as the cards do.
-const revealed = [
-  '.section-heading', '.overview-heading', '.overview-facts > div', '.bento article',
-  '.capture-tabs', '.terminal', '.table-wrap', '.split-cols > div', '.facts li', '.queries li',
-  '.keys', '.palette li', '.stat-row li', '.practice-story', '.session-example > *', '.start > *',
-].join(', ')
-
-function revealBlocks() {
-  for (const el of $$(revealed)) {
-    el.classList.add('reveal')
-    if (el.style.getPropertyValue('--d')) continue
-    const siblings = [...(el.parentElement?.children ?? [])].filter((c) => c.matches(revealed))
-    el.style.setProperty('--d', `${(siblings.indexOf(el) % 6) * 0.08}s`)
-  }
 }
 
 // A link to the page you are already on (the logo, on its own page) glides
@@ -228,6 +208,7 @@ function initThemeToggle() {
       try { localStorage.setItem('theme', root.dataset.theme ?? 'dark') } catch { /* private mode */ }
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#f7f7fa' : '#050507')
       document.querySelectorAll<HTMLButtonElement>('.theme-switch').forEach((b) => b.dispatchEvent(new Event('theme')))
+      window.dispatchEvent(new Event('scroll'))
     })
     btn.addEventListener('theme', paint)
     sw.before(btn)

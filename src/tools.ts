@@ -39,10 +39,10 @@ export const tools: Tool[] = [
     glyph: '◎',
     verb: 'Observe',
     color: '#9cf5ff',
-    line: 'Linux observability, straight from the kernel.',
+    line: 'Every number, with its receipts.',
     body:
-      'perf_event_open, eBPF, procfs, sysfs and netlink — no perf, bpftrace or bcc underneath. ' +
-      'Every number says what it lost, how it was obtained and how far it can be trusted.',
+      'Reads Linux straight from the kernel, from CPU and memory to GPU, network and disk. ' +
+      'Each result says where it came from, what was lost and how far to trust it.',
     step: 'Measure a program or a whole machine across CPU, GPU, memory, network and disk — with the evidence beside every number.',
     flowDetail: 'Follow a workload live or replay a recording. See where time goes, what was captured and which measurements are out of reach.',
     status: 'Linux observability',
@@ -52,10 +52,10 @@ export const tools: Tool[] = [
     repo: 'omniscient',
     fr: {
       verb: 'Observer',
-      line: 'L’observation de Linux, directement depuis le noyau.',
+      line: 'Chaque chiffre, avec ses preuves.',
       body:
-        'perf_event_open, eBPF, procfs, sysfs et netlink — sans perf, bpftrace ni bcc en dessous. ' +
-        'Chaque chiffre dit ce qu’il a perdu, comment il a été obtenu et jusqu’où on peut s’y fier.',
+        'Lit Linux directement depuis le noyau, du processeur et de la mémoire à la carte graphique, au réseau et au disque. ' +
+        'Chaque résultat dit d’où il vient, ce qui a été perdu et jusqu’où s’y fier.',
       step: 'Mesurer un programme ou une machine entière, du processeur à la carte graphique, la mémoire, le réseau et le disque — avec la preuve à côté de chaque chiffre.',
       flowDetail: 'Suivre un programme en direct ou rejouer un enregistrement. Voir où passe le temps, ce qui a été capté et quelles mesures sont hors de portée.',
       status: 'Observabilité Linux',
