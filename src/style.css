@@ -650,21 +650,6 @@ footer > a, footer > .repo-private { display: inline-flex; align-items: center; 
 footer > .repo-private { color: var(--muted); }
 .command button, .install button, [data-copy] { min-height: 32px; min-width: 44px; }
 
-/* tool cards that turn over (home page): two faces in one cell, the card
-   turns edge-on, swaps them and turns back */
-.flip-card { display: grid; cursor: pointer; transition: border-color .25s, background .25s, transform .18s ease-in; }
-.flip-card > .face { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; }
-.flip-card[data-side="back"] > .front { visibility: hidden; }
-.flip-card.turning { transform: perspective(1400px) rotateY(90deg); }
-.flip-card .back > div:first-child { align-items: center; gap: 15px; display: flex; }
-.flip-card .back h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.25; }
-.flip-card .back p.body { color: #b8b9cb; font-size: 14px; line-height: 1.8; max-width: 60ch; }
-.flip-card .turn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-top: 14px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: 999px; background: #ffffff08; color: #d6d9ea; font: 12px var(--mono); cursor: pointer; }
-.flip-card .turn:hover { color: #fff; border-color: color-mix(in srgb, var(--tc) 50%, #0000); }
-.flip-card .turn .link-icon { width: 12px; height: 12px; }
-.flip-card .tool-links .turn { margin-top: 0; }
-@media (prefers-reduced-motion: reduce) { .flip-card { transition: border-color .25s, background .25s; } }
-
 /* the global navigation's sections: a link, a small button, a panel of pages */
 .nav-group { position: relative; display: inline-flex; align-items: center; gap: 2px; }
 .nav-more { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
@@ -674,7 +659,7 @@ footer > .repo-private { color: var(--muted); }
 .nav-panel { display: none; position: absolute; top: calc(100% + 14px); left: 50%; translate: -50% 0; z-index: 30; width: 340px; padding: 10px; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: #0a0b10f5; box-shadow: 0 24px 60px -20px #000d; backdrop-filter: var(--glass-blur); }
 .nav-panel:before { content: ''; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
 .nav-group[data-open] .nav-panel { display: block; }
-@media (hover: hover) and (min-width: 1101px) { .nav-group:hover .nav-panel { display: block; } }
+@media (hover: hover) and (min-width: 1101px) { .nav-group:hover:not([data-closed]) .nav-panel { display: block; } }
 #nav-tools { width: min(640px, calc(100vw - 48px)); left: 0; translate: -30% 0; }
 .nav-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
 .nav-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -688,7 +673,19 @@ footer > .repo-private { color: var(--muted); }
   .nav-panel, #nav-tools { position: absolute; top: calc(100% + 6px); left: 16px; right: 16px; width: auto; translate: none; max-height: calc(100dvh - 160px); overflow-y: auto; }
   .nav-cols, .nav-foot { grid-template-columns: minmax(0, 1fr); }
 }
-.flip-card { text-align: left; }
-.flip-card > .face > div:first-child { align-items: center; gap: 15px; display: flex; }
-.flip-card > .face { align-items: stretch; }
-.tool-card.flip-card > .face { align-items: stretch; gap: 0; }
+
+/* a page's opening (not the home page): short, left-aligned, no stage */
+:is(.home, .tool-page) .hero.hero-page { max-width: 1120px; margin: 0 auto; padding: 72px 0 56px; text-align: left; border: 0; }
+:is(.home, .tool-page) .hero.hero-page .eyebrow { margin: 0 0 18px; }
+:is(.home, .tool-page) .hero.hero-page h1 { max-width: 15ch; margin: 0 0 20px; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; }
+:is(.home, .tool-page) .hero.hero-page h1 span { display: inline; }
+:is(.home, .tool-page) .hero.hero-page .hero-copy { max-width: 560px; margin: 0 0 28px; }
+:is(.home, .tool-page) .hero.hero-page .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 1200px) { :is(.home, .tool-page) .hero.hero-page { margin-inline: 6%; } }
+@media (max-width: 600px) { :is(.home, .tool-page) .hero.hero-page { margin-inline: 16px; padding: 44px 0 36px; } }
+
+/* the theme button, beside the language switch */
+.theme-switch { flex-shrink: 0; margin-left: 28px; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--muted); background: none; border: 1px solid var(--glass-line); border-radius: 999px; transition: color .2s, background .2s; }
+.theme-switch:hover { color: var(--fg); background: #ffffff0a; }
+.theme-switch + .lang-switch { margin-left: 8px; }
+@media (max-width: 1100px) { .theme-switch { margin-left: auto; } }

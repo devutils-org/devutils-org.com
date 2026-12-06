@@ -14,15 +14,13 @@ import xpacFr from './xpac.fr.ts'
 import vmanywareFr from './vmanyware.fr.ts'
 import togetherFr from './together.fr.ts'
 import designFr from './design.fr.ts'
-import toolsHub from './tools.ts'
-import toolsHubFr from './tools.fr.ts'
 import about from './about.ts'
 import aboutFr from './about.fr.ts'
 
 // src/omn/page.ts imports its terminal captures through Vite (`?raw`), so the
 // build checks it (src/prerender.ts) rather than these tests.
-const pages: Record<string, Page> = { atfq, distroproof, xpac, vmanyware, together, design, tools: toolsHub, about }
-const french: Record<string, Page> = { atfq: atfqFr, distroproof: distroproofFr, xpac: xpacFr, vmanyware: vmanywareFr, together: togetherFr, design: designFr, tools: toolsHubFr, about: aboutFr }
+const pages: Record<string, Page> = { atfq, distroproof, xpac, vmanyware, together, design, about }
+const french: Record<string, Page> = { atfq: atfqFr, distroproof: distroproofFr, xpac: xpacFr, vmanyware: vmanywareFr, together: togetherFr, design: designFr, about: aboutFr }
 
 const anchors = (html: string) => [...html.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1])
 const ids = (html: string) => new Set([...html.matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]))

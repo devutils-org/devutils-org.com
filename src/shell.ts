@@ -28,6 +28,7 @@ export function head(page: SitePage) {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="${esc(page.description)}" />
     <meta name="theme-color" content="#050507" />
+    <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
     <title>${esc(page.title)}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>

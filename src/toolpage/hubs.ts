@@ -1,22 +1,11 @@
 import type { Lang } from '../i18n.ts'
 import type { Page } from './types.ts'
-import { tools, inLang } from '../tools.ts'
-import { toolCardsHtml } from '../tool-cards.ts'
 import { icon } from '../html.ts'
 import { LIBRARY_PUBLISHED } from '../features.ts'
-export function hubPage(kind:'tools'|'about',lang:Lang):Page {
+export function hubPage(kind:'about',lang:Lang):Page {
   const fr=lang==='fr',prefix=fr?'/fr':''
   const t=(en:string, french:string)=>fr?french:en
-  const meta={id:kind,name:kind==='tools'?t('Tools','Outils'):t('About','À propos'),line:t('Small tools. Honest answers.','Petits outils. Réponses honnêtes.'),color:'#b7a0ff',license:'MIT / Apache-2.0',repoUrl:'https://github.com/devutils-org/devutils-org.com'}
-  if(kind==='tools')return {
-    lang,meta,nav:[['Catalogue','#overview'],[t('Workflow','Parcours technique'),'#workflow'],[t('Working together','Ensemble'),'#start']],
-    hero:{title:[t('One task.','Une tâche.'),t('The right tool.','Le bon outil.')],copy:t('Linux tools, in detail.<br />Commands, requirements and status.','Les outils Linux en détail.<br />Commandes, prérequis et avancement.'),primary:t('How they work together','Comment ils se complètent')},
-    sections:[
-      {type:'html',id:'overview',scene:'overview',eyebrow:t('THE TOOLS / EIGHT INSTRUMENTS','LES OUTILS / HUIT INSTRUMENTS'),title:[t('Pick the question.','Choisissez la question.'),t('Get the instrument.','Prenez l’instrument.')],text:t('Commands, technical scope, repositories and current status. Each tool has its own page with examples and validation limits.','Commandes, périmètre technique, dépôts et état actuel. Chaque outil a sa page avec des exemples et ses limites de validation.'),body:`<div class="tool-grid">${toolCardsHtml(lang)}</div>`},
-      {type:'flow',id:'workflow',scene:'workflow',eyebrow:t('FROM QUESTION TO MACHINE / EIGHT ROLES','DE LA QUESTION À LA MACHINE / HUIT RÔLES'),title:[t('One machine.','Une machine.'),t('Different questions.','Des questions différentes.')],text:t('Each tool can be used on its own. Explore the roles and the implementation details behind them.','Chaque outil peut être utilisé seul. Explorez les rôles et les détails techniques qui les accompagnent.'),steps:tools.map(tool=>{const local=inLang(tool,lang);return {id:tool.id,glyph:tool.glyph,color:tool.color,label:tool.name,title:`${local.verb}.`,text:local.step,detail:local.flowDetail}})},
-      {type:'start',id:'start',scene:'start',eyebrow:t('HOW THE TOOLS WORK TOGETHER','COMMENT LES OUTILS SE COMPLÈTENT'),title:[t('Independent tools.','Des outils indépendants.'),t('Shared evidence.','Des preuves partagées.')],text:t('See how the tools check each other, and read the measured results and limits.','Découvrez comment les outils se vérifient entre eux, avec les résultats mesurés et leurs limites.'),small:t('Read the chain, the results and the evidence.','Lire la chaîne, les résultats et les preuves.'),actions:`<a class="primary" href="${prefix}/together/">${t('How the tools work together','Comment les outils se complètent')} ${icon('arrow-up-right')}</a>`},
-    ],
-  }
+  const meta={id:kind,name:t('About','À propos'),line:t('Small tools. Honest answers.','Petits outils. Réponses honnêtes.'),color:'#b7a0ff',license:'MIT / Apache-2.0',repoUrl:'https://github.com/devutils-org/devutils-org.com'}
   return {
     lang,meta,nav:[[t('The project','Le projet'),'#overview'],[t('Explore','Explorer'),'#explore']],
     hero:{title:[t('Understand the machine.','Comprendre la machine.'),t('Show the work.','Montrer les preuves.')],copy:t('Linux tools and computing knowledge.<br />Open work, documented evidence.','Des outils Linux et des savoirs.<br />Un travail ouvert et documenté.'),primary:t('Find the project on GitHub','Retrouver le projet sur GitHub')},

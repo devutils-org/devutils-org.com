@@ -26,8 +26,6 @@ import aegisFr from './toolpage/aegis.fr.ts'
 import uiUxBenchFr from './toolpage/ui-ux-bench.fr.ts'
 import designFr from './toolpage/design.fr.ts'
 
-import toolsHub from './toolpage/tools.ts'
-import toolsHubFr from './toolpage/tools.fr.ts'
 import about from './toolpage/about.ts'
 import aboutFr from './toolpage/about.fr.ts'
 
@@ -47,8 +45,6 @@ const content: Record<string, Record<string, string>> = {
   'blog-fr': toolPageHtml(blogPage('fr')),
   'blog-minishell': toolPageHtml(minishellPage('en')),
   'blog-minishell-fr': toolPageHtml(minishellPage('fr')),
-  tools: toolPageHtml(toolsHub),
-  'tools-fr': toolPageHtml(toolsHubFr),
   about: toolPageHtml(about),
   'about-fr': toolPageHtml(aboutFr),
   main: homeHtml(),

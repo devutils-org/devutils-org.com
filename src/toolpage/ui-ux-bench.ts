@@ -67,7 +67,7 @@ export default {
       text: 'Every pattern, every tool and the comparison view, in the browser. Nothing to install.',
       small: 'The repository is private for now',
       actions: `<a class="primary" href="${GALLERY}">Open the gallery ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/tools/">All tools</a>`,
+        <a class="secondary" href="/#tools">All tools</a>`,
     },
   ],
 } satisfies Page

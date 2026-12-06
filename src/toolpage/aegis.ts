@@ -83,7 +83,7 @@ export default {
       text: 'The ranking, gaming, servers, energy, the kernel version and the project phase by phase, with sources for every number.',
       small: 'Experimental: not for production machines · source repository private for now',
       actions: `<a class="primary" href="${AEGIS}">Open the Aegis site ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/tools/">All tools</a>`,
+        <a class="secondary" href="/#tools">All tools</a>`,
     },
   ],
 } satisfies Page

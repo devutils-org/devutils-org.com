@@ -26,16 +26,19 @@ const homeOf = (tool: PageTool) => route(pageOf('main', tool.lang))
 
 const html = String.raw
 
-function hero(h: Page['hero']) {
+// A page's opening: short and to the point, unlike the home page's stage.
+// The tool's name, its two lines, what it does, and the way to start.
+function hero(page: Page, tool: PageTool) {
+  const h = page.hero
+  // the way in: the page's start section, or else its first section
+  const ids = page.sections.map((x) => ('id' in x ? x.id : undefined) ?? (x.type === 'start' ? 'start' : undefined)).filter(Boolean)
+  const target = ids.includes('start') ? 'start' : ids[0]
   return html`
-    <section class="hero" data-scene="hero">
-      <div class="hero-grid" aria-hidden="true"></div>
-      <h1>${h.title[0]}<br /><span>${h.title[1]}</span></h1>
+    <section class="hero hero-page" data-scene="hero">
+      <p class="eyebrow">${tool.name}${tool.status ? ` · ${tool.status}` : ''}</p>
+      <h1>${h.title[0]} <span>${h.title[1]}</span></h1>
       <p class="hero-copy">${h.copy}</p>
-      <div class="stage" aria-hidden="true">
-        <img class="stage-fallback" src="/mark.svg" alt="" />
-        <div class="horizon"></div>
-      </div>
+      ${target ? `<div class="hero-actions"><a class="primary" href="#${target}">${h.primary}</a></div>` : ''}
     </section>`
 }
 
@@ -299,7 +302,7 @@ export function toolPageHtml(page: Page) {
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${w.other.title}">${w.other.label}</a>
     ${repoLink(tool, '', `GitHub <span>${icon('arrow-up-right')}</span>`, 'github')}`,
 
-    main: contents + hero(page.hero) + mobileContents + page.sections.map((s) => (s.type === 'start' ? toolReadingHtml(tool.id, tool.lang) + (!placed ? renderPractice(tool.id, tool.lang) : '') : '') + render(s, tool)).join(''),
+    main: contents + hero(page, tool) + mobileContents + page.sections.map((s) => (s.type === 'start' ? toolReadingHtml(tool.id, tool.lang) + (!placed ? renderPractice(tool.id, tool.lang) : '') : '') + render(s, tool)).join(''),
 
     footer: html`
     <a class="logo" href="${homeOf(tool)}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
@@ -332,7 +335,7 @@ export async function renderToolPage(page: Page) {
   initPractice()
 
   // the mark: on the stages, and alternating sides behind the other sections
-  const scenes: Record<string, SceneState> = { hero: { opacity: 1 }, start: { opacity: 1 }, practice: { fx: 0.92, fy: 0.25, size: 0.16, opacity: 0.2 } }
+  const scenes: Record<string, SceneState> = { hero: { fx: 0.84, fy: 0.3, size: 0.22, opacity: 0.85 }, start: { opacity: 1 }, practice: { fx: 0.92, fy: 0.25, size: 0.16, opacity: 0.2 } }
   page.sections
     .filter((s) => s.type !== 'start' && s.type !== 'practice')
     .forEach((s, i) => {

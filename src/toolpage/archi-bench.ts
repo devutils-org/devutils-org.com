@@ -66,7 +66,7 @@ export default {
       text: 'The results site shows each published campaign, its runs and whether they stayed within budget.',
       small: 'The repository is private for now',
       actions: `<a class="primary" href="${RESULTS}">Open the results ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/tools/">All tools</a>`,
+        <a class="secondary" href="/#tools">All tools</a>`,
     },
   ],
 } satisfies Page

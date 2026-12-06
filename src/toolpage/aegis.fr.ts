@@ -79,7 +79,7 @@ export default {
       text: 'Le classement, les jeux, les serveurs, l’énergie, la version noyau et le projet phase par phase, avec la source de chaque chiffre.',
       small: 'Expérimental : pas pour des machines de production · dépôt source privé pour l’instant',
       actions: `<a class="primary" href="${AEGIS}">Ouvrir le site d’Aegis ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/fr/tools/">Tous les outils</a>`,
+        <a class="secondary" href="/fr/#tools">Tous les outils</a>`,
     },
   ],
 } satisfies Page

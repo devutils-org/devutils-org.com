@@ -63,13 +63,6 @@ const written: Page[] = [
     fr: { title: 'Minishell à 42 : deux parsers imparfaits — devutils', description: 'Apprendre à raisonner sur le parsing à mes débuts à 42, avant l’ère de l’IA : deux stratégies Minishell, leurs hypothèses, leurs limites et ma progression.' },
   },
   {
-    key: 'tools', file: 'tools/index.html', shape: 'mark', css: toolCss,
-    title: 'Tools — The devutils Linux toolbox',
-    description: 'Explore the devutils Linux tools and see how they work together.',
-    content: '/src/toolpage/tools.ts',
-    fr: { title: 'Outils — La boîte à outils Linux devutils', description: 'Découvrez les outils Linux devutils et comment ils se complètent.' },
-  },
-  {
     key: 'about', file: 'about/index.html', shape: 'mark', css: toolCss,
     title: 'About — The devutils project',
     description: 'The devutils project: Linux tools, a computing library, open-source contributions and visual identity.',

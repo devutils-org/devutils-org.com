@@ -65,7 +65,7 @@ export default {
       text: 'Chaque pattern, chaque outil et la vue de comparaison, dans le navigateur. Rien à installer.',
       small: 'Le dépôt est privé pour l’instant',
       actions: `<a class="primary" href="${GALLERY}">Ouvrir la galerie ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/fr/tools/">Tous les outils</a>`,
+        <a class="secondary" href="/fr/#tools">Tous les outils</a>`,
     },
   ],
 } satisfies Page

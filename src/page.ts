@@ -49,8 +49,8 @@ export async function initPage({ scenes, shape = 'mark' }: { scenes: Record<stri
   initNavigation()
   initTopLinks()
   initFlowCards()
-  initFlipCards()
   initNavGroups()
+  initThemeToggle()
   revealBlocks()
   $$('.bento article, .command').forEach((el) => el.classList.add('glass'))
 
@@ -202,57 +202,57 @@ export function initFlowCards(root = document) {
 }
 
 // Keep the same navigation links available on desktop and in the mobile menu.
-// A tool card that turns over to the situation it answers (src/tool-cards.ts):
-// its buttons turn it, and so does a click anywhere on it but a link. The card
-// turns edge-on, swaps faces, and turns back; at once without motion.
-// The global navigation's sections (src/navigation.ts): each button opens the
-// pages of its section; one at a time, closed by Escape or a click elsewhere.
-function initNavGroups() {
-  const groups = $$('.nav-group')
-  const close = (except?: Element) => groups.forEach((g) => { if (g === except) return; delete g.dataset.open; $('.nav-more', g).setAttribute('aria-expanded', 'false') })
-  groups.forEach((g) => {
-    const btn = $('.nav-more', g)
+// The global navigation's sections (src/navigation.ts): a section's panel opens
+// on hover (with a mouse) or with its button, and closes with the same button,
+// when the pointer leaves, on Escape or on a click elsewhere. One at a time.
+// The theme button, beside the language switch: dark by default, light on
+// request (src/light-theme.ts), remembered in localStorage.
+function initThemeToggle() {
+  const lang = document.documentElement.lang === 'fr' ? 'fr' : 'en'
+  const root = document.documentElement
+  const label = () => (root.dataset.theme === 'light'
+    ? (lang === 'fr' ? 'Passer au thème sombre' : 'Switch to dark theme')
+    : (lang === 'fr' ? 'Passer au thème clair' : 'Switch to light theme'))
+  const sun = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2"/></svg>'
+  const moon = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+  if (root.dataset.theme === 'light') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f7f7fa')
+  document.querySelectorAll<HTMLElement>('.lang-switch').forEach((sw) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'; btn.className = 'theme-switch'
+    const paint = () => { btn.innerHTML = root.dataset.theme === 'light' ? moon : sun; btn.setAttribute('aria-label', label()); btn.title = label() }
+    paint()
     btn.addEventListener('click', () => {
-      const open = g.dataset.open === undefined
-      close(g)
-      if (open) g.dataset.open = ''
-      else delete g.dataset.open
-      btn.setAttribute('aria-expanded', String(open))
+      if (root.dataset.theme === 'light') delete root.dataset.theme; else root.dataset.theme = 'light'
+      try { localStorage.setItem('theme', root.dataset.theme ?? 'dark') } catch { /* private mode */ }
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'light' ? '#f7f7fa' : '#050507')
+      document.querySelectorAll<HTMLButtonElement>('.theme-switch').forEach((b) => b.dispatchEvent(new Event('theme')))
     })
-  })
-  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) close() })
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return
-    const g = groups.find((x) => x.dataset.open !== undefined)
-    if (!g) return
-    close(); $('.nav-more', g).focus()
+    btn.addEventListener('theme', paint)
+    sw.before(btn)
   })
 }
 
-function initFlipCards() {
-  const still = matchMedia('(prefers-reduced-motion: reduce)')
-  $$('.flip-card').forEach((card) => {
-    const front = $('.face.front', card), back = $('.face.back', card)
-    const opener = $('.face.front .turn', card)
-    const show = (side: 'front' | 'back') => {
-      card.dataset.side = side
-      back.hidden = side !== 'back'
-      front.inert = side === 'back'
-      opener.setAttribute('aria-expanded', String(side === 'back'))
-      ;(side === 'back' ? $('.turn', back) : opener).focus({ preventScroll: true })
-    }
-    const turn = () => {
-      const next = card.dataset.side === 'back' ? 'front' : 'back'
-      if (still.matches) return show(next)
-      card.classList.add('turning')
-      setTimeout(() => { show(next); card.classList.remove('turning') }, 180)
-    }
-    card.addEventListener('click', (e) => {
-      const t = e.target as Element
-      if (t.closest('a, code, .cmd') && !t.closest('.turn')) return
-      if (getSelection()?.toString()) return
-      turn()
-    })
+function initNavGroups() {
+  const groups = $$('.nav-group')
+  const hover = matchMedia('(hover: hover) and (min-width: 1101px)')
+  const set = (g: HTMLElement, open: boolean) => {
+    if (open) { g.dataset.open = ''; delete g.dataset.closed } else { delete g.dataset.open; if (hover.matches && (g.matches(':hover') || g.contains(document.activeElement))) g.dataset.closed = '' }
+    $('.nav-more', g).setAttribute('aria-expanded', String(open))
+  }
+  const closeAll = (except?: Element) => groups.forEach((g) => g !== except && g.dataset.open !== undefined && set(g, false))
+  groups.forEach((g) => {
+    const btn = $('.nav-more', g)
+    btn.addEventListener('click', () => { const open = g.dataset.open === undefined; closeAll(g); set(g, open) })
+    g.addEventListener('mouseenter', () => { if (!hover.matches) return; closeAll(g); btn.setAttribute('aria-expanded', 'true') })
+    g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) { delete g.dataset.closed; if (!g.matches(':hover')) set(g, false) } })
+    g.addEventListener('mouseleave', () => { if (!hover.matches) return; delete g.dataset.open; delete g.dataset.closed; btn.setAttribute('aria-expanded', 'false') })
+  })
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) closeAll() })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    const g = groups.find((x) => x.dataset.open !== undefined || x.matches(':hover') || x.contains(document.activeElement))
+    if (!g) return
+    set(g, false); g.dataset.closed = ''; $('.nav-more', g).focus()
   })
 }
 

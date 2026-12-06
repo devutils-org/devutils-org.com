@@ -64,7 +64,7 @@ export default {
       text: 'Le site de résultats présente chaque campagne publiée, ses exécutions et leur respect du budget.',
       small: 'Le dépôt est privé pour l’instant',
       actions: `<a class="primary" href="${RESULTS}">Ouvrir les résultats ${icon('arrow-up-right')}</a>
-        <a class="secondary" href="/fr/tools/">Tous les outils</a>`,
+        <a class="secondary" href="/fr/#tools">Tous les outils</a>`,
     },
   ],
 } satisfies Page
