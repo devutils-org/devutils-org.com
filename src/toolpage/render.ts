@@ -1,4 +1,5 @@
 import { renderPractice, initPractice } from '../practice/practice.ts'
+import { linkToolMentions } from '../mentions.ts'
 import { toolReadingHtml } from '../reading.ts'
 import { LIBRARY_PUBLISHED } from '../features.ts'
 import { tools, repoUrl, inLang } from '../tools.ts'
@@ -307,7 +308,7 @@ export function toolPageHtml(page: Page) {
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${w.other.title}">${w.other.label}</a>
     ${repoLink(tool, '', `GitHub <span>${icon('arrow-up-right')}</span>`, 'github')}`,
 
-    main: contents + hero(page, tool) + mobileContents + page.sections.map((s) => (s.type === 'start' ? toolReadingHtml(tool.id, tool.lang) + (!placed ? renderPractice(tool.id, tool.lang) : '') : '') + render(s, tool)).join(''),
+    main: linkToolMentions(contents + hero(page, tool) + mobileContents + page.sections.map((s) => (s.type === 'start' ? toolReadingHtml(tool.id, tool.lang) + (!placed ? renderPractice(tool.id, tool.lang) : '') : '') + render(s, tool)).join(''), { lang: tool.lang ?? 'en', self: tool.id }),
 
     footer: html`
     <a class="logo" href="${homeOf(tool)}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>

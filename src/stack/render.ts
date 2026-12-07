@@ -3,6 +3,7 @@
 // the dev server, in the browser (src/stack/client.ts).
 
 import type { Lang } from '../i18n.ts'
+import { linkToolMentions } from '../mentions.ts'
 import { esc, icon } from '../html.ts'
 import { globalNavigation } from '../navigation.ts'
 import { pageOf, route, translation } from '../pages.ts'
@@ -190,13 +191,13 @@ export function stackHtml(view: View, lang: Lang = 'en') {
     ${globalNavigation(lang, 'library')}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${lw.other.title}">${lw.other.label}</a>
     <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
-    main: html`
+    main: linkToolMentions(html`
     <header class="stack-head">
       <nav class="tabs" aria-label="${w.viewsLabel}">${tabs}</nav>
       <h1>${title}</h1>
       <p class="lede">${lede}</p>
     </header>
-    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : figuresMain(lang, w)}`,
+    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : figuresMain(lang, w)}`, { lang }),
     footer: html`
     <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${w.library} · ${w.views[view]}</span>
