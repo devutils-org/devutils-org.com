@@ -1,6 +1,8 @@
 // Adds Google Tag Manager, with Consent Mode v2 (everything denied until the visitor accepts),
 // to every HTML page of dist/, whatever produced it (Vite shells, prerender, library, lab).
 // The banner itself is public/consent.js. Redirect stubs (meta refresh) are left alone.
+// Then it checks every page: GTM, the "Cookie settings" link and the privacy page link
+// (src/legal.ts) must all be there, or the build fails.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -13,12 +15,24 @@ export const SNIPPET = `<script>window.dataLayer=window.dataLayer||[];function g
   `<script src="/consent.js" defer></script>`
 
 export function inject(html: string): string {
-  if (html.includes(GTM_ID) || /http-equiv="refresh"/i.test(html)) return html
+  if (html.includes(GTM_ID) || isRedirect(html)) return html
   const charset = html.match(/<meta\s+charset=[^>]*>/i)
   if (charset) return html.replace(charset[0], charset[0] + SNIPPET)
   const head = html.match(/<head[^>]*>/i)
   if (!head) return html
   return html.replace(head[0], head[0] + SNIPPET)
+}
+
+export const isRedirect = (html: string) => /http-equiv="refresh"/i.test(html)
+
+// what a page lacks of the consent set-up; empty when it has it all
+export function missing(html: string): string[] {
+  if (isRedirect(html)) return []
+  const lacks: string[] = []
+  if (!html.includes(GTM_ID)) lacks.push('GTM')
+  if (!/<a\b[^>]*\bdata-consent-open\b[^>]*>/.test(html)) lacks.push('Cookie settings link')
+  if (!/<a\b[^>]*\bhref="\/(?:fr\/)?privacy\/"/.test(html)) lacks.push('privacy page link')
+  return lacks
 }
 
 function walk(dir: string): string[] {
@@ -33,4 +47,12 @@ if (import.meta.main ?? process.argv[1]?.endsWith('analytics.ts')) {
     if (out !== html) { writeFileSync(file, out); n++ }
   }
   console.log(`analytics: GTM ${GTM_ID} added to ${n} pages`)
+  const files = walk('dist')
+  const failures = files.flatMap((file) => { const lacks = missing(readFileSync(file, 'utf8')); return lacks.length ? [`${file}: no ${lacks.join(', no ')}`] : [] })
+  if (failures.length) {
+    console.error(`analytics: ${failures.length} pages lack the consent set-up\n${failures.join('\n')}`)
+    process.exit(1)
+  }
+  const checked = files.filter((file) => !isRedirect(readFileSync(file, 'utf8'))).length
+  console.log(`analytics: ${checked} of ${checked} pages have GTM, Cookie settings and the privacy link`)
 }

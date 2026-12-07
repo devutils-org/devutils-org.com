@@ -4,7 +4,7 @@ import { tools, inLang } from './tools.ts'
 import { pages, route } from './pages.ts'
 export type SiteSection = 'tools' | 'library' | 'contributions' | 'blog' | 'about'
 export function siteSection(key: string): SiteSection | undefined {
-  if(key === 'main') return undefined
+  if(key === 'main' || key === 'privacy') return undefined
   if(key.startsWith('library')) return 'library'
   if(key.startsWith('blog')) return 'blog'
   if(key.startsWith('contributions')) return 'contributions'

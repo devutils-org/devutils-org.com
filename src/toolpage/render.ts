@@ -1,5 +1,6 @@
 import { renderPractice, initPractice } from '../practice/practice.ts'
 import { linkToolMentions } from '../mentions.ts'
+import { legalLinks } from '../legal.ts'
 import { toolReadingHtml } from '../reading.ts'
 import { LIBRARY_PUBLISHED } from '../features.ts'
 import { tools, repoUrl, inLang } from '../tools.ts'
@@ -315,7 +316,8 @@ export function toolPageHtml(page: Page) {
     <span>${tool.name} · ${page.footer ?? tool.line}</span>
     ${LIBRARY_PUBLISHED ? `<a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>` : ''}
     <a href="${route(pageOf('contributions', tool.lang))}">Contributions</a>
-    ${tool.repoPrivate ? `<span class="repo-private">${w.card.repoPrivate}</span>` : repoLink(tool, page.licensePath ?? '', `${page.repoLabel ?? (tool.license || w.repository)} ${icon('arrow-up-right')}`)}`,
+    ${tool.repoPrivate ? `<span class="repo-private">${w.card.repoPrivate}</span>` : repoLink(tool, page.licensePath ?? '', `${page.repoLabel ?? (tool.license || w.repository)} ${icon('arrow-up-right')}`)}
+    ${legalLinks(tool.lang)}`,
   }
 }
 

@@ -10,6 +10,7 @@ import { resolve } from 'node:path'
 import { fill } from '../src/fill.ts'
 import { focusableBookCode, initBookAccessibility } from '../src/atfq-book/accessibility.ts'
 import { bookChrome, initBookOnPage } from '../src/atfq-book/chrome.ts'
+import { withBookFooter } from '../src/atfq-book/footer.ts'
 
 const { pages }: typeof import('../src/prerender.ts') = await import(resolve(import.meta.dirname, '../.ssr/prerender.js'))
 const dist = resolve(import.meta.dirname, '../dist')
@@ -25,7 +26,9 @@ for (const { file, parts } of pages) {
 const bookDir = resolve(dist, 'tools/atfq/book')
 for (const file of (await readdir(bookDir)).filter(file => file.endsWith('.html'))) {
   const path = resolve(bookDir, file)
-  await writeFile(path, bookChrome(focusableBookCode(await readFile(path, 'utf8'))))
+  const html = await readFile(path, 'utf8')
+  // redirect stubs have no page to add a footer to
+  await writeFile(path, /http-equiv="refresh"/i.test(html) ? html : withBookFooter(bookChrome(focusableBookCode(html))))
 }
 await copyFile(resolve(import.meta.dirname, '../src/atfq-book/book.css'), resolve(bookDir, 'book.css'))
 const bookScript = resolve(bookDir, 'book.js')

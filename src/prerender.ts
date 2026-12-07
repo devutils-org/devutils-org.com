@@ -40,12 +40,15 @@ import kyberFr from './contributions/kyber.fr.ts'
 
 import { blogPage, minishellPage } from './blog/content.ts'
 import { stackHtml } from './stack/render.ts'
+import { privacyPage } from './privacy/content.ts'
 
 const content: Record<string, Record<string, string>> = {
   blog: toolPageHtml(blogPage('en')),
   'blog-fr': toolPageHtml(blogPage('fr')),
   'blog-minishell': toolPageHtml(minishellPage('en')),
   'blog-minishell-fr': toolPageHtml(minishellPage('fr')),
+  privacy: toolPageHtml(privacyPage('en')),
+  'privacy-fr': toolPageHtml(privacyPage('fr')),
   about: toolPageHtml(about),
   'about-fr': toolPageHtml(aboutFr),
   main: homeHtml(),

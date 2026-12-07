@@ -282,6 +282,13 @@ const written: Page[] = [
     },
   },
   {
+    key: 'privacy', file: 'privacy/index.html', shape: 'mark', css: [...toolCss, '/src/blog/blog.css'],
+    title: 'Privacy and cookies — What devutils measures',
+    description: 'What devutils-org.com measures and why: Google Analytics 4 only after you agree, no ads, no resale, the cookies, their duration and how to withdraw.',
+    content: '/src/privacy/index.ts',
+    fr: { title: 'Confidentialité et cookies — Ce que mesure devutils', description: 'Ce que mesure devutils-org.com et pourquoi : Google Analytics 4 seulement avec votre accord, sans publicité ni revente, les cookies, leur durée, le retrait.' },
+  },
+  {
     key: 'library', file: 'library/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css'], view: 'map',
     title: 'Library — The computing stack, on one map · devutils',
     description: 'The computing stack from physics to AI on one map: what each layer does, what it relies on, what it gives the layer above, and who shaped it.',

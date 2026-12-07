@@ -4,6 +4,7 @@
 
 import type { Lang } from '../i18n.ts'
 import { linkToolMentions } from '../mentions.ts'
+import { legalLinks } from '../legal.ts'
 import { esc, icon } from '../html.ts'
 import { globalNavigation } from '../navigation.ts'
 import { pageOf, route, translation } from '../pages.ts'
@@ -202,6 +203,7 @@ export function stackHtml(view: View, lang: Lang = 'en') {
     <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${w.library} · ${w.views[view]}</span>
     <a href="${route(pageOf('contributions', lang))}">Contributions</a>
-    <a href="https://github.com/devutils-org/devutils-org.com">MIT / Apache-2.0 ${icon('arrow-up-right')}</a>`,
+    <a href="https://github.com/devutils-org/devutils-org.com">MIT / Apache-2.0 ${icon('arrow-up-right')}</a>
+    ${legalLinks(lang)}`,
   }
 }
