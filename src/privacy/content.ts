@@ -1,15 +1,14 @@
 // The privacy and cookies page, in English and in French: what the site
 // measures, with what, and how to say no. Facts: scripts/analytics.ts (Consent
 // Mode v2, GTM-M9C3MJDZ) and public/consent.js (the banner, its 6-month choice).
-// The bracketed placeholders are for the publisher to fill in.
 
 import type { Lang } from '../i18n.ts'
 import type { Page, Section } from '../toolpage/types.ts'
 
 const repository = 'https://github.com/devutils-org/devutils-org.com'
 
-export const CONTACT = '[CONTACT EMAIL]'
-export const PUBLISHER = '[LEGAL IDENTITY AND ADDRESS]'
+export const CONTACT = 'devutils.org@gmail.com'
+export const PUBLISHER = 'Mohamed Bekheira, Paris, France'
 
 type Block = { id: string; label: string; title: string; body: string }
 
