@@ -1,6 +1,6 @@
 // The privacy and cookies page, in English and in French: what the site
 // measures, with what, and how to say no. Facts: scripts/analytics.ts (Consent
-// Mode v2, GTM-K4PSN427) and public/consent.js (the banner, its 6-month choice).
+// Mode v2, GTM-5GFB4D8K) and public/consent.js (the banner, its 6-month choice).
 // The bracketed placeholders are for the publisher to fill in.
 
 import type { Lang } from '../i18n.ts'
