@@ -1,4 +1,4 @@
-// Cookie consent for Google Tag Manager (GTM-5GFB4D8K), Consent Mode v2.
+// Cookie consent for Google Tag Manager (GTM-M9C3MJDZ), Consent Mode v2.
 // Everything is denied by default (set inline in <head> by scripts/analytics.ts); this banner asks
 // once, keeps the answer 6 months (CNIL guidance), and reopens from any [data-consent-open] link
 // (every footer's "Cookie settings", src/legal.ts) or #cookies. Declining, first or later, also
