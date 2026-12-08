@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { legalLinks } from './legal.ts'
-import { inject, missing } from '../scripts/analytics.ts'
+import { CONSENT_DEFAULTS, GTM_LOADER, SNIPPET, TAGS_JS, inject, missing } from '../scripts/analytics.ts'
 import { withBookFooter } from './atfq-book/footer.ts'
 
 const page = (footer: string) => `<!doctype html><html><head><meta charset="utf-8"></head><body><main></main><footer>${footer}</footer></body></html>`
@@ -24,4 +24,13 @@ test('the book footer is added once, inside main', () => {
   const once = withBookFooter('<main><p>x</p></main>')
   assert.equal(withBookFooter(once), once)
   assert.deepEqual(missing(inject(`<head><meta charset="utf-8"></head>${once}`)), [])
+})
+
+test('du-tags.js for the other DevUtils sites runs the same consent defaults and GTM snippet as the pages', () => {
+  for (const part of [CONSENT_DEFAULTS, GTM_LOADER]) {
+    assert.ok(SNIPPET.includes(part))
+    assert.ok(TAGS_JS.includes(part))
+  }
+  assert.ok(TAGS_JS.indexOf(CONSENT_DEFAULTS) < TAGS_JS.indexOf(GTM_LOADER))
+  assert.match(TAGS_JS, /new URL\('\/consent\.js'/)
 })

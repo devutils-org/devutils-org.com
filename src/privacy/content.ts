@@ -5,6 +5,8 @@
 import type { Lang } from '../i18n.ts'
 import type { Page, Section } from '../toolpage/types.ts'
 
+// sites that load https://devutils-org.com/du-tags.js (the same GTM container and banner)
+const SUBSITES = ['aegis', 'archi-bench', 'ui-ux-bench'].map((h) => `<a href="https://${h}.devutils-org.com/">${h}.devutils-org.com</a>`).join(', ')
 const repository = 'https://github.com/devutils-org/devutils-org.com'
 
 export const CONTACT = 'devutils.org@gmail.com'
@@ -15,7 +17,8 @@ type Block = { id: string; label: string; title: string; body: string }
 const english: Block[] = [
   {
     id: 'publisher', label: 'Who publishes the site', title: 'Who publishes this site',
-    body: `<p>devutils-org.com is published by ${PUBLISHER}, the data controller for the measurement described on this page.</p>`,
+    body: `<p>devutils-org.com is published by ${PUBLISHER}, the data controller for the measurement described on this page.</p>
+<p>This page also covers the DevUtils project sites, which use the same measurement and the same banner: ${SUBSITES}.</p>`,
   },
   {
     id: 'measure', label: 'What is measured', title: 'What we measure, and why',
@@ -29,7 +32,7 @@ const english: Block[] = [
 <li><code>_ga</code>: tells one visitor from another, kept 13 months at most.</li>
 <li><code>_ga_&lt;ID&gt;</code>: keeps the state of the current visit, kept 13 months at most.</li>
 </ul>
-<p>Your choice, accept or decline, is kept in your browser’s local storage under <code>du-consent</code> for 6 months. After that, the banner asks again.</p>`,
+<p>Your choice, accept or decline, is kept in your browser’s local storage under <code>du-consent</code> for 6 months. After that, the banner asks again. Each site keeps its own choice, so the banner appears once on each of them.</p>`,
   },
   {
     id: 'transfer', label: 'Transfers', title: 'Where the data goes',
@@ -49,7 +52,8 @@ const english: Block[] = [
 const french: Block[] = [
   {
     id: 'publisher', label: 'Éditeur', title: 'Qui édite ce site',
-    body: `<p>devutils-org.com est édité par ${PUBLISHER}, responsable du traitement de la mesure d’audience décrite sur cette page.</p>`,
+    body: `<p>devutils-org.com est édité par ${PUBLISHER}, responsable du traitement de la mesure d’audience décrite sur cette page.</p>
+<p>Cette page vaut aussi pour les sites des projets DevUtils, qui utilisent la même mesure et le même bandeau : ${SUBSITES}.</p>`,
   },
   {
     id: 'measure', label: 'Ce qui est mesuré', title: 'Ce que nous mesurons, et pourquoi',
@@ -63,7 +67,7 @@ const french: Block[] = [
 <li><code>_ga</code> : distingue un visiteur d’un autre, conservé 13 mois au plus.</li>
 <li><code>_ga_&lt;ID&gt;</code> : garde l’état de la visite en cours, conservé 13 mois au plus.</li>
 </ul>
-<p>Votre choix, accepter ou refuser, est conservé 6 mois dans le stockage local de votre navigateur, sous la clé <code>du-consent</code>. Passé ce délai, le bandeau vous le redemande.</p>`,
+<p>Votre choix, accepter ou refuser, est conservé 6 mois dans le stockage local de votre navigateur, sous la clé <code>du-consent</code>. Passé ce délai, le bandeau vous le redemande. Chaque site garde son propre choix : le bandeau s’affiche donc une fois sur chacun.</p>`,
   },
   {
     id: 'transfer', label: 'Transferts', title: 'Où vont les données',
