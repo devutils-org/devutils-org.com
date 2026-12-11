@@ -1,7 +1,7 @@
 // Aegis's landing page. Its figures come from the Aegis site
 // (aegis.devutils-org.com, github.com/devutils-org/aegis-site): current
 // default measured on 23 November 2026, Cyberpunk 2077 on 21 November, the EPYC
-// run of 4 December and the i7-13700 of 10 December (Aegis docs/paper/r1-results.md),
+// run of 4 December, the i7-13700 of 10 December and the i7-12700 of 11 December (Aegis docs/paper/r1-results.md),
 // the Steam Deck of 20–21
 // November, the VM machines, the
 // switch-all ranking, and its "What Aegis does not do better" and "Limits"
@@ -70,19 +70,19 @@ export default {
       id: 'machines',
       scene: 'machines',
       eyebrow: 'MACHINES / WHERE IT WAS MEASURED',
-      title: ['Four real machines.', 'Two more, and 15 kernels, in VMs.'],
-      text: 'The headline latencies were measured on a Ryzen 9 3900X, then held on an AMD EPYC with a different core and cache layout, on a hybrid Intel i7-13700 with fast and slow cores mixed, and on a Steam Deck that ships its own sched_ext scheduler. Intel, Apple M1 and 15 distribution kernels were tried in virtual machines.',
+      title: ['Five real machines.', 'Apple M1 and 15 kernels in VMs.'],
+      text: 'The headline latencies were measured on a Ryzen 9 3900X, then held on an AMD EPYC with a different core and cache layout, on two hybrid Intel desktops with fast and slow cores mixed (i7-13700 and i7-12700, different distributions and kernels), and on a Steam Deck that ships its own sched_ext scheduler. Apple M1 and 15 distribution kernels were tried in virtual machines.',
       head: ['Machine', 'How', 'What it showed'],
       rows: [
         ['AMD Ryzen 9 3900X · 12 cores, 24 threads', 'Bare metal, Arch Linux', 'Every campaign on this page: the ranking, the game, the servers, energy.'],
         ['AMD EPYC 8124P · Zen 4c, 16 cores, 32 threads', 'Bare metal, Ubuntu 26.04, kernel 7.0', 'Worst wakeup ÷155 (2,499 → 16.1 µs), interactive ÷67 (984 → 14.8 µs); client/server −1.6% whole machine, −6.8% partial.'],
         ['Intel Core i7-13700 · hybrid, 8 P + 8 E cores, 24 threads', 'Bare metal, Ubuntu 26.04 from a USB stick, kernel 7.0', 'Lent by 42 Paris. Interactive ÷162 (987 → 6.1 µs) whole machine, ÷174 partial; worst wakeup 10–27 µs in every round, EEVDF 21 µs to 2.4 ms; client/server −2.4%.'],
+        ['Intel Core i7-12700 · hybrid, 8 P + 4 E cores, 20 threads', 'Bare metal, Fedora 41 installed, kernel 6.17', 'At 42 Paris. Interactive ÷235 (2,520 → 10.7 µs) whole machine, ÷247 partial; worst wakeup ÷131 (3,079 → 23.5 µs); client/server −3.4%.'],
         ['Steam Deck · Zen 2, 4 cores, 8 threads', 'Bare metal, SteamOS, Valve kernel 7.2', 'Whole machine, against EEVDF and SteamOS’s own scx_lavd: interactive ÷118 (2,189 → 18.6 µs), worst wakeup ÷83; Witcher 3 under load +18% FPS with --gpu-fg-gfx. Nothing installed on SteamOS.'],
-        ['Intel Core i7-12700 · 10 vCPUs', 'VM (KVM), Arch, kernel 7.2', 'Interactive p99 beside N CPU-bound tasks: 2.3–3.9 ms → 115–348 µs. 3 passes, indicative.'],
         ['Apple M1 · ARM, built natively, 4 vCPUs', 'VM (Lima), Fedora 45', 'Same measure: 2.3–2.4 ms → 30–181 µs. 2 passes, indicative.'],
         ['15 distribution kernels · 2 to 16 vCPUs', 'VMs with distroproof', 'Loads, runs and stops cleanly on every kernel with sched_ext, 6.12 to 7.3; three regressions found and fixed.'],
       ],
-      fine: 'VM latencies are noisier than bare metal: they compare schedulers on the same machine, not machines with each other. The EPYC ran on 4 December 2026 and the i7-13700 on 10 December, 3 rounds each, with the same binaries as the 3900X campaigns; ping-pong under saturation is the one row where Aegis is far behind on both (−93% and −89% round trips/s), mostly the cost of sched_ext itself: lavd, rusty, flash and cosmos lose as much on the i7-13700.',
+      fine: 'VM latencies are noisier than bare metal: they compare schedulers on the same machine, not machines with each other. The EPYC ran on 4 December 2026, the i7-13700 on 10 December and the i7-12700 on 11 December, 3 rounds each, with the same binaries as the 3900X campaigns; ping-pong under saturation is the one row where Aegis is far behind on all three (−93%, −89% and −85% round trips/s), mostly the cost of sched_ext itself: lavd, rusty, flash and cosmos lose as much on both Intel machines.',
     },
     {
       type: 'receipts',
@@ -92,7 +92,7 @@ export default {
       title: ['An experiment,', 'with its conditions.'],
       text: 'Aegis is research. The site lists what it does not do better and every condition its figures depend on.',
       cards: [
-        { label: 'MACHINES', title: 'Four on bare metal, Linux only.', text: 'Most campaigns ran on one Ryzen 9 3900X; an EPYC, a hybrid Intel i7-13700 and a Steam Deck confirmed the latencies. Intel and Apple M1 were tried in VMs only. Aegis needs sched_ext (kernel 6.12 or later) and root.' },
+        { label: 'MACHINES', title: 'Five on bare metal, Linux only.', text: 'Most campaigns ran on one Ryzen 9 3900X; an EPYC, two hybrid Intel desktops (i7-13700, i7-12700) and a Steam Deck confirmed the latencies. Apple M1 was tried in a VM only. Aegis needs sched_ext (kernel 6.12 or later) and root.' },
         { label: 'LOW LOAD', title: '9% more energy per request.', text: 'A small, nearly idle server uses more per request. An opt-in setting reduces the gap but costs a little under load.' },
         { label: 'IN THE KERNEL', title: 'A patch, new on real hardware.', text: 'The same policy also exists as a patch to the Linux scheduler itself, without sched_ext. The linux-aegis kernel has booted the real machine since 5 December; its measurements are still few.' },
         { label: 'NOISE', title: 'Small gaps are not read.', text: 'Campaigns run 2 to 10 rounds per scenario; differences inside the noise are reported as such, not as wins.' },
