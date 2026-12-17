@@ -47,7 +47,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
 
   const design = entry('design', lang)
-  const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(design.href, design.name, design.text)}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}`
+  const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`
 
   return `<nav class="site-links" aria-label="${t('Main navigation', 'Navigation principale')}">${[
     group('tools', `${prefix}/#tools`, t('Tools', 'Outils'), toolsPanel),
