@@ -2,6 +2,8 @@ import type { Lang } from './i18n.ts'
 import { STACK_PUBLISHED } from './features.ts'
 import { tools, inLang } from './tools.ts'
 import { pages, route } from './pages.ts'
+// the maker's own page, on its own subdomain: who builds devutils, beside what devutils is
+export const PORTFOLIO = 'https://portfolio.devutils-org.com/'
 export type SiteSection = 'tools' | 'library' | 'contributions' | 'blog' | 'about'
 export function siteSection(key: string): SiteSection | undefined {
   if(key === 'main' || key === 'privacy') return undefined
@@ -53,5 +55,6 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
     group('contributions', `${prefix}/contributions/`, 'Contributions', contributionsPanel),
     group('blog', `${prefix}/blog/`, 'Blog', blogPanel),
     group('about', `${prefix}/about/`, t('About', 'À propos'), aboutPanel),
+    `<a href="${PORTFOLIO}">${t('About me', 'À propos de moi')}</a>`,
   ].join('')}</nav>`
 }
