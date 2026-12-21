@@ -45,7 +45,6 @@ function words2(lang: Lang) {
     t,
     library: t('Library', 'Bibliothèque'),
     views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité') } as Record<View, string>,
-    viewsLabel: t('Library views', 'Vues de la bibliothèque'),
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),
@@ -184,7 +183,6 @@ export function stackHtml(view: View, lang: Lang = 'en', securityMain = '') {
   const other = translation(here)
   const lw = words[lang]
   const [title, lede] = intro[view](w)
-  const tabs = (['map', 'history', 'figures', 'security'] as View[]).map((v) => `<a href="${href(v, lang)}"${v === view ? ' aria-current="page"' : ''}>${w.views[v]}</a>`).join('')
   return {
     nav: html`
     <div class="logo">
@@ -197,7 +195,6 @@ export function stackHtml(view: View, lang: Lang = 'en', securityMain = '') {
     <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
     main: linkToolMentions(html`
     <header class="stack-head">
-      <nav class="tabs" aria-label="${w.viewsLabel}">${tabs}</nav>
       <h1>${title}</h1>
       <p class="lede">${lede}</p>
     </header>
