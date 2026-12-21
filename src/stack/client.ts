@@ -28,6 +28,10 @@ export function initStack() {
     void import('../ux/client.ts').then((m) => m.initUx(lang))
     return
   }
+  if (view === 'ai') {
+    void import('../ai/client.ts').then((m) => m.initAi(lang))
+    return
+  }
   if (!document.querySelector('#main')?.firstElementChild) {
     for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
   }

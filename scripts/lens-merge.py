@@ -27,6 +27,13 @@ LENSES = {
                  "creative-coding", "realtime-3d", "dataviz", "accessibility", "content-design", "game-ux", "xr", "ai-ux"],
         "rails": ["foundations", "security"],
     },
+    "ai": {
+        "kinds": ["modele", "probleme", "technique", "pratique", "concept"],
+        "sides": ["build", "measure"],
+        "disc": ["ml-engineer", "data-science", "ml-research", "computer-vision", "nlp-llm", "ai-engineer", "mlops",
+                 "ml-infra", "rl-robotics", "recsys", "forecasting", "speech-audio", "ai-safety", "data-eng"],
+        "rails": ["foundations", "security"],
+    },
 }
 STACK = ["physics", "materials", "devices", "fabrication", "circuits", "logic", "chip-design", "architecture", "memory",
          "firmware", "os", "languages", "networks", "data", "distributed", "applications", "ai"]

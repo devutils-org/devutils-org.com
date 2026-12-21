@@ -23,7 +23,7 @@ the goal is to know which branch of security I should specialise in after the 42
 // the counts in the method come from the data, so they cannot drift from it
 export const securityConfig = (nodes: number): LensConfig => ({
   view: 'security',
-  storageKey: 'devutils-security-quiz',
+  storageKey: 'devutils-security-quiz-2',
   startNode: 'l13-arp-spoofing',
   kinds: [
     { key: 'attaque', color: '#ff8fab', en: ['Attacks', 'Attack'], fr: ['Attaques', 'Attaque'] },

@@ -176,7 +176,10 @@ function madeSection(cfg: LensConfig, lang: Lang, c: C) {
         <h3>${t('Limits', 'Limites')}</h3>
         <p>${w.limits}</p>
       </div>
-      <div>${w.prompts.map((p) => html`
+      <div>${w.prompts.length ? '' : html`
+        <h3>${t('The prompt', 'Le prompt')}</h3>
+        <p>${t('This map has no prompt of its own. It started from the prompt of the Security view, written to explore security before choosing a branch after the 42 common core, and the same idea was applied to other fields: systems engineering, system design, UX and design, and AI.', 'Cette carte n’a pas de prompt à elle. Elle part du prompt de la vue Sécurité, écrit pour explorer la sécurité avant de choisir une branche après le tronc commun de 42, et la même idée a été appliquée à d’autres domaines : ingénierie système, system design, UX et design, et IA.')}</p>
+        <p><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}/library/security/#how-made">${t('Read the prompt on the Security view', 'Lire le prompt sur la vue Sécurité')}</a></p>`}${w.prompts.map((p) => html`
         <h3>${p.title}</h3>
         <pre class="prompt" lang="${p.lang}">${esc(p.text)}</pre>
         ${p.translation ? html`<details class="prompt-tr"><summary>English translation</summary><pre class="prompt">${esc(p.translation)}</pre></details>` : ''}`).join('')}

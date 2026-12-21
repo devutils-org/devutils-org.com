@@ -79,7 +79,7 @@ export interface Kind {
 }
 
 export interface LensConfig {
-  view: 'security' | 'systems' | 'sysdesign' | 'ux'
+  view: 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai'
   // localStorage key of the orientation answers
   storageKey: string
   // the node whose card the panel shows first
