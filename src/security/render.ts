@@ -50,7 +50,7 @@ function graphSection(lang: Lang, w: W) {
   const t = w.t
   return html`<section class="sec-chapter" id="graph" aria-labelledby="graph-title">
     <div class="sec-head">
-      <h2 id="graph-title">${t('The map', 'La carte')}</h2>
+      <h2 id="graph-title">${t('The graph', 'Le graphe')}</h2>
       <p>${t('Each large circle is a layer; each dot is an attack, a flaw, a defence, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est une attaque, une faille, une défense, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.')}</p>
     </div>
     <div class="km">

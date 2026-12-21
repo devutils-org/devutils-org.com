@@ -46,12 +46,15 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   const minishell = entry('blog-minishell', lang)
   const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
 
+  const libraryViews: [string, string, string][] = [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-security', 'Security', 'Sécurité']]
+  const libraryPanel = libraryViews.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')
+
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`
 
   return `<nav class="site-links" aria-label="${t('Main navigation', 'Navigation principale')}">${[
     group('tools', `${prefix}/#tools`, t('Tools', 'Outils'), toolsPanel),
-    STACK_PUBLISHED ? `<a href="${prefix}/library/"${active === 'library' ? ' aria-current="true"' : ''}>${t('Library', 'Bibliothèque')}</a>` : '',
+    STACK_PUBLISHED ? group('library', `${prefix}/library/`, t('Library', 'Bibliothèque'), libraryPanel) : '',
     group('contributions', `${prefix}/contributions/`, 'Contributions', contributionsPanel),
     group('blog', `${prefix}/blog/`, 'Blog', blogPanel),
     group('about', `${prefix}/about/`, t('About', 'À propos'), aboutPanel),

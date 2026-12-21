@@ -44,7 +44,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Map', 'Carte'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité') } as Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité') } as Record<View, string>,
     viewsLabel: t('Library views', 'Vues de la bibliothèque'),
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
