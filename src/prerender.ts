@@ -40,6 +40,7 @@ import kyberFr from './contributions/kyber.fr.ts'
 
 import { blogPage, minishellPage } from './blog/content.ts'
 import { stackHtml } from './stack/render.ts'
+import { securityHtml } from './security/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
 const content: Record<string, Record<string, string>> = {
@@ -87,6 +88,8 @@ const content: Record<string, Record<string, string>> = {
   'library-history-fr': stackHtml('history', 'fr'),
   'library-figures': stackHtml('figures', 'en'),
   'library-figures-fr': stackHtml('figures', 'fr'),
+  'library-security': securityHtml('en'),
+  'library-security-fr': securityHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {
