@@ -574,8 +574,8 @@ footer a:hover { color: #fff; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
 }
 
-/* Stable site destinations. Mobile wraps the four links onto a second row,
-   keeping them visible and keyboard-accessible even without JavaScript. */
+/* Stable site destinations. On wide screens, one row; on narrow ones, a menu
+   button opens them in a sheet (see the end of this file). */
 .nav.site-nav { gap: 24px; }
 .site-nav .site-links { align-items: center; gap: 28px; margin-left: auto; font-size: 13px; }
 .site-nav .site-links a { white-space: nowrap; padding: 8px 0; }
@@ -602,24 +602,9 @@ footer a:hover { color: #fff; }
 .hub-links p { color: var(--muted); line-height: 1.8; font-size: 15px; }
 .hub-links a:hover { border-color: #a3b6ff55; }
 @media (max-width: 1200px) { .page-contents { margin-inline: 6%; } }
-@media (max-width: 1100px) {
-  .nav.site-nav { height: auto; min-height: 72px; flex-wrap: wrap; padding: 14px 24px 10px; gap: 12px 20px; }
-  .site-nav > .logo { order: 0; max-width: calc(100% - 130px); }
-  .site-nav > .lang-switch { order: 1; margin-left: auto; }
-  .site-nav > .github { order: 2; }
-  .site-nav > .site-links { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: center; margin: 0; gap: 4px 28px; font-size: 13px; }
-  html:has(.site-nav) { scroll-padding-top: 140px; }
-}
 @media (max-width: 600px) {
-  .nav.site-nav { padding-inline: 16px; gap: 8px 12px; }
-  .site-nav > .logo { max-width: calc(100% - 90px); }
-  .site-nav > .site-links { gap: 4px 22px; font-size: 12px; }
   .page-contents { margin-inline: 16px; }
   .hub-links { grid-template-columns: 1fr; }
-}
-@media (max-width: 360px) {
-  .site-nav > .site-links { gap: 4px 14px; font-size: 11px; }
-  html:has(.site-nav) { scroll-padding-top: 170px; }
 }
 /* Tool-page component styles must not hide the final global destination. */
 .nav.site-nav .site-links a { display: block; }
@@ -686,11 +671,6 @@ footer > .repo-private { color: var(--muted); }
 .nav-panel b { display: flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 500; font-size: 14px; }
 .nav-panel b i { width: 18px; font: 14px var(--mono); font-style: normal; color: var(--tc); text-align: center; }
 .nav-panel span { color: var(--muted); font-size: 12px; line-height: 1.5; }
-@media (max-width: 1100px) {
-  .nav-group { position: static; }
-  .nav-panel, #nav-tools { position: absolute; top: calc(100% + 6px); left: 16px; right: 16px; width: auto; translate: none; max-height: calc(100dvh - 160px); overflow-y: auto; }
-  .nav-cols, .nav-foot { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* a page's opening (not the home page): short, left-aligned, no stage */
 :is(.home, .tool-page) .hero.hero-page { max-width: 1120px; margin: 0 auto; padding: 72px 0 56px; text-align: left; border: 0; }
@@ -719,3 +699,55 @@ footer > .repo-private { color: var(--muted); }
 /* a closing section without a paragraph or a command: the same rhythm */
 :is(.home, .tool-page) .start > h2 + .actions { margin-top: 40px; }
 :is(.home, .tool-page) .start > .actions + small { display: block; max-width: 760px; margin: 28px auto 0; }
+
+/* The global navigation on narrow screens: one row (logo, language, menu
+   button) and a sheet under it, opened by the button. The sheet is a popover
+   (src/navigation.ts): it works without JavaScript, closes on Escape or a tap
+   outside. Each section is a row; its arrow unfolds its pages in place. */
+.nav-burger, .nav-sheet-foot { display: none; }
+@media (min-width: 1101px) {
+  .site-nav .site-links[popover] { display: flex; position: static; inset: auto; width: auto; height: auto; margin: 0 0 0 auto; padding: 0; border: 0; overflow: visible; color: var(--muted); background: none; }
+}
+@media (max-width: 1100px) {
+  .nav.site-nav { height: 64px; flex-wrap: nowrap; padding: 0 20px; gap: 10px; }
+  .site-nav > .logo { order: 0; min-width: 0; margin-right: auto; }
+  .site-nav > .lang-switch { order: 1; margin: 0; }
+  .site-nav > .github { display: none; }
+  html:has(.site-nav) { scroll-padding-top: 84px; }
+  .nav-burger { order: 2; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 1px solid var(--glass-line); border-radius: var(--radius-control); background: #ffffff08; color: var(--fg); cursor: pointer; }
+  .nav-burger span { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .2s, opacity .2s; }
+  html:has(#site-menu:popover-open) .nav-burger { background: #ffffff14; }
+  html:has(#site-menu:popover-open) .nav-burger span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  html:has(#site-menu:popover-open) .nav-burger span:nth-child(2) { opacity: 0; }
+  html:has(#site-menu:popover-open) .nav-burger span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  html:has(#site-menu:popover-open) { overflow: hidden; }
+
+  .site-nav .site-links[popover] { position: fixed; inset: 64px 0 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 8px max(20px, env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); background: #07080cf7; backdrop-filter: blur(18px) saturate(140%); color: var(--fg); font-size: 16px; overflow-y: auto; overscroll-behavior: contain; }
+  .site-nav .site-links[popover]:popover-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .site-nav .site-links[popover]::backdrop { background: transparent; }
+  .site-nav .nav-group { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--line); }
+  .nav.site-nav .site-links .nav-top { padding: 18px 2px; color: var(--fg); font-size: 22px; font-weight: 500; letter-spacing: -.4px; white-space: normal; }
+  .nav.site-nav .site-links .nav-top[aria-current] { box-shadow: none; color: #fff; }
+  .nav.site-nav .site-links .nav-top[aria-current]:after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 10px; border-radius: 50%; background: #b7a0ff; vertical-align: middle; }
+  .site-nav .nav-more { width: 44px; height: 44px; border-radius: var(--radius-control); }
+  .site-nav .nav-more svg { width: 16px; height: 16px; }
+  .site-nav .nav-panel, .site-nav #nav-tools { grid-column: 1 / -1; position: static; translate: none; width: auto; max-height: none; overflow: visible; margin: 0; padding: 0 0 14px; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  .site-nav .nav-panel:before { display: none; }
+  .site-nav .nav-cols, .site-nav .nav-foot { grid-template-columns: minmax(0, 1fr); }
+  .site-nav .nav-foot { margin-top: 4px; padding-top: 4px; }
+  .nav.site-nav .site-links .nav-panel a { padding: 11px 10px; }
+  .site-nav .nav-panel b { font-size: 15px; }
+  .site-nav .nav-panel span { font-size: 13px; }
+  .site-nav .nav-sheet-foot { display: block; padding-top: 22px; }
+  .nav.site-nav .site-links a.nav-sheet-github { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border: 1px solid var(--glass-line); border-radius: 999px; background: #ffffff0a; color: var(--fg); font-size: 14px; }
+}
+@media (max-width: 1100px) and (prefers-reduced-motion: no-preference) {
+  .site-nav .site-links[popover] { transition: opacity .2s, translate .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .site-nav .site-links[popover]:not(:popover-open) { opacity: 0; translate: 0 -6px; }
+  @starting-style { .site-nav .site-links[popover]:popover-open { opacity: 0; translate: 0 -6px; } }
+}
+@media (max-width: 380px) {
+  .nav.site-nav { padding: 0 14px; gap: 8px; }
+  .site-nav .site-links[popover] { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-burger span { transition: none; } }

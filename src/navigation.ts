@@ -52,11 +52,16 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`
 
-  return `<nav class="site-links" aria-label="${t('Main navigation', 'Navigation principale')}">${[
+  // On narrow screens the links live in a sheet opened by the menu button. It is
+  // a popover, so it opens, closes on Escape or a tap outside, and stays in the
+  // keyboard order without JavaScript (reader pages load none).
+  const burger = `<button class="nav-burger" type="button" popovertarget="site-menu" aria-label="${t('Menu', 'Menu')}"><span></span><span></span><span></span></button>`
+  const sheetFoot = `<div class="nav-sheet-foot"><a class="nav-sheet-github" href="https://github.com/devutils-org">GitHub<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>`
+  return `${burger}<nav class="site-links" id="site-menu" popover aria-label="${t('Main navigation', 'Navigation principale')}">${[
     group('tools', `${prefix}/#tools`, t('Tools', 'Outils'), toolsPanel),
     STACK_PUBLISHED ? group('library', `${prefix}/library/`, t('Library', 'Bibliothèque'), libraryPanel) : '',
     group('contributions', `${prefix}/contributions/`, 'Contributions', contributionsPanel),
     group('blog', `${prefix}/blog/`, 'Blog', blogPanel),
     group('about', `${prefix}/about/`, t('About', 'À propos'), aboutPanel),
-  ].join('')}</nav>`
+  ].join('')}${sheetFoot}</nav>`
 }

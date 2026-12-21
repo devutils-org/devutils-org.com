@@ -198,6 +198,15 @@ function initNavGroups() {
     g.addEventListener('mouseleave', () => { if (!hover.matches) return; delete g.dataset.open; delete g.dataset.closed; btn.setAttribute('aria-expanded', 'false') })
   })
   document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) closeAll() })
+  // the sheet of narrow screens: a link closes it (an anchor on the same page
+  // would leave it open), and so does growing past the breakpoint
+  const sheet = document.getElementById('site-menu')
+  if (sheet?.hidePopover) {
+    const close = () => { if (sheet.matches(':popover-open')) sheet.hidePopover() }
+    sheet.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) close() })
+    hover.addEventListener('change', close)
+    matchMedia('(min-width: 1101px)').addEventListener('change', close)
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     const g = groups.find((x) => x.dataset.open !== undefined || x.matches(':hover') || x.contains(document.activeElement))
