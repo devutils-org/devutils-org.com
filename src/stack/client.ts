@@ -16,6 +16,18 @@ export function initStack() {
     void import('../security/client.ts').then((m) => m.initSecurity(lang))
     return
   }
+  if (view === 'systems') {
+    void import('../systems/client.ts').then((m) => m.initSystems(lang))
+    return
+  }
+  if (view === 'sysdesign') {
+    void import('../sysdesign/client.ts').then((m) => m.initSysdesign(lang))
+    return
+  }
+  if (view === 'ux') {
+    void import('../ux/client.ts').then((m) => m.initUx(lang))
+    return
+  }
   if (!document.querySelector('#main')?.firstElementChild) {
     for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
   }

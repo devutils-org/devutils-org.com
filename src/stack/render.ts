@@ -13,8 +13,9 @@ import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.t
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'security'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security' }
+export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux'
+type Lens = 'security' | 'systems' | 'sysdesign' | 'ux'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux' }
 
 const html = String.raw
 
@@ -44,7 +45,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité') } as Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design') } as Record<View, string>,
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),
@@ -169,20 +170,19 @@ function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
 
 // ----- the frame -----
 
-const intro: Record<View, (w: ReturnType<typeof words2>) => [string, string]> = {
+const intro: Record<Exclude<View, Lens>, (w: ReturnType<typeof words2>) => [string, string]> = {
   map: (w) => [w.t('The computing stack, on one map.', 'La pile informatique, sur une seule carte.'), w.t('Seventeen layers from physics to AI, and two that run beside them all. For each: what it does, what it relies on, what it gives the layer above, and who shaped it. A map, not a course.', 'Dix-sept couches de la physique à l’IA, et deux qui les longent toutes. Pour chacune : ce qu’elle fait, ce sur quoi elle repose, ce qu’elle donne à la couche du dessus, et qui l’a façonnée. Une carte, pas un cours.')],
   history: (w) => [w.t('How the stack was built, in order.', 'Comment la pile s’est construite, dans l’ordre.'), w.t(`${events.length} events, from the first formal logic to language models. Each one names its layer, its people and a source.`, `${events.length} événements, de la première logique formelle aux modèles de langage. Chacun nomme sa couche, ses personnes et une source.`)],
-  security: (w) => [w.t('Security, layer by layer.', 'La sécurité, couche par couche.'), w.t('Where security acts on each layer of the stack: the attacks, flaws, defences and practices that live there, what to know before practising each one, and the specialties they lead to. To explore security far and wide before choosing a branch.', 'Où la sécurité intervient sur chaque couche de la pile : les attaques, failles, défenses et pratiques qui y vivent, ce qu’il faut connaître avant de pratiquer chacune, et les spécialités où elles mènent. Pour explorer la sécurité en long et en large avant de choisir une branche.')],
   figures: (w) => [w.t('The people behind each layer.', 'Les personnes derrière chaque couche.'), w.t(`${figures.length} people, grouped by the layer they shaped, each with what they brought.`, `${figures.length} personnes, rangées par couche, chacune avec ce qu’elle a apporté.`)],
 }
 
-// the security view brings its own main (src/security/render.ts), so its data stays out of the other views' scripts
-export function stackHtml(view: View, lang: Lang = 'en', securityMain = '') {
+// a lens view (src/lens/render.ts) brings its own title, lede and main, so its data stays out of the other views' scripts
+export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string; lede: string; main: string }) {
   const w = words2(lang)
   const here = pageOf(keys[view], lang)
   const other = translation(here)
   const lw = words[lang]
-  const [title, lede] = intro[view](w)
+  const [title, lede] = lens ? [lens.title, lens.lede] : intro[view as Exclude<View, Lens>](w)
   return {
     nav: html`
     <div class="logo">
@@ -198,7 +198,7 @@ export function stackHtml(view: View, lang: Lang = 'en', securityMain = '') {
       <h1>${title}</h1>
       <p class="lede">${lede}</p>
     </header>
-    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : view === 'security' ? securityMain : figuresMain(lang, w)}`, { lang }),
+    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : lens ? lens.main : figuresMain(lang, w)}`, { lang }),
     footer: html`
     <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${w.library} · ${w.views[view]}</span>
