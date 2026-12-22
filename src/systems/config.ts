@@ -27,14 +27,6 @@ export const systemsConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('Systems engineering, layer by layer.', 'L’ingénierie système, couche par couche.'),
       lede: t('What a systems engineer builds, measures and fixes on each layer of the stack: the mechanisms to understand, the problems that show up in production, the techniques that solve them and the practices of the trade, what to know before each one, and the specialties they lead to. To explore systems engineering far and wide before choosing a direction.', 'Ce qu’un ingénieur système construit, mesure et répare sur chaque couche de la pile : les mécanismes à comprendre, les problèmes qui surgissent en production, les techniques qui les résolvent et les pratiques du métier, ce qu’il faut connaître avant chacun, et les spécialités où ils mènent. Pour explorer l’ingénierie système en long et en large avant de choisir une direction.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to systems engineering, to explore systems engineering before choosing a direction.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité à l’ingénierie système, pour explorer l’ingénierie système avant de choisir une direction.'),
-      figs: {
-        layers: t('layers, foundations included', 'couches, fondations comprises'),
-        core: t('where systems engineering is important or central', 'où l’ingénierie système est importante ou centrale'),
-        nodes: t('mechanisms, problems, techniques and practices', 'mécanismes, problèmes, techniques et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('specialties', 'spécialités'),
-      },
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a mechanism, a problem, a technique, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est un mécanisme, un problème, une technique, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.'),
       graphCaption: t('Graph of systems engineering by layer; the list below holds the same data', 'Graphe de l’ingénierie système par couche ; la liste plus bas donne les mêmes données'),

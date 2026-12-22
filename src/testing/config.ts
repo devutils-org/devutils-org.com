@@ -29,8 +29,6 @@ export function testingWords(lang: Lang): DocWords {
   return {
     title: t('Testing, far beyond unit and end-to-end.', 'Les tests, bien au-delà de l’unitaire et de l’end-to-end.'),
     lede: t('Most people know unit tests and end-to-end tests. Testing is much wider: contracts, properties, mutations, fuzzing, load, accessibility, chaos, and tests that decide whether code written by an AI can be trusted. First the life of a bug and the nets that catch it, then a card per kind of test: what it catches, what it misses, and an example in TypeScript.', 'On connaît surtout les tests unitaires et les tests end-to-end. Le test est bien plus large : contrats, propriétés, mutations, fuzzing, charge, accessibilité, chaos, et des tests qui décident si l’on peut faire confiance à du code écrit par une IA. D’abord la vie d’un bug et les filets qui l’attrapent, puis une fiche par type de test : ce qu’il attrape, ce qu’il laisse passer, et un exemple en TypeScript.'),
-    aiNote: t('Written by Claude, to see everything testing covers.', 'Écrit par Claude pour voir tout ce que recouvrent les tests.'),
-    figs: { cards: t('kinds of test and practices', 'types de tests et pratiques'), families: t('families', 'familles'), steps: t('steps in the life of a bug', 'étapes dans la vie d’un bug') },
     journeyTitle: t('The life of a bug', 'La vie d’un bug'),
     mapTitle: t('What a test proves', 'Ce qu’un test prouve'),
     mapIntro: t('Choose a test by the question it answers, not by its name. Each name leads to its card.', 'On choisit un test par la question à laquelle il répond, pas par son nom. Chaque nom mène à sa fiche.'),

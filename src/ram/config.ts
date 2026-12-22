@@ -32,8 +32,6 @@ export function ramWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of RAM, from the module to the cell.', 'Anatomie de la RAM, de la barrette à la cellule.'),
     lede: t('What is inside a memory module, level by level: the module on the motherboard, the bus that links it to the processor, the banks of a chip, the array, and the cell that keeps a single bit. Followed through one read, with a drawing at each level.', 'Ce qu’il y a dans une barrette de mémoire, niveau par niveau : la barrette sur la carte mère, le bus qui la relie au processeur, les banques d’une puce, la matrice, et la cellule qui garde un seul bit. Suivi à travers une seule lecture, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how memory really works inside.', 'Écrit par Claude pour voir comment la mémoire vive fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one read', 'étapes d’une lecture') },
     journeyTitle: t('One read, from the module to the cell', 'Une lecture, de la barrette à la cellule'),
     mapTitle: t('Map of a memory system', 'Carte d’une mémoire vive'),
     mapIntro: t('Memory at each zoom level. Each name leads to its card; the small label is a common name, a size or a standard.', 'La mémoire à chaque niveau de zoom. Chaque nom mène à sa fiche ; la petite étiquette est un nom courant, une taille ou une norme.'),

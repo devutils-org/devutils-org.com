@@ -84,8 +84,6 @@ export interface Zone {
 export interface DocWords {
   title: string
   lede: string
-  aiNote: string
-  figs: { cards: string; families: string; steps: string }
   journeyTitle: string
   mapTitle: string
   mapIntro: string

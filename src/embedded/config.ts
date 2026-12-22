@@ -29,14 +29,6 @@ export const embeddedConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('Embedded and low level, layer by layer.', 'L’embarqué et le bas niveau, couche par couche.'),
       lede: t('The trades closest to the hardware on each layer of the stack: microcontroller firmware, real time, embedded Linux, FPGAs, chip design and verification, electronics and boards, connected devices, robotics and safety-critical systems. The parts, the problems they meet, the techniques that solve them and the practices of the trade, what to know before each one, and the trades they lead to.', 'Les métiers les plus proches du matériel sur chaque couche de la pile : firmware de microcontrôleur, temps réel, Linux embarqué, FPGA, conception et vérification de puces, électronique et cartes, objets connectés, robotique et systèmes critiques. Les composants, les problèmes qu’ils posent, les techniques qui les résolvent et les pratiques du métier, ce qu’il faut connaître avant chacun, et les métiers où ils mènent.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to embedded and low-level work, to explore it before choosing a trade.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité à l’embarqué et au bas niveau, pour l’explorer avant de choisir un métier.'),
-      figs: {
-        layers: t('layers, two rails included', 'couches, deux rails compris'),
-        core: t('where embedded work is important or central', 'où le travail embarqué est important ou central'),
-        nodes: t('parts, problems, techniques and practices', 'composants, problèmes, techniques et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('trades', 'métiers'),
-      },
       journeyTitle: t('From the sensor to the cloud, and back', 'Du capteur au cloud, et retour'),
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a part, a problem, a technique, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card, the whole chain of prerequisites to learn, in order, and the matching cards of the Hardware page.', 'Chaque grand cercle est une couche ; chaque point est un composant, un problème, une technique, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche, toute la chaîne de prérequis à apprendre, dans l’ordre, et les fiches de la page Matériel qui vont avec.'),

@@ -32,8 +32,6 @@ export function gpuWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of a GPU, from the card to the transistor.', 'Anatomie d’un GPU, de la carte au transistor.'),
     lede: t('What is inside a graphics card, level by level: the card, the chip, the path from triangles to pixels, one compute block, and a single lane down to its transistors. Followed through one draw call, with a drawing at each level.', 'Ce qu’il y a dans une carte graphique, niveau par niveau : la carte, la puce, le chemin des triangles aux pixels, un bloc de calcul, et une seule voie jusqu’à ses transistors. Suivi à travers un appel de dessin, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how a GPU really works inside.', 'Écrit par Claude pour voir comment un GPU fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one draw call', 'étapes d’un appel de dessin') },
     journeyTitle: t('One draw call, from the card to the transistor', 'Un appel de dessin, de la carte au transistor'),
     mapTitle: t('Map of a GPU', 'Carte d’un GPU'),
     mapIntro: t('The GPU at each zoom level. Each name leads to its card; the small label is a common name, a size or a standard.', 'Le GPU à chaque niveau de zoom. Chaque nom mène à sa fiche ; la petite étiquette est un nom courant, une taille ou une norme.'),

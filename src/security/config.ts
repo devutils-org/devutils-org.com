@@ -40,14 +40,6 @@ export const securityConfig = (nodes: number): LensConfig => ({
     return {
       title: t('Security, layer by layer.', 'La sécurité, couche par couche.'),
       lede: t('Where security acts on each layer of the stack: the attacks, flaws, defences and practices that live there, what to know before practising each one, and the specialties they lead to. To explore security far and wide before choosing a branch.', 'Où la sécurité intervient sur chaque couche de la pile : les attaques, failles, défenses et pratiques qui y vivent, ce qu’il faut connaître avant de pratiquer chacune, et les spécialités où elles mènent. Pour explorer la sécurité en long et en large avant de choisir une branche.'),
-      aiNote: t('Written by Claude from one prompt, to explore security before choosing a branch.', 'Écrit par Claude à partir d’un seul prompt, pour explorer la sécurité avant de choisir une branche.'),
-      figs: {
-        layers: t('layers, cryptography included', 'couches, crypto comprise'),
-        core: t('where security is important or central', 'où la sécurité est importante ou centrale'),
-        nodes: t('attacks, flaws, defences and practices', 'attaques, failles, défenses et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('specialties', 'spécialités'),
-      },
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is an attack, a flaw, a defence, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est une attaque, une faille, une défense, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.'),
       graphCaption: t('Graph of security techniques by layer; the list below holds the same data', 'Graphe des techniques de sécurité par couche ; la liste plus bas donne les mêmes données'),

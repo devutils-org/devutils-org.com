@@ -109,8 +109,6 @@ export interface LensConfig {
 export interface LensWords {
   title: string
   lede: string
-  aiNote: string
-  figs: { layers: string; core: string; nodes: string; prereqs: string; specs: string }
   graphTitle: string
   graphIntro: string
   graphCaption: string

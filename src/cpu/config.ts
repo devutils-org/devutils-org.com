@@ -32,8 +32,6 @@ export function cpuWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of a CPU, from the socket to the transistor.', 'Anatomie d’un CPU, du socket au transistor.'),
     lede: t('What is inside a processor, level by level: the package on the motherboard, the blocks on the chip, the parts of one core, the pipeline, and the gates and transistors everything is made of. Followed through one instruction, with a drawing at each level.', 'Ce qu’il y a dans un processeur, niveau par niveau : le boîtier sur la carte mère, les blocs sur la puce, les pièces d’un cœur, le pipeline, et les portes et transistors dont tout est fait. Suivi à travers une seule instruction, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how a processor really works inside.', 'Écrit par Claude pour voir comment un processeur fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one instruction', 'étapes d’une instruction') },
     journeyTitle: t('One instruction, from the socket to the transistor', 'Une instruction, du socket au transistor'),
     mapTitle: t('Map of a processor', 'Carte d’un processeur'),
     mapIntro: t('The processor at each zoom level. Each name leads to its card; the small label is a common name or standard.', 'Le processeur à chaque niveau de zoom. Chaque nom mène à sa fiche ; la petite étiquette est un nom ou une norme courante.'),

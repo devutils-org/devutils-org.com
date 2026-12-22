@@ -30,14 +30,6 @@ export const uxConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('UX & design, layer by layer.', 'L’UX et le design, couche par couche.'),
       lede: t('Design in computing, for a very front-end profile, on each layer of the stack: the materials you create with, the problems users run into, the techniques that solve them and the practices of the trade, what to know before each one, and the directions they lead to, from product design to creative coding.', 'Le design en informatique, pour un profil très front-end, sur chaque couche de la pile : les matières avec lesquelles on crée, les problèmes que rencontrent les utilisateurs, les techniques qui les résolvent et les pratiques du métier, ce qu’il faut connaître avant chacun, et les directions où ils mènent, du product design au creative coding.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to UX and design in computing, to explore UX and design before choosing a direction.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité à l’UX et le design en informatique, pour explorer l’UX et le design avant de choisir une direction.'),
-      figs: {
-        layers: t('layers, two rails included', 'couches, deux rails compris'),
-        core: t('where design is important or central', 'où le design est important ou central'),
-        nodes: t('materials, problems, techniques and practices', 'matières, problèmes, techniques et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('directions', 'directions'),
-      },
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a material, a problem, a technique, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est une matière, un problème, une technique, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.'),
       graphCaption: t('Graph of UX and design by layer; the list below holds the same data', 'Graphe de l’UX et du design par couche ; la liste plus bas donne les mêmes données'),

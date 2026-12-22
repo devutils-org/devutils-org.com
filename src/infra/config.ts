@@ -30,14 +30,6 @@ export const infraConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('Infra and DevOps, layer by layer.', 'L’infra et le DevOps, couche par couche.'),
       lede: t('The trades that keep software running, on each layer of the stack: system administration, networks, datacenters, cloud, DevOps and infrastructure as code, CI/CD and deployment, Kubernetes, platform engineering, SRE, observability and DevSecOps. First the path of one commit to production, then the tools, the problems, the techniques and the practices, what to know before each one, and the trades they lead to.', 'Les métiers qui font tourner le logiciel, sur chaque couche de la pile : administration système, réseau, datacenter, cloud, DevOps et infrastructure as code, CI/CD et déploiement, Kubernetes, platform engineering, SRE, observabilité et DevSecOps. D’abord le trajet d’un commit jusqu’à la production, puis les outils, les problèmes, les techniques et les pratiques, ce qu’il faut connaître avant chacun, et les métiers où ils mènent.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to infrastructure work, to explore it before choosing a trade.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité aux métiers de l’infra, pour les explorer avant de choisir.'),
-      figs: {
-        layers: t('layers, two rails included', 'couches, deux rails compris'),
-        core: t('where infra work is important or central', 'où le travail d’infra est important ou central'),
-        nodes: t('tools, problems, techniques and practices', 'outils, problèmes, techniques et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('trades', 'métiers'),
-      },
       journeyTitle: t('From git push to production', 'Du git push à la production'),
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a tool, a problem, a technique, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order. A name in the journey above opens its card here.', 'Chaque grand cercle est une couche ; chaque point est un outil, un problème, une technique, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre. Un nom dans le trajet plus haut ouvre sa fiche ici.'),

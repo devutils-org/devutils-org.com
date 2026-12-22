@@ -32,8 +32,6 @@ export function nicWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of a network card, from the fibre to the socket.', 'Anatomie d’une carte réseau, de la fibre au socket.'),
     lede: t('What happens when a packet arrives, level by level: the card and its port, the optical module, the Ethernet controller, the ring shared in memory, and the kernel. Followed through one packet, with a drawing at each level.', 'Ce qui se passe quand un paquet arrive, niveau par niveau : la carte et son port, le module optique, le contrôleur Ethernet, l’anneau partagé en mémoire, et le noyau. Suivi à travers un seul paquet, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how a network card really works inside.', 'Écrit par Claude pour voir comment une carte réseau fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one packet', 'étapes d’un paquet') },
     journeyTitle: t('One packet, from the fibre to the socket', 'Un paquet, de la fibre au socket'),
     mapTitle: t('Map of a network receive path', 'Carte d’une réception réseau'),
     mapIntro: t('The path of a packet, at each level. Each name leads to its card; the small label is a common name, a size or a standard.', 'Le chemin d’un paquet, à chaque niveau. Chaque nom mène à sa fiche ; la petite étiquette est un nom courant, une taille ou une norme.'),

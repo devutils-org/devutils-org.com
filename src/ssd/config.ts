@@ -32,8 +32,6 @@ export function ssdWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of an SSD, from the connector to the cell.', 'Anatomie d’un SSD, du connecteur à la cellule.'),
     lede: t('What is inside an NVMe SSD, level by level: the M.2 card, the controller, the stacked flash dies, the layers of a block, and the cell that traps a few electrons. Followed through one write, with a drawing at each level.', 'Ce qu’il y a dans un SSD NVMe, niveau par niveau : la carte M.2, le contrôleur, les puces de flash empilées, les couches d’un bloc, et la cellule qui piège quelques électrons. Suivi à travers une seule écriture, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how an SSD really works inside.', 'Écrit par Claude pour voir comment un SSD fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one write', 'étapes d’une écriture') },
     journeyTitle: t('One write, from the connector to the cell', 'Une écriture, du connecteur à la cellule'),
     mapTitle: t('Map of an SSD', 'Carte d’un SSD'),
     mapIntro: t('The SSD at each zoom level. Each name leads to its card; the small label is a common name, a size or a standard.', 'Le SSD à chaque niveau de zoom. Chaque nom mène à sa fiche ; la petite étiquette est un nom courant, une taille ou une norme.'),

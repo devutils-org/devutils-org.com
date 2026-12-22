@@ -29,14 +29,6 @@ export const sysdesignConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('System design, layer by layer.', 'Le system design, couche par couche.'),
       lede: t('Software architecture for a full-stack developer, on each layer of the stack: the building blocks to assemble, the databases and when to choose each, the problems that come with scale, the patterns that solve them and the practices of the trade, what to know before each one, and the directions they lead to.', 'L’architecture logicielle pour un développeur full stack, sur chaque couche de la pile : les briques à assembler, les bases de données et quand choisir chacune, les problèmes qui arrivent avec la charge, les patterns qui les résolvent et les pratiques du métier, ce qu’il faut connaître avant chacun, et les directions où ils mènent.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to software architecture and system design, to explore software architecture and system design before choosing a direction.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité à l’architecture logicielle et le system design, pour explorer l’architecture logicielle et le system design avant de choisir une direction.'),
-      figs: {
-        layers: t('layers, two rails included', 'couches, deux rails compris'),
-        core: t('where system design is important or central', 'où le system design est important ou central'),
-        nodes: t('building blocks, problems, patterns and practices', 'briques, problèmes, patterns et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('directions', 'directions'),
-      },
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a building block, a problem, a pattern, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est une brique, un problème, un pattern, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.'),
       graphCaption: t('Graph of system design by layer; the list below holds the same data', 'Graphe du system design par couche ; la liste plus bas donne les mêmes données'),

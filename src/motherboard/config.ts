@@ -32,8 +32,6 @@ export function motherboardWords(lang: Lang): DocWords {
   return {
     title: t('Anatomy of a motherboard, from the button to the signal.', 'Anatomie d’une carte mère, du bouton au signal.'),
     lede: t('What a motherboard does, level by level: the board and its connectors, power coming up, the first code that runs, the layers of the circuit board, and the signal of a single PCI Express lane. Followed through one start-up, with a drawing at each level.', 'Ce que fait une carte mère, niveau par niveau : la carte et ses connecteurs, l’arrivée du courant, le premier code exécuté, les couches du circuit imprimé, et le signal d’une seule voie PCI Express. Suivi à travers un démarrage, avec un dessin à chaque niveau.'),
-    aiNote: t('Written by Claude, to see how a motherboard really works inside.', 'Écrit par Claude pour voir comment une carte mère fonctionne vraiment à l’intérieur.'),
-    figs: { cards: t('parts and ideas', 'pièces et idées'), families: t('families', 'familles'), steps: t('steps of one start-up', 'étapes d’un démarrage') },
     journeyTitle: t('One start-up, from the button to the signal', 'Un démarrage, du bouton au signal'),
     mapTitle: t('Map of a motherboard', 'Plan d’une carte mère'),
     mapIntro: t('The motherboard at each zoom level. Each name leads to its card; the small label is a common name, a size or a standard.', 'La carte mère à chaque niveau de zoom. Chaque nom mène à sa fiche ; la petite étiquette est un nom courant, une taille ou une norme.'),

@@ -34,8 +34,6 @@ export function hardwareWords(lang: Lang): DocWords & { t: (en: string, fr: stri
     t,
     title: t('Hardware, from the chip to the request.', 'Le matériel, de la puce à la requête.'),
     lede: t('What a CPU, RAM, a disk, a network card and the rest really are, how they are wired together, and everything that works, from the keyboard to a server and back, behind one ordinary request. Small embedded devices included.', 'Ce que sont vraiment un CPU, la RAM, un disque, une carte réseau et tout le reste, comment ils sont reliés, et tout ce qui travaille, du clavier jusqu’à un serveur et retour, derrière une requête banale. Petits appareils embarqués compris.'),
-    aiNote: t('Written by Claude, to understand the hardware behind software.', 'Écrit par Claude pour comprendre le matériel derrière le logiciel.'),
-    figs: { cards: t('components', 'composants'), families: t('families', 'familles'), steps: t('steps behind one request', 'étapes derrière une requête') },
     journeyTitle: t('Behind one request', 'Derrière une requête'),
     mapTitle: t('Anatomy of a computer', 'Anatomie d’un ordinateur'),
     mapIntro: t('Who is wired to what inside a laptop or a desktop. Each name leads to its card; the small label is the link that carries the data.', 'Qui est branché à quoi dans un portable ou un PC. Chaque nom mène à sa fiche ; la petite étiquette est le lien qui transporte les données.'),

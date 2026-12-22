@@ -30,14 +30,6 @@ export const aiConfig = (nodes: number, start = START): LensConfig => ({
     return {
       title: t('AI, layer by layer.', 'L’IA, couche par couche.'),
       lede: t('Artificial intelligence on each layer of the stack, from its mathematical foundations and classical machine learning to deep learning, language models and the hardware they run on: the models, the problems they meet, the techniques that solve them and the practices of the trade, what to know before each one, and the directions they lead to.', 'L’intelligence artificielle sur chaque couche de la pile, de ses fondements mathématiques et du machine learning classique au deep learning, aux modèles de langage et au matériel qui les fait tourner : les modèles, les problèmes qu’ils rencontrent, les techniques qui les résolvent et les pratiques du métier, ce qu’il faut connaître avant chacun, et les directions où ils mènent.'),
-      aiNote: t('Written by Claude, applying the prompt of the Security view to AI, to explore it before choosing a direction.', 'Écrit par Claude en appliquant le prompt de la vue Sécurité à l’IA, pour l’explorer avant de choisir une direction.'),
-      figs: {
-        layers: t('layers, two rails included', 'couches, deux rails compris'),
-        core: t('where AI work is important or central', 'où le travail en IA est important ou central'),
-        nodes: t('models, problems, techniques and practices', 'modèles, problèmes, techniques et pratiques'),
-        prereqs: t('prerequisites', 'notions prérequises'),
-        specs: t('directions', 'directions'),
-      },
       graphTitle: t('The graph', 'Le graphe'),
       graphIntro: t('Each large circle is a layer; each dot is a model, a problem, a technique, a practice or a prerequisite. A dashed line means “builds on”. Click a dot for its card and the whole chain of prerequisites to learn, in order.', 'Chaque grand cercle est une couche ; chaque point est un modèle, un problème, une technique, une pratique ou une notion à connaître. Un trait pointillé veut dire « s’appuie sur ». Un clic sur un point affiche sa fiche et toute la chaîne de prérequis à apprendre, dans l’ordre.'),
       graphCaption: t('Graph of AI by layer; the list below holds the same data', 'Graphe de l’IA par couche ; la liste plus bas donne les mêmes données'),
