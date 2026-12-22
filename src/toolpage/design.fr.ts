@@ -17,7 +17,7 @@ export default {
     repoUrl: 'https://github.com/devutils-org/devutils-org.com',
     license: 'MIT / Apache-2.0',
   },
-  nav: [['Origine', '#origin'], ['Le logo', '#mark'], ['Valeurs', '#values'], ['Formes', '#shapes'], ['Couleurs', '#colour']],
+  nav: [['Le logo', '#mark'], ['Origine', '#origin'], ['Couleurs', '#colour']],
   hero: {
     title: ['Une question.', 'Taillée dans le verre.'],
     copy: 'Un Q devenu nœud de graphe.<br />Le logo devutils, rendu en verre.',
@@ -25,23 +25,9 @@ export default {
   },
   sections: [
     {
-      type: 'intro',
-      id: 'origin',
-      scene: 'origin',
-      eyebrow: 'D’OÙ IL VIENT',
-      title: ['Né d’une question.', 'Gardé comme un instrument.'],
-      text: 'Le logo a d’abord été dessiné pour ATFQ, « Ask The F*cking Question », une plateforme collaborative d’apprentissage de l’informatique construite autour des questions à se poser avant les réponses. Le concept de marque, le logo, l’ambiance de l’interface et le prototype Figma ont été faits en interne. atfq, le compagnon du terminal, a hérité du nom, et devutils du logo.',
-      columns: [
-        ['Une clarté géométrique.', 'Uniquement des cercles et des lignes tangentes : le logo passe d’une icône de 16 pixels à la 3D de l’accueil sans être redessiné.'],
-        ['Un minimalisme open source.', 'Net et technique, dans le langage visuel des outils de développement qu’il côtoie.'],
-        ['Une abstraction utile.', 'Il se lit toujours comme un Q, et évoque aussi un nœud de graphe, un schéma technique et un œil.'],
-      ],
-    },
-    {
       type: 'logo',
       id: 'mark',
       scene: 'mark',
-      eyebrow: 'LE LOGO / ANATOMIE',
       title: ['Un Q, un nœud,', 'un œil.'],
       text: 'Quatre parties, chacune avec un sens. La queue du Q n’est pas un trait : c’est un second cercle relié au premier, comme une arête dans un graphe.',
       src: '/mark.svg',
@@ -55,38 +41,20 @@ export default {
       ],
     },
     {
-      type: 'receipts',
-      id: 'values',
-      scene: 'glass',
-      eyebrow: 'CE QU’IL DÉFEND',
-      title: ['Trois promesses,', 'une seule allure.'],
-      text: 'L’allure suit ce que promettent les outils. Chaque choix du site revient à l’une de ces trois promesses.',
-      cards: [
-        { label: 'LA QUESTION', title: 'Demander avant de répondre.', text: 'Le logo est d’abord une question. Les outils partent de ce que vous voulez savoir, en mots simples, avant le moindre chiffre.' },
-        { label: 'LA PREUVE', title: 'La preuve à côté de chaque chiffre.', text: 'Un chiffre vient avec l’endroit où il a été mesuré et ce qu’il ne couvre pas. Rien sur le site ne demande à être cru sur parole.' },
-        { label: 'LA RETENUE', title: 'Discret, pour laisser parler le contenu.', text: 'Un fond presque noir, une seule lumière et peu d’effets. Le verre est la seule fantaisie, et la page se lit pareil sans lui.' },
-      ],
-    },
-    {
-      type: 'cards',
-      id: 'shapes',
-      scene: 'shapes',
-      eyebrow: 'UNE FORME PAR OUTIL',
-      title: ['Le même verre.', 'Un autre instrument.'],
-      text: 'Sur le site, le logo est taillé dans le verre et s’écarte de votre curseur. Chaque outil a sa propre forme de verre, qui montre ce qu’il fait.',
-      cards: [
-        { glyph: '?', label: 'ATFQ · ACCUEIL', title: 'Le logo', text: 'Le Q d’origine : une question qu’on peut bousculer.' },
-        { glyph: '◎', label: 'OMNISCIENT', title: 'Une lentille', text: 'Des anneaux qui s’alignent et font la mise au point.' },
-        { glyph: '⧉', label: 'DISTROPROOF', title: 'Une matrice', text: 'Neuf cubes, un par cible, et votre programme qui saute de l’un à l’autre.' },
-        { glyph: '▥', label: 'XPAC', title: 'Un plan', text: 'Des paquets épars qui s’empilent en une colonne nette.' },
-        { glyph: '◰', label: 'VMANYWARE', title: 'Une définition', text: 'Un cube qui fait naître des copies de lui-même, puis les reprend.' },
+      type: 'prose',
+      id: 'origin',
+      scene: 'origin',
+      title: ['Né d’une question.', 'Gardé comme un instrument.'],
+      paragraphs: [
+        'Le logo a d’abord été dessiné pour ATFQ, « Ask The F*cking Question », une plateforme collaborative d’apprentissage de l’informatique construite autour des questions à se poser avant les réponses.',
+        'Le concept de marque, le logo, l’ambiance de l’interface et le prototype Figma ont été faits en interne. atfq, le compagnon du terminal, a hérité du nom, et devutils du logo.',
+        'Uniquement des cercles et des lignes tangentes : il passe d’une icône de 16 pixels à la 3D de l’accueil sans être redessiné, dans le langage net des outils de développement qu’il côtoie.',
       ],
     },
     {
       type: 'palette',
       id: 'colour',
       scene: 'colour',
-      eyebrow: 'COULEURS',
       title: ['Un fond presque noir.', 'Une lumière de glace à violet.'],
       text: 'Un seul fond sombre, et une seule lumière qui va de la glace au violet : le dégradé du logo, d’où viennent les couleurs des outils.',
       groups: [
@@ -104,7 +72,6 @@ export default {
     {
       type: 'start',
       scene: 'start',
-      eyebrow: 'UTILISER LE LOGO',
       title: ['Un seul fichier.', 'Toutes les pages.'],
       text: 'Le logo tient dans un seul fichier. Utilisez-le tel quel : un seul dégradé, sans le redessiner.',
       actions: `<a class="primary" href="/mark.svg" download>Télécharger mark.svg <span>${icon('arrow-down')}</span></a>

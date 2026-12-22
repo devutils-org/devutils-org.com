@@ -25,9 +25,6 @@ const en = {
   terminalCaptures: 'Terminal captures',
   practice: {
     nav: 'In practice',
-    eyebrow: 'IN PRACTICE / THE EVIDENCE',
-    title: ['A problem.', 'What changed.'],
-    text: 'Choose a target to read what happened: the problem, the finding and the result. Each story names its evidence and the scope of its validation.',
     targets: 'Projects and validation targets',
     problem: 'Problem',
     finding: 'Finding',
@@ -69,9 +66,6 @@ const fr: Words = {
   terminalCaptures: 'Captures du terminal',
   practice: {
     nav: 'En pratique',
-    eyebrow: 'EN PRATIQUE / LES PREUVES',
-    title: ['Un problème.', 'Ce qui a changé.'],
-    text: 'Choisissez une cible pour lire ce qui s’est passé : le problème, la découverte et le résultat. Chaque histoire cite ses preuves et l’étendue de sa validation.',
     targets: 'Projets et cibles de validation',
     problem: 'Problème',
     finding: 'Découverte',

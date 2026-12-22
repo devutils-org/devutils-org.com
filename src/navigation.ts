@@ -59,7 +59,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}</div>${trades}${components}</div>`
 
   const design = entry('design', lang)
-  const tile = (key: string) => `<i style="--tc:#c9ccda" aria-hidden="true">${navIcon(NAV_ICONS[key])}</i>`
+  const tile = (key: string) => `<i style="--tc:var(--cyan)" aria-hidden="true">${navIcon(NAV_ICONS[key])}</i>`
   const aboutPanel = `<div class="nav-cols nav-one">${item(entry('about', lang).href, tile('about') + t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, tile('me') + t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, tile('design') + design.name, design.text)}</div>`
 
   // On narrow screens the links live in a sheet opened by the menu button. It is

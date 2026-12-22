@@ -1,12 +1,11 @@
 // What every devutils page shares: the frosted panels,
-// the glass mark behind the page, the interactive workflow cards and the copy
+// the glass mark behind the page, and the copy
 // buttons. A page builds its content first, then calls initPage.
 
 import { initExternalLinks } from './external-links.ts'
-import { esc, pad } from './html.ts'
 import { pageLang, words } from './i18n.ts'
 import type { ShapeName } from './shapes.ts'
-import type { FlowStep, SceneState } from './toolpage/types.ts'
+import type { SceneState } from './toolpage/types.ts'
 
 type Scene = ReturnType<typeof import('./scene.ts').createScene>
 
@@ -19,26 +18,6 @@ export const $ = (s: string, el: ParentNode = document) => {
 export const $$ = (s: string, el: ParentNode = document) => [...el.querySelectorAll<HTMLElement>(s)]
 export const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function renderFlowCards(steps: (FlowStep & { color: string })[], prefix = 'flow') {
-  return steps.map((step, i) => `
-    <button class="flow-card reveal" style="--tc:${step.color};--d:${i * 0.08}s;--i:${i}" aria-expanded="false" aria-controls="${prefix}-${step.id ?? i}" aria-label="${esc(step.title)} ${esc(step.label)}" type="button">
-      <span class="flow-card-inner">
-        <span class="flow-front" aria-hidden="true">
-          <span class="flow-glyph">${esc(step.glyph)}</span>
-          <small>${pad(i)} / ${esc(step.label)}</small>
-          <strong>${esc(step.title)}</strong>
-        </span>
-        <span class="flow-back" id="${prefix}-${step.id ?? i}" aria-hidden="true">
-          <small>${esc(step.label)}</small>
-          <strong>${esc(step.title)}</strong>
-          <span class="flow-description">${esc(step.text)}</span>
-          ${step.detail ? `<span class="flow-detail">${esc(step.detail)}</span>` : ''}
-          ${step.code ? `<code class="flow-example">${esc(step.code)}</code>` : ''}
-        </span>
-      </span>
-    </button>`).join('')
-}
-
 // scenes: { [data-scene name]: { fx, fy, size, opacity } } — where the mark
 // goes while that section holds the middle of the viewport. A section with a
 // .stage gets the mark on it; on narrow screens the others get it centred.
@@ -49,7 +28,6 @@ export async function initPage({ scenes, shape = 'mark', three = true }: { scene
   initExternalLinks()
   initNavigation()
   initTopLinks()
-  initFlowCards()
   initNavGroups()
   $$('.bento article, .command').forEach((el) => el.classList.add('glass'))
 
@@ -124,58 +102,6 @@ function initTopLinks() {
   })
 }
 
-// Shared, manually explored cards for home and tool workflows.
-export function initFlowCards(root = document) {
-  const flowCards = $$('.flow-card', root)
-  function expandFlowCard(card: HTMLElement, expanded: boolean) {
-    if (expanded) flowCards.filter((other) => other !== card).forEach((other) => expandFlowCard(other, false))
-    card.setAttribute('aria-expanded', String(expanded))
-    $('.flow-back', card).setAttribute('aria-hidden', String(!expanded))
-  }
-  flowCards.forEach((card) => {
-    card.addEventListener('pointerenter', (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' && !flowCards.some(other => other !== card && other.matches(':focus-visible'))) expandFlowCard(card, true)
-    })
-    card.addEventListener('pointerleave', (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' && !card.matches(':focus-visible')) expandFlowCard(card, false)
-    })
-    card.addEventListener('focus', () => {
-      if (card.matches(':focus-visible')) expandFlowCard(card, true)
-    })
-    card.addEventListener('blur', () => expandFlowCard(card, false))
-    card.addEventListener('click', () => expandFlowCard(card, card.getAttribute('aria-expanded') !== 'true'))
-    card.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (event.key === 'Escape') expandFlowCard(card, false)
-    })
-  })
-
-  // On phones the cards are a sticky stack: the one on top of the stack turns
-  // over by itself. Only a change of top card flips anything, so a tap still
-  // works in between.
-  const stacked = matchMedia('(width <= 600px)')
-  let top: HTMLElement | null = null
-  function followScroll() {
-    // Scrolling a focused card into view must not let the automatic mobile
-    // stack close it again. Keyboard focus takes priority over scroll state.
-    if (!stacked.matches || flowCards.some(card => card.matches(':focus-visible'))) return
-    const line = innerHeight * 0.55
-    const next = flowCards.findLast((card) => {
-      const r = card.getBoundingClientRect()
-      return r.top < line && r.bottom > 0
-    }) ?? null
-    if (next === top) return
-    top = next
-    if (top) expandFlowCard(top, true)
-    else flowCards.forEach((card) => expandFlowCard(card, false))
-  }
-  addEventListener('scroll', followScroll, { passive: true })
-  stacked.addEventListener('change', () => {
-    top = null
-    flowCards.forEach((card) => expandFlowCard(card, false))
-    followScroll()
-  })
-  followScroll()
-}
 
 // Keep the same navigation links available on desktop and in the mobile menu.
 // The global navigation's sections (src/navigation.ts): a section's panel opens
@@ -307,7 +233,7 @@ function followGlass(scene: Scene) {
       }
     }),
   )
-  $$('.glass, .flow-card').forEach((el) => io.observe(el))
+  $$('.glass').forEach((el) => io.observe(el))
   const margin = 24
   const tick = () => {
     const box = scene.box

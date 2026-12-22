@@ -52,7 +52,7 @@ const minimal = (sections: Page['sections'], more: Partial<Page> = {}): Page => 
 })
 
 test('a page without a tool links its own repository, and has no stories', () => {
-  const html = toolPageHtml(minimal([{ type: 'table', id: 'results', scene: 'results', eyebrow: 'E', title: ['a', 'b'], text: 't', head: ['Target', 'Run'], rows: [['x', '<b>y</b>']] }]))
+  const html = toolPageHtml(minimal([{ type: 'table', id: 'results', scene: 'results', title: ['a', 'b'], text: 't', head: ['Target', 'Run'], rows: [['x', '<b>y</b>']] }]))
   assert.match(html.nav, /<a class="github" href="https:\/\/github.com\/devutils-org">/)
   assert.match(html.nav, /<a href="\/together\/" aria-current="page">/)
   assert.doesNotMatch(html.main, /in-practice/)
@@ -68,7 +68,7 @@ test('a public repository is linked from its page', () => {
 })
 
 test('a start section with a command shows it, escaped, instead of install blocks', () => {
-  const { main } = toolPageHtml(minimal([{ type: 'start', scene: 'start', eyebrow: 'E', title: ['a', 'b'], text: 't', small: 's', command: 'omn top -- ./a <b>', actions: '' }]))
+  const { main } = toolPageHtml(minimal([{ type: 'start', scene: 'start', title: ['a', 'b'], text: 't', small: 's', command: 'omn top -- ./a <b>', actions: '' }]))
   assert.match(main, /<code id="cmd">omn top -- \.\/a &lt;b&gt;<\/code>/)
   assert.doesNotMatch(main, /class="install glass"/)
 })
@@ -83,11 +83,11 @@ function skeleton(page: Page) {
       if (Array.isArray(value)) kept[`${key}.length`] = value.length
       if (['install', 'command', 'src'].includes(key)) kept[key] = value
     }
-    if (s.type === 'cards') kept.cmd = s.cards.map((c) => c.cmd)
-    if (s.type === 'flow') kept.code = s.steps.map((c) => c.code)
+    if (s.type === 'bars') kept.values = s.pairs.map((p) => p.bars.map(([name, , value]) => [name, value]))
+    if (s.type === 'path') kept.options = s.rows.map(([, options]) => options.length)
+    if (s.type === 'steps') kept.code = s.steps.map((c) => c.code)
     if (s.type === 'terminal') kept.tabs = s.tabs.map((t) => [t.label, t.text, t.html])
     if (s.type === 'receipts') kept.pre = s.cards.map((c) => c.pre)
-    if (s.type === 'layers') kept.html = s.layers.map((l) => l.html)
     if (s.type === 'start') kept.installs = s.installs?.map((i) => i.code)
     if (s.type === 'palette') kept.colors = s.groups.map((g) => g.colors.map(([, value]) => value))
     if (s.type === 'keys') kept.keys = s.keys.map(([k]) => k)

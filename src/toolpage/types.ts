@@ -4,7 +4,6 @@
 
 import type { Tool } from '../tools.ts'
 import type { Lang } from '../i18n.ts'
-import type { ShapeName } from '../shapes.ts'
 
 // where the glass mark goes while a section holds the middle of the viewport
 export interface SceneState {
@@ -37,20 +36,8 @@ interface Base {
 }
 
 interface Heading {
-  eyebrow: string
   title: Lines
   text: string
-}
-
-export interface FlowStep {
-  color?: string
-  id?: string
-  glyph: string
-  label: string
-  title: string
-  text: string
-  detail?: string
-  code?: string
 }
 
 export interface TerminalTab {
@@ -69,24 +56,27 @@ export interface Install {
 }
 
 export type Section =
-  | (Base & Heading & { type: 'intro'; columns: [string, string][] })
-  | (Base & Heading & { type: 'cards'; cards: { glyph: string; label: string; title: string; text: string; status?: string; tone?: 'ok' | 'wip' | 'no'; cmd?: string }[] })
-  // stage: a glass shape beside the heading, the page's only 3D
-  | (Base & Heading & { type: 'flow'; steps: FlowStep[]; fine?: string; stage?: ShapeName })
+  // Running text, in one column. facts: what has to be looked up, as a list under it
+  | (Base & { type: 'prose'; title?: Lines; paragraphs: string[]; facts?: [string, string][] })
+  // Before and after, drawn to scale: [name, value as written, value]
+  | (Base & Heading & { type: 'bars'; pairs: { title: string; note: string; gain: string; bars: [string, string, number][] }[]; fine?: string })
+  // A path through layers, each with what can take its place
+  | (Base & Heading & { type: 'path'; rows: [string, string[]][]; fine?: string })
+  // A sequence that happens in that order
+  | (Base & Heading & { type: 'steps'; steps: { title: string; code: string; text: string }[]; fine?: string })
   | (Base & Heading & { type: 'terminal'; tabs: TerminalTab[]; fine?: string; pre?: string; size?: string; after?: string })
   | (Base & Heading & { type: 'table'; head: string[]; rows: string[][]; fine?: string })
   | (Base & Heading & { type: 'receipts'; cards: { label: string; title: string; text: string; pre?: string }[] })
   | (Base & Heading & { type: 'logo'; src: string; alt: string; caption: string; parts: [string, string, string][] })
   | (Base & Heading & { type: 'palette'; groups: { label: string; colors: [string, string, string][] }[]; fine?: string })
-  | (Base & Heading & { type: 'layers'; layers: { label: string; title: string; text: string; html: string }[]; stats?: [string, string][]; link?: [string, string] })
   | (Base & {
       type: 'split'
       left: { eyebrow: string; title: string; text: string; facts: [string, string, string][] }
       right: { eyebrow: string; title: string; text: string; queries: [string, string][] }
     })
   | (Base & Heading & { type: 'keys'; keys: [string[], string][] })
-  // a heading over HTML of its own
-  | (Base & Heading & { type: 'html'; body: string; fine?: string })
+  // a heading over HTML of its own; quiet: only read aloud, the content opens the section
+  | (Base & Heading & { type: 'html'; body: string; fine?: string; quiet?: boolean })
   // the tool's "In practice" stories (src/practice/cases.ts), here rather than before `start`
   | { type: 'practice'; scene?: undefined; wire?: undefined; mark?: undefined }
   | (Base &

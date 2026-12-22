@@ -36,7 +36,6 @@ export function blogPage(lang: Lang): Page {
     },
     sections: [{
       type: 'html', id: 'articles', scene: 'articles', class: 'blog-index',
-      eyebrow: t('THE NOTEBOOK / 01 ARTICLE', 'LE CARNET / 01 ARTICLE'),
       title: [t('Behind the code,', 'Derrière le code,'), t('a learning process.', 'un apprentissage.')],
       text: t('Projects revisited with hindsight. Keeping the imperfections visible, and the reasoning beside them.', 'Des projets relus avec du recul. Garder les imperfections visibles, et le raisonnement à côté.'),
       body: `<a class="blog-feature glass" href="${prefix}/blog/minishell/">

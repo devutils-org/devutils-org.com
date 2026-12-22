@@ -16,7 +16,7 @@ export default {
     repoUrl: 'https://github.com/devutils-org/devutils-org.com',
     license: 'MIT / Apache-2.0',
   },
-  nav: [['Origin', '#origin'], ['The mark', '#mark'], ['Values', '#values'], ['Shapes', '#shapes'], ['Colour', '#colour']],
+  nav: [['The mark', '#mark'], ['Origin', '#origin'], ['Colour', '#colour']],
   hero: {
     title: ['One question.', 'Cut in glass.'],
     copy: 'A Q turned into a graph node.<br />The devutils mark, rendered in glass.',
@@ -24,23 +24,9 @@ export default {
   },
   sections: [
     {
-      type: 'intro',
-      id: 'origin',
-      scene: 'origin',
-      eyebrow: 'WHERE IT COMES FROM',
-      title: ['Born as a question.', 'Kept as an instrument.'],
-      text: 'The mark was first drawn for ATFQ, “Ask The F*cking Question”, a collaborative computer-science learning platform built around the questions to ask before the answers. The brand concept, the logo, the interface mood and the Figma prototype were made in-house. atfq the terminal companion inherited the name, and devutils inherited the mark.',
-      columns: [
-        ['Geometric clarity.', 'Only circles and tangent lines, so the mark scales from a 16-pixel favicon to the 3D hero without redrawing.'],
-        ['Open-source minimalism.', 'Clean and technical, in the visual language of the developer tools it sits beside.'],
-        ['Functional abstraction.', 'It still reads as a Q, and it also suggests a graph node, a technical diagram and an eye.'],
-      ],
-    },
-    {
       type: 'logo',
       id: 'mark',
       scene: 'mark',
-      eyebrow: 'THE MARK / ANATOMY',
       title: ['A Q, a node,', 'an eye.'],
       text: 'Four parts, each with one meaning. The tail of the Q is not a stroke: it is a second circle linked to the first, like an edge in a graph.',
       src: '/mark.svg',
@@ -54,38 +40,20 @@ export default {
       ],
     },
     {
-      type: 'receipts',
-      id: 'values',
-      scene: 'glass',
-      eyebrow: 'WHAT IT STANDS FOR',
-      title: ['Three promises,', 'one look.'],
-      text: 'The look follows what the tools promise. Every choice on the site comes back to one of these three.',
-      cards: [
-        { label: 'THE QUESTION', title: 'Ask before you answer.', text: 'The mark is a question first. The tools start from what you want to know, in plain words, before any number.' },
-        { label: 'THE EVIDENCE', title: 'Proof beside every number.', text: 'A figure comes with where it was measured and what it does not cover. Nothing on the site asks to be taken on trust.' },
-        { label: 'THE RESTRAINT', title: 'Quiet, so the content speaks.', text: 'A near-black ground, one light and few effects. The glass is the one flourish, and the page reads the same without it.' },
-      ],
-    },
-    {
-      type: 'cards',
-      id: 'shapes',
-      scene: 'shapes',
-      eyebrow: 'ONE SHAPE PER TOOL',
-      title: ['Same glass.', 'Different instrument.'],
-      text: 'On the site the mark is cut in glass and leans away from your pointer. Each tool gets its own glass shape, which shows what the tool does.',
-      cards: [
-        { glyph: '?', label: 'ATFQ · HOME', title: 'The mark', text: 'The original Q: a question you can push around.' },
-        { glyph: '◎', label: 'OMNISCIENT', title: 'A lens', text: 'Rings that line up and come into focus.' },
-        { glyph: '⧉', label: 'DISTROPROOF', title: 'A matrix', text: 'Nine cubes, one per target, and your program hopping between them.' },
-        { glyph: '▥', label: 'XPAC', title: 'A plan', text: 'Scattered packages that stack into one tidy column.' },
-        { glyph: '◰', label: 'VMANYWARE', title: 'A definition', text: 'One cube that buds copies of itself, then takes them back.' },
+      type: 'prose',
+      id: 'origin',
+      scene: 'origin',
+      title: ['Born as a question.', 'Kept as an instrument.'],
+      paragraphs: [
+        'The mark was first drawn for ATFQ, “Ask The F*cking Question”, a collaborative computer-science learning platform built around the questions to ask before the answers.',
+        'The brand concept, the logo, the interface mood and the Figma prototype were made in-house. atfq the terminal companion inherited the name, and devutils inherited the mark.',
+        'Only circles and tangent lines: it scales from a 16-pixel favicon to the 3D hero without redrawing, in the clean language of the developer tools it sits beside.',
       ],
     },
     {
       type: 'palette',
       id: 'colour',
       scene: 'colour',
-      eyebrow: 'COLOUR',
       title: ['Near-black ground.', 'Ice to violet light.'],
       text: 'One dark ground, and one light that runs from ice to violet: the mark’s gradient, which the tools’ colours are taken from.',
       groups: [
@@ -103,7 +71,6 @@ export default {
     {
       type: 'start',
       scene: 'start',
-      eyebrow: 'USE THE MARK',
       title: ['One file.', 'Every page.'],
       text: 'The mark lives in one file. Use it as it is: one colour ramp, no redrawing.',
       actions: `<a class="primary" href="/mark.svg" download>Download mark.svg <span>${icon('arrow-down')}</span></a>

@@ -8,15 +8,15 @@ import { pageOf, route, translation } from '../pages.ts'
 import { initSectionNavigation } from '../section-navigation.ts'
 import { globalNavigation, siteSection } from '../navigation.ts'
 import { words, type Lang } from '../i18n.ts'
-import { $, $$, initPage, renderFlowCards } from '../page.ts'
-import { esc, pad, icon } from '../html.ts'
+import { $, $$, initPage } from '../page.ts'
+import { esc, icon } from '../html.ts'
 import { initTabs } from '../tabs.ts'
 import type { Install, Page, PageMeta, Section, SceneState } from './types.ts'
 
 // A tool's landing page, built from its content file (src/toolpage/<id>.ts,
-// src/omn/page.ts; their shape: types.ts): hero, intro, cards, an interactive
-// workflow, terminal captures, a status section, install. Every section is
-// optional; they render in the order given. The tool's "In practice" stories
+// src/omn/page.ts; their shape: types.ts): a hero, then sections in the order
+// given. None is required and there is no set opening: a page starts with
+// whatever shows its subject best. The tool's "In practice" stories
 // go before `start`, unless the page places a `practice` section itself.
 
 // what the page needs of its tool, or of the page itself when it is not a tool's
@@ -41,17 +41,10 @@ function hero(page: Page, tool: PageTool) {
     </section>`
 }
 
-const heading = (s: { eyebrow: string; title: [string, string]; text: string }) => html`
+const heading = (s: { title: [string, string]; text: string }) => html`
   <div class="section-heading">
-    <div><p class="eyebrow">${s.eyebrow}</p><h2>${s.title[0]}<br />${s.title[1]}</h2></div>
+    <h2>${s.title[0]}<br />${s.title[1]}</h2>
     <p>${s.text}</p>
-  </div>`
-
-// the heading with a glass shape over its text, on the right
-const stageHeading = (s: { eyebrow: string; title: [string, string]; text: string }) => html`
-  <div class="section-heading has-stage">
-    <div><p class="eyebrow">${s.eyebrow}</p><h2>${s.title[0]}<br />${s.title[1]}</h2></div>
-    <div class="heading-side"><div class="stage stage-glass" aria-hidden="true"></div><p>${s.text}</p></div>
   </div>`
 
 const open = (s: { id?: string; class?: string; scene: string }) => `<section class="section${s.class ? ` ${s.class}` : ''}" ${s.id ? `id="${s.id}"` : ''} data-scene="${s.scene}">`
@@ -66,45 +59,48 @@ export function repoLink(tool: PageTool, path: string, label: string, className 
 type Renderers = { [T in Section['type']]: (s: Extract<Section, { type: T }>, tool: PageTool) => string }
 
 const sections: Renderers = {
-  intro: (s) => html`
-    <section class="section overview" id="${s.id ?? 'overview'}" data-scene="${s.scene}" aria-labelledby="${s.scene}-title">
-      <div class="overview-heading">
-        <p class="eyebrow">${s.eyebrow}</p>
-        <h2 id="${s.scene}-title">${s.title[0]}<br />${s.title[1]}</h2>
-        <p>${s.text}</p>
-      </div>
-      <dl class="overview-facts">
-        ${s.columns.map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join('')}
-      </dl>
-    </section>`,
-
-  cards: (s) => html`${open(s)}
-    ${heading(s)}
-    <div class="family-grid">
-      ${s.cards
-        .map(
-          (c, i) => html`
-        <article class="family-card glass reveal" style="--d:${(i % 3) * 0.08}s">
-          <div><span class="family-glyph">${c.glyph}</span><small>${pad(i)} / ${c.label}</small>${c.status ? `<span class="chip ${c.tone ?? ''}">${c.status}</span>` : ''}</div>
-          <h3>${c.title}</h3>
-          <p>${c.text}</p>
-          ${c.cmd ? `<code class="family-cmd">${esc(c.cmd)}</code>` : ''}
-        </article>`,
-        )
-        .join('')}
-    </div>
+  prose: (s) => html`${open({ ...s, class: `prose-section${s.class ? ` ${s.class}` : ''}` })}
+    ${s.title ? `<h2>${s.title[0]}<br />${s.title[1]}</h2>` : ''}
+    <div class="prose">${s.paragraphs.map((p) => `<p>${p}</p>`).join('')}</div>
+    ${s.facts ? `<dl class="prose-facts">${s.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
   </section>`,
 
-  flow: (s, tool) => html`${open(s)}
-    ${s.stage ? stageHeading(s) : heading(s)}
-    <div class="flow-cards glass" style="--flow-columns:${s.steps.length > 6 ? Math.ceil(s.steps.length / 2) : s.steps.length}">
-      ${renderFlowCards(s.steps.map((step) => ({ ...step, color: step.color ?? tool.color })), s.scene)}
+  bars: (s) => html`${open(s)}
+    ${heading(s)}
+    <div class="bars">
+      ${s.pairs
+        .map((p) => {
+          const top = Math.max(...p.bars.map(([, , v]) => v))
+          return html`
+        <div class="bars-pair">
+          <h3>${p.title}</h3><p>${p.note}</p><strong>${p.gain}</strong>
+          <dl>${p.bars.map(([name, value, v]) => `<div><dt>${name}</dt><dd><i style="width:${((v / top) * 100).toFixed(2)}%"></i><span>${value}</span></dd></div>`).join('')}</dl>
+        </div>`
+        })
+        .join('')}
     </div>
     ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}
   </section>`,
 
-  // a terminal capture keeps its columns: too wide to read on a phone, so it is left out there
-  terminal: (s, tool) => html`${open({ ...s, class: 'terminal-section' })}
+  path: (s) => html`${open(s)}
+    ${heading(s)}
+    <ol class="stack-path glass">
+      ${s.rows.map(([layer, options]) => `<li><b>${layer}</b><ul>${options.map((o) => `<li>${o}</li>`).join('')}</ul></li>`).join('')}
+    </ol>
+    ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}
+  </section>`,
+
+  // a sequence that happens in that order: what is done, the file or command, what it does
+  steps: (s) => html`${open(s)}
+    ${heading(s)}
+    <ol class="steps">
+      ${s.steps.map((x) => `<li><h3>${x.title}</h3><code>${esc(x.code)}</code><p>${x.text}</p></li>`).join('')}
+    </ol>
+    ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}
+  </section>`,
+
+  // a full-screen capture (with a size) keeps its columns: too wide to read on a phone, so it is left out there
+  terminal: (s, tool) => html`${open({ ...s, class: s.size ? 'terminal-section wide-capture' : 'terminal-section' })}
     ${heading(s)}
     <div class="capture-tabs glass" role="tablist" aria-label="${wordsOf(tool).terminalCaptures}">
       ${s.tabs.map((t, i) => `<button role="tab" type="button" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}">${t.name}</button>`).join('')}
@@ -119,7 +115,7 @@ const sections: Renderers = {
   </section>`,
 
   html: (s) => html`${open(s)}
-    ${heading(s)}
+    ${s.quiet ? `<h2 class="read-aloud">${s.title.join(' ')}</h2>` : heading(s)}
     ${s.body}
     ${s.fine ? `<p class="fine">${s.fine}</p>` : ''}
   </section>`,
@@ -144,7 +140,7 @@ const sections: Renderers = {
         .map(
           (c, i) => html`
         <article class="receipt glass reveal" style="--d:${(i % 2) * 0.08}s">
-          <small>${pad(i)} / ${c.label}</small>
+          <small>${c.label}</small>
           <h3>${c.title}</h3>
           <p>${c.text}</p>
           ${c.pre ? `<pre>${shell(c.pre)}</pre>` : ''}
@@ -160,7 +156,7 @@ const sections: Renderers = {
     <div class="logo-anatomy">
       <figure class="logo-figure glass reveal"><img src="${s.src}" alt="${s.alt}" /><figcaption>${s.caption}</figcaption></figure>
       <ol class="logo-parts">
-        ${s.parts.map(([label, title, text], i) => `<li class="glass reveal" style="--d:${i * 0.08}s"><small>${pad(i)} / ${label}</small><h3>${title}</h3><p>${text}</p></li>`).join('')}
+        ${s.parts.map(([, title, text], i) => `<li class="glass reveal" style="--d:${i * 0.08}s"><h3>${title}</h3><p>${text}</p></li>`).join('')}
       </ol>
     </div>
   </section>`,
@@ -178,26 +174,6 @@ const sections: Renderers = {
       )
       .join('')}
     ${s.fine ? `<p class="fine capture-note">${s.fine}</p>` : ''}
-  </section>`,
-
-  // a card, layer by layer: numbered columns, each with a sample screen
-  layers: (s) => html`${open(s)}
-    ${heading(s)}
-    <div class="layer-grid">
-      ${s.layers
-        .map(
-          (l, i) => html`
-        <article class="layer glass reveal" style="--d:${i * 0.08}s">
-          <small>${pad(i)} / ${l.label}</small>
-          <h3>${l.title}</h3>
-          <p>${l.text}</p>
-          <pre class="shell" tabindex="0">${l.html}</pre>
-        </article>`,
-        )
-        .join('')}
-    </div>
-    ${s.stats ? `<ul class="stat-row">${s.stats.map(([n, l]) => `<li><b>${n}</b>${l}</li>`).join('')}</ul>` : ''}
-    ${s.link ? `<a class="inline-link" href="${s.link[1]}">${s.link[0]}</a>` : ''}
   </section>`,
 
   // two columns: plain facts on one side, example queries on the other
@@ -223,7 +199,6 @@ const sections: Renderers = {
 
   start: (s, tool) => html`
     <section class="section start" id="start" data-scene="start">
-      <p class="eyebrow">${s.eyebrow}</p>
       <h2>${s.title[0]}<br />${s.title[1]}</h2>
       ${s.text ? `<p>${s.text}</p>` : ''}
       ${(s.command ? [] : (s.installs ?? (s.install ? [{ label: s.installLabel ?? '', code: s.install } as Install] : []))).filter(b => b.code.trim())
@@ -290,12 +265,14 @@ export function toolPageHtml(page: Page) {
     nav.splice(start < 0 ? nav.length : start, 0, [w.practice.nav, '#in-practice'])
   }
   const navLink = ([label, href]: readonly [string, string | { repo: string }]) => (typeof href === 'string' ? `<a href="${href}">${label}</a>` : repoLink(tool, href.repo, `${label} ${icon('arrow-up-right')}`))
-  const terminals=new Set(page.sections.filter((s)=>s.type==='terminal').map((s)=>`#${s.id}`))
+  const terminals=new Set(page.sections.flatMap((s)=>s.type==='terminal'&&s.size?[`#${s.id}`]:[]))
   const sectionLinks=nav.filter(([,href])=>typeof href==='string'&&href.startsWith('#')).map(([label,href])=>`<a data-section-link href="${href}"${terminals.has(href as string)?' data-terminal':''}>${label}</a>`).join('')
   const resources=nav.filter(([,href])=>typeof href!=='string'||!href.startsWith('#')).map(navLink).join('')
   const contentsTitle=tool.lang==='fr'?'Sur cette page':'On this page'
-  const contents=`<aside class="page-rail" aria-label="${contentsTitle}"><nav aria-label="${w.sections}">${sectionLinks}</nav>${resources?`<div class="page-rail-resources">${resources}</div>`:''}</aside>`
-  const mobileContents=`<nav class="page-contents" aria-label="${w.sections}">${sectionLinks}${resources}</nav>`
+  // one section, or none: nothing to jump to
+  const listed=nav.length>1
+  const contents=!listed?'':`<aside class="page-rail" aria-label="${contentsTitle}"><nav aria-label="${w.sections}">${sectionLinks}</nav>${resources?`<div class="page-rail-resources">${resources}</div>`:''}</aside>`
+  const mobileContents=!listed?'':`<nav class="page-contents" aria-label="${w.sections}">${sectionLinks}${resources}</nav>`
 
 
   return {
@@ -347,14 +324,6 @@ export async function renderToolPage(page: Page) {
       // low and near the edge: behind the glass panels, clear of the headings
       scenes[s.scene] = { ...(i % 2 ? { fx: 0.1, fy: 0.7, size: 0.25, opacity: 0.7 } : { fx: 0.9, fy: 0.7, size: 0.25, opacity: 0.75 }), ...s.mark }
     })
-  // the 3D mark is the home page's; a page opens straight on its text. A
-  // section with a stage is the exception: its shape shows there, nowhere else.
-  const staged = page.sections.find((s) => s.type === 'flow' && s.stage)
-  if (staged && staged.type === 'flow' && staged.stage) {
-    for (const key of Object.keys(scenes)) scenes[key] = { fx: 0.8, fy: 0.35, size: 0.12, opacity: 0 }
-    scenes[staged.scene] = { opacity: 1 }
-    await initPage({ scenes, shape: staged.stage })
-    return
-  }
+  // the 3D mark is the home page's; a page opens straight on its text
   await initPage({ scenes, shape: pageOf(pageTool(page).id).shape, three: false })
 }

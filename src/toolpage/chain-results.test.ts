@@ -46,6 +46,6 @@ test('rows follow the given order and name what installed the packages', () => {
 test('the published snapshot: twelve targets on eleven checks, one with a failure', () => {
   const r = chainResults(snapshot, { newest: 'atfq and envprobe must describe the machine the same way' })
   assert.deepEqual(r.title, ['Twelve targets.', 'One with a failure.'])
-  assert.equal(r.eyebrow, 'LATEST RUNS / 22 OCTOBER 2026')
+  assert.match(r.text, /Latest runs: 22 October 2026\.$/)
   assert.match(r.text, /Every target has run all eleven checks, with 132 pairs\./)
 })

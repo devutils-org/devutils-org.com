@@ -85,7 +85,7 @@ export const mcp = `<span class="c">$</span> claude mcp add atfq -- atfq mcp
 
 export default {
   id: 'atfq',
-  nav: [['Book', 'book/'], ['Cards', '#cards'], ['Keys', '#keys'], ['Install', '#start']],
+  nav: [['Book', 'book/'], ['Terminal', '#terminal'], ['Keys', '#keys'], ['Install', '#start']],
   hero: {
     title: ['Ask the question.', 'Your machine answers.'],
     copy: 'A Linux companion in your terminal.<br />Short answers, beside your machine’s own numbers.',
@@ -94,71 +94,17 @@ export default {
   },
   sections: [
     {
-      type: 'intro',
-      id: 'overview',
-      scene: 'overview',
-      eyebrow: 'WHY / A NUMBER WITHOUT CONTEXT',
-      title: ['Only 1 GB free.', 'Should you worry?'],
-      text: 'Usually not: the number to read is available memory, and most of the rest is cache the kernel gives back. ATFQ gives that answer in your terminal, next to what your machine actually reports.',
-      columns: [
-        ['Start with the answer.', 'Plain explanations for Linux metrics and everyday questions, with pitfalls and the deeper why alongside each card.'],
-        ['Read your machine.', 'Put explanations beside live system facts, from available memory to process states. No root required and no system changes.'],
-        ['Keep it within reach.', 'Use the CLI, browse the terminal interface or read the book in your browser. The binary embeds its content and works offline.'],
-      ],
-    },
-    {
       type: 'terminal',
       id: 'terminal',
       scene: 'terminal',
-      eyebrow: 'A LINUX COMPANION FOR THE TERMINAL',
-      title: ['One card,', 'three ways in.'],
-      text: 'The same card on the command line, in the interactive mode, and for an AI agent over MCP.',
+      title: ['Only 1 GB free.', 'Should you worry?'],
+      text: 'Usually not: the number to read is available memory, and most of the rest is cache the kernel gives back. ATFQ says so in your terminal, beside what your machine reports.',
       tabs: [
         { name: 'CLI', label: 'alice@laptop ~ · atfq free', caption: 'The short answer, your machine’s numbers, the pitfalls — and the deep dive one flag away.', html: cli },
         { name: 'TUI', label: 'alice@laptop ~ · atfq tui', caption: 'Contents on the left, the page on the right, with vim keys and the mouse.', html: tui },
         { name: 'MCP', label: 'alice@laptop ~ · atfq mcp', caption: 'Five read-only tools over stdio for AI agents; every one carries readOnlyHint: true.', html: mcp },
       ],
-    },
-    {
-      type: 'layers',
-      id: 'cards',
-      scene: 'cards',
-      eyebrow: '$ ATFQ 17.1 --WHY',
-      title: ['Every card answers', 'in the same order.'],
-      text: 'Cards are organised like a book, with a flat numbered table of contents. Type a name, an alias, a chapter number, or the error message you just got. The first screen solves the problem.',
-      layers: [
-        {
-          label: 'TL;DR',
-          title: 'TL;DR',
-          text: 'Three lines, in plain English. If a sentence would fit in a man page, it was rewritten.',
-          html: `<span class="b">17.4  The page cache</span>
-  - Keeps file data in RAM after
-    it has been read or written.
-  - Shrinks by itself when apps
-    need more: nothing to free.`,
-        },
-        {
-          label: 'ON YOUR MACHINE',
-          title: 'On your machine',
-          text: 'Live probes read <code>/proc</code>, <code>/sys</code> and <code>/etc</code> directly. What’s true here, not in general.',
-          html: `<span class="b">On your machine</span>
-  Arch   <span class="c">x86_64</span>, made by Intel
-  Level  <span class="c">x86-64-v4</span>: programs
-         built for this level or
-         below run here`,
-        },
-        {
-          label: 'DEEP DIVE',
-          title: 'Deep dive',
-          text: 'The “why”, folded away until you ask. Questions you can open one by one in the TUI.',
-          html: `  <span class="c">▾</span> <span class="b">Why do zombies exist at all?</span>
-  <span class="c">▸</span> How is "available" calculated?
-  <span class="c">▸</span> What is swappiness and when
-    should I change it?`,
-        },
-      ],
-      stats: [['9', 'hubs'], ['122', 'cards'], ['30', 'chapters'], ['50', 'live probes']],
-      link: ['Read 17.1 in the book →', 'book/17.1.html'],
+      fine: 'Every one of the 122 cards follows this order: the short answer, your machine’s figures, then the “why”, folded until you ask. <a href="book/17.1.html">Read this one in the book</a>.',
     },
     {
       type: 'split',
@@ -191,7 +137,6 @@ export default {
       type: 'keys',
       id: 'keys',
       scene: 'keys',
-      eyebrow: '$ ATFQ TUI',
       title: ['Your fingers', 'already know the keys.'],
       text: 'Contents on the left, the page on the right. vim keys, counts included, and the mouse when you want it.',
       keys: [
@@ -210,7 +155,6 @@ export default {
     {
       type: 'start',
       scene: 'start',
-      eyebrow: '$ ATFQ --VERSION',
       title: ['Ask your machine', 'the question.'],
       text: 'Linux only. The prebuilt binaries are static: no particular libc needed, Alpine included. Each archive is signed and lists its SHA-256 sum.',
       actions: `<a class="primary" href="https://github.com/devutils-org/atfq#install">Install ATFQ <span>${icon('arrow-up-right')}</span></a>\n        <a class="secondary" href="book/">Read the book <span>${icon('arrow-right')}</span></a>`,

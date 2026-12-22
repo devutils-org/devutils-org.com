@@ -10,7 +10,7 @@ import type { Page } from './types.ts'
 export default {
   id: 'atfq',
   lang: 'fr',
-  nav: [['Livre (EN)', '/tools/atfq/book/'], ['Fiches', '#cards'], ['Touches', '#keys'], ['Installer', '#start']],
+  nav: [['Livre (EN)', '/tools/atfq/book/'], ['Terminal', '#terminal'], ['Touches', '#keys'], ['Installer', '#start']],
   hero: {
     title: ['Posez la question.', 'Votre machine répond.'],
     copy: 'Un compagnon Linux dans votre terminal.<br />Des réponses courtes, à côté des chiffres de votre machine.',
@@ -19,71 +19,17 @@ export default {
   },
   sections: [
     {
-      type: 'intro',
-      id: 'overview',
-      scene: 'overview',
-      eyebrow: 'POURQUOI / UN CHIFFRE SANS CONTEXTE',
-      title: ['Seulement 1 Go libre.', 'Faut-il s’inquiéter ?'],
-      text: 'En général, non : le chiffre à lire est la mémoire disponible, et l’essentiel du reste est du cache que le noyau rend. ATFQ donne cette réponse dans votre terminal, à côté de ce que votre machine indique vraiment.',
-      columns: [
-        ['Commencer par la réponse.', 'Des explications simples sur les chiffres de Linux et les questions de tous les jours, avec les pièges et le pourquoi détaillé à côté de chaque fiche.'],
-        ['Lire votre machine.', 'Les explications sont posées à côté des faits réels du système, de la mémoire disponible à l’état des processus. Pas besoin de root, et rien n’est modifié.'],
-        ['Toujours sous la main.', 'Utilisez la ligne de commande, parcourez l’interface du terminal ou lisez le livre dans votre navigateur. Le programme contient tout son contenu et fonctionne hors ligne.'],
-      ],
-    },
-    {
       type: 'terminal',
       id: 'terminal',
       scene: 'terminal',
-      eyebrow: 'UN COMPAGNON LINUX POUR LE TERMINAL',
-      title: ['Une fiche,', 'trois façons d’y accéder.'],
-      text: 'La même fiche en ligne de commande, en mode interactif, et pour un agent IA via MCP. Le contenu des fiches est en anglais.',
+      title: ['Seulement 1 Go libre.', 'Faut-il s’inquiéter ?'],
+      text: 'En général, non : le chiffre à lire est la mémoire disponible, et l’essentiel du reste est du cache que le noyau rend. ATFQ le dit dans votre terminal, à côté de ce que votre machine indique.',
       tabs: [
         { name: 'CLI', label: 'alice@laptop ~ · atfq free', caption: 'La réponse courte, les chiffres de votre machine, les pièges — et l’explication détaillée à une option près.', html: cli },
         { name: 'TUI', label: 'alice@laptop ~ · atfq tui', caption: 'Le sommaire à gauche, la page à droite, avec les touches de vim et la souris.', html: tui },
         { name: 'MCP', label: 'alice@laptop ~ · atfq mcp', caption: 'Cinq outils en lecture seule sur stdio pour les agents IA ; chacun porte readOnlyHint: true.', html: mcp },
       ],
-    },
-    {
-      type: 'layers',
-      id: 'cards',
-      scene: 'cards',
-      eyebrow: '$ ATFQ 17.1 --WHY',
-      title: ['Chaque fiche répond', 'dans le même ordre.'],
-      text: 'Les fiches sont rangées comme un livre, avec un sommaire numéroté sur un seul niveau. Tapez un nom, un synonyme, un numéro de chapitre, ou le message d’erreur que vous venez de recevoir. Le premier écran résout le problème.',
-      layers: [
-        {
-          label: 'TL;DR',
-          title: 'En bref',
-          text: 'Trois lignes, en langage simple. Si une phrase avait sa place dans une page de manuel, elle a été réécrite.',
-          html: `<span class="b">17.4  The page cache</span>
-  - Keeps file data in RAM after
-    it has been read or written.
-  - Shrinks by itself when apps
-    need more: nothing to free.`,
-        },
-        {
-          label: 'SUR VOTRE MACHINE',
-          title: 'Sur votre machine',
-          text: 'Des sondes lisent directement <code>/proc</code>, <code>/sys</code> et <code>/etc</code>. Ce qui est vrai ici, pas en général.',
-          html: `<span class="b">On your machine</span>
-  Arch   <span class="c">x86_64</span>, made by Intel
-  Level  <span class="c">x86-64-v4</span>: programs
-         built for this level or
-         below run here`,
-        },
-        {
-          label: 'POUR ALLER PLUS LOIN',
-          title: 'Pour aller plus loin',
-          text: 'Le « pourquoi », replié tant que vous ne le demandez pas. Des questions à ouvrir une par une dans l’interface du terminal.',
-          html: `  <span class="c">▾</span> <span class="b">Why do zombies exist at all?</span>
-  <span class="c">▸</span> How is "available" calculated?
-  <span class="c">▸</span> What is swappiness and when
-    should I change it?`,
-        },
-      ],
-      stats: [['9', 'thèmes'], ['122', 'fiches'], ['30', 'chapitres'], ['50', 'sondes en direct']],
-      link: ['Lire la fiche 17.1 dans le livre (en anglais) →', '/tools/atfq/book/17.1.html'],
+      fine: 'Les 122 fiches suivent toutes cet ordre : la réponse courte, les chiffres de votre machine, puis le « pourquoi », replié tant que vous ne le demandez pas. Leur contenu est en anglais. <a href="/tools/atfq/book/17.1.html">Lire celle-ci dans le livre</a>.',
     },
     {
       type: 'split',
@@ -116,7 +62,6 @@ export default {
       type: 'keys',
       id: 'keys',
       scene: 'keys',
-      eyebrow: '$ ATFQ TUI',
       title: ['Vos doigts connaissent', 'déjà les touches.'],
       text: 'Le sommaire à gauche, la page à droite. Les touches de vim, avec les répétitions, et la souris si vous préférez.',
       keys: [
@@ -135,7 +80,6 @@ export default {
     {
       type: 'start',
       scene: 'start',
-      eyebrow: '$ ATFQ --VERSION',
       title: ['Posez la question', 'à votre machine.'],
       text: 'Linux uniquement. Les binaires prêts à l’emploi sont statiques : aucune libc particulière n’est requise, Alpine compris. Chaque archive est signée et publie sa somme SHA-256.',
       actions: `<a class="primary" href="https://github.com/devutils-org/atfq#install">Installer ATFQ <span>${icon('arrow-up-right')}</span></a>\n        <a class="secondary" href="/tools/atfq/book/" hreflang="en">Lire le livre (en anglais) <span>${icon('arrow-right')}</span></a>`,

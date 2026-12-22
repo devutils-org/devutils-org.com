@@ -5,7 +5,7 @@ import type { Page } from './types.ts'
 
 export default {
   id: 'xpac',
-  nav: [['Inventory', '#inventory'], ['Commands', '#commands'], ['Terminal', '#terminal'], ['Status', '#status']],
+  nav: [['Inventory', '#inventory'], ['Commands', '#commands'], ['Plans', '#terminal'], ['Status', '#status']],
   hero: {
     title: ['Every package.', 'Every reason.'],
     copy: 'Some packages you asked for. Some came along.<br />xpac knows which, and why, before anything changes.',
@@ -13,76 +13,52 @@ export default {
   },
   sections: [
     {
-      type: 'intro',
+      type: 'table',
       id: 'inventory',
       scene: 'inventory',
-      eyebrow: 'WHY / ONE INVENTORY, SEVEN PACKAGE MANAGERS',
       title: ['A machine fills up.', 'Nobody remembers why.'],
       text: 'xpac reads every package manager natively and keeps each package’s reason. Identities keep their provider, architecture and scope: <code>apt:curl:amd64</code> is not just “curl”.',
-      columns: [
-        ['Native, not guessed.', 'Consultation is implemented for APT, Pacman, RPM/DNF, Flatpak (default user and system), Homebrew formulae and casks, apk and Portage. There is no implicit fallback from one provider to another.'],
-        ['Plans that expire.', 'A saved plan expires, and must match a fresh native plan before it runs — so you never apply a plan the system has moved past.'],
-        ['Declarative, additive.', 'TOML manifests with profiles and platform layers that compose deterministically, for packages and home configuration files. Unknown fields fail before execution; additive mode keeps software you didn’t declare.'],
+      head: ['Manager', 'Read', 'Dependencies', 'Apply', 'Clean up'],
+      rows: [
+        ['APT', 'yes', 'yes', 'yes', 'yes'],
+        ['Pacman', 'yes', 'yes', 'yes', 'yes'],
+        ['RPM / DNF', 'yes', 'yes', 'DNF5 and DNF4', '—'],
+        ['Flatpak', 'default user and system', '—', 'applications', '—'],
+        ['Homebrew', 'formulae and casks', 'formulae', 'formulae', '—'],
+        ['apk', 'yes', '—', 'yes', '—'],
+        ['Portage', 'yes', '—', 'yes', '—'],
       ],
+      fine: 'Applying is experimental and always reviewed first. No manager silently stands in for another.',
     },
     {
-      type: 'cards',
+      type: 'table',
       id: 'commands',
       scene: 'commands',
-      eyebrow: 'COMMANDS / INSPECT FIRST',
-      title: ['Most of it', 'only reads.'],
-      text: 'Inventory, provenance, dependencies and audit are read-only. Package changes and cache/orphan cleanup require an explicit preview and confirmation.',
-      cards: [
-        { glyph: '▤', label: 'INVENTORY', title: 'Inventory', text: 'What is installed, per provider, with identities that keep architecture and scope.', cmd: 'xpac list --provider apt --json' },
-        { glyph: '?', label: 'PROVENANCE', title: 'Why it’s there', text: 'The installation reason behind a package: explicit, dependency, or unknown.', cmd: 'xpac why apt:curl:amd64' },
-        { glyph: '⑂', label: 'DEPS', title: 'Dependencies', text: 'Installed native expressions for APT, Pacman, RPM and Homebrew formulae, alternatives and constraints kept. Metadata, not a cross-provider graph.', cmd: 'xpac deps apt:curl:amd64' },
-        { glyph: '⇥', label: 'EXPORT', title: 'Export & diff', text: 'Write the inventory as TOML, atomically, and compare a machine to a manifest. An exported inventory is not a lockfile.', cmd: 'xpac diff -f examples/profiles.toml --profile dev' },
-        { glyph: '◇', label: 'PLAN', title: 'Plans', text: 'What applying a manifest or an install would change — saved, reviewed, and set to expire.', cmd: 'xpac plan -f system.toml' },
-        { glyph: '▶', label: 'APPLY', title: 'Apply', text: 'APT, Pacman, DNF5 and DNF4, Flatpak apps, Homebrew formulae, apk and Portage, after a preview and an interactive yes or an explicit <code>--yes</code>. Non-interactive without <code>--yes</code> is refused.', cmd: 'xpac apply --plan preview.json --dry-run' },
-        { glyph: '⌕', label: 'AUDIT', title: 'Audit & clean', text: 'Audit and dry-runs classify caches and orphans. Explicit cache cleanup and reviewed orphan removal are available for APT and Pacman; xpac never deletes configuration, home data or unmanaged paths itself.', cmd: 'xpac audit --provider apt' },
-        { glyph: '▥', label: 'TUI', title: 'Terminal UI', text: 'Two panes after atfq, confidence cues after Omniscient. Read-only by default; <code>--allow-apply</code> enables experimental APT operations.', cmd: 'xpac tui --provider apt' },
-        { glyph: '◎', label: 'FILES · EXPERIMENTAL', title: 'Configuration files', text: 'Declare dotfiles under your home next to your packages. An existing file is never overwritten until you adopt it, with a private backup; local edits are reported as drift and refused. xpac never deletes them.', cmd: 'xpac file adopt ~/.tmux.conf --dry-run' },
-      ],
-    },
-    {
-      type: 'flow',
-      scene: 'flow',
-      eyebrow: 'FROM A MANIFEST TO A MACHINE',
-      title: ['Nothing changes', 'without a plan.'],
-      text: 'Reconciling a machine with a TOML manifest is a sequence of checks, each of which can stop it.',
-      steps: [
-        { glyph: '▤', label: 'DECLARE', title: 'Declare.', code: 'system.toml', text: 'Describe the packages and home configuration files a machine should have, with profiles and platform layers. Unknown fields and incompatible operations fail before anything runs.' },
-        { glyph: '⇄', label: 'COMPARE', title: 'Compare.', code: 'xpac diff -f', text: 'See how the machine differs from the manifest, read-only, without refreshing repositories. Each file is reported as missing, in sync, outdated or drifted.' },
-        { glyph: '◇', label: 'PLAN', title: 'Plan.', code: '--save preview.json', text: 'Save the native plan with an expiry. Before it runs, it must still match a fresh native plan.' },
-        { glyph: '✓', label: 'CONFIRM', title: 'Confirm.', code: 'yes / --yes', text: 'A preview and an interactive yes, or an explicit --yes. The plan is revalidated after confirmation; privileges only with an explicit --sudo.' },
-        { glyph: '▣', label: 'RECORD', title: 'Record.', code: 'journal', text: 'A private transaction journal records intent and verified results, and each written file gets a receipt. A partial failure is reported as such — never as an implied rollback.' },
+      title: ['Most commands', 'only read.'],
+      text: 'None of these changes a package. JSON goes to stdout with <code>schema_version 1</code>; previews and questions go to stderr.',
+      head: ['Command', 'What it answers'],
+      rows: [
+        ['xpac list --provider apt --json', 'What is installed, with identities that keep architecture and scope.'],
+        ['xpac search curl --provider dnf --installed', 'Which packages match, here among the installed ones.'],
+        ['xpac why apt:curl:amd64', 'Why it is there: asked for, a dependency, or unknown.'],
+        ['xpac deps apt:curl:amd64', 'What it depends on, as its own manager writes it, alternatives and constraints kept.'],
+        ['xpac audit --provider apt', 'Which caches and orphans could go. Cleaning them is a separate, reviewed command, for APT and Pacman.'],
+        ['xpac export --provider apt -o system.toml', 'The inventory as a TOML manifest. It is not a lockfile.'],
+        ['xpac tui --provider apt', 'The same, to browse in two panes. Read-only unless <code>--allow-apply</code> is given.'],
       ],
     },
     {
       type: 'terminal',
       id: 'terminal',
       scene: 'terminal',
-      eyebrow: 'IN THE TERMINAL',
-      title: ['Inspect.', 'Then reconcile.'],
-      text: 'The commands as the README gives them. JSON goes to stdout with <code>schema_version 1</code>; previews and prompts go to stderr.',
+      title: ['Nothing changes', 'without a plan.'],
+      text: 'Describe a machine in a TOML file, compare, then save a plan that expires. It must still match a fresh native plan before it runs, and a yes, typed or explicit, is required.',
       tabs: [
-        {
-          name: 'Inspect',
-          label: 'xpac · read-only',
-          caption: 'Inventory, search, information, provenance and dependencies — no root needed, no repository refresh.',
-          text: `$ xpac providers
-$ xpac list --provider apt --json
-$ xpac search curl --provider dnf --installed
-$ xpac info apt:curl
-$ xpac why apt:curl:amd64
-$ xpac deps apt:curl:amd64`,
-        },
         {
           name: 'Reconcile',
           label: 'xpac · plans',
           caption: 'Export, compare, plan with an expiry, then apply — dry-run first.',
-          text: `$ xpac export --provider apt -o system.toml
-$ xpac diff -f examples/profiles.toml --profile dev
+          text: `$ xpac diff -f examples/profiles.toml --profile dev
 $ xpac plan -f system.toml
 $ xpac plan apt:curl --save preview.json --expires-in 300
 $ xpac apply --plan preview.json --dry-run
@@ -114,26 +90,27 @@ $ xpac demo --snapshot --json   # the same, non-interactive
 # in the TUI: /curl, Enter, i, Esc, Tab to change provider, q to quit`,
         },
       ],
-      fine: 'Shown as commands only: the README doesn’t publish their output, and this page doesn’t invent it.',
+      fine: 'Only commands are shown: the README doesn’t publish their output, and this page doesn’t invent it. Software you didn’t declare is kept.',
     },
     {
-      type: 'receipts',
+      type: 'prose',
       id: 'status',
       scene: 'status',
-      eyebrow: 'WHERE IT STANDS',
-      title: ['Proof of concept,', 'validation ongoing.'],
-      text: 'xpac changes packages, so it is explicit about what has been checked and what hasn’t.',
-      cards: [
-        { label: 'EXPERIMENTAL EXECUTION', title: 'Seven native executors.', text: 'Reviewed execution is implemented for APT, Pacman, DNF5 and DNF4, Flatpak apps, Homebrew formulae, apk and Portage. Provider-specific previews and revalidation remain explicit.' },
-        { label: 'DISPOSABLE VALIDATION', title: 'Tested in isolated roots.', text: 'APT, Pacman, DNF5 and DNF4 (Rocky 8 and 9) transactions have run in disposable roots. Flatpak and Linux Homebrew also have isolated native evidence. Configuration files are tested only against temporary home directories. Host package transactions remain untested; configured CI runs and native macOS validation are pending.' },
-        { label: 'PRIVILEGES ONLY WHEN ASKED', title: 'sudo is explicit.', text: 'Inspection never elevates. <code>--sudo</code> delegates only the reviewed APT or Pacman transaction; xpac never reads a password from stdin, and dry-runs never authenticate.', pre: '$ xpac install apt:hello --sudo --dry-run\n$ xpac install apt:hello --sudo' },
-        { label: 'NO ROLLBACK PROMISED', title: 'Failures stay visible.', text: 'Partial failures never imply rollback. The journal records what was intended and what was verified, so you can see exactly where it stopped.' },
+      title: ['A proof of concept.', 'Not for your machine yet.'],
+      paragraphs: [
+        'Applying a plan works for APT, Pacman, DNF5 and DNF4, Flatpak apps, Homebrew formulae, apk and Portage. Transactions on a real host remain untested.',
+      ],
+      facts: [
+        ['Tested', 'APT, Pacman, DNF5 and DNF4 (Rocky 8 and 9) in disposable roots; Flatpak and Homebrew on Linux in isolation; configuration files in temporary home directories only.'],
+        ['Pending', 'The configured CI runs and native macOS validation.'],
+        ['Privileges', 'Inspection never elevates. <code>--sudo</code> covers only the reviewed APT or Pacman transaction, and xpac never reads a password from stdin.'],
+        ['Failures', 'No rollback is promised. A private journal records what was intended and what was verified, so you can see where it stopped.'],
+        ['Your files', 'An existing configuration file is never overwritten until you adopt it, with a private backup. Local edits are reported and refused; xpac never deletes them.'],
       ],
     },
     {
       type: 'start',
       scene: 'start',
-      eyebrow: 'OPEN SOURCE / LINUX AND MACOS',
       title: ['Know your packages', 'before you touch them.'],
       text: 'Install it, then start with the demo: no native package manager needed.',
       installDoc: '/blob/main/docs/install.md',

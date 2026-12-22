@@ -4,7 +4,7 @@
 // headline cannot claim more than the rows show: "every check holds" only
 // once every target has run every check without a failure.
 //
-// chainResults(runs, { order, newest, lang }) → { eyebrow, title, text, head,
+// chainResults(runs, { order, newest, lang }) → { title, text, head,
 // rows, summary, run(target) }. order: the targets, in the table's order.
 // newest: what the chain's latest check asks, for the sentence that introduces
 // it, in the page's language. lang: English or French; the facts are the same.
@@ -44,10 +44,10 @@ const voices = {
     older: (all: string, n: string): [[string, string], string] => [[`${all}, no pair failed.`, `${cap(n)} rerun with every check.`], `${all}, no pair failed`],
     holds: (all: string): [[string, string], string] => [[`${all}.`, 'Every check holds.'], `${all}, every check holds`],
     intro: (n: string, day: string, newest?: string) => `The chain now has ${n} checks, the last one first run on ${day}${newest ? `: ${newest}` : ''}.`,
+    ran: (days: string) => `Latest runs: ${days}.`,
     allRan: (n: string, pairs: number | null) => ` Every target has run all ${n} checks${pairs ? `, with ${pairs} pairs` : ''}.`,
     rerun: (who: string, count: number, n: string, pairs: number | null) => ` Only ${who} ${count === 1 ? 'has' : 'have'} been rerun since, with all ${n} checks${pairs ? ` and ${pairs} pairs` : ''};`,
     predate: (count: number, n: string, checks: string | null, pairs: number | null) => ` the other ${n} latest ${count === 1 ? 'run predates' : 'runs predate'} it${checks ? `, with ${checks} checks` : ''}${pairs ? ` and ${pairs} pairs` : ''}.`,
-    eyebrow: 'LATEST RUNS',
     lead: 'The latest run on each target: the checks of the chain, the packages xpac installed for the reference tools, and Omniscient’s reference pairs.',
     head: ['Target', 'Run', 'Kernel', 'Installed by xpac', 'Reference pairs'],
   },
@@ -67,10 +67,10 @@ const voices = {
     older: (all: string, n: string): [[string, string], string] => [[`${all}, aucune paire en échec.`, `${cap(n)} relancée${n === 'une' ? '' : 's'} avec toutes les vérifications.`], `${all}, aucune paire en échec`],
     holds: (all: string): [[string, string], string] => [[`${all}.`, 'Toutes les vérifications tiennent.'], `${all}, toutes les vérifications tiennent`],
     intro: (n: string, day: string, newest?: string) => `La chaîne compte désormais ${n} vérifications, la dernière exécutée pour la première fois le ${day}${newest ? ` : ${newest}` : ''}.`,
+    ran: (days: string) => `Dernières exécutions : ${days}.`,
     allRan: (n: string, pairs: number | null) => ` Toutes les cibles ont passé les ${n} vérifications${pairs ? `, avec ${pairs} paires` : ''}.`,
     rerun: (who: string, count: number, n: string, pairs: number | null) => ` ${count === 1 ? 'Seule' : 'Seules'} ${who} ${count === 1 ? 'a été relancée' : 'ont été relancées'} depuis, avec les ${n} vérifications${pairs ? ` et ${pairs} paires` : ''} ;`,
     predate: (count: number, n: string, checks: string | null, pairs: number | null) => ` ${count === 1 ? 'la dernière exécution de l’autre cible lui est antérieure' : `les dernières exécutions des ${n} autres lui sont antérieures`}${checks ? `, avec ${checks} vérifications` : ''}${pairs ? ` et ${pairs} paires` : ''}.`,
-    eyebrow: 'DERNIÈRES EXÉCUTIONS',
     lead: 'La dernière exécution sur chaque cible : les vérifications de la chaîne, les paquets que xpac a installés pour les outils de référence, et les paires de référence d’Omniscient.',
     head: ['Cible', 'Exécution', 'Noyau', 'Installés par xpac', 'Paires de référence'],
   },
@@ -139,9 +139,8 @@ export function chainResults(runs: Run[], { order = runs.map((r) => r.target), n
   }
 
   return {
-    eyebrow: `${v.eyebrow} / ${span.toUpperCase()}`,
     title,
-    text: `${v.lead} ${intro}${since}`,
+    text: `${v.lead} ${intro}${since} ${v.ran(span)}`,
     head: v.head,
     rows: sorted.map(row),
     summary,

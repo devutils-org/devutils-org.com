@@ -14,6 +14,9 @@ import flame from './captures/flame.ansi?raw'
 
 export const captures = { request: ansiToHtml(request), lanes: ansiToHtml(lanes), flame: ansiToHtml(flame) }
 
+// a family's own run, as its story shows it
+export const example = (id: string) => families.find((f) => f.id === id)!.example
+
 // a family in that language
 const inLang = (f: Family, lang: Lang): Family =>
   lang === 'fr' ? { ...f, ...f.fr, highlights: f.highlights.map(([id], i) => [id, f.fr.highlights[i] ?? '']) } : f
