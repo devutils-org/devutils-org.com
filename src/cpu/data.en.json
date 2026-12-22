@@ -1,0 +1,3131 @@
+{
+ "cards": [
+  {
+   "id": "socket",
+   "family": "package",
+   "name": "Socket",
+   "line": "The holder on the motherboard that the processor sits in: thousands of tiny contacts that connect the chip to the rest of the computer.",
+   "what": [
+    "The socket is a connector soldered onto the motherboard. On a desktop PC it is almost always an LGA socket: the processor carries a grid of flat gold pads on its underside, and the socket carries the same number of small metal springs facing them. A clamping frame (ILM, Independent Loading Mechanism) presses the package down with a force of several tens of kilograms so that every spring touches its pad. The older PGA format did the opposite: the pins were under the processor.",
+    "Not every contact carries data. A good half of them are power (VCC) and ground (VSS): at about 1 V and more than 100 A, you need many contacts in parallel so that each carries only a few hundred milliamps without heating up. The rest carry signals: DDR memory channels, PCI Express lanes, the link to the chipset, the reference clock, the voltage-control bus to the VRM, and reset and sleep signals.",
+    "Laptops, phones and Apple chips have no socket: the package is BGA, soldered straight onto the board with tin balls. It is thinner, cheaper and better electrically, but the processor can no longer be swapped. The socket also sets compatibility: a new pinout means a new motherboard."
+   ],
+   "focus": "Everything `add rax, [rbx+8]` needs in order to exist goes through the socket: the current from the power supply, the 100 MHz reference clock, and the DDR bus wires that bring back from RAM first the line of code, then the price.",
+   "avoid": "Uneven clamping, a dirty pad or a bent spring cause failures that are hard to diagnose (a memory channel that disappears, crashes). The contact count also limits what can leave the chip: more memory channels or PCIe lanes mean a bigger socket.",
+   "inside": [
+    "Grid of contact springs (LGA) or holes (PGA)",
+    "Clamping frame (ILM) and lever",
+    "Power (VCC) and ground (VSS) contacts, the majority",
+    "Signal contacts: DDR, PCIe, chipset link, clock",
+    "Keying notches so the chip cannot go in the wrong way"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts on a desktop socket",
+     "v": "≈ 1,700 to 1,850 (Intel LGA1700/LGA1851, AMD AM5: 1,718)"
+    },
+    {
+     "k": "Contacts on a server socket",
+     "v": "≈ 4,000 to 7,500 (Intel LGA4677, AMD SP5: 6,096)"
+    },
+    {
+     "k": "Spacing between contacts",
+     "v": "≈ 0.8 to 1 mm"
+    },
+    {
+     "k": "Share of contacts for power and ground",
+     "v": "often half or more"
+    }
+   ],
+   "links": [
+    "package",
+    "power-delivery",
+    "clock",
+    "imc",
+    "io"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware:vrm",
+    "hardware:cpu",
+    "hardware:chipset"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "AMD AM5: 1,718-contact LGA for Ryzen 7000 to 9000",
+    "Intel LGA1700 (12th to 14th gen Core), then LGA1851 (Core Ultra 200S)",
+    "AMD SP5: 6,096 contacts for 12-channel DDR5 EPYC",
+    "AMD AM4: the last big consumer PGA socket (pins under the processor)",
+    "Apple M4 and most laptop processors: soldered BGA, no socket"
+   ],
+   "myth": "\"The thousands of pins are mostly for data\" → a large share only brings in power and ground: a processor that draws more than 100 A at 1 V needs hundreds of contacts in parallel.",
+   "further": [
+    "Socket datasheets (Intel \"Processor Datasheet\", AMD Socket AM5 design guides)",
+    "WikiChip, pages on the LGA1700 and AM5 sockets",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", appendix on packaging and power"
+   ]
+  },
+  {
+   "id": "package",
+   "family": "package",
+   "name": "Package",
+   "line": "The small sandwich of circuit board, chip and metal that protects the silicon, connects its thousands of tiny points to the socket contacts and carries the heat away.",
+   "what": [
+    "The silicon chip is too fragile, and its connection points too fine, to be soldered straight onto a motherboard. The package bridges the gap. The chip is flipped face down (flip-chip mounting) and sits on tens of thousands of micro solder balls (bumps) about 100 µm apart. Below it, an organic substrate of 8 to about 20 layers of copper and resin gradually fans that grid out to the socket pads, spaced close to 1 mm apart.",
+    "The substrate also carries decoupling capacitors, placed as close to the chip as possible, above or below it: charge reservoirs that answer within nanoseconds when a core wakes up and suddenly asks for tens of amps, long before the VRM can react. On top, a nickel-plated copper lid (IHS, Integrated Heat Spreader) is bonded to the chip with a thermal interface material: indium solder, liquid metal or paste. It protects the silicon and spreads the heat towards the cooler.",
+    "A package can hold several chips: chiplets side by side on the same substrate (AMD Ryzen and EPYC), linked by a silicon bridge buried in the substrate (Intel EMIB), placed on an interposer or a base die (TSMC CoWoS, Intel Foveros), or stacked (AMD 3D V-Cache). On Apple chips, the LPDDR memory itself sits inside the package, next to the die."
+   ],
+   "focus": "For `add rax, [rbx+8]`, the package is the last stretch before the silicon: current from the VRM crosses its copper layers to the bumps under the chip, the 64-byte line read from RAM travels along its DDR bus traces, and the heat from the addition leaves through its lid.",
+   "avoid": "The package is expensive and limits how many wires can leave the chip. Silicon and substrate expand differently, so heating cycles fatigue the solder joints. Every layer of material between the chip and the cooler adds thermal resistance.",
+   "inside": [
+    "Micro solder bumps under the flipped chip",
+    "Multilayer organic substrate (copper and resin)",
+    "Decoupling capacitors",
+    "Thermal interface material (indium solder, liquid metal or paste)",
+    "Nickel-plated copper lid (IHS)",
+    "LGA pads or BGA balls on the motherboard side"
+   ],
+   "numbers": [
+    {
+     "k": "Bumps under the chip",
+     "v": "≈ a few thousand to several tens of thousands, at ≈ 100 to 150 µm pitch"
+    },
+    {
+     "k": "Substrate layers",
+     "v": "≈ 8 to 20 copper layers"
+    },
+    {
+     "k": "Size of a desktop package",
+     "v": "≈ 37.5 × 45 mm (Intel LGA1700) to 40 × 40 mm (AMD AM5)"
+    },
+    {
+     "k": "Pitch of stacked bonds (hybrid bonding, 3D V-Cache)",
+     "v": "≈ 9 µm, about ten times finer than regular bumps"
+    }
+   ],
+   "links": [
+    "socket",
+    "die",
+    "chiplets",
+    "thermal",
+    "power-delivery"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:cooling",
+    "hardware:soc"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "AMD Ryzen 9000: two core dies and one I/O die on the same organic substrate",
+    "AMD Ryzen 7 9800X3D: 64 MB of cache hybrid-bonded under the core die",
+    "Intel Core Ultra (Meteor Lake, Arrow Lake): tiles on a Foveros base die",
+    "Intel Xeon Sapphire Rapids: four tiles linked by EMIB bridges",
+    "Apple M4: LPDDR5X memory inside the package, next to the die"
+   ],
+   "myth": "\"The processor is the metal square you can see\" → that square is the package lid; the silicon die is underneath, often a tenth of the package area.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on packaging and power",
+    "WikiChip, pages on EMIB, Foveros and CoWoS",
+    "Chips and Cheese, articles on 3D V-Cache and chiplet packaging"
+   ]
+  },
+  {
+   "id": "power-delivery",
+   "family": "package",
+   "name": "Power delivery (VRM)",
+   "line": "The motherboard circuit that turns the power supply's 12 V into a huge current at about 1 V, adjusted all the time to what the chip asks for.",
+   "what": [
+    "A modern processor runs at about 0.7 to 1.4 V but can draw more than 200 W: that means hundreds of amps, impossible to carry all the way from the power supply. The VRM, placed around the socket, does the conversion as close as it can. It is a step-down (buck) converter: a transistor switches on and off hundreds of thousands of times per second to chop the 12 V, and an inductor plus capacitors smooth the result into a low steady voltage. The ratio of on-time to off-time sets the output voltage.",
+    "One stage could not carry the current, so the VRM puts several in parallel, called phases, each with its power stage (a driver and two MOSFETs, often in one package) and its inductor. A PWM controller fires them in turn, staggered in time, to spread the heat and reduce ripple. The processor tells it which voltage it wants, several times per millisecond, over a dedicated serial bus (SVID on Intel, SVI2/SVI3 on AMD); the VRM reports the measured current back.",
+    "The hard part is not the average voltage but sudden changes: when cores go from idle to work, the current can jump by tens of amps within microseconds. The voltage then dips for a moment (droop). The capacitors on the package and the board cover the first nanoseconds, then the VRM catches up. Some chips add regulators built into the silicon (Intel FIVR) to set the voltage of each block separately."
+   ],
+   "focus": "Before `add rax, [rbx+8]` can run, the VRM must give the core the voltage that matches 4 GHz; when the `total += prix` loop starts, it absorbs the current spike without letting the voltage fall below the point where transistors would make mistakes.",
+   "avoid": "An undersized VRM heats up and forces the processor to lower its clock. Conversion loses around 10% of the energy as heat. Too little voltage margin gives silent computation errors; too much wastes energy, since dynamic power grows with the square of the voltage.",
+   "inside": [
+    "Multiphase PWM controller",
+    "Power stages (driver, high-side and low-side MOSFETs)",
+    "Inductors (one per phase)",
+    "Output and decoupling capacitors",
+    "Voltage-control bus with the processor (SVID, SVI3)",
+    "Per-phase current and temperature sensing"
+   ],
+   "numbers": [
+    {
+     "k": "Core voltage",
+     "v": "≈ 0.7 to 1.4 V depending on frequency"
+    },
+    {
+     "k": "Peak current",
+     "v": "≈ 100 to over 300 A on the biggest desktop processors"
+    },
+    {
+     "k": "Number of phases",
+     "v": "≈ 4 to 8 on a laptop, often 12 to 20 advertised on a high-end motherboard"
+    },
+    {
+     "k": "Switching frequency",
+     "v": "≈ 300 kHz to 1 MHz per phase"
+    },
+    {
+     "k": "Efficiency",
+     "v": "≈ 85 to 92%"
+    }
+   ],
+   "links": [
+    "socket",
+    "package",
+    "power-management",
+    "thermal",
+    "clock"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware:psu",
+    "hardware:motherboard",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Intel SVID: the processor requests its voltage from the VRM over a three-wire serial bus",
+    "AMD SVI3 (Ryzen 7000 onwards): several rails controlled separately",
+    "Intel FIVR (Haswell, Ice Lake): regulators integrated on the die",
+    "Servers: 48 V power converted to 12 V, then to ≈ 1 V near the processor"
+   ],
+   "myth": "\"The more phases a motherboard advertises, the faster the processor\" → beyond what is needed to carry the current without overheating, extra phases change nothing to performance; and many boards simply double the stages behind each real controller phase.",
+   "further": [
+    "Intel \"Voltage Regulator Module (VRM) and Enterprise Voltage Regulator-Down (EVRD) Design Guidelines\"",
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on power distribution",
+    "Motherboard VRM breakdowns by Buildzoid (Actually Hardcore Overclocking)"
+   ]
+  },
+  {
+   "id": "clock",
+   "family": "package",
+   "name": "Clock and PLL",
+   "line": "The steady beat that moves the whole chip forward one step at a time, billions of times per second, made by multiplying a slow signal from the motherboard.",
+   "what": [
+    "All the logic in a processor is synchronous: between two clock edges, signals travel through logic gates, and on the next edge the flip-flops capture the result. The frequency therefore sets the pace of the whole core. The motherboard provides a clean but slow reference clock, usually 100 MHz (BCLK), produced by a crystal and a clock generator.",
+    "On the chip, a PLL makes the gigahertz. An oscillator whose frequency depends on a voltage (VCO) runs fast; a divider brings its output back down to 100 MHz; a phase detector compares it with the reference and, through a charge pump and a filter, corrects the VCO voltage until the two line up. Dividing by 40 inside the loop thus forces the VCO to 4 GHz. Changing the divider changes the frequency: that is the multiplier the power manager sets.",
+    "The signal must then reach millions of flip-flops at almost the same instant everywhere. An H-tree or a metal grid, with buffers spread along it, keeps the offset (skew) to a few picoseconds. A chip has several clock domains: each core, the ring and the L3, the memory controller and the GPU have their own PLL. Clock gating stops the clock of blocks that are idle, and some chips slow the clock for a few cycles when they detect a voltage drop."
+   ],
+   "focus": "At 4 GHz, each step of `add rax, [rbx+8]` gets 0.25 ns: one cycle for the addition in the ALU, about 4 to 5 to read the price from L1. On every clock edge, the pipeline flip-flops move the instruction forward one stage.",
+   "avoid": "Distributing the clock is costly: it is a large share of dynamic power, since those wires toggle every cycle. The frequency is limited by the slowest logic path between two flip-flops; going higher needs more voltage, hence much more heat.",
+   "inside": [
+    "Reference clock (crystal, 100 MHz)",
+    "PLL: phase detector, charge pump, loop filter, VCO, divider",
+    "Distribution tree or grid with buffers",
+    "Clock gating (per-block shutoff)",
+    "Several clock domains and the crossings between them",
+    "Droop detectors that stretch the clock"
+   ],
+   "numbers": [
+    {
+     "k": "Reference clock",
+     "v": "≈ 100 MHz"
+    },
+    {
+     "k": "Core frequency",
+     "v": "≈ 3 to 6 GHz peak on a recent desktop, ≈ 2 to 4 GHz on servers"
+    },
+    {
+     "k": "One cycle at 4 GHz",
+     "v": "0.25 ns, the time light takes to travel ≈ 7.5 cm"
+    },
+    {
+     "k": "Target clock skew",
+     "v": "≈ a few picoseconds to about ten"
+    }
+   ],
+   "links": [
+    "power-management",
+    "power-delivery",
+    "flip-flop",
+    "pipeline",
+    "interconnect"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel and AMD: 100 MHz BCLK times an adjustable ratio (for example ×57 for 5.7 GHz)",
+    "AMD Zen: separate clocks for the cores, the Infinity Fabric (FCLK) and the memory controller (UCLK)",
+    "AMD Zen: clock stretching when the voltage drops",
+    "Apple M-series: P-core frequency of ≈ 3.2 to 4.4 GHz depending on the generation"
+   ],
+   "myth": "\"The whole chip runs at the advertised frequency\" → only active cores reach it, and not all at once; the cache, the interconnect, the memory controller and the GPU each have their own clock, often much slower.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on clocking and PLLs",
+    "Behzad Razavi, \"Design of CMOS Phase-Locked Loops\"",
+    "Chips and Cheese, articles on Ryzen clock domains"
+   ]
+  },
+  {
+   "id": "thermal",
+   "family": "package",
+   "name": "Thermals and cooling",
+   "line": "The path by which the heat produced by the transistors leaves the chip, and the sensors that slow the processor down when it does not leave fast enough.",
+   "what": [
+    "Almost all the electrical energy a processor uses ends up as heat, concentrated in a few hundred square millimetres. It follows a layered path: the silicon, the thermal interface material (indium solder, liquid metal or paste), the metal lid (IHS) that spreads it, a second layer of paste, then the base of the heatsink or water block, heat pipes, fins and finally the air. Each layer has a thermal resistance, in degrees per watt; they add up like resistors in series.",
+    "The heat is not uniform: a core crunching AVX code or a busy register file forms a hot spot far hotter than the cache next to it. The chip therefore carries dozens of digital temperature sensors spread over the silicon, read continuously by the power manager.",
+    "When the temperature nears the limit (Tjmax, often 95 to 105 °C), the power manager lowers frequency and voltage: thermal throttling. Modern processors boost as long as they have headroom, so better cooling directly gives more sustained frequency. As a last resort, a higher threshold shuts everything down at once so the chip is not damaged."
+   ],
+   "focus": "While the `total += prix` loop runs, the energy of every addition and every cache read becomes heat. If it cannot get out, the power manager lowers the clock and the instruction takes more nanoseconds to run, without the program noticing.",
+   "avoid": "Power density rises with each new process node, because transistors shrink faster than their power draw: you can no longer switch on all the silicon at full speed at once (dark silicon). A cache stacked above or below the cores also gets in the way of the heat, hence slightly lower clocks on the first X3D chips.",
+   "inside": [
+    "Interface material between die and lid",
+    "Metal lid (IHS) that spreads the heat",
+    "Thermal paste, heatsink, heat pipes or liquid cooling, fan",
+    "Digital temperature sensors on the die",
+    "Throttling and emergency shutdown thresholds"
+   ],
+   "numbers": [
+    {
+     "k": "Heat to remove",
+     "v": "≈ 15 W (laptop) to over 250 W (high-end desktop), up to ≈ 500 W on servers"
+    },
+    {
+     "k": "Maximum chip temperature (Tjmax)",
+     "v": "≈ 95 to 105 °C"
+    },
+    {
+     "k": "Power density",
+     "v": "≈ 50 to over 100 W/cm² on average, far more at hot spots"
+    },
+    {
+     "k": "Temperature sensors",
+     "v": "≈ a few dozen spread over the die"
+    }
+   ],
+   "links": [
+    "package",
+    "power-management",
+    "power-delivery",
+    "die",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "AMD Ryzen 7000: Tjmax of 95 °C, and the processor boosts until it reaches it",
+    "Intel Core 13th and 14th gen: up to ≈ 250 W under load, Tjmax ≈ 100 °C",
+    "Liquid metal between die and cooler on some laptops and the PlayStation 5",
+    "Apple M-series: fanless MacBook Air, which slows down under long loads"
+   ],
+   "myth": "\"A processor at 95 °C is in danger\" → many recent processors are designed to climb to their Tjmax and stay there while boosting; it is their normal mode of operation, and they protect themselves long before any damage.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", section on power dissipation and packaging",
+    "Hennessy & Patterson, chapter 1: power, energy and the end of Dennard scaling",
+    "Intel and AMD thermal guides (\"Thermal Mechanical Specifications and Design Guide\")"
+   ]
+  },
+  {
+   "id": "die",
+   "family": "die",
+   "name": "Silicon die",
+   "line": "The fingernail-sized rectangle of silicon where the cores, caches and controllers are etched, topped by a dozen or more layers of copper wiring.",
+   "what": [
+    "The die is cut from a 300 mm silicon wafer that holds dozens or hundreds of identical copies. In cross-section it is a stack: at the bottom, a layer of transistors a few tens of nanometres thick (the front-end of line); above it, around fifteen levels of copper wires, thicker and thicker (the back-end of line), which connect the transistors, distribute power and clock, and end in the pads where the package bumps land.",
+    "Seen from above, the floorplan is organised in blocks: the cores, each with its L1 and L2 caches, the L3 slices, the interconnect that links them, the memory controller and its physical interface circuits (PHY) along the edge, the PCIe I/O, sometimes a GPU and an NPU, and the power manager. Analog and interface circuits sit on the edges, close to the bumps that carry the signals out.",
+    "Die size is a trade-off: the larger it is, the more cores and cache it can hold, but the more likely it is to contain a manufacturing defect, and the fewer fit on a wafer. That is why makers disable defective cores to sell the chip in a lower tier, or split the processor into several small dies (chiplets)."
+   ],
+   "focus": "The request for `add rax, [rbx+8]` travels from block to block on the same die: from the core to the L3 slices, then over the interconnect to the memory controller on the edge, and back. On a die 1 to 2 cm across, that trip already takes dozens of cycles.",
+   "avoid": "A die cannot exceed the largest area a lithography machine exposes in one shot (≈ 26 × 33 mm, i.e. ≈ 850 mm²). Yield falls with area: on a large die, a much larger share of chips has a defect. A defect in a one-of-a-kind block (the memory controller) makes the chip unusable.",
+   "inside": [
+    "Transistor layer (front-end of line)",
+    "Ten to twenty levels of copper wiring (back-end of line)",
+    "Floorplan blocks: cores, L3 slices, interconnect, controllers, GPU",
+    "Physical interface circuits (PHY) on the edges",
+    "Pads leading to the package bumps",
+    "Seal ring around the edge"
+   ],
+   "numbers": [
+    {
+     "k": "Area of a processor die",
+     "v": "≈ 70 mm² (AMD core chiplet) to over 250 mm² (monolithic desktop chip), up to ≈ 800 mm² for servers and GPUs"
+    },
+    {
+     "k": "Transistors",
+     "v": "≈ 6 to 9 billion per 8-core AMD chiplet, ≈ 16 billion for Apple M1, ≈ 28 billion for M4"
+    },
+    {
+     "k": "Metal levels",
+     "v": "≈ 15 to 20"
+    },
+    {
+     "k": "Largest exposable area (reticle)",
+     "v": "≈ 26 × 33 mm, i.e. ≈ 850 mm²"
+    }
+   ],
+   "links": [
+    "core",
+    "l3",
+    "interconnect",
+    "chiplets",
+    "process-node",
+    "transistor"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc"
+   ],
+   "layers": [
+    "fabrication",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Zen 5: 8-core chiplet with 32 MB of L3, about 71 mm² on N4",
+    "Intel Core i9-13900K (Raptor Lake): one die of about 257 mm² with 24 cores",
+    "Apple M1: about 120 mm² for CPU, GPU, NPU and controllers",
+    "Intel 18A: backside power delivery (PowerVia), with the power wires running under the transistors"
+   ],
+   "myth": "\"A low-end processor is a different chip\" → it is often the same die as the high-end part, with cores or cache disabled because they were defective or to segment the lineup.",
+   "further": [
+    "Hennessy & Patterson, chapter 1: cost of a chip, yield and area",
+    "Weste & Harris, \"CMOS VLSI Design\"",
+    "WikiChip and the annotated die shots by Fritzchens Fritz and Locuza"
+   ]
+  },
+  {
+   "id": "core",
+   "family": "die",
+   "name": "Core",
+   "line": "A complete processor on its own, able to follow its own program: the chip holds several of them, repeated side by side.",
+   "what": [
+    "A core is the unit that executes one instruction stream. It splits into three big parts. The front-end guesses where the code is going (branch predictor), reads instructions from the L1 instruction cache and decodes them into micro-operations. The back-end renames them, queues them in the reorder buffer, sends them to the execution units as soon as their operands are ready, out of order, then retires them in program order. The memory subsystem, with its load and store units, the TLB and the L1 data and L2 caches, feeds it data.",
+    "A high-end core today decodes 6 to 10 instructions per cycle, keeps 300 to over 600 instructions in flight, and has around twenty execution ports: integer ALUs, vector units, load and store units. More than half its area is spent guessing, storing and reordering, not computing: the adders themselves are tiny.",
+    "Many chips mix two kinds of cores: big performance cores (P-cores) and small efficiency cores (E-cores), which do more work per watt and per square millimetre but less per cycle. A core can also run two instruction streams at once (SMT, Hyper-Threading)."
+   ],
+   "focus": "The core is where `add rax, [rbx+8]` actually runs: predicted, fetched, decoded into two micro-operations, renamed, queued, loaded from L1, added in an ALU and retired, in about twenty cycles end to end, with dozens of other instructions in flight around it.",
+   "avoid": "Making a core wider pays off less and less: doubling the structures gives far less than double the performance, for much more area and energy. A core's speed depends mostly on how well it avoids waiting on memory or on a misprediction.",
+   "inside": [
+    "Front-end: predictor, fetch, decoder, micro-op cache",
+    "Renaming and reorder buffer (ROB)",
+    "Schedulers and execution ports (ALU, vector, load, store)",
+    "Physical register files",
+    "L1 instruction and data caches, TLB",
+    "Private L2 cache"
+   ],
+   "numbers": [
+    {
+     "k": "Instructions decoded per cycle",
+     "v": "≈ 4 to 8 (recent x86); ≈ 8 to 10 (Apple M-series)"
+    },
+    {
+     "k": "Instructions in flight (ROB)",
+     "v": "≈ 320 (Zen 4) to ≈ 576 (Lion Cove); over 600 estimated on Apple"
+    },
+    {
+     "k": "Area of a big core with its L2",
+     "v": "≈ 3 to 7 mm² depending on the process"
+    },
+    {
+     "k": "Instructions per cycle in practice",
+     "v": "≈ 1 to 4 depending on the code; far less when waiting on memory"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "decoder",
+    "rob",
+    "alu",
+    "l2",
+    "smt"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove (12th gen Core): 6-wide decoder, 512-entry ROB",
+    "AMD Zen 5: 6 integer ALUs, 448-entry ROB, 1 MB of L2",
+    "Apple M1 Firestorm: 8-wide decoder, one of the largest ROBs on the market",
+    "Intel Gracemont and Skymont: small E-cores, without SMT",
+    "AMD Zen 4c and Zen 5c: the same Zen design, more compact, for dense servers"
+   ],
+   "myth": "\"More cores is always faster\" → a program with a single thread of execution, like many JavaScript loops, uses only one core; what matters then is that core's width and frequency.",
+   "further": [
+    "Hennessy & Patterson, chapter 3: instruction-level parallelism",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\"",
+    "Chips and Cheese, in-depth analyses of Golden Cove, Zen 4 and Zen 5"
+   ]
+  },
+  {
+   "id": "l3",
+   "family": "die",
+   "name": "L3 cache (last level)",
+   "line": "The large cache shared by all the cores of the chip, the last stop before RAM, split into slices placed next to the cores.",
+   "what": [
+    "The L3, or LLC, is made of SRAM like the other caches, but it is much bigger: from a few megabytes to hundreds. It is not a single block: it is split into slices, usually one per core or per pair of cores, sitting on the interconnect. A hash of the address decides which slice holds which 64-byte line, to spread the traffic; a core therefore often reads from a neighbouring slice, not its own.",
+    "Each slice holds data arrays, tag arrays that record which address is stored where, and often a filter or directory that notes which cores hold a copy of each line in their private caches. That directory avoids asking every core on each write and serves the coherence protocol.",
+    "Policies vary. On AMD, the L3 is a victim cache: it fills with lines evicted from the L2s. On Intel, it has not been strictly inclusive for several generations. On Apple, the large L2 shared by a cluster of cores plays this role, backed by a system-level cache (SLC) on the memory side. The L3 takes a large share of a chip's area, but it absorbs much of the traffic that would otherwise go to RAM."
+   ],
+   "focus": "For `add rax, [rbx+8]`, the L3 is the last hope before RAM: on the first pass the code line is not there (a miss), and the request goes on to the memory controller. On the way back, a copy is stored there; on the next loop iterations the data is already in L1 and the L3 is no longer consulted.",
+   "avoid": "The bigger the L3, the slower it is: its latency is 10 to 15 times that of L1. Being shared, it can be polluted by a noisy neighbour that evicts your data, and it serves as a channel for timing attacks (Prime+Probe). On chiplet designs, each group of cores often has its own L3, and data in the other group's L3 costs almost as much as a RAM access.",
+   "inside": [
+    "SRAM slices (one per core or per pair of cores)",
+    "Tag and coherence-state arrays",
+    "Directory or snoop filter (who holds a copy of what)",
+    "Address hashing to a slice",
+    "Replacement and insertion policy",
+    "Stop on the interconnect (ring or mesh)"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 16 to 36 MB on a desktop, 96 MB and more with 3D V-Cache, several hundred MB on servers"
+    },
+    {
+     "k": "Latency",
+     "v": "≈ 40 to 80 cycles, i.e. ≈ 10 to 20 ns"
+    },
+    {
+     "k": "Size per slice",
+     "v": "≈ 2 to 4 MB"
+    },
+    {
+     "k": "Associativity",
+     "v": "≈ 12 to 16 ways"
+    }
+   ],
+   "links": [
+    "l2",
+    "interconnect",
+    "coherence",
+    "imc",
+    "chiplets",
+    "sram-cell"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:sram"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "AMD Zen 4 and Zen 5: 32 MB of L3 per 8-core chiplet",
+    "AMD Ryzen 7 9800X3D: 96 MB of L3, 64 MB of it stacked",
+    "Intel Raptor Lake: 3 MB per slice, 36 MB on the Core i9",
+    "AMD EPYC 9684X: more than 1 GB of L3 in total",
+    "Apple M-series: 12 to 16 MB shared L2 per P-core cluster, plus a system-level cache (SLC)"
+   ],
+   "myth": "\"The L3 of my 16-core processor is shared by all 16\" → on a Ryzen with two chiplets, each group of 8 cores has its own L3; the cores of one chiplet do not directly benefit from the other's L3.",
+   "further": [
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\"",
+    "Chips and Cheese, cache latency measurements on Zen and Raptor Lake",
+    "Hennessy & Patterson, chapter 2: memory hierarchy design"
+   ]
+  },
+  {
+   "id": "interconnect",
+   "family": "die",
+   "name": "Interconnect (ring, mesh, fabric)",
+   "line": "The network of wires and routers that carries requests and data between the cores, the cache slices, the memory controller and the I/O.",
+   "what": [
+    "On a multi-core chip, everyone must be able to talk to everyone: a core to an L3 slice, a slice to the memory controller, PCIe to memory. The interconnect, or network on chip (NoC), routes messages: read requests, responses with data, coherence invalidations. Each block connects to it through a stop or a router, and messages travel on several lanes separated by type so they do not block each other.",
+    "The shape depends on how many participants there are. A ring is simple and fast for about ten stops: messages go round in one direction or the other, roughly one stop per cycle. Beyond that, the average trip gets too long: big servers use a mesh, a grid where each tile (a core and its L3 slice) has a router linked to its four neighbours. Between separate dies, fast serial links across the substrate are needed, such as AMD's Infinity Fabric.",
+    "Bandwidth is set by link width (often 32 or 64 bytes per cycle) and by the interconnect's clock, separate from the cores'. A credit system keeps a sender from flooding a full receiver. The interconnect burns a noticeable share of the chip's energy, because moving a byte a few millimetres costs more than adding it."
+   ],
+   "focus": "The cache miss of `add rax, [rbx+8]` becomes a message on the interconnect: from the core to the L3 slice that owns that address, then on to the memory controller; the 64-byte line comes back over the same network. Each hop adds a few cycles to the hundreds that RAM costs.",
+   "avoid": "Latency grows with distance: on a server mesh, a far slice can cost twice as much as a near one. When many cores read memory at once, the interconnect saturates before the cores do. Between chiplets, every crossing adds tens of nanoseconds and uses far more energy per bit than on a single die.",
+   "inside": [
+    "Ring stops or routers, one per block",
+    "Wide parallel links in each direction",
+    "Separate lanes for requests, responses, coherence and data",
+    "Credit-based flow control",
+    "Bridges between clock domains",
+    "Serial die-to-die links (for chiplets)"
+   ],
+   "numbers": [
+    {
+     "k": "Link width",
+     "v": "≈ 32 to 64 bytes per cycle each way"
+    },
+    {
+     "k": "Cost of a hop",
+     "v": "≈ 1 to 2 cycles per stop on a ring"
+    },
+    {
+     "k": "AMD chiplet link (Infinity Fabric, GMI)",
+     "v": "≈ 64 GB/s read per core chiplet, at ≈ 2 GHz"
+    },
+    {
+     "k": "Stops on a ring",
+     "v": "≈ about ten; beyond that, a mesh"
+    }
+   ],
+   "links": [
+    "l3",
+    "imc",
+    "io",
+    "coherence",
+    "chiplets",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Core (desktop): bidirectional ring linking cores, L3 slices, GPU and system agent",
+    "Intel Xeon since Skylake-SP: 2D mesh of tiles",
+    "AMD Zen: Infinity Fabric between core chiplets and the I/O die",
+    "Arm CMN: coherent mesh of Neoverse servers",
+    "Apple M1 Ultra: UltraFusion, ≈ 2.5 TB/s between two dies"
+   ],
+   "myth": "\"Inside a chip, distance does not matter\" → it matters a lot: on a large processor, the time to reach a cache slice or another core can vary by a factor of two depending on where they sit, and it is measurable.",
+   "further": [
+    "Dally & Towles, \"Principles and Practices of Interconnection Networks\"",
+    "Chips and Cheese, core-to-core latency measurements on Zen and Xeon",
+    "WikiChip, pages on the Mesh Interconnect Architecture and the Infinity Fabric"
+   ]
+  },
+  {
+   "id": "imc",
+   "family": "die",
+   "name": "Integrated memory controller (IMC)",
+   "line": "The block of the chip that talks to the RAM sticks: it turns \"give me this address\" into electrical commands on the DDR bus, in the right order and at the right time.",
+   "what": [
+    "DRAM is not read like an array: it is organised in channels, ranks, bank groups, banks, rows and columns. To read 64 bytes, the controller must translate the physical address into these coordinates, open the row (ACTIVATE command), read the columns in one burst (READ), then close the row (PRECHARGE) before opening another one in the same bank. Every command must respect dozens of minimum delays (tCL, tRCD, tRP…), and every cell must be refreshed regularly.",
+    "At the heart of the controller, a scheduler holds dozens of pending requests and reorders them: it serves first those that hit an already open row, which are much cheaper, and groups reads and writes to limit bus turnarounds. Address mapping spreads consecutive lines across several channels and banks so they can be read in parallel. The controller can also encrypt memory and correct errors (ECC) on platforms that support it.",
+    "At the bottom, the PHY drives the signals on the bus wires at several gigatransfers per second. At boot it trains: it tunes, to the picosecond, when it samples each wire, which explains the long first boots after a RAM change. Moving the controller onto the processor die, instead of leaving it in a separate chipset, removed a middleman and a good share of the latency."
+   ],
+   "focus": "The controller receives the request for the line holding `add rax, [rbx+8]` (and later the one holding the price), opens the right row in a DRAM chip, reads 64 bytes in a burst of 16 transfers and sends them back over the interconnect: ≈ 80 to 100 ns, about 400 cycles at 4 GHz.",
+   "avoid": "RAM latency has barely dropped in twenty years, while bandwidth has grown a lot: an access is still on the order of 100 ns. The number of channels limits bandwidth per core. Pushing RAM speed can force the controller to run at half or a quarter of the bus speed (Gear modes on Intel), which adds latency.",
+   "inside": [
+    "Read and write request queues",
+    "Command scheduler (open rows first)",
+    "Physical address to channel, bank, row, column mapping",
+    "Refresh and DRAM timing management",
+    "Memory encryption and ECC (depending on the platform)",
+    "Physical layer (PHY) with boot-time training"
+   ],
+   "numbers": [
+    {
+     "k": "Latency of a RAM access",
+     "v": "≈ 70 to 110 ns from the core"
+    },
+    {
+     "k": "Bandwidth of a PC (2 channels of DDR5-6000)",
+     "v": "≈ 96 GB/s in theory"
+    },
+    {
+     "k": "Bandwidth of a server (12 channels of DDR5-4800)",
+     "v": "≈ 460 GB/s"
+    },
+    {
+     "k": "Pending requests",
+     "v": "≈ dozens per channel"
+    }
+   ],
+   "links": [
+    "interconnect",
+    "l3",
+    "io",
+    "chiplets",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:memory-controller",
+    "hardware:ram",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Ryzen 9000: dual-channel DDR5 controller in the I/O die",
+    "AMD EPYC 9005: 12 DDR5 channels per socket",
+    "Intel Core Ultra 200S: DDR5 up to 6400 MT/s officially, with Gear modes",
+    "Apple M4 Max: 512-bit LPDDR5X bus, ≈ 546 GB/s",
+    "AMD Athlon 64 (2003): the first mainstream x86 with an integrated memory controller"
+   ],
+   "myth": "\"Faster RAM cuts latency\" → higher MT/s mostly raises bandwidth; in nanoseconds, the latency of an access changes little from one generation to the next, because timings in cycles rise almost as fast as the frequency.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\"",
+    "JEDEC standard JESD79-5 (DDR5)"
+   ]
+  },
+  {
+   "id": "io",
+   "family": "die",
+   "name": "I/O (PCIe, chipset link)",
+   "line": "The controllers on the chip that connect it to the outside world: graphics card, NVMe SSDs, network card, chipset, USB and displays.",
+   "what": [
+    "The I/O block gathers the controllers that do not talk to RAM. The main one is the PCI Express root complex: it presents lanes to the system, grouped into x16, x4 or x1 links, each made of two differential wire pairs, one per direction. On each lane, a serialiser (SerDes) turns the chip's parallel data into a bit stream at tens of gigatransfers per second, with equalisation to make up for the losses of the circuit board.",
+    "Above the physical layer, the controller handles the PCIe link and transaction layers: packets, acknowledgements, credits, retries. Devices write straight into memory (DMA) through the IOMMU, which translates and filters their addresses the way the TLB does for the core. Incoming writes can even be placed directly in the L3 to avoid a round trip to RAM.",
+    "The block also holds the link to the chipset (DMI on Intel, PCIe lanes on AMD), which in turn provides USB, SATA and networking, and sometimes USB4 or Thunderbolt controllers and display outputs. These analog PHYs shrink little with new process nodes: one reason to put them on a separate die made on an older, cheaper process."
+   ],
+   "focus": "While `add rax, [rbx+8]` runs, the I/O block carries the traffic of the SSD and the network card that brought in the browser page. Data that arrived over PCIe was written to memory by DMA, and that may be where the prices read by the loop come from.",
+   "avoid": "The number of PCIe lanes is limited by the socket and by PHY area: on a consumer platform, you have to choose between more SSDs and a full-width graphics card. Each PCIe generation doubles throughput but makes the signals more fragile, hence pricier circuit boards and redrivers.",
+   "inside": [
+    "PCI Express root complex",
+    "Serialiser-deserialisers (SerDes) and equalisation",
+    "IOMMU (translation and protection of DMA accesses)",
+    "Link to the chipset (DMI or PCIe)",
+    "USB4/Thunderbolt controllers and display outputs (depending on the chip)",
+    "Direct injection of incoming data into the cache"
+   ],
+   "numbers": [
+    {
+     "k": "Throughput of one PCIe 5.0 lane",
+     "v": "32 GT/s, i.e. ≈ 4 GB/s each way"
+    },
+    {
+     "k": "PCIe 5.0 x16 link",
+     "v": "≈ 64 GB/s each way"
+    },
+    {
+     "k": "Processor PCIe lanes",
+     "v": "≈ 20 to 28 on a desktop, 128 and more on a server"
+    },
+    {
+     "k": "PCIe round-trip latency",
+     "v": "≈ a few hundred nanoseconds to ≈ 1 µs"
+    }
+   ],
+   "links": [
+    "interconnect",
+    "imc",
+    "chiplets",
+    "socket",
+    "l3"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:chipset",
+    "hardware:dma",
+    "hardware:ssd",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 (AM5): 28 PCIe lanes, 4 of them to the chipset, most at 5.0",
+    "Intel Core Ultra 200S: 20 PCIe 5.0 and 4 PCIe 4.0 lanes from the processor, plus a DMI link",
+    "AMD EPYC 9005: 128 PCIe 5.0 lanes per socket, some usable as CXL",
+    "Intel DDIO: data received by the network card is written straight into the L3"
+   ],
+   "myth": "\"A PCIe 5.0 graphics card will be held back in a PCIe 4.0 slot\" → for gaming, the measured difference is usually a few percent at most; it is rather the link width (x8 instead of x16) that can hurt.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\"",
+    "Ravi Budruk, Don Anderson, Tom Shanley, \"PCI Express System Architecture\"",
+    "WikiChip, pages on the AM5 and LGA1851 platforms"
+   ]
+  },
+  {
+   "id": "igpu",
+   "family": "die",
+   "name": "Integrated GPU (iGPU)",
+   "line": "A graphics processor on the same die or in the same package as the cores, sharing their memory to drive the display, decode video and compute in parallel.",
+   "what": [
+    "An integrated GPU is built like a discrete GPU, only smaller. It is made of repeated blocks (Compute Units at AMD, Xe-cores at Intel, GPU cores at Apple), each with dozens of arithmetic units that run the same instruction on many pixels or values at once. Fixed-function units for geometry, textures and pixel output are added, and often for ray tracing.",
+    "Its big difference from a graphics card: it has no memory of its own. It reads and writes the same RAM as the cores, through the same memory controller (unified memory architecture), and depending on the chip it also shares the L3 or the system-level cache. That avoids copying data over a PCIe bus, but it gets far less bandwidth than a card with GDDR, except on chips with very wide memory buses such as Apple's Max parts.",
+    "The graphics block also contains the display engine, which reads the frame from memory and sends it to the screen, and the media engine, which encodes and decodes video (H.264, HEVC, AV1) with dedicated circuits, using far less power than the cores would. On a laptop chip it often takes as much area as all the cores together."
+   ],
+   "focus": "While the `total += prix` loop runs on one core, the integrated GPU draws the browser page and sends it to the screen. It reads the same RAM through the same memory controller: when it works hard, it takes a share of the bandwidth the cores use.",
+   "avoid": "It shares memory bandwidth, heat and the power budget with the cores: in a game, GPU and cores fight over the same watts. Its memory is system RAM, much slower than the GDDR of a dedicated card.",
+   "inside": [
+    "Repeated compute blocks (Compute Units, Xe-cores, GPU cores)",
+    "Texture, geometry and pixel output units",
+    "GPU caches, then shared L3 or system-level cache",
+    "Display engine (screen outputs)",
+    "Media engine (video encode and decode)"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 2 compute blocks (minimal iGPU of a desktop Ryzen) to 40 GPU cores (Apple M4 Max)"
+    },
+    {
+     "k": "Compute throughput",
+     "v": "≈ 0.5 to over 15 TFLOPS in FP32 depending on the chip"
+    },
+    {
+     "k": "Available bandwidth",
+     "v": "that of the RAM: ≈ 100 GB/s on a PC, up to ≈ 550 GB/s on Apple M4 Max"
+    },
+    {
+     "k": "Share of a laptop chip's area",
+     "v": "often ≈ a quarter to over a third"
+    }
+   ],
+   "links": [
+    "imc",
+    "l3",
+    "interconnect",
+    "power-management",
+    "die",
+    "vector-unit"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware:soc",
+    "hardware:ram"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Ryzen 7000/9000 desktop: 2 RDNA 2 Compute Units, just for display",
+    "AMD Radeon 890M (Ryzen AI 300): 16 RDNA 3.5 Compute Units",
+    "Intel Core Ultra (Meteor Lake): 8 Xe-core Arc GPU on a separate tile",
+    "Apple M4: 10-core GPU; M4 Max: up to 40 cores, unified memory",
+    "AMD Ryzen AI Max (Strix Halo): 40 Compute Units and a 256-bit LPDDR5X bus"
+   ],
+   "myth": "\"An integrated GPU is useless if you have a graphics card\" → it can still decode video, drive the desktop on a hybrid laptop while the card sleeps, or serve as the encoding engine for streaming software.",
+   "further": [
+    "Chips and Cheese, analyses of RDNA, Xe and Apple integrated GPUs",
+    "Hennessy & Patterson, chapter 4: data-level parallelism (GPUs)",
+    "AMD \"RDNA Instruction Set Architecture\" and Intel Xe architecture documents"
+   ]
+  },
+  {
+   "id": "power-management",
+   "family": "die",
+   "name": "Power management (DVFS)",
+   "line": "The small microcontroller on the chip that picks, moment by moment, the frequency and voltage of each core and switches off those not in use, to stay within heat and current limits.",
+   "what": [
+    "The dynamic power of a circuit is roughly C × V² × f: switched capacitance, voltage squared, frequency. Raising the frequency needs more voltage, so power climbs much faster than speed. DVFS exploits this: the chip picks, on a curve of voltage-frequency pairs (P-states), the point that gives the requested performance at the lowest cost.",
+    "The job is done by a dedicated microcontroller on the chip, with its own firmware (the SMU at AMD, the PCU at Intel). Several times per millisecond, it reads dozens of sensors (temperature, current, voltage, activity of each core) and compares them with limits: sustained and peak power (PL1/PL2 at Intel, PPT at AMD), the maximum current the VRM can supply, the maximum temperature. As long as there is headroom, it pushes the frequency up (Turbo Boost, Precision Boost); otherwise it brings it down. The operating system states its preferences, but the chip decides, at millisecond scale.",
+    "When a core has nothing to do, it drops into deeper and deeper sleep states (C-states): in C1 its clock stops; in C6 its state is saved and its power cut by power switches (power gating), which also removes leakage. When all cores sleep, the whole chip can shut down the ring and the L3 and put RAM in self-refresh (package C-states)."
+   ],
+   "focus": "When the `total += prix` loop starts, the power manager sees the core wake up and raises voltage and multiplier to about 4 GHz in under a millisecond. If heat or current hits a limit, it steps back down, and each `add rax, [rbx+8]` takes a little longer.",
+   "avoid": "Waking a core from deep sleep takes tens to hundreds of microseconds: too much power saving adds latency to servers. Varying clocks make performance measurements noisy. The fine voltage-control interface has also been an attack surface: Plundervolt (2019) made computations go wrong by undervolting the core.",
+   "inside": [
+    "Power-management microcontroller and its firmware (SMU, PCU)",
+    "Temperature, current and activity sensors",
+    "P-state table (voltage-frequency pairs)",
+    "Power, current and temperature limits",
+    "Per-core power switches (power gating)",
+    "Interface with the OS (ACPI, CPPC, Speed Shift)"
+   ],
+   "numbers": [
+    {
+     "k": "Decision period",
+     "v": "≈ tens of microseconds to a millisecond"
+    },
+    {
+     "k": "Frequency change",
+     "v": "≈ a few tens of µs to ≈ 1 ms"
+    },
+    {
+     "k": "Exit from deep sleep (C6)",
+     "v": "≈ a few tens to a few hundred µs"
+    },
+    {
+     "k": "Frequency range of a core",
+     "v": "≈ 0.4 to over 5 GHz"
+    }
+   ],
+   "links": [
+    "clock",
+    "power-delivery",
+    "thermal",
+    "core",
+    "igpu"
+   ],
+   "xref": [
+    "hardware:battery-pmic",
+    "hardware:vrm",
+    "hardware:uefi"
+   ],
+   "layers": [
+    "circuits",
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Intel Turbo Boost and Speed Shift (HWP): the chip chooses its own frequencies",
+    "AMD Precision Boost 2 and Curve Optimizer: boost based on each core's headroom",
+    "PL1/PL2 limits on Intel, PPT/TDC/EDC on AMD",
+    "Linux cpufreq and cpuidle: the OS states its energy preferences",
+    "Plundervolt (CVE-2019-11157): an undervolting attack against SGX"
+   ],
+   "myth": "\"TDP is the processor's maximum power draw\" → it is a figure for sizing the cooler; when boosting, many processors draw noticeably more for seconds, or permanently if the motherboard lifts the limits.",
+   "further": [
+    "Intel \"64 and IA-32 Architectures Software Developer's Manual\", Power and Thermal Management chapter",
+    "ACPI specification (P-states, C-states, CPPC)",
+    "Hennessy & Patterson, chapter 1: energy and power in circuits"
+   ]
+  },
+  {
+   "id": "chiplets",
+   "family": "die",
+   "name": "Chiplets and tiles",
+   "line": "Splitting a processor into several small dies assembled in one package, instead of making everything on one large die.",
+   "what": [
+    "A large die is expensive: a single defect can make it useless, and the newest process is very costly per square millimetre. The chiplet approach splits the processor into smaller pieces, made separately, tested, then assembled in the same package. Cores and cache can be made on the finest process, where they gain the most, while I/O and memory PHYs, which shrink poorly, go on an older and cheaper one.",
+    "AMD's design is the best-known example. A core die (CCD) holds 8 cores, their L2s and 32 MB of L3; an I/O die (IOD) holds the memory controller, PCIe, USB and, on desktop, a small GPU. The same CCD is used in Ryzen (1 or 2 CCDs) and EPYC (up to 16). The dies are linked by serial connections across the organic substrate (Infinity Fabric). Intel assembles tiles differently: a silicon bridge buried in the substrate (EMIB), or a base die on which the tiles are stacked (Foveros).",
+    "The shorter and denser the links, the less they cost in energy and latency: wires on an organic substrate, then silicon bridges and interposers, up to direct copper-to-copper stacking (hybrid bonding) as in 3D V-Cache. The UCIe standard aims to make chiplets from different makers interoperable."
+   ],
+   "focus": "On a Ryzen, the request for `add rax, [rbx+8]` leaves the core die after an L3 miss, crosses the substrate over the Infinity Fabric to the I/O die, which hosts the memory controller, and the line comes back the same way. That die-to-die crossing adds on the order of ten nanoseconds to the RAM access.",
+   "avoid": "Leaving a die costs latency and energy: a memory access or a core-to-core exchange across two chiplets is slower than within one die. Assembly is harder to test and manufacture. For small, cheap chips such as entry-level laptop parts, a single monolithic die is often still more efficient.",
+   "inside": [
+    "Core dies (CCDs, compute tiles)",
+    "I/O die (IOD) or SoC tile",
+    "Die-to-die links (Infinity Fabric, EMIB, UCIe)",
+    "Organic substrate, silicon bridge or interposer",
+    "Stacked cache (3D V-Cache) with hybrid bonding",
+    "Base die (Foveros) the tiles sit on"
+   ],
+   "numbers": [
+    {
+     "k": "AMD Zen 4/5 core die",
+     "v": "≈ 70 mm², 8 cores, 32 MB of L3"
+    },
+    {
+     "k": "Chiplets in an AMD EPYC server part",
+     "v": "up to ≈ 16 core dies and one I/O die"
+    },
+    {
+     "k": "Energy per bit moved",
+     "v": "≈ under 0.1 pJ on a die, ≈ 0.5 to 2 pJ between chiplets on a substrate, less when stacked"
+    },
+    {
+     "k": "Core-to-core latency across two chiplets",
+     "v": "≈ 70 to over 100 ns, versus ≈ 15 to 30 ns within one chiplet"
+    }
+   ],
+   "links": [
+    "die",
+    "package",
+    "interconnect",
+    "l3",
+    "imc",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "chip-design",
+    "fabrication"
+   ],
+   "examples": [
+    "AMD Ryzen 9 9950X: two Zen 5 CCDs on N4 and a 6 nm IOD",
+    "AMD EPYC 9965: 12 CCDs of 16 Zen 5c cores, 192 cores in total",
+    "Intel Core Ultra (Meteor Lake): compute, graphics, SoC and I/O tiles on a Foveros base die",
+    "Intel Xeon Sapphire Rapids: 4 tiles linked by EMIB bridges",
+    "Apple M2 Ultra: two M2 Max dies joined by UltraFusion"
+   ],
+   "myth": "\"Chiplets trade performance for lower cost\" → above all they make it possible to go beyond the maximum die size, to offer 128 cores and more, and to stack extra cache; the price is higher latency between dies.",
+   "further": [
+    "Naffziger et al., \"Pioneering Chiplet Technology and Design for the AMD EPYC and Ryzen Processor Families\" (ISCA 2021)",
+    "Chips and Cheese, analyses of the Infinity Fabric and Meteor Lake",
+    "UCIe specification"
+   ]
+  },
+  {
+   "id": "branch-predictor",
+   "family": "frontend",
+   "name": "Branch predictor",
+   "line": "The block that guesses, before the code is even read, where the program will jump next, so the core never has to wait.",
+   "what": [
+    "Programs are full of jumps: loops, `if`s, function calls and returns, virtual calls. Roughly one instruction in five to one in ten is a branch. Yet the outcome of a conditional jump is only known near the end of the pipeline, some fifteen cycles after it was read. Rather than wait, the core guesses, and the branch predictor is the block that places that bet, every cycle, at the head of the front-end.",
+    "It answers two questions. Where are the jumps, and where do they go? That is the job of the BTB (a cache of jump targets), organised in several levels like a cache: a small fast level of a few hundred entries and a large one of several thousand. Will this jump be taken? That is the job of the direction predictor: in recent cores, a variant of TAGE, several tables of counters indexed by the jump's address mixed with the history of recent jumps (taken or not), with history lengths that grow geometrically up to hundreds of branches. The table with the longest matching history wins. On top of that sit a return address stack (RAS) for `ret`, and a dedicated predictor for indirect jumps (`jmp rax`, virtual calls).",
+    "The predictor is decoupled from the rest: it fills a queue of addresses to fetch (the FTQ, fetch target queue) that can run several blocks ahead of fetch. It exists because a core with hundreds of instructions in flight only makes sense if it knows which ones come next: without it, it would stall at every jump."
+   ],
+   "focus": "The `total += prix` loop ends with a conditional jump back to the top. The predictor has learned it is almost always taken, so it steers fetch back to the start of the loop without waiting for the comparison. On the last iteration it is wrong once, and the pipeline is flushed.",
+   "avoid": "A miss is expensive: everything started after the jump is thrown away, about 15 to 20 cycles lost and up to hundreds of micro-ops. Unpredictable data (an `if` on a random value) defeats it, hence \"branchless\" coding tricks. Its tables, shared between programs, have also been used as an attack channel (Spectre variant 2, BTI).",
+   "inside": [
+    "Multi-level BTB (addresses of jumps and their targets)",
+    "TAGE- or perceptron-style direction predictor with global history",
+    "Return address stack (RAS) for `ret`",
+    "Indirect jump predictor",
+    "Loop predictor on some cores",
+    "Fetch target queue (FTQ) that decouples prediction from fetch"
+   ],
+   "numbers": [
+    {
+     "k": "Prediction accuracy",
+     "v": "≈ 95 to 99% depending on the code"
+    },
+    {
+     "k": "Cost of a miss",
+     "v": "≈ 12 to 20 cycles on a recent core"
+    },
+    {
+     "k": "BTB entries",
+     "v": "≈ a few thousand to over 10,000 (Zen 5 ≈ 16,000 in its first level, Golden Cove ≈ 12,000)"
+    },
+    {
+     "k": "Return stack",
+     "v": "≈ 30 to 50 entries"
+    }
+   ],
+   "links": [
+    "fetch",
+    "speculation",
+    "pipeline",
+    "uop-cache",
+    "rob"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "security"
+   ],
+   "examples": [
+    "AMD Zen 5: two branch predictions per cycle",
+    "AMD Zen 1: perceptron predictor (a simple neural network), then TAGE from Zen 2 on",
+    "Intel Golden Cove: BTB of about 12,000 entries",
+    "Apple M1 to M4: very large predictors, rarely documented, measured by reverse engineering"
+   ],
+   "myth": "\"An `if` is always expensive\" → a well-predicted jump costs almost nothing; it is the unpredictable one that costs fifteen-odd cycles. Sorting data before a loop can make it several times faster for that reason alone.",
+   "further": [
+    "André Seznec and Pierre Michaud, \"A case for (partially) TAgged GEometric history length branch prediction\" (2006)",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\", chapters on branch prediction",
+    "Chips and Cheese, front-end deep dives on Zen 5 and Golden Cove"
+   ]
+  },
+  {
+   "id": "fetch",
+   "family": "frontend",
+   "name": "Fetch unit",
+   "line": "The stage that reads the bytes of the next instructions from the instruction cache, at the address the predictor picked.",
+   "what": [
+    "Fetch is the first stage of the pipeline. Each cycle it takes an address from the queue filled by the branch predictor, translates it from virtual to physical with the instruction TLB, and reads an aligned block of bytes from the L1 instruction cache: 32 or 64 bytes depending on the core. In parallel it checks whether those instructions have already been decoded and sit in the micro-op cache; if so, the decoder is bypassed.",
+    "The bytes go into an instruction buffer. On x86, instructions are 1 to 15 bytes long and packed back to back: a pre-decode stage first finds their boundaries (where each one starts, where the prefixes are) before handing them to the decoders. On ARM64 every instruction is 4 bytes, so a 32-byte block holds exactly 8.",
+    "When the instruction is not in the L1i, fetch sends the request to L2, and an instruction prefetcher often reads the following lines ahead. Thanks to the predictor's target queue, fetch can even issue those requests several blocks early (prediction-directed prefetch), which hides part of the cache misses in large programs such as browsers or databases."
+   ],
+   "focus": "For `add rax, [rbx+8]`, fetch translates the code address through the instruction TLB, then reads a 32-byte block from the L1 instruction cache. That block holds the add and its neighbours in the loop, of different lengths, packed back to back.",
+   "avoid": "A jump in the middle of a block wastes the rest of it, and a taken jump often costs a one-cycle \"bubble\". Big programs with scattered code (servers, browsers) overflow the L1i and the BTB: the front-end becomes the bottleneck, a situation called \"front-end bound\".",
+   "inside": [
+    "Address queue fed by the predictor (FTQ)",
+    "Instruction TLB (iTLB)",
+    "L1 instruction cache and its tags",
+    "Instruction prefetcher",
+    "Length pre-decode (x86) and instruction buffer"
+   ],
+   "numbers": [
+    {
+     "k": "Bandwidth",
+     "v": "≈ 32 to 64 bytes read per cycle"
+    },
+    {
+     "k": "L1 instruction cache",
+     "v": "≈ 32 KB (Zen 4/5, Golden Cove), 64 KB (Lion Cove), ≈ 192 KB (Apple performance cores)"
+    },
+    {
+     "k": "Instruction length",
+     "v": "1 to 15 bytes on x86-64; always 4 bytes on ARM64"
+    },
+    {
+     "k": "L1i latency",
+     "v": "≈ 3 to 5 cycles, hidden by decoupling from the predictor"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "decoder",
+    "uop-cache",
+    "l1",
+    "tlb",
+    "isa"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Lion Cove: L1 instruction cache raised to 64 KB",
+    "AMD Zen 5: two 32-byte blocks fetched per cycle",
+    "Apple M1: 192 KB L1 instruction cache on the Firestorm cores",
+    "ARM Neoverse V2: fetch decoupled from the predictor"
+   ],
+   "further": [
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter on instruction-level parallelism",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\"",
+    "Intel, \"Intel 64 and IA-32 Architectures Optimization Reference Manual\", front-end section"
+   ]
+  },
+  {
+   "id": "decoder",
+   "family": "frontend",
+   "name": "Decoder",
+   "line": "The block that translates the program's instructions into simple micro-operations the rest of the core knows how to run.",
+   "what": [
+    "x86-64 instructions are rich and irregular: one of them can read memory, compute and write the result. The execution engine only handles micro-operations (µops), each doing one thing: a load, an add, a store. The decoder does the translation, and it is where the complexity of the ISA gets paid for.",
+    "It is made of several decoders side by side (4 to 8 on x86, up to about 10 on Apple cores). On x86 the hard part is variable length: you have to know where one instruction ends to find the next, hence pre-decode, boundary bits stored alongside the cache, and on Zen 5 two decode clusters working on two different blocks. Common instructions produce 1 or 2 µops; the rare complex ones (`rep movsb`, `cpuid`, legacy divisions) are read from a microcode ROM that streams out a long sequence of µops.",
+    "The decoder also does the opposite of splitting: fusion. A compare followed by a conditional jump (`cmp` + `jne`) becomes a single µop (macro-fusion), and a load followed by an add can travel as one µop up to the scheduler (micro-fusion). The resulting µops go to the µop queue, and often into the µop cache as well so the work is not redone."
+   ],
+   "focus": "The decoder finds where `add rax, [rbx+8]` starts and splits it into two µops: a load from `rbx+8`, then an add into `rax`. It also stores them in the micro-op cache, so on later iterations of the loop this work is skipped.",
+   "avoid": "x86 decoding costs area and power, and limits width: decoding 8 variable-length instructions per cycle is much harder than decoding 8 four-byte ones. Microcoded instructions are slow and often block the other decoders while they stream out.",
+   "inside": [
+    "Length and prefix pre-decode (x86)",
+    "Several simple decoders in parallel",
+    "Complex decoder and microcode ROM (MSROM)",
+    "Macro-fusion logic (`cmp` + jump)",
+    "Micro-op queue toward rename"
+   ],
+   "numbers": [
+    {
+     "k": "Width",
+     "v": "≈ 4 to 8 instructions per cycle on x86 (Zen 4: 4, Golden Cove: 6, Lion Cove: 8); ≈ 8 to 10 on Apple M"
+    },
+    {
+     "k": "µops per instruction",
+     "v": "≈ 1 on average; tens or more for microcoded instructions"
+    },
+    {
+     "k": "Stages",
+     "v": "≈ 3 to 5 cycles from fetch to µops out"
+    }
+   ],
+   "links": [
+    "isa",
+    "uop-cache",
+    "fetch",
+    "rename",
+    "pipeline"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove: 6 decoders, after years at 4",
+    "AMD Zen 5: two clusters of 4 decoders, each on one thread or one branch path",
+    "Apple M1: 8-wide decode, M4 about 10",
+    "Intel Gracemont (E-core): two clusters of 3 decoders and no µop cache"
+   ],
+   "myth": "\"An x86 processor runs x86\" → inside, a modern x86 core runs micro-operations close to a RISC architecture; x86 only exists in the front-end, up to the decoder.",
+   "further": [
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\"",
+    "uops.info: measured tables of µops and latencies for every x86 instruction",
+    "Chips and Cheese, \"Zen 5's 2-Ahead Branch Predictor Unit\""
+   ]
+  },
+  {
+   "id": "uop-cache",
+   "family": "frontend",
+   "name": "Micro-op cache",
+   "line": "A small cache that keeps already decoded instructions, so the core does not have to decode them a second time.",
+   "what": [
+    "Decoding x86 costs power and limits throughput. Yet most time is spent in loops that go over the same instructions again and again. The µop cache (Intel calls it the DSB, Decoded Stream Buffer; AMD the op cache) keeps the result of decoding: when fetch hits in it, µops come straight out and the decoders stay idle.",
+    "It is not indexed like a data cache. Its entries correspond to windows of code (for example 32 or 64 aligned bytes) and each line holds a few µops along with their immediates and the end address. One window can take several lines. It is inclusive of the L1i: when a line of instructions is evicted from the L1i, its µops are invalidated. It delivers more µops per cycle than the decoders (6 to 12 depending on the core).",
+    "The front-end switches between two paths: the \"decode\" path (L1i then decoders) and the \"µop cache\" path. Switching costs a few cycles. Fixed-length ARM cores need it less: ARM even removed it from some recent Cortex cores, because decoding 4-byte instructions is simple enough to redo every time."
+   ],
+   "focus": "On the first iteration of the loop, the two µops of `add rax, [rbx+8]` come out of the decoder and are written into the µop cache. On the millions of iterations that follow, they come straight from there, faster and for less energy.",
+   "avoid": "It is small: hot code that is too big or too scattered does not fit and falls back to the slower decoder. Some alignment rules mean the same loop runs faster or slower depending on the address it lands at.",
+   "inside": [
+    "Lines of a few µops, tagged by code address",
+    "Set-associative organisation, inclusive of the L1i",
+    "Immediates and displacements stored with the µops",
+    "Switching logic between decoder path and cache path",
+    "µop queue (and a loop detector on some cores)"
+   ],
+   "numbers": [
+    {
+     "k": "Capacity",
+     "v": "≈ 4,000 µops (Golden Cove) to ≈ 6,000 to 7,000 (Zen 4, Zen 5)"
+    },
+    {
+     "k": "Throughput",
+     "v": "≈ 6 to 12 µops per cycle depending on the core"
+    },
+    {
+     "k": "Hit rate",
+     "v": "often ≈ 80% or more on loop-heavy code, much less on big server workloads"
+    }
+   ],
+   "links": [
+    "decoder",
+    "fetch",
+    "l1",
+    "branch-predictor",
+    "rename"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Sandy Bridge (2011): first DSB of the Core family, ≈ 1,500 µops",
+    "AMD Zen 4: op cache of ≈ 6,750 µops, 9 per cycle",
+    "AMD Zen 5: two outputs, up to 12 µops per cycle",
+    "ARM Cortex-A715: macro-op cache removed, since ARM64 decoding is simple enough"
+   ],
+   "further": [
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\", µop cache sections",
+    "Intel, \"Intel 64 and IA-32 Architectures Optimization Reference Manual\", DSB chapter",
+    "Chips and Cheese, deep dives on Golden Cove and Zen 4"
+   ]
+  },
+  {
+   "id": "isa",
+   "family": "frontend",
+   "name": "Instruction set (ISA)",
+   "line": "The list of instructions and registers a processor promises to understand: the contract between software and hardware.",
+   "what": [
+    "The ISA defines what a compiled program sees: the registers (16 general-purpose 64-bit registers on x86-64, 31 on ARM64, 32 on RISC-V), the instructions and their byte encoding, the addressing modes (`[rbx+8]`: register plus offset), the memory model, exceptions and privilege levels. It says nothing about how the core runs them: that is the microarchitecture's job.",
+    "Two encoding families stand apart. x86-64 (CISC) has instructions of 1 to 15 bytes, accumulated since 1978, and many of them can read memory and compute at once. ARM64 and RISC-V (RISC) have 4-byte instructions (2 in RISC-V's compressed form), and only loads and stores touch memory. On top of the base, extensions pile up: SSE, AVX2 and AVX-512 for vector math, AES-NI and SHA for cryptography, and NEON and SVE on ARM.",
+    "This contract is what lets the same binary run on a 2004 Pentium 4 and on a Zen 5, two cores with nothing in common inside. The price is compatibility: an ISA almost never drops instructions, and the decoder must keep understanding the oldest ones."
+   ],
+   "focus": "`add rax, [rbx+8]` is a single 4-byte x86-64 instruction that reads memory and then adds. On ARM64 the compiler would have written two separate instructions, `ldr` then `add`: inside the core, both end up as two µops.",
+   "avoid": "A frozen ISA carries its old choices: only 16 registers on x86-64 (32 with Intel's announced APX extension), irregular encodings, rare instructions nobody uses but everyone must keep. Recent extensions (AVX-512) are not present everywhere: a binary has to check what the processor supports before using them.",
+   "inside": [
+    "Registers visible to the program",
+    "Instructions and their binary encoding",
+    "Memory addressing modes",
+    "Extensions (vector, cryptography, virtualisation)",
+    "Memory model, exceptions and privilege levels"
+   ],
+   "numbers": [
+    {
+     "k": "General-purpose registers",
+     "v": "16 (x86-64), 31 (ARM64), 32 (RISC-V)"
+    },
+    {
+     "k": "Instruction size",
+     "v": "1 to 15 bytes (x86-64); 4 bytes (ARM64); 2 or 4 bytes (RISC-V)"
+    },
+    {
+     "k": "Number of instructions",
+     "v": "≈ over a thousand mnemonics on x86-64 with its extensions; ≈ 50 in RISC-V's RV64I base"
+    }
+   ],
+   "links": [
+    "decoder",
+    "fetch",
+    "register-file",
+    "vector-unit",
+    "uop-cache"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "architecture:abstraction"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "x86-64: Intel Core, AMD Ryzen and EPYC",
+    "ARM64 (AArch64): Apple M, Qualcomm Snapdragon, AWS Graviton",
+    "RISC-V: open ISA, SiFive, microcontroller chips",
+    "Rosetta 2: translates x86-64 into ARM64 on Macs"
+   ],
+   "myth": "\"RISC is fast, CISC is slow\" → since the late 1990s, x86 cores split their instructions into RISC-style µops; the ISA mostly weighs on the decoder and on power, far less than the microarchitecture weighs on speed.",
+   "further": [
+    "Patterson & Hennessy, \"Computer Organization and Design\" (ARM and RISC-V editions)",
+    "\"Intel 64 and IA-32 Architectures Software Developer's Manual\", volume 2",
+    "The RISC-V specification (riscv.org)"
+   ]
+  },
+  {
+   "id": "rename",
+   "family": "backend",
+   "name": "Register renaming",
+   "line": "The step that gives every result a fresh physical register, so instructions with no real link no longer wait on each other.",
+   "what": [
+    "With only 16 registers, a program keeps reusing the same names: `rax` can hold a price on one line and a counter three lines later. For the hardware, that reuse creates false conflicts: an instruction writing `rax` would have to wait until every instruction reading the old `rax` is done. Renaming removes those false conflicts by separating \"architectural\" registers (the ISA's) from physical registers, of which there are many more.",
+    "The block keeps an alias table (RAT): for each architectural register, the number of the physical register holding its latest value. For every µop it looks up where its sources are, takes a free physical register from a free list for its destination, and updates the table. It must do this for 6 to 8 µops per cycle, accounting for dependencies between them inside the same group. It also reserves each µop's slot in the ROB and, for memory accesses, in the load and store queues.",
+    "Renaming also performs a few free optimisations: `mov rax, rbx` can be executed with no computation, just by pointing `rax` at the same physical register (move elimination), and `xor eax, eax` is recognised as a dependency-free zeroing. After a misprediction, the table is restored from copies (checkpoints) to return to the state before the jump."
+   ],
+   "focus": "Renaming assigns the new `rax`, the result of the add, a free physical register, say p87, and records that the source `rbx` lives in some other physical register. Each µop also gets its slot, in order, in the ROB.",
+   "avoid": "It is one of the narrowest points in the core: everything goes through it in order, and its width caps the core's. When free physical registers, ROB slots or queue entries run out, it stalls, and the whole front-end with it.",
+   "inside": [
+    "Register alias table (RAT)",
+    "Free list of physical registers",
+    "Dependency check within a group",
+    "Move and zero-idiom elimination",
+    "Table copies for rolling back (checkpoints)",
+    "Allocation of ROB and memory queue slots"
+   ],
+   "numbers": [
+    {
+     "k": "Width",
+     "v": "≈ 6 to 8 µops per cycle (Zen 4: 6, Zen 5 and Lion Cove: 8, Apple M: ≈ 8 to 10)"
+    },
+    {
+     "k": "Registers",
+     "v": "16 integer names on x86-64 for ≈ 200 to 300 physical integer registers"
+    },
+    {
+     "k": "Cost of an eliminated `mov`",
+     "v": "0 execution cycles, no execution unit"
+    }
+   ],
+   "links": [
+    "register-file",
+    "rob",
+    "scheduler",
+    "out-of-order",
+    "decoder",
+    "load-store"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "IBM System/360 Model 91 (1967): an early form of renaming, Tomasulo's algorithm",
+    "Intel Pentium Pro (1995): first x86 with renaming and out-of-order execution",
+    "AMD Zen 5: renames 8 µops per cycle",
+    "Intel Golden Cove: eliminates `mov`s and some adds at rename"
+   ],
+   "myth": "\"More ISA registers always means faster\" → renaming gives the core hundreds of physical registers whatever the number of names; ISA registers mostly save the compiler from spilling values to memory.",
+   "further": [
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", section on Tomasulo and renaming",
+    "Shen & Lipasti, \"Modern Processor Design: Fundamentals of Superscalar Processors\"",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\""
+   ]
+  },
+  {
+   "id": "rob",
+   "family": "backend",
+   "name": "Reorder buffer (ROB)",
+   "line": "The logbook that records every instruction in program order, so the core can run them out of order and commit them in order.",
+   "what": [
+    "The ROB is a large circular queue. At rename, each µop gets an entry, in exact program order. The entry records the architectural register written, the old physical register to free later, the status (waiting, done, raised an exception) and, for jumps, whether they were mispredicted. Meanwhile the µops run in any order in the execution engine.",
+    "At the other end, retirement (or \"commit\") walks the head of the queue: it retires finished µops in order, several per cycle. Retiring means making the result official: the \"committed\" alias table is updated, the old physical register is freed, and stores may finally write to the cache. If the head µop raised an exception (page fault, divide by zero) or was a mispredicted jump, everything after it is thrown away and the core restarts from a clean state, as if instructions had run one by one.",
+    "Its size sets the window of instructions in flight: with 500 entries, the core can keep running hundreds of independent instructions while a load waits on RAM. It is the most direct measure of a core's ability to hide memory latency."
+   ],
+   "focus": "The two µops of `add rax, [rbx+8]` enter the ROB at rename. Once the load and the add are done and every earlier instruction has retired, the ROB retires them: p87 then truly becomes the program's `rax` and the old register is freed.",
+   "avoid": "A full ROB stops the whole front-end: that is what happens when a cache miss to RAM blocks the head of the queue for hundreds of cycles. Growing it costs area and power, and means growing the physical registers and memory queues too.",
+   "inside": [
+    "Circular queue of entries, one per µop, in program order",
+    "Status of each entry (waiting, done, exception)",
+    "Head (retire) and tail (allocate) pointers",
+    "Retirement logic for several µops per cycle",
+    "Flush mechanism on exception or misprediction"
+   ],
+   "numbers": [
+    {
+     "k": "Entries",
+     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), ≈ 500 to 580 (Golden Cove, Lion Cove), ≈ 600 or more measured on Apple M"
+    },
+    {
+     "k": "Retirement",
+     "v": "≈ 6 to 8 µops per cycle on x86, more on Apple M"
+    },
+    {
+     "k": "History",
+     "v": "≈ 40 entries on the Pentium Pro (1995)"
+    }
+   ],
+   "links": [
+    "rename",
+    "out-of-order",
+    "speculation",
+    "register-file",
+    "load-store",
+    "scheduler"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove: 512 entries",
+    "AMD Zen 5: 448 entries",
+    "Intel Lion Cove: 576 entries",
+    "Apple M1 Firestorm: ≈ 630 entries measured by reverse engineering"
+   ],
+   "myth": "\"The core runs instructions in program order\" → it runs them out of order, but the ROB commits them in order: the program cannot tell the difference, except through timing and the traces left in caches.",
+   "further": [
+    "Henry Wong, \"Measuring Reorder Buffer Capacity\" (blog.stuffedcow.net, 2013)",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter 3",
+    "Chips and Cheese, measurements of reordering windows"
+   ]
+  },
+  {
+   "id": "scheduler",
+   "family": "backend",
+   "name": "Scheduler",
+   "line": "The waiting room where micro-operations wait for their operands, and leave for an execution unit as soon as they are ready.",
+   "what": [
+    "After rename, each µop enters a scheduler (also called a reservation station or issue queue). Each entry holds the operation, the physical register numbers of its sources and two \"ready\" bits. The µop does not leave in program order, but as soon as both sources are available and a suitable execution unit is free.",
+    "Two circuits run every cycle. Wakeup: when a µop is about to produce a result, it broadcasts its destination register to every entry, which compare it against their sources and turn \"ready\". Select: among ready µops, an arbiter picks one per execution port, usually the oldest. For two dependent adds to run back to back with no gap, wakeup and select must fit in a single cycle, which makes this one of the most timing-critical circuits in the core.",
+    "Recent cores have several schedulers, each in front of a few ports: one per group of integer ALUs at AMD, separate schedulers for loads, stores and vector math. For loads, the scheduler bets they will hit in L1 and wakes dependent µops early; if it loses the bet, it has to reissue them (replay)."
+   ],
+   "focus": "The load from `[rbx+8]` leaves as soon as a load unit is free. The add waits for its operand in the scheduler; meanwhile, instructions further down the program that depend on nothing go ahead of it.",
+   "avoid": "Wakeup logic compares every result against every entry: its area and power grow fast with the number of entries, hence schedulers of a few dozen entries each. A full scheduler stalls rename even if the ROB has room.",
+   "inside": [
+    "Entries with operation, sources and \"ready\" bits",
+    "Wakeup logic (comparators on result tags)",
+    "Per-port select logic, often oldest first",
+    "Issue ports to the execution units",
+    "Replay mechanism when a bet fails"
+   ],
+   "numbers": [
+    {
+     "k": "Entries",
+     "v": "≈ 100 to 200 in total, split into several queues of a few dozen"
+    },
+    {
+     "k": "Issue ports",
+     "v": "≈ 10 to 16 depending on the core (Golden Cove: 12)"
+    },
+    {
+     "k": "Wakeup + select",
+     "v": "1 cycle to chain two dependent operations"
+    }
+   ],
+   "links": [
+    "out-of-order",
+    "rename",
+    "alu",
+    "load-store",
+    "vector-unit",
+    "rob"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "circuits"
+   ],
+   "examples": [
+    "Intel Golden Cove: unified scheduler of ≈ 97 entries for math, plus memory queues",
+    "AMD Zen 4: four integer schedulers of about 24 entries each",
+    "AMD Zen 5: a unified 88-entry integer scheduler",
+    "Tomasulo (IBM 360/91, 1967): the first reservation stations"
+   ],
+   "further": [
+    "R. M. Tomasulo, \"An Efficient Algorithm for Exploiting Multiple Arithmetic Units\" (IBM Journal, 1967)",
+    "Shen & Lipasti, \"Modern Processor Design\"",
+    "Chips and Cheese, back-end deep dives on Zen 5"
+   ]
+  },
+  {
+   "id": "alu",
+   "family": "backend",
+   "name": "Arithmetic logic unit (ALU)",
+   "line": "The circuit that actually does integer math: additions, subtractions, comparisons, bitwise operations, shifts.",
+   "what": [
+    "An ALU takes two 64-bit numbers and an operation code, and returns a 64-bit result plus flags (zero, negative, carry, overflow). Inside, several circuits work in parallel on the same inputs: a fast adder (also used to subtract and compare), a logic block for AND, OR, XOR, and a barrel shifter for shifts and rotates. A multiplexer picks the right output for the operation.",
+    "A modern core has 4 to 6 of them, each behind a scheduler port. They are not all identical: all of them do adds and logic in 1 cycle, but only some have a multiplier (about 3 cycles, pipelined) or a divider (10 to 20 cycles or more, not pipelined), and only one or two execute jumps. A core spends little area on ALUs: it is the structures around them, built to keep them fed, that are huge.",
+    "Results do not go back through the register file: a bypass network sends them straight to the ALU inputs on the next cycle. Without it, two dependent adds could not run one cycle apart. That network, with its long wires, often costs more than the ALUs themselves."
+   ],
+   "focus": "The add of `add rax, [rbx+8]` goes to one of the ALUs. Both operands arrive over the bypass network: the loaded value and the old `rax`. The result is written to p87 one cycle later and wakes the µops waiting for it.",
+   "avoid": "Adding ALUs only helps if the code has enough independent operations: a long chain of dependent adds uses only one. Each extra ALU grows the bypass network and the number of register file ports.",
+   "inside": [
+    "Fast adder (carry-lookahead)",
+    "Logic block (AND, OR, XOR, NOT)",
+    "Barrel shifter",
+    "Multiplier and divider on some ALUs only",
+    "Branch unit on one or two ALUs",
+    "Bypass network back to the inputs"
+   ],
+   "numbers": [
+    {
+     "k": "Count",
+     "v": "≈ 4 to 6 integer ALUs per core (Zen 4: 4, Golden Cove: 5, Zen 5 and Lion Cove: 6)"
+    },
+    {
+     "k": "Latency",
+     "v": "add and logic: 1 cycle; multiply: ≈ 3 cycles; 64-bit divide: ≈ 10 to 20 cycles or more"
+    },
+    {
+     "k": "Length of a cycle",
+     "v": "≈ 0.2 to 0.3 ns at 4 or 5 GHz"
+    }
+   ],
+   "links": [
+    "adder",
+    "scheduler",
+    "register-file",
+    "vector-unit",
+    "superscalar"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "AMD Zen 5: 6 integer ALUs",
+    "Intel Golden Cove: 5 integer ALUs",
+    "Apple M1 Firestorm: 6 integer ALUs",
+    "Intel 4004 (1971): a 4-bit ALU on a 2,300-transistor chip"
+   ],
+   "further": [
+    "Harris & Harris, \"Digital Design and Computer Architecture\", chapter on arithmetic blocks",
+    "Nand2Tetris: building an ALU from NAND gates",
+    "Agner Fog, \"Instruction tables\": latencies and throughputs per instruction"
+   ]
+  },
+  {
+   "id": "vector-unit",
+   "family": "backend",
+   "name": "Vector unit (SIMD)",
+   "line": "The units that apply the same operation to several numbers at once, and that also do all floating-point math.",
+   "what": [
+    "SIMD means \"single instruction, multiple data\". A 256-bit vector register holds, for example, 8 32-bit numbers or 4 64-bit numbers, and a single AVX2 instruction adds them all at once. x86-64 has 128-bit (SSE), 256-bit (AVX2) and 512-bit (AVX-512) registers; ARM has NEON (128 bits) and SVE, whose width depends on the core.",
+    "The vector domain is almost a second back-end: its own register file (hundreds of 256- or 512-bit entries), its own scheduler and its own units. It holds FMAs (`a×b+c` in one operation, ≈ 4 cycles), adders, shuffle units that rearrange elements, conversion units and, on some cores, AES blocks. It is also where ordinary floating-point math runs, one number at a time.",
+    "It is by far the widest part of the core: a 512-bit datapath needs huge wiring and a lot of power. Hence different choices: Zen 4 runs AVX-512 as two 256-bit halves, Zen 5 has a true 512-bit datapath on its desktop and server parts, and Intel has disabled AVX-512 on its recent consumer chips."
+   ],
+   "focus": "As written, `add rax, [rbx+8]` adds one price at a time. Vectorised with AVX2, the loop would have loaded and added eight 32-bit prices at once in a 256-bit register.",
+   "avoid": "Data must be laid out contiguously and the loop free of awkward dependencies for the compiler to vectorise it. Wide units draw a lot of power: some Intel processors used to lower their clock during AVX-512. Mixing SSE and AVX carelessly can also incur penalties.",
+   "inside": [
+    "Vector register file (128 to 512 bits per register)",
+    "FMA units (fused multiply-add)",
+    "Vector adders and comparators",
+    "Shuffle and permute units",
+    "Conversion, divide and square-root units",
+    "Mask registers (AVX-512, SVE)"
+   ],
+   "numbers": [
+    {
+     "k": "Width",
+     "v": "128 bits (SSE, NEON); 256 bits (AVX2); 512 bits (AVX-512)"
+    },
+    {
+     "k": "FMA latency",
+     "v": "≈ 4 cycles, with 2 FMAs issued per cycle on big cores"
+    },
+    {
+     "k": "Single-precision throughput",
+     "v": "≈ 32 to 64 floating-point operations per cycle per core"
+    },
+    {
+     "k": "Vector registers",
+     "v": "32 visible AVX-512 registers; ≈ 200 to 350 physical"
+    }
+   ],
+   "links": [
+    "alu",
+    "register-file",
+    "scheduler",
+    "load-store",
+    "isa"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware:npu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Zen 5: AVX-512 with a full 512-bit datapath",
+    "AMD Zen 4: AVX-512 run in two 256-bit passes",
+    "Intel Sapphire Rapids: AVX-512 plus AMX for matrix math",
+    "Apple M: 4 128-bit NEON units per performance core",
+    "Fujitsu A64FX: 512-bit SVE"
+   ],
+   "myth": "\"Floating point is a separate unit, the coprocessor\" → that was true in the 8087 days; today scalar floating-point math goes through the same vector units as SIMD.",
+   "further": [
+    "Intel, \"Intel Intrinsics Guide\"",
+    "Agner Fog, \"Optimizing software in C++\", chapter on vectorisation",
+    "Chips and Cheese, analyses of AVX-512 on Zen 4 and Zen 5"
+   ]
+  },
+  {
+   "id": "load-store",
+   "family": "backend",
+   "name": "Load-store unit",
+   "line": "The units that compute memory addresses, read data from the cache and write results back, while keeping accesses in the right order.",
+   "what": [
+    "Every memory access goes through here. An AGU computes `base + index × scale + offset`, the data TLB translates it to a physical address, and the L1 data cache is read in parallel with the translation. A loaded value arrives in 4 to 5 cycles when it is in L1. Recent cores do 3 or 4 loads and 2 stores per cycle.",
+    "Two large queues track accesses in flight. The load queue and the store queue keep each access in program order. A store only writes to the cache after it retires: until then its value stays in the store queue, and a younger load to the same address picks it up straight from there (store-to-load forwarding). When a load goes ahead of a store whose address is not yet known, the core bets they do not overlap; a memory dependence predictor learns when that bet fails.",
+    "When L1 does not have the data, miss registers (MSHRs, or fill buffers) track each line requested from L2, so other accesses can keep going meanwhile. The number of misses in flight limits a single core's memory bandwidth."
+   ],
+   "focus": "For `[rbx+8]`, the unit computes the address, translates it through the data TLB and reads 8 bytes from the L1 data cache, already filled by the prefetcher. The price arrives in four or five cycles and goes straight to the waiting add.",
+   "avoid": "A lost memory bet (a load that went ahead of a store to the same address) flushes the pipeline like a branch misprediction. Accesses that straddle two cache lines, or that hit unsupported forwarding cases, cost tens of cycles.",
+   "inside": [
+    "Address generation units (AGU)",
+    "Data TLB",
+    "Load queue and store queue",
+    "Store-to-load forwarding",
+    "Memory dependence predictor",
+    "Miss status registers (MSHR) toward L2"
+   ],
+   "numbers": [
+    {
+     "k": "Accesses per cycle",
+     "v": "≈ 3 to 4 loads and 2 stores (Golden Cove: 3 + 2, Zen 5: up to 4 accesses)"
+    },
+    {
+     "k": "L1 load latency",
+     "v": "≈ 4 to 5 cycles"
+    },
+    {
+     "k": "Queues",
+     "v": "≈ 90 to 200 loads and ≈ 60 to 120 stores in flight"
+    },
+    {
+     "k": "Concurrent misses to L2",
+     "v": "≈ 16 to 24 lines"
+    }
+   ],
+   "links": [
+    "l1",
+    "tlb",
+    "rob",
+    "scheduler",
+    "coherence",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Golden Cove: 3 loads and 2 stores per cycle",
+    "AMD Zen 5: 4 memory accesses per cycle, at most 2 of them stores",
+    "Apple M1: up to 3 loads per cycle, queues of over 100 entries",
+    "Spectre v4 (Speculative Store Bypass): an attack on the load-ahead-of-store bet"
+   ],
+   "further": [
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\", sections on memory access",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007)",
+    "AMD, \"Software Optimization Guide for the AMD Zen 4 Microarchitecture\""
+   ]
+  },
+  {
+   "id": "register-file",
+   "family": "backend",
+   "name": "Register file",
+   "line": "The tiny, ultra-fast memory at the heart of the execution engine that holds every value being computed.",
+   "what": [
+    "The physical register file holds the values of all renamed registers: both the ones the program sees (`rax`, `rbx`...) and every temporary version belonging to instructions in flight. A recent core has one file for integers (≈ 200 to 300 64-bit registers) and another for vectors and floating point (≈ 200 to 350 registers of 256 or 512 bits), plus small files for flags and masks.",
+    "What sets it apart is the number of ports. An ALU reads two sources and writes one result; with 6 ALUs, 3 loads and 2 stores working in the same cycle, you need on the order of 15 read ports and 8 write ports. Every port adds wires and transistors to every cell: a register file's area grows roughly with the square of its port count. Designers therefore split it into copies or banks, and rely on the bypass network so that most operands are never read from the file.",
+    "It is built from memory cells close to SRAM, but with more transistors per bit because of the many ports. It must answer in a fraction of a cycle: it is one of the hottest structures in the core."
+   ],
+   "focus": "The add's result is written to physical register p87. Until the instruction retires it is only a provisional version; after retirement, p87 is the official `rax`, and `rax`'s old physical register goes back to the free list.",
+   "avoid": "More physical registers allow more instructions in flight, but a bigger file is slower and hungrier. Its size, as much as the ROB's, limits the out-of-order window.",
+   "inside": [
+    "Physical integer register file",
+    "Vector and floating-point register file",
+    "Flag and mask registers",
+    "Multiple read and write ports",
+    "Bypass network that saves reads"
+   ],
+   "numbers": [
+    {
+     "k": "Physical integer registers",
+     "v": "≈ 220 to 300 on recent x86 (Zen 4: 224, Golden Cove: 280); ≈ 380 measured on Apple M1"
+    },
+    {
+     "k": "Physical vector registers",
+     "v": "≈ 190 to 350 of 256 or 512 bits"
+    },
+    {
+     "k": "Ports",
+     "v": "≈ 10 to 20 reads and 6 to 10 writes per cycle, often split into banks"
+    }
+   ],
+   "links": [
+    "rename",
+    "rob",
+    "alu",
+    "vector-unit",
+    "flip-flop",
+    "sram-cell"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove: 280 physical integer registers",
+    "AMD Zen 5: 240 integer registers, 384 512-bit vector registers",
+    "Apple M1 Firestorm: ≈ 380 integer registers measured",
+    "Alpha 21264 (1998): integer register file duplicated into two copies"
+   ],
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on multiported memories",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\"",
+    "Chips and Cheese, measurements of physical registers per core"
+   ]
+  },
+  {
+   "id": "smt",
+   "family": "backend",
+   "name": "Simultaneous multithreading (SMT)",
+   "line": "The technique that runs two threads on the same core, to keep busy the units one thread leaves idle.",
+   "what": [
+    "A single thread rarely uses all the units of a wide core: it waits on memory, hits a misprediction, or lacks independent instructions. SMT (Hyper-Threading at Intel) presents two \"logical\" cores per physical core to the system: both threads share the ALUs, the caches and the predictor, and their µops mix in the scheduler every cycle.",
+    "Only the visible state needs duplicating: two sets of architectural registers (two alias tables), two program counters, two return stacks. The big structures are shared in three ways: split in half (ROB, memory queues on some cores), shared dynamically (scheduler, physical registers, caches), or taken in turns (fetch and decode, which alternate between threads). When only one thread runs, it gets everything.",
+    "The gain depends on the code: none or negative on compute that already saturates the units, 10 to 30% on servers that often wait on memory. The area cost is small, a few percent of the core."
+   ],
+   "focus": "While `add rax, [rbx+8]` waits for a price that is not in cache, the core's second thread, say the JavaScript of another tab, keeps sending its µops to the same ALUs.",
+   "avoid": "The two threads share caches and units: each runs slower alone, and a program can observe its neighbour's activity through timing, which has been used as an attack channel (PortSmash, MDS). Some systems and clouds disable it to isolate tenants; Intel dropped it from its consumer Lion Cove cores.",
+   "inside": [
+    "Two program counters and two alias tables",
+    "Per-thread partitioned structures (ROB, queues on some cores)",
+    "Shared structures (scheduler, physical registers, caches, ALUs)",
+    "Fetch and decode arbitration between threads",
+    "Thread tags in the TLBs and the predictor"
+   ],
+   "numbers": [
+    {
+     "k": "Threads per core",
+     "v": "2 on x86; 4 or 8 on IBM POWER"
+    },
+    {
+     "k": "Throughput gain",
+     "v": "≈ 0 to 30% depending on the code, sometimes negative"
+    },
+    {
+     "k": "Area cost",
+     "v": "≈ a few percent of the core"
+    }
+   ],
+   "links": [
+    "core",
+    "rob",
+    "scheduler",
+    "rename",
+    "fetch"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Intel Pentium 4 (2002): first consumer Hyper-Threading",
+    "AMD Zen 1 to Zen 5: 2-way SMT",
+    "IBM POWER10: up to 8 threads per core",
+    "Apple M and Intel Lion Cove (Lunar Lake, Arrow Lake): no SMT"
+   ],
+   "myth": "\"8 cores and 16 threads is like 16 cores\" → the two threads of a core share the same units; the second brings a few tens of percent at best, not double.",
+   "further": [
+    "Tullsen, Eggers and Levy, \"Simultaneous Multithreading: Maximizing On-Chip Parallelism\" (ISCA 1995)",
+    "Marr et al., \"Hyper-Threading Technology Architecture and Microarchitecture\" (Intel Technology Journal, 2002)",
+    "Chips and Cheese, analyses of SMT sharing on Zen"
+   ]
+  },
+  {
+   "id": "l1",
+   "family": "memory",
+   "name": "L1 caches (instruction and data)",
+   "line": "The two smallest and fastest memories of a core, right next to the execution units: one holds the code about to run, the other the data it reads and writes.",
+   "what": [
+    "Each core has two first-level caches: the L1 instruction cache (L1i), read by the fetch unit, and the L1 data cache (L1d), read and written by the load-store unit. They are split so the front-end and the back-end can use them in the same cycle without getting in each other's way. They are built from SRAM cells and hold only a few dozen kilobytes, because the bigger a cache gets, the slower it gets.",
+    "Inside, memory is stored as 64-byte lines grouped into sets of 8 to 12 slots (ways). An address is cut into three pieces: the low 6 bits pick the byte within the line, the next bits pick the set, and the rest is the tag, compared in parallel against the tags of every way in the set. To save time, the cache reads the set using the virtual address while the TLB translates it, and compares the physical tag at the end (a so-called VIPT cache). The L1d adds ports for several loads and stores per cycle, a buffer of outstanding misses (MSHRs, fill buffers) so it keeps serving hits while a line is missing, and works write-back: a modified line only goes down to L2 when it is evicted.",
+    "The L1 exists because a 4 GHz core consumes data every fraction of a nanosecond: even the L2, about fifteen cycles away, would be too slow for every load. In a typical loop, more than 90 % of accesses find their line in L1."
+   ],
+   "focus": "Fetch reads the bytes of `add rax, [rbx+8]` from the L1i, then the load unit reads the 8 bytes at `[rbx+8]` from the L1d in 4 to 5 cycles. On the first pass the line is missing and the request goes down to L2, L3 and RAM; on later iterations everything is served from L1.",
+   "avoid": "Its small size is deliberate: a bigger or more associative L1 would be slower and burn more power. Data that does not fit (large arrays read at random) pays the L2 latency or worse. Addresses spaced by a large power of two land in the same set and can evict each other (set conflicts).",
+   "inside": [
+    "Data array in SRAM, 64-byte lines",
+    "Tag array and state bits (valid, dirty, coherence state)",
+    "Parallel comparators across all the ways of a set",
+    "Read and write ports (2 to 4 loads per cycle on the data side)",
+    "Outstanding miss buffer (fill buffers / MSHRs)",
+    "Replacement logic (pseudo-LRU)"
+   ],
+   "numbers": [
+    {
+     "k": "L1d size",
+     "v": "≈ 32 to 48 KB per core (Zen 4: 32 KB; Zen 5 and Golden Cove: 48 KB); ≈ 128 KB on Apple M performance cores"
+    },
+    {
+     "k": "L1i size",
+     "v": "≈ 32 to 64 KB per core; ≈ 192 KB on Apple M performance cores"
+    },
+    {
+     "k": "L1d latency",
+     "v": "≈ 4 to 5 cycles, about 1 ns"
+    },
+    {
+     "k": "Throughput",
+     "v": "≈ 2 to 4 loads and 1 to 2 stores per cycle, hundreds of GB/s per core"
+    }
+   ],
+   "links": [
+    "l2",
+    "tlb",
+    "load-store",
+    "fetch",
+    "sram-cell",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Zen 5: 48 KB 12-way L1d, 32 KB L1i",
+    "Intel Golden Cove: 48 KB L1d, 32 KB L1i",
+    "Intel Lion Cove: a new 48 KB level at ≈ 4 cycles, backed by a 192 KB L1",
+    "Apple M1 to M4 (performance cores): 192 KB L1i and 128 KB L1d"
+   ],
+   "myth": "\"Reading one byte from memory costs one byte\" → the cache always brings in the whole 64-byte line: reading a single field per line wastes almost all of it, while reading the neighbouring bytes is nearly free.",
+   "further": [
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007)",
+    "Chips and Cheese: cache latency and bandwidth measurements per microarchitecture",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\""
+   ]
+  },
+  {
+   "id": "l2",
+   "family": "memory",
+   "name": "L2 cache",
+   "line": "A core's second cache level, bigger and a bit slower than L1, which catches most of its misses before the request has to go further.",
+   "what": [
+    "On most recent x86 chips the L2 is private to each core and unified: it holds both code and data. It receives the misses of the L1i, the L1d and the TLB (page-table reads go through it too). At about 1 to 3 MB it is 20 to 60 times larger than the L1d, at the cost of roughly three times the latency.",
+    "Like the L1 it is organised in 64-byte lines and sets, but with more ways (8 to 16) and often split into banks to serve several requests at once. It is slow enough that access happens in two steps: tags first, then only the matching way, which saves energy. It hosts the core's most active prefetcher (the \"streamer\") and a queue of requests to L3 and memory. On some chips it is inclusive of L1 (every L1 line is also in L2), which simplifies coherence: another core only has to ask the L2.",
+    "It exists to absorb distance: the L3 is shared, far away on the ring or mesh, 40 to 60 cycles off. The L2 keeps what the core has used recently, its \"working set\", about 15 cycles away."
+   ],
+   "focus": "On the loop's first pass, the L2 is checked after the L1i miss and answers \"not here\". When the line comes back from RAM a copy is kept in L2, and the L2 prefetcher starts bringing in the next lines of the code and of the price array.",
+   "avoid": "A bigger L2 adds latency cycles: every generation trades size against speed. On Apple cores the L2 is shared by a cluster of cores, larger but slower than a private x86 L2.",
+   "inside": [
+    "Banked SRAM data array",
+    "Tags and coherence bits, read before the data",
+    "Request queue to L3 and memory",
+    "\"Streamer\" prefetcher that follows address streams",
+    "Snoop filter or inclusion to answer other cores"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 1 MB per core (Zen 4, Zen 5); ≈ 2 to 3 MB (Raptor Cove, Lion Cove); ≈ 12 to 16 MB shared per cluster on Apple M"
+    },
+    {
+     "k": "Latency",
+     "v": "≈ 14 to 17 cycles on x86, about 3 to 4 ns"
+    },
+    {
+     "k": "Bandwidth to L1",
+     "v": "≈ 64 bytes per cycle, one line per cycle"
+    },
+    {
+     "k": "Associativity",
+     "v": "≈ 8 to 16 ways"
+    }
+   ],
+   "links": [
+    "l1",
+    "l3",
+    "prefetcher",
+    "coherence",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "AMD Zen 4: private 1 MB 8-way L2, ≈ 14 cycles",
+    "Intel Raptor Cove: private 2 MB L2",
+    "Intel Lion Cove: 2.5 to 3 MB L2 depending on the chip",
+    "Apple M1: 12 MB L2 shared by the 4 performance cores"
+   ],
+   "myth": "\"L2 is just a slower L1\" → it is also where coherence, prefetching and page walks pass through: much of a core's memory work happens there.",
+   "further": [
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", memory hierarchy chapter",
+    "Chips and Cheese: measurement articles on Zen 4, Zen 5 and Lion Cove",
+    "Intel 64 and IA-32 Architectures Optimization Reference Manual"
+   ]
+  },
+  {
+   "id": "tlb",
+   "family": "memory",
+   "name": "TLB (address translation cache)",
+   "line": "A small cache that remembers how a program's virtual addresses map to physical RAM addresses, so the page tables do not have to be read on every access.",
+   "what": [
+    "Every program sees a virtual address space; the operating system records, in page tables, which physical RAM page backs each 4 KB virtual page. On x86-64 these tables form a 4-level tree (5 on recent machines): translating an address unaided would cost 4 memory reads before the real one. The TLB keeps recent translations: virtual page number in, physical page number and permissions (read, write, execute, user or kernel) out.",
+    "It is layered like the caches: a small instruction TLB and a small data TLB of a few dozen entries, looked up in the same cycle as the L1, then a second-level TLB (STLB) of a few thousand entries. Entries are tagged with an address-space identifier (PCID on x86, ASID on ARM) so they survive process switches. Large 2 MB or 1 GB pages have their own entries and cover far more memory each.",
+    "When no level knows the page, a hardware page walker walks the page-table tree itself, reading through the caches. Paging-structure caches keep the upper levels of the tree to shorten the walk. If the page does not exist or the permissions forbid the access, the core raises a page fault and hands control to the kernel."
+   ],
+   "focus": "To read the code, fetch translates the loop's virtual address with the instruction TLB; to read `[rbx+8]`, the load unit translates the price's address with the data TLB. Since the array is walked in order, one entry covers 4 KB, or 512 prices.",
+   "avoid": "A TLB miss costs a few dozen cycles if the tables are cached, hundreds if they are in RAM. Programs that touch lots of memory at random (databases, graphs) suffer; huge pages cut the cost. Switching address spaces without PCID flushes the TLB.",
+   "inside": [
+    "First-level instruction TLB",
+    "First-level data TLB (looked up alongside the L1d)",
+    "Unified second-level TLB (STLB)",
+    "Hardware page walker and paging-structure caches",
+    "Address-space tags (PCID / ASID) and permission bits"
+   ],
+   "numbers": [
+    {
+     "k": "L1 data TLB",
+     "v": "≈ 64 to 96 entries for 4 KB pages"
+    },
+    {
+     "k": "Second-level TLB",
+     "v": "≈ 2,000 to 4,000 entries (Golden Cove ≈ 2,048; Zen 5 ≈ 4,096)"
+    },
+    {
+     "k": "Reach",
+     "v": "≈ 8 to 16 MB with 4 KB pages; several GB with 2 MB pages"
+    },
+    {
+     "k": "Miss cost",
+     "v": "≈ 20 to 50 cycles if the tables are cached, hundreds otherwise"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "load-store",
+    "fetch",
+    "speculation"
+   ],
+   "xref": [
+    "hardware:mmu-tlb",
+    "hardware:ram"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "AMD Zen 4: 72-entry data TLB, 3,072-entry STLB",
+    "Intel Golden Cove: 2,048-entry STLB",
+    "5-level x86-64 page tables (LA57) since Ice Lake",
+    "Linux transparent huge pages (THP) to reduce TLB misses",
+    "Apple M: 16 KB pages, which quadruple the reach of each entry"
+   ],
+   "myth": "\"Address translation is done by the operating system\" → the kernel writes the tables, but the hardware (TLB and page walker) translates every access; the kernel only steps in on a page fault.",
+   "further": [
+    "Bryant & O'Hallaron, \"Computer Systems: A Programmer's Perspective\", virtual memory chapter",
+    "Intel 64 and IA-32 Architectures Software Developer's Manual, volume 3 (paging)",
+    "WikiChip: Zen and Golden Cove microarchitecture pages"
+   ]
+  },
+  {
+   "id": "prefetcher",
+   "family": "memory",
+   "name": "Prefetcher",
+   "line": "A circuit that watches the core's memory accesses, guesses the next ones, and pulls the lines into cache before they are asked for.",
+   "what": [
+    "Waiting for RAM costs hundreds of cycles. The prefetcher looks for patterns in the requested addresses and issues reads ahead of time, so that when the real load comes the line is already in L1 or L2. When it is right, memory latency vanishes; when it is wrong, it has only spent bandwidth and cache space.",
+    "A modern core has several, each specialised. The next-line prefetcher fetches the following line. The stride prefetcher keeps a small table indexed by the address of the load instruction: it records the last address and the gap between two accesses, and when the gap repeats it requests the next addresses. The L2 \"streamer\" follows ascending or descending streams within a 4 KB page and runs up to about twenty lines ahead. Others recognise spatial patterns in a region, or follow pointers. On the code side, the branch predictor steers instruction prefetching.",
+    "Each prefetcher tunes how far ahead it runs and how aggressive it is based on its accuracy and on how busy memory is. Hardware prefetchers usually stop at 4 KB page boundaries, because the next physical address is unknown without a translation."
+   ],
+   "focus": "In the `total += prix` loop, prices are read at addresses that advance by 8 bytes each iteration. The prefetcher detects the stride and pulls in the next lines of the array: when the load unit reads `[rbx+8]`, the price is already in the L1d.",
+   "avoid": "It cannot guess unpredictable accesses (linked lists, hash tables). Too aggressive, it evicts useful lines and wastes bandwidth shared with other cores. It has also served as a side channel in some attacks, because its state depends on past accesses.",
+   "inside": [
+    "Next-line prefetcher (L1)",
+    "Stride prefetcher indexed by instruction address",
+    "L2 streamer that follows streams within a page",
+    "Region-based spatial pattern prefetcher",
+    "Accuracy counters that tune aggressiveness"
+   ],
+   "numbers": [
+    {
+     "k": "Streamer lead",
+     "v": "≈ up to about twenty lines ahead of the stream"
+    },
+    {
+     "k": "Range",
+     "v": "≈ one 4 KB page: it does not cross it without a new translation"
+    },
+    {
+     "k": "Gain",
+     "v": "≈ from nothing (random access) to several times faster (sequential scans)"
+    },
+    {
+     "k": "Streams tracked",
+     "v": "≈ one to a few dozen at once"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "branch-predictor",
+    "load-store",
+    "tlb"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:ram"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel: L1 \"IP stride\" and L2 \"streamer\" prefetchers, described in the optimization manual",
+    "AMD Zen 4 and Zen 5: stride and region prefetchers in L1 and L2",
+    "Software instructions `prefetcht0` (x86) and `prfm` (ARM) to prefetch by hand",
+    "Apple M1: a prefetcher that follows arrays of pointers, described by the Augury attack (2022)"
+   ],
+   "myth": "\"Hardware prefetching makes data layout irrelevant\" → it only recognises simple patterns; a structure walked in order benefits, one scattered across memory does not.",
+   "further": [
+    "Intel 64 and IA-32 Architectures Optimization Reference Manual, prefetcher section",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\", prefetching section",
+    "Hennessy & Patterson, memory hierarchy chapter"
+   ]
+  },
+  {
+   "id": "coherence",
+   "family": "memory",
+   "name": "Cache coherence (MESI)",
+   "line": "The rules and circuits that make every core see the same value for an address, even when each keeps a copy in its own caches.",
+   "what": [
+    "Every core has its own L1 and L2. If two cores read the same variable, each holds a copy; if one writes it, the other must stop reading the old value. The coherence protocol enforces this line by line: every 64-byte line carries a state. In MESI it is Modified (only copy, newer than RAM), Exclusive (only copy, same as RAM), Shared (other cores have one) or Invalid.",
+    "To write, a core must hold the line in M or E: if it only has it in S, it sends a request for ownership that invalidates the other copies. To read a line another core has modified, the data is passed directly from cache to cache. These messages (snoops) travel over the interconnect. To avoid broadcasting every request to every core, the chip keeps a directory or snoop filter, often next to the L3, that knows which cores might have a line and asks only those.",
+    "Variants add states: Owned in MOESI (AMD), to share a modified line without writing it to RAM, and Forward in MESIF (Intel), to say which copy answers. Across sockets or chiplets the same protocol runs over slower links. Coherence is the foundation for atomic operations, locks and the instruction set's memory model."
+   ],
+   "focus": "While the loop runs, other cores run other tabs. If one of them wrote to the line holding `total`, the copy in our core's L1d would be invalidated and it would have to fetch the line again before going on.",
+   "avoid": "Exchanges are expensive: moving a line from one core to another takes tens of nanoseconds, more between chiplets or sockets. False sharing (two cores writing different variables in the same line) bounces the line back and forth and can cut performance tenfold.",
+   "inside": [
+    "MESI state bits per cache line",
+    "Directory or snoop filter near the L3",
+    "Request, invalidate and data-transfer messages on the interconnect",
+    "Direct cache-to-cache transfer",
+    "Support for atomic operations (locking a line)"
+   ],
+   "numbers": [
+    {
+     "k": "Core-to-core latency (same die)",
+     "v": "≈ 20 to 50 ns"
+    },
+    {
+     "k": "Across chiplets or sockets",
+     "v": "≈ 70 to 150 ns, sometimes more"
+    },
+    {
+     "k": "Granularity",
+     "v": "≈ one 64-byte line (128 on Apple M)"
+    },
+    {
+     "k": "States",
+     "v": "4 in MESI, 5 in MOESI and MESIF"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "interconnect",
+    "chiplets",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel: MESIF protocol and snoop filter on the ring or mesh",
+    "AMD: MOESI protocol, per-CCD directory and Infinity Fabric links between chiplets",
+    "ARM: AMBA CHI protocols for many-core chips (Neoverse)",
+    "Linux: per-CPU structures aligned to 64 bytes to avoid false sharing"
+   ],
+   "myth": "\"With coherence, threads always see writes in order\" → coherence guarantees a single value per address, but ordering across different addresses depends on the memory model: barriers or atomics are needed to enforce it, especially on ARM.",
+   "further": [
+    "Sorin, Hill & Wood, \"A Primer on Memory Consistency and Cache Coherence\"",
+    "Hennessy & Patterson, multiprocessor chapter",
+    "Paul McKenney, \"Is Parallel Programming Hard, And, If So, What Can You Do About It?\""
+   ]
+  },
+  {
+   "id": "pipeline",
+   "family": "execution",
+   "name": "Pipeline",
+   "line": "The idea of cutting the handling of an instruction into steps, like an assembly line, so a new one can start every cycle.",
+   "what": [
+    "Running an instruction takes several steps: read it, decode it, find its operands, compute, write the result. Done one after another, they would take one long cycle. The pipeline separates those steps with rows of flip-flops: on each clock edge, every stage hands its work to the next and takes a new one. An instruction still takes about twenty cycles to get through, but one (or several) comes out every cycle.",
+    "The textbook pipeline has 5 stages (fetch, decode, execute, memory, write-back). A modern core has ≈ 15 to 20 on its shortest path: several for prediction and fetch, decode, rename, waiting in the scheduler, register read, execute, then retire. The shorter the stages, the higher the clock can go; the Pentium 4 pushed that idea to 31 stages.",
+    "The pipeline's dangers are its hazards: an instruction needing a result not computed yet (data hazard, solved by bypass and the scheduler), a jump whose destination is unknown (control hazard, solved by prediction), two instructions wanting the same unit (structural hazard). The longer the pipeline, the more each misprediction costs."
+   ],
+   "focus": "The full trip of `add rax, [rbx+8]`, from the predictor to retirement, takes about twenty cycles. But while the add is in the ALU, the next iteration of the loop is already decoded and the one after that already fetched: every stage works on a different instruction.",
+   "avoid": "A long pipeline multiplies the cost of mispredictions (≈ 15 to 20 cycles lost) and adds power-hungry flip-flops. The Pentium 4 showed the limit: lots of GHz, but little work per cycle and a lot of heat.",
+   "inside": [
+    "Prediction and fetch stages",
+    "Decode stages",
+    "Rename and allocate",
+    "Schedule and register read",
+    "Execute and bypass",
+    "Retire"
+   ],
+   "numbers": [
+    {
+     "k": "Depth",
+     "v": "≈ 15 to 20 stages on a recent core; 5 in the textbook pipeline; 31 on the Pentium 4 Prescott"
+    },
+    {
+     "k": "Misprediction penalty",
+     "v": "≈ 12 to 20 cycles"
+    },
+    {
+     "k": "Length of a stage",
+     "v": "≈ 0.2 to 0.3 ns at 4 or 5 GHz, about twenty logic gates"
+    }
+   ],
+   "links": [
+    "superscalar",
+    "branch-predictor",
+    "flip-flop",
+    "clock",
+    "out-of-order",
+    "speculation"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "MIPS R2000 (1985): classic 5-stage pipeline",
+    "Intel Pentium 4 Prescott (2004): 31 stages",
+    "Intel Core (2006): back to ≈ 14 stages",
+    "ARM Cortex-M0: 3 stages for a microcontroller"
+   ],
+   "myth": "\"An instruction takes one cycle\" → an instruction takes about twenty cycles to cross the pipeline; it is the throughput, one or more instructions finished per cycle, that gives that impression.",
+   "further": [
+    "Patterson & Hennessy, \"Computer Organization and Design\", chapter on pipelining",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", appendix C",
+    "Agner Fog, \"The microarchitecture of Intel, AMD and VIA CPUs\""
+   ]
+  },
+  {
+   "id": "superscalar",
+   "family": "execution",
+   "name": "Superscalar",
+   "line": "A superscalar core moves several instructions side by side through every pipeline stage, instead of just one.",
+   "what": [
+    "A simple pipeline finishes at most one instruction per cycle. A superscalar core widens every stage: it fetches, decodes, renames and retires several instructions per cycle, and has several execution units computing at the same time. This is its width: an \"8-wide\" core renames 8 µops per cycle.",
+    "Widening is expensive, and not linearly so. The decoder must find several instructions in one block, rename must check dependencies between every µop of the group, the register file needs more ports, and the bypass network links every unit to every other, which grows with the square of their number. That is why core width stayed at 4 for a long time, before climbing to 6, 8 and beyond since 2020.",
+    "Width is only a ceiling. The average number of instructions per cycle (IPC) actually reached depends on the code: chains of dependencies, cache misses or mispredicted jumps often leave the core at 1 or 2 instructions per cycle. Width only pays off with out-of-order execution, which digs up enough independent instructions to fill it."
+   ],
+   "focus": "While one ALU does the add, another increments the loop counter, a third compares it with the end, and the load unit is already reading the next price: a whole loop iteration can move forward in one or two cycles.",
+   "avoid": "A wide core burns more power and area, even when the code cannot fill it. Beyond a certain width the average gain drops sharply: ever larger windows and predictors are needed to find the parallelism.",
+   "inside": [
+    "Fetch and decode of several instructions per cycle",
+    "Rename of a whole group per cycle",
+    "Several issue ports and execution units",
+    "Multiported register file",
+    "Bypass network between all units",
+    "Retirement of several µops per cycle"
+   ],
+   "numbers": [
+    {
+     "k": "Width",
+     "v": "≈ 6 to 8 µops per cycle at rename on recent x86; ≈ 8 to 10 on Apple M"
+    },
+    {
+     "k": "Execution units",
+     "v": "≈ 10 to 20 ports in total (integer, vector, memory)"
+    },
+    {
+     "k": "Real IPC",
+     "v": "≈ 1 to 4 depending on the code, rarely more"
+    }
+   ],
+   "links": [
+    "pipeline",
+    "out-of-order",
+    "decoder",
+    "alu",
+    "scheduler",
+    "rename"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Pentium (1993): first superscalar x86, 2 instructions per cycle",
+    "Intel Core 2 to Skylake: ≈ 4-wide for over ten years",
+    "Apple M1 (2020): 8-wide, which started the race for width",
+    "AMD Zen 5 and Intel Lion Cove: 8-wide at rename"
+   ],
+   "myth": "\"A core twice as wide runs twice as fast\" → real code has too many dependencies and cache misses; going from 4 to 8 wide brings more like a few tens of percent.",
+   "further": [
+    "Shen & Lipasti, \"Modern Processor Design: Fundamentals of Superscalar Processors\"",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter 3",
+    "Chips and Cheese, width comparisons between Zen 5, Lion Cove and Apple M"
+   ]
+  },
+  {
+   "id": "out-of-order",
+   "family": "execution",
+   "name": "Out-of-order execution",
+   "line": "The core runs instructions as soon as their data is ready, not in program order, then puts everything back in order at the end.",
+   "what": [
+    "In order, an instruction waiting on memory blocks every instruction after it, even independent ones. Out-of-order execution (OoO) lifts that block: the core keeps a large window of instructions in flight and runs those whose operands are ready, whatever their rank. The program keeps the illusion of one-at-a-time execution.",
+    "It rests on three blocks working together. Rename removes false conflicts on register names, so only true data dependencies remain. The scheduler issues each µop as soon as its sources are ready. The ROB records the original order and retires results in that order, which allows precise exceptions and clean cancellation after a misprediction. Add to that the memory queues, which let loads pass stores.",
+    "Its real strength is hiding latency: while a load waits 400 cycles for RAM, the core can move ahead through hundreds of later instructions, and even start other loads that overlap. The size of the window (ROB, physical registers, queues) measures how far ahead it can look."
+   ],
+   "focus": "The add waits in the scheduler for the value at `[rbx+8]`. Meanwhile the loop counter increment, and even the load of the next price, which do not depend on it, go ahead and run.",
+   "avoid": "Costly in power and area: the tracking structures (ROB, scheduler, rename) far outweigh the execution units. That is why very frugal small cores (Cortex-A520, microcontrollers) stay in order. It finds nothing to do when the whole code is one chain of dependencies.",
+   "inside": [
+    "Register renaming",
+    "Schedulers with wakeup and select",
+    "Reorder buffer (ROB)",
+    "Load and store queues",
+    "Rollback mechanism (flush)"
+   ],
+   "numbers": [
+    {
+     "k": "Window",
+     "v": "≈ 300 to 600 µops in flight (ROB size) on recent big cores"
+    },
+    {
+     "k": "Latency hidden",
+     "v": "up to hundreds of cycles during a cache miss"
+    },
+    {
+     "k": "Origin",
+     "v": "IBM 360/91 (1967); first x86: Pentium Pro (1995), 40-µop window"
+    }
+   ],
+   "links": [
+    "rename",
+    "rob",
+    "scheduler",
+    "load-store",
+    "speculation",
+    "superscalar"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Pentium Pro (1995): first out-of-order x86",
+    "Intel Atom Bonnell (2008): back to an in-order core to save power",
+    "ARM Cortex-A520: small in-order core next to out-of-order X cores",
+    "Apple M: among the largest windows ever measured"
+   ],
+   "myth": "\"The compiler can reorder everything ahead of time\" → the compiler knows neither cache misses nor jump outcomes; that is why Itanium (EPIC), which relied on it instead of out-of-order hardware, failed.",
+   "further": [
+    "R. M. Tomasulo, \"An Efficient Algorithm for Exploiting Multiple Arithmetic Units\" (1967)",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter 3",
+    "Henry Wong, \"Measuring Reorder Buffer Capacity\" (blog.stuffedcow.net)"
+   ]
+  },
+  {
+   "id": "speculation",
+   "family": "execution",
+   "name": "Speculative execution",
+   "line": "The core runs ahead instructions it has only guessed at, and throws their results away if it guessed wrong.",
+   "what": [
+    "With hundreds of µops in flight, most instructions in a modern core run before it knows whether they should have: they follow a predicted jump not yet checked, a load that passed a store, an instruction that might still raise an exception. Those results are provisional: they live in physical registers and the ROB, and only become visible at retirement.",
+    "When a prediction turns out wrong, the core cancels everything after the point of error: ROB entries are flushed, the rename table is restored from a copy, physical registers are returned, pending stores are dropped, and the front-end restarts from the right address. As far as the program is concerned, nothing happened. Speculation covers jumps, but also memory dependencies, whether a load hits the cache, or the absence of exceptions.",
+    "But the cancellation is only architectural. Lines brought into the cache by discarded instructions stay there. In 2018, the Spectre and Meltdown attacks showed that those traces could be read through access timing, leaking secrets the program was never meant to read. Since then, hardware, microcode, operating systems and compilers have been adding barriers."
+   ],
+   "focus": "The µops of the next loop iteration enter the pipeline before the jump is checked; their results stay provisional in the ROB. On the last iteration the prediction is wrong: everything started after the jump is thrown away, but may have left traces in the caches.",
+   "avoid": "Every miss wastes work and power. And speculation opens side channels: Spectre (jumps and indirect targets), Meltdown (loads before permission checks), Speculative Store Bypass. Software fixes (retpoline, `lfence` barriers, kernel page table isolation) cost from a few percent to more on some workloads.",
+   "inside": [
+    "Prediction of jumps and memory dependencies",
+    "Provisional results in physical registers and the ROB",
+    "Copies of the rename table (checkpoints)",
+    "Flush and front-end restart logic",
+    "Barriers and leak protections (IBRS, STIBP, `lfence`)"
+   ],
+   "numbers": [
+    {
+     "k": "Depth",
+     "v": "≈ hundreds of µops in flight past unchecked jumps"
+    },
+    {
+     "k": "Cost of a miss",
+     "v": "≈ 12 to 20 cycles, and up to hundreds of µops discarded"
+    },
+    {
+     "k": "Year of the first attacks",
+     "v": "2018 (Spectre, Meltdown)"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "rob",
+    "out-of-order",
+    "pipeline",
+    "load-store",
+    "l1"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "security"
+   ],
+   "examples": [
+    "Spectre v1: out-of-bounds array read after a mispredicted `if`",
+    "Meltdown: mostly hit Intel chips of the time, fixed by KPTI in operating systems",
+    "Retpoline: Google's trick to neutralise indirect jumps",
+    "IBRS and STIBP: hardware protections for the predictors (Intel and AMD)"
+   ],
+   "myth": "\"What gets cancelled leaves no trace\" → registers are restored, but caches, TLBs and predictors keep the footprint of the speculative path; that is the core of the Spectre attacks.",
+   "further": [
+    "Kocher et al., \"Spectre Attacks: Exploiting Speculative Execution\" (IEEE S&P 2019)",
+    "Lipp et al., \"Meltdown: Reading Kernel Memory from User Space\" (USENIX Security 2018)",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter 3"
+   ]
+  },
+  {
+   "id": "adder",
+   "family": "silicon",
+   "name": "Adder",
+   "line": "The circuit of logic gates that adds two binary numbers: the heart of every ALU, and one of the most speed-critical paths in a CPU.",
+   "what": [
+    "Binary addition works like addition by hand: each column adds two bits and the carry from the column next door, producing a sum bit and a carry for the next column. The circuit for one column is a full adder: a few XOR, AND and OR gates. Chaining 64 of them gives a ripple-carry adder, simple but slow: the carry from bit 0 may have to travel through all 64 columns.",
+    "A CPU cannot wait 64 stages. It computes the carries in parallel: for each group of bits it knows whether the group generates a carry (both bits 1) or propagates an incoming one (one of them 1). By combining these signals in a tree, parallel-prefix adders (Kogge-Stone, Brent-Kung, Han-Carlson and their hybrids) get every carry in log₂(64) = 6 levels instead of 64. Others split the number into blocks and compute each block twice, with and without a carry, then pick one (carry-select).",
+    "Adder design is a trade-off between speed, area, power and wire length. An ALU's 64-bit adder, together with the bypass network that feeds the result to the next instruction, has to fit in a single cycle: that sets part of the maximum frequency. The same circuit also does subtraction (by inverting one operand), comparisons and address arithmetic."
+   ],
+   "focus": "In the ALU, adding `rax` and the price loaded from memory is done by a 64-bit parallel-prefix adder that produces the result in a fraction of a cycle. The same kind of circuit in the load unit computed the address `rbx+8`.",
+   "avoid": "The fastest adders (Kogge-Stone) have many gates and long crossing wires: area and power go up. A multiplication, which amounts to adding many numbers, therefore takes several cycles.",
+   "inside": [
+    "One-bit full adders (XOR, AND, OR)",
+    "Carry generate and propagate signals",
+    "Parallel-prefix tree that computes every carry",
+    "Final XOR that produces the sum bits",
+    "Output flags (carry, overflow, zero, sign)"
+   ],
+   "numbers": [
+    {
+     "k": "Carry levels for 64 bits",
+     "v": "≈ 6 in a prefix tree, versus 64 for ripple carry"
+    },
+    {
+     "k": "Delay",
+     "v": "≈ a fraction of a cycle, around 100 ps or less at 4 to 5 GHz"
+    },
+    {
+     "k": "Size",
+     "v": "≈ a few hundred to one or two thousand gates depending on the style"
+    },
+    {
+     "k": "Latency seen by software",
+     "v": "≈ 1 cycle for an integer add"
+    }
+   ],
+   "links": [
+    "alu",
+    "logic-gate",
+    "flip-flop",
+    "transistor",
+    "pipeline"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Kogge-Stone adder (1973), the basis of many fast paths",
+    "Brent-Kung adder (1982), fewer gates, slightly slower",
+    "Tree adders (Wallace, Dadda) inside multipliers",
+    "Nand2Tetris: building a 16-bit adder from NAND gates"
+   ],
+   "myth": "\"An add is instantaneous for a processor\" → it takes one cycle because engineers designed a carry tree specifically for it; a naive 64-bit add would be several times too slow for a CPU's clock.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", datapath (adders) chapter",
+    "Nand2Tetris (nand2tetris.org), Boolean arithmetic chapter",
+    "Harris & Harris, \"Digital Design and Computer Architecture\""
+   ]
+  },
+  {
+   "id": "logic-gate",
+   "family": "silicon",
+   "name": "Logic gate (CMOS)",
+   "line": "A small group of transistors that computes a function on bits (NOT, AND, OR…): the brick every circuit in the processor is made of.",
+   "what": [
+    "A logic gate takes one or more input bits and gives one output bit by a fixed rule: the inverter (NOT) flips its input, a NAND gives 0 only when all inputs are 1, a NOR gives 1 only when all inputs are 0. NAND gates alone can build any logic function, and so an adder, a memory or a whole processor.",
+    "In CMOS, every gate pairs two complementary transistor networks. A network of PMOS transistors connects the output to the supply, a network of NMOS connects it to ground, and for any input combination exactly one of them conducts. An inverter has 2 transistors; a two-input NAND has 4, with the two NMOS in series and the two PMOS in parallel. Since there is never a direct path from supply to ground at rest, a CMOS gate uses almost no power while it is not switching.",
+    "Designers do not place gates one by one: they write the circuit in a hardware description language (Verilog, VHDL), then a synthesis tool maps it onto gates from a standard-cell library, hundreds of gates pre-drawn for a given process, all the same height, in several drive strengths. Other tools place them and route the wires. The time to cross one gate, a few picoseconds, is the unit used to measure the length of a pipeline stage."
+   ],
+   "focus": "The adder that computes `rax + prix` is a network of a few hundred XOR, AND, OR and NAND gates. Each switches in a few picoseconds, and the chain along the longest path must fit within the 0.25 ns cycle.",
+   "avoid": "Every switch charges and discharges capacitance: that is dynamic power, which grows with frequency and with the square of the voltage. Transistors also leak a little at rest. A gate with many inputs stacks transistors in series and gets slow, so trees of small gates are preferred.",
+   "inside": [
+    "PMOS network to the supply",
+    "NMOS network to ground",
+    "Inverter (2 transistors), NAND and NOR (4 transistors for two inputs)",
+    "More complex standard cells: XOR, multiplexer, AOI",
+    "Metal wires connecting the gates"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors",
+     "v": "2 for an inverter, 4 for a two-input NAND, ≈ 8 to 12 for an XOR"
+    },
+    {
+     "k": "Gate delay",
+     "v": "≈ a few picoseconds; a high-frequency pipeline stage chains ≈ 10 to 20"
+    },
+    {
+     "k": "Supply voltage",
+     "v": "≈ 0.7 to 1.3 V depending on load"
+    },
+    {
+     "k": "Gates in a core",
+     "v": "≈ several tens of millions, excluding caches"
+    }
+   ],
+   "links": [
+    "transistor",
+    "adder",
+    "flip-flop",
+    "sram-cell",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "7400 TTL chip: four NAND gates, a staple of the 1960s and 70s",
+    "Foundry standard-cell libraries (TSMC, Samsung, Intel)",
+    "Apollo Guidance Computer: built entirely from NOR gates",
+    "Nand2Tetris: a whole computer from the NAND gate alone"
+   ],
+   "myth": "\"A chip is billions of gates\" → it is billions of transistors; a gate takes at least two, and a large share of them form SRAM memory cells, not logic.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design: A Circuits and Systems Perspective\"",
+    "Nand2Tetris (nand2tetris.org), Boolean logic chapter",
+    "Charles Petzold, \"Code: The Hidden Language of Computer Hardware and Software\""
+   ]
+  },
+  {
+   "id": "flip-flop",
+   "family": "silicon",
+   "name": "Flip-flop",
+   "line": "A small circuit that stores one bit and only changes it at the exact moment of the clock edge: this is what gives the processor its rhythm and its stages.",
+   "what": [
+    "Logic gates compute continuously: their output changes as soon as their inputs do. For a processor to advance step by step, it needs points where a result is held. The D flip-flop takes the value at its input on the rising clock edge and holds it steady until the next edge, whatever happens at the input in between.",
+    "It is made of two latches in series, master and slave. Each latch is a small loop of two inverters that holds a bit, plus switches (transmission gates) that open or close it depending on the clock. While the clock is low, the master follows the input and the slave holds the old value; when the clock rises, the master closes and the slave copies what it captured. A flip-flop of this kind has about 20 to 24 transistors.",
+    "It imposes timing rules: the data must be stable a little before the edge (setup time) and a little after (hold time), and the output only appears after a short delay. These margins, plus the skew of the clock from one point of the chip to another, are taken out of every cycle: the more pipeline stages, the more this fixed share weighs. Flip-flops often have a test (scan) input that lets them be chained to check the chip after manufacturing."
+   ],
+   "focus": "At the end of the add cycle, flip-flops capture the 64 bits of `rax + prix` on the clock edge and hold them steady for the next stage and the bypass network. Every boundary between pipeline stages is a row of flip-flops.",
+   "avoid": "Millions of flip-flops receive the clock every cycle: the clock tree and the flip-flops are a large share of power, hence clock gating to stop the clock to idle blocks. Data that arrives too late gets captured wrong: this is what limits frequency and overclocking.",
+   "inside": [
+    "Master latch (two cross-coupled inverters)",
+    "Slave latch",
+    "Clock-driven transmission gates",
+    "Scan input for testing",
+    "Sometimes a reset input"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors",
+     "v": "≈ 20 to 24 for a classic static D flip-flop"
+    },
+    {
+     "k": "Overhead per stage",
+     "v": "≈ 2 to 4 gate delays taken from every cycle"
+    },
+    {
+     "k": "Clock share of power",
+     "v": "≈ 20 to 40 % of dynamic power, depending on the chip"
+    },
+    {
+     "k": "Count in a core",
+     "v": "≈ hundreds of thousands to a few million"
+    }
+   ],
+   "links": [
+    "logic-gate",
+    "clock",
+    "pipeline",
+    "register-file",
+    "transistor",
+    "power-management"
+   ],
+   "xref": [
+    "hardware:clock"
+   ],
+   "layers": [
+    "logic",
+    "circuits"
+   ],
+   "examples": [
+    "Pipeline registers between the stages of a core",
+    "Scan chains used to test every chip as it leaves the factory",
+    "Pulsed latches in some high-frequency cores",
+    "Nand2Tetris: the D flip-flop as the basic building block of memory"
+   ],
+   "myth": "\"Program registers are flip-flops\" → architectural registers like `rax` live in the register file, a dedicated multi-port memory; flip-flops mostly separate pipeline stages and hold the state of control logic.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", sequential circuits chapter",
+    "Harris & Harris, \"Digital Design and Computer Architecture\", sequential logic chapter",
+    "Nand2Tetris (nand2tetris.org), sequential logic chapter"
+   ]
+  },
+  {
+   "id": "sram-cell",
+   "family": "silicon",
+   "name": "SRAM cell (6T)",
+   "line": "The six-transistor circuit that holds one bit in caches and registers: fast, but bulky, which is why caches stay small.",
+   "what": [
+    "An SRAM cell keeps a bit as long as it is powered, with no refresh. At its centre, two inverters are wired in a loop: each one's output drives the other's input, which gives two stable states, 0 or 1. Two access transistors connect both sides of the loop to two vertical wires, the bit lines, when the horizontal word line is raised. In total: 4 transistors for the inverters, 2 for access.",
+    "Cells are laid out in arrays of a few hundred rows and columns. To read, both bit lines are precharged, a word line is raised, and the cell pulls one of them down slightly: a sense amplifier detects that small difference and turns it into a 0 or a 1. To write, drivers force the bit lines to opposite values, strongly enough to flip the loop. Around the array: address decoders, sense amplifiers, write drivers, and often spare rows and columns to replace those that come out of the factory defective.",
+    "Register files and some small arrays use cells with 8 or more transistors, with separate read ports so several units can read them in the same cycle. DRAM, by contrast, uses a single transistor and a capacitor per bit: far denser, but slower, and it must be refreshed."
+   ],
+   "focus": "The price read at `[rbx+8]` was stored in 64 SRAM cells of the L1d. The load unit raises a word line, the sense amplifiers detect the 64 bits, and the value heads to the adder within a few cycles.",
+   "avoid": "Six transistors per bit take a lot of room: caches often fill a large part of a chip's area. For several generations the SRAM cell has shrunk much more slowly than logic, which pushes designers to stack cache on a separate die. At low voltage the cell becomes unstable, which limits how far cache power can be cut.",
+   "inside": [
+    "Two cross-coupled inverters (4 transistors)",
+    "Two access transistors",
+    "Word line (row select) and two bit lines",
+    "Sense amplifiers and precharge circuits",
+    "Address decoders and spare rows"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors per bit",
+     "v": "6 (8 or more for multi-port register files)"
+    },
+    {
+     "k": "Cell area",
+     "v": "≈ 0.02 µm² on \"3 nm\" to \"5 nm\" processes (TSMC N5, N3)"
+    },
+    {
+     "k": "Density",
+     "v": "≈ 30 to 35 Mbit per mm² of array including its periphery (≈ 45 for the bare cells)"
+    },
+    {
+     "k": "Cache on a chip",
+     "v": "≈ tens to hundreds of MB; 32 MB of L3 per Zen CCD, + 64 MB with 3D V-Cache"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "register-file",
+    "transistor",
+    "logic-gate"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware:ram"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "TSMC N3E: high-density SRAM cell of ≈ 0.021 µm², nearly the same as N5",
+    "AMD 3D V-Cache: 64 MB of SRAM stacked on the core chiplet",
+    "8T cells in register files and low-voltage caches",
+    "Apple M: several tens of MB of SRAM across L2 caches and SLC"
+   ],
+   "myth": "\"SRAM is just faster RAM you could put everywhere\" → for the same capacity it takes several times the area of DRAM and costs far more; that is why caches are counted in MB and RAM in GB.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", memories chapter",
+    "WikiChip: articles on SRAM density of TSMC, Samsung and Intel processes",
+    "Hennessy & Patterson, appendix on memory technologies"
+   ]
+  },
+  {
+   "id": "transistor",
+   "family": "silicon",
+   "name": "Transistor (MOSFET, FinFET, GAA)",
+   "line": "A voltage-controlled switch a few tens of nanometres across: a processor holds billions of them, and all of its logic is made of them.",
+   "what": [
+    "A processor's transistor is a MOSFET. Two regions of doped silicon, the source and the drain, are separated by a channel. Above it sits a conducting gate, insulated by an oxide layer a few atoms thick. A voltage on the gate draws charges into the channel and makes it conduct: the switch closes. Without it, the switch opens. There are two complementary kinds, NMOS and PMOS, which conduct for opposite voltages; CMOS uses them in pairs.",
+    "As it shrank, the flat (planar) transistor leaked more and more: a gate sitting on one side no longer controlled such a short channel well. Since 2011 (Intel 22 nm) the channel has been a vertical fin wrapped by the gate on three sides: the FinFET. In the newest processes the channel is a stack of thin horizontal sheets that the gate surrounds completely: GAA, called RibbonFET at Intel and nanosheet at TSMC and Samsung.",
+    "Above the transistors, about fifteen layers of copper wires, wider as they go up, connect them and bring in power. Some recent processes move power delivery underneath the transistors (backside power) to free room for signal wires. A transistor's speed depends on voltage, temperature and channel width; it is billions of these switching events per second that consume the chip's energy."
+   ],
+   "focus": "Every bit of `rax + prix` goes through dozens of gates, so hundreds of transistors switching within a few picoseconds. The price value read from the L1d came out of six-transistor cells.",
+   "avoid": "Smaller no longer automatically means faster or more efficient: leakage at rest, the resistance of very thin wires and heat limit the gains. Every new transistor shape (FinFET, GAA) needs more, and more expensive, manufacturing steps.",
+   "inside": [
+    "Source and drain (doped silicon)",
+    "Channel: flat, fin-shaped (FinFET) or stacked sheets (GAA)",
+    "Metal gate and high-k dielectric",
+    "Contacts up to the copper wiring layers",
+    "NMOS and PMOS pairs (CMOS)"
+   ],
+   "numbers": [
+    {
+     "k": "Gate pitch",
+     "v": "≈ 45 to 50 nm on \"3 nm\" processes"
+    },
+    {
+     "k": "Fin or sheet thickness",
+     "v": "≈ 5 to 7 nm, a few dozen atoms"
+    },
+    {
+     "k": "Transistors per chip",
+     "v": "≈ 10 to 30 billion for a PC chip; over 90 billion for the largest (Apple M3 Max)"
+    },
+    {
+     "k": "Drive voltage",
+     "v": "≈ 0.7 to 1.3 V"
+    }
+   ],
+   "links": [
+    "logic-gate",
+    "sram-cell",
+    "process-node",
+    "flip-flop",
+    "die",
+    "power-delivery"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Intel 22 nm (2011): first FinFET in mass production",
+    "Samsung 3 nm (2022): first GAA in production (MBCFET)",
+    "TSMC N2: move to nanosheets (GAA)",
+    "Intel 18A: RibbonFET (GAA) and backside power delivery (PowerVia)",
+    "Intel 4004 (1971): ≈ 2,300 transistors, versus tens of billions today"
+   ],
+   "myth": "\"A 3 nm transistor is 3 nm wide\" → no dimension of the transistor measures 3 nm: the gate pitch is about 45 to 50 nm. \"3 nm\" is the marketing name of a process generation.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", MOS transistor chapter",
+    "Sze & Ng, \"Physics of Semiconductor Devices\"",
+    "WikiChip: pages on FinFET and GAA processes"
+   ]
+  },
+  {
+   "id": "process-node",
+   "family": "silicon",
+   "name": "Process node (\"nm\")",
+   "line": "The generation of factory technology a chip is made in, named like \"3 nm\", which sets the size, density and behaviour of its transistors.",
+   "what": [
+    "A manufacturing process is the sequence of steps a fab applies to a 300 mm silicon wafer to pattern transistors and wires on it: several hundred steps of deposition, lithography, etching, implantation and polishing, over several months. Each foundry (TSMC, Samsung, Intel) offers successive generations, called nodes, and gives designers the matching design rules and cell libraries.",
+    "Each layer's pattern is projected by lithography: light passes through a mask and exposes a photosensitive resist. For the finest features, extreme ultraviolet (EUV) light at 13.5 nm has been used since \"7 nm\", produced by ASML machines costing several hundred million euros. A recent chip needs several dozen masks. The bottom layers (transistors, first wires) are the finest; the wider top layers distribute power and clock.",
+    "Since the late 1990s the node name no longer measures anything: it is a marketing label. What matters is density (millions of transistors per mm²), speed at a given voltage, power and yield (the share of defect-free chips). One processor can mix nodes: cores on a leading-edge process, I/O on an older and cheaper one, joined as chiplets."
+   ],
+   "focus": "The core running `add rax, [rbx+8]` is made on a \"3 to 5 nm\" class node: that process is what fits the adder, the caches and billions of other transistors into a few dozen mm², and lets them switch at 4 GHz at around 1 V.",
+   "avoid": "Each new node costs more per wafer, and logic, SRAM and analog circuits do not shrink at the same pace. Comparing names across foundries is misleading: \"Intel 7\" was close to TSMC's \"7 nm\" despite having been called \"10 nm\" before.",
+   "inside": [
+    "Lithography (193 nm immersion and 13.5 nm EUV)",
+    "Masks, one or more per critical layer",
+    "Transistor layer (front-end of line)",
+    "About fifteen copper wiring layers (back-end of line)",
+    "Foundry design rules and cell libraries"
+   ],
+   "numbers": [
+    {
+     "k": "Logic density",
+     "v": "≈ 130 to 300 million transistors per mm² between \"5 nm\" and \"3 nm\" (estimates, depending on the cells)"
+    },
+    {
+     "k": "Wafer cost",
+     "v": "≈ 15,000 to 20,000 dollars at \"3 nm\" (public estimates)"
+    },
+    {
+     "k": "Manufacturing time",
+     "v": "≈ 2 to 4 months from bare wafer to chips"
+    },
+    {
+     "k": "Cost of a leading-edge fab",
+     "v": "≈ 20 billion dollars or more"
+    }
+   ],
+   "links": [
+    "transistor",
+    "sram-cell",
+    "die",
+    "chiplets",
+    "logic-gate"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "TSMC N3: Apple M3 and M4, AMD Zen 5c",
+    "TSMC N4/N5: AMD Zen 4 and Zen 5",
+    "Intel 7: Alder Lake and Raptor Lake; Intel 18A for later generations",
+    "AMD Ryzen: cores on \"4 nm\", I/O die on \"6 nm\""
+   ],
+   "myth": "\"Moore's law says frequency doubles every two years\" → it is about the number of transistors per chip; frequency has plateaued around 5 to 6 GHz since the mid-2000s, and the gains come mostly from density.",
+   "further": [
+    "Chris Miller, \"Chip War\"",
+    "WikiChip: pages on each TSMC, Samsung and Intel node",
+    "Weste & Harris, \"CMOS VLSI Design\", fabrication chapter"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "In the browser, the JavaScript engine runs a loop that does `total += prix`. Compiled on the fly, this line becomes a few x86-64 instructions, including `add rax, [rbx+8]`: read a number from memory and add it to a register. We follow this instruction on a core clocked at 4 GHz, one cycle every 0.25 nanoseconds, zooming in from the package on the motherboard down to the transistor.",
+  "phases": [
+   {
+    "id": "package",
+    "name": "The package on the motherboard"
+   },
+   {
+    "id": "die",
+    "name": "The chip seen from above"
+   },
+   {
+    "id": "core",
+    "name": "Inside a core"
+   },
+   {
+    "id": "pipeline",
+    "name": "The pipeline, cycle by cycle"
+   },
+   {
+    "id": "silicon",
+    "name": "Down to the transistor"
+   }
+  ],
+  "steps": [
+   {
+    "id": "c01",
+    "phase": "package",
+    "title": "Power comes in through the socket",
+    "tag": "≈ 1 V · over 100 A at peak",
+    "body": "Before any instruction, there has to be energy. Around the socket, the VRM phases chop the 12 V from the power supply (or the battery voltage) down to about 1 V, hundreds of thousands of times per second. This very high current at low voltage flows through hundreds of gold pads on the LGA socket, then through the copper layers of the package substrate, to the solder bumps under the chip.",
+    "cards": [
+     "power-delivery",
+     "socket",
+     "package"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c02",
+    "phase": "package",
+    "title": "The reference clock becomes 4 GHz",
+    "tag": "100 MHz × 40",
+    "body": "A clock generator on the motherboard sends a 100 MHz reference signal. Inside the chip, a phase-locked loop (PLL) multiplies it by 40 to clock the cores at 4 GHz. The power manager picks this multiplier and the voltage continuously: it goes up while the loop runs and drops as soon as the core is waiting.",
+    "cards": [
+     "clock",
+     "power-management"
+    ],
+    "layers": [
+     "circuits",
+     "chip-design"
+    ]
+   },
+   {
+    "id": "c03",
+    "phase": "package",
+    "title": "Heat leaves through the lid",
+    "tag": "≈ 15 W to over 250 W to remove",
+    "body": "Almost all the energy consumed ends up as heat in a few hundred square millimetres of silicon. It crosses a thermal interface material (indium solder or paste), then the package's metal lid, which spreads it out. A second layer of paste passes it to the heatsink and fan. If it does not get out fast enough, the chip lowers its frequency to stay below about 100 °C.",
+    "cards": [
+     "thermal",
+     "package",
+     "power-management"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "c04",
+    "phase": "die",
+    "title": "The core cannot find the instruction",
+    "tag": "cache miss in L1, L2 and L3",
+    "body": "The JavaScript engine has just compiled the loop: its bytes are in RAM, but in no cache. The core looks for the 64-byte line holding `add rax, [rbx+8]` in its L1 instruction cache, then in its L2, then in the L3 shared by all cores. All three answer \"not here\": it has to go to memory.",
+    "cards": [
+     "core",
+     "l3",
+     "l2"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c05",
+    "phase": "die",
+    "title": "The memory controller fetches the line from RAM",
+    "tag": "≈ 80 to 100 ns, about 400 cycles",
+    "body": "The request crosses the ring interconnect to the memory controller built into the chip. It opens the right row of a DRAM chip on the module, reads 64 bytes in one burst over the DDR bus, then sends the line back. In that time, the core could have executed more than a thousand instructions.",
+    "cards": [
+     "imc",
+     "interconnect"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c06",
+    "phase": "die",
+    "title": "The line travels back up to the core",
+    "tag": "≈ 40 to 60 cycles for L3 alone",
+    "body": "The line heads back along the ring. One copy is stored in the nearest L3 slice, another in the core's L2, then in its L1 instruction cache. The prefetcher has already noticed the code moving in a straight line: it requests the next lines before they are needed.",
+    "cards": [
+     "interconnect",
+     "l3",
+     "l2",
+     "prefetcher"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c07",
+    "phase": "die",
+    "title": "The neighbours keep their copies up to date",
+    "tag": "MESI protocol",
+    "body": "On the same chip, other cores run other tabs, the integrated GPU draws the page, and the I/O block talks to the SSD and the network card over PCI Express. If another core modified `total`, the coherence protocol would invalidate the stale copies in the caches. On some processors these blocks are even separate dies, chiplets, brought together in a single package.",
+    "cards": [
+     "coherence",
+     "igpu",
+     "io",
+     "chiplets",
+     "die"
+    ],
+    "layers": [
+     "architecture",
+     "chip-design"
+    ]
+   },
+   {
+    "id": "c08",
+    "phase": "core",
+    "title": "The predictor guesses where the code goes",
+    "tag": "over 95 % right",
+    "body": "Before the instruction is even read, the branch predictor decides the next address. The loop ends with a conditional jump; it has learned that the jump is almost always taken. So the front-end carries on inside the loop without waiting for the comparison's result.",
+    "cards": [
+     "branch-predictor",
+     "fetch"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c09",
+    "phase": "core",
+    "title": "Fetch reads 32 bytes from the L1 instruction cache",
+    "tag": "1 block per cycle",
+    "body": "The fetch unit translates the code's virtual address into a physical address using the instruction TLB, then reads a 32-byte block from the L1 instruction cache. This block holds several x86 instructions of different lengths, packed one after another.",
+    "cards": [
+     "fetch",
+     "l1",
+     "tlb"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c10",
+    "phase": "core",
+    "title": "The decoder splits the instruction into micro-ops",
+    "tag": "1 instruction → 2 µops",
+    "body": "The x86-64 instruction set was designed decades ago: a single instruction can both read memory and compute. The decoder finds where it starts and splits it into two simple micro-operations: a load from `rbx+8`, then an add into `rax`. It stores the result in the micro-op cache: on the next iteration, the core will skip this work.",
+    "cards": [
+     "decoder",
+     "isa",
+     "uop-cache"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c11",
+    "phase": "core",
+    "title": "Renaming removes false conflicts",
+    "tag": "16 visible registers, over 200 physical",
+    "body": "The program only sees 16 general-purpose registers, but the core has more than two hundred. Renaming assigns the new `rax` a free physical register, say p87. Two instructions that reuse `rax` for unrelated values no longer have to wait for each other. Each micro-op also gets a slot, in order, in the reorder buffer (ROB).",
+    "cards": [
+     "rename",
+     "register-file",
+     "rob"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c12",
+    "phase": "core",
+    "title": "The scheduler waits until everything is ready",
+    "tag": "dozens of micro-ops waiting",
+    "body": "Both micro-ops enter the scheduler, along with dozens of others. The load goes as soon as a load unit is free. The add has to wait for its operand. Meanwhile, instructions further down the program that depend on nothing go ahead of it: this is out-of-order execution.",
+    "cards": [
+     "scheduler",
+     "out-of-order"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c13",
+    "phase": "core",
+    "title": "The load unit reads the price from the L1 data cache",
+    "tag": "≈ 4 to 5 cycles",
+    "body": "The load-store unit computes the address `rbx+8`, translates it through the data TLB and reads 8 bytes from the L1 data cache. The price array is already there, thanks to the prefetcher. The value arrives after four or five cycles and is forwarded straight to the waiting add.",
+    "cards": [
+     "load-store",
+     "tlb",
+     "l1"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c14",
+    "phase": "core",
+    "title": "The ALU adds",
+    "tag": "1 cycle",
+    "body": "The add goes to one of the core's arithmetic logic units (ALUs). Its two operands arrive over the bypass network, without going back through the register file. The result is written to p87 one cycle later, and it wakes up the instructions that were waiting for it.",
+    "cards": [
+     "alu",
+     "register-file"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "c15",
+    "phase": "core",
+    "title": "The ROB retires the instruction in order",
+    "tag": "up to 8 instructions retired per cycle",
+    "body": "The result only becomes official at retirement. The reorder buffer retires instructions in exact program order, once all earlier ones have finished without an exception. Only then does p87 truly become the program's `rax`, and the old physical register is freed.",
+    "cards": [
+     "rob",
+     "register-file"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c16",
+    "phase": "pipeline",
+    "title": "Dozens of instructions are in flight at once",
+    "tag": "≈ 15 to 20 stages · 4 to 8 instructions per cycle",
+    "body": "This whole trip takes about twenty cycles, but the core does not handle one instruction at a time. Each pipeline stage works on a different instruction, like an assembly line. On top of that, the core is superscalar: it moves several instructions side by side through each stage. That way it can keep several hundred micro-ops in flight.",
+    "cards": [
+     "pipeline",
+     "superscalar"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c17",
+    "phase": "pipeline",
+    "title": "The core runs what it has only guessed",
+    "tag": "speculative execution",
+    "body": "The instructions of the next loop iteration enter the pipeline before the jump has been checked. Their results stay provisional in the ROB. If the prediction was right, the core has not lost a single cycle.",
+    "cards": [
+     "speculation",
+     "branch-predictor",
+     "rob"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c18",
+    "phase": "pipeline",
+    "title": "The last iteration flushes the pipeline",
+    "tag": "≈ 15 to 20 cycles lost",
+    "body": "On the last iteration the jump is not taken, contrary to the prediction. When the ALU notices, everything launched after the jump is thrown away and the front-end restarts from the right address. The discarded results were never visible to the program, but they may have left traces in the caches: that is the principle behind the Spectre attacks.",
+    "cards": [
+     "speculation",
+     "pipeline",
+     "branch-predictor"
+    ],
+    "layers": [
+     "architecture",
+     "security"
+    ]
+   },
+   {
+    "id": "c19",
+    "phase": "pipeline",
+    "title": "Eight prices at once, and two threads per core",
+    "tag": "AVX2: 256 bits · SMT: 2 threads",
+    "body": "With vector instructions, the compiler could have added eight prices at once in a 256-bit register. And when the core is waiting on memory, SMT (Hyper-Threading at Intel) lets it advance a second thread, for instance another tab's, using the same units.",
+    "cards": [
+     "vector-unit",
+     "smt",
+     "superscalar"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c20",
+    "phase": "silicon",
+    "title": "The add is a 64-bit adder",
+    "tag": "a few hundred gates",
+    "body": "Inside the ALU, the addition is done by a circuit: a 64-bit adder. A simple adder would pass the carry from one bit to the next, which would be too slow. A CPU's adder computes the carries in parallel, in groups, to finish in a fraction of a cycle.",
+    "cards": [
+     "adder",
+     "alu"
+    ],
+    "layers": [
+     "logic",
+     "circuits"
+    ]
+   },
+   {
+    "id": "c21",
+    "phase": "silicon",
+    "title": "Each gate is made of four transistors",
+    "tag": "CMOS NAND: 4 transistors",
+    "body": "The adder is made of logic gates. A CMOS NAND gate has four transistors: two in series to ground, two in parallel to the supply. Any other logic function can be built from NAND gates.",
+    "cards": [
+     "logic-gate",
+     "transistor"
+    ],
+    "layers": [
+     "logic",
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c22",
+    "phase": "silicon",
+    "title": "The result is held by flip-flops",
+    "tag": "1 bit = 1 flip-flop",
+    "body": "On every clock edge, flip-flops capture the adder's outputs and hold them steady for the next cycle. They are what cut the pipeline into stages. The register file, for its part, is a very fast memory block with many read and write ports.",
+    "cards": [
+     "flip-flop",
+     "register-file",
+     "clock"
+    ],
+    "layers": [
+     "logic",
+     "circuits"
+    ]
+   },
+   {
+    "id": "c23",
+    "phase": "silicon",
+    "title": "One bit of cache, six transistors",
+    "tag": "6T SRAM cell",
+    "body": "The price read from the L1 was stored in SRAM cells: two inverters looped onto each other to hold the bit, and two access transistors to read or write it. Six transistors per bit is why caches cost a lot of silicon area and stay small.",
+    "cards": [
+     "sram-cell",
+     "l1"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c24",
+    "phase": "silicon",
+    "title": "A transistor a few dozen atoms wide",
+    "tag": "\"3 nm\" process · tens of billions of transistors",
+    "body": "Each transistor is a switch: a voltage on the gate lets current flow, or not, through a silicon channel. To control it better, the gate wraps the channel on three sides (FinFET), or entirely in recent processes (GAA). Billions of them, linked by about fifteen layers of copper wiring, make up the whole CPU.",
+    "cards": [
+     "transistor",
+     "process-node",
+     "die"
+    ],
+    "layers": [
+     "devices",
+     "fabrication",
+     "physics"
+    ]
+   }
+  ],
+  "takeaways": [
+   "A CPU is a stack of levels: a package that brings power and clock, a chip that links cores, caches and controllers, cores that execute, and transistors at the bottom.",
+   "The expensive part is not computing but waiting for data: a RAM access costs hundreds of cycles, an add just one. Caches and the prefetcher exist for that reason.",
+   "A modern core guesses, reorders and runs hundreds of micro-ops ahead of time, then retires the results in program order as if nothing had happened.",
+   "A misprediction costs about twenty cycles, and speculative execution leaves traces that attacks like Spectre know how to read.",
+   "It all comes down to switches: four transistors for a NAND gate, six for one bit of cache, tens of billions for the whole chip."
+  ]
+ }
+}

@@ -36,6 +36,8 @@ export interface Card {
   examples: string[]
   myth?: string
   further: string[]
+  // a library page that draws this part from the inside, as its path under /library/ (hardware/cpu)
+  anatomy?: string
 }
 
 export interface Step {
@@ -112,7 +114,7 @@ export interface DocWords {
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
-  page: 'hardware' | 'architecture' | 'testing' | 'system-architecture'
+  page: 'hardware' | 'architecture' | 'testing' | 'system-architecture' | 'hardware/cpu'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string
   families: Family[]

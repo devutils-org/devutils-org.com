@@ -14,10 +14,10 @@ import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.t
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch'
+export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu'
 // the views that bring their own title, lede and main
-type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', sysarch: 'library-system-architecture' }
+type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu' }
 
 const html = String.raw
 
@@ -47,7 +47,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), sysarch: t('System architecture', 'Architecture système') } satisfies Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), sysarch: t('System architecture', 'Architecture système'), cpu: t('Anatomy of a CPU', 'Anatomie d’un CPU') } satisfies Record<View, string>,
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),
@@ -182,7 +182,7 @@ const intro: Record<Exclude<View, Lens>, (w: ReturnType<typeof words2>) => [stri
 }
 
 // a lens view (src/lens/render.ts) brings its own title, lede and main, so its data stays out of the other views' scripts
-export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string; lede: string; main: string }) {
+export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string; lede: string; main: string; trail?: string }) {
   const w = words2(lang)
   const here = pageOf(keys[view], lang)
   const other = translation(here)
@@ -200,7 +200,7 @@ export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string;
     <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
     main: linkToolMentions(html`
     <header class="stack-head">
-      <h1>${title}</h1>
+      ${lens?.trail ?? ''}<h1>${title}</h1>
       <p class="lede">${lede}</p>
     </header>
     ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : lens ? lens.main : figuresMain(lang, w)}`, { lang }),

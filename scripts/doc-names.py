@@ -7,8 +7,8 @@ can link to a card by name without loading the whole page's data.
 import json, os
 
 out = {}
-DIRS = {"system-architecture": "sysarch"}
-for page in ["hardware", "architecture", "testing", "system-architecture"]:
+DIRS = {"system-architecture": "sysarch", "hardware/cpu": "cpu"}
+for page in ["hardware", "architecture", "testing", "system-architecture", "hardware/cpu"]:
     out[page] = {}
     for lang in ["en", "fr"]:
         p = f"src/{DIRS.get(page, page)}/data.{lang}.json"

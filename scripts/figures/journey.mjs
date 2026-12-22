@@ -17,7 +17,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../..");
 export const k = await import(join(HERE, "kit/iso-kit.mjs"));
 // page → its source folder (data and manifest) and its URL folder
-export const PAGES = { hardware: "hardware", infra: "infra", embedded: "embedded" };
+export const PAGES = { hardware: "hardware", infra: "infra", embedded: "embedded", cpu: "cpu" };
+// page → its URL folder under /library/, when it differs
+const URLS = { cpu: "hardware/cpu" };
 
 const langArg = process.argv.indexOf("--lang");
 export const LANG = langArg > 0 ? process.argv[langArg + 1] : "fr";
@@ -25,7 +27,7 @@ export const LANG = langArg > 0 ? process.argv[langArg + 1] : "fr";
 export async function journey({ page = "hardware", phase, fit, azimuth = 45, elevation = 30, width = 760, height = 560, pad = 26 }) {
   const src = PAGES[page];
   if (!src) throw new Error(`unknown page ${page}`);
-  const OUT = join(REPO, `public/library/${page}/figures`);
+  const OUT = join(REPO, `public/library/${URLS[page] ?? page}/figures`);
   const MANIFEST = join(REPO, `src/${src}/figures.json`);
   const DATA = JSON.parse(readFileSync(join(REPO, `src/${src}/data.${LANG}.json`), "utf8"));
   // a doc page names its cards, a lens page labels its nodes

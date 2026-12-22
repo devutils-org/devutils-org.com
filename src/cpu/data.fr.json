@@ -1,0 +1,3131 @@
+{
+ "cards": [
+  {
+   "id": "socket",
+   "family": "package",
+   "name": "Socket",
+   "line": "Le support de la carte mère dans lequel on pose le processeur : des milliers de petits contacts qui relient la puce au reste de l'ordinateur.",
+   "what": [
+    "Le socket est un connecteur soudé sur la carte mère. Sur un PC de bureau, c'est presque toujours un socket LGA : le processeur porte dessous une grille de pastilles plates et dorées, et le socket porte en face autant de petits ressorts métalliques. Un cadre de serrage (ILM, Independent Loading Mechanism) appuie le boîtier avec une force de plusieurs dizaines de kilos pour que chaque ressort touche bien sa pastille. L'ancien format PGA faisait l'inverse : les broches étaient sous le processeur.",
+    "Les contacts ne servent pas tous à transporter des données. Une grosse moitié d'entre eux sont des alimentations (VCC) et des masses (VSS) : à environ 1 V et plus de 100 A, il faut beaucoup de contacts en parallèle pour que chacun ne transporte que quelques centaines de milliampères sans chauffer. Le reste porte les signaux : canaux de mémoire DDR, lignes PCI Express, lien vers le chipset, horloge de référence, bus de commande de tension vers le VRM, signaux de reset et de mise en veille.",
+    "Sur les portables, les téléphones et les puces Apple, il n'y a pas de socket : le boîtier est en BGA, soudé directement sur la carte par des billes d'étain. C'est plus fin, moins cher et meilleur électriquement, mais le processeur n'est plus remplaçable. Le socket fixe aussi la compatibilité : un nouveau brochage impose une nouvelle carte mère."
+   ],
+   "focus": "Tout ce dont `add rax, [rbx+8]` a besoin pour exister passe par le socket : le courant de l'alimentation, l'horloge de référence à 100 MHz, et les fils du bus DDR par lesquels la ligne de code puis le prix remontent de la RAM.",
+   "avoid": "Un serrage inégal, une pastille sale ou un ressort tordu donnent des pannes difficiles à diagnostiquer (un canal mémoire qui disparaît, des plantages). Le nombre de contacts limite aussi ce qu'on peut sortir de la puce : ajouter des canaux mémoire ou des lignes PCIe impose un socket plus grand.",
+   "inside": [
+    "Grille de ressorts de contact (LGA) ou de trous (PGA)",
+    "Cadre de serrage (ILM) et levier",
+    "Contacts d'alimentation (VCC) et de masse (VSS), la majorité",
+    "Contacts de signaux : DDR, PCIe, lien chipset, horloge",
+    "Détrompeurs qui empêchent de poser la puce à l'envers"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts sur un socket de bureau",
+     "v": "≈ 1 700 à 1 850 (Intel LGA1700/LGA1851, AMD AM5 : 1 718)"
+    },
+    {
+     "k": "Contacts sur un socket serveur",
+     "v": "≈ 4 000 à 7 500 (Intel LGA4677, AMD SP5 : 6 096)"
+    },
+    {
+     "k": "Écart entre deux contacts",
+     "v": "≈ 0,8 à 1 mm"
+    },
+    {
+     "k": "Part des contacts dédiés au courant et à la masse",
+     "v": "souvent la moitié ou plus"
+    }
+   ],
+   "links": [
+    "package",
+    "power-delivery",
+    "clock",
+    "imc",
+    "io"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware:vrm",
+    "hardware:cpu",
+    "hardware:chipset"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "AMD AM5 : LGA de 1 718 contacts pour les Ryzen 7000 à 9000",
+    "Intel LGA1700 (12e à 14e génération Core), puis LGA1851 (Core Ultra 200S)",
+    "AMD SP5 : 6 096 contacts pour les EPYC à 12 canaux DDR5",
+    "AMD AM4 : dernier grand socket grand public en PGA (broches sous le processeur)",
+    "Apple M4 et la plupart des processeurs de portables : BGA soudé, sans socket"
+   ],
+   "myth": "« Les milliers de broches servent surtout à transporter des données » → une grande partie ne sert qu'à amener le courant et la masse : un processeur qui tire plus de 100 A sous 1 V a besoin de centaines de contacts en parallèle.",
+   "further": [
+    "Fiches techniques des sockets (Intel « Processor Datasheet », AMD « Socket AM5 » design guides)",
+    "WikiChip, pages sur les sockets LGA1700 et AM5",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », annexe sur le boîtier et l'énergie"
+   ]
+  },
+  {
+   "id": "package",
+   "family": "package",
+   "name": "Boîtier (package)",
+   "line": "Le petit sandwich de circuit imprimé, de puce et de métal qui protège le silicium, relie ses milliers de points minuscules aux contacts du socket et évacue la chaleur.",
+   "what": [
+    "La puce de silicium est trop fragile et ses points de connexion trop fins pour être soudés directement sur une carte mère. Le boîtier fait le lien. La puce est retournée face contre le bas (montage en flip-chip) et posée sur des dizaines de milliers de micro-billes de soudure (bumps) espacées d'environ 100 µm. Dessous, un substrat organique de 8 à une vingtaine de couches de cuivre et de résine élargit progressivement ce maillage jusqu'aux pastilles du socket, espacées de près de 1 mm.",
+    "Le substrat porte aussi des condensateurs de découplage, collés au plus près de la puce, au-dessus ou en dessous : ce sont des réservoirs de charge qui répondent en quelques nanosecondes quand un cœur se réveille et réclame soudain des dizaines d'ampères, bien avant que le VRM ne réagisse. Sur le dessus, un capot métallique (IHS, Integrated Heat Spreader) en cuivre nickelé est collé sur la puce par un matériau d'interface thermique : soudure à l'indium, métal liquide ou pâte. Il protège le silicium et étale la chaleur vers le radiateur.",
+    "Le boîtier peut contenir plusieurs puces : des chiplets côte à côte sur le même substrat (AMD Ryzen et EPYC), reliées par un pont de silicium enfoui (Intel EMIB), posées sur un interposeur ou une puce de base (TSMC CoWoS, Intel Foveros), ou empilées (cache 3D V-Cache d'AMD). Chez Apple, la mémoire LPDDR elle-même est posée dans le boîtier, à côté de la puce."
+   ],
+   "focus": "Pour `add rax, [rbx+8]`, le boîtier est le dernier trajet avant le silicium : le courant du VRM traverse ses couches de cuivre jusqu'aux billes sous la puce, la ligne de 64 octets lue en RAM y passe par les pistes du bus DDR, et la chaleur produite par l'addition repart par son capot.",
+   "avoid": "Le boîtier coûte cher et limite le nombre de fils qu'on peut faire sortir de la puce. Les dilatations différentes du silicium et du substrat fatiguent les soudures avec les cycles de chauffe. Chaque couche de matériau entre la puce et le radiateur ajoute de la résistance thermique.",
+   "inside": [
+    "Micro-billes de soudure (bumps) sous la puce retournée",
+    "Substrat organique multicouche (cuivre et résine)",
+    "Condensateurs de découplage",
+    "Matériau d'interface thermique (soudure indium, métal liquide ou pâte)",
+    "Capot métallique (IHS) en cuivre nickelé",
+    "Pastilles LGA ou billes BGA côté carte mère"
+   ],
+   "numbers": [
+    {
+     "k": "Micro-billes sous la puce",
+     "v": "≈ quelques milliers à plusieurs dizaines de milliers, au pas de ≈ 100 à 150 µm"
+    },
+    {
+     "k": "Couches du substrat",
+     "v": "≈ 8 à 20 couches de cuivre"
+    },
+    {
+     "k": "Taille d'un boîtier de bureau",
+     "v": "≈ 37,5 × 45 mm (Intel LGA1700) à 40 × 40 mm (AMD AM5)"
+    },
+    {
+     "k": "Pas des liaisons empilées (hybrid bonding, 3D V-Cache)",
+     "v": "≈ 9 µm, une dizaine de fois plus fin que les bumps classiques"
+    }
+   ],
+   "links": [
+    "socket",
+    "die",
+    "chiplets",
+    "thermal",
+    "power-delivery"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:cooling",
+    "hardware:soc"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 : deux puces de cœurs et une puce d'entrées-sorties sur un même substrat organique",
+    "AMD Ryzen 7 9800X3D : 64 Mo de cache empilé par hybrid bonding sous la puce de cœurs",
+    "Intel Core Ultra (Meteor Lake, Arrow Lake) : tuiles posées sur une puce de base Foveros",
+    "Intel Xeon Sapphire Rapids : quatre tuiles reliées par des ponts EMIB",
+    "Apple M4 : mémoire LPDDR5X posée dans le boîtier, à côté de la puce"
+   ],
+   "myth": "« Le processeur, c'est le carré métallique qu'on voit » → ce carré est le capot du boîtier ; la puce de silicium est dessous, souvent dix fois plus petite en surface que le boîtier.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur le boîtier et l'alimentation",
+    "WikiChip, pages sur EMIB, Foveros et CoWoS",
+    "Chips and Cheese, articles sur le 3D V-Cache et le packaging des chiplets"
+   ]
+  },
+  {
+   "id": "power-delivery",
+   "family": "package",
+   "name": "Alimentation du processeur (VRM)",
+   "line": "Le circuit de la carte mère qui transforme le 12 V de l'alimentation en un courant énorme sous environ 1 V, ajusté en permanence à ce que demande la puce.",
+   "what": [
+    "Un processeur moderne fonctionne sous environ 0,7 à 1,4 V mais peut consommer plus de 200 W : cela fait des centaines d'ampères, impossibles à transporter depuis le bloc d'alimentation. Le VRM, placé autour du socket, fait la conversion au plus près. C'est un convertisseur abaisseur (buck) : un transistor s'ouvre et se ferme des centaines de milliers de fois par seconde pour hacher le 12 V, et une bobine plus des condensateurs lissent le résultat en une tension continue basse. Le rapport entre temps ouvert et temps fermé fixe la tension de sortie.",
+    "Un seul étage ne tiendrait pas le courant : le VRM en met plusieurs en parallèle, appelés phases, chacune avec son étage de puissance (driver et deux transistors MOSFET, souvent réunis dans une même puce) et sa bobine. Un contrôleur PWM les déclenche à tour de rôle, décalées dans le temps, pour répartir la chaleur et réduire l'ondulation. Le processeur lui dit quelle tension il veut, plusieurs fois par milliseconde, par un bus série dédié (SVID chez Intel, SVI2/SVI3 chez AMD) ; le VRM lui renvoie la mesure du courant.",
+    "Le plus difficile n'est pas la tension moyenne mais les variations brutales : quand des cœurs passent du repos au calcul, le courant peut bondir de dizaines d'ampères en quelques microsecondes. La tension chute alors un instant (droop). Les condensateurs du boîtier et de la carte comblent les premières nanosecondes, puis le VRM rattrape. Certaines puces ajoutent des régulateurs intégrés dans le silicium (FIVR chez Intel) pour régler la tension de chaque bloc séparément."
+   ],
+   "focus": "Avant que `add rax, [rbx+8]` puisse être exécutée, le VRM doit fournir au cœur la tension qui correspond à 4 GHz ; quand la boucle `total += prix` démarre, c'est lui qui absorbe le pic de courant sans laisser la tension descendre sous le seuil où les transistors commettraient des erreurs.",
+   "avoid": "Un VRM sous-dimensionné chauffe et force le processeur à baisser sa fréquence. La conversion perd environ 10 % de l'énergie en chaleur. Une marge de tension trop faible donne des erreurs de calcul silencieuses ; trop forte, elle gaspille de l'énergie, car la puissance dynamique croît avec le carré de la tension.",
+   "inside": [
+    "Contrôleur PWM multiphase",
+    "Étages de puissance (driver et MOSFET haut et bas)",
+    "Bobines (une par phase)",
+    "Condensateurs de sortie et de découplage",
+    "Bus de commande de tension avec le processeur (SVID, SVI3)",
+    "Mesure du courant et de la température de chaque phase"
+   ],
+   "numbers": [
+    {
+     "k": "Tension du cœur",
+     "v": "≈ 0,7 à 1,4 V selon la fréquence"
+    },
+    {
+     "k": "Courant en pointe",
+     "v": "≈ 100 à plus de 300 A sur les plus gros processeurs de bureau"
+    },
+    {
+     "k": "Nombre de phases",
+     "v": "≈ 4 à 8 sur un portable, souvent 12 à 20 annoncées sur une carte mère haut de gamme"
+    },
+    {
+     "k": "Fréquence de découpage",
+     "v": "≈ 300 kHz à 1 MHz par phase"
+    },
+    {
+     "k": "Rendement",
+     "v": "≈ 85 à 92 %"
+    }
+   ],
+   "links": [
+    "socket",
+    "package",
+    "power-management",
+    "thermal",
+    "clock"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware:psu",
+    "hardware:motherboard",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Intel SVID : le processeur demande sa tension au VRM par un bus série à trois fils",
+    "AMD SVI3 (Ryzen 7000 et suivants) : plusieurs rails pilotés séparément",
+    "Intel FIVR (Haswell, Ice Lake) : régulateurs intégrés dans la puce",
+    "Serveurs : alimentation en 48 V convertie en 12 V puis en ≈ 1 V près du processeur"
+   ],
+   "myth": "« Plus une carte mère annonce de phases, plus le processeur ira vite » → au-delà de ce qu'il faut pour tenir le courant sans surchauffer, les phases supplémentaires ne changent rien aux performances ; et beaucoup de cartes doublent simplement les étages derrière chaque phase réelle du contrôleur.",
+   "further": [
+    "Intel « Voltage Regulator Module (VRM) and Enterprise Voltage Regulator-Down (EVRD) Design Guidelines »",
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur la distribution de l'alimentation",
+    "Analyses de cartes mères de Buildzoid (Actually Hardcore Overclocking)"
+   ]
+  },
+  {
+   "id": "clock",
+   "family": "package",
+   "name": "Horloge et PLL",
+   "line": "Le battement régulier qui fait avancer toute la puce d'un pas à la fois, des milliards de fois par seconde, fabriqué en multipliant un signal lent venu de la carte mère.",
+   "what": [
+    "Toute la logique d'un processeur est synchrone : entre deux fronts d'horloge, les signaux traversent des portes logiques, et au front suivant les bascules capturent le résultat. La fréquence fixe donc le rythme de tout le cœur. La carte mère fournit une horloge de référence propre mais lente, en général 100 MHz (BCLK), produite par un quartz et un générateur d'horloge.",
+    "Dans la puce, une PLL (boucle à verrouillage de phase) fabrique les gigahertz. Un oscillateur dont la fréquence dépend d'une tension (VCO) tourne vite ; un diviseur ramène sa sortie à 100 MHz ; un comparateur de phase la confronte à la référence et, via une pompe de charge et un filtre, corrige la tension du VCO jusqu'à ce que les deux soient alignées. Diviser par 40 dans la boucle force ainsi le VCO à 4 GHz. Changer le diviseur change la fréquence : c'est le multiplicateur que règle le gestionnaire d'énergie.",
+    "Il faut ensuite distribuer ce signal à des millions de bascules avec presque le même instant d'arrivée partout. Un arbre en H ou une grille métallique, avec des amplificateurs répartis, limite le décalage (skew) à quelques picosecondes. Une puce a plusieurs domaines d'horloge : chaque cœur, l'anneau et le L3, le contrôleur mémoire, le GPU ont leur propre PLL. Le clock gating coupe l'horloge des blocs qui ne servent pas, et certaines puces ralentissent l'horloge pendant quelques cycles quand elles détectent une chute de tension."
+   ],
+   "focus": "À 4 GHz, chaque étape de `add rax, [rbx+8]` dispose de 0,25 ns : un cycle pour l'addition dans l'ALU, environ 4 à 5 pour lire le prix dans le L1. À chaque front d'horloge, les bascules du pipeline font avancer l'instruction d'un étage.",
+   "avoid": "Distribuer l'horloge coûte cher : c'est une part importante de la consommation dynamique, car ces fils changent d'état à chaque cycle. La fréquence est limitée par le chemin logique le plus lent entre deux bascules ; monter plus haut demande plus de tension, donc beaucoup plus de chaleur.",
+   "inside": [
+    "Horloge de référence (quartz, 100 MHz)",
+    "PLL : comparateur de phase, pompe de charge, filtre, VCO, diviseur",
+    "Arbre ou grille de distribution avec amplificateurs",
+    "Clock gating (coupure par bloc)",
+    "Plusieurs domaines d'horloge et leurs passerelles",
+    "Détecteurs de chute de tension qui étirent l'horloge"
+   ],
+   "numbers": [
+    {
+     "k": "Horloge de référence",
+     "v": "≈ 100 MHz"
+    },
+    {
+     "k": "Fréquence des cœurs",
+     "v": "≈ 3 à 6 GHz en pointe sur un bureau récent, ≈ 2 à 4 GHz sur serveur"
+    },
+    {
+     "k": "Durée d'un cycle à 4 GHz",
+     "v": "0,25 ns, le temps pour la lumière de parcourir ≈ 7,5 cm"
+    },
+    {
+     "k": "Décalage d'horloge visé",
+     "v": "≈ quelques picosecondes à une dizaine"
+    }
+   ],
+   "links": [
+    "power-management",
+    "power-delivery",
+    "flip-flop",
+    "pipeline",
+    "interconnect"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel et AMD : BCLK de 100 MHz multipliée par un ratio réglable (par exemple ×57 pour 5,7 GHz)",
+    "AMD Zen : horloges séparées pour les cœurs, l'Infinity Fabric (FCLK) et le contrôleur mémoire (UCLK)",
+    "AMD Zen : étirement d'horloge (clock stretching) quand la tension chute",
+    "Apple M-series : fréquence des cœurs P de ≈ 3,2 à 4,4 GHz selon la génération"
+   ],
+   "myth": "« Toute la puce tourne à la fréquence affichée » → seuls les cœurs actifs l'atteignent, et pas tous en même temps ; le cache, l'interconnexion, le contrôleur mémoire et le GPU ont chacun leur propre horloge, souvent bien plus lente.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur l'horloge et les PLL",
+    "Behzad Razavi, « Design of CMOS Phase-Locked Loops »",
+    "Chips and Cheese, articles sur les domaines d'horloge des Ryzen"
+   ]
+  },
+  {
+   "id": "thermal",
+   "family": "package",
+   "name": "Thermique et refroidissement",
+   "line": "Le chemin par lequel la chaleur produite par les transistors quitte la puce, et les capteurs qui font ralentir le processeur quand elle sort trop mal.",
+   "what": [
+    "Presque toute l'énergie électrique consommée par un processeur devient chaleur, concentrée sur quelques centaines de millimètres carrés. Elle suit un chemin en couches : le silicium, le matériau d'interface (soudure à l'indium, métal liquide ou pâte), le capot métallique (IHS) qui l'étale, une seconde couche de pâte, puis la base du radiateur ou du bloc de watercooling, des caloducs, des ailettes et enfin l'air. Chaque couche a une résistance thermique, en degrés par watt ; elles s'additionnent comme des résistances en série.",
+    "La chaleur n'est pas uniforme : un cœur qui calcule en AVX ou un bloc de registres très sollicité forme un point chaud bien plus chaud que le cache voisin. La puce porte donc des dizaines de capteurs numériques de température répartis sur le silicium, lus en continu par le gestionnaire d'énergie.",
+    "Quand la température approche la limite (Tjmax, souvent 95 à 105 °C), le gestionnaire baisse fréquence et tension : c'est l'étranglement thermique (throttling). Les processeurs modernes boostent tant qu'ils ont de la marge, donc un meilleur refroidissement donne directement plus de fréquence soutenue. En dernier recours, un seuil plus haut coupe tout d'un coup pour éviter que la puce ne s'abîme."
+   ],
+   "focus": "Pendant que la boucle `total += prix` tourne, l'énergie de chaque addition et de chaque lecture de cache devient chaleur. Si elle sort mal, le gestionnaire d'énergie baisse la fréquence et l'instruction met plus de nanosecondes à s'exécuter, sans que le programme ne s'en aperçoive.",
+   "avoid": "La densité de puissance augmente à chaque nouvelle gravure, car les transistors rétrécissent plus vite que leur consommation : on ne peut plus allumer tout le silicium à pleine fréquence en même temps (dark silicon). Un cache empilé au-dessus ou en dessous des cœurs gêne aussi la sortie de la chaleur, d'où des fréquences un peu plus basses sur les premières puces X3D.",
+   "inside": [
+    "Matériau d'interface entre la puce et le capot",
+    "Capot métallique (IHS) qui étale la chaleur",
+    "Pâte thermique, radiateur, caloducs ou watercooling, ventilateur",
+    "Capteurs numériques de température sur la puce",
+    "Seuils d'étranglement (throttling) et de coupure d'urgence"
+   ],
+   "numbers": [
+    {
+     "k": "Chaleur à évacuer",
+     "v": "≈ 15 W (portable) à plus de 250 W (bureau haut de gamme), jusqu'à ≈ 500 W sur serveur"
+    },
+    {
+     "k": "Température maximale de la puce (Tjmax)",
+     "v": "≈ 95 à 105 °C"
+    },
+    {
+     "k": "Densité de puissance",
+     "v": "≈ 50 à plus de 100 W/cm² en moyenne, bien plus sur les points chauds"
+    },
+    {
+     "k": "Capteurs de température",
+     "v": "≈ quelques dizaines répartis sur la puce"
+    }
+   ],
+   "links": [
+    "package",
+    "power-management",
+    "power-delivery",
+    "die",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "AMD Ryzen 7000 : Tjmax à 95 °C, et le processeur boost jusqu'à l'atteindre",
+    "Intel Core 13e et 14e génération : jusqu'à ≈ 250 W en charge, Tjmax ≈ 100 °C",
+    "Métal liquide entre la puce et le radiateur sur certains portables et la PlayStation 5",
+    "Apple M-series : MacBook Air sans ventilateur, qui ralentit sous charge longue"
+   ],
+   "myth": "« Un processeur à 95 °C est en danger » → de nombreux processeurs récents sont conçus pour monter jusqu'à leur Tjmax et y rester en boost ; c'est leur mode de fonctionnement normal, et ils se protègent seuls bien avant de s'abîmer.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », section sur la dissipation et le boîtier",
+    "Hennessy & Patterson, chapitre 1 : puissance, énergie et fin de la loi de Dennard",
+    "Fiches techniques thermiques d'Intel et d'AMD (« Thermal Mechanical Specifications and Design Guide »)"
+   ]
+  },
+  {
+   "id": "die",
+   "family": "die",
+   "name": "Puce de silicium (die)",
+   "line": "Le rectangle de silicium, grand comme un ongle, où sont gravés les cœurs, les caches et les contrôleurs, avec par-dessus une dizaine de couches de fils de cuivre.",
+   "what": [
+    "Le die est découpé dans une galette (wafer) de silicium de 300 mm de diamètre qui en porte des dizaines ou des centaines identiques. Vu en coupe, c'est un empilement : en bas, une couche de transistors de quelques dizaines de nanomètres d'épaisseur (le front-end of line) ; au-dessus, une quinzaine de niveaux de fils de cuivre de plus en plus épais (le back-end of line) qui relient les transistors entre eux, distribuent le courant et l'horloge, et finissent par les plots où se posent les micro-billes du boîtier.",
+    "Vu de dessus, le plan (floorplan) est organisé en blocs : les cœurs, chacun avec ses caches L1 et L2, les tranches du cache L3, l'interconnexion qui les relie, le contrôleur mémoire et ses circuits d'interface physique (PHY) au bord, les entrées-sorties PCIe, parfois un GPU et un NPU, et le gestionnaire d'énergie. Les circuits analogiques et d'interface sont sur les bords, près des billes qui sortent les signaux.",
+    "La taille d'un die est un compromis : plus il est grand, plus il peut porter de cœurs et de cache, mais plus il a de chances de contenir un défaut de fabrication, et une galette en porte moins. C'est pourquoi les fabricants désactivent les cœurs défectueux pour vendre la puce dans une gamme inférieure, ou découpent le processeur en plusieurs petites puces (chiplets)."
+   ],
+   "focus": "La demande de `add rax, [rbx+8]` voyage d'un bloc à l'autre du même die : du cœur aux tranches de L3, puis par l'interconnexion jusqu'au contrôleur mémoire placé au bord, et retour. Sur un die de 1 à 2 cm de côté, ce trajet prend déjà des dizaines de cycles.",
+   "avoid": "Une puce ne peut pas dépasser la taille maximale qu'une machine de lithographie expose d'un coup (≈ 26 × 33 mm, soit ≈ 850 mm²). Le rendement chute avec la surface : sur un grand die, une proportion bien plus forte de puces a un défaut. Un défaut sur un bloc unique (contrôleur mémoire) rend la puce inutilisable.",
+   "inside": [
+    "Couche de transistors (front-end of line)",
+    "Une dizaine à une vingtaine de niveaux de fils de cuivre (back-end of line)",
+    "Blocs du plan : cœurs, tranches de L3, interconnexion, contrôleurs, GPU",
+    "Circuits d'interface physique (PHY) sur les bords",
+    "Plots de connexion vers les micro-billes du boîtier",
+    "Anneau de protection (seal ring) sur le pourtour"
+   ],
+   "numbers": [
+    {
+     "k": "Surface d'un die de processeur",
+     "v": "≈ 70 mm² (chiplet de cœurs AMD) à plus de 250 mm² (puce monolithique de bureau), jusqu'à ≈ 800 mm² en serveur et GPU"
+    },
+    {
+     "k": "Transistors",
+     "v": "≈ 6 à 9 milliards par chiplet de 8 cœurs AMD, ≈ 16 milliards pour Apple M1, ≈ 28 milliards pour M4"
+    },
+    {
+     "k": "Niveaux de métal",
+     "v": "≈ 15 à 20"
+    },
+    {
+     "k": "Taille maximale exposable (réticule)",
+     "v": "≈ 26 × 33 mm, soit ≈ 850 mm²"
+    }
+   ],
+   "links": [
+    "core",
+    "l3",
+    "interconnect",
+    "chiplets",
+    "process-node",
+    "transistor"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc"
+   ],
+   "layers": [
+    "fabrication",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Zen 5 : chiplet de 8 cœurs et 32 Mo de L3 d'environ 71 mm² en N4",
+    "Intel Core i9-13900K (Raptor Lake) : une seule puce d'environ 257 mm² avec 24 cœurs",
+    "Apple M1 : environ 120 mm² pour CPU, GPU, NPU et contrôleurs",
+    "Intel 18A : alimentation par la face arrière (PowerVia), les fils de courant passent sous les transistors"
+   ],
+   "myth": "« Un processeur bas de gamme est une puce différente » → c'est souvent la même puce que le haut de gamme, avec des cœurs ou du cache désactivés parce qu'ils étaient défectueux ou pour segmenter l'offre.",
+   "further": [
+    "Hennessy & Patterson, chapitre 1 : coût d'une puce, rendement et surface",
+    "Weste & Harris, « CMOS VLSI Design »",
+    "WikiChip et les photos de dies annotées de Fritzchens Fritz et de Locuza"
+   ]
+  },
+  {
+   "id": "core",
+   "family": "die",
+   "name": "Cœur (core)",
+   "line": "Un processeur complet à lui seul, capable de suivre son propre programme : la puce en contient plusieurs, répétés côte à côte.",
+   "what": [
+    "Un cœur est l'unité qui exécute un flux d'instructions. Il se découpe en trois grandes parties. Le front-end devine où va le code (prédicteur de branchement), lit les instructions dans le cache L1 d'instructions et les décode en micro-opérations. Le back-end les renomme, les met en file dans le tampon de réordonnancement, les envoie aux unités de calcul dès que leurs opérandes sont prêts, dans le désordre, puis les retire dans l'ordre du programme. Le sous-système mémoire, avec ses unités de chargement et d'écriture, le TLB et les caches L1 de données et L2, lui apporte les données.",
+    "Un cœur haut de gamme actuel décode 6 à 10 instructions par cycle, garde 300 à plus de 600 instructions en vol, et compte une vingtaine de ports d'exécution : ALU entières, unités vectorielles, unités de chargement et d'écriture. Plus de la moitié de sa surface sert à deviner, stocker et réordonner, pas à calculer : les additionneurs eux-mêmes sont minuscules.",
+    "Beaucoup de puces mélangent deux types de cœurs : des gros cœurs performants (P-cores) et des petits cœurs efficaces (E-cores), qui font plus de travail par watt et par millimètre carré mais moins par cycle. Un cœur peut aussi exécuter deux fils d'instructions à la fois (SMT, Hyper-Threading)."
+   ],
+   "focus": "C'est dans le cœur que `add rax, [rbx+8]` est réellement exécutée : prédite, lue, décodée en deux micro-opérations, renommée, mise en attente, chargée depuis le L1, additionnée dans une ALU puis retirée, en une vingtaine de cycles de bout en bout, avec des dizaines d'autres instructions en vol autour d'elle.",
+   "avoid": "Rendre un cœur plus large rapporte de moins en moins : doubler les structures donne bien moins que le double de performance, pour beaucoup plus de surface et d'énergie. La vitesse d'un cœur dépend surtout de sa capacité à ne pas attendre la mémoire ou une mauvaise prédiction.",
+   "inside": [
+    "Front-end : prédicteur, fetch, décodeur, cache de micro-opérations",
+    "Renommage et tampon de réordonnancement (ROB)",
+    "Ordonnanceurs et ports d'exécution (ALU, vectoriel, chargement, écriture)",
+    "Fichiers de registres physiques",
+    "Caches L1 d'instructions et de données, TLB",
+    "Cache L2 privé"
+   ],
+   "numbers": [
+    {
+     "k": "Instructions décodées par cycle",
+     "v": "≈ 4 à 8 (x86 récents) ; ≈ 8 à 10 (Apple M-series)"
+    },
+    {
+     "k": "Instructions en vol (ROB)",
+     "v": "≈ 320 (Zen 4) à ≈ 576 (Lion Cove) ; plus de 600 estimées chez Apple"
+    },
+    {
+     "k": "Surface d'un gros cœur avec son L2",
+     "v": "≈ 3 à 7 mm² selon la gravure"
+    },
+    {
+     "k": "Instructions par cycle en pratique",
+     "v": "≈ 1 à 4 selon le code ; beaucoup moins quand il attend la mémoire"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "decoder",
+    "rob",
+    "alu",
+    "l2",
+    "smt"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove (Core 12e génération) : décodeur de 6 de large, ROB de 512",
+    "AMD Zen 5 : 6 ALU entières, ROB de 448, 1 Mo de L2",
+    "Apple M1 Firestorm : décodeur de 8 de large, l'un des plus gros ROB du marché",
+    "Intel Gracemont et Skymont : petits cœurs E-cores, sans SMT",
+    "AMD Zen 4c et Zen 5c : même architecture que Zen, plus compacte, pour les serveurs denses"
+   ],
+   "myth": "« Plus de cœurs, c'est toujours plus rapide » → un programme qui ne fait qu'un seul fil d'exécution, comme beaucoup de boucles JavaScript, n'utilise qu'un cœur ; c'est alors la largeur et la fréquence de ce cœur qui comptent.",
+   "further": [
+    "Hennessy & Patterson, chapitre 3 : parallélisme d'instructions",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »",
+    "Chips and Cheese, analyses détaillées de Golden Cove, Zen 4 et Zen 5"
+   ]
+  },
+  {
+   "id": "l3",
+   "family": "die",
+   "name": "Cache L3 (dernier niveau)",
+   "line": "Le grand cache partagé par tous les cœurs de la puce, dernier arrêt avant la RAM, découpé en tranches réparties à côté des cœurs.",
+   "what": [
+    "Le L3, ou LLC, est fait de SRAM comme les autres caches, mais il est bien plus grand : de quelques mégaoctets à des centaines. Il n'est pas un bloc unique : il est découpé en tranches (slices), en général une par cœur ou par paire de cœurs, posées sur l'interconnexion. Une fonction de hachage de l'adresse décide quelle tranche garde quelle ligne de 64 octets, pour répartir le trafic ; un cœur lit donc souvent dans une tranche voisine, pas dans la sienne.",
+    "Chaque tranche contient des tableaux de données, des tableaux d'étiquettes (tags) qui disent quelle adresse est rangée où, et souvent un filtre ou un répertoire qui note quels cœurs ont une copie de chaque ligne dans leurs caches privés. Ce répertoire évite d'interroger tous les cœurs à chaque écriture et sert au protocole de cohérence.",
+    "La politique varie. Chez AMD, le L3 est un cache de victimes : il se remplit des lignes chassées des L2. Chez Intel, il n'est plus strictement inclusif depuis plusieurs générations. Chez Apple, le grand L2 partagé par un groupe de cœurs joue ce rôle, complété par un cache système (SLC) côté mémoire. Le L3 coûte une grande part de la surface d'une puce, mais il absorbe une grosse partie des accès qui iraient sinon en RAM."
+   ],
+   "focus": "Pour `add rax, [rbx+8]`, le L3 est le dernier espoir avant la RAM : au premier passage la ligne de code n'y est pas (défaut), et la demande part vers le contrôleur mémoire. Au retour, une copie y est rangée ; au tour de boucle suivant, les données utiles sont déjà dans le L1 et le L3 n'est plus consulté.",
+   "avoid": "Plus le L3 est grand, plus il est lent : sa latence est 10 à 15 fois celle du L1. Partagé, il peut être pollué par un voisin bruyant qui en chasse vos données, et il sert de canal pour des attaques par mesure de temps (Prime+Probe). Sur les puces à chiplets, chaque groupe de cœurs a souvent son propre L3, et une donnée dans le L3 de l'autre groupe coûte presque autant qu'un accès à la RAM.",
+   "inside": [
+    "Tranches de SRAM (une par cœur ou par paire de cœurs)",
+    "Tableaux d'étiquettes (tags) et d'états de cohérence",
+    "Répertoire ou filtre de snoop (qui a une copie de quoi)",
+    "Hachage de l'adresse vers une tranche",
+    "Politique de remplacement et d'insertion",
+    "Arrêt sur l'interconnexion (anneau ou maillage)"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 16 à 36 Mo sur un bureau, 96 Mo et plus avec 3D V-Cache, plusieurs centaines de Mo sur serveur"
+    },
+    {
+     "k": "Latence",
+     "v": "≈ 40 à 80 cycles, soit ≈ 10 à 20 ns"
+    },
+    {
+     "k": "Taille par tranche",
+     "v": "≈ 2 à 4 Mo"
+    },
+    {
+     "k": "Associativité",
+     "v": "≈ 12 à 16 voies"
+    }
+   ],
+   "links": [
+    "l2",
+    "interconnect",
+    "coherence",
+    "imc",
+    "chiplets",
+    "sram-cell"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:sram"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "AMD Zen 4 et Zen 5 : 32 Mo de L3 par chiplet de 8 cœurs",
+    "AMD Ryzen 7 9800X3D : 96 Mo de L3, dont 64 Mo empilés",
+    "Intel Raptor Lake : 3 Mo par tranche, 36 Mo pour le Core i9",
+    "AMD EPYC 9684X : plus de 1 Go de L3 au total",
+    "Apple M-series : L2 partagé de 12 à 16 Mo par groupe de cœurs P, plus un cache système (SLC)"
+   ],
+   "myth": "« Le L3 de mon processeur de 16 cœurs est partagé par les 16 » → sur un Ryzen à deux chiplets, chaque groupe de 8 cœurs a son propre L3 ; les cœurs d'un chiplet ne profitent pas directement du L3 de l'autre.",
+   "further": [
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »",
+    "Chips and Cheese, mesures de latence de cache sur Zen et Raptor Lake",
+    "Hennessy & Patterson, chapitre 2 : conception de la hiérarchie mémoire"
+   ]
+  },
+  {
+   "id": "interconnect",
+   "family": "die",
+   "name": "Interconnexion (anneau, maillage, fabric)",
+   "line": "Le réseau de fils et de routeurs qui transporte les demandes et les données entre les cœurs, les tranches de cache, le contrôleur mémoire et les entrées-sorties.",
+   "what": [
+    "Sur une puce de plusieurs cœurs, tout le monde doit pouvoir parler à tout le monde : un cœur à une tranche de L3, une tranche au contrôleur mémoire, le PCIe à la mémoire. L'interconnexion, ou réseau sur puce (NoC, Network on Chip), achemine des messages : demandes de lecture, réponses avec données, invalidations de cohérence. Chaque bloc y est raccordé par un arrêt (stop) ou un routeur, et les messages circulent sur plusieurs voies séparées par type pour ne pas se bloquer entre eux.",
+    "La forme dépend du nombre de participants. Un anneau (ring) est simple et rapide pour une dizaine d'arrêts : les messages font le tour dans un sens ou dans l'autre, un arrêt par cycle environ. Au-delà, le trajet moyen devient trop long : les gros serveurs utilisent un maillage (mesh), une grille où chaque tuile (un cœur et sa tranche de L3) a un routeur relié à ses quatre voisins. Entre puces séparées, il faut des liaisons série rapides à travers le substrat, comme l'Infinity Fabric d'AMD.",
+    "Le débit se règle par la largeur des liaisons (souvent 32 ou 64 octets par cycle) et leur horloge, distincte de celle des cœurs. Un système de crédits évite qu'un émetteur ne submerge un récepteur plein. L'interconnexion dépense une part non négligeable de l'énergie de la puce, car déplacer un octet sur quelques millimètres coûte plus cher que de l'additionner."
+   ],
+   "focus": "Le défaut de cache de `add rax, [rbx+8]` devient un message sur l'interconnexion : du cœur vers la tranche de L3 qui garde cette adresse, puis vers le contrôleur mémoire ; la ligne de 64 octets revient par le même réseau. Chaque saut ajoute quelques cycles aux centaines que coûte la RAM.",
+   "avoid": "La latence augmente avec la distance : sur un maillage de serveur, une tranche lointaine peut coûter deux fois plus qu'une proche. Quand beaucoup de cœurs lisent la mémoire en même temps, l'interconnexion sature avant les cœurs. Entre chiplets, chaque passage ajoute plusieurs dizaines de nanosecondes et consomme bien plus d'énergie par bit que sur une même puce.",
+   "inside": [
+    "Arrêts (ring stops) ou routeurs, un par bloc",
+    "Liaisons parallèles larges dans chaque direction",
+    "Voies séparées pour demandes, réponses, cohérence et données",
+    "Contrôle de flux par crédits",
+    "Passerelles entre domaines d'horloge",
+    "Liaisons série entre puces (pour les chiplets)"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur d'une liaison",
+     "v": "≈ 32 à 64 octets par cycle et par sens"
+    },
+    {
+     "k": "Coût d'un saut",
+     "v": "≈ 1 à 2 cycles par arrêt sur un anneau"
+    },
+    {
+     "k": "Lien chiplet AMD (Infinity Fabric, GMI)",
+     "v": "≈ 64 Go/s en lecture par chiplet de cœurs, à ≈ 2 GHz"
+    },
+    {
+     "k": "Participants d'un anneau",
+     "v": "≈ une dizaine d'arrêts ; au-delà, un maillage"
+    }
+   ],
+   "links": [
+    "l3",
+    "imc",
+    "io",
+    "coherence",
+    "chiplets",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Core (bureau) : anneau bidirectionnel reliant cœurs, tranches de L3, GPU et agent système",
+    "Intel Xeon depuis Skylake-SP : maillage 2D de tuiles",
+    "AMD Zen : Infinity Fabric entre chiplets de cœurs et puce d'entrées-sorties",
+    "Arm CMN : maillage cohérent des serveurs Neoverse",
+    "Apple M1 Ultra : UltraFusion, ≈ 2,5 To/s entre deux puces"
+   ],
+   "myth": "« À l'intérieur d'une puce, la distance ne compte pas » → elle compte beaucoup : sur un grand processeur, le temps pour atteindre une tranche de cache ou un autre cœur varie du simple au double selon leur position, et c'est mesurable.",
+   "further": [
+    "Dally & Towles, « Principles and Practices of Interconnection Networks »",
+    "Chips and Cheese, mesures de latence cœur à cœur sur Zen et Xeon",
+    "WikiChip, pages sur le Mesh Interconnect Architecture et l'Infinity Fabric"
+   ]
+  },
+  {
+   "id": "imc",
+   "family": "die",
+   "name": "Contrôleur mémoire intégré (IMC)",
+   "line": "Le bloc de la puce qui parle aux barrettes de RAM : il transforme « donne-moi cette adresse » en commandes électriques sur le bus DDR, dans le bon ordre et au bon moment.",
+   "what": [
+    "La DRAM ne se lit pas comme un tableau : elle est organisée en canaux, rangs, groupes de banques, banques, rangées et colonnes. Pour lire 64 octets, le contrôleur doit traduire l'adresse physique en ces coordonnées, ouvrir la rangée (commande ACTIVATE), lire les colonnes en une rafale (READ), puis refermer la rangée (PRECHARGE) avant d'en ouvrir une autre dans la même banque. Chaque commande doit respecter des dizaines de délais minimaux (tCL, tRCD, tRP…), et toutes les cellules doivent être rafraîchies régulièrement.",
+    "Au cœur du contrôleur, un ordonnanceur garde des dizaines de demandes en attente et les réordonne : il sert d'abord celles qui tombent dans une rangée déjà ouverte, qui coûtent bien moins cher, et regroupe les lectures et les écritures pour limiter les changements de sens du bus. Le mapping d'adresses répartit les lignes consécutives sur plusieurs canaux et banques pour lire en parallèle. Le contrôleur peut aussi chiffrer la mémoire et corriger les erreurs (ECC) sur les plateformes qui le permettent.",
+    "En bas, la PHY (couche physique) produit les signaux sur les fils du bus à plusieurs gigatransferts par seconde. Au démarrage, elle s'entraîne (training) : elle ajuste au picoseconde près le moment où elle échantillonne chaque fil, ce qui explique les longs premiers démarrages après un changement de RAM. Intégrer le contrôleur à la puce, au lieu de le laisser dans un chipset séparé, a supprimé un intermédiaire et une bonne part de la latence."
+   ],
+   "focus": "Le contrôleur reçoit la demande de la ligne qui contient `add rax, [rbx+8]` (puis, plus tard, celle qui contient le prix), ouvre la bonne rangée d'une puce de DRAM, lit 64 octets en une rafale de 16 transferts et les renvoie sur l'interconnexion : ≈ 80 à 100 ns, soit environ 400 cycles à 4 GHz.",
+   "avoid": "La latence de la RAM n'a presque pas baissé depuis vingt ans, alors que le débit a beaucoup augmenté : un accès reste de l'ordre de 100 ns. Le nombre de canaux limite la bande passante par cœur. Pousser la fréquence de la RAM peut forcer le contrôleur à tourner à la moitié ou au quart de la vitesse du bus (modes Gear chez Intel), ce qui rajoute de la latence.",
+   "inside": [
+    "Files de demandes de lecture et d'écriture",
+    "Ordonnanceur de commandes (priorité aux rangées ouvertes)",
+    "Traduction d'adresse physique en canal, banque, rangée, colonne",
+    "Gestion du rafraîchissement et des délais DRAM",
+    "Chiffrement mémoire et ECC (selon la plateforme)",
+    "Couche physique (PHY) avec son entraînement au démarrage"
+   ],
+   "numbers": [
+    {
+     "k": "Latence d'un accès en RAM",
+     "v": "≈ 70 à 110 ns depuis le cœur"
+    },
+    {
+     "k": "Bande passante d'un PC (2 canaux DDR5-6000)",
+     "v": "≈ 96 Go/s en théorie"
+    },
+    {
+     "k": "Bande passante d'un serveur (12 canaux DDR5-4800)",
+     "v": "≈ 460 Go/s"
+    },
+    {
+     "k": "Demandes en attente",
+     "v": "≈ des dizaines par canal"
+    }
+   ],
+   "links": [
+    "interconnect",
+    "l3",
+    "io",
+    "chiplets",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:memory-controller",
+    "hardware:ram",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 : contrôleur DDR5 deux canaux dans la puce d'entrées-sorties",
+    "AMD EPYC 9005 : 12 canaux DDR5 par socket",
+    "Intel Core Ultra 200S : DDR5 jusqu'à 6400 MT/s officiellement, avec modes Gear",
+    "Apple M4 Max : bus LPDDR5X de 512 bits, ≈ 546 Go/s",
+    "AMD Athlon 64 (2003) : premier x86 grand public avec contrôleur mémoire intégré"
+   ],
+   "myth": "« De la RAM plus rapide divise la latence » → les MT/s augmentent surtout le débit ; en nanosecondes, la latence d'un accès change peu d'une génération à l'autre, car les délais en cycles augmentent presque autant que la fréquence.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »",
+    "Norme JEDEC JESD79-5 (DDR5)"
+   ]
+  },
+  {
+   "id": "io",
+   "family": "die",
+   "name": "Entrées-sorties (PCIe, lien chipset)",
+   "line": "Les contrôleurs de la puce qui la relient au monde extérieur : carte graphique, SSD NVMe, carte réseau, chipset, USB et écrans.",
+   "what": [
+    "Le bloc d'entrées-sorties regroupe les contrôleurs qui ne parlent pas à la RAM. Le principal est le complexe racine PCI Express (root complex) : il présente au système des lignes (lanes) groupées en liens x16, x4 ou x1, chacune faite de deux paires de fils différentielles, une par sens. Sur chaque ligne, un sérialiseur (SerDes) convertit les données parallèles de la puce en un flux de bits à des dizaines de gigatransferts par seconde, avec égalisation pour compenser les pertes du circuit imprimé.",
+    "Au-dessus de la couche physique, le contrôleur gère les couches liaison et transaction du PCIe : paquets, accusés de réception, crédits, retransmissions. Les périphériques écrivent directement en mémoire (DMA) en passant par l'IOMMU, qui traduit et filtre leurs adresses comme le TLB le fait pour le cœur. Les écritures entrantes peuvent même être déposées directement dans le L3 pour éviter un aller-retour en RAM.",
+    "Le bloc contient aussi le lien vers le chipset (DMI chez Intel, des lignes PCIe chez AMD), qui fournit à son tour USB, SATA et réseau, et parfois des contrôleurs USB4 ou Thunderbolt, et les sorties d'affichage. Ces PHY analogiques grossissent peu avec les nouvelles gravures : c'est une raison de les placer sur une puce séparée, gravée moins finement."
+   ],
+   "focus": "Pendant que `add rax, [rbx+8]` s'exécute, le bloc d'entrées-sorties fait passer en parallèle le trafic du SSD et de la carte réseau qui a amené la page du navigateur. Les données arrivées par PCIe ont été écrites en mémoire par DMA, et c'est peut-être de là que viennent les prix lus par la boucle.",
+   "avoid": "Le nombre de lignes PCIe est limité par le socket et par la surface des PHY : sur une plateforme grand public, il faut choisir entre plus de SSD et une carte graphique à pleine largeur. Chaque génération de PCIe double le débit mais rend les signaux plus fragiles, d'où des circuits imprimés plus chers et des redriveurs.",
+   "inside": [
+    "Complexe racine PCI Express",
+    "Sérialiseurs-désérialiseurs (SerDes) et égalisation",
+    "IOMMU (traduction et protection des accès DMA)",
+    "Lien vers le chipset (DMI ou PCIe)",
+    "Contrôleurs USB4/Thunderbolt et sorties d'affichage (selon la puce)",
+    "Injection directe des données entrantes dans le cache"
+   ],
+   "numbers": [
+    {
+     "k": "Débit d'une ligne PCIe 5.0",
+     "v": "32 GT/s, soit ≈ 4 Go/s par sens"
+    },
+    {
+     "k": "Lien x16 PCIe 5.0",
+     "v": "≈ 64 Go/s par sens"
+    },
+    {
+     "k": "Lignes PCIe du processeur",
+     "v": "≈ 20 à 28 sur un bureau, 128 et plus sur un serveur"
+    },
+    {
+     "k": "Latence d'un aller-retour PCIe",
+     "v": "≈ quelques centaines de nanosecondes à ≈ 1 µs"
+    }
+   ],
+   "links": [
+    "interconnect",
+    "imc",
+    "chiplets",
+    "socket",
+    "l3"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:chipset",
+    "hardware:dma",
+    "hardware:ssd",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 (AM5) : 28 lignes PCIe, dont 4 vers le chipset, la plupart en 5.0",
+    "Intel Core Ultra 200S : 20 lignes PCIe 5.0 et 4 PCIe 4.0 depuis le processeur, plus un lien DMI",
+    "AMD EPYC 9005 : 128 lignes PCIe 5.0 par socket, dont une partie en CXL",
+    "Intel DDIO : les données reçues par la carte réseau sont écrites directement dans le L3"
+   ],
+   "myth": "« Une carte graphique PCIe 5.0 sera bridée sur un port PCIe 4.0 » → pour le jeu, la différence mesurée est le plus souvent de quelques pour cent au plus ; c'est plutôt la largeur du lien (x8 au lieu de x16) qui peut gêner.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification »",
+    "Ravi Budruk, Don Anderson, Tom Shanley, « PCI Express System Architecture »",
+    "WikiChip, pages sur les plateformes AM5 et LGA1851"
+   ]
+  },
+  {
+   "id": "igpu",
+   "family": "die",
+   "name": "GPU intégré (iGPU)",
+   "line": "Un processeur graphique logé sur la même puce ou dans le même boîtier que les cœurs, qui partage leur mémoire pour afficher l'écran, décoder les vidéos et calculer en parallèle.",
+   "what": [
+    "Un GPU intégré est construit comme un GPU séparé, en plus petit. Il est fait de blocs répétés (Compute Units chez AMD, Xe-cores chez Intel, cœurs GPU chez Apple), chacun avec des dizaines d'unités arithmétiques qui exécutent la même instruction sur beaucoup de pixels ou de valeurs à la fois. S'y ajoutent des unités fixes pour la géométrie, les textures et le dessin des pixels, et souvent pour le ray tracing.",
+    "Sa grande différence avec une carte graphique : il n'a pas de mémoire à lui. Il lit et écrit dans la même RAM que les cœurs, à travers le même contrôleur mémoire (architecture mémoire unifiée), et selon la puce il partage aussi le L3 ou le cache système. Cela évite de copier les données sur un bus PCIe, mais il dispose de bien moins de bande passante qu'une carte dotée de GDDR, sauf sur les puces à bus mémoire très large comme les Apple Max.",
+    "Le bloc graphique contient aussi le moteur d'affichage, qui lit l'image en mémoire et l'envoie à l'écran, et le moteur multimédia, qui encode et décode la vidéo (H.264, HEVC, AV1) avec des circuits dédiés, en consommant bien moins qu'avec les cœurs. Sur une puce de portable, il occupe souvent une surface comparable à celle de tous les cœurs réunis."
+   ],
+   "focus": "Pendant que la boucle `total += prix` tourne sur un cœur, le GPU intégré dessine la page du navigateur et l'envoie à l'écran. Il lit la même RAM à travers le même contrôleur mémoire : quand il travaille beaucoup, il prend une part de la bande passante qu'utilisent les cœurs.",
+   "avoid": "Il partage avec les cœurs la bande passante mémoire, la chaleur et le budget d'énergie : en jeu, le GPU et les cœurs se disputent les mêmes watts. Sa mémoire est la RAM système, bien plus lente que la GDDR d'une carte dédiée.",
+   "inside": [
+    "Blocs de calcul répétés (Compute Units, Xe-cores, cœurs GPU)",
+    "Unités de textures, de géométrie et de dessin des pixels",
+    "Caches propres du GPU, puis L3 ou cache système partagés",
+    "Moteur d'affichage (sorties écran)",
+    "Moteur multimédia (encodage et décodage vidéo)"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 2 blocs de calcul (iGPU minimal d'un Ryzen de bureau) à 40 cœurs GPU (Apple M4 Max)"
+    },
+    {
+     "k": "Puissance de calcul",
+     "v": "≈ 0,5 à plus de 15 TFLOPS en FP32 selon la puce"
+    },
+    {
+     "k": "Bande passante disponible",
+     "v": "celle de la RAM : ≈ 100 Go/s sur un PC, jusqu'à ≈ 550 Go/s sur Apple M4 Max"
+    },
+    {
+     "k": "Part de la surface d'une puce de portable",
+     "v": "souvent ≈ un quart à plus d'un tiers"
+    }
+   ],
+   "links": [
+    "imc",
+    "l3",
+    "interconnect",
+    "power-management",
+    "die",
+    "vector-unit"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware:soc",
+    "hardware:ram"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Ryzen 7000/9000 de bureau : 2 Compute Units RDNA 2, juste pour afficher",
+    "AMD Radeon 890M (Ryzen AI 300) : 16 Compute Units RDNA 3.5",
+    "Intel Core Ultra (Meteor Lake) : GPU Arc de 8 Xe-cores sur une tuile séparée",
+    "Apple M4 : GPU de 10 cœurs ; M4 Max : jusqu'à 40 cœurs, mémoire unifiée",
+    "AMD Ryzen AI Max (Strix Halo) : 40 Compute Units et bus LPDDR5X de 256 bits"
+   ],
+   "myth": "« Un GPU intégré ne sert à rien si on a une carte graphique » → il peut encore décoder la vidéo, afficher le bureau sur un portable hybride pendant que la carte dort, ou servir de moteur d'encodage pour un logiciel de streaming.",
+   "further": [
+    "Chips and Cheese, analyses des GPU intégrés RDNA, Xe et Apple",
+    "Hennessy & Patterson, chapitre 4 : parallélisme de données (GPU)",
+    "AMD « RDNA Instruction Set Architecture » et documents d'architecture Intel Xe"
+   ]
+  },
+  {
+   "id": "power-management",
+   "family": "die",
+   "name": "Gestion de l'énergie (DVFS)",
+   "line": "Le petit microcontrôleur de la puce qui choisit à chaque instant la fréquence et la tension de chaque cœur, et éteint ceux qui ne servent pas, pour rester sous les limites de chaleur et de courant.",
+   "what": [
+    "La puissance dynamique d'un circuit vaut à peu près C × V² × f : capacité commutée, tension au carré, fréquence. Monter en fréquence demande plus de tension, donc la consommation grimpe bien plus vite que la vitesse. Le DVFS exploite cela : la puce choisit sur une courbe de couples tension-fréquence (P-states) le point qui donne la performance demandée au moindre coût.",
+    "Ce travail est fait par un microcontrôleur dédié dans la puce, avec son propre firmware (le SMU chez AMD, la PCU chez Intel). Plusieurs fois par milliseconde, il lit des dizaines de capteurs (température, courant, tension, activité de chaque cœur) et les compare à des limites : puissance moyenne et de pointe (PL1/PL2 chez Intel, PPT chez AMD), courant maximal que le VRM peut fournir, température maximale. Tant qu'il reste de la marge, il pousse la fréquence (Turbo Boost, Precision Boost) ; sinon il la baisse. Le système d'exploitation lui indique ses préférences, mais c'est la puce qui décide, à l'échelle de la milliseconde.",
+    "Quand un cœur n'a rien à faire, il descend dans des états de veille de plus en plus profonds (C-states) : en C1, son horloge s'arrête ; en C6, son état est sauvegardé et son alimentation coupée par des interrupteurs de puissance (power gating), ce qui supprime aussi les fuites. Quand tous les cœurs dorment, la puce entière peut couper l'anneau, le L3 et la RAM en autorafraîchissement (package C-states)."
+   ],
+   "focus": "Quand la boucle `total += prix` démarre, le gestionnaire d'énergie voit le cœur s'activer et fait monter tension et multiplicateur jusqu'à environ 4 GHz en moins d'une milliseconde. Si la chaleur ou le courant atteint une limite, il redescend, et chaque `add rax, [rbx+8]` prend un peu plus de temps.",
+   "avoid": "Réveiller un cœur d'un sommeil profond prend des dizaines à des centaines de microsecondes : trop d'économies d'énergie ajoutent de la latence aux serveurs. Les fréquences variables rendent les mesures de performance instables. L'interface de réglage fin de la tension a aussi servi d'attaque : Plundervolt (2019) faisait commettre des erreurs aux calculs en sous-alimentant le cœur.",
+   "inside": [
+    "Microcontrôleur de gestion et son firmware (SMU, PCU)",
+    "Capteurs de température, de courant et d'activité",
+    "Table des P-states (couples tension-fréquence)",
+    "Limites de puissance, de courant et de température",
+    "Interrupteurs d'alimentation par cœur (power gating)",
+    "Interface avec le système (ACPI, CPPC, Speed Shift)"
+   ],
+   "numbers": [
+    {
+     "k": "Période de décision",
+     "v": "≈ de la dizaine de microsecondes à la milliseconde"
+    },
+    {
+     "k": "Changement de fréquence",
+     "v": "≈ quelques dizaines de µs à ≈ 1 ms"
+    },
+    {
+     "k": "Sortie de veille profonde (C6)",
+     "v": "≈ quelques dizaines à quelques centaines de µs"
+    },
+    {
+     "k": "Plage de fréquence d'un cœur",
+     "v": "≈ 0,4 à plus de 5 GHz"
+    }
+   ],
+   "links": [
+    "clock",
+    "power-delivery",
+    "thermal",
+    "core",
+    "igpu"
+   ],
+   "xref": [
+    "hardware:battery-pmic",
+    "hardware:vrm",
+    "hardware:uefi"
+   ],
+   "layers": [
+    "circuits",
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Intel Turbo Boost et Speed Shift (HWP) : la puce choisit elle-même ses fréquences",
+    "AMD Precision Boost 2 et Curve Optimizer : boost selon la marge de chaque cœur",
+    "Limites PL1/PL2 chez Intel, PPT/TDC/EDC chez AMD",
+    "Linux cpufreq et cpuidle : le système indique ses préférences d'énergie",
+    "Plundervolt (CVE-2019-11157) : attaque par baisse de tension contre SGX"
+   ],
+   "myth": "« Le TDP est la consommation maximale du processeur » → c'est une valeur de dimensionnement du refroidissement ; en boost, beaucoup de processeurs consomment nettement plus pendant des secondes, voire en permanence si la carte mère lève les limites.",
+   "further": [
+    "Intel « 64 and IA-32 Architectures Software Developer's Manual », chapitre Power and Thermal Management",
+    "Spécification ACPI (P-states, C-states, CPPC)",
+    "Hennessy & Patterson, chapitre 1 : énergie et puissance dans les circuits"
+   ]
+  },
+  {
+   "id": "chiplets",
+   "family": "die",
+   "name": "Chiplets et tuiles",
+   "line": "Découper un processeur en plusieurs petites puces assemblées dans un même boîtier, plutôt que tout graver sur une seule grande puce.",
+   "what": [
+    "Une grande puce coûte cher : un seul défaut peut la rendre inutilisable, et le procédé de gravure le plus récent est très coûteux par millimètre carré. L'approche par chiplets découpe le processeur en morceaux plus petits, fabriqués séparément, testés, puis assemblés dans le même boîtier. On peut graver les cœurs et le cache dans le procédé le plus fin, où ils gagnent le plus, et les entrées-sorties et les PHY mémoire, qui rétrécissent mal, dans un procédé plus ancien et moins cher.",
+    "Le modèle d'AMD en est l'exemple le plus connu. Une puce de cœurs (CCD) contient 8 cœurs, leurs L2 et 32 Mo de L3 ; une puce d'entrées-sorties (IOD) contient le contrôleur mémoire, le PCIe, l'USB et, sur bureau, un petit GPU. Le même CCD sert pour les Ryzen (1 ou 2 CCD) et les EPYC (jusqu'à 16). Les puces sont reliées par des liaisons série à travers le substrat organique (Infinity Fabric). Intel assemble des tuiles différemment : un pont de silicium enfoui dans le substrat (EMIB), ou une puce de base sur laquelle les tuiles sont empilées (Foveros).",
+    "Plus les liaisons sont courtes et denses, moins elles coûtent en énergie et en latence : des fils sur substrat organique, puis des ponts de silicium et des interposeurs, jusqu'à l'empilement direct cuivre contre cuivre (hybrid bonding) du 3D V-Cache. La norme UCIe vise à rendre interopérables des chiplets de fabricants différents."
+   ],
+   "focus": "Sur un Ryzen, la demande de `add rax, [rbx+8]` quitte la puce de cœurs après un défaut de L3, traverse le substrat par l'Infinity Fabric jusqu'à la puce d'entrées-sorties, qui héberge le contrôleur mémoire, puis la ligne refait le chemin inverse. Ce passage entre puces ajoute de l'ordre d'une dizaine de nanosecondes à l'accès à la RAM.",
+   "avoid": "Sortir d'une puce coûte de la latence et de l'énergie : un accès mémoire ou un échange entre cœurs de deux chiplets différents est plus lent qu'au sein d'une même puce. L'assemblage est plus complexe à tester et à fabriquer. Pour de petites puces bon marché, comme celles des portables d'entrée de gamme, une seule puce monolithique reste souvent plus efficace.",
+   "inside": [
+    "Puces de cœurs (CCD, tuiles de calcul)",
+    "Puce d'entrées-sorties (IOD) ou tuile SoC",
+    "Liaisons entre puces (Infinity Fabric, EMIB, UCIe)",
+    "Substrat organique, pont de silicium ou interposeur",
+    "Cache empilé (3D V-Cache) en hybrid bonding",
+    "Puce de base (Foveros) sur laquelle sont posées les tuiles"
+   ],
+   "numbers": [
+    {
+     "k": "Puce de cœurs AMD Zen 4/5",
+     "v": "≈ 70 mm², 8 cœurs, 32 Mo de L3"
+    },
+    {
+     "k": "Chiplets dans un serveur AMD EPYC",
+     "v": "jusqu'à ≈ 16 puces de cœurs et une puce d'entrées-sorties"
+    },
+    {
+     "k": "Énergie par bit transmis",
+     "v": "≈ moins de 0,1 pJ sur la puce, ≈ 0,5 à 2 pJ entre chiplets sur substrat, moins en empilement"
+    },
+    {
+     "k": "Latence cœur à cœur entre deux chiplets",
+     "v": "≈ 70 à plus de 100 ns, contre ≈ 15 à 30 ns dans un même chiplet"
+    }
+   ],
+   "links": [
+    "die",
+    "package",
+    "interconnect",
+    "l3",
+    "imc",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "hardware:soc",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "chip-design",
+    "fabrication"
+   ],
+   "examples": [
+    "AMD Ryzen 9 9950X : deux CCD Zen 5 en N4 et un IOD en 6 nm",
+    "AMD EPYC 9965 : 12 CCD de 16 cœurs Zen 5c, 192 cœurs au total",
+    "Intel Core Ultra (Meteor Lake) : tuiles calcul, graphique, SoC et entrées-sorties sur une puce de base Foveros",
+    "Intel Xeon Sapphire Rapids : 4 tuiles reliées par des ponts EMIB",
+    "Apple M2 Ultra : deux puces M2 Max reliées par UltraFusion"
+   ],
+   "myth": "« Les chiplets, c'est pour réduire les performances au profit du coût » → c'est surtout ce qui permet de dépasser la taille maximale d'une puce, de proposer 128 cœurs et plus, et d'empiler du cache supplémentaire ; le prix à payer est une latence plus élevée entre puces.",
+   "further": [
+    "Naffziger et al., « Pioneering Chiplet Technology and Design for the AMD EPYC and Ryzen Processor Families » (ISCA 2021)",
+    "Chips and Cheese, analyses de l'Infinity Fabric et de Meteor Lake",
+    "Spécification UCIe"
+   ]
+  },
+  {
+   "id": "branch-predictor",
+   "family": "frontend",
+   "name": "Prédicteur de branchement",
+   "line": "Le bloc qui devine, avant même de lire le code, où le programme va sauter ensuite, pour que le cœur n'ait jamais à attendre.",
+   "what": [
+    "Un programme est plein de sauts : boucles, `if`, appels et retours de fonctions, appels virtuels. Environ une instruction sur cinq à une sur dix est un branchement. Or le résultat d'un saut conditionnel n'est connu qu'en fin de pipeline, une quinzaine de cycles après sa lecture. Plutôt que d'attendre, le cœur devine, et le prédicteur de branchement est le bloc qui fait ce pari, à chaque cycle, en tête du front-end.",
+    "Il répond à deux questions. Où sont les sauts et vers quelle adresse vont-ils ? C'est le rôle du BTB (un cache d'adresses de destination), organisé en plusieurs niveaux comme un cache : un petit niveau rapide de quelques centaines d'entrées, un grand de plusieurs milliers. Le saut sera-t-il pris ? C'est le rôle du prédicteur de direction : dans les cœurs récents, une variante de TAGE, plusieurs tables de compteurs indexées par l'adresse du saut mélangée à l'historique des derniers sauts (pris ou non), avec des historiques de longueurs croissantes, jusqu'à des centaines de sauts. La table qui a le plus long historique correspondant l'emporte. S'y ajoutent une pile d'adresses de retour (RAS) pour les `ret`, et un prédicteur dédié aux sauts indirects (`jmp rax`, appels virtuels).",
+    "Le prédicteur est découplé du reste : il remplit une file d'adresses à lire (la FTQ, file de cibles de fetch) qui peut avoir plusieurs blocs d'avance sur le fetch. Il existe parce qu'un cœur qui exécute des centaines d'instructions en vol n'a de sens que s'il sait lesquelles viennent ensuite : sans lui, il s'arrêterait à chaque saut."
+   ],
+   "focus": "La boucle `total += prix` se termine par un saut conditionnel qui revient au début. Le prédicteur a appris qu'il est presque toujours pris : il envoie le fetch vers le début de la boucle sans attendre la comparaison. Au dernier tour, il se trompe une fois, et le pipeline est vidé.",
+   "avoid": "Une erreur coûte cher : tout ce qui a été lancé après le saut est jeté, soit ≈ 15 à 20 cycles perdus, et jusqu'à des centaines de micro-opérations. Les données imprévisibles (un `if` sur une valeur aléatoire) le mettent en échec, d'où les astuces de code « sans branche ». Ses tables partagées entre programmes ont aussi servi de canal d'attaque (Spectre variante 2, BTI).",
+   "inside": [
+    "BTB à plusieurs niveaux (adresses des sauts et de leurs cibles)",
+    "Prédicteur de direction de type TAGE ou perceptron, avec historique global",
+    "Pile d'adresses de retour (RAS) pour les `ret`",
+    "Prédicteur de sauts indirects",
+    "Prédicteur de boucles sur certains cœurs",
+    "File de cibles de fetch (FTQ) qui découple prédiction et lecture"
+   ],
+   "numbers": [
+    {
+     "k": "Taux de bonnes prédictions",
+     "v": "≈ 95 à 99 % selon le code"
+    },
+    {
+     "k": "Coût d'une erreur",
+     "v": "≈ 12 à 20 cycles sur un cœur récent"
+    },
+    {
+     "k": "Entrées du BTB",
+     "v": "≈ quelques milliers à plus de 10 000 (Zen 5 ≈ 16 000 au premier niveau, Golden Cove ≈ 12 000)"
+    },
+    {
+     "k": "Pile de retour",
+     "v": "≈ 30 à 50 entrées"
+    }
+   ],
+   "links": [
+    "fetch",
+    "speculation",
+    "pipeline",
+    "uop-cache",
+    "rob"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "security"
+   ],
+   "examples": [
+    "AMD Zen 5 : deux prédictions de saut par cycle",
+    "AMD Zen 1 : prédicteur à perceptron (réseau de neurones simple), puis TAGE à partir de Zen 2",
+    "Intel Golden Cove : BTB d'environ 12 000 entrées",
+    "Apple M1 à M4 : prédicteurs très grands, rarement documentés, mesurés par rétro-ingénierie"
+   ],
+   "myth": "« Un `if` coûte toujours cher » → un saut bien prédit ne coûte presque rien ; c'est le saut imprévisible qui coûte une quinzaine de cycles. Trier les données avant une boucle peut la rendre plusieurs fois plus rapide pour cette seule raison.",
+   "further": [
+    "André Seznec et Pierre Michaud, « A case for (partially) TAgged GEometric history length branch prediction » (2006)",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs », chapitres sur la prédiction",
+    "Chips and Cheese, analyses du front-end de Zen 5 et Golden Cove"
+   ]
+  },
+  {
+   "id": "fetch",
+   "family": "frontend",
+   "name": "Unité de fetch",
+   "line": "L'étage qui va chercher les octets des prochaines instructions dans le cache d'instructions, à l'adresse que le prédicteur a choisie.",
+   "what": [
+    "Le fetch (lecture des instructions) est le premier étage du pipeline. À chaque cycle, il prend une adresse dans la file remplie par le prédicteur de branchement, la traduit d'adresse virtuelle en adresse physique grâce au TLB d'instructions, et lit un bloc d'octets alignés dans le cache L1 d'instructions : 32 ou 64 octets selon les cœurs. En parallèle, il vérifie si ces instructions ont déjà été décodées et se trouvent dans le cache de micro-opérations ; si oui, le décodeur est contourné.",
+    "Les octets lus vont dans un tampon d'instructions. Sur x86, les instructions font de 1 à 15 octets et sont collées les unes aux autres : un étage de pré-décodage repère d'abord leurs frontières (où commence chacune, où sont les préfixes) avant de les passer aux décodeurs. Sur ARM64, chaque instruction fait 4 octets, et un bloc de 32 octets en contient exactement 8.",
+    "Quand l'instruction n'est pas dans le L1i, le fetch envoie la demande au L2, et un préchargeur d'instructions lit souvent les lignes suivantes d'avance. Grâce à la file de cibles du prédicteur, le fetch peut même lancer ces demandes plusieurs blocs en avance (prefetch guidé par la prédiction), ce qui masque une partie des défauts de cache sur les gros programmes comme les navigateurs ou les bases de données."
+   ],
+   "focus": "Pour `add rax, [rbx+8]`, le fetch traduit l'adresse du code par le TLB d'instructions, puis lit un bloc de 32 octets dans le L1 d'instructions. Ce bloc contient l'addition et ses voisines de la boucle, de longueurs différentes, collées les unes aux autres.",
+   "avoid": "Un saut au milieu d'un bloc gaspille le reste du bloc, et un saut pris coûte souvent une « bulle » d'un cycle. Les gros programmes au code dispersé (serveurs, navigateurs) dépassent le L1i et le BTB : le front-end devient alors le goulot, ce qu'on appelle un problème de « front-end bound ».",
+   "inside": [
+    "File d'adresses venant du prédicteur (FTQ)",
+    "TLB d'instructions (iTLB)",
+    "Cache L1 d'instructions et ses étiquettes",
+    "Préchargeur d'instructions",
+    "Pré-décodage des longueurs (x86) et tampon d'instructions"
+   ],
+   "numbers": [
+    {
+     "k": "Bande passante",
+     "v": "≈ 32 à 64 octets lus par cycle"
+    },
+    {
+     "k": "Cache L1 d'instructions",
+     "v": "≈ 32 Ko (Zen 4/5, Golden Cove), 64 Ko (Lion Cove), ≈ 192 Ko (cœurs performance Apple)"
+    },
+    {
+     "k": "Longueur d'une instruction",
+     "v": "1 à 15 octets sur x86-64 ; toujours 4 octets sur ARM64"
+    },
+    {
+     "k": "Latence du L1i",
+     "v": "≈ 3 à 5 cycles, masquée par le découplage avec le prédicteur"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "decoder",
+    "uop-cache",
+    "l1",
+    "tlb",
+    "isa"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Lion Cove : L1 d'instructions porté à 64 Ko",
+    "AMD Zen 5 : deux blocs de 32 octets lus par cycle",
+    "Apple M1 : L1 d'instructions de 192 Ko sur les cœurs Firestorm",
+    "ARM Neoverse V2 : fetch découplé du prédicteur"
+   ],
+   "further": [
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre sur le parallélisme d'instructions",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »",
+    "Intel, « Intel 64 and IA-32 Architectures Optimization Reference Manual », section front-end"
+   ]
+  },
+  {
+   "id": "decoder",
+   "family": "frontend",
+   "name": "Décodeur",
+   "line": "Le bloc qui traduit les instructions du programme en micro-opérations simples que le reste du cœur sait exécuter.",
+   "what": [
+    "Les instructions du jeu x86-64 sont riches et irrégulières : une seule peut lire la mémoire, calculer et écrire le résultat. Le moteur d'exécution, lui, ne manipule que des micro-opérations (µops) simples, chacune faisant une seule chose : un chargement, une addition, un stockage. Le décodeur fait la traduction, et c'est là que la complexité de l'ISA se paie.",
+    "Il est fait de plusieurs décodeurs en parallèle (4 à 8 sur x86, jusqu'à 10 environ sur les cœurs Apple). Sur x86, la difficulté vient des longueurs variables : il faut savoir où finit une instruction pour trouver la suivante, d'où le pré-décodage, des bits de frontière stockés avec le cache, et sur Zen 5 deux groupes de décodeurs qui travaillent sur deux blocs différents. Les instructions courantes donnent 1 ou 2 µops ; les rares instructions complexes (`rep movsb`, `cpuid`, divisions anciennes) sont lues dans une ROM de microcode qui envoie une longue séquence de µops.",
+    "Le décodeur fait aussi l'inverse du découpage : la fusion. Une comparaison suivie d'un saut conditionnel (`cmp` + `jne`) devient une seule µop (macro-fusion), et un chargement suivi d'une addition peut voyager comme une seule µop jusqu'à l'ordonnanceur (micro-fusion). Les µops produites partent vers la file de µops, et souvent aussi vers le cache de µops pour éviter de refaire ce travail."
+   ],
+   "focus": "Le décodeur trouve où commence `add rax, [rbx+8]` et la découpe en deux µops : un chargement depuis `rbx+8`, puis une addition dans `rax`. Il les range aussi dans le cache de micro-opérations : aux tours suivants de la boucle, ce travail est sauté.",
+   "avoid": "Le décodage x86 coûte de la surface et de l'énergie, et limite la largeur : décoder 8 instructions de longueur variable par cycle est bien plus difficile que décoder 8 instructions de 4 octets. Les instructions microcodées sont lentes et bloquent souvent les autres décodeurs pendant qu'elles sortent.",
+   "inside": [
+    "Pré-décodage des longueurs et des préfixes (x86)",
+    "Plusieurs décodeurs simples en parallèle",
+    "Décodeur complexe et ROM de microcode (MSROM)",
+    "Logique de macro-fusion (`cmp` + saut)",
+    "File de micro-opérations vers le renommage"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "≈ 4 à 8 instructions par cycle sur x86 (Zen 4 : 4, Golden Cove : 6, Lion Cove : 8) ; ≈ 8 à 10 sur Apple M"
+    },
+    {
+     "k": "µops par instruction",
+     "v": "≈ 1 en moyenne ; quelques dizaines ou plus pour les instructions microcodées"
+    },
+    {
+     "k": "Étages",
+     "v": "≈ 3 à 5 cycles entre le fetch et la sortie des µops"
+    }
+   ],
+   "links": [
+    "isa",
+    "uop-cache",
+    "fetch",
+    "rename",
+    "pipeline"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove : 6 décodeurs, contre 4 pendant des années",
+    "AMD Zen 5 : deux groupes de 4 décodeurs, chacun sur un fil d'exécution ou une branche",
+    "Apple M1 : 8 décodeurs de large, M4 environ 10",
+    "Intel Gracemont (cœur E) : deux groupes de 3 décodeurs sans cache de µops"
+   ],
+   "myth": "« Un processeur x86 exécute du x86 » → l'intérieur d'un cœur x86 moderne exécute des micro-opérations proches d'une architecture RISC ; le x86 n'existe plus que dans le front-end, jusqu'au décodeur.",
+   "further": [
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »",
+    "uops.info : tableaux mesurés des µops et latences de chaque instruction x86",
+    "Chips and Cheese, « Zen 5's 2-Ahead Branch Predictor Unit »"
+   ]
+  },
+  {
+   "id": "uop-cache",
+   "family": "frontend",
+   "name": "Cache de micro-opérations",
+   "line": "Un petit cache qui garde les instructions déjà décodées, pour que le cœur n'ait pas à les décoder une seconde fois.",
+   "what": [
+    "Décoder du x86 coûte cher en énergie et limite le débit. Or l'essentiel du temps se passe dans des boucles qui repassent sur les mêmes instructions. Le cache de µops (Intel parle de DSB, Decoded Stream Buffer ; AMD d'op cache) garde le résultat du décodage : quand le fetch le trouve, les µops sortent directement de là et les décodeurs restent éteints.",
+    "Il n'est pas indexé comme un cache de données. Ses entrées correspondent à des fenêtres de code (par exemple 32 ou 64 octets alignés) et chaque ligne contient quelques µops, avec leurs valeurs immédiates et l'adresse de fin. Une fenêtre peut occuper plusieurs lignes. Il est inclus dans le L1i : si une ligne d'instructions est chassée du L1i, ses µops sont invalidées. Il fournit plus de µops par cycle que les décodeurs (6 à 12 selon les cœurs).",
+    "Le front-end bascule entre deux chemins : le chemin « décodage » (L1i puis décodeurs) et le chemin « cache de µops ». Le basculement coûte quelques cycles. Les cœurs ARM à instructions fixes en ont moins besoin : ARM l'a même retiré de certains cœurs Cortex récents, car décoder des instructions de 4 octets est assez simple pour être fait à chaque fois."
+   ],
+   "focus": "Au premier tour de la boucle, les deux µops de `add rax, [rbx+8]` sortent du décodeur et sont écrites dans le cache de µops. Aux millions de tours suivants, elles en sortent directement, plus vite et pour moins d'énergie.",
+   "avoid": "Il est petit : un code chaud trop gros ou trop dispersé ne tient pas dedans et retombe sur le décodeur, plus lent. Certaines règles d'alignement font qu'une même boucle va plus ou moins vite selon l'adresse où elle tombe.",
+   "inside": [
+    "Lignes de quelques µops, étiquetées par adresse de code",
+    "Organisation en ensembles et voies, incluse dans le L1i",
+    "Valeurs immédiates et déplacements stockés avec les µops",
+    "Logique de bascule entre chemin décodeur et chemin cache",
+    "File de µops (et détecteur de boucles sur certains cœurs)"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité",
+     "v": "≈ 4 000 µops (Golden Cove) à ≈ 6 000 à 7 000 (Zen 4, Zen 5)"
+    },
+    {
+     "k": "Débit",
+     "v": "≈ 6 à 12 µops par cycle selon le cœur"
+    },
+    {
+     "k": "Taux de réussite",
+     "v": "souvent ≈ 80 % et plus sur du code en boucle, beaucoup moins sur de gros serveurs"
+    }
+   ],
+   "links": [
+    "decoder",
+    "fetch",
+    "l1",
+    "branch-predictor",
+    "rename"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Sandy Bridge (2011) : premier DSB de la famille Core, ≈ 1 500 µops",
+    "AMD Zen 4 : op cache de ≈ 6 750 µops, 9 par cycle",
+    "AMD Zen 5 : deux sorties, jusqu'à 12 µops par cycle",
+    "ARM Cortex-A715 : cache de macro-opérations supprimé, le décodage ARM64 étant assez simple"
+   ],
+   "further": [
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs », sections « µop cache »",
+    "Intel, « Intel 64 and IA-32 Architectures Optimization Reference Manual », chapitre DSB",
+    "Chips and Cheese, analyses de Golden Cove et Zen 4"
+   ]
+  },
+  {
+   "id": "isa",
+   "family": "frontend",
+   "name": "Jeu d'instructions (ISA)",
+   "line": "La liste des instructions et des registres qu'un processeur promet de comprendre : le contrat entre le logiciel et le matériel.",
+   "what": [
+    "L'ISA définit ce que voit un programme compilé : les registres (16 registres généraux de 64 bits sur x86-64, 31 sur ARM64, 32 sur RISC-V), les instructions et leur encodage en octets, les modes d'adressage (`[rbx+8]` : registre plus décalage), le modèle mémoire, les exceptions et les niveaux de privilège. Elle ne dit rien de la façon dont le cœur les exécute : c'est le rôle de la microarchitecture.",
+    "Deux familles d'encodage s'opposent. x86-64 (CISC) a des instructions de 1 à 15 octets, accumulées depuis 1978, et beaucoup peuvent lire la mémoire et calculer à la fois. ARM64 et RISC-V (RISC) ont des instructions de 4 octets (2 en mode compressé sur RISC-V), et seuls les chargements et stockages touchent la mémoire. Au-dessus du socle, des extensions s'ajoutent : SSE, AVX2 et AVX-512 pour le calcul vectoriel, AES-NI et SHA pour la cryptographie, et chez ARM NEON et SVE.",
+    "Ce contrat est ce qui permet à un même binaire de tourner sur un Pentium 4 de 2004 et sur un Zen 5, deux cœurs qui n'ont rien en commun à l'intérieur. Le prix est la compatibilité : une ISA ne perd presque jamais d'instructions, et le décodeur doit continuer à comprendre les plus anciennes."
+   ],
+   "focus": "`add rax, [rbx+8]` est une seule instruction x86-64 de 4 octets qui lit la mémoire puis additionne. Sur ARM64, le compilateur aurait écrit deux instructions séparées, `ldr` puis `add` : à l'intérieur du cœur, les deux finissent en deux µops.",
+   "avoid": "Une ISA figée transporte ses vieux choix : 16 registres seulement sur x86-64 (32 avec l'extension APX annoncée par Intel), des encodages irréguliers, des instructions rares que personne n'utilise mais qu'il faut garder. Les extensions récentes (AVX-512) ne sont pas présentes partout : un binaire doit vérifier ce que le processeur sait faire avant de les utiliser.",
+   "inside": [
+    "Registres visibles du programme",
+    "Instructions et leur encodage binaire",
+    "Modes d'adressage mémoire",
+    "Extensions (vectorielles, cryptographiques, virtualisation)",
+    "Modèle mémoire, exceptions et niveaux de privilège"
+   ],
+   "numbers": [
+    {
+     "k": "Registres généraux",
+     "v": "16 (x86-64), 31 (ARM64), 32 (RISC-V)"
+    },
+    {
+     "k": "Taille d'une instruction",
+     "v": "1 à 15 octets (x86-64) ; 4 octets (ARM64) ; 2 ou 4 octets (RISC-V)"
+    },
+    {
+     "k": "Nombre d'instructions",
+     "v": "≈ plus d'un millier de mnémoniques sur x86-64 avec ses extensions ; ≈ 50 dans le socle RV64I de RISC-V"
+    }
+   ],
+   "links": [
+    "decoder",
+    "fetch",
+    "register-file",
+    "vector-unit",
+    "uop-cache"
+   ],
+   "xref": [
+    "hardware:cpu",
+    "architecture:abstraction"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "x86-64 : Intel Core, AMD Ryzen et EPYC",
+    "ARM64 (AArch64) : Apple M, Qualcomm Snapdragon, AWS Graviton",
+    "RISC-V : ISA ouverte, SiFive, puces de microcontrôleurs",
+    "Rosetta 2 : traduit du x86-64 en ARM64 sur Mac"
+   ],
+   "myth": "« RISC est rapide, CISC est lent » → depuis la fin des années 1990, les cœurs x86 découpent leurs instructions en µops de style RISC ; l'ISA pèse surtout sur le décodeur et l'énergie, bien moins que la microarchitecture sur la vitesse.",
+   "further": [
+    "Patterson & Hennessy, « Computer Organization and Design » (éditions ARM et RISC-V)",
+    "« Intel 64 and IA-32 Architectures Software Developer's Manual », volume 2",
+    "Spécification RISC-V (riscv.org)"
+   ]
+  },
+  {
+   "id": "rename",
+   "family": "backend",
+   "name": "Renommage de registres",
+   "line": "L'étape qui donne à chaque résultat un registre physique neuf, pour que des instructions sans vrai lien n'aient plus à s'attendre.",
+   "what": [
+    "Avec 16 registres seulement, un programme réutilise sans cesse les mêmes noms : `rax` peut contenir un prix à une ligne, un compteur trois lignes plus bas. Pour le matériel, ces réutilisations créent de faux conflits : une instruction qui écrit `rax` devrait attendre que toutes celles qui lisent l'ancien `rax` aient fini. Le renommage supprime ces faux conflits en distinguant les registres « architecturaux » (ceux de l'ISA) des registres physiques, bien plus nombreux.",
+    "Le bloc tient une table d'alias (RAT) : pour chacun des registres architecturaux, le numéro du registre physique qui contient sa valeur la plus récente. Pour chaque µop, il lit dans la table où sont ses sources, prend un registre physique libre dans une liste de registres libres pour sa destination, et met la table à jour. Il doit le faire pour 6 à 8 µops par cycle, en tenant compte des dépendances entre elles dans le même groupe. Il réserve aussi la place de chaque µop dans le ROB et, pour les accès mémoire, dans les files de chargements et de stockages.",
+    "Le renommage fait aussi quelques optimisations gratuites : `mov rax, rbx` peut être exécuté sans calcul, en faisant simplement pointer `rax` sur le même registre physique (élimination des `mov`), et `xor eax, eax` est reconnu comme une mise à zéro sans dépendance. En cas de mauvaise prédiction, la table est restaurée depuis des copies (checkpoints) pour revenir à l'état d'avant le saut."
+   ],
+   "focus": "Le renommage attribue au nouveau `rax`, résultat de l'addition, un registre physique libre, par exemple p87, et note que la source `rbx` est dans tel autre registre physique. Chaque µop reçoit aussi sa place, dans l'ordre, au ROB.",
+   "avoid": "C'est un des points les plus étroits du cœur : tout doit passer par lui dans l'ordre, et sa largeur limite celle du cœur. Quand les registres physiques libres, les places du ROB ou des files viennent à manquer, il s'arrête, et tout le front-end avec lui.",
+   "inside": [
+    "Table d'alias des registres (RAT)",
+    "Liste des registres physiques libres",
+    "Vérification des dépendances à l'intérieur d'un groupe",
+    "Élimination des `mov` et des mises à zéro",
+    "Copies de la table pour revenir en arrière (checkpoints)",
+    "Allocation des places dans le ROB et les files mémoire"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "≈ 6 à 8 µops par cycle (Zen 4 : 6, Zen 5 et Lion Cove : 8, Apple M : ≈ 8 à 10)"
+    },
+    {
+     "k": "Registres",
+     "v": "16 noms entiers sur x86-64 pour ≈ 200 à 300 registres physiques entiers"
+    },
+    {
+     "k": "Coût d'un `mov` éliminé",
+     "v": "0 cycle d'exécution, aucune unité de calcul"
+    }
+   ],
+   "links": [
+    "register-file",
+    "rob",
+    "scheduler",
+    "out-of-order",
+    "decoder",
+    "load-store"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "IBM System/360 Model 91 (1967) : première forme de renommage, l'algorithme de Tomasulo",
+    "Intel Pentium Pro (1995) : premier x86 à renommage et exécution dans le désordre",
+    "AMD Zen 5 : renommage de 8 µops par cycle",
+    "Intel Golden Cove : élimination des `mov` et de certaines additions au renommage"
+   ],
+   "myth": "« Plus de registres dans l'ISA, c'est forcément plus rapide » → le renommage donne au cœur des centaines de registres physiques quel que soit le nombre de noms ; les registres de l'ISA évitent surtout au compilateur de ranger des valeurs en mémoire.",
+   "further": [
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », section sur Tomasulo et le renommage",
+    "Shen & Lipasti, « Modern Processor Design: Fundamentals of Superscalar Processors »",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »"
+   ]
+  },
+  {
+   "id": "rob",
+   "family": "backend",
+   "name": "Tampon de réordonnancement (ROB)",
+   "line": "Le registre de bord qui note chaque instruction dans l'ordre du programme, pour que le cœur puisse les exécuter dans le désordre et les valider dans l'ordre.",
+   "what": [
+    "Le ROB est une grande file circulaire. Au renommage, chaque µop y reçoit une entrée, dans l'ordre exact du programme. L'entrée note le registre architectural écrit, l'ancien registre physique à libérer plus tard, l'état (en attente, terminée, a déclenché une exception) et, pour les sauts, s'ils ont été mal prédits. Pendant ce temps, les µops s'exécutent dans n'importe quel ordre dans le moteur d'exécution.",
+    "À l'autre bout, le retrait (ou « commit ») parcourt la tête de la file : il retire les µops terminées dans l'ordre, plusieurs par cycle. Retirer, c'est rendre le résultat officiel : la table d'alias « validée » est mise à jour, l'ancien registre physique est libéré, et les stockages peuvent enfin écrire en cache. Si la µop de tête a provoqué une exception (défaut de page, division par zéro) ou était un saut mal prédit, tout ce qui suit est jeté et le cœur repart d'un état propre, comme si les instructions avaient été exécutées une à une.",
+    "Sa taille fixe la fenêtre d'instructions en vol : avec 500 entrées, le cœur peut continuer à exécuter des centaines d'instructions indépendantes pendant qu'un chargement attend la RAM. C'est la mesure la plus directe de la capacité d'un cœur à cacher la latence mémoire."
+   ],
+   "focus": "Les deux µops de `add rax, [rbx+8]` entrent au ROB au renommage. Une fois le chargement et l'addition terminés et toutes les instructions précédentes retirées, le ROB les retire : p87 devient alors vraiment le `rax` du programme et l'ancien registre est libéré.",
+   "avoid": "Un ROB plein arrête tout le front-end : c'est ce qui arrive quand un défaut de cache vers la RAM bloque la tête de la file pendant des centaines de cycles. L'agrandir coûte de la surface, de l'énergie et demande d'agrandir aussi les registres physiques et les files mémoire.",
+   "inside": [
+    "File circulaire d'entrées, une par µop, dans l'ordre du programme",
+    "État de chaque entrée (en attente, terminée, exception)",
+    "Pointeurs de tête (retrait) et de queue (allocation)",
+    "Logique de retrait de plusieurs µops par cycle",
+    "Mécanisme de vidage sur exception ou mauvaise prédiction"
+   ],
+   "numbers": [
+    {
+     "k": "Entrées",
+     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), ≈ 500 à 580 (Golden Cove, Lion Cove), ≈ 600 et plus mesurés sur Apple M"
+    },
+    {
+     "k": "Retrait",
+     "v": "≈ 6 à 8 µops par cycle sur x86, plus sur Apple M"
+    },
+    {
+     "k": "Historique",
+     "v": "≈ 40 entrées sur le Pentium Pro (1995)"
+    }
+   ],
+   "links": [
+    "rename",
+    "out-of-order",
+    "speculation",
+    "register-file",
+    "load-store",
+    "scheduler"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove : 512 entrées",
+    "AMD Zen 5 : 448 entrées",
+    "Intel Lion Cove : 576 entrées",
+    "Apple M1 Firestorm : ≈ 630 entrées mesurées par rétro-ingénierie"
+   ],
+   "myth": "« Le cœur exécute les instructions dans l'ordre du programme » → il les exécute dans le désordre, mais le ROB les valide dans l'ordre : le programme ne peut pas voir la différence, sauf par le temps et par les traces dans les caches.",
+   "further": [
+    "Henry Wong, « Measuring Reorder Buffer Capacity » (blog.stuffedcow.net, 2013)",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre 3",
+    "Chips and Cheese, mesures des fenêtres de réordonnancement"
+   ]
+  },
+  {
+   "id": "scheduler",
+   "family": "backend",
+   "name": "Ordonnanceur",
+   "line": "La salle d'attente où les micro-opérations attendent leurs opérandes, et d'où elles partent vers une unité de calcul dès qu'elles sont prêtes.",
+   "what": [
+    "Après le renommage, chaque µop entre dans un ordonnanceur (aussi appelé station de réservation ou file d'émission). Chaque entrée garde l'opération, les numéros de registres physiques de ses sources et deux bits « prêt ». La µop n'en sort pas dans l'ordre du programme, mais dès que ses deux sources sont disponibles et qu'une unité d'exécution adaptée est libre.",
+    "Deux circuits tournent à chaque cycle. Le réveil (wakeup) : quand une µop va produire un résultat, elle diffuse son registre de destination à toutes les entrées, qui comparent avec leurs sources et passent « prêtes ». La sélection (select) : parmi les µops prêtes, un arbitre en choisit une par port d'exécution, en général la plus ancienne. Pour que deux additions dépendantes s'enchaînent sans trou, réveil et sélection doivent tenir en un seul cycle, ce qui en fait un des circuits les plus critiques du cœur.",
+    "Les cœurs récents ont plusieurs ordonnanceurs, chacun devant quelques ports : un par groupe d'ALU entières chez AMD, des ordonnanceurs séparés pour les chargements, les stockages et le calcul vectoriel. Pour les chargements, l'ordonnanceur parie qu'ils toucheront le L1 et réveille les µops dépendantes à l'avance ; s'il se trompe, il doit les relancer (replay)."
+   ],
+   "focus": "Le chargement de `[rbx+8]` part dès qu'une unité load est libre. L'addition attend son opérande dans l'ordonnanceur ; pendant ce temps, des instructions plus loin dans le programme, qui ne dépendent de rien, passent devant.",
+   "avoid": "La logique de réveil compare chaque résultat avec toutes les entrées : sa taille et son énergie grandissent vite avec le nombre d'entrées, d'où des ordonnanceurs de quelques dizaines d'entrées chacun. Un ordonnanceur plein bloque le renommage même si le ROB a de la place.",
+   "inside": [
+    "Entrées avec opération, sources et bits « prêt »",
+    "Logique de réveil (comparateurs sur les étiquettes de résultat)",
+    "Logique de sélection par port, souvent la plus ancienne d'abord",
+    "Ports d'émission vers les unités d'exécution",
+    "Mécanisme de relance (replay) en cas de pari raté"
+   ],
+   "numbers": [
+    {
+     "k": "Entrées",
+     "v": "≈ 100 à 200 au total, réparties en plusieurs files de quelques dizaines"
+    },
+    {
+     "k": "Ports d'émission",
+     "v": "≈ 10 à 16 selon le cœur (Golden Cove : 12)"
+    },
+    {
+     "k": "Réveil + sélection",
+     "v": "1 cycle pour enchaîner deux opérations dépendantes"
+    }
+   ],
+   "links": [
+    "out-of-order",
+    "rename",
+    "alu",
+    "load-store",
+    "vector-unit",
+    "rob"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "circuits"
+   ],
+   "examples": [
+    "Intel Golden Cove : ordonnanceur unifié de ≈ 97 entrées pour le calcul, plus des files mémoire",
+    "AMD Zen 4 : quatre ordonnanceurs entiers de 24 entrées environ",
+    "AMD Zen 5 : un ordonnanceur entier unifié de 88 entrées",
+    "Tomasulo (IBM 360/91, 1967) : premières stations de réservation"
+   ],
+   "further": [
+    "R. M. Tomasulo, « An Efficient Algorithm for Exploiting Multiple Arithmetic Units » (IBM Journal, 1967)",
+    "Shen & Lipasti, « Modern Processor Design »",
+    "Chips and Cheese, analyses du back-end de Zen 5"
+   ]
+  },
+  {
+   "id": "alu",
+   "family": "backend",
+   "name": "Unité arithmétique et logique (ALU)",
+   "line": "Le circuit qui fait vraiment les calculs sur les entiers : additions, soustractions, comparaisons, opérations bit à bit, décalages.",
+   "what": [
+    "Une ALU reçoit deux nombres de 64 bits et un code d'opération, et rend un résultat de 64 bits plus des indicateurs (zéro, négatif, retenue, dépassement). À l'intérieur, plusieurs circuits travaillent en parallèle sur les mêmes entrées : un additionneur rapide (qui sert aussi à soustraire et comparer), un bloc logique pour ET, OU, OU exclusif, un décaleur à barillet pour les décalages et rotations. Un multiplexeur choisit la bonne sortie selon l'opération.",
+    "Un cœur moderne en a 4 à 6, chacune derrière un port de l'ordonnanceur. Elles ne sont pas toutes identiques : toutes font les additions et la logique en 1 cycle, mais seules certaines ont un multiplieur (3 cycles environ, en pipeline) ou un diviseur (10 à 20 cycles et plus, pas en pipeline), et seules une ou deux exécutent les sauts. Le cœur dépense peu de surface en ALU : ce sont les structures autour, pour les alimenter, qui sont énormes.",
+    "Les résultats ne repassent pas par le fichier de registres : un réseau de contournement (bypass) les renvoie directement aux entrées des ALU au cycle suivant. Sans lui, deux additions dépendantes ne pourraient pas s'enchaîner à un cycle d'intervalle. Ce réseau, avec ses longs fils, coûte souvent plus que les ALU elles-mêmes."
+   ],
+   "focus": "L'addition de `add rax, [rbx+8]` part vers l'une des ALU. Ses deux opérandes arrivent par le réseau de contournement : la valeur chargée et l'ancien `rax`. Le résultat est écrit dans p87 un cycle plus tard et réveille les µops qui l'attendaient.",
+   "avoid": "Ajouter des ALU ne sert que si le code contient assez d'opérations indépendantes : une longue chaîne d'additions dépendantes n'en utilise qu'une. Chaque ALU de plus agrandit le réseau de contournement et le nombre de ports du fichier de registres.",
+   "inside": [
+    "Additionneur rapide (à anticipation de retenue)",
+    "Bloc logique (ET, OU, OU exclusif, NON)",
+    "Décaleur à barillet",
+    "Multiplieur et diviseur sur certaines ALU seulement",
+    "Unité de saut sur une ou deux ALU",
+    "Réseau de contournement vers les entrées"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre",
+     "v": "≈ 4 à 6 ALU entières par cœur (Zen 4 : 4, Golden Cove : 5, Zen 5 et Lion Cove : 6)"
+    },
+    {
+     "k": "Latence",
+     "v": "addition et logique : 1 cycle ; multiplication : ≈ 3 cycles ; division 64 bits : ≈ 10 à 20 cycles et plus"
+    },
+    {
+     "k": "Durée d'un cycle",
+     "v": "≈ 0,2 à 0,3 ns à 4 ou 5 GHz"
+    }
+   ],
+   "links": [
+    "adder",
+    "scheduler",
+    "register-file",
+    "vector-unit",
+    "superscalar"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "AMD Zen 5 : 6 ALU entières",
+    "Intel Golden Cove : 5 ALU entières",
+    "Apple M1 Firestorm : 6 ALU entières",
+    "Intel 4004 (1971) : ALU de 4 bits sur une puce de 2 300 transistors"
+   ],
+   "further": [
+    "Harris & Harris, « Digital Design and Computer Architecture », chapitre sur les blocs arithmétiques",
+    "Nand2Tetris : construire une ALU depuis des portes NAND",
+    "Agner Fog, « Instruction tables » : latences et débits par instruction"
+   ]
+  },
+  {
+   "id": "vector-unit",
+   "family": "backend",
+   "name": "Unité vectorielle (SIMD)",
+   "line": "Les unités qui appliquent la même opération à plusieurs nombres d'un coup, et qui font aussi tout le calcul en virgule flottante.",
+   "what": [
+    "SIMD veut dire « une instruction, plusieurs données ». Un registre vectoriel de 256 bits contient par exemple 8 nombres de 32 bits ou 4 nombres de 64 bits, et une seule instruction AVX2 les additionne tous en même temps. Le jeu x86-64 a des registres de 128 bits (SSE), 256 bits (AVX2) et 512 bits (AVX-512) ; ARM a NEON (128 bits) et SVE, dont la largeur dépend du cœur.",
+    "Le domaine vectoriel est presque un second back-end : son propre fichier de registres (des centaines d'entrées de 256 ou 512 bits), son ordonnanceur et ses unités. On y trouve des FMA (multiplication et addition fusionnées, `a×b+c` en une seule opération, ≈ 4 cycles), des additionneurs, des unités de permutation qui mélangent les éléments, des unités de conversion et, sur certains cœurs, des blocs pour l'AES. C'est aussi là que s'exécutent les calculs flottants ordinaires, un seul nombre à la fois.",
+    "C'est de loin la partie la plus large du cœur : un chemin de 512 bits demande des fils énormes et beaucoup d'énergie. D'où des choix différents : Zen 4 exécute l'AVX-512 en deux moitiés de 256 bits, Zen 5 a un vrai chemin de 512 bits sur ses versions de bureau et serveur, Intel a désactivé l'AVX-512 sur ses puces grand public récentes."
+   ],
+   "focus": "Écrite telle quelle, `add rax, [rbx+8]` additionne un prix à la fois. Vectorisée avec AVX2, la boucle aurait chargé et additionné huit prix de 32 bits d'un coup dans un registre de 256 bits.",
+   "avoid": "Il faut que les données soient rangées de façon contiguë et que la boucle soit sans dépendance gênante pour que le compilateur vectorise. Les unités larges consomment beaucoup : certains processeurs Intel baissaient leur fréquence pendant l'AVX-512. Mélanger mal SSE et AVX peut aussi coûter des pénalités.",
+   "inside": [
+    "Fichier de registres vectoriels (128 à 512 bits par registre)",
+    "Unités FMA (multiplication et addition fusionnées)",
+    "Additionneurs et comparateurs vectoriels",
+    "Unités de permutation et de mélange",
+    "Unités de conversion, division et racine carrée",
+    "Registres de masque (AVX-512, SVE)"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "128 bits (SSE, NEON) ; 256 bits (AVX2) ; 512 bits (AVX-512)"
+    },
+    {
+     "k": "Latence d'une FMA",
+     "v": "≈ 4 cycles, avec 2 FMA lancées par cycle sur les gros cœurs"
+    },
+    {
+     "k": "Débit en simple précision",
+     "v": "≈ 32 à 64 opérations flottantes par cycle et par cœur"
+    },
+    {
+     "k": "Registres vectoriels",
+     "v": "32 registres AVX-512 visibles ; ≈ 200 à 350 physiques"
+    }
+   ],
+   "links": [
+    "alu",
+    "register-file",
+    "scheduler",
+    "load-store",
+    "isa"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware:npu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "AMD Zen 5 : AVX-512 avec un chemin complet de 512 bits",
+    "AMD Zen 4 : AVX-512 exécuté en deux passes de 256 bits",
+    "Intel Sapphire Rapids : AVX-512 et AMX pour les calculs de matrices",
+    "Apple M : 4 unités NEON de 128 bits par cœur performance",
+    "Fujitsu A64FX : SVE à 512 bits"
+   ],
+   "myth": "« La virgule flottante, c'est une unité séparée, le coprocesseur » → c'était vrai du temps du 8087 ; aujourd'hui, le calcul flottant scalaire passe par les mêmes unités vectorielles que le SIMD.",
+   "further": [
+    "Intel, « Intel Intrinsics Guide »",
+    "Agner Fog, « Optimizing software in C++ », chapitre sur la vectorisation",
+    "Chips and Cheese, analyses de l'AVX-512 sur Zen 4 et Zen 5"
+   ]
+  },
+  {
+   "id": "load-store",
+   "family": "backend",
+   "name": "Unité de chargement et stockage",
+   "line": "Les unités qui calculent les adresses mémoire, lisent les données dans le cache et y écrivent les résultats, en gardant le bon ordre entre les accès.",
+   "what": [
+    "Chaque accès mémoire passe par ici. Un AGU (générateur d'adresses) calcule l'adresse `base + index × échelle + décalage`, le TLB de données la traduit en adresse physique, et le L1 de données est lu en parallèle de la traduction. Une valeur chargée arrive en 4 à 5 cycles quand elle est dans le L1. Les cœurs récents font 3 ou 4 chargements et 2 stockages par cycle.",
+    "Deux grandes files suivent les accès en vol. La file des chargements (load queue) et la file des stockages (store queue) gardent chaque accès dans l'ordre du programme. Un stockage n'écrit dans le cache qu'après son retrait : en attendant, sa valeur reste dans la store queue, et un chargement plus jeune à la même adresse la récupère directement de là (store-to-load forwarding). Quand un chargement passe devant un stockage dont l'adresse n'est pas encore connue, le cœur parie qu'ils ne se recouvrent pas ; un prédicteur de dépendances mémoire apprend quand ce pari échoue.",
+    "Quand le L1 n'a pas la donnée, des registres de défaut (MSHR, ou fill buffers) suivent chaque ligne demandée au L2, pour que d'autres accès puissent continuer pendant ce temps. Ce nombre de défauts simultanés limite la bande passante mémoire d'un seul cœur."
+   ],
+   "focus": "Pour `[rbx+8]`, l'unité calcule l'adresse, la traduit par le TLB de données et lit 8 octets dans le L1 de données, déjà rempli par le préchargeur. Le prix arrive en quatre ou cinq cycles et part directement vers l'addition qui l'attend.",
+   "avoid": "Un pari mémoire raté (un chargement passé devant un stockage à la même adresse) vide le pipeline comme une mauvaise prédiction. Les accès qui chevauchent deux lignes de cache, ou qui tombent dans des cas de forwarding non pris en charge, coûtent des dizaines de cycles.",
+   "inside": [
+    "Générateurs d'adresses (AGU)",
+    "TLB de données",
+    "File des chargements et file des stockages",
+    "Transfert stockage vers chargement (store-to-load forwarding)",
+    "Prédicteur de dépendances mémoire",
+    "Registres de défauts en cours (MSHR) vers le L2"
+   ],
+   "numbers": [
+    {
+     "k": "Accès par cycle",
+     "v": "≈ 3 à 4 chargements et 2 stockages (Golden Cove : 3 + 2, Zen 5 : jusqu'à 4 accès)"
+    },
+    {
+     "k": "Latence d'un chargement en L1",
+     "v": "≈ 4 à 5 cycles"
+    },
+    {
+     "k": "Files",
+     "v": "≈ 90 à 200 chargements et ≈ 60 à 120 stockages en vol"
+    },
+    {
+     "k": "Défauts simultanés vers le L2",
+     "v": "≈ 16 à 24 lignes"
+    }
+   ],
+   "links": [
+    "l1",
+    "tlb",
+    "rob",
+    "scheduler",
+    "coherence",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel Golden Cove : 3 chargements et 2 stockages par cycle",
+    "AMD Zen 5 : 4 accès mémoire par cycle, dont 2 stockages au plus",
+    "Apple M1 : jusqu'à 3 chargements par cycle, files de plus de 100 entrées",
+    "Spectre v4 (Speculative Store Bypass) : attaque sur le pari chargement devant stockage"
+   ],
+   "further": [
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs », sections sur l'accès mémoire",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory » (2007)",
+    "AMD, « Software Optimization Guide for the AMD Zen 4 Microarchitecture »"
+   ]
+  },
+  {
+   "id": "register-file",
+   "family": "backend",
+   "name": "Fichier de registres",
+   "line": "La petite mémoire ultra-rapide, au cœur du moteur d'exécution, qui contient toutes les valeurs en cours de calcul.",
+   "what": [
+    "Le fichier de registres physiques contient les valeurs de tous les registres renommés : à la fois celles que le programme voit (`rax`, `rbx`...) et toutes les versions temporaires des instructions en vol. Un cœur récent a un fichier pour les entiers (≈ 200 à 300 registres de 64 bits) et un autre pour les vecteurs et les flottants (≈ 200 à 350 registres de 256 ou 512 bits), plus de petits fichiers pour les indicateurs et les masques.",
+    "Sa particularité est le nombre de ports. Une ALU lit deux sources et écrit un résultat ; avec 6 ALU, 3 chargements et 2 stockages qui travaillent au même cycle, il faut de l'ordre de 15 ports de lecture et 8 d'écriture. Chaque port ajoute des fils et des transistors à chaque cellule : la surface d'un fichier de registres grandit à peu près comme le carré du nombre de ports. Les concepteurs le découpent donc en copies ou en bancs, et comptent sur le réseau de contournement pour que la plupart des opérandes ne soient pas lus dans le fichier.",
+    "Il est fait de cellules mémoire proches de la SRAM, mais avec plus de transistors par bit à cause des ports multiples. Il doit répondre en une fraction de cycle : c'est l'une des structures les plus chaudes du cœur."
+   ],
+   "focus": "Le résultat de l'addition est écrit dans le registre physique p87. Tant que l'instruction n'est pas retirée, ce n'est qu'une version provisoire ; après le retrait, p87 est le `rax` officiel, et l'ancien registre physique de `rax` retourne dans la liste des libres.",
+   "avoid": "Plus de registres physiques permettent plus d'instructions en vol, mais un fichier plus grand est plus lent et plus gourmand. Sa taille, autant que celle du ROB, limite la fenêtre d'exécution dans le désordre.",
+   "inside": [
+    "Fichier de registres entiers physiques",
+    "Fichier de registres vectoriels et flottants",
+    "Registres d'indicateurs et de masque",
+    "Ports de lecture et d'écriture multiples",
+    "Réseau de contournement qui évite des lectures"
+   ],
+   "numbers": [
+    {
+     "k": "Registres entiers physiques",
+     "v": "≈ 220 à 300 sur x86 récent (Zen 4 : 224, Golden Cove : 280) ; ≈ 380 mesurés sur Apple M1"
+    },
+    {
+     "k": "Registres vectoriels physiques",
+     "v": "≈ 190 à 350 de 256 ou 512 bits"
+    },
+    {
+     "k": "Ports",
+     "v": "≈ 10 à 20 lectures et 6 à 10 écritures par cycle, souvent répartis en bancs"
+    }
+   ],
+   "links": [
+    "rename",
+    "rob",
+    "alu",
+    "vector-unit",
+    "flip-flop",
+    "sram-cell"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Golden Cove : 280 registres entiers physiques",
+    "AMD Zen 5 : 240 registres entiers, 384 registres vectoriels de 512 bits",
+    "Apple M1 Firestorm : ≈ 380 registres entiers mesurés",
+    "Alpha 21264 (1998) : fichier de registres entiers dupliqué en deux copies"
+   ],
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les mémoires multiports",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach »",
+    "Chips and Cheese, mesures des registres physiques par cœur"
+   ]
+  },
+  {
+   "id": "smt",
+   "family": "backend",
+   "name": "Multithreading simultané (SMT)",
+   "line": "La technique qui fait tourner deux fils d'exécution sur un même cœur, pour occuper les unités que l'un laisse vides.",
+   "what": [
+    "Un seul fil d'exécution utilise rarement toutes les unités d'un cœur large : il attend la mémoire, se heurte à une mauvaise prédiction, ou n'a pas assez d'instructions indépendantes. Le SMT (Hyper-Threading chez Intel) présente au système deux cœurs « logiques » par cœur physique : les deux fils partagent les ALU, les caches et le prédicteur, et leurs µops se mélangent dans l'ordonnanceur à chaque cycle.",
+    "Il suffit de dupliquer l'état visible : deux jeux de registres architecturaux (deux tables d'alias), deux compteurs de programme, deux piles de retour. Les grandes structures sont partagées de trois façons : coupées en deux (ROB, files mémoire sur certains cœurs), partagées dynamiquement (ordonnanceur, registres physiques, caches), ou utilisées à tour de rôle (fetch et décodage, qui alternent entre les fils). Quand un seul fil tourne, il récupère tout.",
+    "Le gain dépend du code : nul ou négatif sur du calcul qui sature déjà les unités, de 10 à 30 % sur des serveurs qui attendent souvent la mémoire. Le coût en surface est faible, quelques pour cent du cœur."
+   ],
+   "focus": "Quand `add rax, [rbx+8]` attend un prix qui n'est pas en cache, le second fil du cœur, par exemple le JavaScript d'un autre onglet, continue d'envoyer ses µops vers les mêmes ALU.",
+   "avoid": "Deux fils partagent les caches et les unités : chacun va moins vite seul, et un programme peut observer l'activité de son voisin par le temps, ce qui a servi de canal d'attaque (PortSmash, MDS). Certains systèmes ou clouds le désactivent pour isoler les clients ; Intel l'a retiré de ses cœurs Lion Cove grand public.",
+   "inside": [
+    "Deux compteurs de programme et deux tables d'alias",
+    "Structures découpées par fil (ROB, files sur certains cœurs)",
+    "Structures partagées (ordonnanceur, registres physiques, caches, ALU)",
+    "Arbitrage du fetch et du décodage entre fils",
+    "Étiquettes de fil dans les TLB et le prédicteur"
+   ],
+   "numbers": [
+    {
+     "k": "Fils par cœur",
+     "v": "2 sur x86 ; 4 ou 8 sur IBM POWER"
+    },
+    {
+     "k": "Gain de débit",
+     "v": "≈ 0 à 30 % selon le code, parfois négatif"
+    },
+    {
+     "k": "Coût en surface",
+     "v": "≈ quelques pour cent du cœur"
+    }
+   ],
+   "links": [
+    "core",
+    "rob",
+    "scheduler",
+    "rename",
+    "fetch"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Intel Pentium 4 (2002) : premier Hyper-Threading grand public",
+    "AMD Zen 1 à Zen 5 : SMT à 2 fils",
+    "IBM POWER10 : jusqu'à 8 fils par cœur",
+    "Apple M et Intel Lion Cove (Lunar Lake, Arrow Lake) : pas de SMT"
+   ],
+   "myth": "« 8 cœurs et 16 threads, c'est comme 16 cœurs » → les deux fils d'un cœur se partagent les mêmes unités ; le second apporte au mieux quelques dizaines de pour cent, pas le double.",
+   "further": [
+    "Tullsen, Eggers et Levy, « Simultaneous Multithreading: Maximizing On-Chip Parallelism » (ISCA 1995)",
+    "Marr et al., « Hyper-Threading Technology Architecture and Microarchitecture » (Intel Technology Journal, 2002)",
+    "Chips and Cheese, analyses du partage SMT sur Zen"
+   ]
+  },
+  {
+   "id": "l1",
+   "family": "memory",
+   "name": "Caches L1 (instructions et données)",
+   "line": "Les deux plus petites et plus rapides mémoires d'un cœur, collées aux unités de calcul : l'une garde le code qui va s'exécuter, l'autre les données qu'il lit et écrit.",
+   "what": [
+    "Chaque cœur possède deux caches de premier niveau : le L1 d'instructions (L1i), lu par l'unité de fetch, et le L1 de données (L1d), lu et écrit par l'unité load-store. Ils sont séparés pour que le front-end et le back-end puissent y accéder au même cycle sans se gêner. Ils sont faits de cellules SRAM et ne contiennent que quelques dizaines de kilo-octets, car plus un cache est grand, plus il est lent.",
+    "À l'intérieur, la mémoire est rangée en lignes de 64 octets, regroupées en ensembles (sets) de 8 à 12 emplacements (ways). Une adresse se découpe en trois morceaux : les 6 bits du bas donnent l'octet dans la ligne, les bits suivants choisissent l'ensemble, et le reste forme l'étiquette (tag) comparée en parallèle aux étiquettes de toutes les voies de l'ensemble. Pour gagner du temps, le cache lit l'ensemble avec l'adresse virtuelle pendant que le TLB traduit l'adresse ; l'étiquette physique est comparée à la fin (cache dit VIPT). Le L1d ajoute des ports pour plusieurs lectures et écritures par cycle, un tampon des défauts en cours (MSHR, fill buffers) pour continuer à servir pendant qu'une ligne manque, et écrit en mode write-back : une ligne modifiée ne descend vers le L2 que lorsqu'elle est évincée.",
+    "Le L1 existe parce qu'un cœur à 4 GHz consomme des données toutes les fractions de nanoseconde : même le L2, à une quinzaine de cycles, serait trop lent pour chaque chargement. Dans une boucle typique, plus de 90 % des accès trouvent leur ligne en L1."
+   ],
+   "focus": "Le fetch lit les octets de `add rax, [rbx+8]` dans le L1i, puis l'unité load lit les 8 octets de `[rbx+8]` dans le L1d en 4 à 5 cycles. Au premier passage la ligne manque et il faut descendre au L2, au L3 et à la RAM ; aux tours suivants, tout est servi depuis le L1.",
+   "avoid": "Sa petite taille est voulue : un L1 plus gros ou plus associatif serait plus lent et consommerait plus. Les données qui ne tiennent pas dedans (grands tableaux parcourus au hasard) paient la latence du L2 ou pire. Deux adresses espacées d'une grande puissance de deux tombent dans le même ensemble et peuvent s'évincer mutuellement (conflits d'ensemble).",
+   "inside": [
+    "Tableau de données en SRAM, lignes de 64 octets",
+    "Tableau des étiquettes (tags) et bits d'état (valide, modifiée, état de cohérence)",
+    "Comparateurs en parallèle sur toutes les voies d'un ensemble",
+    "Ports de lecture et d'écriture (2 à 4 chargements par cycle côté données)",
+    "Tampon des défauts en cours (fill buffers / MSHR)",
+    "Logique de remplacement (pseudo-LRU)"
+   ],
+   "numbers": [
+    {
+     "k": "Taille L1d",
+     "v": "≈ 32 à 48 Ko par cœur (Zen 4 : 32 Ko ; Zen 5 et Golden Cove : 48 Ko) ; ≈ 128 Ko sur les gros cœurs Apple M"
+    },
+    {
+     "k": "Taille L1i",
+     "v": "≈ 32 à 64 Ko par cœur ; ≈ 192 Ko sur les gros cœurs Apple M"
+    },
+    {
+     "k": "Latence L1d",
+     "v": "≈ 4 à 5 cycles, soit environ 1 ns"
+    },
+    {
+     "k": "Débit",
+     "v": "≈ 2 à 4 chargements et 1 à 2 écritures par cycle, soit des centaines de Go/s par cœur"
+    }
+   ],
+   "links": [
+    "l2",
+    "tlb",
+    "load-store",
+    "fetch",
+    "sram-cell",
+    "prefetcher"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "AMD Zen 5 : L1d de 48 Ko à 12 voies, L1i de 32 Ko",
+    "Intel Golden Cove : L1d de 48 Ko, L1i de 32 Ko",
+    "Intel Lion Cove : nouveau niveau de 48 Ko à ≈ 4 cycles, suivi d'un L1 de 192 Ko",
+    "Apple M1 à M4 (gros cœurs) : L1i de 192 Ko et L1d de 128 Ko"
+   ],
+   "myth": "« Lire un octet en mémoire coûte un octet » → le cache ramène toujours la ligne entière de 64 octets : lire un seul champ par ligne gaspille presque tout, alors que lire les octets voisins est quasiment gratuit.",
+   "further": [
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory » (2007)",
+    "Chips and Cheese : mesures de latence et de débit des caches par microarchitecture",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »"
+   ]
+  },
+  {
+   "id": "l2",
+   "family": "memory",
+   "name": "Cache L2",
+   "line": "Le deuxième niveau de cache d'un cœur, plus grand et un peu plus lent que le L1, qui rattrape la plupart de ses défauts avant qu'il faille aller plus loin.",
+   "what": [
+    "Le L2 est un cache privé à chaque cœur sur la plupart des x86 récents, et unifié : il garde à la fois du code et des données. Il reçoit les défauts du L1i, du L1d et du TLB (les tables de pages y transitent aussi). Avec environ 1 à 3 Mo, il est 20 à 60 fois plus grand que le L1d, au prix d'une latence trois fois plus longue.",
+    "Il est organisé comme le L1 en lignes de 64 octets et en ensembles, mais avec plus de voies (8 à 16) et souvent un découpage en bancs pour servir plusieurs demandes à la fois. Il est assez lent pour que l'accès se fasse en deux temps : d'abord les étiquettes, puis seulement la voie qui correspond, ce qui économise de l'énergie. Il héberge le préchargeur le plus actif du cœur (le « streamer ») et une file de requêtes vers le L3 et la mémoire. Selon les puces, il est inclusif du L1 (toute ligne du L1 y est aussi), ce qui simplifie la cohérence : un autre cœur n'a qu'à interroger le L2.",
+    "Il existe pour amortir la distance : le L3 est partagé, loin sur l'anneau ou le maillage, à 40 à 60 cycles. Le L2 garde à 15 cycles ce que le cœur a utilisé récemment, ce que l'on appelle son « ensemble de travail »."
+   ],
+   "focus": "Au premier passage de la boucle, le L2 est consulté après le défaut du L1i et répond « absent ». Quand la ligne remonte de la RAM, une copie y est rangée, et le préchargeur du L2 commence à amener les lignes suivantes du code et du tableau des prix.",
+   "avoid": "Un L2 plus gros ajoute des cycles de latence : chaque génération arbitre entre taille et vitesse. Sur les cœurs Apple, le L2 est partagé par un groupe de cœurs (cluster), plus grand mais plus lent qu'un L2 privé x86.",
+   "inside": [
+    "Tableau de données SRAM découpé en bancs",
+    "Étiquettes et bits de cohérence, lus avant les données",
+    "File des requêtes vers le L3 et la mémoire",
+    "Préchargeur « streamer » qui suit les flux d'adresses",
+    "Filtre de snoop ou inclusion pour répondre aux autres cœurs"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 1 Mo par cœur (Zen 4, Zen 5) ; ≈ 2 à 3 Mo (Raptor Cove, Lion Cove) ; ≈ 12 à 16 Mo partagés par cluster sur Apple M"
+    },
+    {
+     "k": "Latence",
+     "v": "≈ 14 à 17 cycles sur x86, soit 3 à 4 ns"
+    },
+    {
+     "k": "Débit vers le L1",
+     "v": "≈ 64 octets par cycle, une ligne par cycle"
+    },
+    {
+     "k": "Associativité",
+     "v": "≈ 8 à 16 voies"
+    }
+   ],
+   "links": [
+    "l1",
+    "l3",
+    "prefetcher",
+    "coherence",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "AMD Zen 4 : L2 privé de 1 Mo à 8 voies, ≈ 14 cycles",
+    "Intel Raptor Cove : L2 privé de 2 Mo",
+    "Intel Lion Cove : L2 de 2,5 à 3 Mo selon les puces",
+    "Apple M1 : L2 de 12 Mo partagé par les 4 gros cœurs"
+   ],
+   "myth": "« Le L2 est juste un L1 plus lent » → c'est aussi le point de passage de la cohérence, du préchargement et des parcours de tables de pages : beaucoup du travail mémoire d'un cœur s'y fait.",
+   "further": [
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre sur la hiérarchie mémoire",
+    "Chips and Cheese : articles de mesure sur Zen 4, Zen 5 et Lion Cove",
+    "Intel 64 and IA-32 Architectures Optimization Reference Manual"
+   ]
+  },
+  {
+   "id": "tlb",
+   "family": "memory",
+   "name": "TLB (cache de traduction d'adresses)",
+   "line": "Un petit cache qui retient comment les adresses virtuelles d'un programme correspondent aux adresses physiques de la RAM, pour ne pas relire les tables de pages à chaque accès.",
+   "what": [
+    "Chaque programme voit un espace d'adresses virtuel ; le système d'exploitation décrit, dans des tables de pages, à quelle page de RAM physique correspond chaque page virtuelle de 4 Ko. Sur x86-64, ces tables forment un arbre à 4 niveaux (5 sur les machines récentes) : traduire une adresse sans aide coûterait 4 lectures mémoire avant même la vraie lecture. Le TLB garde les traductions récentes : numéro de page virtuelle en entrée, numéro de page physique et droits (lecture, écriture, exécution, utilisateur ou noyau) en sortie.",
+    "Il est hiérarchisé comme les caches : un petit TLB d'instructions et un petit TLB de données de quelques dizaines d'entrées, consultés au même cycle que le L1, puis un TLB de second niveau (STLB) de quelques milliers d'entrées. Les entrées sont étiquetées par un identifiant d'espace d'adresses (PCID sur x86, ASID sur ARM) pour survivre aux changements de processus. Les grandes pages de 2 Mo ou 1 Go ont leurs propres entrées et couvrent beaucoup plus de mémoire par entrée.",
+    "Quand aucun niveau ne connaît la page, un circuit matériel, le page walker, parcourt lui-même l'arbre des tables de pages en lisant les caches. Des caches de parcours gardent les niveaux hauts de l'arbre pour l'abréger. Si la page n'existe pas ou que les droits l'interdisent, le cœur déclenche une faute de page et laisse la main au noyau."
+   ],
+   "focus": "Pour lire le code, le fetch traduit l'adresse virtuelle de la boucle avec le TLB d'instructions ; pour lire `[rbx+8]`, l'unité load traduit l'adresse du prix avec le TLB de données. Le tableau étant parcouru dans l'ordre, une seule entrée couvre 4 Ko, soit 512 prix.",
+   "avoid": "Un défaut de TLB coûte quelques dizaines de cycles si les tables sont en cache, des centaines si elles sont en RAM. Les programmes qui touchent beaucoup de mémoire au hasard (bases de données, graphes) en souffrent ; les grandes pages réduisent ce coût. Changer d'espace d'adresses sans PCID vide le TLB.",
+   "inside": [
+    "TLB d'instructions de premier niveau",
+    "TLB de données de premier niveau (consulté en parallèle du L1d)",
+    "TLB de second niveau unifié (STLB)",
+    "Page walker matériel et caches de parcours",
+    "Étiquettes d'espace d'adresses (PCID / ASID) et bits de droits"
+   ],
+   "numbers": [
+    {
+     "k": "TLB de données L1",
+     "v": "≈ 64 à 96 entrées pour les pages de 4 Ko"
+    },
+    {
+     "k": "TLB de second niveau",
+     "v": "≈ 2 000 à 4 000 entrées (Golden Cove ≈ 2 048 ; Zen 5 ≈ 4 096)"
+    },
+    {
+     "k": "Couverture",
+     "v": "≈ 8 à 16 Mo avec des pages de 4 Ko ; plusieurs Go avec des pages de 2 Mo"
+    },
+    {
+     "k": "Coût d'un défaut",
+     "v": "≈ 20 à 50 cycles si les tables sont en cache, des centaines sinon"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "load-store",
+    "fetch",
+    "speculation"
+   ],
+   "xref": [
+    "hardware:mmu-tlb",
+    "hardware:ram"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "AMD Zen 4 : TLB de données de 72 entrées, STLB de 3 072 entrées",
+    "Intel Golden Cove : STLB de 2 048 entrées",
+    "x86-64 à 5 niveaux de tables (LA57) depuis Ice Lake",
+    "Linux : grandes pages transparentes (THP) pour réduire les défauts de TLB",
+    "Apple M : pages de 16 Ko, qui quadruplent la couverture de chaque entrée"
+   ],
+   "myth": "« La traduction d'adresses est faite par le système d'exploitation » → le noyau écrit les tables, mais c'est le matériel (TLB et page walker) qui traduit à chaque accès ; le noyau n'intervient qu'en cas de faute de page.",
+   "further": [
+    "Bryant & O'Hallaron, « Computer Systems: A Programmer's Perspective », chapitre sur la mémoire virtuelle",
+    "Intel 64 and IA-32 Architectures Software Developer's Manual, volume 3 (pagination)",
+    "WikiChip : fiches des microarchitectures Zen et Golden Cove"
+   ]
+  },
+  {
+   "id": "prefetcher",
+   "family": "memory",
+   "name": "Préchargeur (prefetcher)",
+   "line": "Un circuit qui observe les accès mémoire du cœur, devine les prochains, et amène les lignes dans le cache avant qu'on les demande.",
+   "what": [
+    "Attendre la RAM coûte des centaines de cycles. Le préchargeur cherche des régularités dans les adresses demandées et lance des lectures en avance, pour qu'au moment du vrai chargement la ligne soit déjà en L1 ou en L2. Quand il a raison, la latence de la mémoire disparaît ; quand il a tort, il a seulement consommé de la bande passante et pris de la place en cache.",
+    "Un cœur moderne en contient plusieurs, spécialisés. Le préchargeur de ligne suivante charge la ligne d'après. Le préchargeur par pas (stride) garde une petite table indexée par l'adresse de l'instruction de chargement : il note la dernière adresse et l'écart entre deux accès, et quand cet écart se répète il demande les adresses suivantes. Le « streamer » du L2 suit des flux montants ou descendants dans une page de 4 Ko et prend jusqu'à une vingtaine de lignes d'avance. D'autres reconnaissent des motifs spatiaux dans une région, ou suivent des pointeurs. Côté code, c'est le prédicteur de branchement qui guide le préchargement des instructions.",
+    "Chaque préchargeur règle sa distance d'avance et son agressivité selon sa précision et selon l'occupation de la mémoire. Les préchargeurs matériels s'arrêtent en général aux frontières de page de 4 Ko, car au-delà l'adresse physique suivante est inconnue sans traduction."
+   ],
+   "focus": "Dans la boucle `total += prix`, les prix sont lus à des adresses qui avancent de 8 octets à chaque tour. Le préchargeur détecte ce pas et ramène les lignes suivantes du tableau : quand l'unité load lit `[rbx+8]`, le prix est déjà dans le L1d.",
+   "avoid": "Il ne devine rien sur des accès imprévisibles (liste chaînée, table de hachage). Trop agressif, il évince des lignes utiles et gaspille de la bande passante partagée avec les autres cœurs. Il a aussi servi de canal auxiliaire dans certaines attaques, car son état dépend des accès passés.",
+   "inside": [
+    "Préchargeur de ligne suivante (L1)",
+    "Préchargeur par pas indexé par l'adresse de l'instruction",
+    "Streamer du L2 qui suit des flux dans une page",
+    "Préchargeur de motifs spatiaux par région",
+    "Compteurs de précision qui règlent l'agressivité"
+   ],
+   "numbers": [
+    {
+     "k": "Avance du streamer",
+     "v": "≈ jusqu'à une vingtaine de lignes devant le flux"
+    },
+    {
+     "k": "Portée",
+     "v": "≈ une page de 4 Ko : il ne la traverse pas sans nouvelle traduction"
+    },
+    {
+     "k": "Gain",
+     "v": "≈ de rien (accès aléatoires) à plusieurs fois plus rapide (parcours séquentiels)"
+    },
+    {
+     "k": "Nombre de flux suivis",
+     "v": "≈ une à quelques dizaines à la fois"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "branch-predictor",
+    "load-store",
+    "tlb"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:ram"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel : préchargeurs L1 « IP stride » et L2 « streamer », décrits dans le manuel d'optimisation",
+    "AMD Zen 4 et Zen 5 : préchargeurs de pas et de région en L1 et L2",
+    "Instructions logicielles `prefetcht0` (x86) et `prfm` (ARM) pour précharger à la main",
+    "Apple M1 : préchargeur qui suit des tableaux de pointeurs, décrit dans l'attaque Augury (2022)"
+   ],
+   "myth": "« Le préchargement matériel rend inutile l'organisation des données » → il ne reconnaît que des motifs simples ; une structure parcourue dans l'ordre en profite, une structure dispersée en mémoire non.",
+   "further": [
+    "Intel 64 and IA-32 Architectures Optimization Reference Manual, section sur les préchargeurs",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory », partie sur le préchargement",
+    "Hennessy & Patterson, chapitre sur la hiérarchie mémoire"
+   ]
+  },
+  {
+   "id": "coherence",
+   "family": "memory",
+   "name": "Cohérence des caches (MESI)",
+   "line": "Les règles et les circuits qui garantissent que tous les cœurs voient la même valeur pour une adresse, même quand chacun en garde une copie dans ses caches.",
+   "what": [
+    "Chaque cœur a ses caches L1 et L2. Si deux cœurs lisent la même variable, chacun en a une copie ; si l'un l'écrit, l'autre ne doit plus lire l'ancienne. Le protocole de cohérence l'assure ligne par ligne : chaque ligne de 64 octets porte un état. Dans MESI, elle est Modifiée (seule copie, plus récente que la RAM), Exclusive (seule copie, identique à la RAM), Partagée (d'autres cœurs en ont une) ou Invalide.",
+    "Pour écrire, un cœur doit posséder la ligne en état M ou E : s'il ne l'a qu'en S, il envoie une demande d'exclusivité qui invalide les autres copies. Pour lire une ligne qu'un autre cœur a modifiée, la donnée est transférée directement de cache à cache. Ces messages (snoops) circulent sur l'interconnexion. Pour éviter de diffuser chaque demande à tous les cœurs, la puce tient un répertoire ou un filtre de snoop, souvent à côté du L3, qui sait quels cœurs ont peut-être une ligne et n'interroge que ceux-là.",
+    "Les variantes ajoutent des états : Owned dans MOESI (AMD), pour partager une ligne modifiée sans l'écrire en RAM, Forward dans MESIF (Intel), pour désigner quelle copie répond. Entre plusieurs sockets ou chiplets, le même protocole passe par des liens plus lents. La cohérence est la base sur laquelle reposent les opérations atomiques, les verrous et le modèle mémoire du jeu d'instructions."
+   ],
+   "focus": "Pendant que la boucle tourne, d'autres cœurs exécutent d'autres onglets. Si l'un d'eux écrivait dans la ligne qui contient `total`, la copie du L1d de notre cœur serait invalidée et il devrait relire la ligne avant de continuer.",
+   "avoid": "Les échanges coûtent cher : transférer une ligne d'un cœur à l'autre prend des dizaines de nanosecondes, plus encore entre chiplets ou sockets. Le faux partage (deux cœurs qui écrivent des variables différentes dans la même ligne) fait rebondir la ligne sans cesse et peut diviser les performances par dix.",
+   "inside": [
+    "Bits d'état MESI par ligne de cache",
+    "Répertoire ou filtre de snoop près du L3",
+    "Messages de demande, d'invalidation et de transfert sur l'interconnexion",
+    "Transfert direct de cache à cache",
+    "Support des opérations atomiques (verrouillage d'une ligne)"
+   ],
+   "numbers": [
+    {
+     "k": "Latence cœur à cœur (même puce)",
+     "v": "≈ 20 à 50 ns"
+    },
+    {
+     "k": "Entre chiplets ou sockets",
+     "v": "≈ 70 à 150 ns, voire plus"
+    },
+    {
+     "k": "Granularité",
+     "v": "≈ une ligne de 64 octets (128 sur Apple M)"
+    },
+    {
+     "k": "États",
+     "v": "4 dans MESI, 5 dans MOESI et MESIF"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "interconnect",
+    "chiplets",
+    "core"
+   ],
+   "xref": [
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel : protocole MESIF et filtre de snoop sur l'anneau ou le maillage",
+    "AMD : protocole MOESI, répertoire par CCD et liaisons Infinity Fabric entre chiplets",
+    "ARM : protocoles AMBA CHI pour les puces à nombreux cœurs (Neoverse)",
+    "Linux : alignement des structures par cœur sur 64 octets pour éviter le faux partage"
+   ],
+   "myth": "« Avec la cohérence, les threads voient toujours les écritures dans l'ordre » → la cohérence garantit une seule valeur par adresse, mais l'ordre entre adresses différentes dépend du modèle mémoire : il faut des barrières ou des atomiques pour l'imposer, surtout sur ARM.",
+   "further": [
+    "Sorin, Hill & Wood, « A Primer on Memory Consistency and Cache Coherence »",
+    "Hennessy & Patterson, chapitre sur le multiprocesseur",
+    "Paul McKenney, « Is Parallel Programming Hard, And, If So, What Can You Do About It? »"
+   ]
+  },
+  {
+   "id": "pipeline",
+   "family": "execution",
+   "name": "Pipeline",
+   "line": "L'idée de découper le traitement d'une instruction en étapes, comme une chaîne de montage, pour en faire avancer une nouvelle à chaque cycle.",
+   "what": [
+    "Exécuter une instruction demande plusieurs étapes : la lire, la décoder, trouver ses opérandes, calculer, écrire le résultat. Faites l'une après l'autre, elles prendraient tout un long cycle. Le pipeline sépare ces étapes par des rangées de bascules : à chaque front d'horloge, chaque étage passe son travail au suivant et en prend un nouveau. Une instruction met toujours une vingtaine de cycles à traverser, mais il en sort une (ou plusieurs) à chaque cycle.",
+    "Le pipeline classique des manuels a 5 étages (lecture, décodage, exécution, mémoire, écriture). Un cœur moderne en a ≈ 15 à 20 sur le chemin le plus court : plusieurs pour la prédiction et le fetch, le décodage, le renommage, l'attente dans l'ordonnanceur, la lecture des registres, l'exécution, puis le retrait. Plus les étages sont courts, plus la fréquence peut monter ; c'est la piste qu'avait poussée le Pentium 4 avec 31 étages.",
+    "Les dangers du pipeline sont ses aléas (hazards) : une instruction qui a besoin d'un résultat pas encore calculé (aléa de données, résolu par le contournement et l'ordonnanceur), un saut dont on ne connaît pas la destination (aléa de contrôle, résolu par la prédiction), deux instructions qui veulent la même unité (aléa structurel). Plus le pipeline est long, plus chaque erreur de prédiction coûte cher."
+   ],
+   "focus": "Le trajet complet de `add rax, [rbx+8]`, du prédicteur au retrait, prend une vingtaine de cycles. Mais pendant que l'addition est à l'ALU, le tour suivant de la boucle est déjà décodé et le tour d'après déjà lu : chaque étage travaille sur une instruction différente.",
+   "avoid": "Un pipeline long multiplie le coût des mauvaises prédictions (≈ 15 à 20 cycles perdus) et ajoute des bascules qui consomment. Le Pentium 4 a montré la limite : beaucoup de GHz, mais peu de travail par cycle et beaucoup de chaleur.",
+   "inside": [
+    "Étages de prédiction et de fetch",
+    "Étages de décodage",
+    "Renommage et allocation",
+    "Ordonnancement et lecture des registres",
+    "Exécution et contournement",
+    "Retrait"
+   ],
+   "numbers": [
+    {
+     "k": "Profondeur",
+     "v": "≈ 15 à 20 étages sur un cœur récent ; 5 dans le pipeline classique des manuels ; 31 sur le Pentium 4 Prescott"
+    },
+    {
+     "k": "Pénalité d'une mauvaise prédiction",
+     "v": "≈ 12 à 20 cycles"
+    },
+    {
+     "k": "Durée d'un étage",
+     "v": "≈ 0,2 à 0,3 ns à 4 ou 5 GHz, soit une vingtaine de portes logiques"
+    }
+   ],
+   "links": [
+    "superscalar",
+    "branch-predictor",
+    "flip-flop",
+    "clock",
+    "out-of-order",
+    "speculation"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "MIPS R2000 (1985) : pipeline classique de 5 étages",
+    "Intel Pentium 4 Prescott (2004) : 31 étages",
+    "Intel Core (2006) : retour à ≈ 14 étages",
+    "ARM Cortex-M0 : 3 étages pour un microcontrôleur"
+   ],
+   "myth": "« Une instruction prend un cycle » → une instruction met une vingtaine de cycles à traverser le pipeline ; c'est le débit, une ou plusieurs instructions terminées par cycle, qui donne cette impression.",
+   "further": [
+    "Patterson & Hennessy, « Computer Organization and Design », chapitre sur le pipeline",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », annexe C",
+    "Agner Fog, « The microarchitecture of Intel, AMD and VIA CPUs »"
+   ]
+  },
+  {
+   "id": "superscalar",
+   "family": "execution",
+   "name": "Superscalaire",
+   "line": "Un cœur superscalaire fait avancer plusieurs instructions côte à côte à chaque étage du pipeline, au lieu d'une seule.",
+   "what": [
+    "Un pipeline simple termine au mieux une instruction par cycle. Un cœur superscalaire élargit chaque étage : il lit, décode, renomme et retire plusieurs instructions par cycle, et possède plusieurs unités d'exécution qui calculent en même temps. On parle de sa largeur : un cœur « à 8 de large » renomme 8 µops par cycle.",
+    "Élargir coûte cher, et pas de façon linéaire. Le décodeur doit trouver plusieurs instructions dans un même bloc, le renommage doit vérifier les dépendances entre toutes les µops du groupe, le fichier de registres doit avoir plus de ports, et le réseau de contournement relie chaque unité à toutes les autres, ce qui croît comme le carré de leur nombre. C'est pourquoi la largeur des cœurs est restée longtemps à 4, avant de monter à 6, 8 et plus depuis 2020.",
+    "La largeur n'est qu'un maximum. Le nombre moyen d'instructions par cycle (IPC) réellement atteint dépend du code : des dépendances en chaîne, des défauts de cache ou des sauts mal prédits laissent souvent le cœur à 1 ou 2 instructions par cycle. La largeur ne paie qu'avec l'exécution dans le désordre, qui va chercher assez d'instructions indépendantes pour la remplir."
+   ],
+   "focus": "Pendant qu'une ALU fait l'addition, une autre incrémente le compteur de la boucle, une troisième compare avec la fin, et l'unité load lit déjà le prix suivant : un tour de boucle entier peut avancer en un ou deux cycles.",
+   "avoid": "Un cœur large consomme plus d'énergie et de surface, même quand le code ne peut pas le remplir. Au-delà d'une certaine largeur, le gain moyen diminue nettement : il faut des fenêtres et des prédicteurs toujours plus grands pour trouver le parallélisme.",
+   "inside": [
+    "Fetch et décodage de plusieurs instructions par cycle",
+    "Renommage d'un groupe entier par cycle",
+    "Plusieurs ports d'émission et unités d'exécution",
+    "Fichier de registres multiport",
+    "Réseau de contournement entre toutes les unités",
+    "Retrait de plusieurs µops par cycle"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "≈ 6 à 8 µops par cycle au renommage sur x86 récent ; ≈ 8 à 10 sur Apple M"
+    },
+    {
+     "k": "Unités d'exécution",
+     "v": "≈ 10 à 20 ports au total (entiers, vecteurs, mémoire)"
+    },
+    {
+     "k": "IPC réel",
+     "v": "≈ 1 à 4 selon le code, rarement plus"
+    }
+   ],
+   "links": [
+    "pipeline",
+    "out-of-order",
+    "decoder",
+    "alu",
+    "scheduler",
+    "rename"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Pentium (1993) : premier x86 superscalaire, 2 instructions par cycle",
+    "Intel Core 2 à Skylake : ≈ 4 de large pendant plus de dix ans",
+    "Apple M1 (2020) : 8 de large, ouvre la course à la largeur",
+    "AMD Zen 5 et Intel Lion Cove : 8 de large au renommage"
+   ],
+   "myth": "« Un cœur deux fois plus large va deux fois plus vite » → le code réel contient trop de dépendances et de défauts de cache ; passer de 4 à 8 de large rapporte plutôt quelques dizaines de pour cent.",
+   "further": [
+    "Shen & Lipasti, « Modern Processor Design: Fundamentals of Superscalar Processors »",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre 3",
+    "Chips and Cheese, comparaisons de largeur entre Zen 5, Lion Cove et Apple M"
+   ]
+  },
+  {
+   "id": "out-of-order",
+   "family": "execution",
+   "name": "Exécution dans le désordre",
+   "line": "Le cœur exécute les instructions dès que leurs données sont prêtes, pas dans l'ordre du programme, puis remet tout en ordre à la fin.",
+   "what": [
+    "Dans l'ordre, une instruction qui attend la mémoire bloque toutes celles qui la suivent, même indépendantes. L'exécution dans le désordre (out-of-order, OoO) lève ce blocage : le cœur garde une grande fenêtre d'instructions en vol, et exécute celles dont les opérandes sont prêts, quel que soit leur rang. Le programme garde l'illusion d'une exécution une par une.",
+    "Elle repose sur trois blocs qui travaillent ensemble. Le renommage supprime les faux conflits de noms de registres, pour qu'il ne reste que les vraies dépendances de données. L'ordonnanceur lance chaque µop dès que ses sources sont prêtes. Le ROB note l'ordre d'origine et retire les résultats dans cet ordre, ce qui permet des exceptions précises et l'annulation propre après une mauvaise prédiction. S'y ajoutent les files mémoire, qui laissent les chargements passer devant les stockages.",
+    "Sa vraie force est de cacher la latence : pendant qu'un chargement attend 400 cycles la RAM, le cœur peut avancer sur des centaines d'instructions plus loin, et même lancer d'autres chargements qui se recouvrent. La taille de la fenêtre (ROB, registres physiques, files) mesure jusqu'où il peut regarder."
+   ],
+   "focus": "L'addition attend la valeur de `[rbx+8]` dans l'ordonnanceur. Pendant ce temps, l'incrément du compteur de boucle et même le chargement du prix suivant, qui ne dépendent pas d'elle, passent devant et s'exécutent.",
+   "avoid": "Coûteuse en énergie et en surface : les structures de suivi (ROB, ordonnanceur, renommage) dépassent largement la taille des unités de calcul. C'est pourquoi les petits cœurs très économes (Cortex-A520, microcontrôleurs) restent dans l'ordre. Elle ne trouve rien à faire quand tout le code est une seule chaîne de dépendances.",
+   "inside": [
+    "Renommage des registres",
+    "Ordonnanceurs avec réveil et sélection",
+    "Tampon de réordonnancement (ROB)",
+    "Files de chargements et de stockages",
+    "Mécanisme de retour en arrière (vidage)"
+   ],
+   "numbers": [
+    {
+     "k": "Fenêtre",
+     "v": "≈ 300 à 600 µops en vol (taille du ROB) sur les gros cœurs récents"
+    },
+    {
+     "k": "Latence cachée",
+     "v": "jusqu'à des centaines de cycles pendant un défaut de cache"
+    },
+    {
+     "k": "Origine",
+     "v": "IBM 360/91 (1967) ; premier x86 : Pentium Pro (1995), fenêtre de 40 µops"
+    }
+   ],
+   "links": [
+    "rename",
+    "rob",
+    "scheduler",
+    "load-store",
+    "speculation",
+    "superscalar"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Pentium Pro (1995) : premier x86 dans le désordre",
+    "Intel Atom Bonnell (2008) : retour à un cœur dans l'ordre pour économiser l'énergie",
+    "ARM Cortex-A520 : petit cœur dans l'ordre à côté de cœurs X dans le désordre",
+    "Apple M : fenêtres parmi les plus grandes mesurées"
+   ],
+   "myth": "« Le compilateur peut tout réordonner à l'avance » → le compilateur ne connaît ni les défauts de cache ni les résultats des sauts ; c'est l'échec de l'Itanium (EPIC), qui comptait sur lui plutôt que sur l'exécution dans le désordre.",
+   "further": [
+    "R. M. Tomasulo, « An Efficient Algorithm for Exploiting Multiple Arithmetic Units » (1967)",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre 3",
+    "Henry Wong, « Measuring Reorder Buffer Capacity » (blog.stuffedcow.net)"
+   ]
+  },
+  {
+   "id": "speculation",
+   "family": "execution",
+   "name": "Exécution spéculative",
+   "line": "Le cœur exécute à l'avance des instructions qu'il a seulement devinées, et jette leurs résultats s'il s'est trompé.",
+   "what": [
+    "Avec des centaines de µops en vol, la plupart des instructions d'un cœur moderne sont exécutées avant de savoir si elles auraient dû l'être : elles suivent un saut prédit pas encore vérifié, un chargement passé devant un stockage, une instruction qui pourrait encore lever une exception. Ces résultats sont provisoires : ils vivent dans des registres physiques et le ROB, et ne deviennent visibles qu'au retrait.",
+    "Quand une prédiction se révèle fausse, le cœur annule tout ce qui suit le point d'erreur : les entrées du ROB sont vidées, la table de renommage est restaurée depuis une copie, les registres physiques sont rendus, les stockages en attente sont oubliés, et le front-end repart de la bonne adresse. Pour le programme, rien ne s'est passé. La spéculation porte sur les sauts, mais aussi sur les dépendances mémoire, l'atteinte du cache par un chargement, ou l'absence d'exception.",
+    "Mais l'annulation est seulement architecturale. Les lignes chargées dans le cache par des instructions jetées y restent. En 2018, les attaques Spectre et Meltdown ont montré qu'on pouvait lire ces traces par le temps d'accès, et faire fuir des secrets que le programme n'était pas censé lire. Depuis, matériel, microcode, systèmes et compilateurs ajoutent des barrières."
+   ],
+   "focus": "Les µops du tour suivant de la boucle entrent dans le pipeline avant que le saut soit vérifié ; leurs résultats restent provisoires dans le ROB. Au dernier tour, la prédiction est fausse : tout ce qui a été lancé après le saut est jeté, mais a pu laisser des traces dans les caches.",
+   "avoid": "Chaque erreur gaspille du travail et de l'énergie. Et la spéculation ouvre des canaux auxiliaires : Spectre (sauts et cibles indirectes), Meltdown (chargements avant vérification des droits), Speculative Store Bypass. Les correctifs logiciels (retpoline, barrières `lfence`, isolation des tables de pages du noyau) ont coûté de quelques pour cent à plus sur certaines charges.",
+   "inside": [
+    "Prédiction des sauts et des dépendances mémoire",
+    "Résultats provisoires dans les registres physiques et le ROB",
+    "Copies de la table de renommage (checkpoints)",
+    "Logique de vidage et de redémarrage du front-end",
+    "Barrières et protections contre les fuites (IBRS, STIBP, `lfence`)"
+   ],
+   "numbers": [
+    {
+     "k": "Profondeur",
+     "v": "≈ des centaines de µops en vol au-delà de sauts non vérifiés"
+    },
+    {
+     "k": "Coût d'une erreur",
+     "v": "≈ 12 à 20 cycles, et jusqu'à des centaines de µops jetées"
+    },
+    {
+     "k": "Année des premières attaques",
+     "v": "2018 (Spectre, Meltdown)"
+    }
+   ],
+   "links": [
+    "branch-predictor",
+    "rob",
+    "out-of-order",
+    "pipeline",
+    "load-store",
+    "l1"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "security"
+   ],
+   "examples": [
+    "Spectre v1 : lecture hors limites d'un tableau après un `if` mal prédit",
+    "Meltdown : touchait surtout les Intel de l'époque, corrigé par KPTI dans les systèmes",
+    "Retpoline : astuce de Google pour neutraliser les sauts indirects",
+    "IBRS et STIBP : protections matérielles des prédicteurs (Intel et AMD)"
+   ],
+   "myth": "« Ce qui est annulé n'a laissé aucune trace » → les registres sont restaurés, mais les caches, les TLB et les prédicteurs gardent l'empreinte du chemin spéculatif ; c'est le cœur des attaques Spectre.",
+   "further": [
+    "Kocher et al., « Spectre Attacks: Exploiting Speculative Execution » (IEEE S&P 2019)",
+    "Lipp et al., « Meltdown: Reading Kernel Memory from User Space » (USENIX Security 2018)",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre 3"
+   ]
+  },
+  {
+   "id": "adder",
+   "family": "silicon",
+   "name": "Additionneur",
+   "line": "Le circuit de portes logiques qui additionne deux nombres binaires : le cœur de chaque ALU, et l'un des chemins les plus critiques en vitesse d'un CPU.",
+   "what": [
+    "Additionner en binaire, c'est comme à la main : chaque colonne additionne deux bits et la retenue d'à côté, donne un bit de somme et une retenue pour la colonne suivante. Le circuit d'une colonne s'appelle un additionneur complet : quelques portes XOR, AND et OR. En chaîner 64 donne un additionneur à propagation de retenue (ripple carry), simple mais lent : la retenue du bit 0 peut devoir traverser les 64 colonnes.",
+    "Un CPU ne peut pas attendre 64 étages. Il calcule les retenues en parallèle : pour chaque groupe de bits, il sait s'il génère une retenue (les deux bits à 1) ou s'il propage celle qui arrive (un des deux à 1). En combinant ces signaux en arbre, les additionneurs à préfixe parallèle (Kogge-Stone, Brent-Kung, Han-Carlson et leurs hybrides) obtiennent toutes les retenues en log₂(64) = 6 niveaux au lieu de 64. D'autres découpent le nombre en blocs et calculent chaque bloc deux fois, avec et sans retenue, puis choisissent (carry-select).",
+    "Le dessin de l'additionneur est un compromis entre vitesse, surface, consommation et longueur des fils. L'additionneur 64 bits d'une ALU, avec le réseau de contournement qui renvoie le résultat à l'instruction suivante, doit tenir dans un seul cycle : c'est ce qui fixe une partie de la fréquence maximale. Le même circuit sert aussi à la soustraction (en inversant un opérande), aux comparaisons et au calcul d'adresses."
+   ],
+   "focus": "Dans l'ALU, l'addition de `rax` et du prix lu en mémoire est faite par un additionneur 64 bits à préfixe parallèle, qui produit le résultat en une fraction de cycle. Le même genre de circuit, dans l'unité load, a calculé l'adresse `rbx+8`.",
+   "avoid": "Les additionneurs les plus rapides (Kogge-Stone) ont beaucoup de portes et de longs fils qui se croisent : surface et consommation montent. Une multiplication, qui revient à additionner beaucoup de nombres, coûte donc plusieurs cycles.",
+   "inside": [
+    "Additionneurs complets d'un bit (XOR, AND, OR)",
+    "Signaux de génération et de propagation de retenue",
+    "Arbre de préfixe parallèle qui calcule toutes les retenues",
+    "XOR final qui produit les bits de somme",
+    "Drapeaux de sortie (retenue, débordement, zéro, signe)"
+   ],
+   "numbers": [
+    {
+     "k": "Niveaux de retenue sur 64 bits",
+     "v": "≈ 6 dans un arbre de préfixe, contre 64 en propagation simple"
+    },
+    {
+     "k": "Délai",
+     "v": "≈ une fraction de cycle, de l'ordre de 100 ps ou moins à 4 à 5 GHz"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ quelques centaines à un ou deux milliers de portes selon le style"
+    },
+    {
+     "k": "Latence vue par le programme",
+     "v": "≈ 1 cycle pour une addition entière"
+    }
+   ],
+   "links": [
+    "alu",
+    "logic-gate",
+    "flip-flop",
+    "transistor",
+    "pipeline"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Additionneur Kogge-Stone (1973), base de beaucoup de chemins rapides",
+    "Additionneur Brent-Kung (1982), moins de portes, un peu plus lent",
+    "Additionneurs en arbre (Wallace, Dadda) dans les multiplieurs",
+    "Nand2Tetris : construire un additionneur 16 bits à partir de portes NAND"
+   ],
+   "myth": "« Une addition, c'est instantané pour un processeur » → elle prend un cycle parce que des ingénieurs ont conçu un arbre de retenues spécialement pour ; additionner 64 bits naïvement serait plusieurs fois trop lent pour la fréquence d'un CPU.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les chemins de données (additionneurs)",
+    "Nand2Tetris (nand2tetris.org), chapitre sur l'arithmétique booléenne",
+    "Harris & Harris, « Digital Design and Computer Architecture »"
+   ]
+  },
+  {
+   "id": "logic-gate",
+   "family": "silicon",
+   "name": "Porte logique (CMOS)",
+   "line": "Un petit groupe de transistors qui calcule une fonction sur des bits (NON, ET, OU…) : la brique dont sont faits tous les circuits du processeur.",
+   "what": [
+    "Une porte logique prend un ou plusieurs bits en entrée et en donne un en sortie selon une règle fixe : l'inverseur (NOT) inverse, la porte NAND donne 0 seulement si toutes ses entrées valent 1, la NOR donne 1 seulement si toutes valent 0. Avec des NAND seules, on peut construire n'importe quelle fonction logique, donc un additionneur, une mémoire ou un processeur entier.",
+    "Dans la technologie CMOS, chaque porte combine deux réseaux de transistors complémentaires. Un réseau de transistors PMOS relie la sortie à l'alimentation, un réseau de NMOS la relie à la masse, et pour toute combinaison d'entrées un seul des deux conduit. L'inverseur compte 2 transistors ; la NAND à deux entrées en compte 4, avec les deux NMOS en série et les deux PMOS en parallèle. Comme il n'y a jamais de chemin direct entre alimentation et masse au repos, une porte CMOS ne consomme presque rien tant qu'elle ne bascule pas.",
+    "Les concepteurs n'assemblent pas les portes une à une : ils écrivent le circuit dans un langage de description (Verilog, VHDL), puis un outil de synthèse le traduit en portes prises dans une bibliothèque de cellules standard, des centaines de portes dessinées à l'avance pour un procédé donné, de même hauteur, en plusieurs tailles. D'autres outils les placent et tracent les fils. Le temps de traversée d'une porte, de l'ordre de quelques picosecondes, est l'unité dans laquelle on mesure la longueur d'un étage de pipeline."
+   ],
+   "focus": "L'additionneur qui fait `rax + prix` est un assemblage de quelques centaines de portes XOR, AND, OR et NAND. Chacune bascule en quelques picosecondes, et leur enchaînement sur le chemin le plus long doit tenir dans le cycle de 0,25 ns.",
+   "avoid": "Chaque basculement charge et décharge des capacités : c'est la consommation dynamique, qui croît avec la fréquence et le carré de la tension. Les transistors fuient aussi un peu au repos. Une porte à beaucoup d'entrées empile des transistors en série et devient lente : on préfère des arbres de petites portes.",
+   "inside": [
+    "Réseau de transistors PMOS vers l'alimentation",
+    "Réseau de transistors NMOS vers la masse",
+    "Inverseur (2 transistors), NAND et NOR (4 transistors à deux entrées)",
+    "Cellules standard plus complexes : XOR, multiplexeur, AOI",
+    "Fils de métal qui relient les portes"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors",
+     "v": "2 pour un inverseur, 4 pour une NAND à deux entrées, ≈ 8 à 12 pour une XOR"
+    },
+    {
+     "k": "Délai d'une porte",
+     "v": "≈ quelques picosecondes ; un étage de pipeline à haute fréquence en enchaîne ≈ 10 à 20"
+    },
+    {
+     "k": "Tension d'alimentation",
+     "v": "≈ 0,7 à 1,3 V selon la charge"
+    },
+    {
+     "k": "Nombre de portes d'un cœur",
+     "v": "≈ plusieurs dizaines de millions, hors caches"
+    }
+   ],
+   "links": [
+    "transistor",
+    "adder",
+    "flip-flop",
+    "sram-cell",
+    "process-node"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Puce TTL 7400 : quatre portes NAND, standard des années 1960-70",
+    "Bibliothèques de cellules standard des fondeurs (TSMC, Samsung, Intel)",
+    "Apollo Guidance Computer : construit uniquement à partir de portes NOR",
+    "Nand2Tetris : un ordinateur entier à partir de la seule porte NAND"
+   ],
+   "myth": "« Une puce, ce sont des milliards de portes » → ce sont des milliards de transistors ; une porte en compte au moins deux, et une grande partie d'entre eux forment des cellules de mémoire SRAM, pas de la logique.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design: A Circuits and Systems Perspective »",
+    "Nand2Tetris (nand2tetris.org), chapitre sur la logique booléenne",
+    "Charles Petzold, « Code: The Hidden Language of Computer Hardware and Software »"
+   ]
+  },
+  {
+   "id": "flip-flop",
+   "family": "silicon",
+   "name": "Bascule (flip-flop)",
+   "line": "Un petit circuit qui mémorise un bit et ne le change qu'au moment précis du front d'horloge : c'est ce qui donne un rythme et des étages au processeur.",
+   "what": [
+    "Les portes logiques calculent en continu : leur sortie change dès que leurs entrées changent. Pour qu'un processeur avance pas à pas, il faut des points où l'on retient un résultat. La bascule D prend la valeur de son entrée au front montant de l'horloge et la garde stable jusqu'au front suivant, quoi qu'il arrive entre-temps à l'entrée.",
+    "Elle est faite de deux verrous (latches) en série, maître et esclave. Chaque verrou est une petite boucle de deux inverseurs qui garde un bit, plus des interrupteurs (portes de transmission) qui l'ouvrent ou le ferment selon l'horloge. Quand l'horloge est basse, le maître suit l'entrée et l'esclave garde l'ancienne valeur ; quand elle monte, le maître se ferme et l'esclave recopie ce qu'il a capturé. Une bascule de ce type compte environ 20 à 24 transistors.",
+    "Elle impose des règles de temps : la donnée doit être stable un peu avant le front (temps d'établissement) et un peu après (temps de maintien), et la sortie n'apparaît qu'après un court délai. Ces marges, ajoutées au décalage de l'horloge d'un point à l'autre de la puce, sont prises sur chaque cycle : plus le pipeline a d'étages, plus cette part fixe pèse. Les bascules sont souvent munies d'une entrée de test (scan) qui permet de les chaîner pour vérifier la puce après fabrication."
+   ],
+   "focus": "À la fin du cycle d'addition, des bascules capturent les 64 bits de `rax + prix` sur le front d'horloge et les gardent stables pour l'étage suivant et le réseau de contournement. Chaque frontière entre étages du pipeline est une rangée de bascules.",
+   "avoid": "Des millions de bascules reçoivent l'horloge à chaque cycle : l'arbre d'horloge et les bascules pèsent une part importante de la consommation, d'où le gating qui coupe l'horloge des blocs inactifs. Une donnée qui arrive trop tard fait capturer une valeur fausse : c'est ce qui limite la fréquence et l'overclocking.",
+   "inside": [
+    "Verrou maître (deux inverseurs bouclés)",
+    "Verrou esclave",
+    "Portes de transmission commandées par l'horloge",
+    "Entrée de scan pour le test",
+    "Parfois une entrée de remise à zéro"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors",
+     "v": "≈ 20 à 24 pour une bascule D statique classique"
+    },
+    {
+     "k": "Surcoût par étage",
+     "v": "≈ 2 à 4 délais de porte pris sur chaque cycle"
+    },
+    {
+     "k": "Part de l'horloge dans la consommation",
+     "v": "≈ 20 à 40 % de la consommation dynamique, selon les puces"
+    },
+    {
+     "k": "Nombre dans un cœur",
+     "v": "≈ des centaines de milliers à quelques millions"
+    }
+   ],
+   "links": [
+    "logic-gate",
+    "clock",
+    "pipeline",
+    "register-file",
+    "transistor",
+    "power-management"
+   ],
+   "xref": [
+    "hardware:clock"
+   ],
+   "layers": [
+    "logic",
+    "circuits"
+   ],
+   "examples": [
+    "Registres de pipeline entre les étages d'un cœur",
+    "Chaînes de scan utilisées pour tester chaque puce en sortie d'usine",
+    "Bascules à impulsion (pulsed latches) dans certains cœurs à haute fréquence",
+    "Nand2Tetris : la bascule D comme brique de base de la mémoire"
+   ],
+   "myth": "« Les registres du programme sont des bascules » → les registres architecturaux comme `rax` vivent dans le fichier de registres, une mémoire multiport dédiée ; les bascules servent surtout à séparer les étages du pipeline et à retenir l'état des circuits de contrôle.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les circuits séquentiels",
+    "Harris & Harris, « Digital Design and Computer Architecture », chapitre sur la logique séquentielle",
+    "Nand2Tetris (nand2tetris.org), chapitre sur la logique séquentielle"
+   ]
+  },
+  {
+   "id": "sram-cell",
+   "family": "silicon",
+   "name": "Cellule SRAM (6T)",
+   "line": "Le circuit de six transistors qui garde un bit dans les caches et les registres : rapide, mais encombrant, d'où des caches de taille limitée.",
+   "what": [
+    "Une cellule SRAM garde un bit tant qu'elle est alimentée, sans rafraîchissement. Au centre, deux inverseurs sont bouclés l'un sur l'autre : la sortie de chacun commande l'entrée de l'autre, ce qui forme deux états stables, 0 ou 1. Deux transistors d'accès relient les deux côtés de la boucle à deux fils verticaux, les lignes de bit, quand la ligne de mot horizontale est activée. Au total : 4 transistors pour les inverseurs, 2 pour l'accès.",
+    "Les cellules sont rangées en matrices de quelques centaines de lignes et de colonnes. Pour lire, on précharge les deux lignes de bit, on active une ligne de mot, et la cellule tire légèrement l'une des deux vers le bas : un amplificateur de lecture (sense amplifier) détecte cette petite différence et la transforme en 0 ou 1. Pour écrire, des pilotes forcent les lignes de bit à des valeurs opposées, assez fort pour faire basculer la boucle. Autour de la matrice : décodeurs d'adresse, amplificateurs, pilotes d'écriture, et souvent des lignes et colonnes de réserve pour remplacer celles qui sortent défectueuses de l'usine.",
+    "Les fichiers de registres et certains petits tableaux utilisent des cellules à 8 transistors ou plus, avec des ports de lecture séparés pour être lus par plusieurs unités au même cycle. La DRAM, elle, n'utilise qu'un transistor et un condensateur par bit : beaucoup plus dense, mais plus lente, et elle doit être rafraîchie."
+   ],
+   "focus": "Le prix lu à `[rbx+8]` était stocké dans 64 cellules SRAM du L1d. L'unité load active une ligne de mot, les amplificateurs de lecture détectent les 64 bits, et la valeur part vers l'addition en quelques cycles.",
+   "avoid": "Six transistors par bit occupent beaucoup de place : les caches prennent souvent une grande partie de la surface d'une puce. Depuis quelques générations, la cellule SRAM rétrécit beaucoup moins vite que la logique, ce qui pousse à empiler du cache sur une puce séparée. À basse tension, la cellule devient instable, ce qui limite la baisse de consommation des caches.",
+   "inside": [
+    "Deux inverseurs bouclés (4 transistors)",
+    "Deux transistors d'accès",
+    "Ligne de mot (sélection de la rangée) et deux lignes de bit",
+    "Amplificateurs de lecture et circuits de précharge",
+    "Décodeurs d'adresse et rangées de réserve"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors par bit",
+     "v": "6 (8 ou plus pour les fichiers de registres multiports)"
+    },
+    {
+     "k": "Surface d'une cellule",
+     "v": "≈ 0,02 µm² sur les procédés « 3 nm » à « 5 nm » (TSMC N5, N3)"
+    },
+    {
+     "k": "Densité",
+     "v": "≈ 30 à 35 Mbit par mm² de matrice, circuits autour compris (≈ 45 pour les cellules seules)"
+    },
+    {
+     "k": "Cache sur une puce",
+     "v": "≈ des dizaines à des centaines de Mo ; 32 Mo en L3 par CCD Zen, + 64 Mo avec la 3D V-Cache"
+    }
+   ],
+   "links": [
+    "l1",
+    "l2",
+    "l3",
+    "register-file",
+    "transistor",
+    "logic-gate"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware:ram"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "TSMC N3E : cellule SRAM à haute densité de ≈ 0,021 µm², presque identique à N5",
+    "AMD 3D V-Cache : 64 Mo de SRAM empilés sur le chiplet de cœurs",
+    "Cellules 8T dans les fichiers de registres et les caches basse tension",
+    "Apple M : plusieurs dizaines de Mo de SRAM entre caches L2 et SLC"
+   ],
+   "myth": "« La SRAM est de la RAM plus rapide qu'on pourrait mettre partout » → à capacité égale, elle occupe plusieurs fois la surface de la DRAM et coûte bien plus cher ; c'est pour cela que les caches comptent en Mo et la RAM en Go.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les mémoires",
+    "WikiChip : articles sur les densités SRAM des procédés TSMC, Samsung et Intel",
+    "Hennessy & Patterson, annexe sur les technologies de mémoire"
+   ]
+  },
+  {
+   "id": "transistor",
+   "family": "silicon",
+   "name": "Transistor (MOSFET, FinFET, GAA)",
+   "line": "Un interrupteur commandé par une tension, de quelques dizaines de nanomètres : un processeur en contient des milliards, et toute sa logique en est faite.",
+   "what": [
+    "Le transistor d'un processeur est un MOSFET. Deux zones de silicium dopé, la source et le drain, sont séparées par un canal. Au-dessus, une grille conductrice, isolée par une couche d'oxyde de quelques atomes. Une tension sur la grille attire des charges dans le canal et le rend conducteur : l'interrupteur se ferme. Sans tension, il s'ouvre. Il en existe deux sortes complémentaires, NMOS et PMOS, qui conduisent pour des tensions opposées ; la technologie CMOS les associe par paires.",
+    "En rétrécissant, le transistor plat (planaire) fuyait de plus en plus : la grille, posée sur un seul côté, ne contrôlait plus bien un canal si court. Depuis 2011 (Intel 22 nm), le canal est une ailette verticale, la fin, entourée par la grille sur trois côtés : c'est le FinFET. Dans les procédés les plus récents, le canal est un empilement de fines feuilles horizontales que la grille entoure complètement : c'est le GAA, appelé RibbonFET chez Intel et nanosheet chez TSMC et Samsung.",
+    "Au-dessus des transistors, une quinzaine de couches de fils de cuivre, de plus en plus larges en montant, les relient entre eux et amènent le courant. Certains procédés récents déplacent l'alimentation sous le transistor (alimentation par la face arrière) pour libérer de la place aux fils de signal. La vitesse d'un transistor dépend de la tension, de la température et de la largeur de son canal ; ce sont des milliards de ces commutations par seconde qui consomment l'énergie de la puce."
+   ],
+   "focus": "Chaque bit de `rax + prix` passe par des dizaines de portes, donc des centaines de transistors qui commutent en quelques picosecondes. La valeur du prix lue dans le L1d sortait de cellules de six transistors.",
+   "avoid": "Plus petit ne veut plus dire automatiquement plus rapide ni plus sobre : les fuites au repos, la résistance des fils très fins et la chaleur limitent les gains. Chaque nouvelle forme de transistor (FinFET, GAA) demande des étapes de fabrication plus nombreuses et plus coûteuses.",
+   "inside": [
+    "Source et drain (silicium dopé)",
+    "Canal : plat, en ailette (FinFET) ou en feuilles empilées (GAA)",
+    "Grille métallique et isolant à haute permittivité",
+    "Contacts vers les couches de fils de cuivre",
+    "Paires NMOS et PMOS (CMOS)"
+   ],
+   "numbers": [
+    {
+     "k": "Pas entre grilles",
+     "v": "≈ 45 à 50 nm sur les procédés « 3 nm »"
+    },
+    {
+     "k": "Épaisseur d'une ailette ou d'une feuille",
+     "v": "≈ 5 à 7 nm, quelques dizaines d'atomes"
+    },
+    {
+     "k": "Transistors par puce",
+     "v": "≈ 10 à 30 milliards pour une puce de PC ; plus de 90 milliards pour les plus grosses (Apple M3 Max)"
+    },
+    {
+     "k": "Tension de commande",
+     "v": "≈ 0,7 à 1,3 V"
+    }
+   ],
+   "links": [
+    "logic-gate",
+    "sram-cell",
+    "process-node",
+    "flip-flop",
+    "die",
+    "power-delivery"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Intel 22 nm (2011) : premier FinFET en production de masse",
+    "Samsung 3 nm (2022) : premier GAA en production (MBCFET)",
+    "TSMC N2 : passage aux nanosheets (GAA)",
+    "Intel 18A : RibbonFET (GAA) et alimentation par la face arrière (PowerVia)",
+    "Intel 4004 (1971) : ≈ 2 300 transistors, contre des dizaines de milliards aujourd'hui"
+   ],
+   "myth": "« Un transistor de 3 nm mesure 3 nm » → aucune dimension du transistor ne mesure 3 nm : le pas entre grilles fait environ 45 à 50 nm. « 3 nm » est le nom commercial d'une génération de procédé.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur le transistor MOS",
+    "Sze & Ng, « Physics of Semiconductor Devices »",
+    "WikiChip : fiches sur les procédés FinFET et GAA"
+   ]
+  },
+  {
+   "id": "process-node",
+   "family": "silicon",
+   "name": "Procédé de fabrication (nœud « nm »)",
+   "line": "La génération de technologie d'usine dans laquelle une puce est gravée, désignée par un nom comme « 3 nm », qui fixe la taille, la densité et le comportement de ses transistors.",
+   "what": [
+    "Un procédé de fabrication est l'ensemble des étapes qu'une usine (une « fab ») applique à une galette de silicium de 300 mm pour y graver des transistors et des fils : plusieurs centaines d'étapes de dépôt, de lithographie, de gravure, d'implantation et de polissage, sur plusieurs mois. Chaque fondeur (TSMC, Samsung, Intel) propose des générations successives, appelées nœuds, et fournit aux concepteurs les règles de dessin et les bibliothèques de cellules qui vont avec.",
+    "Le motif de chaque couche est projeté par lithographie : de la lumière traverse un masque et expose une résine photosensible. Pour les plus petits motifs, on utilise depuis le « 7 nm » l'ultraviolet extrême (EUV), de longueur d'onde 13,5 nm, produit par des machines ASML coûtant plusieurs centaines de millions d'euros. Une puce récente demande plusieurs dizaines de masques. Les couches du bas (transistors, premiers fils) sont les plus fines ; les couches du haut, plus larges, distribuent l'alimentation et l'horloge.",
+    "Le nom du nœud ne mesure plus rien depuis la fin des années 1990 : c'est un repère commercial. Ce qui compte, ce sont la densité (millions de transistors par mm²), la vitesse à tension égale, la consommation et le rendement (part de puces sans défaut). Un même processeur peut mélanger plusieurs nœuds : les cœurs sur un procédé de pointe, les entrées-sorties sur un procédé plus ancien et moins cher, réunis en chiplets."
+   ],
+   "focus": "Le cœur qui exécute `add rax, [rbx+8]` est gravé sur un nœud de type « 3 à 5 nm » : c'est ce procédé qui permet de loger l'additionneur, les caches et des milliards d'autres transistors dans quelques dizaines de mm², et de les faire commuter à 4 GHz sous environ 1 V.",
+   "avoid": "Chaque nouveau nœud coûte plus cher par galette, et la logique, la SRAM et les circuits analogiques ne rétrécissent pas au même rythme. Les comparaisons de noms entre fondeurs sont trompeuses : l'« Intel 7 » était proche du « 7 nm » de TSMC malgré un nom ancien de « 10 nm ».",
+   "inside": [
+    "Lithographie (immersion 193 nm et EUV 13,5 nm)",
+    "Masques, une ou plusieurs par couche critique",
+    "Transistors de la couche de base (front-end of line)",
+    "Une quinzaine de couches de fils de cuivre (back-end of line)",
+    "Règles de dessin et bibliothèques de cellules du fondeur"
+   ],
+   "numbers": [
+    {
+     "k": "Densité logique",
+     "v": "≈ 130 à 300 millions de transistors par mm² entre « 5 nm » et « 3 nm » (estimations, selon les cellules)"
+    },
+    {
+     "k": "Coût d'une galette",
+     "v": "≈ 15 000 à 20 000 dollars en « 3 nm » (estimations publiques)"
+    },
+    {
+     "k": "Durée de fabrication",
+     "v": "≈ 2 à 4 mois d'une galette vierge aux puces"
+    },
+    {
+     "k": "Coût d'une usine de pointe",
+     "v": "≈ 20 milliards de dollars ou plus"
+    }
+   ],
+   "links": [
+    "transistor",
+    "sram-cell",
+    "die",
+    "chiplets",
+    "logic-gate"
+   ],
+   "xref": [
+    "hardware:cpu"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "TSMC N3 : Apple M3 et M4, AMD Zen 5c",
+    "TSMC N4/N5 : AMD Zen 4 et Zen 5",
+    "Intel 7 : Alder Lake et Raptor Lake ; Intel 18A pour les générations suivantes",
+    "AMD Ryzen : cœurs en « 4 nm », puce d'entrées-sorties en « 6 nm »"
+   ],
+   "myth": "« La loi de Moore dit que la fréquence double tous les deux ans » → elle parle du nombre de transistors par puce ; la fréquence plafonne vers 5 à 6 GHz depuis le milieu des années 2000, et les gains viennent surtout de la densité.",
+   "further": [
+    "Chris Miller, « Chip War »",
+    "WikiChip : fiches sur chaque nœud de TSMC, Samsung et Intel",
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur la fabrication"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "Dans le navigateur, le moteur JavaScript exécute une boucle qui fait `total += prix`. Compilée à la volée, cette ligne devient quelques instructions x86-64, dont `add rax, [rbx+8]` : lire un nombre en mémoire et l'ajouter à un registre. On suit cette instruction sur un cœur cadencé à 4 GHz, soit un cycle toutes les 0,25 nanoseconde, en zoomant du boîtier posé sur la carte mère jusqu'au transistor.",
+  "phases": [
+   {
+    "id": "package",
+    "name": "Le boîtier sur la carte mère"
+   },
+   {
+    "id": "die",
+    "name": "La puce vue de dessus"
+   },
+   {
+    "id": "core",
+    "name": "À l'intérieur d'un cœur"
+   },
+   {
+    "id": "pipeline",
+    "name": "Le pipeline, cycle par cycle"
+   },
+   {
+    "id": "silicon",
+    "name": "Jusqu'au transistor"
+   }
+  ],
+  "steps": [
+   {
+    "id": "c01",
+    "phase": "package",
+    "title": "Le courant arrive par le socket",
+    "tag": "≈ 1 V · plus de 100 A en pointe",
+    "body": "Avant toute instruction, il faut de l'énergie. Autour du socket, les étages du VRM découpent le 12 V de l'alimentation (ou la tension de la batterie) en environ 1 V, des centaines de milliers de fois par seconde. Ce courant très fort à basse tension traverse des centaines de pastilles dorées du socket LGA, puis les couches de cuivre du substrat du boîtier, jusqu'aux billes de soudure sous la puce.",
+    "cards": [
+     "power-delivery",
+     "socket",
+     "package"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c02",
+    "phase": "package",
+    "title": "L'horloge de référence devient 4 GHz",
+    "tag": "100 MHz × 40",
+    "body": "Un générateur d'horloge de la carte mère envoie un signal de référence à 100 MHz. Dans la puce, une boucle à verrouillage de phase (PLL) le multiplie par 40 pour cadencer les cœurs à 4 GHz. Le gestionnaire d'énergie choisit ce multiplicateur et la tension en permanence : il monte quand la boucle tourne, il redescend dès que le cœur attend.",
+    "cards": [
+     "clock",
+     "power-management"
+    ],
+    "layers": [
+     "circuits",
+     "chip-design"
+    ]
+   },
+   {
+    "id": "c03",
+    "phase": "package",
+    "title": "La chaleur sort par le capot",
+    "tag": "≈ 15 W à plus de 250 W à évacuer",
+    "body": "Presque toute l'énergie consommée finit en chaleur dans quelques centaines de millimètres carrés de silicium. Elle traverse un matériau d'interface (soudure à l'indium ou pâte), puis le capot métallique du boîtier, qui l'étale. Une seconde couche de pâte la transmet au radiateur et au ventilateur. Si elle sort mal, la puce baisse sa fréquence pour ne pas dépasser environ 100 °C.",
+    "cards": [
+     "thermal",
+     "package",
+     "power-management"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "c04",
+    "phase": "die",
+    "title": "Le cœur ne trouve pas l'instruction",
+    "tag": "défaut de cache en L1, L2 et L3",
+    "body": "Le moteur JavaScript vient de compiler la boucle : ses octets sont en RAM, mais dans aucun cache. Le cœur cherche la ligne de 64 octets qui contient `add rax, [rbx+8]` dans son cache L1 d'instructions, puis dans son L2, puis dans le L3 partagé par tous les cœurs. Les trois répondent « absent » : il faut aller en mémoire.",
+    "cards": [
+     "core",
+     "l3",
+     "l2"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c05",
+    "phase": "die",
+    "title": "Le contrôleur mémoire va chercher la ligne en RAM",
+    "tag": "≈ 80 à 100 ns, soit environ 400 cycles",
+    "body": "La demande traverse l'anneau d'interconnexion jusqu'au contrôleur mémoire intégré à la puce. Il ouvre la bonne rangée d'une puce de DRAM sur la barrette, lit 64 octets en une rafale sur le bus DDR, puis renvoie la ligne. Pendant ce temps, le cœur aurait pu exécuter plus d'un millier d'instructions.",
+    "cards": [
+     "imc",
+     "interconnect"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c06",
+    "phase": "die",
+    "title": "La ligne remonte jusqu'au cœur",
+    "tag": "≈ 40 à 60 cycles pour le L3 seul",
+    "body": "La ligne repart sur l'anneau. Une copie est rangée dans la tranche de L3 la plus proche, une autre dans le L2 du cœur, puis dans son L1 d'instructions. Le préchargeur a déjà remarqué que le code avance en ligne droite : il demande les lignes suivantes avant qu'on en ait besoin.",
+    "cards": [
+     "interconnect",
+     "l3",
+     "l2",
+     "prefetcher"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c07",
+    "phase": "die",
+    "title": "Les voisins gardent leurs copies à jour",
+    "tag": "protocole MESI",
+    "body": "Sur la même puce, d'autres cœurs exécutent d'autres onglets, le GPU intégré dessine la page et le bloc d'entrées-sorties parle au SSD et à la carte réseau en PCI Express. Si un autre cœur modifiait `total`, le protocole de cohérence invaliderait les copies périmées dans les caches. Sur certains processeurs, ces blocs sont même des puces séparées, des chiplets, réunies dans un seul boîtier.",
+    "cards": [
+     "coherence",
+     "igpu",
+     "io",
+     "chiplets",
+     "die"
+    ],
+    "layers": [
+     "architecture",
+     "chip-design"
+    ]
+   },
+   {
+    "id": "c08",
+    "phase": "core",
+    "title": "Le prédicteur devine où va le code",
+    "tag": "plus de 95 % de bonnes réponses",
+    "body": "Avant même de lire l'instruction, le prédicteur de branchement décide de l'adresse suivante. La boucle se termine par un saut conditionnel ; il a appris qu'il est presque toujours pris. Le front-end continue donc dans la boucle sans attendre le résultat de la comparaison.",
+    "cards": [
+     "branch-predictor",
+     "fetch"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c09",
+    "phase": "core",
+    "title": "Le fetch lit 32 octets dans le L1 d'instructions",
+    "tag": "1 bloc par cycle",
+    "body": "L'unité de fetch traduit l'adresse virtuelle du code en adresse physique grâce au TLB d'instructions, puis lit un bloc de 32 octets dans le cache L1 d'instructions. Ce bloc contient plusieurs instructions x86, de longueurs différentes, collées les unes aux autres.",
+    "cards": [
+     "fetch",
+     "l1",
+     "tlb"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c10",
+    "phase": "core",
+    "title": "Le décodeur découpe l'instruction en micro-opérations",
+    "tag": "1 instruction → 2 µops",
+    "body": "Le jeu d'instructions x86-64 a été conçu il y a des décennies : une seule instruction peut lire la mémoire et calculer. Le décodeur trouve où elle commence et la découpe en deux micro-opérations simples : un chargement depuis `rbx+8`, puis une addition dans `rax`. Il range le résultat dans le cache de micro-opérations : au prochain tour de boucle, le cœur sautera ce travail.",
+    "cards": [
+     "decoder",
+     "isa",
+     "uop-cache"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c11",
+    "phase": "core",
+    "title": "Le renommage efface les faux conflits",
+    "tag": "16 registres visibles, plus de 200 physiques",
+    "body": "Le programme ne voit que 16 registres généraux, mais le cœur en possède plus de deux cents. Le renommage attribue au nouveau `rax` un registre physique libre, par exemple p87. Deux instructions qui réutilisent `rax` pour des valeurs sans rapport n'ont plus à s'attendre. Chaque micro-opération reçoit aussi une place, dans l'ordre, au tampon de réordonnancement (ROB).",
+    "cards": [
+     "rename",
+     "register-file",
+     "rob"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c12",
+    "phase": "core",
+    "title": "L'ordonnanceur attend que tout soit prêt",
+    "tag": "des dizaines de micro-opérations en attente",
+    "body": "Les deux micro-opérations entrent dans l'ordonnanceur, avec des dizaines d'autres. Le chargement part dès qu'une unité load est libre. L'addition, elle, attend son opérande. Pendant ce temps, des instructions plus loin dans le programme, qui ne dépendent de rien, passent devant : c'est l'exécution dans le désordre.",
+    "cards": [
+     "scheduler",
+     "out-of-order"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c13",
+    "phase": "core",
+    "title": "L'unité load lit le prix dans le L1 de données",
+    "tag": "≈ 4 à 5 cycles",
+    "body": "L'unité load-store calcule l'adresse `rbx+8`, la traduit par le TLB de données et lit 8 octets dans le cache L1 de données. Le tableau des prix y est déjà, grâce au préchargeur. La valeur arrive au bout de quatre ou cinq cycles, puis elle est transmise directement à l'addition qui l'attend.",
+    "cards": [
+     "load-store",
+     "tlb",
+     "l1"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "c14",
+    "phase": "core",
+    "title": "L'ALU additionne",
+    "tag": "1 cycle",
+    "body": "L'addition part vers l'une des unités arithmétiques et logiques (ALU) du cœur. Ses deux opérandes y arrivent par le réseau de contournement, sans repasser par le fichier de registres. Le résultat est écrit dans p87 un cycle plus tard, et il réveille les instructions qui l'attendaient.",
+    "cards": [
+     "alu",
+     "register-file"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "c15",
+    "phase": "core",
+    "title": "Le ROB retire l'instruction dans l'ordre",
+    "tag": "jusqu'à 8 instructions retirées par cycle",
+    "body": "Le résultat n'est officiel qu'au retrait. Le tampon de réordonnancement retire les instructions dans l'ordre exact du programme, une fois toutes les précédentes terminées sans exception. Alors seulement, p87 devient vraiment le `rax` du programme, et l'ancien registre physique est libéré.",
+    "cards": [
+     "rob",
+     "register-file"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c16",
+    "phase": "pipeline",
+    "title": "Des dizaines d'instructions sont en vol en même temps",
+    "tag": "≈ 15 à 20 étages · 4 à 8 instructions par cycle",
+    "body": "Tout ce trajet prend une vingtaine de cycles, mais le cœur ne traite pas une instruction à la fois. Chaque étage du pipeline travaille sur une instruction différente, comme une chaîne de montage. En plus, le cœur est superscalaire : il fait avancer plusieurs instructions côte à côte à chaque étage. Il peut ainsi garder plusieurs centaines de micro-opérations en vol.",
+    "cards": [
+     "pipeline",
+     "superscalar"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c17",
+    "phase": "pipeline",
+    "title": "Le cœur exécute ce qu'il a seulement deviné",
+    "tag": "exécution spéculative",
+    "body": "Les instructions du tour suivant de la boucle entrent dans le pipeline avant que le saut ait été vérifié. Leurs résultats restent provisoires dans le ROB. Si la prédiction était juste, le cœur n'a pas perdu un seul cycle.",
+    "cards": [
+     "speculation",
+     "branch-predictor",
+     "rob"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c18",
+    "phase": "pipeline",
+    "title": "La dernière itération vide le pipeline",
+    "tag": "≈ 15 à 20 cycles perdus",
+    "body": "Au dernier tour, le saut n'est pas pris, contrairement à la prédiction. Quand l'ALU s'en aperçoit, tout ce qui a été lancé après le saut est jeté et le front-end repart de la bonne adresse. Les résultats jetés n'ont jamais été visibles par le programme, mais ils ont pu laisser des traces dans les caches : c'est le principe des attaques Spectre.",
+    "cards": [
+     "speculation",
+     "pipeline",
+     "branch-predictor"
+    ],
+    "layers": [
+     "architecture",
+     "security"
+    ]
+   },
+   {
+    "id": "c19",
+    "phase": "pipeline",
+    "title": "Huit prix d'un coup, et deux fils par cœur",
+    "tag": "AVX2 : 256 bits · SMT : 2 fils",
+    "body": "Avec des instructions vectorielles, le compilateur aurait pu additionner huit prix à la fois dans un registre de 256 bits. Et si le cœur attend la mémoire, le SMT (Hyper-Threading chez Intel) lui permet de faire avancer un second fil d'exécution, par exemple celui d'un autre onglet, avec les mêmes unités.",
+    "cards": [
+     "vector-unit",
+     "smt",
+     "superscalar"
+    ],
+    "layers": [
+     "architecture"
+    ]
+   },
+   {
+    "id": "c20",
+    "phase": "silicon",
+    "title": "L'addition est un additionneur de 64 bits",
+    "tag": "quelques centaines de portes",
+    "body": "Dans l'ALU, l'addition est faite par un circuit : un additionneur de 64 bits. Un additionneur simple propagerait la retenue d'un bit au suivant, ce qui serait trop lent. Celui d'un CPU calcule les retenues en parallèle par groupes, pour finir en une fraction de cycle.",
+    "cards": [
+     "adder",
+     "alu"
+    ],
+    "layers": [
+     "logic",
+     "circuits"
+    ]
+   },
+   {
+    "id": "c21",
+    "phase": "silicon",
+    "title": "Chaque porte est faite de quatre transistors",
+    "tag": "NAND CMOS : 4 transistors",
+    "body": "L'additionneur est fait de portes logiques. Une porte NAND en technologie CMOS compte quatre transistors : deux en série vers la masse, deux en parallèle vers l'alimentation. Toute autre fonction logique peut se construire à partir de portes NAND.",
+    "cards": [
+     "logic-gate",
+     "transistor"
+    ],
+    "layers": [
+     "logic",
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c22",
+    "phase": "silicon",
+    "title": "Le résultat est retenu par des bascules",
+    "tag": "1 bit = 1 bascule",
+    "body": "À chaque front d'horloge, des bascules capturent les sorties de l'additionneur et les gardent stables pendant le cycle suivant. Ce sont elles qui découpent le pipeline en étages. Le fichier de registres, lui, est un bloc de mémoire très rapide avec de nombreux ports de lecture et d'écriture.",
+    "cards": [
+     "flip-flop",
+     "register-file",
+     "clock"
+    ],
+    "layers": [
+     "logic",
+     "circuits"
+    ]
+   },
+   {
+    "id": "c23",
+    "phase": "silicon",
+    "title": "Un bit du cache, six transistors",
+    "tag": "cellule SRAM 6T",
+    "body": "Le prix lu dans le L1 était stocké dans des cellules SRAM : deux inverseurs bouclés l'un sur l'autre pour garder le bit, et deux transistors d'accès pour le lire ou l'écrire. Six transistors par bit, c'est pourquoi les caches coûtent beaucoup de surface de silicium et restent petits.",
+    "cards": [
+     "sram-cell",
+     "l1"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "c24",
+    "phase": "silicon",
+    "title": "Un transistor, quelques dizaines d'atomes de large",
+    "tag": "procédé « 3 nm » · des dizaines de milliards de transistors",
+    "body": "Chaque transistor est un interrupteur : une tension sur la grille laisse passer, ou non, le courant dans un canal de silicium. Pour mieux le contrôler, la grille entoure le canal sur trois côtés (FinFET), ou complètement dans les procédés récents (GAA). Des milliards d'entre eux, reliés par une quinzaine de couches de fils de cuivre, forment le CPU tout entier.",
+    "cards": [
+     "transistor",
+     "process-node",
+     "die"
+    ],
+    "layers": [
+     "devices",
+     "fabrication",
+     "physics"
+    ]
+   }
+  ],
+  "takeaways": [
+   "Un CPU est un empilement de niveaux : un boîtier qui apporte l'énergie et l'horloge, une puce qui relie cœurs, caches et contrôleurs, des cœurs qui exécutent, et en bas des transistors.",
+   "Le plus coûteux n'est pas de calculer mais d'attendre les données : un accès à la RAM coûte des centaines de cycles, une addition un seul. Les caches et le préchargeur existent pour cela.",
+   "Un cœur moderne devine, réordonne et exécute en avance des centaines de micro-opérations, puis retire les résultats dans l'ordre du programme comme si de rien n'était.",
+   "Une mauvaise prédiction coûte une vingtaine de cycles, et l'exécution spéculative laisse des traces que des attaques comme Spectre savent lire.",
+   "Tout revient à des interrupteurs : quatre transistors pour une porte NAND, six pour un bit de cache, des dizaines de milliards pour la puce entière."
+  ]
+ }
+}

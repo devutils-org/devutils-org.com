@@ -13,13 +13,14 @@ import { hardwareData } from '../hardware/render.ts'
 import { architectureData } from '../architecture/render.ts'
 import { testingData } from '../testing/render.ts'
 import { sysarchData } from '../sysarch/render.ts'
+import { cpuData } from '../cpu/render.ts'
 import type { Lang } from '../i18n.ts'
 import { stack, rails } from '../stack/layers.ts'
 import { events } from '../stack/events.ts'
 import { figures } from '../stack/figures.ts'
 
 const g = glossary as Glossary
-const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, 'system-architecture': sysarchData }
+const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData }
 // the computing stack, its history and its figures: [en, fr] pairs, prose only
 const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
 const stackPages: Record<string, (l: Lang) => unknown> = {

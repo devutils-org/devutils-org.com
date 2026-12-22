@@ -18,7 +18,7 @@ const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')
 export const promptLink = (lang: Lang) => `<a href="${lang === 'fr' ? '/fr' : ''}/library/security/#how-made">${lang === 'fr' ? 'Un exemple de prompt, sur la vue Sécurité' : 'An example prompt, on the Security view'}</a>`
 
 // where each doc page lives, and the prefix of its card anchors
-export const DOC_PAGES = { hardware: 'hw', architecture: 'card', testing: 'card', 'system-architecture': 'card' } as const
+export const DOC_PAGES = { hardware: 'hw', architecture: 'card', testing: 'card', 'system-architecture': 'card', 'hardware/cpu': 'cpu' } as const
 export type DocPage = keyof typeof DOC_PAGES
 export const docHref = (page: DocPage, id: string, lang: Lang) => `${root(lang)}/library/${page}/#${DOC_PAGES[page]}-${id}`
 export const docName = (page: DocPage, id: string, lang: Lang) => (names[page][lang] as Record<string, string>)[id] ?? id
@@ -79,7 +79,7 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
   const card = (c: Card) => { const x = expander(lang, cfg.page, [c.name, ...c.what, c.line].join(' ')); return html`<details class="hw-card" id="${cfg.prefix}-${c.id}">
     <summary><b>${esc(c.name)}</b><span>${x(c.line)}</span></summary>
     <div class="hw-body">
-      <div class="hw-what">${c.what.map((p) => `<p>${x(p)}</p>`).join('')}
+      <div class="hw-what">${c.anatomy ? `<p><a class="sec-btn small hw-anatomy-link" href="${root(lang)}/library/${c.anatomy}/">${t('See its anatomy, drawn level by level', 'Voir son anatomie, dessinée niveau par niveau')} <span aria-hidden="true">→</span></a></p>` : ''}${c.what.map((p) => `<p>${x(p)}</p>`).join('')}
         <p class="hw-req"><b>${w.focus}</b> ${x(c.focus)}</p>
         ${c.code ? codeBlock(c.code, x) : ''}
         ${c.avoid ? `<p class="hw-avoid"><b>${w.avoid}</b> ${x(c.avoid)}</p>` : ''}

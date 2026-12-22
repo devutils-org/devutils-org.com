@@ -49,6 +49,7 @@ import { embeddedHtml } from './embedded/render.ts'
 import { infraHtml } from './infra/render.ts'
 import { architectureHtml } from './architecture/render.ts'
 import { sysarchHtml } from './sysarch/render.ts'
+import { cpuHtml } from './cpu/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
@@ -120,6 +121,8 @@ const content: Record<string, Record<string, string>> = {
   'library-testing-fr': testingHtml('fr'),
   'library-hardware': hardwareHtml('en'),
   'library-hardware-fr': hardwareHtml('fr'),
+  'library-hardware-cpu': cpuHtml('en'),
+  'library-hardware-cpu-fr': cpuHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {

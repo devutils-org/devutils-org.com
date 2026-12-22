@@ -2,6 +2,7 @@ import type { Lang } from './i18n.ts'
 import { STACK_PUBLISHED } from './features.ts'
 import { tools, inLang } from './tools.ts'
 import { pages, route } from './pages.ts'
+import { COMPONENTS, componentHref } from './components/list.ts'
 // the maker's own page, on its own subdomain: who builds devutils, beside what devutils is
 export const PORTFOLIO = 'https://portfolio.devutils-org.com/'
 export type SiteSection = 'tools' | 'library' | 'contributions' | 'blog' | 'about'
@@ -52,7 +53,9 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
     ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests']]],
     ['Maps of the trades', 'Cartes des métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]],
   ]
-  const libraryPanel = `<div class="nav-sections">${librarySections.map(([en, french, views]) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')}</div>`).join('')}</div>`
+  // under Hardware, one line of links to the components drawn level by level
+  const anatomies = `<p class="nav-sub"><span>${t('Anatomy', 'Anatomies')}</span>${COMPONENTS.map((c) => `<a href="${componentHref(c, lang)}">${c.name[lang]}</a>`).join('<i aria-hidden="true">·</i>')}</p>`
+  const libraryPanel = `<div class="nav-sections">${librarySections.map(([en, french, views]) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) + (key === 'library-hardware' ? anatomies : '') }).join('')}</div>`).join('')}</div>`
 
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`
