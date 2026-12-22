@@ -28,6 +28,10 @@ export function initStack() {
     void import('../ux/client.ts').then((m) => m.initUx(lang))
     return
   }
+  if (view === 'hardware') {
+    void import('../hardware/client.ts').then((m) => m.initHardware(lang))
+    return
+  }
   if (view === 'ai') {
     void import('../ai/client.ts').then((m) => m.initAi(lang))
     return

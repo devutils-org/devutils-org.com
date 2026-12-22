@@ -13,9 +13,10 @@ import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.t
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai'
-type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai' }
+export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware'
+// the views that bring their own title, lede and main
+type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware' }
 
 const html = String.raw
 
@@ -45,7 +46,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA') } as Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel') } as Record<View, string>,
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),

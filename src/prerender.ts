@@ -45,6 +45,7 @@ import { systemsHtml } from './systems/render.ts'
 import { sysdesignHtml } from './sysdesign/render.ts'
 import { uxHtml } from './ux/render.ts'
 import { aiHtml } from './ai/render.ts'
+import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
 const content: Record<string, Record<string, string>> = {
@@ -102,6 +103,8 @@ const content: Record<string, Record<string, string>> = {
   'library-ux-fr': uxHtml('fr'),
   'library-ai': aiHtml('en'),
   'library-ai-fr': aiHtml('fr'),
+  'library-hardware': hardwareHtml('en'),
+  'library-hardware-fr': hardwareHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {
