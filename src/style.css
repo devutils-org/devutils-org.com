@@ -668,8 +668,14 @@ footer > .repo-private { color: var(--muted); }
   .nav-group:hover:not([data-closed]) .nav-more svg { transform: rotate(180deg); }
 }
 #nav-tools { width: min(660px, calc(100vw - 48px)); }
-#nav-library { width: min(780px, calc(100vw - 48px)); }
-.nav-sections { display: grid; grid-template-columns: 1.15fr 1.1fr .8fr; gap: 12px; }
+/* a long section makes the panel scroll: its headings stay in view, and the
+   links fade out at the bottom edge while there are more below */
+#nav-library { width: min(960px, calc(100vw - 48px)); max-height: min(560px, calc(100dvh - 104px)); padding-block: 0; }
+#nav-library .nav-h { position: sticky; top: 0; z-index: 1; margin: 0; padding: 18px 12px 8px; background: #0d0e14; }
+#nav-library::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; background: linear-gradient(transparent, #0d0e14); pointer-events: none; }
+.nav-sections { display: grid; grid-template-columns: 1.2fr 1.15fr .75fr .85fr; gap: 0 12px; }
+/* the shorter columns stay put while the longest one scrolls */
+.nav-sections > div { position: sticky; top: 0; align-self: start; }
 .nav-panel .nav-h { margin: 6px 12px 6px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .nav-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
 .nav-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -683,14 +689,9 @@ footer > .repo-private { color: var(--muted); }
 /* a tool: its glyph in its colour, the name and the line beside it */
 .site-nav .site-links .nav-cols a { padding-left: 54px; }
 .nav-panel b i { position: absolute; left: 12px; top: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--tc) 14%, transparent); color: var(--tc); font: 15px/1 var(--mono); }
-/* the components: one tile each, the drawing over the name */
-.nav-anatomy { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
-.nav-anatomy > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.site-nav .site-links .nav-anatomy a { justify-items: center; gap: 6px; padding: 14px 6px 11px; background: #ffffff08; text-align: center; }
-.site-nav .site-links .nav-anatomy a:is(:hover, :focus-visible) { background: #ffffff14; }
-.site-nav .site-links .nav-anatomy a[aria-current] { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
-.nav-anatomy svg { color: var(--cyan); }
-.nav-anatomy b { font-size: 13px; }
+/* a component: its drawing before its name */
+.nav-components b { display: flex; align-items: center; gap: 10px; }
+.nav-components svg { flex-shrink: 0; margin: -1px 0; color: var(--cyan); }
 
 /* a page's opening (not the home page): short, left-aligned, no stage */
 :is(.home, .tool-page) .hero.hero-page { max-width: 1120px; margin: 0 auto; padding: 72px 0 56px; text-align: left; border: 0; }
@@ -754,20 +755,19 @@ footer > .repo-private { color: var(--muted); }
   .site-nav .nav-group[data-open] .nav-more { background: #ffffff0d; }
   .site-nav .nav-more svg { width: 16px; height: 16px; }
   .site-nav .nav-panel, .site-nav #nav-tools, .site-nav #nav-library { grid-column: 1 / -1; position: static; translate: none; width: auto; max-height: none; overflow: visible; margin: 0 -10px; padding: 0 0 18px; border: 0; background: none; box-shadow: none; }
+  .site-nav #nav-library::after { display: none; }
   .site-nav .nav-group::after { display: none; }
   .site-nav .nav-sections { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .site-nav .nav-sections > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-nav .nav-sections > div:last-child .nav-h { grid-column: 1 / -1; }
-  .site-nav .nav-panel .nav-h { margin: 8px 10px 4px; font-size: 13px; }
+  .site-nav .nav-sections > div { position: static; align-self: auto; }
+  .site-nav .nav-sections > .nav-short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-nav .nav-short .nav-h { grid-column: 1 / -1; }
+  .site-nav .nav-panel .nav-h, .site-nav #nav-library .nav-h { position: static; margin: 8px 10px 4px; padding: 0; background: none; font-size: 13px; }
   .site-nav .nav-cols, .site-nav .nav-foot { grid-template-columns: minmax(0, 1fr); }
   .site-nav .nav-foot { gap: 2px; margin-top: 6px; padding-top: 6px; }
   .nav.site-nav .site-links .nav-panel a { padding: 11px 10px; }
   .nav.site-nav .site-links .nav-cols a { padding-left: 52px; }
   .site-nav .nav-panel b { font-size: 15px; }
   .site-nav .nav-panel span { font-size: 13px; }
-  .site-nav .nav-anatomy > div { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 10px; }
-  .nav.site-nav .site-links .nav-anatomy a { padding: 16px 4px 12px; }
-  .site-nav .nav-anatomy b { font-size: 13.5px; }
   .site-nav .nav-sheet-foot { display: block; padding-top: 22px; }
   .nav.site-nav .site-links a.nav-sheet-github { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border: 1px solid var(--glass-line); border-radius: 999px; background: #ffffff0a; color: var(--fg); font-size: 14px; }
 }

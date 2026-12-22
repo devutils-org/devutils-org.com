@@ -50,18 +50,19 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   const minishell = entry('blog-minishell', lang)
   const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
 
-  // three columns: the whole stack, the documentation pages, then the maps of trades from the lowest layers to the highest
+  // the columns: the whole stack, the documentation pages, the components (below), then the maps of trades from the lowest layers to the highest
   const librarySections: [string, string, [string, string, string][]][] = [
     ['Overview', 'Vue d’ensemble', [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures']]],
     ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests']]],
     ['Maps of the trades', 'Cartes des métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]],
   ]
-  // the trades say what they are; the other pages get a line of explanation
+  // the trades and the components say what they are; the other pages get a line of explanation
   const line = (key: string) => key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : entry(key, lang).text
-  const sections = librarySections.map(([en, french, views], i) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => item(entry(key, lang).href, t(en, french), i === 2 ? '' : line(key))).join('')}</div>`).join('')
-  // the components drawn level by level: a row of tiles under the columns
-  const anatomies = `<div class="nav-anatomy"><p class="nav-h">${t('Anatomy of the components', 'Anatomie des composants')}</p><div>${COMPONENTS.map((c) => { const href = componentHref(c, lang); return `<a href="${href}"${mark(href)}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="${c.icon}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${c.name[lang]}</b></a>` }).join('')}</div></div>`
-  const libraryPanel = `<div class="nav-sections">${sections}</div>${anatomies}`
+  const section = (title: string, items: string, cls = '') => `<div${cls ? ` class="${cls}"` : ''}><p class="nav-h">${title}</p>${items}</div>`
+  const [overview, documentation, trades] = librarySections.map(([en, french, views], i) => section(t(en, french), views.map(([key, en, french]) => item(entry(key, lang).href, t(en, french), i === 2 ? '' : line(key))).join(''), i === 2 ? 'nav-short' : ''))
+  // the components drawn level by level: as many as src/components/list.ts holds, the panel scrolls
+  const components = section(t('Components', 'Composants'), COMPONENTS.map((c) => item(componentHref(c, lang), `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${c.icon}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>${c.name[lang]}`)).join(''), 'nav-short nav-components')
+  const libraryPanel = `<div class="nav-sections">${overview}${documentation}${components}${trades}</div>`
 
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`
