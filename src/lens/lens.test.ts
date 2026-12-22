@@ -7,6 +7,9 @@ import { systemsData, systemsHtml, START } from '../systems/render.ts'
 import { sysdesignData, sysdesignHtml, START as SD_START } from '../sysdesign/render.ts'
 import { uxData, uxHtml, START as UX_START } from '../ux/render.ts'
 import { aiData, aiHtml, START as AI_START } from '../ai/render.ts'
+import { embeddedData, embeddedHtml, START as EMB_START } from '../embedded/render.ts'
+import hwNames from '../hardware/names.json' with { type: 'json' }
+import { hardwareData } from '../hardware/render.ts'
 import { esc } from '../html.ts'
 import type { Lang } from '../i18n.ts'
 import type { LensData } from './types.ts'
@@ -17,6 +20,7 @@ const lenses: [string, (l: Lang) => LensData, (l: Lang) => Record<string, string
   ['sysdesign', sysdesignData, sysdesignHtml, []],
   ['ux', uxData, uxHtml, []],
   ['ai', aiData, aiHtml, []],
+  ['embedded', embeddedData, embeddedHtml, []],
 ]
 
 for (const [name, data, render, prompts] of lenses) {
@@ -86,4 +90,14 @@ test('ux: the graph starts on a node that exists', () => {
 
 test('ai: the graph starts on a node that exists', () => {
   assert.ok(aiData('en').nodes.some((n) => n.id === AI_START))
+})
+
+test('embedded: the graph starts on a node that exists, and its Hardware links point to cards that exist', () => {
+  assert.ok(embeddedData('en').nodes.some((n) => n.id === EMB_START))
+  const cards = new Set(hardwareData('en').cards.map((c) => c.id))
+  for (const lang of ['en', 'fr'] as const) for (const n of embeddedData(lang).nodes) for (const h of n.hw ?? []) assert.ok(cards.has(h), `${n.id}: no Hardware card ${h}`)
+})
+
+test('the Hardware card names used by the lenses match the Hardware data', () => {
+  for (const lang of ['en', 'fr'] as const) assert.deepEqual(hwNames[lang], Object.fromEntries(hardwareData(lang).cards.map((c) => [c.id, c.name])))
 })

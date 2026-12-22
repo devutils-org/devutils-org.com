@@ -32,6 +32,10 @@ export function initStack() {
     void import('../hardware/client.ts').then((m) => m.initHardware(lang))
     return
   }
+  if (view === 'embedded') {
+    void import('../embedded/client.ts').then((m) => m.initEmbedded(lang))
+    return
+  }
   if (view === 'ai') {
     void import('../ai/client.ts').then((m) => m.initAi(lang))
     return

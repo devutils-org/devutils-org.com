@@ -46,7 +46,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   const minishell = entry('blog-minishell', lang)
   const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
 
-  const libraryViews: [string, string, string][] = [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-hardware', 'Hardware', 'Matériel'], ['library-security', 'Security', 'Sécurité'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]
+  const libraryViews: [string, string, string][] = [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-hardware', 'Hardware', 'Matériel'], ['library-security', 'Security', 'Sécurité'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA'], ['library-embedded', 'Embedded', 'Embarqué']]
   const libraryPanel = libraryViews.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')
 
   const design = entry('design', lang)

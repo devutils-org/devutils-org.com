@@ -45,6 +45,7 @@ import { systemsHtml } from './systems/render.ts'
 import { sysdesignHtml } from './sysdesign/render.ts'
 import { uxHtml } from './ux/render.ts'
 import { aiHtml } from './ai/render.ts'
+import { embeddedHtml } from './embedded/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
@@ -103,6 +104,8 @@ const content: Record<string, Record<string, string>> = {
   'library-ux-fr': uxHtml('fr'),
   'library-ai': aiHtml('en'),
   'library-ai-fr': aiHtml('fr'),
+  'library-embedded': embeddedHtml('en'),
+  'library-embedded-fr': embeddedHtml('fr'),
   'library-hardware': hardwareHtml('en'),
   'library-hardware-fr': hardwareHtml('fr'),
 }

@@ -27,6 +27,14 @@ LENSES = {
                  "creative-coding", "realtime-3d", "dataviz", "accessibility", "content-design", "game-ux", "xr", "ai-ux"],
         "rails": ["foundations", "security"],
     },
+    "embedded": {
+        "kinds": ["composant", "probleme", "technique", "pratique", "concept"],
+        "sides": ["build", "debug"],
+        "disc": ["mcu-firmware", "rtos", "embedded-linux", "fpga", "asic-design", "asic-verif", "physical-design", "analog",
+                 "pcb-hardware", "iot", "dsp", "robotics-control", "safety-critical", "embedded-security", "test-validation"],
+        "rails": ["foundations", "security"],
+        "hw": "src/hardware/data.fr.json",
+    },
     "ai": {
         "kinds": ["modele", "probleme", "technique", "pratique", "concept"],
         "sides": ["build", "measure"],
@@ -44,6 +52,7 @@ LAYERS = STACK + cfg["rails"]
 DISC, KINDS, CONCEPT = cfg["disc"], set(cfg["kinds"]), cfg["kinds"][-1]
 
 warn = []
+HW = {c["id"] for c in json.load(open(cfg["hw"]))["cards"]} if cfg.get("hw") else set()
 layers, nodes, requests = {}, {}, []
 for f in sorted(glob.glob(os.path.join(SRC, "g*.json"))):
     d = json.load(open(f))
@@ -89,6 +98,11 @@ for n in nodes.values():
         warn.append(f"{n['id']}: dropped unknown deps {miss}")
     n["deps"] = [d for d in n["deps"] if d in nodes and d != n["id"]]
     n["counters"] = [c for c in n.get("counters", []) if c in nodes and c != n["id"]]
+    if n.get("hw"):
+        bad = [h for h in n["hw"] if h not in HW]
+        if bad:
+            warn.append(f"{n['id']}: dropped unknown hardware cards {bad}")
+        n["hw"] = [h for h in n["hw"] if h in HW]
 
 # break cycles: drop the edge back
 state = {}
@@ -127,7 +141,7 @@ for lid in LAYERS:
     row["disciplines"] = [d for d in l.get("disciplines", []) if d in DISC]
     out_layers.append(row)
 
-keep = ["id", "label", "layer", "type", "desc", "disc", "deps", "counters", "tools", "train", "level", "examples"]
+keep = ["id", "label", "layer", "type", "desc", "disc", "deps", "counters", "tools", "hw", "train", "level", "examples"]
 out_nodes = [{k: n[k] for k in keep if n.get(k) not in (None, "", [])} for n in nodes.values()]
 data = {"layers": out_layers, "nodes": out_nodes, "specs": spec_list, "guide": specs.get("guide", {})}
 json.dump(data, open(OUT, "w"), ensure_ascii=False, indent=1)

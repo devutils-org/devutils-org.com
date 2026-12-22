@@ -13,10 +13,10 @@ import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.t
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware'
+export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded'
 // the views that bring their own title, lede and main
-type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware' }
+type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded' }
 
 const html = String.raw
 

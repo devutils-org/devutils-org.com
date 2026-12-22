@@ -124,6 +124,7 @@ function specsSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
       <div><h4>${t('Market', 'Marché')}</h4><p>${esc(s.market)}</p></div>
       ${s.neighbors.length ? `<div class="wide"><h4>${t('Bridges', 'Passerelles')}</h4><p class="sec-tags">${s.neighbors.map((x) => `<a class="layer-tag" href="#spec-${x}">${esc(d.specs.find((y) => y.id === x)?.label ?? x)}</a>`).join('')}</p></div>` : ''}
     </div>
+    ${s.see ? html`<p><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}${s.see}">${t('Its own map: Embedded & low level', 'Sa carte à part : Embarqué & bas niveau')}</a></p>` : ''}
     <p><button type="button" class="sec-btn" data-spec-map="${s.id}" hidden>${t(`See its ${count(s.id)} nodes on the graph`, `Voir ses ${count(s.id)} nœuds sur le graphe`)}</button></p>
   </article>`).join('')
   return html`<section class="sec-chapter" id="specialties" aria-labelledby="specialties-title">
@@ -178,7 +179,7 @@ function madeSection(cfg: LensConfig, lang: Lang, c: C) {
       </div>
       <div>${w.prompts.length ? '' : html`
         <h3>${t('The prompt', 'Le prompt')}</h3>
-        <p>${t('This map has no prompt of its own. It started from the prompt of the Security view, written to explore security before choosing a branch after the 42 common core, and the same idea was applied to other fields: systems engineering, system design, UX and design, and AI.', 'Cette carte n’a pas de prompt à elle. Elle part du prompt de la vue Sécurité, écrit pour explorer la sécurité avant de choisir une branche après le tronc commun de 42, et la même idée a été appliquée à d’autres domaines : ingénierie système, system design, UX et design, et IA.')}</p>
+        <p>${t('This map has no prompt of its own. It started from the prompt of the Security view, written to explore security before choosing a branch after the 42 common core, and the same idea was applied to other fields: systems engineering, system design, UX and design, AI, and embedded and low-level work.', 'Cette carte n’a pas de prompt à elle. Elle part du prompt de la vue Sécurité, écrit pour explorer la sécurité avant de choisir une branche après le tronc commun de 42, et la même idée a été appliquée à d’autres domaines : ingénierie système, system design, UX et design, IA, et embarqué et bas niveau.')}</p>
         <p><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}/library/security/#how-made">${t('Read the prompt on the Security view', 'Lire le prompt sur la vue Sécurité')}</a></p>`}${w.prompts.map((p) => html`
         <h3>${p.title}</h3>
         <pre class="prompt" lang="${p.lang}">${esc(p.text)}</pre>

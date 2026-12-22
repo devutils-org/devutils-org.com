@@ -32,6 +32,8 @@ export interface LensNode {
   // nodes that answer this one (the defences of an attack, the techniques that fix a problem)
   counters?: string[]
   tools?: string[]
+  // ids of cards of the Hardware view that show the part (src/hardware/data.*.json)
+  hw?: string[]
   train?: string
   level?: number
   examples?: string
@@ -56,6 +58,8 @@ export interface Spec {
   depth: number
   layers: string[]
   neighbors: string[]
+  // another view of the library that covers this specialty in depth: its path, without /fr
+  see?: string
 }
 
 export interface Guide {
@@ -79,7 +83,7 @@ export interface Kind {
 }
 
 export interface LensConfig {
-  view: 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai'
+  view: 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'embedded'
   // localStorage key of the orientation answers
   storageKey: string
   // the node whose card the panel shows first

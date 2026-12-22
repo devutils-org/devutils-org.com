@@ -3,6 +3,7 @@
 // cards one at a time, and the orientation ranking. Same graph as the maker's
 // portfolio. The page reads without it; only the graph needs it.
 
+import hwNames from '../hardware/names.json' with { type: 'json' }
 import { initPage } from '../page.ts'
 import type { Lang } from '../i18n.ts'
 import { allLayers, rails, stack } from '../stack/layers.ts'
@@ -542,6 +543,11 @@ class LensView {
     const dn = this.dependents.get(n.id)!
     if (dn.length) { this.sub(this.t(`Leads to · ${dn.length}`, `Ouvre la voie à · ${dn.length}`)); this.idList(dn, 10) }
     if (n.tools?.length) { this.sub(this.t('Tools', 'Outils')); const ul = el('ul', { class: 'tags' }, pn); for (const x of n.tools) el('li', { class: 'layer-tag' }, ul, x) }
+    if (n.hw?.length) {
+      this.sub(this.t('On the Hardware page', 'Sur la page Matériel'))
+      const ul = el('ul', { class: 'tags' }, pn)
+      for (const h of n.hw) el('a', { class: 'layer-tag', href: `${this.fr ? '/fr' : ''}/library/hardware/#hw-${h}` }, el('li', {}, ul), hwNames[this.fr ? 'fr' : 'en'][h as keyof typeof hwNames.en] ?? h)
+    }
     if (n.train) { this.sub(this.t('Where to practise', 'S’entraîner')); el('p', {}, pn, n.train) }
   }
   panelLayer(id: string) {
