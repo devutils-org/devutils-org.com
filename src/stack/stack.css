@@ -1,19 +1,21 @@
 /* The library: a map to read, not a page to sell. The site's ground, type and
    light; the stack itself is the one picture, and each layer keeps its own
    hue on the ice-to-violet ramp (--lc, set per element by render.ts) so a
-   layer is recognisable on all three views. No glass, no 3D. */
+   layer is recognisable on all three views. The panels are the site's glass,
+   over two still lights: no 3D, nothing blurred. */
 
 .stack-page {
   --text: #d3d5e0;
   --muted: #9a9cae;
   --line: #ffffff14;
   --line-strong: #ffffff24;
-  --raise: #0b0c11;
+  /* a control: a thin veil, so the light behind shows through */
+  --raise: #ffffff0a;
   /* a comfortable line: about 70 to 75 characters in the font of the text that uses it */
   --measure: 60ch;
-  background: radial-gradient(60rem 30rem at 50% -12rem, #82e9ff0d, #0000 70%), var(--bg);
-  background-repeat: no-repeat;
 }
+/* what the glass lets through: the home page's violet and ice, standing still */
+.stack-page::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(46rem 34rem at 82% 8%, #8f74ff24, #0000 70%), radial-gradient(44rem 34rem at 12% 78%, #58bfff1a, #0000 70%); }
 .stack-page ::selection { background: #82e9ff38; color: #fff; }
 .stack-page main { max-width: 1180px; margin: 0 auto; padding: 0 24px 96px; color: var(--text); font-size: 17px; line-height: 1.65; }
 .stack-page .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -22,7 +24,7 @@
 
 /* ----- the heading, and the three views ----- */
 .stack-head { padding: 56px 0 40px; max-width: 46rem; }
-.stack-head h1 { margin: 0 0 16px; color: var(--fg); font-size: 44px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em; text-wrap: balance; }
+.stack-head h1 { margin: 0 0 16px; color: var(--fg); font-size: 52px; line-height: 1.06; font-weight: 600; letter-spacing: -0.045em; text-wrap: balance; width: fit-content; background: linear-gradient(110deg, #fff 30%, #b5c9ff 70%, #b78de6) text; -webkit-background-clip: text; color: #0000; }
 .stack-head .lede { margin: 0; color: var(--muted); font-size: 19px; line-height: 1.6; max-width: 46rem; }
 
 /* ----- the map: the stack on the left, the layers on the right ----- */
@@ -81,6 +83,7 @@
 /* ----- history and figures: one reading column ----- */
 .reading:not(.xp) { max-width: 52rem; }
 .km-sel { height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--fg); font: inherit; font-size: 16px; max-width: 100%; }
+.km-sel option { background: #0d0e14; color: var(--fg); }
 .filters, .jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 40px; }
 .chip, .jump a, .layer-tag {
   display: inline-flex; align-items: center; gap: 7px;
