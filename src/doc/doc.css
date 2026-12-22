@@ -31,6 +31,36 @@
 .hw-takeaways ul { margin: 0; padding-left: 20px; color: var(--text); }
 .hw-takeaways li + li { margin-top: 6px; }
 
+/* under a figure, the steps are a rail of cards read from left to right: the
+   vertical line of the journey becomes the thread that runs through their
+   numbers. src/figures/figures.ts keeps the card and the drawing on one step. */
+.hwf + .hw-steps { position: relative; display: flex; gap: 14px; max-width: none; padding: 2px 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 2px; scrollbar-width: thin; scrollbar-color: #ffffff2e transparent; border-radius: 12px; outline: none; }
+.hwf + .hw-steps:focus-visible { box-shadow: 0 0 0 2px #82e9ff66; }
+.hwf + .hw-steps > .hw-step { flex: 0 0 clamp(300px, 36%, 420px); display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raise); scroll-snap-align: center; transition: border-color .3s, background-color .3s; }
+.hwf + .hw-steps > .hw-step:before { left: 70px; right: -16px; top: 34px; bottom: auto; width: auto; height: 1px; }
+.hwf + .hw-steps > .hw-step:last-child:before { display: block; right: 20px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+.hwf + .hw-steps .hw-num { flex: none; transition: color .3s, border-color .3s; }
+.hwf + .hw-steps > .hw-step > div { flex: 1; display: flex; flex-direction: column; }
+.hwf + .hw-steps h4 { margin: 0 0 10px; text-wrap: balance; }
+.hwf + .hw-steps .hw-step p { font-size: 15px; line-height: 1.6; }
+.hwf + .hw-steps .hw-step .hw-code { max-width: 100%; }
+.hwf + .hw-steps .hw-step .hw-chips { margin-top: auto; padding-top: 16px; }
+.hwf + .hw-steps > .hwf-current { border-color: #82e9ff73; background: color-mix(in srgb, #82e9ff 6%, var(--raise)); }
+.hwf + .hw-steps > .hwf-current > .hw-num { border-color: #82e9ff73; color: #9cf5ff; box-shadow: none; }
+.hwf + .hw-steps > .hw-step:not(.hwf-current):hover { border-color: #ffffff40; }
+@media (min-width: 701px) {
+  /* an acronym's bubble takes the width of its card: the rail would cut one that sticks out */
+  .hwf + .hw-steps abbr.acr { position: static; }
+  .hwf + .hw-steps abbr.acr::after { left: 20px; bottom: auto; max-width: calc(100% - 40px); transform: translateY(calc(-100% - 32px)); }
+  .hwf + .hw-steps abbr.acr:hover::after, .hwf + .hw-steps abbr.acr:focus::after { transform: translateY(calc(-100% - 32px)); }
+}
+@media (max-width: 700px) {
+  .hwf + .hw-steps { gap: 10px; scroll-snap-type: x mandatory; }
+  .hwf + .hw-steps > .hw-step { flex-basis: 88%; padding: 16px 16px 18px; }
+  .hwf + .hw-steps > .hw-step:before { left: 58px; right: -12px; top: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .hwf + .hw-steps > .hw-step, .hwf + .hw-steps .hw-num { transition: none; } }
+
 /* ----- the anatomy ----- */
 .hw-anatomy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hw-zone { padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raise); }
