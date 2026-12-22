@@ -3,7 +3,7 @@
 // search. Everything reads without it.
 
 import { initPage } from '../page.ts'
-import { initExplorers } from '../doc/explorer.ts'
+import { explore, initExplorers } from '../doc/explorer.ts'
 import { stackHtml, type View } from './render.ts'
 import type { Lang } from '../i18n.ts'
 
@@ -110,35 +110,40 @@ export function initStack() {
   }
   initPage({ scenes: {}, three: false })
   if (view === 'map') initExplorers(lang)
-  if (view === 'history') filterHistory()
-  if (view === 'figures') searchFigures()
+  if (view === 'history') readHistory(lang)
+  if (view === 'figures') readFigures(lang)
 }
 
-function filterHistory() {
-  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')]
-  const items = [...document.querySelectorAll<HTMLElement>('.event')]
-  const periods = [...document.querySelectorAll<HTMLElement>('[data-period]')]
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      const layer = chip.dataset.layer ?? ''
-      for (const c of chips) c.setAttribute('aria-pressed', String(c === chip))
-      for (const item of items) item.hidden = !!layer && item.dataset.layer !== layer
-      for (const p of periods) p.hidden = ![...p.querySelectorAll<HTMLElement>('.event')].some((e) => !e.hidden)
-    })
-  }
+// one period, one event
+function readHistory(lang: Lang) {
+  const root = document.querySelector<HTMLElement>('.reading'), pick = document.querySelector<HTMLSelectElement>('#event-layer')
+  if (!root || !pick) return
+  const keep = explore({
+    root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.period')], items: [...root.querySelectorAll<HTMLElement>('.event')], after: ':scope > h2',
+    name: (i) => `<i>${i.querySelector('.year')!.innerHTML}</i><span>${i.querySelector('h3')!.textContent}</span>`,
+    reset: () => { pick.value = ''; filter() },
+  }, lang)
+  const filter = () => { keep?.((i) => !pick.value || i.dataset.layer === pick.value) }
+  pick.addEventListener('change', filter)
 }
 
-function searchFigures() {
-  const input = document.querySelector<HTMLInputElement>('#figure-search')
+// one layer, one person
+function readFigures(lang: Lang) {
+  const root = document.querySelector<HTMLElement>('.reading'), input = document.querySelector<HTMLInputElement>('#figure-search')
   const none = document.querySelector<HTMLElement>('#figure-none')
-  if (!input || !none) return
-  const items = [...document.querySelectorAll<HTMLElement>('.figure')]
-  const groups = [...document.querySelectorAll<HTMLElement>('.figure-group')]
-  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  input.addEventListener('input', () => {
+  if (!root || !input || !none) return
+  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const keep = explore({
+    root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.figure-group')], items: [...root.querySelectorAll<HTMLElement>('.figure')], after: ':scope > h2',
+    name: (i) => { const h = i.querySelector('h3')!; return `<span>${h.firstChild!.textContent}</span>${h.querySelector('small')!.outerHTML}` },
+    reset: () => { input.value = ''; filter() },
+  }, lang)
+  const texts = new Map([...root.querySelectorAll<HTMLElement>('.figure')].map((i) => [i, fold(i.textContent ?? '')]))
+  const filter = () => {
     const q = fold(input.value.trim())
-    for (const item of items) item.hidden = !!q && !(item.dataset.name ?? '').includes(q) && !fold(item.textContent ?? '').includes(q)
-    for (const g of groups) g.hidden = !g.querySelector('.figure:not([hidden])')
-    none.hidden = items.some((i) => !i.hidden)
-  })
+    const found = !!keep?.((i) => !q || texts.get(i)!.includes(q))
+    none.hidden = found
+    root.classList.toggle('xp-empty', !found)
+  }
+  input.addEventListener('input', filter)
 }

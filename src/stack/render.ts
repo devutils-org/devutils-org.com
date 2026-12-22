@@ -120,8 +120,7 @@ function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
 // ----- the history -----
 
 function filters(lang: Lang, w: ReturnType<typeof words2>, used: Set<string>) {
-  const chip = (id: string, label: string) => `<button type="button" class="chip" data-layer="${id}" aria-pressed="${id === '' ? 'true' : 'false'}" style="--lc:${id ? colorOf(id) : 'var(--fg)'}"><i aria-hidden="true"></i>${label}</button>`
-  return `<div class="filters" role="group" aria-label="${w.filter}">${chip('', w.all)}${allLayers.filter((l) => used.has(l.id)).map((l) => chip(l.id, tx(l.name, lang))).join('')}</div>`
+  return `<div class="finder"><label><span class="sr">${w.filter}</span><select class="km-sel" id="event-layer"><option value="">${w.t('All layers', 'Toutes les couches')}</option>${allLayers.filter((l) => used.has(l.id)).map((l) => `<option value="${l.id}">${tx(l.name, lang)}</option>`).join('')}</select></label></div>`
 }
 
 function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
@@ -131,17 +130,21 @@ function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
     <div class="event-body">
       <h3>${x(tx(e.title, lang))}</h3>
       <p>${x(tx(e.line, lang))}</p>
-      <p class="meta">${layerTag(e.layer, lang)}${e.figures.map((id) => `<a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a>`).join('')}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
+      ${e.figures.length ? `<h4>${w.people}</h4><ul class="ties">${e.figures.map((id) => `<li><a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a> <span>${x(tx(figureOf(id).gave, lang))}</span></li>`).join('')}</ul>` : ''}
+      <p class="meta">${layerTag(e.layer, lang)}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
     </div>
   </li>`
 }
 
+// one period at a time, its events as a list and one of them open (src/stack/client.ts)
 function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
-  const groups = periods.map((p) => ({ p, list: events.filter((e) => e.year >= p.from && e.year <= p.to) })).filter((g) => g.list.length)
+  const groups = periods.map((p, i) => ({ p, id: `period-${i + 1}`, list: events.filter((e) => e.year >= p.from && e.year <= p.to) })).filter((g) => g.list.length)
+  const span = (p: (typeof periods)[number]) => Number.isFinite(p.from) ? `${p.from}–${Number.isFinite(p.to) ? p.to : ''}` : `${w.t('until', 'jusqu’à')} ${p.to + 1}`
   return html`<div class="reading">
     ${filters(lang, w, new Set(events.map((e) => e.layer)))}
-    ${groups.map(({ p, list }) => html`<section class="period" data-period>
-      <h2>${tx(p.name, lang)} <small>${Number.isFinite(p.from) ? `${p.from}–${Number.isFinite(p.to) ? p.to : ''}` : `${w.t('until', 'jusqu’à')} ${p.to + 1}`}</small></h2>
+    <nav class="jump" aria-label="${w.t('Periods', 'Périodes')}">${groups.map(({ p, id }) => `<a href="#${id}">${tx(p.name, lang)} <small>${span(p)}</small></a>`).join('')}</nav>
+    ${groups.map(({ p, id, list }) => html`<section class="period" id="${id}">
+      <h2>${tx(p.name, lang)} <small>${span(p)}</small></h2>
       <ol class="timeline">${list.map((e) => eventItem(e, lang, w)).join('')}</ol>
     </section>`).join('')}
   </div>`
@@ -149,12 +152,13 @@ function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
 
 // ----- the figures -----
 
-function figureItem(f: Figure, lang: Lang) {
+function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
   const seen = events.filter((e) => e.figures.includes(f.id))
-  return html`<li class="figure" id="${f.id}" data-name="${esc(f.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))}">
+  const x = expander(lang, 'figures')
+  return html`<li class="figure" id="${f.id}" style="--lc:${colorOf(f.layer)}">
     <h3>${esc(f.name)} <small>${yearLabel(f.year, f.circa, lang)}</small></h3>
-    <p>${expander(lang, 'figures')(tx(f.gave, lang))}</p>
-    ${seen.length ? `<p class="meta">${seen.map((e) => `<a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a>`).join('')}</p>` : ''}
+    <p>${x(tx(f.gave, lang))}</p>
+    ${seen.length ? `<h4>${w.milestones}</h4><ul class="ties">${seen.map((e) => `<li><a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a> <span>${x(tx(e.line, lang))}</span></li>`).join('')}</ul>` : ''}
   </li>`
 }
 
@@ -165,10 +169,10 @@ function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
       <label class="search-box"><span class="sr">${w.search}</span>${icon('search')}<input type="search" id="figure-search" placeholder="${w.search}" autocomplete="off" spellcheck="false" /></label>
     </div>
     <nav class="jump" aria-label="${w.layers}">${groups.map(({ l }) => `<a href="#layer-${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i>${tx(l.name, lang)}</a>`).join('')}</nav>
-    <p class="none" id="figure-none" hidden>${w.none}</p>
+    <p class="none" id="figure-none" role="status" hidden>${w.none}</p>
     ${groups.map(({ l, list }) => html`<section class="figure-group" id="layer-${l.id}" style="--lc:${colorOf(l.id)}">
       <h2>${indexOf(l.id) ? `<span class="num">${indexOf(l.id)}</span>` : ''}${tx(l.name, lang)}</h2>
-      <ol class="figure-list">${list.map((f) => figureItem(f, lang)).join('')}</ol>
+      <ol class="figure-list">${list.map((f) => figureItem(f, lang, w)).join('')}</ol>
     </section>`).join('')}
   </div>`
 }
@@ -177,8 +181,8 @@ function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
 
 const intro: Record<Exclude<View, Lens>, (w: ReturnType<typeof words2>) => [string, string]> = {
   map: (w) => [w.t('The computing stack, on one map.', 'La pile informatique, sur une seule carte.'), w.t('Seventeen layers from physics to AI, and two that run beside them all. For each: what it does, what it relies on, what it gives the layer above, and who shaped it. A map, not a course.', 'Dix-sept couches de la physique à l’IA, et deux qui les longent toutes. Pour chacune : ce qu’elle fait, ce sur quoi elle repose, ce qu’elle donne à la couche du dessus, et qui l’a façonnée. Une carte, pas un cours.')],
-  history: (w) => [w.t('How the stack was built, in order.', 'Comment la pile s’est construite, dans l’ordre.'), w.t(`${events.length} events, from the first formal logic to language models. Each one names its layer, its people and a source.`, `${events.length} événements, de la première logique formelle aux modèles de langage. Chacun nomme sa couche, ses personnes et une source.`)],
-  figures: (w) => [w.t('The people behind each layer.', 'Les personnes derrière chaque couche.'), w.t(`${figures.length} people, grouped by the layer they shaped, each with what they brought.`, `${figures.length} personnes, rangées par couche, chacune avec ce qu’elle a apporté.`)],
+  history: (w) => [w.t('How the stack was built, in order.', 'Comment la pile s’est construite, dans l’ordre.'), w.t('From the first formal logic to language models. Each event names its layer, its people and a source.', 'De la première logique formelle aux modèles de langage. Chaque événement nomme sa couche, ses personnes et une source.')],
+  figures: (w) => [w.t('The people behind each layer.', 'Les personnes derrière chaque couche.'), w.t('Grouped by the layer they shaped, each with what they brought.', 'Rangées par couche, chacune avec ce qu’elle a apporté.')],
 }
 
 // a lens view (src/lens/render.ts) brings its own title, lede and main, so its data stays out of the other views' scripts

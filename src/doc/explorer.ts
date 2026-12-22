@@ -21,9 +21,12 @@ interface Section {
   views?: [key: string, label: string][]
   // links that lead elsewhere than here
   skip?: string
+  // a link asks for an item the filter holds back: the page clears its filter
+  reset?: () => void
 }
 
-function explore(s: Section, lang: Lang) {
+// gives back a way to keep only some of the items; it says whether any is left
+export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => boolean) => boolean) | undefined {
   const { root, nav, groups, items, views = [] } = s
   if (!items.length) return
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
@@ -34,6 +37,7 @@ function explore(s: Section, lang: Lang) {
   const off = 'onbeforematch' in document.body ? 'until-found' : ''
   const show = (el: Element, on: boolean) => { if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', off) }
   const last = groups.map((g) => items.find((i) => g.contains(i))!) // the item left open in each group
+  let kept = items
   let current = items[0], view = views[0]?.[0] ?? ''
 
   const entries = new Map<HTMLElement, HTMLAnchorElement>()
@@ -43,7 +47,7 @@ function explore(s: Section, lang: Lang) {
     if (!s.name) continue
     const list = document.createElement('nav')
     list.className = 'xp-list'
-    list.setAttribute('aria-label', (g.querySelector('h3') ?? root.querySelector('h2'))!.textContent!)
+    list.setAttribute('aria-label', (g.querySelector('h2, h3') ?? root.querySelector('h2'))!.textContent!)
     for (const item of items.filter((i) => g.contains(i))) {
       const a = document.createElement('a')
       a.href = `#${item.id}`
@@ -87,7 +91,7 @@ function explore(s: Section, lang: Lang) {
     entries.forEach((a, i) => { if (i === item) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') })
     groups.forEach((g, i) => show(g, i === to))
     pills.forEach((a, i) => { if (i === to) a?.setAttribute('aria-current', 'true'); else a?.removeAttribute('aria-current') })
-    moves.forEach((b) => b.setAttribute('aria-disabled', String(!items[items.indexOf(item) + Number(b.dataset.way)])))
+    moves.forEach((b) => b.setAttribute('aria-disabled', String(!kept[kept.indexOf(item) + Number(b.dataset.way)])))
     // the rows of links scroll sideways on a narrow screen, a long list down on a wide one
     for (const a of [pills[to], entries.get(item)]) {
       const box = a?.closest<HTMLElement>('nav, ol, ul')
@@ -101,10 +105,11 @@ function explore(s: Section, lang: Lang) {
   function at(hash: string) {
     const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
     if (!el || !root.contains(el)) return null
-    const g = groups.indexOf(el), item = g < 0 ? items.find((i) => i.contains(el)) : last[g]
+    const g = groups.indexOf(el), item = g < 0 ? items.find((i) => i.contains(el)) : kept.includes(last[g]) ? last[g] : kept.find((i) => el.contains(i)) ?? last[g]
     return item ? { el, item } : null
   }
   function open({ el, item }: { el: HTMLElement; item: HTMLElement }, animate = true) {
+    if (!kept.includes(item)) s.reset?.()
     const inner = el.closest<HTMLElement>('[data-v]')
     if (inner && item.contains(inner)) view = inner.dataset.v!
     select(item, animate)
@@ -133,7 +138,7 @@ function explore(s: Section, lang: Lang) {
     const b = (e.target as Element).closest('button')
     if (!b) return
     if (b.dataset.view) { view = b.dataset.view; read(); return }
-    const to = items[items.indexOf(current) + Number(b.dataset.way)]
+    const to = kept[kept.indexOf(current) + Number(b.dataset.way)]
     if (to) { address(to); select(to) }
   })
   for (const i of items) {
@@ -149,6 +154,14 @@ function explore(s: Section, lang: Lang) {
   select(current, false)
   // the sections above fold into one screen after this script: aim once they have
   requestAnimationFrame(() => requestAnimationFrame(fromHash))
+
+  return (test) => {
+    kept = items.filter(test)
+    entries.forEach((a, i) => { a.hidden = !kept.includes(i) })
+    pills.forEach((a, i) => { if (a) a.hidden = !kept.some((k) => groups[i].contains(k)) })
+    if (kept.length) select(kept.includes(current) ? current : kept[0], false)
+    return kept.length > 0
+  }
 }
 
 const all = (root: HTMLElement, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)]
