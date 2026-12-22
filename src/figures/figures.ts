@@ -62,7 +62,7 @@ async function load(slot: HTMLElement, lang: Lang) {
 function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, stage: HTMLElement, P: unknown, steps: Step[]) => Hooks, lang: Lang) {
   const w = words(lang)
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-  slot.innerHTML = `${F.css ? `<style>${F.css}</style>` : ''}<figure class="iso iso-figure hwf-figure">
+  slot.innerHTML = `${F.css ? `<style>${F.css}</style>` : ''}<figure class="iso iso-figure hwf-figure"${slot.dataset.rest ? ` data-rest="${slot.dataset.rest}"` : ''}>
     <div class="iso-plate">
       <div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">${esc(F.fig)}</span><span class="iso-plate-corner" data-corner="title">${esc(F.title)}</span><span class="iso-plate-corner" data-corner="hint">${w.hint}</span><span class="iso-plate-corner" data-corner="readout" data-readout></span></div>
       <div class="iso-stage" tabindex="0" role="slider" aria-label="${esc(w.stage(F.title))}" aria-valuemin="1" aria-valuemax="${F.steps.length}" aria-valuenow="1">${F.svg}</div>
