@@ -1,7 +1,7 @@
 // Prototype: phase « Le retour et l'affichage » (s26–s31) of the devutils hardware journey,
 // the same laptop as ../laptop (same camera), plus the internet box beside it and a cut in the palm rest.
 // drawn with the anatomy skill, framed by ./journey.mjs.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world ----------
 const BASE = { x: -150, y: -100, w: 300, d: 220, r: 10 };
@@ -28,6 +28,7 @@ const PMIC = { x: -128, y: -31, w: 8, d: 7, r: 0.6 };
 const EDP = { x: -16, y: -93, w: 14, d: 3.4, r: 0.6 };
 
 const J = await journey({
+  page: "hardware",
   phase: "back",
   fit: [[BOX.x + BOX.w, BOX.y, 0], [BOX.x + BOX.w, BOX.y + BOX.d, 0], [AP[1][0], AP[1][1], AP_TOP], [PTO.x + PTO.w, PTO.y, PTO_H], [PTO.x, PTO.y, PTO_H], [BASE.x, BASE.y, 0], [BASE.x + BASE.w, BASE.y, 0], [BASE.x, BASE.y + BASE.d, 0], [BASE.x + BASE.w, BASE.y + BASE.d, 0], [BASE.x, BASE.y + BASE.d, 14], [LID.x, LID.y, LID_Z1], [LID.x + LID.w, LID.y, LID_Z1], [LID.x + LID.w, LID.y + LID.d, LID_Z0]],
   azimuth: 52,

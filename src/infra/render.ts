@@ -5,8 +5,11 @@ import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { LensData } from '../lens/types.ts'
 import { lensHtml } from '../lens/render.ts'
+import { figuresIn } from '../figures/insert.ts'
+import figures from './figures.json' with { type: 'json' }
 import { infraConfig } from './config.ts'
 
 export { START } from './config.ts'
 export const infraData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const infraHtml = (lang: Lang) => lensHtml(infraConfig(infraData(lang).nodes.length), infraData(lang), lang)
+// each phase of the journey gets its figure, right under its title (scripts/figures/infra)
+export const infraHtml = (lang: Lang) => figuresIn(lensHtml(infraConfig(infraData(lang).nodes.length), infraData(lang), lang), figures, 'infra')

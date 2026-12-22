@@ -2,7 +2,7 @@
 // drawn with the anatomy skill, framed by ./journey.mjs.
 // A fibre internet box on a shelf with its top cover off, the patch cord to the
 // wall optical outlet (PTO), and the street cabinet with the passive PON splitter.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world ----------
 const PLATE = { x: -146, y: -110, w: 322, d: 166, r: 8 };
@@ -25,6 +25,7 @@ const CAB_FACE = CAB.y + CAB.d; // -70
 const CAB_Z1 = 72;
 
 const J = await journey({
+  page: "hardware",
   phase: "local",
   fit: [
     ...[[PLATE.x, PLATE.y], [PLATE.x + PLATE.w, PLATE.y], [PLATE.x, PLATE.y + PLATE.d], [PLATE.x + PLATE.w, PLATE.y + PLATE.d]].map(([x, y]) => [x, y, PLATE_Z - 8]),

@@ -4,7 +4,7 @@
 // router (lid off: forwarding ASIC, line card, QSFP transceivers) sends it either to the
 // DNS resolver (1U server, lid off: CPU, RAM, NIC) or onto an 80 km spool of long-haul
 // fibre, then through an Internet-exchange switch to a far router, toward the datacenter.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world ----------
 const BENCH = { x: -215, y: -76, w: 430, d: 156, r: 8 };
@@ -24,6 +24,7 @@ const SPOOL = { c: [40, 44], r: 26, coil: 21 };
 const LANE = 0.6; // fibres lie on the bench at this height
 
 const J = await journey({
+  page: "hardware",
   phase: "internet",
   fit: [
     [BENCH.x, BENCH.y, -14], [BENCH.x + BENCH.w, BENCH.y, -14], [BENCH.x, BENCH.y + BENCH.d, -14], [BENCH.x + BENCH.w, BENCH.y + BENCH.d, -14],

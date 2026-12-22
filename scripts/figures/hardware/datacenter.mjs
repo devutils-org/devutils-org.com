@@ -5,7 +5,7 @@
 // a load balancer slid out on its rails (SmartNIC, PSUs), a row of five server racks with
 // top-of-rack switches and copper cables, raised floor with perforated tiles, a CRAC unit,
 // UPS battery cabinets, an overhead fibre tray and busway, and a generator outside.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world ----------
 const FLOOR = { x: -210, y: -110, w: 400, d: 220, r: 0 };
@@ -18,6 +18,7 @@ const GEN = { x: 212, y: -88, w: 44, d: 78, r: 2 };
 const GEN_H = 38;
 
 const J = await journey({
+  page: "hardware",
   phase: "datacenter",
   fit: [
     [FLOOR.x, FLOOR.y + FLOOR.d, -PLENUM - 2],

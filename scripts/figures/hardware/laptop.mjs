@@ -1,6 +1,6 @@
 // Prototype: phase « Sur le portable » (s01–s07) of the devutils hardware journey,
 // drawn with the anatomy skill, framed by ./journey.mjs.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world ----------
 const BASE = { x: -150, y: -100, w: 300, d: 220, r: 10 };
@@ -15,6 +15,7 @@ const LID_Z1 = 180;
 const LID_FACE = LID.y + LID.d; // -102
 
 const J = await journey({
+  page: "hardware",
   phase: "client",
   fit: [[BASE.x, BASE.y, 0], [BASE.x + BASE.w, BASE.y, 0], [BASE.x, BASE.y + BASE.d, 0], [BASE.x + BASE.w, BASE.y + BASE.d, 0], [BASE.x, BASE.y + BASE.d, 14], [LID.x, LID.y, LID_Z1], [LID.x + LID.w, LID.y, LID_Z1], [LID.x + LID.w, LID.y + LID.d, LID_Z0]],
   azimuth: 52,

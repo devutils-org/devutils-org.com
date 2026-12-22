@@ -2,7 +2,7 @@
 // drawn with the anatomy skill, framed by ./journey.mjs.
 // The object: a 1U rack server slid out of its rack on rails, lid off, the right side
 // panel cut low. Above and behind it, in the rack, the top-of-rack switch and the router.
-import { journey } from "./journey.mjs";
+import { journey } from "../journey.mjs";
 
 // ---------- world (1 unit ≈ 2 mm) ----------
 const CH = { x: -110, y: -170, w: 220, d: 340, r: 2 }; // chassis
@@ -17,6 +17,7 @@ const RT = { x: -110, y: -262, w: 220, d: 56, r: 1.5 };
 const RT_Z = [48, 70];
 
 const J = await journey({
+  page: "hardware",
   phase: "server",
   fit: [...cornersOf(CH, 0, H), ...cornersOf({ x: -118, y: -270, w: 236, d: 70 }, 0, 74)],
   azimuth: 64,

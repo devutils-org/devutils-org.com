@@ -1,29 +1,36 @@
-// Shared frame for the six figures of the hardware journey (/library/hardware/).
-// Each phase script (laptop.mjs, local.mjs, …) draws one isometric figure with
-// the anatomy kit (./kit, MIT) and calls J.write(); this module turns it into:
-//   public/library/hardware/figures/<file>.<lang>.json   svg + steps + name tags, fetched when the phase scrolls near
-//   public/library/hardware/figures/<file>.hooks.js      the phase's own animations (phaseShow / phaseFrame)
-//   public/library/hardware/figures/kit.js               the kit, imported by the hooks
-//   src/hardware/figures.json                            phase → file and size, read by render.ts at build time
-// The browser side is src/hardware/figures.ts.
+// Shared frame for the journey figures of the Library pages (hardware, infra, embedded…):
+// one isometric figure per phase of a page's journey. Each phase script
+// (scripts/figures/<page>/<file>.mjs) draws its figure with the anatomy kit (./kit, MIT)
+// and calls J.write(); this module turns it into:
+//   public/library/<page>/figures/<file>.<lang>.json   svg + steps + name tags, fetched when the phase scrolls near
+//   public/library/<page>/figures/<file>.hooks.js      the phase's own animations (phaseShow / phaseFrame)
+//   public/library/<page>/figures/kit.js               the kit, imported by the hooks
+//   src/<src>/figures.json                             phase → file and size, read by the page's render.ts
+// The browser side is src/figures/figures.ts; src/figures/insert.ts puts the slots in the page.
 //
-// Run: node scripts/hardware-figures/build.mjs   (every phase, both languages)
+// Run: node scripts/figures/build.mjs [page]   (every phase of every page, or of one page, both languages)
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../..");
-const OUT = join(REPO, "public/library/hardware/figures");
-const MANIFEST = join(REPO, "src/hardware/figures.json");
 export const k = await import(join(HERE, "kit/iso-kit.mjs"));
+// page → its source folder (data and manifest) and its URL folder
+export const PAGES = { hardware: "hardware", infra: "infra", embedded: "embedded" };
 
 const langArg = process.argv.indexOf("--lang");
 export const LANG = langArg > 0 ? process.argv[langArg + 1] : "fr";
-export const DATA = JSON.parse(readFileSync(join(REPO, `src/hardware/data.${LANG}.json`), "utf8"));
-export const NAMES = Object.fromEntries(DATA.cards.map((c) => [c.id, c.name]));
 
-export async function journey({ phase, fit, azimuth = 45, elevation = 30, width = 760, height = 560, pad = 26 }) {
+export async function journey({ page = "hardware", phase, fit, azimuth = 45, elevation = 30, width = 760, height = 560, pad = 26 }) {
+  const src = PAGES[page];
+  if (!src) throw new Error(`unknown page ${page}`);
+  const OUT = join(REPO, `public/library/${page}/figures`);
+  const MANIFEST = join(REPO, `src/${src}/figures.json`);
+  const DATA = JSON.parse(readFileSync(join(REPO, `src/${src}/data.${LANG}.json`), "utf8"));
+  // a doc page names its cards, a lens page labels its nodes
+  const NAMES = Object.fromEntries([...(DATA.cards ?? []).map((c) => [c.id, c.name]), ...(DATA.nodes ?? []).map((n) => [n.id, n.label])]);
+  if (!DATA.journey) throw new Error(`src/${src}/data.${LANG}.json has no journey`);
   const P = k.fitProjection(fit, width, height, { pad, azimuth, elevation });
   const at = (p) => k.iso(p, P);
   const S = (paths, style) => k.solidSvg(paths, style);
@@ -84,5 +91,5 @@ export async function journey({ phase, fit, azimuth = 45, elevation = 30, width 
     console.log(`wrote ${file}.${LANG}.json`);
   }
 
-  return { k, P, at, S, L, D, poly, depth, card, planeOf, flat, centre, stepText, write, width, height, theme: "dark", lang: LANG };
+  return { k, P, DATA, NAMES, at, S, L, D, poly, depth, card, planeOf, flat, centre, stepText, write, width, height, theme: "dark", lang: LANG };
 }
