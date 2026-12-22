@@ -18,7 +18,7 @@ const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')
 export const promptLink = (lang: Lang) => `<a href="${lang === 'fr' ? '/fr' : ''}/library/security/#how-made">${lang === 'fr' ? 'Un exemple de prompt, sur la vue Sécurité' : 'An example prompt, on the Security view'}</a>`
 
 // where each doc page lives, and the prefix of its card anchors
-export const DOC_PAGES = { hardware: 'hw', architecture: 'card', testing: 'card' } as const
+export const DOC_PAGES = { hardware: 'hw', architecture: 'card', testing: 'card', 'system-architecture': 'card' } as const
 export type DocPage = keyof typeof DOC_PAGES
 export const docHref = (page: DocPage, id: string, lang: Lang) => `${root(lang)}/library/${page}/#${DOC_PAGES[page]}-${id}`
 export const docName = (page: DocPage, id: string, lang: Lang) => (names[page][lang] as Record<string, string>)[id] ?? id

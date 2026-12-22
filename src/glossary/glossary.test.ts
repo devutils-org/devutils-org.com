@@ -12,13 +12,14 @@ import { infraData } from '../infra/render.ts'
 import { hardwareData } from '../hardware/render.ts'
 import { architectureData } from '../architecture/render.ts'
 import { testingData } from '../testing/render.ts'
+import { sysarchData } from '../sysarch/render.ts'
 import type { Lang } from '../i18n.ts'
 import { stack, rails } from '../stack/layers.ts'
 import { events } from '../stack/events.ts'
 import { figures } from '../stack/figures.ts'
 
 const g = glossary as Glossary
-const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData }
+const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, 'system-architecture': sysarchData }
 // the computing stack, its history and its figures: [en, fr] pairs, prose only
 const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
 const stackPages: Record<string, (l: Lang) => unknown> = {
@@ -52,15 +53,12 @@ test('glossary: every entry has an expansion, and every page override names a pa
   for (const t of g.skip) assert.ok(!(t in g.terms), `${t} is both a term and skipped`)
 })
 
-test('glossary: spelled out the first time, abbreviated after, never inside code, never twice', () => {
+test('glossary: every acronym shows its expansion on hover, never inside code, never in brackets', () => {
   const term = Object.keys(g.terms).find((t) => /^[A-Z]{3}$/.test(t) && !g.terms[t].by && !g.terms[t].fr)!
   const x = g.terms[term].x!
-  const once = expander('en', 'security')(`${term} first, then ${term} again, and \`${term}\` in code.`)
-  assert.equal(once.split(`(${x})`).length - 1, 1)
-  assert.match(once, new RegExp(`<abbr title="[^"]*">${term}</abbr> again`))
-  assert.match(once, new RegExp(`<code>${term}</code>`))
-  const told = expander('en', 'security')(`${term} (${x}) is already spelled out.`)
-  assert.ok(!told.includes('class="acr"'))
-  const elsewhere = expander('en', 'security', `The ${x} keeps it.`)(`${term} is short here.`)
-  assert.ok(!elsewhere.includes('class="acr"'), 'spelled out elsewhere in the card')
+  const out = expander('en', 'security')(`${term} first, then ${term}s again, and \`${term}\` in code.`)
+  assert.equal(out.split(`data-x="${x}"`).length - 1, 2)
+  assert.match(out, new RegExp(`<abbr class="acr" tabindex="0" data-x="[^"]*" aria-label="[^"]*">${term}s</abbr> again`))
+  assert.match(out, new RegExp(`<code>${term}</code>`))
+  assert.ok(!out.includes(`(${x})`))
 })

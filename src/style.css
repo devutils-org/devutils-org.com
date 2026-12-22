@@ -760,6 +760,10 @@ footer > .repo-private { color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) { .nav-burger span { transition: none; } }
 
-/* acronyms spelled out (src/glossary/expand.ts): the expansion in brackets the first time, a dotted underline after */
-.acr { color: var(--muted); }
-abbr[title] { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, #0000); text-underline-offset: 3px; cursor: help; }
+/* acronyms (src/glossary/expand.ts): they stand out, and show their expansion in a bubble on hover or tap */
+abbr.acr { position: relative; font-weight: 600; color: #c9d4ff; text-decoration: underline dotted #c9d4ff80; text-underline-offset: 3px; cursor: help; border-radius: 3px; outline: none; }
+abbr.acr:hover, abbr.acr:focus-visible, abbr.acr:focus { color: #fff; background: #a9abff22; }
+abbr.acr::after { content: attr(data-x); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); width: max-content; max-width: min(300px, 80vw); padding: 7px 11px; border: 1px solid #a9abff55; border-radius: 8px; background: #11121a; color: #eef0ff; font-size: 13px; font-weight: 500; line-height: 1.4; font-style: normal; letter-spacing: 0; text-transform: none; white-space: normal; text-align: left; box-shadow: 0 8px 24px #0009; pointer-events: none; z-index: 30; display: none; }
+abbr.acr:hover::after, abbr.acr:focus::after { display: block; transform: translate(-50%, 0); }
+/* on a phone, the bubble sits at the bottom of the screen, where it never overflows */
+@media (max-width: 700px) { abbr.acr::after { position: fixed; left: 12px; right: 12px; bottom: 16px; transform: none; width: auto; max-width: none; font-size: 15px; padding: 12px 14px; } abbr.acr:hover::after, abbr.acr:focus::after { transform: none; } }

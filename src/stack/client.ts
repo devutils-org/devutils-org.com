@@ -40,6 +40,10 @@ export function initStack() {
     void import('../architecture/client.ts').then((m) => m.initArchitecture(lang))
     return
   }
+  if (view === 'sysarch') {
+    void import('../sysarch/client.ts').then((m) => m.initSysarch(lang))
+    return
+  }
   if (view === 'testing') {
     void import('../testing/client.ts').then((m) => m.initTesting(lang))
     return

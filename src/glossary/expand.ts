@@ -1,6 +1,6 @@
-// Acronyms, spelled out. The first time an acronym appears in a card, a node or
-// a step, its expansion follows it in brackets: "ARP (Address Resolution
-// Protocol)"; after that it is an <abbr> whose title gives the expansion. The
+// Acronyms, spelled out. Every acronym in a card, a node or a step stands out
+// and shows its expansion in a bubble on hover or tap: "ARP" → "Address
+// Resolution Protocol". The
 // glossary (acronyms.json) holds one meaning per acronym, a page may override
 // it, and a short French gloss is added on French pages when the English alone
 // stays obscure. Text in `backticks` is code: shown as code, never expanded.
@@ -29,12 +29,12 @@ export function meaning(term: string, lang: Lang, page: string): string | undefi
   return m.fr ? `${m.x}, ${m.fr}` : m.x
 }
 
-// one expander per card, node or step: it remembers which acronyms it has already spelled out;
-// context is all the text of that card, so an acronym the card already spells out somewhere is left short
-export function expander(lang: Lang, page: string, context = '') {
-  const all = context.toLowerCase()
-  const seen = new Set<string>()
-  const plain = (s: string, whole: string) => {
+// every acronym becomes an <abbr> that shows its expansion in a bubble, on hover or on focus
+// (a tap, on a phone), so the text keeps its flow; text in `backticks` stays code.
+// page picks the meaning when an acronym changes sense from page to page; context is unused now
+// that nothing is spelled out in brackets, and stays so that callers keep one shape.
+export function expander(lang: Lang, page: string, _context = '') {
+  const plain = (s: string) => {
     if (!RE) return esc(s)
     let out = '', last = 0
     for (const m of s.matchAll(RE)) {
@@ -42,14 +42,11 @@ export function expander(lang: Lang, page: string, context = '') {
       const words = meaning(term, lang, page)
       out += esc(s.slice(last, m.index))
       last = m.index! + hit.length
-      if (!words) { out += esc(hit); continue }
-      const told = seen.has(term) || (whole + ' ' + all).toLowerCase().includes(words.split(',')[0].toLowerCase()) || /^\s*\(/.test(s.slice(last))
-      seen.add(term)
-      out += told ? `<abbr title="${esc(words)}">${esc(term)}</abbr>${plural}` : `${esc(term)}${plural} <span class="acr">(${esc(words)})</span>`
+      out += words ? `<abbr class="acr" tabindex="0" data-x="${esc(words)}" aria-label="${esc(`${term}: ${words}`)}">${esc(term)}${plural}</abbr>` : esc(hit)
     }
     return out + esc(s.slice(last))
   }
-  return (text: string) => text.split(/`([^`\n]+)`/).map((part, i) => (i % 2 ? `<code>${esc(part)}</code>` : plain(part, text))).join('')
+  return (text: string) => text.split(/`([^`\n]+)`/).map((part, i) => (i % 2 ? `<code>${esc(part)}</code>` : plain(part))).join('')
 }
 
 // the same, for a single piece of text

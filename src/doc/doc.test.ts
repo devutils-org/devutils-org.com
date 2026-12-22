@@ -12,11 +12,14 @@ import { architectureConfig } from '../architecture/config.ts'
 import { architectureData, architectureHtml } from '../architecture/render.ts'
 import { testingConfig } from '../testing/config.ts'
 import { testingData, testingHtml } from '../testing/render.ts'
+import { sysarchConfig } from '../sysarch/config.ts'
+import { sysarchData, sysarchHtml } from '../sysarch/render.ts'
 
 const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, string>][] = [
   [hardwareConfig, hardwareData, hardwareHtml],
   [architectureConfig, architectureData, architectureHtml],
   [testingConfig, testingData, testingHtml],
+  [sysarchConfig, sysarchData, sysarchHtml],
 ]
 const dataOf = Object.fromEntries(pages.map(([c, d]) => [c.page, d])) as Record<DocPage, (l: Lang) => DocData>
 

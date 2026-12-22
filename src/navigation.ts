@@ -49,7 +49,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   // three columns: the whole stack, the documentation pages, then the maps of trades from the lowest layers to the highest
   const librarySections: [string, string, [string, string, string][]][] = [
     ['Overview', 'Vue d’ensemble', [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures']]],
-    ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-testing', 'Testing', 'Tests']]],
+    ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests']]],
     ['Maps of the trades', 'Cartes des métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]],
   ]
   const libraryPanel = `<div class="nav-sections">${librarySections.map(([en, french, views]) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')}</div>`).join('')}</div>`

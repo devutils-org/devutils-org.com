@@ -112,7 +112,7 @@ export interface DocWords {
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
-  page: 'hardware' | 'architecture' | 'testing'
+  page: 'hardware' | 'architecture' | 'testing' | 'system-architecture'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string
   families: Family[]
