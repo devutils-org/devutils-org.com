@@ -31,7 +31,7 @@
 .hw-takeaways ul { margin: 0; padding-left: 20px; color: var(--text); }
 .hw-takeaways li + li { margin-top: 6px; }
 
-/* under a figure, the steps are a rail of cards read from left to right: the
+/* next to a figure, the steps are a rail of cards read from left to right: the
    vertical line of the journey becomes the thread that runs through their
    numbers. src/figures/figures.ts keeps the card and the drawing on one step. */
 .hwf + .hw-steps { position: relative; display: flex; gap: 14px; max-width: none; padding: 2px 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 2px; scrollbar-width: thin; scrollbar-color: #ffffff2e transparent; border-radius: 12px; outline: none; }
@@ -53,6 +53,16 @@
   .hwf + .hw-steps abbr.acr { position: static; }
   .hwf + .hw-steps abbr.acr::after { left: 20px; bottom: auto; max-width: calc(100% - 40px); transform: translateY(calc(-100% - 32px)); }
   .hwf + .hw-steps abbr.acr:hover::after, .hwf + .hw-steps abbr.acr:focus::after { transform: translateY(calc(-100% - 32px)); }
+}
+@media (min-width: 1100px) {
+  /* side by side: the card being read on the left, its drawing on the right, both in one screen */
+  .hw-phase:has(> .hwf:not([hidden])) { display: grid; grid-template-columns: 384px minmax(0, 1fr); column-gap: 18px; }
+  .hw-phase:has(> .hwf:not([hidden])) > :is(h3, .hwf-caption) { grid-column: 1 / -1; }
+  .hwf:not([hidden]) { grid-area: 2 / 2; }
+  .hwf:not([hidden]) + .hw-steps { grid-area: 2 / 1; min-width: 0; margin: 7px 0 14px; padding: 1px 1px 8px; scroll-snap-type: x mandatory; }
+  .hwf:not([hidden]) + .hw-steps > .hw-step { flex-basis: 100%; }
+  .hwf:not([hidden]) + .hw-steps > .hw-step:before { right: 20px; }
+  .hwf:not([hidden]) + .hw-steps .hw-step p:not(.hw-chips) { font-size: 16px; line-height: 1.65; }
 }
 @media (max-width: 700px) {
   .hwf + .hw-steps { gap: 10px; scroll-snap-type: x mandatory; }
