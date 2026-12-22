@@ -86,15 +86,15 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
 
   // name tags: the parts of the step, the hovered part, or all of them
   const tagSize: Record<string, number> = {}
-  for (const t of F.tags) tagSize[t.id] = tagEls[t.id].querySelector('text')!.getComputedTextLength() + 10
+  for (const t of F.tags) tagSize[t.id] = tagEls[t.id].querySelector('text')!.getComputedTextLength() + 12
   function layoutTags() {
     const on = new Set(showAll ? F.tags.map((t) => t.id) : STEPS[current].cards)
     if (hovered) on.add(hovered)
     const boxes: { x: number; y: number; w: number; h: number }[] = []
     const vb = svg.viewBox.baseVal
     for (const t of F.tags.filter((t) => on.has(t.id)).sort((a, b) => a.at[1] - b.at[1])) {
-      const wd = tagSize[t.id] || 60, h = 15
-      let x = Math.max(vb.x + 4, Math.min(vb.x + vb.width - wd - 4, t.at[0] - wd / 2)), y = t.at[1] - 26 - h
+      const wd = tagSize[t.id] || 70, h = 19
+      let x = Math.max(vb.x + 4, Math.min(vb.x + vb.width - wd - 4, t.at[0] - wd / 2)), y = t.at[1] - 24 - h
       for (let tries = 0; tries < 40; tries++) {
         const hit = boxes.find((b) => x < b.x + b.w + 3 && x + wd + 3 > b.x && y < b.y + b.h + 2 && y + h + 2 > b.y)
         if (!hit) break
@@ -104,7 +104,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
       boxes.push({ x, y, w: wd, h })
       const el = tagEls[t.id], rect = el.querySelector('rect')!, text = el.querySelector('text')!
       rect.setAttribute('x', x.toFixed(1)); rect.setAttribute('y', y.toFixed(1)); rect.setAttribute('width', wd.toFixed(1)); rect.setAttribute('height', String(h))
-      text.setAttribute('x', (x + 5).toFixed(1)); text.setAttribute('y', (y + 10.6).toFixed(1))
+      text.setAttribute('x', (x + 6).toFixed(1)); text.setAttribute('y', (y + 13.4).toFixed(1))
       el.querySelector('.hwf-tag-stem')!.setAttribute('d', `M${t.at[0]} ${t.at[1]}V${(y + h > t.at[1] ? y : y + h).toFixed(1)}`)
     }
     for (const t of F.tags) { tagEls[t.id].toggleAttribute('data-show', on.has(t.id)); tagEls[t.id].toggleAttribute('data-hover', t.id === hovered) }
