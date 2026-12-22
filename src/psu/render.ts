@@ -1,4 +1,4 @@
-// The motherboard anatomy page at build time: one start-up followed from the button to the signal of a PCI Express lane,
+// The power supply anatomy page at build time: one mains cycle followed from the socket to a steady 12 V and one transistor,
 // the map of its parts and one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 

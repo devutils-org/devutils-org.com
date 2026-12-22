@@ -1,4 +1,4 @@
-// The motherboard anatomy page in the browser: the doc page script and the figures.
+// The Wi-Fi chip anatomy page in the browser: the doc page script and the figures.
 
 import type { Lang } from '../i18n.ts'
 import { initDoc } from '../doc/client.ts'

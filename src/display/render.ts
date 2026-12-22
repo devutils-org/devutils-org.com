@@ -1,4 +1,4 @@
-// The motherboard anatomy page at build time: one start-up followed from the button to the signal of a PCI Express lane,
+// The display anatomy page at build time: one pixel followed from the video cable to the light leaving the panel,
 // the map of its parts and one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 

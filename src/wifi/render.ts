@@ -1,4 +1,4 @@
-// The motherboard anatomy page at build time: one start-up followed from the button to the signal of a PCI Express lane,
+// The Wi-Fi chip anatomy page at build time: one received frame followed from the antenna to the laptop's memory,
 // the map of its parts and one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 
