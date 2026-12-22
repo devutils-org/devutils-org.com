@@ -59,7 +59,7 @@ const rows: Row[] = [
   ['presper-eckert', 'J. Presper Eckert', 'architecture', 1945, 'Co-designed ENIAC, the first general-purpose electronic computer.', 'Co-conçoit l’ENIAC, premier ordinateur électronique généraliste.'],
   ['john-mauchly', 'John Mauchly', 'architecture', 1945, 'Co-designed ENIAC with Eckert.', 'Co-conçoit l’ENIAC avec Eckert.'],
   ['john-von-neumann', 'John von Neumann', 'architecture', 1945, 'Described the stored-program computer that almost every machine still follows.', 'Décrit l’ordinateur à programme enregistré que presque toutes les machines suivent encore.'],
-  ['sergei-lebedev', 'Sergei Lebedev', 'architecture', 1951, 'Led the MESM, the first electronic computer in continental Europe.', 'Dirige la MESM, premier ordinateur électronique d’Europe continentale.'],
+  ['sergei-lebedev', 'Sergei Lebedev', 'architecture', 1951, 'Led the MESM, one of the first electronic computers in continental Europe.', 'Dirige la MESM, l’un des premiers ordinateurs électroniques d’Europe continentale.'],
   ['fred-brooks', 'Frederick P. Brooks Jr.', 'architecture', 1964, 'Managed IBM System/360, one architecture across a family of machines; wrote The Mythical Man-Month.', 'Dirige l’IBM System/360, une architecture pour toute une gamme ; écrit The Mythical Man-Month.'],
   ['charles-thacker', 'Charles P. Thacker', 'architecture', 1973, 'Led the hardware of the Xerox Alto, the first networked personal workstation.', 'Dirige le matériel du Xerox Alto, première station personnelle en réseau.'],
   ['butler-lampson', 'Butler Lampson', 'architecture', 1973, 'Shaped the Alto’s system and software, and later work on security.', 'Façonne le système et le logiciel de l’Alto, puis des travaux sur la sécurité.'],

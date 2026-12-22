@@ -4,6 +4,7 @@ import { stack, rails, allLayers } from './layers.ts'
 import { figures } from './figures.ts'
 import { events } from './events.ts'
 import { stackHtml } from './render.ts'
+import { eventStories, lives } from './stories.ts'
 import { LIBRARY_PUBLISHED, STACK_PUBLISHED } from '../features.ts'
 
 test('the earlier and the new library never both claim /library/', () => {
@@ -23,6 +24,20 @@ test('every layer, figure and event has an id of its own and both languages', ()
   for (const e of events) assert.ok(e.title[0] && e.title[1] && e.line[0] && e.line[1], e.id)
   assert.equal(stack.length, 17)
   assert.equal(rails.length, 2)
+})
+
+test('every event and every person has its three paragraphs, in both languages', () => {
+  for (const [list, stories] of [[events, eventStories], [figures, lives]] as const) {
+    assert.deepEqual(Object.keys(stories).sort(), list.map((x) => x.id).sort())
+    for (const [id, s] of Object.entries(stories)) for (const lang of ['en', 'fr'] as const) {
+      assert.equal(s[lang].length, 3, id)
+      for (const p of s[lang]) {
+        assert.ok(p.length >= 80 && p.length <= 520, `${id} ${lang}: ${p.length} characters`)
+        assert.doesNotMatch(p, /\s\(([A-Z][a-z]+ ){2,}[A-Za-z]+\)|—| {2}/, `${id} ${lang}: ${p}`)
+      }
+    }
+  }
+  for (const [id, s] of Object.entries(lives)) assert.match(s.source, /^https:\/\/en\.wikipedia\.org\/wiki\/\S+$/, id)
 })
 
 test('figures and events point to layers and people that exist', () => {

@@ -4,10 +4,10 @@
 
 import { initPage } from '../page.ts'
 import { explore, initExplorers } from '../doc/explorer.ts'
-import { stackHtml, type View } from './render.ts'
+import type { View } from './render.ts'
 import type { Lang } from '../i18n.ts'
 
-export function initStack() {
+export async function initStack() {
   const body = document.body
   const view = body.dataset.view as View
   const lang = (document.documentElement.lang === 'fr' ? 'fr' : 'en') as Lang
@@ -106,6 +106,8 @@ export function initStack() {
     return
   }
   if (!document.querySelector('#main')?.firstElementChild) {
+    // only in development: a built page carries its markup, and the long texts stay out of its script
+    const { stackHtml } = await import('./render.ts')
     for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
   }
   initPage({ scenes: {}, three: false })

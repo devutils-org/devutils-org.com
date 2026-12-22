@@ -28,6 +28,7 @@ import type { Lang } from '../i18n.ts'
 import { stack, rails } from '../stack/layers.ts'
 import { events } from '../stack/events.ts'
 import { figures } from '../stack/figures.ts'
+import { eventStories, lives } from '../stack/stories.ts'
 
 const g = glossary as Glossary
 const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData, 'hardware/ram': ramData, 'hardware/ssd': ssdData, 'hardware/nic': nicData, 'hardware/gpu': gpuData, 'hardware/motherboard': motherboardData, 'hardware/display': displayData, 'hardware/psu': psuData, 'hardware/wifi': wifiData, 'hardware/keyboard': keyboardData, 'hardware/npu': npuData }
@@ -35,8 +36,8 @@ const pages: Record<string, (l: Lang) => unknown> = { security: securityData, sy
 const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
 const stackPages: Record<string, (l: Lang) => unknown> = {
   stack: (l) => [...stack, ...rails].map((y) => [y.line, y.takes, y.gives, ...y.concepts.flat()].map(side(l))),
-  history: (l) => events.map((e) => [e.title, e.line].map(side(l))),
-  figures: (l) => figures.map((f) => side(l)(f.gave)),
+  history: (l) => [events.map((e) => [e.title, e.line].map(side(l))), Object.values(eventStories).map((s) => s[l])],
+  figures: (l) => [figures.map((f) => side(l)(f.gave)), Object.values(lives).map((s) => s[l])],
 }
 // fields that hold ids, not prose
 const IDS = new Set(['id', 'deps', 'disc', 'layer', 'type', 'links', 'cards', 'family', 'phase', 'xref', 'layers', 'neighbors', 'counters', 'hw', 'see', 'points', 'tools', 'text'])

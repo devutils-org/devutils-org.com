@@ -13,6 +13,7 @@ import { words } from '../i18n.ts'
 import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.ts'
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
+import { eventStories, lives, type Three } from './stories.ts'
 
 export type View = 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu'
 // the views that bring their own title, lede and main
@@ -117,6 +118,10 @@ function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
   </div>`
 }
 
+// three titled paragraphs, side by side when there is room
+const story = (titles: Three, text: Three, x: (s: string) => string) =>
+  `<div class="story">${text.map((p, i) => `<section><h4>${titles[i]}</h4><p>${x(p)}</p></section>`).join('')}</div>`
+
 // ----- the history -----
 
 function filters(lang: Lang, w: ReturnType<typeof words2>, used: Set<string>) {
@@ -130,6 +135,7 @@ function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
     <div class="event-body">
       <h3>${x(tx(e.title, lang))}</h3>
       <p>${x(tx(e.line, lang))}</p>
+      ${story([w.t('Before', 'Avant'), w.t('What happens', 'Ce qui se passe'), w.t('What it changes', 'Ce que ça change')], eventStories[e.id][lang], x)}
       ${e.figures.length ? `<h4>${w.people}</h4><ul class="ties">${e.figures.map((id) => `<li><a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a> <span>${x(tx(figureOf(id).gave, lang))}</span></li>`).join('')}</ul>` : ''}
       <p class="meta">${layerTag(e.layer, lang)}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
     </div>
@@ -158,7 +164,9 @@ function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
   return html`<li class="figure" id="${f.id}" style="--lc:${colorOf(f.layer)}">
     <h3>${esc(f.name)} <small>${yearLabel(f.year, f.circa, lang)}</small></h3>
     <p>${x(tx(f.gave, lang))}</p>
+    ${story([w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
     ${seen.length ? `<h4>${w.milestones}</h4><ul class="ties">${seen.map((e) => `<li><a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a> <span>${x(tx(e.line, lang))}</span></li>`).join('')}</ul>` : ''}
+    <p class="meta"><a class="src" href="${lives[f.id].source}">${w.source} ${icon('arrow-up-right')}</a></p>
   </li>`
 }
 
