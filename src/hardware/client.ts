@@ -2,5 +2,10 @@
 
 import type { Lang } from '../i18n.ts'
 import { initDoc } from '../doc/client.ts'
+import { initFigures } from './figures.ts'
+import './figures.css'
 
-export const initHardware = (lang: Lang) => initDoc(async () => (await import('./render.ts')).hardwareHtml(lang))
+export const initHardware = async (lang: Lang) => {
+  await initDoc(async () => (await import('./render.ts')).hardwareHtml(lang))
+  initFigures(lang)
+}
