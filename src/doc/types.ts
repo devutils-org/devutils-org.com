@@ -112,6 +112,7 @@ export interface DocWords {
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
+  explorer?: boolean // the map and the catalogue as one screen (src/doc/explorer.ts), on trial
   page: 'hardware' | 'architecture' | 'testing' | 'system-architecture' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string

@@ -2,6 +2,7 @@
 // button opens or closes every card. The page reads the same without it.
 
 import { initPage } from '../page.ts'
+import { initExplorer } from './explorer.ts'
 
 export async function initDoc(fill: () => Promise<Record<string, string>>) {
   // the dev server serves the empty frame; the build fills it beforehand
@@ -9,6 +10,8 @@ export async function initDoc(fill: () => Promise<Record<string, string>>) {
     for (const [id, markup] of Object.entries(await fill())) document.getElementById(id)!.innerHTML = markup
   }
   initPage({ scenes: {}, three: false })
+
+  if (initExplorer(document.documentElement.lang === 'fr' ? 'fr' : 'en')) return
 
   const openHash = () => {
     const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null

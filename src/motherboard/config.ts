@@ -25,7 +25,7 @@ export const ZONES: Zone[] = [
   { zone: ['On a single lane', 'Sur une seule voie'], note: ['What becomes of the bits in the copper.', 'Ce que deviennent les bits dans le cuivre.'], parts: [['serdes', 'SerDes'], ['differential-pair', 'D+ · D−'], ['ac-coupling', '≈ 220 nF'], ['equalization', 'FFE · CTLE · DFE'], ['eye-diagram', '']] },
 ]
 
-export const motherboardConfig: DocConfig = { page: 'hardware/motherboard', prefix: 'motherboard', families: FAMILIES, zones: ZONES, words: (lang) => motherboardWords(lang) }
+export const motherboardConfig: DocConfig = { page: 'hardware/motherboard', explorer: true, prefix: 'motherboard', families: FAMILIES, zones: ZONES, words: (lang) => motherboardWords(lang) }
 
 export function motherboardWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)

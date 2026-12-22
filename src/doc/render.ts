@@ -67,7 +67,9 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
   }
   const list = (xs: string[], x: (s: string) => string) => `<ul>${xs.map((s) => `<li>${x(s)}</li>`).join('')}</ul>`
 
-  const map = cfg.zones.length ? html`<section class="sec-chapter" id="map" aria-labelledby="map-title">
+  // the explorer shows the map's small labels next to the names, and needs no map
+  const labels = new Map(cfg.explorer ? cfg.zones.flatMap((z) => z.parts.map(([id, label]) => [id, label] as const)) : [])
+  const map = cfg.zones.length && !cfg.explorer ? html`<section class="sec-chapter" id="map" aria-labelledby="map-title">
     <div class="sec-head"><h2 id="map-title">${w.mapTitle}</h2><p>${w.mapIntro}</p></div>
     <div class="hw-anatomy">${cfg.zones.map((z) => html`<div class="hw-zone${z.wide ? ' wide' : ''}">
       <h3>${pick(z.zone, lang)}</h3>
@@ -77,7 +79,7 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
   </section>` : ''
 
   const card = (c: Card) => { const x = expander(lang, cfg.page, [c.name, ...c.what, c.line].join(' ')); return html`<details class="hw-card" id="${cfg.prefix}-${c.id}">
-    <summary><b>${esc(c.name)}</b><span>${x(c.line)}</span></summary>
+    <summary><b>${esc(c.name)}${labels.get(c.id) ? ` <small>${esc(labels.get(c.id)!)}</small>` : ''}</b><span>${x(c.line)}</span></summary>
     <div class="hw-body">
       <div class="hw-what">${c.anatomy ? `<p><a class="sec-btn small hw-anatomy-link" href="${root(lang)}/library/${c.anatomy}/">${t('See its anatomy, drawn level by level', 'Voir son anatomie, dessinée niveau par niveau')} <span aria-hidden="true">→</span></a></p>` : ''}${c.what.map((p) => `<p>${x(p)}</p>`).join('')}
         <p class="hw-req"><b>${w.focus}</b> ${x(c.focus)}</p>
@@ -86,18 +88,18 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
         ${c.myth ? `<p class="hw-myth"><b>${w.myth}</b> ${x(c.myth)}</p>` : ''}
       </div>
       <div class="hw-side">
-        ${c.numbers.length ? `<h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${x(n.v)}</dd></div>`).join('')}</dl>` : ''}
-        ${c.inside.length ? `<h4>${w.inside}</h4>${list(c.inside, x)}` : ''}
-        ${c.links.length ? `<h4>${w.links}</h4><p class="hw-chips">${c.links.filter((id) => byId.has(id)).map((id) => cardChip(id)).join('')}</p>` : ''}
-        ${c.xref?.length ? `<h4>${w.xref}</h4><p class="hw-chips">${c.xref.map(xrefChip).join('')}</p>` : ''}
-        ${c.layers.length ? `<h4>${w.layers}</h4><p class="sec-tags">${layerTags(c.layers, lang)}</p>` : ''}
-        ${c.examples.length ? `<h4>${w.examples}</h4>${list(c.examples, x)}` : ''}
-        ${c.further.length ? `<h4>${w.further}</h4>${list(c.further, x)}` : ''}
+        ${c.numbers.length ? `<div class="hw-facts"><h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${x(n.v)}</dd></div>`).join('')}</dl></div>` : ''}
+        ${c.inside.length ? `<div><h4>${w.inside}</h4>${list(c.inside, x)}</div>` : ''}
+        ${c.links.length ? `<div><h4>${w.links}</h4><p class="hw-chips">${c.links.filter((id) => byId.has(id)).map((id) => cardChip(id)).join('')}</p></div>` : ''}
+        ${c.xref?.length ? `<div><h4>${w.xref}</h4><p class="hw-chips">${c.xref.map(xrefChip).join('')}</p></div>` : ''}
+        ${c.layers.length ? `<div><h4>${w.layers}</h4><p class="sec-tags">${layerTags(c.layers, lang)}</p></div>` : ''}
+        ${c.examples.length ? `<div><h4>${w.examples}</h4>${list(c.examples, x)}</div>` : ''}
+        ${c.further.length ? `<div><h4>${w.further}</h4>${list(c.further, x)}</div>` : ''}
       </div>
     </div>
   </details>` }
 
-  const catalog = html`<section class="sec-chapter" id="catalog" aria-labelledby="catalog-title">
+  const catalog = html`<section class="sec-chapter" id="catalog"${cfg.explorer ? ' data-explorer' : ''} aria-labelledby="catalog-title">
     <div class="sec-head"><h2 id="catalog-title">${w.catalogTitle}</h2><p>${w.catalogIntro}</p></div>
     <nav class="hw-fams" aria-label="${w.catalogTitle}">${cfg.families.map((f) => `<a href="#fam-${f.id}" style="--fc:${f.color}"><i aria-hidden="true"></i>${pick(f.name, lang)} <small>${d.cards.filter((c) => c.family === f.id).length}</small></a>`).join('')}
       <button type="button" class="sec-btn small" id="hw-toggle" hidden data-open="${w.openAll}" data-close="${w.closeAll}">${w.openAll}</button></nav>
