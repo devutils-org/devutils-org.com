@@ -1,6 +1,5 @@
-// The AI accelerator anatomy page at build time: one matrix multiplication followed from the board to a single multiplier,
-// the map of its parts and one card per part, through the doc page renderer,
-// with an isometric figure under each zoom level.
+// The USB and Thunderbolt anatomy page at build time: one external drive followed from the plug to the first byte copied,
+// with one card per part, through the doc page renderer, and an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }

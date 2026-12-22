@@ -124,7 +124,7 @@ export const COMPONENTS: Component[] = [
     key: 'library-hardware-camera', url: 'hardware/camera', group: 'senses',
     icon: 'M3 7h4l2-3h6l2 3h4v12H3zM12 16.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
     name: { en: 'Camera', fr: 'Caméra' },
-    line: { en: 'One photon followed from the scene to the pixel of a picture.', fr: 'Un photon suivi de la scène jusqu’au pixel d’une image.' },
+    line: { en: 'A few photons followed from a cheek to one pixel of the photo.', fr: 'Quelques photons suivis d’une joue jusqu’à un pixel de la photo.' },
   },
   {
     key: 'library-hardware-nic', url: 'hardware/nic', group: 'links',

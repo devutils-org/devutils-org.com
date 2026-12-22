@@ -1,5 +1,5 @@
-// The AI accelerator anatomy page at build time: one matrix multiplication followed from the board to a single multiplier,
-// the map of its parts and one card per part, through the doc page renderer,
+// The battery anatomy page at build time: one lithium ion followed from the charger to the graphite and back,
+// and one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }

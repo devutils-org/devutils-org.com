@@ -1,5 +1,5 @@
-// The AI accelerator anatomy page at build time: one matrix multiplication followed from the board to a single multiplier,
-// the map of its parts and one card per part, through the doc page renderer,
+// The camera anatomy page at build time: a few photons followed from a cheek to one pixel of the finished picture,
+// one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }

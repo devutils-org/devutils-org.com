@@ -1,4 +1,4 @@
-// The AI accelerator anatomy page in the browser: the doc page script and the figures.
+// The camera anatomy page in the browser: the doc page script and the figures.
 
 import type { Lang } from '../i18n.ts'
 import { initDoc } from '../doc/client.ts'

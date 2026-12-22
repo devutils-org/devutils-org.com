@@ -1,27 +1,26 @@
-// The AI accelerator anatomy page's words: titles, families, the map from the board to a single multiplier,
-// and how the page was made.
+// The USB and Thunderbolt anatomy page's words: titles, families and the small labels of the parts.
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
-  { id: 'board', color: '#f2c46d', name: ['The board and the cluster', 'La carte et la grappe'], line: ['Four chips, water, power and links.', 'Quatre puces, de l’eau, du courant et des liens.'] },
-  { id: 'package', color: '#ff8fab', name: ['The package', 'Le boîtier'], line: ['One compute chip and its memory, side by side.', 'Une puce de calcul et sa mémoire, côte à côte.'] },
-  { id: 'chip', color: '#a9abff', name: ['The blocks of the chip', 'Les blocs de la puce'], line: ['Memories, wires, cores and the great grids.', 'Des mémoires, des fils, des cœurs et de grandes grilles.'] },
-  { id: 'array', color: '#82e9ff', name: ['The systolic array', 'Le réseau systolique'], line: ['How numbers cross the grid, beat by beat.', 'Comment les nombres traversent la grille, battement par battement.'] },
-  { id: 'cell', color: '#5fe0b5', name: ['The compute cell', 'La case de calcul'], line: ['A multiplier, an adder and a few registers.', 'Un multiplieur, un additionneur et quelques registres.'] },
-  { id: 'numbers', color: '#d0a8ff', name: ['Numbers and their price', 'Les nombres et leur prix'], line: ['Short formats, energy, advertised rates.', 'Formats courts, énergie, débits annoncés.'] },
-  { id: 'family', color: '#c9d1e8', name: ['Around the accelerator', 'Autour de l’accélérateur'], line: ['The operation, the compiler and the cousins.', 'L’opération, le compilateur et les cousins.'] },
+  { id: 'connector', color: '#f2c46d', name: ['The port and the plug', 'La prise et la fiche'], line: ['24 gold contacts, two ways in.', '24 contacts dorés, deux sens possibles.'] },
+  { id: 'cable', color: '#ff8fab', name: ['The cable', 'Le câble'], line: ['The same plug, very different wires.', 'La même fiche, des fils très différents.'] },
+  { id: 'power', color: '#5fe0b5', name: ['Power', 'Le courant'], line: ['From 0 V to 48 V, decided over one wire.', 'De 0 à 48 V, décidés sur un seul fil.'] },
+  { id: 'link', color: '#82e9ff', name: ['The fast link', 'La liaison rapide'], line: ['Bits, their coding and their packets.', 'Les bits, leur codage et leurs paquets.'] },
+  { id: 'host', color: '#a9abff', name: ['Inside the laptop', 'Dans le portable'], line: ['Who gives the orders, and how a stranger becomes a drive.', 'Qui donne les ordres, et comment un inconnu devient un disque.'] },
+  { id: 'storage', color: '#d0a8ff', name: ['The drive', 'Le disque'], line: ['An SSD, a translator and their manners.', 'Un SSD, un traducteur et leurs usages.'] },
+  { id: 'names', color: '#c9d1e8', name: ['USB, USB4, Thunderbolt', 'USB, USB4, Thunderbolt'], line: ['What the names promise, and what they do not.', 'Ce que les noms promettent, et ce qu’ils ne promettent pas.'] },
 ]
 
 // the small label beside a part's name in the list
 export const LABELS: Record<string, string> = {
-  'accelerator-board': 'TPU v4', 'host-link': 'PCIe ×16', 'power-stages': 'VRM', 'ici-link': 'ICI', pod: '4 096', 'compute-die': '7 nm',
-  'hbm-stack': 'HBM', 'micro-bump': '55 µm', 'common-memory': 'CMEM', 'tensor-dma': 'DMA', tensorcore: '×2', 'vector-memory': 'VMEM',
-  sequencer: 'VLIW', 'matrix-unit': 'MXU', 'vector-unit': '128', 'systolic-array': '128 × 128', 'weight-loading': 'W', 'input-skew': 'X',
-  'partial-sum': 'Σ', accumulators: 'Y', utilization: '%', 'mac-cell': 'MAC', 'small-multiplier': '8 × 8', 'wide-adder': 'FP32',
-  bfloat16: 'BF16', 'int8-quantization': 'INT8', 'energy-per-operation': 'pJ', 'peak-throughput': 'TFLOPS', 'matrix-multiplication': 'Y = X × W', 'xla-compiler': 'XLA',
-  'gpu-comparison': 'GPU', 'laptop-npu': 'NPU', 'tpu-generations': 'v1 → 8',
+  'usb-c-port': '8.3 × 2.6 mm', 'usb-c-plug': '10 000 ×', 'contact-rows': 'A1–B12', 'mating-order': '1 · 2', 'high-speed-contacts': 'TX · RX', 'usb2-pair': 'D+ · D−',
+  'cc-contacts': 'CC1 · CC2', 'usb-c-cable': '1 m', 'cable-kinds': 'Gb/s · W', 'high-speed-pair': '90 Ω', lanes: '×1 · ×2', 'e-marker': 'VCONN',
+  'cc-resistors': '5.1 kΩ', 'port-controller': '100–200 ms', 'power-switch': 'VBUS', 'power-delivery': '240 W', 'drive-converter': '5 → 3.3 V',
+  'receiver-detection': 'LFPS', 'link-training': 'TSEQ', 'differential-signal': '0.1 ns', equalization: '23 dB', 'line-coding': '128b/132b', 'usb-packet': '1 024', 'real-throughput': '≈ 1 GB/s',
+  'host-controller': 'xHCI', enumeration: '1–127', descriptors: '18 · 42 · 121', 'transfer-ring': '16', 'class-driver': '8 · 6 · 98',
+  'bridge-chip': 'USB ↔ PCIe', 'nvme-ssd': 'M.2', uasp: '4', 'usb-names': '5 · 10 · 20', usb4: '40 · 80', thunderbolt: '4 · 5', 'display-mode': 'DisplayPort', 'older-plugs': 'USB-A',
 }
 
 export const usbConfig: DocConfig = { page: 'hardware/usb', prefix: 'usb', families: FAMILIES, labels: LABELS, words: (lang) => usbWords(lang) }
@@ -29,12 +28,12 @@ export const usbConfig: DocConfig = { page: 'hardware/usb', prefix: 'usb', famil
 export function usbWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
-    title: t('Anatomy of an AI accelerator, from the board to the multiplier.', 'Anatomie d’un accélérateur IA, de la carte au multiplieur.'),
-    lede: t('What an AI accelerator does, level by level: the board and its four water-cooled chips, the package and its stacks of memory, the floorplan of the chip, the grid where numbers advance in waves, and a single compute cell. Followed through one matrix multiplication in a Google TPU v4, with a drawing at each level.', 'Ce que fait un accélérateur IA, niveau par niveau : la carte et ses quatre puces refroidies par eau, le boîtier et ses piles de mémoire, le plan de la puce, la grille où les nombres avancent par vagues, et une seule case de calcul. Suivi à travers une multiplication de matrices dans un Google TPU v4, avec un dessin à chaque niveau.'),
-    journeyTitle: t('One matrix multiplication, from the board to the multiplier', 'Une multiplication de matrices, de la carte au multiplieur'),
+    title: t('Anatomy of USB and Thunderbolt, from the plug to the first byte.', 'Anatomie de l’USB et du Thunderbolt, de la fiche au premier octet.'),
+    lede: t('What happens when a drive is plugged into a USB-C port, level by level: the plug and the opened drive, the 24 contacts, the wire that switches the power on, the shielded pairs in the cable, then the controller and the memory of the laptop. Followed through one external SSD, from the first contact to the first byte copied, with a drawing at each level.', 'Ce qui se passe quand on branche un disque sur un port USB-C, niveau par niveau : la fiche et le disque ouvert, les 24 contacts, le fil qui fait venir le courant, les paires blindées du câble, puis le contrôleur et la mémoire du portable. Suivi à travers un SSD externe, du premier contact au premier octet copié, avec un dessin à chaque niveau.'),
+    journeyTitle: t('One external drive, from the plug to the first byte', 'Un disque externe, de la fiche au premier octet'),
     catalogTitle: t('Every part', 'Toutes les pièces'),
-    catalogIntro: t('One card per part or idea, by family: what it is, how it works, its part in the multiplication, what is inside, a few orders of magnitude and what it is linked to.', 'Une fiche par pièce ou idée, par famille : ce que c’est, comment ça marche, son rôle dans la multiplication, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi c’est relié.'),
-    focus: t('For this multiplication', 'Pour cette multiplication'),
+    catalogIntro: t('One card per part or idea, by family: what it is, how it works, its part in this plug-in, what is inside, a few orders of magnitude and what it is linked to.', 'Une fiche par pièce ou idée, par famille : ce que c’est, comment ça marche, son rôle dans ce branchement, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi c’est relié.'),
+    focus: t('For this drive', 'Pour ce disque'),
     inside: t('Inside', 'Dedans'),
     numbers: t('Orders of magnitude', 'Ordres de grandeur'),
     links: t('Linked to', 'Relié à'),

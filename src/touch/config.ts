@@ -1,27 +1,25 @@
-// The AI accelerator anatomy page's words: titles, families, the map from the board to a single multiplier,
-// and how the page was made.
+// The touchscreen anatomy page's words: titles, families and the small labels of the parts,
+// from the fingertip on the glass to the button that reacts.
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
-  { id: 'board', color: '#f2c46d', name: ['The board and the cluster', 'La carte et la grappe'], line: ['Four chips, water, power and links.', 'Quatre puces, de l’eau, du courant et des liens.'] },
-  { id: 'package', color: '#ff8fab', name: ['The package', 'Le boîtier'], line: ['One compute chip and its memory, side by side.', 'Une puce de calcul et sa mémoire, côte à côte.'] },
-  { id: 'chip', color: '#a9abff', name: ['The blocks of the chip', 'Les blocs de la puce'], line: ['Memories, wires, cores and the great grids.', 'Des mémoires, des fils, des cœurs et de grandes grilles.'] },
-  { id: 'array', color: '#82e9ff', name: ['The systolic array', 'Le réseau systolique'], line: ['How numbers cross the grid, beat by beat.', 'Comment les nombres traversent la grille, battement par battement.'] },
-  { id: 'cell', color: '#5fe0b5', name: ['The compute cell', 'La case de calcul'], line: ['A multiplier, an adder and a few registers.', 'Un multiplieur, un additionneur et quelques registres.'] },
-  { id: 'numbers', color: '#d0a8ff', name: ['Numbers and their price', 'Les nombres et leur prix'], line: ['Short formats, energy, advertised rates.', 'Formats courts, énergie, débits annoncés.'] },
-  { id: 'family', color: '#c9d1e8', name: ['Around the accelerator', 'Autour de l’accélérateur'], line: ['The operation, the compiler and the cousins.', 'L’opération, le compilateur et les cousins.'] },
+  { id: 'stack', color: '#f2c46d', name: ['The opened phone', 'Le téléphone ouvert'], line: ['Glass, display, ribbon and board, one under the other.', 'Verre, écran, ruban et carte, l’un sous l’autre.'] },
+  { id: 'grid', color: '#82e9ff', name: ['The electrode grid', 'La grille d’électrodes'], line: ['52 invisible lines, 576 crossings.', '52 lignes invisibles, 576 croisements.'] },
+  { id: 'field', color: '#ff8fab', name: ['The field and the finger', 'Le champ et le doigt'], line: ['A tenth of a picofarad, and where it goes.', 'Un dixième de picofarad, et où il passe.'] },
+  { id: 'controller', color: '#5fe0b5', name: ['Inside the touch chip', 'Dans la puce tactile'], line: ['From an electrical charge to a position.', 'D’une charge électrique à une position.'] },
+  { id: 'noise', color: '#ffb27a', name: ['What misleads the measurement', 'Ce qui trompe la mesure'], line: ['Picture, charger, rain, palm and gloves.', 'Image, chargeur, pluie, paume et gants.'] },
+  { id: 'system', color: '#d0a8ff', name: ['From the message to the picture', 'Du message à l’image'], line: ['Driver, app, frames and a kick from the motor.', 'Pilote, application, images et secousse du moteur.'] },
+  { id: 'variants', color: '#c9d1e8', name: ['Other touch surfaces', 'Les autres surfaces tactiles'], line: ['Pens, resistive films, touchpads, fingerprints.', 'Stylets, films résistifs, pavés, empreintes.'] },
 ]
 
 // the small label beside a part's name in the list
 export const LABELS: Record<string, string> = {
-  'accelerator-board': 'TPU v4', 'host-link': 'PCIe ×16', 'power-stages': 'VRM', 'ici-link': 'ICI', pod: '4 096', 'compute-die': '7 nm',
-  'hbm-stack': 'HBM', 'micro-bump': '55 µm', 'common-memory': 'CMEM', 'tensor-dma': 'DMA', tensorcore: '×2', 'vector-memory': 'VMEM',
-  sequencer: 'VLIW', 'matrix-unit': 'MXU', 'vector-unit': '128', 'systolic-array': '128 × 128', 'weight-loading': 'W', 'input-skew': 'X',
-  'partial-sum': 'Σ', accumulators: 'Y', utilization: '%', 'mac-cell': 'MAC', 'small-multiplier': '8 × 8', 'wide-adder': 'FP32',
-  bfloat16: 'BF16', 'int8-quantization': 'INT8', 'energy-per-operation': 'pJ', 'peak-throughput': 'TFLOPS', 'matrix-multiplication': 'Y = X × W', 'xla-compiler': 'XLA',
-  'gpu-comparison': 'GPU', 'laptop-npu': 'NPU', 'tpu-generations': 'v1 → 8',
+  'cover-glass': '0.6 mm', encapsulation: '10 µm', 'oled-panel': '120 Hz', 'touch-flex': 'FPC', 'touch-layer': '16 × 36', 'transmit-line': 'TX', 'receive-line': 'RX',
+  'diamond-pattern': '≈ 4 mm', 'metal-mesh': '4 µm', 'border-traces': '52', 'mutual-capacitance': '1 pF', fingertip: '8 mm', 'body-return': '100 pF', 'panel-capacitance': '100 pF',
+  'touch-controller': 'ARM', 'drive-signal': '300 kHz', 'touch-adc': '12 bits', baseline: '− 209', 'heat-map': '3 × 3', centroid: '±', 'finger-tracking': '10',
+  'scan-rate': '240 Hz', 'touch-interrupt': 'SPI', 'hit-test': 'x, y', 'frame-drawing': '8.3 ms', 'latency-budget': '≈ 39 ms', 'haptic-motor': 'LRA', 'under-display-fingerprint': '8 × 8 mm',
 }
 
 export const touchConfig: DocConfig = { page: 'hardware/touch', prefix: 'touch', families: FAMILIES, labels: LABELS, words: (lang) => touchWords(lang) }
@@ -29,12 +27,12 @@ export const touchConfig: DocConfig = { page: 'hardware/touch', prefix: 'touch',
 export function touchWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
-    title: t('Anatomy of an AI accelerator, from the board to the multiplier.', 'Anatomie d’un accélérateur IA, de la carte au multiplieur.'),
-    lede: t('What an AI accelerator does, level by level: the board and its four water-cooled chips, the package and its stacks of memory, the floorplan of the chip, the grid where numbers advance in waves, and a single compute cell. Followed through one matrix multiplication in a Google TPU v4, with a drawing at each level.', 'Ce que fait un accélérateur IA, niveau par niveau : la carte et ses quatre puces refroidies par eau, le boîtier et ses piles de mémoire, le plan de la puce, la grille où les nombres avancent par vagues, et une seule case de calcul. Suivi à travers une multiplication de matrices dans un Google TPU v4, avec un dessin à chaque niveau.'),
-    journeyTitle: t('One matrix multiplication, from the board to the multiplier', 'Une multiplication de matrices, de la carte au multiplieur'),
+    title: t('Anatomy of a touchscreen, from the finger to the button.', 'Anatomie d’un écran tactile, du doigt au bouton.'),
+    lede: t('What happens in a phone when a finger touches the screen, level by level: the glass and the layers beneath it, a grid of invisible electrodes, the electric field between two of them, the chip that measures it, then the app and the picture. Followed through one tap on a play button, with a drawing at each level.', 'Ce qui se passe dans un téléphone quand un doigt touche l’écran, niveau par niveau : le verre et ce qu’il y a dessous, une grille d’électrodes invisibles, le champ électrique entre deux d’entre elles, la puce qui le mesure, puis l’application et l’image. Suivi à travers un seul appui sur un bouton lecture, avec un dessin à chaque niveau.'),
+    journeyTitle: t('One tap, from the finger to the button', 'Un appui, du doigt au bouton'),
     catalogTitle: t('Every part', 'Toutes les pièces'),
-    catalogIntro: t('One card per part or idea, by family: what it is, how it works, its part in the multiplication, what is inside, a few orders of magnitude and what it is linked to.', 'Une fiche par pièce ou idée, par famille : ce que c’est, comment ça marche, son rôle dans la multiplication, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi c’est relié.'),
-    focus: t('For this multiplication', 'Pour cette multiplication'),
+    catalogIntro: t('One card per part or idea, by family: what it is, how it works, its part in the tap, what is inside, a few orders of magnitude and what it is linked to.', 'Une fiche par pièce ou idée, par famille : ce que c’est, comment ça marche, son rôle dans l’appui, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi c’est relié.'),
+    focus: t('For this tap', 'Pour cet appui'),
     inside: t('Inside', 'Dedans'),
     numbers: t('Orders of magnitude', 'Ordres de grandeur'),
     links: t('Linked to', 'Relié à'),
