@@ -4,721 +4,2968 @@
    "id": "m2-module",
    "family": "module",
    "name": "Carte M.2 2280",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite carte, longue comme un doigt, qui porte toutes les puces du SSD et se visse à plat sur la carte mère.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Son nom donne ses dimensions : 22 mm de large, 80 mm de long. À un bout, des contacts dorés entrent dans le connecteur ; à l'autre, une encoche en demi-lune reçoit la vis qui tient la carte et relie sa masse à celle de la carte mère. Entre les deux, on trouve presque toujours le même ordre : le contrôleur et ses régulateurs près du connecteur, la DRAM à côté, puis les boîtiers de flash.",
+    "La carte est un circuit imprimé de plusieurs couches de cuivre. Certaines portent les signaux, d'autres sont des plans de masse et d'alimentation. Les paires PCI Express sont les pistes les plus délicates : elles doivent rester courtes, avec une impédance constante, d'où la place du contrôleur près du bord. Les canaux de flash partent de l'autre côté du contrôleur vers les boîtiers. Des dizaines de condensateurs minuscules entourent chaque puce pour absorber ses appels de courant.",
+    "M.2 décrit une forme et un connecteur, sans rien dire de la vitesse. La même carte peut parler NVMe sur PCI Express ou, sur des modèles plus anciens, SATA. D'autres longueurs existent : 2230 dans les consoles portables et certains ordinateurs fins, 2242, et 22110 surtout dans les serveurs, où la place en plus sert souvent aux condensateurs de secours."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 4 Kio parcourent cette carte d'un bout à l'autre : ils entrent par les contacts dorés, s'arrêtent dans le contrôleur, puis repartent vers l'un des deux boîtiers de flash. Ce trajet ne fait que quelques centimètres.",
+   "avoid": "Une si petite carte laisse peu de place à la flash et peu de surface pour évacuer la chaleur. Une carte double face peut ne pas entrer dans un portable très mince, et un emplacement M.2 ne dit pas à lui seul s'il accepte le NVMe, le SATA ou les deux.",
+   "inside": [
+    "Circuit imprimé à plusieurs couches de cuivre",
+    "Contacts dorés au bord",
+    "Contrôleur, DRAM et boîtiers de flash",
+    "Régulateurs, inductances et condensateurs",
+    "Encoche de fixation, reliée à la masse",
+    "Étiquette, parfois doublée de cuivre"
+   ],
+   "numbers": [
+    {
+     "k": "Dimensions d'une carte 2280",
+     "v": "22 × 80 mm"
+    },
+    {
+     "k": "Épaisseur du circuit imprimé",
+     "v": "≈ 0,8 mm"
+    },
+    {
+     "k": "Masse sans radiateur",
+     "v": "≈ 6 à 10 g"
+    },
+    {
+     "k": "Capacité en 2280",
+     "v": "≈ 250 Go à 8 To (TLC et QLC, modèles PCIe 3.0 à 5.0)"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "controller",
+    "nand-package",
+    "dram-cache",
+    "power-supply",
+    "thermal"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware/motherboard:m2-slot"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Samsung 990 Pro : 2280, contrôleur, DRAM et flash sur une seule face en 1 To",
+    "WD Black SN770M : format 2230, pour les consoles portables",
+    "Micron 7450 : SSD de serveur proposé notamment en M.2 2280 et 22110"
+   ],
+   "myth": "« M.2 veut dire rapide » → M.2 est un format. Un SSD M.2 en SATA plafonne vers 550 Mo/s, comme un SSD 2,5 pouces.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification »",
+    "Rino Micheloni et al., « Inside Solid State Drives (SSDs) », Springer",
+    "TechPowerUp, base de données des SSD, avec photos des cartes"
+   ]
   },
   {
    "id": "edge-connector",
    "family": "module",
    "name": "Connecteur M.2",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La rangée de contacts dorés au bout de la carte : tout ce qui entre dans le SSD ou en sort, données et courant, passe par là.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Ce connecteur n'a pas de pièce mâle : c'est le bord du circuit imprimé lui-même, avec des pastilles de cuivre dorées sur ses deux faces. Dans l'emplacement de la carte mère, de petites lames de métal font ressort et appuient dessus. L'or ne sert pas à conduire mieux que le cuivre : il ne s'oxyde pas, et le contact reste bon pendant des années.",
+    "Le format compte 75 positions, espacées de 0,5 mm sur chaque face. Une encoche, la clé M, en supprime huit et laisse 67 contacts. Huit paires de contacts portent les quatre voies PCI Express, quatre paires pour émettre et quatre pour recevoir, séparées par des masses. Une autre paire apporte l'horloge de référence à 100 MHz. Neuf contacts amènent le 3,3 V. Il reste quelques signaux lents : PERST# pour la remise à zéro, CLKREQ# pour demander l'horloge, et une broche qui indique si la carte est en SATA ou en PCI Express.",
+    "La clé empêche d'insérer une carte dans un emplacement prévu pour autre chose. La clé M correspond à quatre voies, la clé B à deux voies au plus ou au SATA. Certaines cartes portent les deux encoches pour entrer partout, au prix de deux voies en moins."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 4 Kio arrivent ici sous forme de tensions rapides, réparties sur les quatre paires de réception. À la vitesse du PCIe 4.0 ×4, ils passent en environ une demi-microseconde.",
+   "avoid": "Ce connecteur est fait pour être branché quelques dizaines de fois, pas tous les jours. Il n'est pas prévu pour un retrait sous tension. Un contact sale ou une carte mal enfoncée peut faire retomber le lien à moins de voies ou à une génération plus lente, sans message d'erreur visible.",
+   "inside": [
+    "Pastilles dorées sur les deux faces",
+    "Encoche de clé M",
+    "Huit paires pour les données, une pour l'horloge",
+    "Contacts de 3,3 V et de masse",
+    "Signaux de service : PERST#, CLKREQ#"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts avec la clé M",
+     "v": "67, sur 75 positions"
+    },
+    {
+     "k": "Pas entre deux contacts d'une face",
+     "v": "0,5 mm"
+    },
+    {
+     "k": "Courant par contact",
+     "v": "≈ 0,5 A, soit ≈ 15 W au plus pour les neuf contacts de 3,3 V"
+    },
+    {
+     "k": "Branchements prévus",
+     "v": "≈ 25 à 60 selon le connecteur"
+    }
+   ],
+   "links": [
+    "m2-module",
+    "pcie-link",
+    "power-supply",
+    "controller"
+   ],
+   "xref": [
+    "hardware/motherboard:m2-slot",
+    "hardware/motherboard:differential-pair",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Clé M : presque tous les SSD NVMe ×4, comme le Samsung 990 Pro ou le WD Black SN850X",
+    "Clés B et M ensemble : SSD M.2 SATA, comme le Crucial MX500 en M.2",
+    "Clé E : emplacement des cartes Wi-Fi, incompatible avec un SSD",
+    "Amphenol, JAE et TE Connectivity : fabricants de connecteurs M.2"
+   ],
+   "myth": "« Si la carte entre, elle fonctionne » → une carte SATA à deux encoches entre dans un emplacement de clé M qui ne gère que le PCI Express, et elle n'y est pas détectée.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification », chapitre sur les brochages",
+    "Fiches techniques des connecteurs M.2 d'Amphenol, de JAE et de TE Connectivity"
+   ]
   },
   {
    "id": "power-supply",
    "family": "module",
    "name": "Alimentation du SSD",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les petits circuits qui transforment l'unique tension reçue de la carte mère en toutes celles dont les puces du SSD ont besoin.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une seule tension arrive par le connecteur : 3,3 V. Or le cœur logique du contrôleur travaille sous 1 V, la DRAM un peu au-dessus de 1 V, et la flash demande à la fois une tension basse pour ses entrées-sorties et 2,5 à 3,3 V pour sa matrice. Une puce de gestion d'alimentation, ou quelques régulateurs séparés, fabrique ces rails.",
+    "Les principaux sont des convertisseurs à découpage. Deux transistors relient une petite inductance tantôt au 3,3 V, tantôt à la masse, un à plusieurs millions de fois par seconde. L'inductance et des condensateurs lissent ces créneaux en une tension stable, réglée par la proportion de temps passée côté 3,3 V. La perte est d'environ un dixième, alors qu'un régulateur linéaire gaspillerait en chaleur toute la différence de tension. Les rails doivent aussi monter dans un ordre précis, sinon les puces démarrent mal.",
+    "Au repos, tout l'enjeu est de couper. Le NVMe définit des états d'alimentation que le SSD annonce avec leur consommation et leur temps de réveil. Après un moment sans commande, il passe seul dans un état plus profond, éteint une partie du contrôleur et endort le lien PCI Express. Dans un portable, cela compte plus que la consommation en pointe."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant l'écriture des 4 Kio, le contrôleur, le lien et une puce de flash tirent leur courant en même temps. Ce sont ces régulateurs, et les condensateurs autour, qui empêchent les tensions de s'affaisser.",
+   "avoid": "Le 3,3 V n'a que quelques pour cent de tolérance : une carte mère ou un boîtier USB qui l'alimente mal provoque des déconnexions sous charge. Les états de veille profonds, eux, ajoutent un délai de réveil à la première commande, et des incompatibilités entre firmware et système ont déjà fait disparaître des disques au réveil.",
+   "inside": [
+    "Entrée 3,3 V et filtrage",
+    "Puce de gestion d'alimentation",
+    "Convertisseurs à découpage et inductances",
+    "Condensateurs de sortie et de découplage",
+    "Séquence de mise sous tension",
+    "États d'alimentation NVMe"
+   ],
+   "numbers": [
+    {
+     "k": "Tension d'entrée en M.2",
+     "v": "3,3 V ± 5 %"
+    },
+    {
+     "k": "Puissance en écriture",
+     "v": "≈ 5 à 7 W (PCIe 4.0), ≈ 7 à 12 W (PCIe 5.0)"
+    },
+    {
+     "k": "Veille profonde",
+     "v": "≈ 2 à 10 mW, lien endormi"
+    },
+    {
+     "k": "Tension du cœur du contrôleur",
+     "v": "≈ 0,8 à 0,9 V"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "power-loss-protection",
+    "thermal",
+    "charge-pump",
+    "controller",
+    "dram-cache"
+   ],
+   "xref": [
+    "hardware/cpu:power-delivery",
+    "hardware/motherboard:inductor",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 To : ≈ 5 W en écriture, 50 mW au repos, 5 mW en veille L1.2 selon sa fiche technique",
+    "SSD de serveur U.2 : alimentés en 12 V, et autour de 15 à 25 W",
+    "Linux : `nvme id-ctrl` affiche les états d'alimentation annoncés par le SSD"
+   ],
+   "myth": "« Un SSD ne consomme presque rien » → au repos, oui. En écriture soutenue, un M.2 rapide consomme plus qu'un disque dur de portable, et autant qu'un disque dur de bureau.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification », section sur la gestion de l'alimentation",
+    "Fiche technique du Samsung NVMe SSD 990 PRO",
+    "Robert W. Erickson et Dragan Maksimović, « Fundamentals of Power Electronics »"
+   ]
   },
   {
    "id": "power-loss-protection",
    "family": "module",
    "name": "Protection contre les coupures",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une réserve d'énergie sur la carte, qui laisse au SSD le temps de ranger ce qu'il tient en mémoire quand le courant s'arrête.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À tout instant, un SSD garde dans des mémoires volatiles des données déjà déclarées écrites et une partie de sa table de correspondance pas encore recopiée dans la flash. Une coupure efface les deux. Programmer une page prend de quelques centaines de microsecondes à quelques millisecondes : il faut donc de l'énergie pour finir.",
+    "Sur un SSD de serveur, une rangée de condensateurs au tantale ou en polymère se charge à la mise sous tension, souvent à une tension plus haute que l'entrée, car l'énergie stockée croît avec le carré de la tension. Un circuit surveille l'alimentation. Dès qu'elle passe sous un seuil, il isole la carte pour que l'énergie ne reparte pas vers la carte mère, bascule sur les condensateurs et prévient le firmware. Celui-ci refuse toute nouvelle commande, coupe le superflu, vide ses tampons en mode SLC, plus rapide, et note où il en est.",
+    "Un SSD grand public n'a en général que des protections logicielles. Son firmware tient un journal des changements de la table et, au redémarrage, relit les dernières pages écrites pour la reconstruire. Le disque reste cohérent, mais les écritures non vidées sont perdues, ce que la norme autorise. D'où la commande `Flush`, dont les bases de données et les systèmes de fichiers se servent aux moments importants."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand le PC reçoit « c'est fait », les 4 Kio ne sont que dans un tampon. Avec des condensateurs, ils arriveront dans la flash même si la prise est arrachée à cet instant. Sans eux, seule une commande `Flush` terminée le garantit.",
+   "avoid": "Les condensateurs prennent de la place, coûtent de l'argent et vieillissent, surtout au chaud : le firmware les teste régulièrement. Ils protègent ce que le SSD a reçu, pas ce qui attend encore dans la RAM du PC.",
+   "inside": [
+    "Rangée de condensateurs au tantale ou en polymère",
+    "Convertisseur qui les charge",
+    "Détecteur de baisse de tension",
+    "Interrupteur qui isole l'entrée",
+    "Routine d'urgence du firmware",
+    "Journal relu au redémarrage"
+   ],
+   "numbers": [
+    {
+     "k": "Temps gagné sur un SSD de serveur",
+     "v": "quelques ms à quelques dizaines de ms"
+    },
+    {
+     "k": "Énergie pour tenir 10 ms à 10 W",
+     "v": "0,1 J"
+    },
+    {
+     "k": "Durée d'une commande `Flush` sans condensateurs",
+     "v": "≈ 0,5 à 5 ms selon le SSD grand public"
+    },
+    {
+     "k": "La même avec condensateurs",
+     "v": "quelques dizaines de µs ou moins"
+    }
+   ],
+   "links": [
+    "power-supply",
+    "write-buffer",
+    "dram-cache",
+    "mapping-table",
+    "nvme",
+    "firmware"
+   ],
+   "xref": [
+    "hardware:ups",
+    "hardware:server",
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Micron 7450 et Samsung PM9A3 : SSD de serveur avec condensateurs",
+    "Kingston DC2000B : M.2 2280 avec condensateurs, pour le démarrage des serveurs",
+    "Samsung 990 Pro, WD Black SN850X : SSD grand public, sans cette réserve"
+   ],
+   "myth": "« Avec un journal, mon système de fichiers ne craint rien » → le journal suppose que le SSD a vraiment écrit ce qu'il a confirmé après un `Flush`. Des tests ont montré que certains modèles ne le faisaient pas toujours.",
+   "further": [
+    "Zheng et al., « Understanding the Robustness of SSDs under Power Fault », FAST 2013",
+    "Micron, livre blanc sur la protection des SSD contre les coupures de courant",
+    "Samsung, livre blanc « Power loss protection » du SSD 845DC"
+   ]
   },
   {
    "id": "thermal",
    "family": "module",
    "name": "Chaleur et bridage",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Comment la chaleur quitte une carte minuscule sans ventilateur, et ce que fait le SSD quand elle n'en sort pas assez vite.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un SSD rapide dissipe plusieurs watts, dont la plus grande partie dans le contrôleur : ses circuits PCI Express, ses décodeurs correcteurs d'erreurs et ses cœurs tournent à plein sur environ un centimètre carré. La flash chauffe moins, mais elle est posée sur le même circuit imprimé, à quelques centimètres.",
+    "La chaleur sort par deux chemins. Vers le bas, par les billes de soudure et les plans de cuivre de la carte, jusqu'à la vis et au connecteur. Vers le haut, par le dessus du boîtier, puis une étiquette doublée de cuivre ou un tampon souple et un radiateur, puis l'air. Un radiateur ajoute surtout de la masse à chauffer et de la surface : il retarde la montée, et ne la règle durablement que si l'air circule.",
+    "Des capteurs, dans le contrôleur et souvent près de la flash, donnent une température composite que le système peut lire. Le SSD annonce deux seuils, un d'avertissement et un critique. À l'approche du premier, le firmware bride : il baisse des fréquences ou insère des pauses entre les opérations de flash. Le débit descend par paliers, puis remonte quand la puce refroidit. Au-delà du second, il peut s'arrêter pour éviter les dégâts."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Une écriture isolée de 4 Kio ne chauffe rien de mesurable. Répétée des millions de fois pendant une grosse copie, elle fait monter le contrôleur jusqu'au bridage, et chaque écriture attend alors un peu plus longtemps.",
+   "avoid": "La flash a deux exigences contraires : la chaleur aide un peu l'écriture, mais accélère la fuite des charges une fois les données posées. Refroidir à l'excès n'apporte rien. Un radiateur mal posé, ou dont le film plastique n'a pas été retiré, peut faire pire que pas de radiateur.",
+   "inside": [
+    "Contrôleur, principale source de chaleur",
+    "Plans de cuivre de la carte",
+    "Étiquette conductrice ou radiateur, avec tampon thermique",
+    "Capteurs de température",
+    "Seuils d'avertissement et critique",
+    "Paliers de bridage dans le firmware"
+   ],
+   "numbers": [
+    {
+     "k": "Début du bridage",
+     "v": "≈ 70 à 85 °C selon le modèle et le capteur"
+    },
+    {
+     "k": "Plage de fonctionnement annoncée",
+     "v": "0 à 70 °C sur la plupart des SSD grand public"
+    },
+    {
+     "k": "Puissance à évacuer en charge",
+     "v": "≈ 5 à 7 W (PCIe 4.0), ≈ 7 à 12 W (PCIe 5.0)"
+    },
+    {
+     "k": "Température au repos",
+     "v": "≈ 30 à 50 °C dans un PC de bureau"
+    }
+   ],
+   "links": [
+    "controller",
+    "m2-module",
+    "power-supply",
+    "firmware",
+    "retention",
+    "nand-package"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware/cpu:thermal"
+   ],
+   "layers": [
+    "physics",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 990 Pro : contrôleur recouvert de nickel et étiquette qui étale la chaleur, version avec radiateur en option",
+    "Crucial T700 (PCIe 5.0) : vendu avec ou sans radiateur, mais prévu pour en avoir un",
+    "PlayStation 5 : Sony demande un radiateur ou une plaque sur le SSD M.2 ajouté",
+    "Linux : `nvme smart-log` affiche la température et le temps passé au-dessus des seuils"
+   ],
+   "myth": "« Il faut garder son SSD le plus froid possible » → un SSD à 50 °C en charge est dans sa zone normale. Seul le passage au-dessus des seuils réduit les performances.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification », sections sur la température et le « Host Controlled Thermal Management »",
+    "JEDEC JESD218, exigences d'endurance et de rétention des SSD",
+    "Tom's Hardware et TechPowerUp, tests de bridage thermique de SSD M.2"
+   ]
   },
   {
    "id": "dram-cache",
    "family": "module",
    "name": "DRAM du SSD",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une puce de mémoire vive posée à côté du contrôleur, où il garde surtout le plan qui dit où se trouve chaque donnée dans la flash.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est de la DRAM ordinaire, de la famille basse consommation des téléphones, soudée près du contrôleur et reliée à lui par son propre bus. Le PC ne la voit pas et ne peut pas s'en servir : elle appartient au firmware.",
+    "Son occupant principal est la table de correspondance. À raison de 4 octets par bloc de 4 Kio, elle pèse un millième de la capacité : environ 1 Go pour 1 To. La lire en DRAM prend une centaine de nanosecondes ; aller chercher le même morceau de table dans la flash prend plusieurs dizaines de microsecondes, avant même de lire la donnée. Pour des accès dispersés sur tout le disque, cette différence peut doubler le temps de réponse.",
+    "La table vit aussi dans la flash, sinon elle disparaîtrait à chaque arrêt. Le firmware charge ses morceaux au démarrage ou à la demande, les modifie en DRAM, et recopie régulièrement ce qui a changé, avec un journal pour les dernières modifications. Selon les modèles, la DRAM garde aussi des compteurs d'usure et des données en transit. Les SSD économiques s'en passent et combinent une petite SRAM interne avec un peu de RAM du PC."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Au moment de ranger les 4 Kio, le firmware modifie ici une seule entrée de 4 octets : l'adresse demandée pointe désormais vers la nouvelle page. La copie de cette entrée dans la flash viendra plus tard, groupée avec d'autres.",
+   "avoid": "Cette puce coûte de l'argent, de la place et un peu de courant, car il faut la rafraîchir en permanence. Son contenu disparaît à la coupure. Pour un usage de bureau, où l'on travaille sur quelques dizaines de gigaoctets à la fois, son absence se remarque peu ; pour une base de données étalée sur tout le disque, beaucoup plus.",
+   "inside": [
+    "Table de correspondance",
+    "Liste des morceaux modifiés à recopier",
+    "Compteurs et état des blocs",
+    "Parfois, données en transit",
+    "Bus dédié vers le contrôleur"
+   ],
+   "numbers": [
+    {
+     "k": "Taille habituelle",
+     "v": "≈ 1 Go par To de flash"
+    },
+    {
+     "k": "Accès à la DRAM",
+     "v": "≈ 100 ns"
+    },
+    {
+     "k": "Lecture d'une page de TLC, pour comparer",
+     "v": "≈ 40 à 100 µs"
+    },
+    {
+     "k": "Bloc couvert par une entrée",
+     "v": "4 Kio pour 4 octets"
+    }
+   ],
+   "links": [
+    "mapping-table",
+    "host-memory-buffer",
+    "controller",
+    "ftl",
+    "write-buffer",
+    "power-loss-protection"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/ram:dram-chip",
+    "hardware/ram:refresh"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 To : 1 Go de LPDDR4",
+    "WD Black SN850X et SK hynix Platinum P41 : SSD PCIe 4.0 avec DRAM",
+    "WD Black SN770 et Samsung 990 EVO Plus : sans DRAM, avec mémoire empruntée au PC"
+   ],
+   "myth": "« La DRAM du SSD garde mes fichiers pour les relire plus vite » → elle contient surtout la table des adresses. C'est le système d'exploitation qui garde les fichiers récents, dans la RAM du PC.",
+   "further": [
+    "Gupta et al., « DFTL: A Flash Translation Layer Employing Demand-based Selective Caching of Page-level Address Mappings », ASPLOS 2009",
+    "Rino Micheloni et al., « Inside Solid State Drives (SSDs) », Springer",
+    "Arpaci-Dusseau, « Operating Systems: Three Easy Pieces », chapitre sur les SSD"
+   ]
   },
   {
    "id": "nvme",
    "family": "protocol",
    "name": "NVMe",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le langage commun entre le système d'exploitation et le SSD : quelles commandes existent, où les déposer, comment la réponse revient.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Avant lui, les SSD parlaient AHCI, une interface pensée pour les disques durs SATA : une seule file de 32 commandes, et plusieurs accès lents aux registres pour chacune. C'était sans importance devant un bras mécanique qui met des millisecondes à bouger, mais trop lourd pour de la flash. Le NVMe, publié en 2011, part du principe que le disque est branché directement en PCI Express et qu'il sait faire beaucoup de choses à la fois.",
+    "L'essentiel tient en peu de pièces. Le pilote prépare en RAM des files de commandes et des files de réponses. Une commande fait 64 octets : un code d'opération, un espace de noms, l'adresse du premier bloc, le nombre de blocs, et l'endroit de la RAM où sont les données. Une réponse en fait 16. Trois commandes suffisent au quotidien : `Read`, `Write` et `Flush`. Une file à part sert à l'administration : identifier le disque, créer des files, lire son état de santé, changer le firmware.",
+    "Le disque se présente comme un ou plusieurs espaces de noms, c'est-à-dire des suites de blocs numérotés de 512 octets ou 4 Kio. Rien n'y parle de pages, de blocs à effacer ou d'usure : le NVMe garde cette fiction du disque simple, et laisse la flash au contrôleur. Comme l'interface est normalisée, un seul pilote fourni avec le système suffit pour toutes les marques."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre demande devient une commande `Write` de 64 octets : écrire 4 Kio à partir de tel bloc, les données sont à telle adresse de la RAM. La réponse de 16 octets arrive environ 10 à 20 µs plus tard.",
+   "avoid": "Cette interface cache la flash, et c'est aussi son défaut : le système ne sait pas quand le SSD fait le ménage, et le SSD ne sait pas quelles données vont ensemble. Des extensions, comme les espaces de noms par zones, laissent le système gérer une partie du placement, surtout dans les centres de données.",
+   "inside": [
+    "Commandes de 64 octets, réponses de 16",
+    "Files d'administration et d'entrées-sorties",
+    "Registres du contrôleur, dont les sonnettes",
+    "Espaces de noms et blocs numérotés",
+    "Journaux d'état de santé",
+    "Variantes sur réseau : RDMA, TCP, Fibre Channel"
+   ],
+   "numbers": [
+    {
+     "k": "Commande et réponse",
+     "v": "64 et 16 octets"
+    },
+    {
+     "k": "Files et profondeur permises",
+     "v": "jusqu'à 65 535 files de 65 536 entrées, contre une de 32 en AHCI"
+    },
+    {
+     "k": "Latence d'une petite écriture vue du PC",
+     "v": "≈ 10 à 20 µs (SSD PCIe 4.0 grand public)"
+    },
+    {
+     "k": "Opérations par seconde de 4 Kio, en pointe",
+     "v": "≈ 1 à 1,5 million (PCIe 4.0), ≈ 2 millions et plus (PCIe 5.0)"
+    }
+   ],
+   "links": [
+    "queues",
+    "doorbell",
+    "dma",
+    "pcie-link",
+    "trim",
+    "controller"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:sata",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Linux : pilote `nvme` du noyau et outil `nvme-cli`",
+    "Windows : pilote `stornvme.sys` fourni avec le système",
+    "Samsung 990 Pro, WD Black SN850X, Crucial T700 : SSD NVMe grand public",
+    "AWS Nitro : les volumes EBS apparaissent comme des disques NVMe"
+   ],
+   "myth": "« NVMe et M.2, c'est la même chose » → le NVMe est un protocole, M.2 est une forme de carte. Il existe des SSD M.2 en SATA et des SSD NVMe en carte PCI Express ou en tiroir de serveur.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification » et « NVM Command Set Specification »",
+    "Bjørling et al., « Linux Block IO: Introducing Multi-queue SSD Access on Multi-core Systems », SYSTOR 2013",
+    "Code source de Linux, `drivers/nvme/host/`"
+   ]
   },
   {
    "id": "queues",
    "family": "protocol",
    "name": "Files de commandes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Des listes d'attente en mémoire : le système y dépose ses commandes, le SSD y répond, et aucun des deux n'attend l'autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Elles vont par deux. La file de soumission, notée SQ, reçoit les commandes ; la file de retour, notée CQ, reçoit les réponses. Toutes deux sont de simples tableaux dans la RAM du PC, utilisés en anneau : arrivé à la dernière case, on repart de la première. Un indice de tête et un indice de queue disent ce qui est à lire et ce qui est libre.",
+    "Le déroulé est le même à chaque fois. Le pilote écrit une commande de 64 octets dans la case suivante de la SQ, puis annonce la nouvelle queue par la sonnette. Le SSD lit la commande, la traite, écrit 16 octets dans la CQ et envoie une interruption. Comment le pilote reconnaît-il une réponse neuve ? À un bit de phase, que le SSD inverse à chaque tour de l'anneau : pas besoin de lire un registre lent. Les réponses reviennent dans le désordre, chacune avec le numéro de sa commande.",
+    "L'intérêt est double. Chaque cœur du processeur peut avoir sa paire de files, donc soumettre sans verrou partagé avec les autres. Et une file profonde donne du choix au contrôleur : avec trente-deux commandes en attente, il peut occuper plusieurs puces de flash à la fois ; avec une seule, la plupart restent inactives."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La commande qui décrit nos 4 Kio occupe une case de la file du cœur qui l'a envoyée. Quelques microsecondes après l'arrivée des données dans le tampon, une réponse de 16 octets apparaît dans la file de retour, et le cœur est interrompu.",
+   "avoid": "Une file très remplie augmente le débit, mais aussi l'attente de chaque commande. Les débits affichés sur les boîtes sont mesurés avec des dizaines ou des centaines de commandes en attente, alors qu'un PC de bureau en a le plus souvent une à quatre. L'ordre entre commandes n'est pas garanti : c'est au système d'attendre une réponse avant d'envoyer ce qui en dépend.",
+   "inside": [
+    "File de soumission, en anneau",
+    "File de retour, en anneau",
+    "Indices de tête et de queue",
+    "Bit de phase",
+    "Une interruption MSI-X par file",
+    "File d'administration séparée"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une case",
+     "v": "64 octets à l'aller, 16 au retour"
+    },
+    {
+     "k": "Profondeur par défaut sous Linux",
+     "v": "1 024 entrées, soit 64 Kio de commandes"
+    },
+    {
+     "k": "Nombre de files sur un PC",
+     "v": "une par cœur, plus celle d'administration"
+    },
+    {
+     "k": "Commandes en attente dans un usage de bureau",
+     "v": "≈ 1 à 4"
+    }
+   ],
+   "links": [
+    "nvme",
+    "doorbell",
+    "dma",
+    "controller",
+    "write-buffer"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:interrupt-controller",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Linux : files matérielles reliées aux cœurs par `blk-mq`",
+    "`io_uring` : même principe d'anneaux partagés, entre un programme et le noyau",
+    "`fio` : outil de mesure, où `iodepth` règle le nombre de commandes en attente",
+    "SPDK : pilote hors du noyau qui surveille la file de retour en boucle, sans interruption"
+   ],
+   "myth": "« Plus il y a de files, plus le SSD est rapide » → le nombre de files évite surtout que les cœurs se gênent. La vitesse vient du nombre de commandes en attente et de puces de flash capables de les traiter.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification », chapitre sur les files",
+    "Bjørling et al., « Linux Block IO: Introducing Multi-queue SSD Access on Multi-core Systems », SYSTOR 2013",
+    "Jens Axboe, « Efficient IO with io_uring »"
+   ]
   },
   {
    "id": "doorbell",
    "family": "protocol",
    "name": "Sonnette (doorbell)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit registre du SSD où le processeur écrit un numéro pour dire : il y a du nouveau dans la file.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le SSD ne surveille pas la RAM du PC. Quand le pilote y a déposé une commande, il faut le prévenir. Pour cela, le contrôleur expose des registres de 32 bits, visibles par le processeur comme de simples adresses mémoire. Il y en a deux par paire de files : un pour la queue de la file de soumission, un pour la tête de la file de retour.",
+    "Y écrire se fait avec une instruction d'écriture ordinaire, mais l'adresse n'est pas de la RAM : le processeur transforme l'écriture en un paquet PCI Express qui part vers le SSD. Le processeur n'attend pas d'accusé de réception, si bien que le geste lui coûte peu. La valeur écrite est le nouvel indice de queue. Le contrôleur la compare à l'ancienne et sait combien de commandes aller lire.",
+    "Deux précautions comptent. La commande doit être visible en RAM avant que la sonnette sonne : le pilote place une barrière mémoire entre les deux, sinon le SSD pourrait lire une case encore vide. Et puisque la valeur est un indice, on peut déposer dix commandes et ne sonner qu'une fois. La seconde sonnette marche dans l'autre sens : le pilote y indique jusqu'où il a lu les réponses, et le SSD peut réutiliser ces cases."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est le seul geste du processeur vers le SSD pour lancer l'écriture de nos 4 Kio : 4 octets écrits dans un registre. Il en fera un second, tout aussi bref, pour signaler qu'il a lu la réponse. Tout le reste, lire la commande, chercher les données, répondre, est à l'initiative du contrôleur.",
+   "avoid": "Lire un registre à travers PCI Express oblige le cœur à attendre l'aller-retour ; le pilote évite donc de le faire pour chaque commande. Dans une machine virtuelle, chaque sonnette peut provoquer une sortie vers l'hyperviseur, ce qui coûte bien plus que la commande elle-même : une extension du NVMe place alors une copie des sonnettes en mémoire partagée.",
+   "inside": [
+    "Registre de queue de la file de soumission",
+    "Registre de tête de la file de retour",
+    "Zone de registres rendue visible en mémoire",
+    "Barrière mémoire avant l'écriture",
+    "Regroupement de plusieurs commandes par sonnette"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une sonnette",
+     "v": "4 octets"
+    },
+    {
+     "k": "Sonnettes par paire de files",
+     "v": "2"
+    },
+    {
+     "k": "Position dans les registres du contrôleur",
+     "v": "à partir de l'octet 4 096"
+    },
+    {
+     "k": "Trajet jusqu'au SSD",
+     "v": "quelques centaines de ns"
+    }
+   ],
+   "links": [
+    "queues",
+    "nvme",
+    "pcie-link",
+    "controller",
+    "dma"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/cpu:load-store",
+    "hardware/motherboard:tlp"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Linux : `nvme_write_sq_db` dans le pilote NVMe",
+    "Cartes réseau et cartes graphiques : même mécanisme de sonnette pour leurs propres files",
+    "QEMU : prend en charge les sonnettes en mémoire partagée pour ses disques NVMe virtuels"
+   ],
+   "myth": "« Le processeur envoie la commande au SSD » → il la pose en RAM et sonne. C'est le SSD qui vient la chercher.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification », sections sur les registres et « Doorbell Buffer Config »",
+    "Code source de Linux, `drivers/nvme/host/pci.c`",
+    "Corbet, Rubini et Kroah-Hartman, « Linux Device Drivers », chapitre sur la communication avec le matériel"
+   ]
   },
   {
    "id": "pcie-link",
    "family": "protocol",
    "name": "Lien PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les quatre voies rapides qui relient le SSD au processeur, chacune capable d'envoyer et de recevoir en même temps.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une voie est faite de deux paires de fils : une dans chaque sens. Sur une paire, un bit se lit dans la différence de tension entre les deux fils, ce qui efface les parasites qui les touchent tous les deux. Le SSD utilise quatre voies, soit seize fils de données, et les octets sont distribués entre elles à tour de rôle.",
+    "À chaque bout, un circuit sérialiseur transforme des mots larges en un flot de bits, et l'inverse à l'arrivée. En PCIe 4.0, une voie transporte 16 milliards de bits par seconde. À cette cadence, la piste déforme le signal : l'émetteur accentue les transitions, le récepteur corrige, et les deux règlent ces corrections ensemble au démarrage, pendant l'entraînement du lien. C'est là aussi qu'ils se mettent d'accord sur la génération et le nombre de voies.",
+    "Au-dessus des bits circulent des paquets. Chacun a un en-tête, avec une adresse, jusqu'à quelques centaines d'octets de données, et un code de contrôle. Un paquet abîmé est renvoyé automatiquement, sans que le logiciel le sache. Dans un PC, l'emplacement M.2 principal est souvent relié directement au processeur ; les autres passent par le chipset, dont ils partagent la liaison."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le lien sert plusieurs fois pour une écriture : la sonnette descend, la lecture de la commande remonte puis redescend, les 4 Kio arrivent en 8 à 32 paquets, et la réponse repart. Les données seules occupent le lien environ 0,5 µs sur les 10 à 20 µs du total.",
+   "avoid": "Doubler la vitesse du lien ne double pas celle de l'usage courant. Il fixe le plafond des gros transferts séquentiels ; une petite lecture isolée attend surtout la flash. Un emplacement câblé en deux voies ou limité à une génération plus ancienne ramène le SSD à sa propre limite.",
+   "inside": [
+    "Quatre voies, deux paires par voie",
+    "Sérialiseurs et désérialiseurs aux deux bouts",
+    "Égalisation du signal",
+    "Entraînement du lien",
+    "Paquets avec en-tête et contrôle d'erreur",
+    "États de veille du lien, comme L1.2"
+   ],
+   "numbers": [
+    {
+     "k": "Débit brut ×4 par sens",
+     "v": "≈ 3,9 Go/s (3.0), ≈ 7,9 Go/s (4.0), ≈ 15,8 Go/s (5.0)"
+    },
+    {
+     "k": "Débit par voie en 4.0",
+     "v": "16 GT/s, codage 128b/130b"
+    },
+    {
+     "k": "Débit mesuré en 4.0 ×4",
+     "v": "≈ 7 à 7,5 Go/s en lecture séquentielle"
+    },
+    {
+     "k": "Passage de 4 Kio en 4.0 ×4",
+     "v": "≈ 0,5 µs"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "dma",
+    "nvme",
+    "controller",
+    "doorbell"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/cpu:io",
+    "hardware/motherboard:pcie-link",
+    "hardware/motherboard:serdes"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 Pro et WD Black SN850X : PCIe 4.0 ×4",
+    "Samsung 9100 Pro et Crucial T705 : PCIe 5.0 ×4, ≈ 14 à 15 Go/s en lecture",
+    "Linux : `lspci -vv` montre la vitesse et la largeur négociées, à la ligne `LnkSta`"
+   ],
+   "myth": "« Un SSD PCIe 5.0 fait démarrer le PC deux fois plus vite » → le démarrage enchaîne de petites lectures et du calcul. L'écart avec un bon SSD PCIe 4.0 ou même 3.0 y est faible.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification »",
+    "Mike Jackson et Ravi Budruk, « PCI Express Technology », MindShare",
+    "Neugebauer et al., « Understanding PCIe performance for end host networking », SIGCOMM 2018"
+   ]
   },
   {
    "id": "dma",
    "family": "protocol",
    "name": "Transfert direct (DMA)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La façon dont le SSD lit et écrit lui-même dans la RAM du PC, sans que le processeur copie un seul octet.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le plus simple serait que le processeur lise la donnée en RAM et l'envoie au disque, mot après mot. À plusieurs gigaoctets par seconde, il y passerait son temps. Avec l'accès direct, il se contente de donner une adresse ; un circuit du contrôleur fait le transfert.",
+    "La commande NVMe contient cette adresse, sous forme de pointeurs vers des pages de mémoire de 4 Kio. Deux tiennent dans la commande ; au-delà, le second désigne une liste. Pour une écriture, le moteur du SSD envoie des demandes de lecture sur PCI Express. Le contrôleur mémoire du processeur les sert, et les données reviennent en plusieurs paquets, chacun marqué du numéro de sa demande. Le moteur les replace dans l'ordre dans son tampon. Pour une lecture du disque, le sens s'inverse : le SSD écrit en RAM.",
+    "Deux gardiens entourent ce mécanisme. La cohérence des caches garantit, sur un PC, que le SSD voit la dernière version des données même si elle est encore dans un cache du processeur. L'IOMMU traduit les adresses que le SSD utilise et refuse celles qui ne lui ont pas été ouvertes. Pendant le transfert, le système doit aussi laisser la page en place : il l'épingle."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le contrôleur demande les 4 Kio à l'adresse donnée, et les reçoit en 8 à 32 paquets de 128 à 512 octets. Un tampon aligné sur une page ne demande qu'un seul pointeur. Pendant ce temps, le cœur exécute autre chose.",
+   "avoid": "Un périphérique qui lit la RAM sans contrôle peut tout y lire : des attaques par des ports externes l'ont montré, d'où l'importance de l'IOMMU. Pour de très petits transferts, préparer l'accès et traiter l'interruption coûte plus que la copie elle-même.",
+   "inside": [
+    "Moteur de transfert dans le contrôleur",
+    "Pointeurs de pages dans la commande",
+    "Demandes de lecture et paquets de données",
+    "IOMMU, côté processeur",
+    "Pages de RAM épinglées",
+    "Cohérence avec les caches"
+   ],
+   "numbers": [
+    {
+     "k": "Paquets pour 4 Kio",
+     "v": "8 à 32, de 512 à 128 octets"
+    },
+    {
+     "k": "Aller-retour jusqu'à la RAM",
+     "v": "≈ 0,5 à 1 µs"
+    },
+    {
+     "k": "En-tête et contrôle par paquet",
+     "v": "≈ 20 à 30 octets"
+    },
+    {
+     "k": "Pointeurs dans une commande",
+     "v": "2, puis une liste"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "write-buffer",
+    "nvme",
+    "queues",
+    "host-memory-buffer",
+    "controller"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware:ram",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Linux : l'API `dma_map` prépare les adresses pour le périphérique",
+    "Intel VT-d et AMD-Vi : les IOMMU des PC",
+    "NVIDIA GPUDirect Storage : le SSD échange directement avec la mémoire de la carte graphique",
+    "Cartes réseau et cartes graphiques : même mécanisme"
+   ],
+   "myth": "« Copier un gros fichier occupe le processeur » → le transfert avec le SSD, presque pas. Le travail visible vient du système de fichiers, du chiffrement, de l'antivirus et des copies entre programme et noyau.",
+   "further": [
+    "Corbet, Rubini et Kroah-Hartman, « Linux Device Drivers », chapitre sur la mémoire et le DMA",
+    "NVM Express, « NVM Express Base Specification », section sur les PRP et les SGL",
+    "Neugebauer et al., « Understanding PCIe performance for end host networking », SIGCOMM 2018"
+   ]
   },
   {
    "id": "host-memory-buffer",
    "family": "protocol",
    "name": "Mémoire empruntée à l'hôte",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit morceau de la RAM du PC prêté au SSD, qui y range une partie de sa table quand il n'a pas de DRAM à lui.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Retirer la puce de DRAM fait baisser le prix d'un SSD, mais la table de correspondance n'a plus de place : la SRAM du contrôleur n'en contient qu'une petite partie. Le NVMe 1.2, en 2014, a ajouté une solution : le SSD peut demander de la mémoire à l'ordinateur.",
+    "À l'identification, le disque annonce une taille souhaitée et une taille minimale. Le pilote réserve des morceaux de RAM, donne leurs adresses au contrôleur et l'autorise à s'en servir. Dès lors, cette zone appartient au SSD : il y lit et y écrit par accès direct, à travers PCI Express, sans prévenir le processeur. Le système peut la reprendre, par exemple avant une mise en veille, en le demandant d'abord.",
+    "La zone est petite devant la table entière. À 4 octets par bloc de 4 Kio, 64 Mo décrivent environ 64 Go de données. C'est assez pour ce qu'on utilise activement sur un PC. Le firmware y garde donc les morceaux de table les plus récents, comme un cache, et retourne à la flash pour les autres. Il ne peut pas lui faire une confiance totale : le contenu disparaît avec le courant, et le firmware y ajoute en général de quoi détecter une altération."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre SSD a sa propre DRAM et n'en a pas besoin. Sur un modèle sans DRAM, l'entrée de table des 4 Kio serait modifiée dans la RAM du PC, au prix d'un aller-retour PCI Express d'environ une microseconde.",
+   "avoid": "Dès que les accès se dispersent sur plus de données que la zone n'en décrit, chaque commande peut demander une lecture de flash en plus. L'aide disparaît aussi dans la plupart des boîtiers USB, dont le pont ne sait pas prêter la RAM du PC.",
+   "inside": [
+    "Taille souhaitée et taille minimale annoncées",
+    "Morceaux de RAM réservés par le pilote",
+    "Liste d'adresses donnée au contrôleur",
+    "Morceaux récents de la table",
+    "Contrôle d'intégrité par le firmware"
+   ],
+   "numbers": [
+    {
+     "k": "Taille habituelle",
+     "v": "≈ 32 à 64 Mo, jusqu'à ≈ 200 Mo sur certains modèles"
+    },
+    {
+     "k": "Données décrites par 64 Mo",
+     "v": "≈ 64 Go"
+    },
+    {
+     "k": "Accès depuis le SSD",
+     "v": "≈ 0,5 à 1 µs, contre ≈ 0,1 µs pour une DRAM locale"
+    },
+    {
+     "k": "Limite par défaut sous Linux",
+     "v": "128 Mo par SSD"
+    }
+   ],
+   "links": [
+    "dram-cache",
+    "mapping-table",
+    "dma",
+    "pcie-link",
+    "nvme",
+    "firmware"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware:dma"
+   ],
+   "layers": [
+    "memory",
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "WD Black SN770 et WD Blue SN580 : SSD PCIe 4.0 sans DRAM",
+    "Samsung 990 EVO Plus : SSD sans DRAM",
+    "Linux : paramètre `max_host_mem_size_mb` du module `nvme`",
+    "Windows 11 24H2 : en acceptant de prêter ≈ 200 Mo, il a révélé un défaut du firmware de plusieurs SSD WD, corrigé par une mise à jour"
+   ],
+   "myth": "« Un SSD sans DRAM est forcément mauvais » → avec la RAM prêtée, les bons modèles font presque jeu égal avec les autres pour un usage courant. L'écart apparaît sur de grandes bases de données ou des accès très dispersés.",
+   "further": [
+    "NVM Express, « NVM Express Base Specification », section « Host Memory Buffer »",
+    "Gupta et al., « DFTL », ASPLOS 2009, sur la table gardée en partie seulement",
+    "Code source de Linux, `drivers/nvme/host/pci.c`"
+   ]
   },
   {
    "id": "trim",
    "family": "protocol",
    "name": "TRIM",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le message par lequel le système dit au SSD : ces blocs ne servent plus, inutile de les garder.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Supprimer un fichier ne touche presque pas au disque. Le système de fichiers note que l'espace est libre dans ses propres tables, et s'arrête là. Le SSD, qui ne voit que des blocs numérotés, croit donc que ces données comptent toujours. Il les recopie à chaque ménage, pour rien.",
+    "TRIM comble ce manque. Le nom vient du monde SATA ; en NVMe, c'est la commande `Dataset Management` avec l'option de désallocation. Elle porte une liste de plages, chacune avec un bloc de départ et une longueur. Le firmware retire ces blocs de la table de correspondance et marque leurs pages périmées. Rien n'est effacé sur le moment : la place sera récupérée quand le ramasse-miettes passera, avec moins de pages valides à déplacer.",
+    "Le système peut l'envoyer à chaque suppression ou par lots. Beaucoup de distributions Linux lancent `fstrim` une fois par semaine ; Windows l'envoie lors des suppressions et relance un passage complet pendant l'optimisation planifiée des lecteurs. Le résultat se voit surtout sur la durée : plus de pages libres, moins de copies, une vitesse d'écriture plus stable et une usure plus lente."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'ancienne version de notre document, remplacée au même endroit, est déjà périmée sans TRIM : la nouvelle écriture suffit à le dire. TRIM sert pour les fichiers supprimés, ou quand l'éditeur écrit un nouveau fichier puis efface l'ancien.",
+   "avoid": "Les données supprimées deviennent très vite irrécupérables, ce qui surprend quand on a effacé un fichier par erreur. À l'inverse, ce n'est pas un effacement sûr : des copies peuvent rester dans la flash un moment. Sur un disque chiffré, TRIM révèle quels blocs sont vides, et certains outils le désactivent pour cela. Il doit aussi traverser toutes les couches, RAID et boîtier USB compris.",
+   "inside": [
+    "Liste de plages de blocs",
+    "Retrait des entrées de la table",
+    "Pages marquées périmées",
+    "Envoi immédiat ou par lots",
+    "Récupération plus tard, par le ramasse-miettes"
+   ],
+   "numbers": [
+    {
+     "k": "Plages par commande NVMe",
+     "v": "jusqu'à 256, de 16 octets chacune"
+    },
+    {
+     "k": "Rythme de `fstrim` sur beaucoup de distributions Linux",
+     "v": "1 fois par semaine"
+    },
+    {
+     "k": "Table libérée pour 1 Go supprimé",
+     "v": "≈ 1 Mo d'entrées"
+    },
+    {
+     "k": "Arrivée dans les systèmes",
+     "v": "≈ 2008 à 2011 (Linux, Windows 7, macOS)"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "mapping-table",
+    "write-amplification",
+    "over-provisioning",
+    "nvme",
+    "block"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "os",
+    "firmware",
+    "security"
+   ],
+   "examples": [
+    "Linux : `fstrim`, ou l'option de montage `discard`",
+    "Windows : « Optimiser les lecteurs » et `fsutil behavior query DisableDeleteNotify`",
+    "LUKS et `cryptsetup` : TRIM bloqué par défaut, à autoriser avec `--allow-discards`",
+    "Équivalents : `UNMAP` en SCSI, `Discard` pour les cartes eMMC"
+   ],
+   "myth": "« TRIM efface les données » → il les déclare inutiles. L'effacement physique vient plus tard. Pour vider un SSD avant de le donner, il faut une commande `Sanitize` ou `Format`, ou un disque chiffré dont on détruit la clé.",
+   "further": [
+    "NVM Express, « NVM Command Set Specification », commande « Dataset Management »",
+    "Arpaci-Dusseau, « Operating Systems: Three Easy Pieces », chapitre sur les SSD",
+    "Page de manuel `fstrim(8)`"
+   ]
   },
   {
    "id": "controller",
    "family": "controller",
    "name": "Contrôleur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La puce qui dirige le SSD : un petit ordinateur complet, placé entre le PC et la flash.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Vu de l'ordinateur, il répond à des commandes simples : lire, écrire, vider. Vu de la flash, il pilote des dizaines de plans qui s'écrivent par pages, s'effacent par blocs et se trompent régulièrement. Tout son travail est de cacher le second monde au premier.",
+    "Dedans, deux chemins se côtoient. Celui des données est en circuits câblés : interface PCI Express, moteur d'accès direct, tampon en SRAM, chiffrement AES, code correcteur LDPC, puis un séquenceur pour chaque canal de flash. Les octets le traversent sans que le moindre programme les touche. Celui des décisions est confié à quelques cœurs de processeur, souvent des Arm Cortex-R conçus pour répondre dans un délai prévisible, qui exécutent le firmware : où écrire, quoi nettoyer, quand ralentir.",
+    "Ce partage vient d'un calcul simple. À un million d'opérations par seconde, il reste une microseconde par commande, soit environ mille cycles d'un cœur à 1 GHz. C'est trop peu pour tout faire en logiciel. Les cœurs se répartissent donc les tâches, et les gestes répétitifs, comme chercher une entrée de table, reçoivent leur propre circuit. Le nombre de canaux fait la gamme : quatre pour les modèles économiques, huit pour les plus rapides."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il lit la commande, va chercher les 4 Kio, les garde dans son tampon, répond « c'est fait », leur choisit une page, les chiffre, ajoute le code correcteur et les envoie sur un canal. La flash n'intervient qu'à la toute fin.",
+   "avoid": "C'est le point unique de panne : si le contrôleur meurt, la flash reste intacte mais presque illisible, car les données sont dispersées, brouillées et souvent chiffrées. C'est aussi la puce qui chauffe le plus.",
+   "inside": [
+    "Interface PCI Express et logique NVMe",
+    "Cœurs de processeur pour le firmware",
+    "SRAM interne et contrôleur de DRAM",
+    "Moteurs AES et LDPC",
+    "Un séquenceur par canal de flash",
+    "ROM de démarrage et capteur de température"
+   ],
+   "numbers": [
+    {
+     "k": "Canaux de flash",
+     "v": "4 ou 8 en grand public, jusqu'à 16 en serveur"
+    },
+    {
+     "k": "Cœurs principaux",
+     "v": "≈ 1 à 5, vers 1 GHz"
+    },
+    {
+     "k": "Gravure",
+     "v": "≈ 12 nm (2021 à 2023), ≈ 5 à 8 nm pour les plus récents"
+    },
+    {
+     "k": "Temps par commande à 1 million d'opérations par seconde",
+     "v": "1 µs"
+    }
+   ],
+   "links": [
+    "firmware",
+    "flash-interface",
+    "ecc-engine",
+    "write-buffer",
+    "encryption",
+    "dram-cache"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:soc",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "logic"
+   ],
+   "examples": [
+    "Phison PS5026-E26 : PCIe 5.0, 8 canaux, deux Cortex-R5 et des coprocesseurs maison, gravé en 12 nm",
+    "Silicon Motion SM2508 : PCIe 5.0, 8 canaux, gravé en 6 nm",
+    "Samsung : contrôleur maison du 990 Pro",
+    "InnoGrit et Maxio : contrôleurs de nombreux SSD d'autres marques"
+   ],
+   "myth": "« Deux SSD avec la même flash se valent » → le contrôleur et son firmware décident de la vitesse une fois le cache plein, de la régularité et de la consommation. À flash égale, les écarts peuvent être importants.",
+   "further": [
+    "Rino Micheloni et al., « Inside Solid State Drives (SSDs) », Springer",
+    "Tavakkol et al., « MQSim: A Framework for Enabling Realistic Studies of Modern Multi-Queue SSD Devices », FAST 2018",
+    "Cosmos+ OpenSSD, contrôleur ouvert pour la recherche"
+   ]
   },
   {
    "id": "firmware",
    "family": "controller",
    "name": "Firmware du SSD",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le programme qui tourne à l'intérieur du SSD, invisible depuis l'ordinateur, et qui prend toutes les décisions.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Ce logiciel n'a ni écran ni fichiers. Il est écrit pour un contrôleur et une flash précis, et tourne sur les quelques cœurs de la puce, le plus souvent avec un petit noyau temps réel ou une simple boucle d'événements. Chaque cœur a un rôle : dialoguer avec le PC, gérer la table de correspondance, piloter les canaux de flash.",
+    "Au démarrage, un petit programme gravé dans la puce charge le firmware depuis la flash NAND ou une petite puce à part, et vérifie sa signature. Le firmware retrouve alors son dernier point de sauvegarde, relit le journal et reconstruit ce qui manque de la table. Ensuite, deux sortes de tâches alternent. Au premier plan, les commandes du PC. À l'arrière-plan, tout l'entretien : ramasse-miettes, répartition de l'usure, vidage du cache SLC, relecture des pages qui se dégradent.",
+    "La difficulté est de faire le second travail sans gêner le premier. Le firmware porte aussi des réglages propres à la flash : tensions de lecture à essayer quand une page se relit mal, forme des impulsions selon l'âge du bloc. Ces recettes sont le secret du fabricant, et expliquent qu'un même matériel se comporte autrement après une mise à jour."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est lui qui décide où vont les 4 Kio, à quel moment ils quittent le tampon et avec quelles autres données ils sont groupés. Rien de tout cela ne remonte au PC, qui a déjà reçu sa réponse.",
+   "avoid": "Un défaut ici peut rendre le disque inaccessible d'un coup, avec une flash en parfait état. Une mise à jour est en général sans perte, mais une coupure au mauvais moment reste un risque : mieux vaut une sauvegarde. Et comme le code est fermé, on ne peut vérifier ni ses choix ni son chiffrement.",
+   "inside": [
+    "Programme de démarrage et vérification de signature",
+    "Traitement des commandes NVMe",
+    "Couche de traduction",
+    "Tâches d'entretien en arrière-plan",
+    "Réglages de lecture et d'écriture de la flash",
+    "Journal d'état de santé"
+   ],
+   "numbers": [
+    {
+     "k": "Emplacements de firmware prévus par le NVMe",
+     "v": "1 à 7"
+    },
+    {
+     "k": "Cœurs qui l'exécutent",
+     "v": "≈ 1 à 5, vers 1 GHz"
+    },
+    {
+     "k": "Budget par commande à 1 million d'opérations par seconde",
+     "v": "≈ 1 000 cycles d'un cœur à 1 GHz"
+    },
+    {
+     "k": "Taille du journal de santé NVMe",
+     "v": "512 octets"
+    }
+   ],
+   "links": [
+    "controller",
+    "ftl",
+    "garbage-collection",
+    "wear-leveling",
+    "thermal",
+    "power-loss-protection"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "firmware",
+    "security"
+   ],
+   "examples": [
+    "Linux : `fwupd` et `nvme fw-download` installent des mises à jour",
+    "Samsung Magician et Crucial Storage Executive : outils des fabricants sous Windows",
+    "HPE, 2019 : des SSD SAS tombaient en panne après 32 768 heures de marche, corrigés par une mise à jour",
+    "Crucial m4, 2012 : blocages après ≈ 5 184 heures, corrigés de même"
+   ],
+   "myth": "« Un SSD meurt parce que ses cellules sont usées » → en usage courant, on atteint rarement la limite d'écriture. Les pannes brutales viennent plus souvent du firmware, du contrôleur ou de l'alimentation.",
+   "further": [
+    "Arpaci-Dusseau, « Operating Systems: Three Easy Pieces », chapitre sur les SSD",
+    "Meijer et van Gastel, « Self-encrypting deception: weaknesses in the encryption of solid state drives (SSDs) », IEEE S&P 2019",
+    "NVM Express, « NVM Express Base Specification », section sur la mise à jour du firmware"
+   ]
   },
   {
    "id": "write-buffer",
    "family": "controller",
    "name": "Tampon d'écriture",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une petite mémoire très rapide dans le contrôleur, où les données attendent quelques instants avant de partir vers la flash.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le tampon est fait de SRAM, gravée sur la même puce que le contrôleur. Il est découpé en emplacements, souvent de 4 Kio. À l'arrivée d'une commande d'écriture, le contrôleur réserve un emplacement, y fait déposer les données par le DMA, et note à quelle adresse logique elles appartiennent.",
+    "Il remplit deux fonctions. La première est de répondre vite : la donnée est reçue en quelques microsecondes, alors que la flash en demande cent à mille. La seconde est de regrouper : la flash s'écrit par pages de 16 Kio, et souvent sur quatre plans à la fois. Le contrôleur attend donc d'avoir réuni assez de morceaux de 4 Kio pour remplir une opération complète, soit seize pour quatre plans en mode SLC, quarante-huit en TLC.",
+    "Un emplacement n'est rendu qu'une fois la donnée en sûreté dans la flash, ou au moins transmise à une puce qui la garde dans ses registres. Entre-temps, une lecture de la même adresse est servie depuis le tampon, sinon le PC relirait l'ancienne version. Si les écritures arrivent plus vite que la flash ne les absorbe, le tampon se remplit et les nouvelles commandes attendent leur tour : le débit vu du PC devient celui de la flash."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est ici que nos 4 Kio s'arrêtent d'abord. Dès qu'ils y sont, le PC reçoit « c'est fait », en 10 à 20 µs environ. Un `Flush` oblige ensuite le SSD à vider ce tampon vers la flash avant de répondre.",
+   "avoid": "Sans condensateurs de secours, une coupure de courant efface le tampon. Les données confirmées mais pas encore vidées sont perdues, d'où l'importance de `fsync` pour une base de données. Vider souvent coûte cher : chaque `Flush` peut forcer l'écriture d'une page à moitié vide.",
+   "inside": [
+    "Blocs de SRAM découpés en emplacements",
+    "Liste des emplacements libres et occupés",
+    "Index par adresse logique, pour servir les relectures",
+    "Logique de regroupement en pages complètes",
+    "Contrôle de parité ou ECC sur la SRAM elle-même"
+   ],
+   "numbers": [
+    {
+     "k": "Taille sur un SSD grand public",
+     "v": "de quelques centaines de Kio à quelques Mio"
+    },
+    {
+     "k": "Réponse à une écriture isolée de 4 Kio",
+     "v": "≈ 10 à 20 µs vues du PC"
+    },
+    {
+     "k": "Temps pour remplir 1 Mio à 5 Go/s",
+     "v": "≈ 0,2 ms"
+    },
+    {
+     "k": "Réponse à un `Flush`",
+     "v": "quelques dizaines de µs avec condensateurs, souvent ≈ 1 ms ou plus sans"
+    }
+   ],
+   "links": [
+    "controller",
+    "dma",
+    "slc-cache",
+    "power-loss-protection",
+    "queues",
+    "page-register"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Commande `Flush` et bit FUA de NVMe : deux façons d'exiger une écriture durable",
+    "`fsync` sous Linux, `FlushFileBuffers` sous Windows : les appels qui finissent en `Flush`",
+    "Micron 7450 et Samsung PM9A3 : SSD de serveur dont le tampon est protégé par des condensateurs"
+   ],
+   "myth": "« Le cache d'un SSD, c'est sa puce de DRAM » → sur beaucoup de modèles, la DRAM garde surtout la table de correspondance ; les données écrites passent par la SRAM du contrôleur, puis par la zone SLC de la flash.",
+   "further": [
+    "Spécification « NVM Express Base », commande Flush et cache d'écriture volatil",
+    "Zheng et al., « Understanding the Robustness of SSDs under Power Fault » (USENIX FAST, 2013)",
+    "Arpaci-Dusseau, « Operating Systems: Three Easy Pieces », chapitre sur les SSD"
+   ]
   },
   {
    "id": "encryption",
    "family": "controller",
    "name": "Chiffrement matériel",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un circuit qui chiffre tout ce qui part vers la flash et déchiffre tout ce qui en revient, sans que le PC ait à s'en occuper.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le bloc AES est placé sur le chemin des données, entre le tampon et le code correcteur. AES transforme des blocs de 16 octets par 14 tours de substitutions, de permutations et de mélanges avec une clé de 256 bits. En matériel, les tours sont enchaînés comme une chaîne de montage : un bloc entre à chaque cycle. À 500 MHz, une seule chaîne traite déjà 8 Go/s, assez pour suivre un lien PCIe 4.0 ×4.",
+    "Le mode courant pour le stockage est XTS. Il mélange au calcul l'adresse logique du secteur : deux secteurs au contenu identique donnent ainsi des résultats différents. La taille ne change pas, 4 Kio en clair donnent 4 Kio chiffrés. XTS cache le contenu, mais ne détecte pas à lui seul une modification.",
+    "La clé qui chiffre les données est tirée au hasard dans le SSD et n'en sort pas. Le mot de passe de l'utilisateur ne sert qu'à protéger cette clé. On peut donc changer le mot de passe sans rien réécrire. On peut aussi détruire la clé : tout le contenu devient illisible en un instant, même les vieilles copies oubliées dans des blocs périmés. Le standard TCG Opal définit comment le PC verrouille et déverrouille des plages du disque."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio traversent ce circuit en moins d'une microseconde, juste avant de recevoir leur code correcteur. L'adresse logique demandée par le PC entre dans le calcul.",
+   "avoid": "Si aucun mot de passe n'est configuré, le SSD déchiffre pour quiconque le branche : le chiffrement existe, mais il ne protège rien. L'utilisateur doit aussi faire confiance au firmware. En 2018, des chercheurs de l'université Radboud ont montré que plusieurs modèles pouvaient être déverrouillés sans le mot de passe. Depuis 2019, BitLocker chiffre par défaut en logiciel.",
+   "inside": [
+    "Chaîne de calcul AES, un étage par tour",
+    "Calcul du masque XTS à partir de l'adresse logique",
+    "Générateur de nombres aléatoires",
+    "Clé de données, stockée elle-même chiffrée",
+    "Registres de clés, une par plage verrouillable"
+   ],
+   "numbers": [
+    {
+     "k": "Taille de clé AES courante",
+     "v": "256 bits, soit 14 tours"
+    },
+    {
+     "k": "Bloc de calcul",
+     "v": "16 octets, donc 256 blocs pour 4 Kio"
+    },
+    {
+     "k": "Débit à tenir",
+     "v": "≈ 7 Go/s en PCIe 4.0 ×4, ≈ 14 Go/s en PCIe 5.0 ×4"
+    },
+    {
+     "k": "Effacement par destruction de la clé",
+     "v": "quelques secondes au plus, quelle que soit la capacité"
+    }
+   ],
+   "links": [
+    "controller",
+    "ecc-engine",
+    "firmware",
+    "write-buffer",
+    "dma"
+   ],
+   "xref": [
+    "hardware:tpm",
+    "hardware:ssd"
+   ],
+   "layers": [
+    "security",
+    "logic"
+   ],
+   "examples": [
+    "Samsung 990 Pro : AES 256 bits et TCG Opal",
+    "Crucial MX500 : SSD SATA compatible Opal",
+    "`sedutil-cli` : outil libre pour gérer un disque Opal",
+    "Commande NVMe `Format` avec effacement cryptographique"
+   ],
+   "myth": "« Un SSD qui chiffre en matériel protège mes fichiers » → seulement si un mot de passe ou une puce de sécurité garde la clé ; sorti d'usine, il se déverrouille tout seul.",
+   "further": [
+    "Meijer et van Gastel, « Self-Encrypting Deception: Weaknesses in the Encryption of Solid State Drives » (IEEE S&P, 2019)",
+    "NIST SP 800-38E, mode XTS-AES pour le stockage",
+    "Trusted Computing Group, spécification Opal SSC"
+   ]
   },
   {
    "id": "ecc-engine",
    "family": "controller",
    "name": "Correction d'erreurs",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui ajoute des octets de contrôle à l'écriture, puis s'en sert à la lecture pour retrouver les bits que la flash a rendus faux.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À l'écriture, le moteur prend un paquet de données, souvent 4 Kio, et calcule quelques centaines d'octets de parité. Avec le code LDPC, chaque bit de parité est choisi pour qu'un petit groupe de bits ait une somme paire. Des milliers de ces groupes se croisent, et chaque bit appartient à plusieurs d'entre eux. Données et parité partent ensemble dans la page, qui a une zone supplémentaire prévue pour cela.",
+    "À la lecture, le décodeur recalcule toutes ces sommes. Un bit faux en casse plusieurs. Le décodeur procède par tours : les groupes signalent les bits suspects, les bits révisent leur valeur, et l'on recommence jusqu'à ce que toutes les sommes soient justes. Ce premier essai, dit « dur », n'utilise que des 0 et des 1 et ne prend que quelques microsecondes.",
+    "S'il échoue, le contrôleur relit la page en décalant les tensions de lecture. En combinant plusieurs lectures, il apprend quels bits étaient près d'une frontière entre deux niveaux, donc peu fiables. Ce décodage « souple » rattrape bien plus d'erreurs, mais chaque relecture ajoute des dizaines de microsecondes. En dernier recours, beaucoup de SSD gardent une parité répartie sur plusieurs puces, comme un RAID interne, qui permet de reconstruire une page entière."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio reçoivent ici environ 10 % d'octets en plus avant de partir sur un canal. Des mois plus tard, à la relecture, ces octets permettront de corriger les quelques bits faux parmi les 32 768 du document.",
+   "avoid": "La correction a une limite nette : au-delà d'un certain taux d'erreurs, le décodeur n'aboutit plus et la page est perdue, sauf parité entre puces. Avant cela, les relectures rendent le SSD plus lent, surtout sur des données anciennes ou de la flash usée.",
+   "inside": [
+    "Encodeur LDPC, sur le chemin d'écriture",
+    "Décodeur dur, rapide, utilisé en premier",
+    "Décodeur souple, alimenté par plusieurs lectures",
+    "Brasseur qui rend les bits pseudo-aléatoires avant l'écriture",
+    "Contrôle CRC pour confirmer le résultat",
+    "Calcul de parité entre puces"
+   ],
+   "numbers": [
+    {
+     "k": "Octets ajoutés",
+     "v": "≈ 10 % en TLC récente"
+    },
+    {
+     "k": "Taux d'erreurs brut en TLC",
+     "v": "≈ 1 bit sur 10 000 en bon état, jusqu'à ≈ 1 sur 100 en fin de vie"
+    },
+    {
+     "k": "Relecture supplémentaire",
+     "v": "≈ 40 à 100 µs chacune"
+    },
+    {
+     "k": "Erreurs non corrigées visées",
+     "v": "moins de 1 pour 10¹⁵ bits lus sur un SSD grand public, 10¹⁶ sur serveur (norme JEDEC JESD218)"
+    }
+   ],
+   "links": [
+    "controller",
+    "threshold-voltage",
+    "retention",
+    "bits-per-cell",
+    "page",
+    "flash-interface"
+   ],
+   "xref": [
+    "hardware/ram:ecc-dimm",
+    "hardware/ram:on-die-ecc",
+    "hardware/nic:fec"
+   ],
+   "layers": [
+    "logic",
+    "memory"
+   ],
+   "examples": [
+    "LDPC : la règle sur les contrôleurs actuels de Phison, Silicon Motion et Samsung",
+    "BCH : le code plus simple des SSD du début des années 2010",
+    "Micron RAIN : parité répartie entre les puces de flash",
+    "Compteur « Media and Data Integrity Errors » du journal SMART NVMe"
+   ],
+   "myth": "« Une mémoire de qualité ne fait pas d'erreurs » → toute flash TLC en fait en permanence ; un bon SSD est celui qui les corrige sans qu'on le remarque.",
+   "further": [
+    "Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (Proceedings of the IEEE, 2017)",
+    "Zhao et al., « LDPC-in-SSD: Making Advanced Error Correction Codes Work Effectively in Solid State Drives » (USENIX FAST, 2013)",
+    "Robert Gallager, « Low-Density Parity-Check Codes » (1963)"
+   ]
   },
   {
    "id": "flash-interface",
    "family": "controller",
    "name": "Canaux flash",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les liaisons parallèles, indépendantes les unes des autres, par lesquelles le contrôleur échange commandes et données avec les puces de flash.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un canal comporte 8 fils de données, un signal de cadence qui les accompagne (DQS) et quelques fils de contrôle. Commandes, adresses et données passent par les mêmes 8 fils, à tour de rôle : des signaux séparés disent à la puce de quoi il s'agit. À chaque front du signal de cadence, un octet est transmis.",
+    "Plusieurs puces partagent un canal. Un fil de sélection par puce, ou une adresse, désigne celle qui écoute. Une écriture se déroule ainsi : le contrôleur envoie la commande `80h`, l'adresse, les 16 Kio de la page, puis `10h` pour lancer la programmation. La puce se déclare occupée et libère les fils. Le contrôleur s'adresse alors à la suivante, et revient plus tard lire un octet d'état pour savoir si tout s'est bien passé.",
+    "Le contrôleur a un séquenceur par canal, un petit circuit programmable qui enchaîne ces étapes et décide de l'ordre. À plusieurs gigatransferts par seconde, les huit fils n'ont pas exactement le même retard. Au démarrage, le contrôleur mesure ces écarts et les compense, fil par fil, comme on le fait pour la DRAM. Deux familles de normes proches existent : ONFI, portée notamment par Micron, et Toggle, par Samsung et Kioxia."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Une fois réunis avec d'autres écritures, nos 4 Kio descendent un seul de ces canaux, en 1 à 4 µs environ. La puce mettra ensuite ≈ 0,1 ms à les programmer, et le canal servira d'autres puces pendant ce temps.",
+   "avoid": "Plus on accroche de puces à un canal, plus le signal se dégrade, ce qui oblige parfois à baisser la fréquence. À l'inverse, un SSD de petite capacité a trop peu de puces pour occuper tous ses canaux : il écrit plus lentement que le même modèle en 2 To.",
+   "inside": [
+    "8 fils de données par canal",
+    "Signal de cadence DQS, en paire différentielle",
+    "Fils de contrôle et de sélection de puce",
+    "Séquenceur de commandes par canal",
+    "Circuits d'émission et de réception, calibrés au démarrage",
+    "Lignes à retard réglables, fil par fil"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre de canaux",
+     "v": "4 ou 8 sur un SSD grand public, souvent 16 sur serveur"
+    },
+    {
+     "k": "Débit par canal",
+     "v": "≈ 1 à 3,6 Go/s (ONFI 5.1 : 3 600 MT/s)"
+    },
+    {
+     "k": "Transfert d'une page de 16 Kio",
+     "v": "≈ 5 µs à 3,6 Go/s, ≈ 14 µs à 1,2 Go/s"
+    },
+    {
+     "k": "Tension des signaux",
+     "v": "≈ 1,2 V"
+    }
+   ],
+   "links": [
+    "controller",
+    "nand-package",
+    "nand-die",
+    "page-register",
+    "ecc-engine"
+   ],
+   "xref": [
+    "hardware/ram:data-bus",
+    "hardware/ram:strobe",
+    "hardware/ram:training"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Phison E26 : 8 canaux, SSD PCIe 5.0",
+    "Silicon Motion SM2508 : 8 canaux à 3 600 MT/s",
+    "Phison E31T : 4 canaux, SSD PCIe 5.0 sans DRAM",
+    "Flash Micron en ONFI, flash Samsung et Kioxia en Toggle"
+   ],
+   "myth": "« Un SSD est rapide parce que la flash est rapide » → une puce seule écrit ≈ 150 à 300 Mo/s en TLC ; les gigaoctets par seconde viennent des canaux et des puces qui travaillent ensemble.",
+   "further": [
+    "Spécification « Open NAND Flash Interface » (ONFI 5.1)",
+    "JEDEC JESD230, « NAND Flash Interface Interoperability »",
+    "Agrawal et al., « Design Tradeoffs for SSD Performance » (USENIX ATC, 2008)"
+   ]
   },
   {
    "id": "ftl",
    "family": "ftl",
    "name": "Couche de traduction (FTL)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le logiciel du SSD qui fait croire au PC qu'il parle à un simple disque, alors que la flash ne sait ni réécrire sur place ni effacer un petit morceau.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le système d'exploitation voit une suite de secteurs numérotés, qu'il peut réécrire à volonté. La flash impose d'autres règles : on écrit par pages, dans l'ordre, dans un bloc effacé, et on efface par blocs entiers. La FTL fait la traduction. À chaque écriture, elle choisit une page libre et note que telle adresse logique se trouve désormais là.",
+    "Elle garde quelques blocs « ouverts », un par puce et par plan, souvent réunis en un superbloc qui traverse toutes les puces. Les données arrivent à la suite, comme dans un journal, et profitent ainsi du parallélisme. Quand un superbloc est plein, elle le ferme et en ouvre un autre. Elle peut en tenir plusieurs à la fois pour séparer les données : celles du PC, celles que le ramasse-miettes déplace, et sa propre table.",
+    "Le reste découle de ce choix. Comme les anciennes versions restent sur place, il faut un ramasse-miettes. Comme certains blocs serviraient plus que d'autres, il faut répartir l'usure. Comme la table vit en DRAM, il faut la sauver régulièrement dans la flash. Après une coupure, la FTL reprend la dernière copie de la table, puis relit les pages écrites depuis : chacune porte dans sa zone annexe l'adresse logique de ses données."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La FTL reçoit « écrire à telle adresse » et décide où iront vraiment nos 4 Kio : la prochaine page libre d'un bloc ouvert en mode SLC. L'ancienne version du document reste dans la flash, marquée périmée.",
+   "avoid": "Ce travail caché prend du temps au mauvais moment : une lecture peut attendre derrière un effacement, et la latence devient irrégulière. Un bug de FTL peut rendre tout le disque illisible, même si la flash est intacte. Et l'hôte ne sait rien de ces déplacements, ce qui l'empêche d'aider.",
+   "inside": [
+    "Traduction des adresses logiques en adresses physiques",
+    "Allocation des pages dans les blocs ouverts",
+    "Ramasse-miettes et répartition de l'usure",
+    "Gestion des blocs défectueux",
+    "Sauvegarde de la table et reprise après coupure"
+   ],
+   "numbers": [
+    {
+     "k": "Unité de traduction",
+     "v": "4 Kio en général, 16 Kio ou plus sur certains SSD de très grande capacité"
+    },
+    {
+     "k": "Entrées pour 1 To",
+     "v": "≈ 244 millions"
+    },
+    {
+     "k": "Reprise après une coupure",
+     "v": "de moins d'une seconde à quelques secondes, parfois plus"
+    }
+   ],
+   "links": [
+    "mapping-table",
+    "garbage-collection",
+    "wear-leveling",
+    "firmware",
+    "block",
+    "trim"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "FTL du firmware de Samsung, Phison ou Silicon Motion : toutes propriétaires",
+    "NVMe ZNS : l'hôte écrit par grandes zones, la FTL devient bien plus simple",
+    "NVMe FDP : l'hôte indique quelles données ranger ensemble",
+    "UBI et UBIFS sous Linux : le même travail, fait par le système sur de la flash nue"
+   ],
+   "myth": "« Écraser un fichier efface l'ancienne version » → sur un SSD, la nouvelle version va ailleurs ; l'ancienne reste dans la flash jusqu'à l'effacement de son bloc, invisible pour le PC.",
+   "further": [
+    "Arpaci-Dusseau, « Operating Systems: Three Easy Pieces », chapitre « Flash-based SSDs »",
+    "Gupta, Kim et Urgaonkar, « DFTL: A Flash Translation Layer Employing Demand-based Selective Caching of Page-level Address Mappings » (ASPLOS, 2009)",
+    "Emmanuel Goossaert, « Coding for SSDs » (2014)"
+   ]
   },
   {
    "id": "mapping-table",
    "family": "ftl",
    "name": "Table de correspondance",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le grand répertoire qui dit, pour chaque morceau de 4 Kio du disque, dans quelle page de flash il se trouve vraiment.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La forme la plus courante est un simple tableau. Le numéro du morceau de 4 Kio sert d'indice, et la case contient une adresse physique : canal, puce, plan, bloc, page, position dans la page. Il n'y a rien à chercher : une lecture en mémoire suffit. Avec 4 octets par case et une case par 4 Kio, la table pèse un millième de la capacité.",
+    "Une écriture remplace le contenu d'une case ; un TRIM la vide. Les pages de la table qui ont changé sont recopiées dans la flash par morceaux, avec un petit journal des dernières modifications. Dans l'autre sens, chaque page de flash garde l'adresse logique de ce qu'elle contient. Le ramasse-miettes s'en sert pour vérifier si une page est encore valide : la case de la table pointe-t-elle toujours vers elle ?",
+    "Sans DRAM, la table entière reste dans la flash et le contrôleur n'en garde qu'une partie, en SRAM et dans la mémoire empruntée au PC. Une case absente coûte alors une lecture de flash de plus. Comme les accès d'un PC se concentrent souvent sur quelques dizaines de gigaoctets, cela passe en général inaperçu. Le principe est celui du TLB d'un processeur, qui garde sous la main les traductions récentes."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'écriture de nos 4 Kio change une seule case de 4 octets : elle pointait vers l'ancienne page, elle pointe maintenant vers la nouvelle. C'est cette modification qui rend le nouveau document visible.",
+   "avoid": "La table grossit avec la capacité : 16 To demandent ≈ 16 Go de DRAM. Certains SSD de très grande capacité suivent donc des unités de 16 Kio, et une écriture de 4 Kio les oblige à relire et réécrire les 16 Kio. Perdre la table sans pouvoir la reconstruire revient à perdre le disque.",
+   "inside": [
+    "Tableau indexé par l'adresse logique",
+    "Adresse physique de 4 octets par case",
+    "Copie dans la flash, mise à jour par morceaux",
+    "Journal des modifications récentes",
+    "Adresse logique notée dans chaque page de flash",
+    "Compteur de pages valides par bloc"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une case",
+     "v": "≈ 4 octets pour 4 Kio"
+    },
+    {
+     "k": "Table complète pour 1 To",
+     "v": "≈ 1 Go"
+    },
+    {
+     "k": "Portée de 64 Mio de table",
+     "v": "≈ 64 Gio de données"
+    },
+    {
+     "k": "Consultation",
+     "v": "≈ 0,1 µs en DRAM, ≈ 40 à 100 µs s'il faut lire la flash"
+    }
+   ],
+   "links": [
+    "ftl",
+    "dram-cache",
+    "host-memory-buffer",
+    "trim",
+    "garbage-collection",
+    "page"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 To : 1 Go de LPDDR4",
+    "WD Black SN7100 : pas de DRAM, table partiellement gardée dans la RAM du PC",
+    "Solidigm D5-P5336 : unités de 16 Kio ou plus pour limiter la DRAM"
+   ],
+   "myth": "« L'adresse d'un secteur correspond à un endroit fixe du SSD » → la même adresse change de page à chaque écriture, et peut encore bouger ensuite sans que le PC demande rien.",
+   "further": [
+    "Gupta, Kim et Urgaonkar, « DFTL » (ASPLOS, 2009)",
+    "Tavakkol et al., « MQSim: A Framework for Enabling Realistic Studies of Modern Multi-Queue SSD Devices » (USENIX FAST, 2018)",
+    "Spécification « NVM Express Base », Host Memory Buffer"
+   ]
   },
   {
    "id": "garbage-collection",
    "family": "ftl",
    "name": "Ramasse-miettes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le ménage de fond du SSD : recopier ce qui sert encore dans un bloc, puis effacer le bloc entier pour le réutiliser.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque réécriture laisse une page périmée derrière elle. Après un moment, les blocs pleins contiennent un mélange de pages valides et de pages mortes, et il ne reste presque plus de blocs effacés. Or une page morte ne peut pas être récupérée seule : l'effacement porte sur tout le bloc.",
+    "Le firmware tient un compteur de pages valides par bloc. Quand la réserve de blocs libres passe sous un seuil, il choisit une victime, le plus souvent celle qui a le moins de pages valides, parfois en tenant compte de l'âge des données. Il lit les pages encore utiles, les corrige avec le code correcteur, les réécrit dans un bloc ouvert, met la table à jour, puis efface la victime. Si le bloc choisi était valide aux trois quarts, il a fallu recopier trois pages pour en gagner une.",
+    "Le meilleur moment est quand le PC ne demande rien : le SSD prépare alors des blocs libres d'avance, et en profite pour vider sa zone SLC. S'il est écrit sans relâche et presque plein, il doit nettoyer pendant qu'il répond, et le PC attend une partie de ce travail."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'ancienne version du document, périmée depuis notre écriture, occupe toujours sa page. Un jour, le ramasse-miettes choisira son bloc, en sortira les pages encore valides et l'effacera. Nos nouveaux 4 Kio pourront eux aussi être déplacés ainsi, sans que le PC le sache.",
+   "avoid": "Ces copies usent la flash et occupent les puces : sur un disque presque plein écrit au hasard, le débit peut tomber à une fraction de sa valeur à neuf. Un effacement en cours retarde une lecture de plusieurs millisecondes, sauf si la puce sait le suspendre.",
+   "inside": [
+    "Compteur de pages valides par bloc",
+    "Seuils de blocs libres qui déclenchent le nettoyage",
+    "Choix du bloc victime",
+    "Copie des pages valides vers un bloc ouvert",
+    "Mise à jour de la table, puis effacement",
+    "Suspension de l'effacement pour laisser passer une lecture"
+   ],
+   "numbers": [
+    {
+     "k": "Bloc à récupérer",
+     "v": "≈ 10 à 50 Mio en TLC, multiplié par 32 pour un superbloc sur 8 puces de 4 plans"
+    },
+    {
+     "k": "Effacement d'un bloc",
+     "v": "quelques ms"
+    },
+    {
+     "k": "Coût selon les pages encore valides",
+     "v": "50 % : 2 octets écrits par octet utile ; 75 % : 4"
+    },
+    {
+     "k": "Effet d'un disque presque plein",
+     "v": "débit en écriture aléatoire soutenue souvent plusieurs fois plus faible"
+    }
+   ],
+   "links": [
+    "block",
+    "write-amplification",
+    "over-provisioning",
+    "trim",
+    "ftl",
+    "slc-cache"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "`fstrim` sous Linux, « Optimiser les lecteurs » sous Windows : signalent les pages inutiles avant le nettoyage",
+    "Test en régime établi de la SNIA : mesure un SSD une fois le ramasse-miettes actif",
+    "RocksDB et ZenFS sur SSD ZNS : l'hôte fait le nettoyage à la place du SSD"
+   ],
+   "myth": "« TRIM efface les données tout de suite » → il indique seulement que les pages ne servent plus ; c'est le ramasse-miettes qui effacera leur bloc, plus tard.",
+   "further": [
+    "Desnoyers, « Analytic Modeling of SSD Write Performance » (SYSTOR, 2012)",
+    "SNIA, « Solid State Storage Performance Test Specification »",
+    "Emmanuel Goossaert, « Coding for SSDs » (2014)"
+   ]
   },
   {
    "id": "wear-leveling",
    "family": "ftl",
    "name": "Répartition de l'usure",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La règle qui fait tourner les écritures entre tous les blocs, pour que la flash vieillisse partout à la même vitesse.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un bloc de flash TLC supporte de l'ordre de mille à trois mille effacements. Un bloc que l'on effacerait chaque seconde, pour mettre à jour toujours le même fichier, serait usé en moins d'une heure. Le firmware tient donc un compteur d'effacements par bloc et s'en sert pour choisir.",
+    "La répartition dite dynamique agit au moment d'écrire : parmi les blocs libres, le firmware prend un des moins usés. Cela ne suffit pas. Un bloc rempli de données qui ne changent jamais, comme les fichiers du système, n'est jamais effacé et reste neuf pendant que les autres s'usent. La répartition statique s'en occupe : quand l'écart entre compteurs devient trop grand, le firmware déplace ces données immobiles vers un bloc déjà fatigué et remet le bloc neuf en circulation.",
+    "Les blocs ne se valent pas tous au départ : certains sont défectueux à la sortie d'usine, d'autres font plus d'erreurs. Beaucoup de firmwares regardent donc aussi le taux d'erreurs mesuré, et pas seulement le compteur. Un bloc qui échoue à un effacement ou à une programmation est retiré et remplacé par un bloc de la réserve."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio vont dans un bloc choisi en partie pour son faible nombre d'effacements. On peut enregistrer le même document mille fois : les mille versions passeront par des endroits différents de la flash.",
+   "avoid": "Déplacer des données immobiles ajoute des écritures, donc un peu d'usure : le firmware n'intervient que lorsque l'écart le justifie. La répartition allonge la vie du disque, elle n'augmente pas le nombre total d'effacements possibles.",
+   "inside": [
+    "Compteur d'effacements par bloc",
+    "Choix du bloc libre le moins usé",
+    "Déplacement des données immobiles",
+    "Suivi du taux d'erreurs par bloc",
+    "Table des blocs défectueux"
+   ],
+   "numbers": [
+    {
+     "k": "Effacements par bloc",
+     "v": "≈ 1 000 à 3 000 en TLC, moins en QLC"
+    },
+    {
+     "k": "Écritures garanties pour 1 To",
+     "v": "≈ 600 To, soit ≈ 600 fois la capacité"
+    },
+    {
+     "k": "Rythme équivalent sur 5 ans",
+     "v": "≈ 330 Go par jour"
+    }
+   ],
+   "links": [
+    "endurance",
+    "erase",
+    "block",
+    "ftl",
+    "over-provisioning",
+    "garbage-collection"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware:emmc-sd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "« Percentage Used » du journal SMART NVMe : l'usure moyenne estimée par le SSD",
+    "`smartctl -a` et `nvme smart-log` : pour lire cette valeur",
+    "UBI sous Linux : répartition de l'usure pour la flash nue des appareils embarqués"
+   ],
+   "myth": "« Il faut déplacer ses fichiers temporaires ailleurs pour ne pas user un coin du SSD » → il n'y a pas de coin : le firmware étale déjà chaque écriture sur toute la flash.",
+   "further": [
+    "Chang, « On Efficient Wear Leveling for Large-Scale Flash-Memory Storage Systems » (ACM SAC, 2007)",
+    "Micheloni, Marelli et Eshghi, « Inside Solid State Drives (SSDs) » (Springer)",
+    "Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (2017)"
+   ]
   },
   {
    "id": "over-provisioning",
    "family": "ftl",
    "name": "Espace de réserve",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La part de flash que le SSD garde pour lui et que le PC ne voit jamais, pour avoir toujours de la place où travailler.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un SSD contient plus de flash qu'il n'en annonce. Une partie de l'écart vient des unités. Huit puces de 1 Tbit font 1 024 Gio, soit environ 1 100 Go, alors que l'étiquette dit 1 000 Go : il reste près de 10 % à l'écart. Les fabricants de SSD de serveur en réservent souvent davantage.",
+    "Cet espace a plusieurs usages : des blocs effacés prêts à recevoir les écritures, des remplaçants pour les blocs défectueux, une place pour la table, le firmware et parfois la parité entre puces. Pourtant, aucun bloc n'est réservé une fois pour toutes. La réserve est une quantité, et les blocs qui la composent changent sans cesse avec le ramasse-miettes.",
+    "Son effet principal est de rendre le nettoyage moins cher. Avec plus de place, les blocs ont le temps de se vider de leurs pages valides avant d'être choisis, et il y a moins à recopier. L'espace que l'utilisateur laisse libre joue le même rôle, à condition que TRIM ait signalé les pages inutiles."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Au moment où nos 4 Kio arrivent, il faut une page effacée tout de suite. La réserve garantit qu'il en existe une, même si le PC croit le disque plein.",
+   "avoid": "Chaque pour cent réservé est de la flash payée et invisible. Au-delà d'environ 30 %, le gain diminue vite. Pour un usage de bureau, laisser un peu d'espace libre et activer TRIM suffit.",
+   "inside": [
+    "Écart entre capacité brute et capacité annoncée",
+    "Blocs effacés, prêts à écrire",
+    "Blocs de remplacement",
+    "Zones du firmware et de la table",
+    "Espace libre signalé par TRIM, qui s'y ajoute"
+   ],
+   "numbers": [
+    {
+     "k": "Réserve d'un SSD grand public",
+     "v": "≈ 7 à 10 % de la capacité annoncée"
+    },
+    {
+     "k": "SSD de serveur pour écritures intensives",
+     "v": "≈ 28 à 37 %"
+    },
+    {
+     "k": "8 puces de 1 Tbit",
+     "v": "≈ 1 100 Go bruts pour 1 000 Go annoncés"
+    },
+    {
+     "k": "Amplification théorique sur un disque plein, écritures au hasard",
+     "v": "≈ 7 à 8 avec 7 % de réserve, ≈ 2 à 3 avec 28 %"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "write-amplification",
+    "wear-leveling",
+    "trim",
+    "slc-cache",
+    "endurance"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "Micron 7450 PRO 960 Go et 7450 MAX 800 Go : deux réserves différentes pour deux usages",
+    "Samsung Magician : fonction « Over Provisioning » qui laisse une partie du disque non partitionnée",
+    "1 000 Go au lieu de 1 024 Go sur l'étiquette : souvent un peu plus de réserve pour la même flash"
+   ],
+   "myth": "« Les gigaoctets manquants sous Windows sont la réserve du SSD » → Windows compte en Gio mais écrit « Go » : 1 000 Go s'affichent ≈ 931. La réserve, elle, n'apparaît nulle part.",
+   "further": [
+    "Hu et al., « Write Amplification Analysis in Flash-Based Solid State Drives » (SYSTOR, 2009)",
+    "Desnoyers, « Analytic Modeling of SSD Write Performance » (SYSTOR, 2012)",
+    "JEDEC JESD218, exigences d'endurance des SSD"
+   ]
   },
   {
    "id": "write-amplification",
    "family": "ftl",
    "name": "Amplification d'écriture",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le rapport entre ce que la flash écrit vraiment et ce que le PC a demandé d'écrire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "On divise les octets programmés dans la flash par les octets reçus du PC. Un résultat de 1 serait idéal : chaque octet écrit une seule fois. En pratique, le SSD écrit davantage, car il déplace des données de sa propre initiative.",
+    "Les copies du ramasse-miettes sont souvent la première cause. Si les blocs récupérés sont encore valides à une fraction v, chaque octet utile en coûte 1 / (1 − v) : 2 pour des blocs à moitié valides, 4 pour des blocs valides aux trois quarts. S'y ajoutent le passage par la zone SLC, où une donnée est écrite une fois vite puis une seconde fois en TLC, la sauvegarde de la table, la répartition de l'usure, et le remplissage des pages incomplètes quand un `Flush` n'attend pas.",
+    "La façon d'écrire compte beaucoup. De gros fichiers écrits à la suite puis supprimés ensemble laissent des blocs entièrement périmés, donc gratuits à récupérer. De petites écritures dispersées sur un disque plein laissent un peu de tout dans chaque bloc, et le facteur grimpe. Séparer les données à durée de vie courte et longue aide aussi."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio seront sans doute écrits au moins deux fois : une en SLC, puis une en TLC. Si l'on demandait un `Flush` tout de suite, la page de 16 Kio pourrait même être complétée par du vide, soit quatre fois la quantité utile.",
+   "avoid": "Ce facteur use la flash d'autant : avec 3, un bloc prévu pour 1 800 effacements ne reçoit que 600 fois sa capacité en données du PC. Il prend aussi du débit, puisque les copies occupent les mêmes puces et les mêmes canaux.",
+   "inside": [
+    "Écritures demandées par le PC",
+    "Copies du ramasse-miettes",
+    "Passage de SLC à TLC",
+    "Sauvegarde de la table et des journaux",
+    "Pages complétées par du vide",
+    "Déplacements pour répartir l'usure"
+   ],
+   "numbers": [
+    {
+     "k": "PC de bureau courant",
+     "v": "≈ 1 à 4"
+    },
+    {
+     "k": "Écritures à la suite, gros fichiers",
+     "v": "proche de 1, hors passage SLC"
+    },
+    {
+     "k": "Petites écritures au hasard sur un disque plein",
+     "v": "≈ 5 ou plus avec une faible réserve"
+    },
+    {
+     "k": "Écriture de 4 Kio suivie d'un `Flush`",
+     "v": "≈ 4 au moins si la page de 16 Kio est complétée par du vide"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "over-provisioning",
+    "slc-cache",
+    "endurance",
+    "trim",
+    "write-buffer"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "« Data Units Written » du journal SMART NVMe : ce que le PC a demandé",
+    "« Physical Media Units Written » du journal SMART OCP : ce que la flash a écrit, sur les SSD de serveur",
+    "RocksDB et ses compactions : une base peut amplifier les écritures avant même le SSD",
+    "SandForce : contrôleurs des années 2010 qui compressaient, et descendaient parfois sous 1"
+   ],
+   "myth": "« 600 To garantis, c'est ce que la flash peut encaisser » → c'est ce que le PC peut écrire ; la flash en encaisse davantage, car le fabricant a déjà compté une part d'amplification.",
+   "further": [
+    "Hu et al., « Write Amplification Analysis in Flash-Based Solid State Drives » (SYSTOR, 2009)",
+    "Maneas et al., « Operational Characteristics of SSDs in Enterprise Storage Systems: A Large-Scale Field Study » (USENIX FAST, 2022)",
+    "JEDEC JESD219, charges de travail pour l'endurance des SSD"
+   ]
   },
   {
    "id": "nand-package",
    "family": "package",
    "name": "Boîtier de flash",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le rectangle noir soudé sur la carte : il protège plusieurs puces de flash empilées et les relie au circuit imprimé.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Dans le boîtier, des puces amincies à quelques dizaines de micromètres sont collées les unes sur les autres par un film adhésif. Chacune est décalée d'un peu moins d'un millimètre par rapport à celle du dessous, ce qui laisse son bord libre. Sur ce bord, une rangée de plots métalliques reçoit les fils.",
+    "Des fils d'or, plus fins qu'un cheveu, descendent de puce en puce jusqu'au substrat, un petit circuit imprimé à plusieurs couches. Les puces d'un même canal partagent les fils de données ; un signal de sélection ou une adresse interne désigne celle qui doit répondre. Sous le substrat, une grille de billes de soudure relie le tout à la carte. Une résine noire moulée enferme l'ensemble.",
+    "Empiler permet d'atteindre plusieurs téraoctets sur une surface d'environ 1,5 cm². La hauteur est limitée : pour ajouter des puces, il faut les amincir encore sans les casser. Chaque puce ajoutée sur les mêmes fils charge aussi le signal. Les plus grands empilements répartissent donc les puces sur plusieurs canaux, ou ajoutent une petite puce qui régénère les signaux."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre SSD de 1 To porte deux boîtiers de quatre puces de 1 Tbit. Nos 4 Kio entrent par les billes de l'un d'eux, montent par le substrat et un fil d'or, puis atteignent une seule des quatre puces.",
+   "avoid": "Une puce défectueuse condamne le boîtier entier : les puces sont donc testées avant l'empilage, puis après. La chaleur du milieu de la pile s'évacue mal. Dessouder un boîtier pour récupérer des données ne donne souvent rien : elles sont brassées, réparties entre puces et parfois chiffrées.",
+   "inside": [
+    "Puces de silicium amincies, décalées en marches",
+    "Film adhésif entre les puces",
+    "Fils d'or soudés sur les plots",
+    "Substrat à plusieurs couches",
+    "Grille de billes de soudure",
+    "Résine moulée"
+   ],
+   "numbers": [
+    {
+     "k": "Puces par boîtier",
+     "v": "1 à 16 en général, 32 au maximum annoncé (Kioxia, 2025)"
+    },
+    {
+     "k": "Taille courante",
+     "v": "≈ 11,5 × 13,5 mm ou ≈ 12 × 18 mm"
+    },
+    {
+     "k": "Hauteur",
+     "v": "≈ 1 à 2 mm selon l'empilement"
+    },
+    {
+     "k": "Épaisseur d'une puce",
+     "v": "quelques dizaines de µm"
+    }
+   ],
+   "links": [
+    "nand-die",
+    "flash-interface",
+    "m2-module",
+    "controller",
+    "thermal"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware/cpu:package",
+    "hardware/ram:dram-chip"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Micron 232 couches : jusqu'à 16 puces de 1 Tbit, 2 To par boîtier",
+    "Kioxia BiCS8 QLC : 32 puces de 2 Tbit, 8 To dans moins de 2 mm",
+    "BGA132, BGA152, BGA154 : noms courants selon le nombre de billes"
+   ],
+   "myth": "« Un SSD avec un seul boîtier de flash est forcément lent » → ce qui compte est le nombre de puces et de canaux à l'intérieur ; un seul boîtier peut relier quatre canaux.",
+   "further": [
+    "Micheloni (dir.), « 3D Flash Memories » (Springer, 2016), chapitres sur l'assemblage",
+    "JEDEC JESD230, brochages des boîtiers NAND",
+    "Kioxia, article technique sur l'assemblage de 32 puces en moins de 2 mm (2025)"
+   ]
   },
   {
    "id": "nand-die",
    "family": "package",
    "name": "Puce NAND",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un morceau de silicium grand comme un ongle, qui contient un térabit de cellules et sait exécuter seul les ordres lire, programmer et effacer.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La plus grande partie de la surface est occupée par la matrice de cellules, divisée en plans, eux-mêmes divisés en blocs. Le reste est de la logique : décodeurs qui choisissent une couche, registres de page, pompes de charge, circuits d'entrée-sortie le long d'un bord. Les fabricants placent aujourd'hui presque tous ces circuits sous les cellules, ou les gravent sur une autre plaquette collée à la première.",
+    "Un petit automate interne exécute les commandes. Le contrôleur dit seulement « programme cette page ». L'automate enchaîne ensuite, sans aide, les impulsions, les vérifications et les changements de tension, puis lève un drapeau « prêt » avec un bit de succès ou d'échec. Pendant ce temps, la puce est occupée, et ne peut en général ni lire ni écrire ailleurs dans les mêmes plans.",
+    "La puce est donc l'unité de parallélisme du SSD : chacune avance à son rythme. Un disque de 1 To avec huit puces de 1 Tbit peut mener huit opérations à la fois. La même capacité faite de quatre puces de 2 Tbit coûte moins cher, mais n'en mène que quatre."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio, réunis avec d'autres, sont confiés à une seule des huit puces. Elle se déclare occupée environ 0,1 ms en mode SLC. Plus tard, leur réécriture en TLC prendra ≈ 0,5 à 1,5 ms.",
+   "avoid": "Une lecture qui tombe sur une puce en train d'écrire doit attendre, ou la puce doit suspendre son travail. C'est une grande part de la latence irrégulière d'un SSD. Plus les puces deviennent denses, moins il en faut par disque, et plus les petits modèles perdent en débit.",
+   "inside": [
+    "4 plans ou plus, avec leurs blocs",
+    "Décodeurs de couches et de blocs",
+    "Registres de page",
+    "Automate de commande",
+    "Pompes de charge et références de tension",
+    "Circuits d'entrée-sortie et plots"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité",
+     "v": "≈ 1 Tbit en TLC, jusqu'à 2 Tbit en QLC (générations de 2022 à 2025)"
+    },
+    {
+     "k": "Surface",
+     "v": "≈ 50 à 75 mm² pour 1 Tbit au-delà de 200 couches"
+    },
+    {
+     "k": "Lecture d'une page TLC",
+     "v": "≈ 40 à 100 µs"
+    },
+    {
+     "k": "Écriture TLC par puce",
+     "v": "≈ 150 à 300 Mo/s"
+    }
+   ],
+   "links": [
+    "nand-package",
+    "plane",
+    "peripheral-circuits",
+    "block",
+    "flash-interface",
+    "page-register"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware/ram:dram-chip",
+    "hardware/cpu:die"
+   ],
+   "layers": [
+    "devices",
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "Micron 232 couches : 1 Tbit, 6 plans, ≈ 14,6 Gbit/mm²",
+    "Kioxia et Sandisk BiCS8 : 218 couches, circuits sur une plaquette collée",
+    "SK hynix 321 couches : 1 Tbit en TLC",
+    "Samsung V-NAND"
+   ],
+   "myth": "« À capacité égale, tous les SSD d'un même modèle se valent » → un fabricant peut changer de puces en cours de route ; des puces plus denses et moins nombreuses donnent parfois un débit d'écriture plus bas.",
+   "further": [
+    "Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)",
+    "Actes de l'IEEE ISSCC, sessions sur la flash NAND",
+    "TechInsights, analyses de puces NAND 3D"
+   ]
   },
   {
    "id": "plane",
    "family": "package",
    "name": "Plan",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une grande portion de la puce, avec ses propres blocs et son propre registre, qui peut travailler en même temps que ses voisines.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un plan est une matrice de cellules complète : des centaines à quelques milliers de blocs, posés côte à côte, traversés par les mêmes lignes de bits. Au bout de ces lignes, un registre de page. Comme tous les blocs d'un plan partagent ces lignes et ce registre, un plan ne lit ou n'écrit qu'une page à la fois.",
+    "Pour aller plus vite, on multiplie les plans. Une commande dite multiplan charge le registre de chacun, l'un après l'autre par le canal, puis lance la programmation partout au même instant. Pendant l'écriture, les plans partagent l'automate et les pompes de charge : ils suivent la même séquence de tensions, et doivent donc en général viser une page de même rang.",
+    "Pour la lecture, les générations récentes sont plus souples : chaque plan, ou paire de plans, peut lire une page quelconque de son côté. Découper la matrice raccourcit aussi les lignes, donc les signaux s'établissent plus vite. Le prix est de la surface, car chaque plan demande ses décodeurs et ses registres."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio occupent un quart de la page d'un seul plan. Les trois autres plans de la puce reçoivent d'autres données au même moment, et les 64 Kio sont programmés ensemble.",
+   "avoid": "Le parallélisme n'existe que si le firmware a de quoi remplir tous les plans. Une écriture isolée suivie d'un `Flush` n'en utilise qu'un et laisse les autres inactifs. Un bloc défectueux dans un plan complique aussi les opérations groupées : il faut lui trouver un remplaçant.",
+   "inside": [
+    "Centaines à milliers de blocs",
+    "Lignes de bits communes à tous ses blocs",
+    "Un registre de page",
+    "Décodeurs de blocs et de couches",
+    "Blocs de rechange"
+   ],
+   "numbers": [
+    {
+     "k": "Plans par puce",
+     "v": "4 le plus souvent, 6 ou 8 sur certaines puces rapides"
+    },
+    {
+     "k": "Taille d'un plan",
+     "v": "≈ 32 Gio pour une puce de 1 Tbit à 4 plans"
+    },
+    {
+     "k": "Lignes de bits par plan",
+     "v": "≈ 150 000 (16 Kio et la zone annexe)"
+    },
+    {
+     "k": "Données par programmation, 4 plans",
+     "v": "64 Kio en SLC, 192 Kio en TLC"
+    }
+   ],
+   "links": [
+    "nand-die",
+    "page-register",
+    "block",
+    "page",
+    "peripheral-circuits"
+   ],
+   "xref": [
+    "hardware/ram:bank"
+   ],
+   "layers": [
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "Micron 232 couches : 6 plans",
+    "Kioxia et Western Digital : puce de 1 Tbit à 8 plans présentée au VLSI Symposium 2023",
+    "Commandes multiplans des normes ONFI et Toggle",
+    "Lectures indépendantes par plan sur les puces récentes"
+   ],
+   "myth": "« Quatre plans, c'est comme quatre puces » → les plans partagent l'automate, les pompes et le canal ; à l'écriture, ils avancent d'un seul pas, alors que quatre puces sont vraiment indépendantes.",
+   "further": [
+    "Spécification ONFI, chapitre sur les opérations multiplans",
+    "Hu et al., « Performance Impact and Interplay of SSD Parallelism through Advanced Commands, Allocation Strategy and Data Granularity » (ICS, 2011)",
+    "Actes du VLSI Symposium 2023, session sur la flash 3D"
+   ]
   },
   {
    "id": "page-register",
    "family": "package",
    "name": "Registre de page",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une rangée de petites mémoires au bout des colonnes de cellules, qui tient une page entière pendant qu'on l'écrit ou qu'on la lit.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque ligne de bits de la matrice aboutit à un petit circuit : un amplificateur de lecture et plusieurs verrous d'un bit. Mis côte à côte, ces quelque 150 000 circuits forment le registre de page. D'un côté, il échange toute la page d'un coup avec les cellules. De l'autre, il échange un octet à la fois avec le canal, très vite.",
+    "À l'écriture, les données remplissent d'abord les verrous. Pendant la programmation, chaque circuit commande sa ligne : à 0 volt, la cellule reçoit des électrons ; à une tension plus haute, elle est protégée et ne change pas. Après chaque impulsion, l'amplificateur vérifie la cellule. Si elle a atteint son niveau, le verrou bascule et la met hors jeu. En TLC, il faut garder les trois bits de chaque cellule jusqu'à la fin, donc au moins trois verrous par ligne.",
+    "À la lecture, la ligne est préchargée, puis reliée à la colonne de cellules. Si la cellule conduit, la tension ou le courant change et l'amplificateur note un 1. Un verrou supplémentaire, dit de cache, permet de recevoir la page suivante pendant que la précédente est encore en cours de programmation, ou d'envoyer une page pendant que l'on lit la suivante."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio attendent ici, dans un quart des verrous d'un plan. Quelques microsecondes suffisent pour remplir les 16 Kio par le canal. Ils y restent jusqu'à ce que la dernière cellule soit vérifiée.",
+   "avoid": "Ce registre est en SRAM : une coupure de courant pendant la programmation perd la page. Il occupe aussi beaucoup de place, car il faut un circuit complet par ligne de bits, dans un pas très étroit. C'est l'une des raisons de le loger sous les cellules.",
+   "inside": [
+    "Un amplificateur de lecture par ligne de bits",
+    "Verrous de données, au moins trois en TLC",
+    "Verrou de cache pour enchaîner les pages",
+    "Circuit qui protège ou programme chaque ligne",
+    "Aiguillage vers les 8 fils du canal"
+   ],
+   "numbers": [
+    {
+     "k": "Taille par plan",
+     "v": "16 Kio, et ≈ 2 Kio pour le code correcteur"
+    },
+    {
+     "k": "Circuits par plan",
+     "v": "≈ 150 000"
+    },
+    {
+     "k": "Remplissage par le canal",
+     "v": "≈ 5 à 15 µs pour 16 Kio, de 3,6 à 1,2 Go/s"
+    },
+    {
+     "k": "Lecture des cellules vers le registre",
+     "v": "≈ 40 à 100 µs en TLC"
+    }
+   ],
+   "links": [
+    "plane",
+    "page",
+    "flash-interface",
+    "programming",
+    "peripheral-circuits",
+    "threshold-voltage"
+   ],
+   "xref": [
+    "hardware/ram:row-buffer",
+    "hardware/ram:sense-amplifier"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Commandes « cache program » et « cache read » des normes ONFI et Toggle",
+    "Kioxia BiCS8 : registres sur la plaquette de circuits, collée à celle des cellules",
+    "Samsung et Micron : registres placés sous la matrice"
+   ],
+   "myth": "« Lire 4 Kio ne lit que 4 Kio » → la puce amène en général une page de 16 Kio dans le registre, et n'envoie ensuite sur le canal que la partie demandée. Certaines puces savent lire une demi-page ou un quart.",
+   "further": [
+    "Micheloni, Crippa et Marelli, « Inside NAND Flash Memories » (Springer, 2010), chapitres sur les circuits de lecture",
+    "Spécification ONFI, opérations de cache",
+    "Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (2017)"
+   ]
   },
   {
    "id": "charge-pump",
    "family": "package",
    "name": "Pompe de charge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un circuit de la puce de flash qui fabrique une vingtaine de volts à partir de trois, en remplissant des condensateurs puis en les empilant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un condensateur chargé à 3 volts garde cette différence entre ses deux bornes. Si l'on relève sa borne basse de 0 à 3 volts, sa borne haute monte à presque 6. En passant cette charge à un second condensateur, puis en recommençant, on gagne à peu près une tension d'alimentation par étage. Des interrupteurs, faits de transistors, empêchent la charge de revenir en arrière.",
+    "Deux signaux d'horloge opposés font avancer la charge d'étage en étage, à quelques dizaines de mégahertz. En partant de 2,5 volts, il faudrait sept étages parfaits pour atteindre 20 volts ; les pertes en imposent davantage. Un régulateur compare la sortie à une référence et arrête la pompe quand la tension est bonne, ce qui permet aussi de la monter par petits pas.",
+    "Une puce a plusieurs pompes, car une même écriture demande plusieurs tensions : jusqu'à 20 volts environ sur la couche choisie, 6 à 10 sur les autres couches de la colonne. L'effacement réclame à son tour une vingtaine de volts. Des transistors spéciaux, à oxyde épais, aiguillent ces tensions sans claquer. Une bobine serait plus efficace, mais elle prend trop de place sur du silicium."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pour pousser des électrons dans les cellules de nos 4 Kio, la pompe monte la couche choisie à une quinzaine de volts, puis un peu plus haut à chaque impulsion, jusqu'à près de 20.",
+   "avoid": "Le rendement est médiocre et baisse avec le nombre d'étages. Le courant disponible est faible, ce qui limite le nombre de plans programmés ensemble. Quand beaucoup de puces écrivent à la fois, leurs pics de courant s'additionnent : le firmware ou les puces elles-mêmes les décalent.",
+   "inside": [
+    "Chaîne d'étages : un condensateur et un interrupteur chacun",
+    "Deux horloges en opposition",
+    "Régulateur et tension de référence",
+    "Transistors haute tension à oxyde épais",
+    "Plusieurs pompes, une par gamme de tension"
+   ],
+   "numbers": [
+    {
+     "k": "Entrée",
+     "v": "≈ 2,5 à 3,3 V"
+    },
+    {
+     "k": "Sortie pour programmer",
+     "v": "≈ 15 à 20 V par paliers"
+    },
+    {
+     "k": "Sortie pour effacer",
+     "v": "≈ 20 V"
+    },
+    {
+     "k": "Couches non choisies pendant l'écriture",
+     "v": "≈ 6 à 10 V"
+    }
+   ],
+   "links": [
+    "programming",
+    "erase",
+    "peripheral-circuits",
+    "power-supply",
+    "tunnel-oxide",
+    "nand-die"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Pompe de Dickson : le montage de 1976 dont dérivent la plupart des autres",
+    "Entrée 12 V facultative (Vpp) de la norme ONFI : soulage les pompes sur certains SSD",
+    "Pompes de charge des mémoires EEPROM et des microcontrôleurs, pour la même raison"
+   ],
+   "myth": "« Un SSD reçoit du 20 V de l'alimentation » → le connecteur M.2 n'apporte que du 3,3 V ; les tensions élevées naissent dans chaque puce de flash et n'en sortent pas.",
+   "further": [
+    "John F. Dickson, « On-Chip High-Voltage Generation in MNOS Integrated Circuits Using an Improved Voltage Multiplier Technique » (IEEE JSSC, 1976)",
+    "Micheloni, Crippa et Marelli, « Inside NAND Flash Memories » (Springer, 2010), chapitre sur les circuits haute tension",
+    "Pan et Samaddar, « Charge Pump Circuit Design » (McGraw-Hill, 2006)"
+   ]
   },
   {
    "id": "peripheral-circuits",
    "family": "package",
    "name": "Circuits sous la matrice",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Toute l'électronique qui commande les cellules de flash, glissée sous elles pour ne pas prendre de place à côté.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une matrice de cellules ne sait rien faire seule. Il lui faut des décodeurs qui choisissent un bloc et une couche, des transistors capables de laisser passer 20 V, des registres de page, des pompes de charge, un séquenceur qui déroule les étapes d'une écriture, et des circuits d'entrée-sortie pour le canal. Ce sont des transistors CMOS ordinaires, gravés dans le silicium de la puce, alors que les cellules sont fabriquées dans les couches déposées par-dessus.",
+    "Pendant longtemps, ces circuits occupaient les bords de la puce. En flash 3D, la matrice s'élève au-dessus du silicium et laisse le sol libre : les fabricants y placent donc la logique, puis construisent les cellules par-dessus. Des contacts verticaux relient les deux niveaux, au bord des couches pour les grilles et à travers la matrice pour les lignes de bits et l'alimentation.",
+    "Une autre méthode fabrique les deux parties sur deux plaquettes séparées, puis les colle face à face, cuivre contre cuivre. La logique échappe ainsi aux longues étapes à haute température qu'exige la matrice, et ses transistors peuvent être plus rapides. C'est l'une des raisons pour lesquelles les canaux récents dépassent 3 Go/s."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand nos 4 Kio arrivent dans la puce, ce sont ces circuits qui les reçoivent, les rangent dans le registre de page, ouvrent le bon bloc et appliquent les impulsions. Les cellules, juste au-dessus, ne font que les subir.",
+   "avoid": "Placée sous la matrice, la logique doit supporter la chaleur de toutes les étapes de fabrication qui suivent, ce qui limite ses performances. Le collage de deux plaquettes évite ce problème, mais demande une plaquette de plus et un alignement bien inférieur au micromètre.",
+   "inside": [
+    "Décodeurs de bloc et de couche",
+    "Transistors haute tension, à l'oxyde de grille épais",
+    "Registres de page et amplificateurs de lecture",
+    "Pompes de charge et régulateurs",
+    "Séquenceur interne des écritures, lectures et effacements",
+    "Circuits d'entrée-sortie du canal"
+   ],
+   "numbers": [
+    {
+     "k": "Part de la puce couverte par les cellules",
+     "v": "≈ 60 à 75 % avec la logique à côté, ≈ 85 % et plus avec la logique dessous"
+    },
+    {
+     "k": "Tensions à commuter",
+     "v": "≈ 0 à 20 V et un peu plus"
+    },
+    {
+     "k": "Bits retenus par les registres de page",
+     "v": "≈ 600 000 pour quatre plans de 16 Kio, réserve comprise"
+    },
+    {
+     "k": "Débit d'entrée-sortie",
+     "v": "≈ 2,4 à 3,6 Go/s par canal sur les puces de 2022 à 2025"
+    }
+   ],
+   "links": [
+    "charge-pump",
+    "page-register",
+    "wordline",
+    "staircase",
+    "nand-die",
+    "plane"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:row-decoder"
+   ],
+   "layers": [
+    "circuits",
+    "fabrication",
+    "chip-design"
+   ],
+   "examples": [
+    "Micron : « CMOS under Array », depuis sa première flash 3D à 32 couches",
+    "Samsung : « Cell over Periphery », depuis la génération à 176 couches",
+    "SK hynix : « Periphery under Cell »",
+    "Kioxia et Sandisk : deux plaquettes collées sur la génération à 218 couches",
+    "YMTC Xtacking : matrice et logique fabriquées séparément puis assemblées"
+   ],
+   "myth": "« Une puce de flash ne contient que de la mémoire » → elle contient aussi un séquenceur, des générateurs de tension et des centaines de milliers de circuits de lecture ; le contrôleur lui envoie un ordre, et elle mène seule toute l'écriture.",
+   "further": [
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)",
+    "TechInsights, analyses comparées des puces 3D NAND",
+    "Présentations de Kioxia et Sandisk sur la matrice collée au CMOS (ISSCC 2025)"
+   ]
   },
   {
    "id": "block",
    "family": "array",
    "name": "Bloc",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un groupe de quelques milliers de pages que la flash ne peut effacer que toutes ensemble.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un bloc est une portion de la matrice, délimitée par deux longues tranchées verticales. À l'intérieur, toutes les colonnes de cellules traversent les mêmes couches et reposent sur la même base. Il est lui-même divisé en quelques tranches, souvent quatre à six, que des transistors de sélection permettent d'activer une à une.",
+    "Ses pages se comptent en multipliant : nombre de couches × nombre de tranches × bits par cellule. Avec 232 couches, quatre tranches et trois bits, on obtient 2 784 pages de 16 Kio, soit environ 43 Mio. Un plan aligne plusieurs centaines de blocs de ce genre, et chacun a son propre décodeur, qui relie ses couches aux tensions seulement quand il est choisi.",
+    "Pourquoi effacer si gros ? L'effacement met à haute tension le canal des colonnes, qui est commun à toutes les cellules empilées. Le faire cellule par cellule demanderait un isolement et des fils que l'on a justement supprimés pour gagner en densité. Les pages d'un bloc se remplissent dans un ordre imposé, puis le bloc reste figé jusqu'à son prochain effacement."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La page qui reçoit nos 4 Kio appartient à un bloc ouvert, en cours de remplissage. Les données y resteront jusqu'à ce que le ramasse-miettes les recopie ailleurs et efface le bloc entier.",
+   "avoid": "Plus il y a de couches, plus le bloc grossit, et plus il faut déplacer de données valides pour le libérer. Un bloc peut aussi être défectueux dès l'usine ou le devenir : le firmware tient une liste des mauvais blocs et les remplace par sa réserve.",
+   "inside": [
+    "Deux tranchées qui l'isolent des blocs voisins",
+    "Quelques tranches activables séparément",
+    "Des centaines de couches de grille",
+    "Plusieurs centaines de milliers de colonnes de cellules",
+    "Un décodeur de bloc à haute tension",
+    "Une base commune, la ligne de source"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 10 à 50 Mio en TLC, sur les puces de 100 à plus de 200 couches"
+    },
+    {
+     "k": "Pages par bloc",
+     "v": "≈ 1 000 à 3 000 en TLC"
+    },
+    {
+     "k": "Blocs par plan",
+     "v": "≈ 700 à 2 000 sur une puce de 1 Tbit à quatre plans"
+    },
+    {
+     "k": "Blocs défectueux tolérés en sortie d'usine",
+     "v": "≈ 1 à 2 %, parfois plus selon la puce"
+    }
+   ],
+   "links": [
+    "page",
+    "erase",
+    "string",
+    "garbage-collection",
+    "plane",
+    "wear-leveling"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Puce Micron à 232 couches : blocs de plusieurs dizaines de mébioctets",
+    "Flash planaire des années 2010 : blocs de ≈ 1 à 8 Mio",
+    "« Superbloc » : un bloc de chaque plan de chaque puce, géré comme un seul par beaucoup de firmwares",
+    "SSD à zones (NVMe ZNS) : le système écrit lui-même par grandes zones calées sur les blocs"
+   ],
+   "myth": "« Supprimer un fichier efface ses blocs » → le système marque l'espace comme libre et envoie un TRIM ; l'effacement physique vient plus tard, quand le firmware décide de recycler le bloc.",
+   "further": [
+    "Rino Micheloni, Luca Crippa, Alessia Marelli, « Inside NAND Flash Memories » (Springer, 2010)",
+    "Emmanuel Goossaert, « Coding for SSDs » (2014)",
+    "Spécification ONFI, organisation de la mémoire"
+   ]
   },
   {
    "id": "page",
    "family": "array",
    "name": "Page",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La plus petite quantité de données que la flash écrit en une fois : 16 Kio, d'un seul coup.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Physiquement, une page est un rang de cellules : toutes celles qui se trouvent sur une même couche, dans une même tranche d'un bloc. Chacune appartient à une colonne différente, reliée à sa propre ligne de bits, elle-même reliée à un emplacement du registre de page. C'est ce fil par cellule qui permet d'écrire ou de lire tout le rang ensemble.",
+    "La page contient 16 Kio de données et une zone supplémentaire, d'environ 10 à 15 %, pour le code correcteur et quelques informations du firmware. En SLC, un rang porte une page. En TLC, le même rang en porte trois : chaque cellule donne un bit à la page basse, un à la page médiane, un à la page haute. Les puces récentes attendent en général d'avoir reçu les trois avant de programmer le rang.",
+    "Le système d'exploitation, lui, compte en blocs logiques de 4 Kio. Le contrôleur en range donc quatre par page, et la table de correspondance retient la page et la position. À la lecture, la puce rapporte la page entière dans son registre, mais seul le morceau utile a besoin de traverser le canal ; certaines puces savent même lire un quart de page plus vite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio forment un quart de la page. Avec trois autres morceaux et leur code correcteur, ils s'inscrivent dans un rang de plus de 131 000 cellules, au même instant.",
+   "avoid": "Une page écrite ne se modifie pas sur place : changer un octet oblige à écrire une nouvelle page et à périmer l'ancienne. Si le système demande un `Flush` avant que la page soit pleine, le firmware doit la compléter avec du vide, et cet espace est perdu jusqu'au prochain effacement.",
+   "inside": [
+    "16 Kio de données, soit quatre blocs logiques de 4 Kio",
+    "Zone de réserve : code correcteur et informations du firmware",
+    "Un rang de cellules sur une seule couche",
+    "Une ligne de bits par cellule",
+    "En TLC : page basse, médiane et haute sur le même rang"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 16 Kio, plus ≈ 2 Kio de réserve"
+    },
+    {
+     "k": "Cellules d'un rang",
+     "v": "≈ 131 000 pour les données, ≈ 150 000 avec la réserve"
+    },
+    {
+     "k": "Lecture vers le registre",
+     "v": "≈ 40 à 60 µs en TLC (puces de 2019 à 2021), moins en SLC"
+    },
+    {
+     "k": "Écriture",
+     "v": "≈ 0,1 ms en SLC, ≈ 0,5 à 1,5 ms en TLC pour les trois pages du rang"
+    }
+   ],
+   "links": [
+    "block",
+    "page-register",
+    "wordline",
+    "bits-per-cell",
+    "slc-cache",
+    "ecc-engine"
+   ],
+   "xref": [
+    "hardware/ram:row-buffer",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Flash 3D TLC de Micron, Samsung, SK hynix et Kioxia : pages de 16 Kio par plan",
+    "Flash SLC de petite capacité pour l'embarqué : pages de 2 ou 4 Kio",
+    "Écriture multiplan : quatre pages de 16 Kio, une par plan, sous une seule commande",
+    "PostgreSQL et InnoDB : leurs « pages » de 8 et 16 Kio sont des unités logicielles, sans lien direct avec celles de la flash"
+   ],
+   "myth": "« Écrire un octet coûte un octet » → le système réécrit au moins un bloc de 4 Kio, et la flash une page de 16 Kio ; le firmware regroupe les petites écritures pour limiter la perte.",
+   "further": [
+    "Spécification ONFI, adressage des pages et opérations multiplans",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)",
+    "Emmanuel Goossaert, « Coding for SSDs », partie sur les pages et les blocs"
+   ]
   },
   {
    "id": "string",
    "family": "array",
    "name": "Colonne de cellules",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une pile verticale de cellules branchées en série, dans un seul trou profond qui traverse toutes les couches.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour fabriquer une colonne, on perce un trou d'environ 100 nm de large à travers toutes les couches déposées. On tapisse ensuite sa paroi, de l'extérieur vers le centre : isolant de blocage, nitrure, oxyde tunnel, puis un film mince de silicium polycristallin qui devient le canal. Le cœur est rempli d'oxyde. À chaque couche de grille traversée, la paroi forme une cellule.",
+    "Toutes ces cellules partagent le même canal, l'une au-dessus de l'autre. En haut, un transistor de sélection relie la colonne à sa ligne de bits ; en bas, un autre la relie à la ligne de source. Pour lire une cellule, on applique une tension de lecture à sa couche et une tension plus haute à toutes les autres, qui conduisent alors quoi qu'elles contiennent. Si un courant passe de bout en bout, la cellule visée conduit aussi : sa charge est faible.",
+    "Ce montage en série donne son nom à la NAND, par analogie avec la porte logique dont les transistors sont en série. Son intérêt est la densité : un seul contact en haut suffit pour des centaines de cellules. Son prix est la lenteur, car le courant doit traverser toute la pile et reste très faible."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chacun des bits de nos 4 Kio tombe dans une colonne différente, à la même hauteur. Pendant l'écriture, les autres cellules de ces colonnes servent seulement de passage.",
+   "avoid": "Percer un trou droit sur plus de dix micromètres est l'une des étapes les plus difficiles : il se resserre vers le bas, et les cellules du fond ne se comportent pas comme celles du haut. Au-delà de 100 à 150 couches environ, on empile donc deux ou trois étages percés séparément, qu'il faut aligner.",
+   "inside": [
+    "Transistor de sélection en haut, côté ligne de bits",
+    "Des centaines de cellules en série",
+    "Canal en tube de silicium polycristallin",
+    "Cœur d'oxyde au centre du tube",
+    "Quelques couches factices, aux extrémités et aux jonctions",
+    "Transistor de sélection en bas, côté source"
+   ],
+   "numbers": [
+    {
+     "k": "Cellules par colonne",
+     "v": "≈ 200 à 320 sur les puces de 2022 à 2025"
+    },
+    {
+     "k": "Diamètre du trou",
+     "v": "≈ 100 nm"
+    },
+    {
+     "k": "Profondeur",
+     "v": "≈ 10 à 15 µm au-delà de 200 couches"
+    },
+    {
+     "k": "Courant de lecture",
+     "v": "bien moins de 1 µA par colonne"
+    }
+   ],
+   "links": [
+    "wordline",
+    "charge-trap-cell",
+    "block",
+    "staircase",
+    "threshold-voltage",
+    "page-register"
+   ],
+   "xref": [
+    "hardware/ram:bitline",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "fabrication",
+    "circuits"
+   ],
+   "examples": [
+    "Micron et SK hynix, 232 et 238 couches : deux étages empilés",
+    "SK hynix, 321 couches : trois étages percés séparément puis reliés",
+    "Samsung V-NAND, 2013 : première flash 3D en série, 24 couches",
+    "Flash planaire : colonnes couchées à plat, de 32 à 128 cellules environ"
+   ],
+   "myth": "« Chaque cellule de flash a son propre fil » → elle partage sa ligne de bits avec des milliers d'autres et son canal avec toute la colonne ; on l'isole en choisissant les tensions des couches.",
+   "further": [
+    "Fujio Masuoka et al., « New ultra high density EPROM and flash EEPROM with NAND structure cell » (IEDM, 1987)",
+    "H. Tanaka et al., « Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory » (VLSI, 2007)",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)"
+   ]
   },
   {
    "id": "wordline",
    "family": "array",
    "name": "Couche de grille",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une fine plaque de métal, percée de trous, qui commande d'un coup toutes les cellules situées à son étage.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque étage de la flash 3D est une feuille de métal, le plus souvent du tungstène, prise entre deux feuilles d'oxyde. Partout où un trou la traverse, elle entoure la colonne et sert de grille à la cellule qui s'y trouve. Une seule tension posée sur la feuille agit donc sur des centaines de milliers de cellules.",
+    "On ne dépose pas le métal directement. La plaquette reçoit d'abord des couches alternées d'oxyde et de nitrure, faciles à percer ensemble. Une fois les colonnes faites, on creuse de longues tranchées, on dissout le nitrure par les côtés, puis on remplit les vides de métal. Les tranchées servent ensuite de frontières entre les blocs.",
+    "Pendant une écriture, la couche choisie monte par impulsions vers 15 à 20 V, et les autres reçoivent une tension de passage d'environ 6 à 10 V. Pendant une lecture, la couche choisie reçoit une tension de quelques volts, comparée au seuil des cellules. La feuille est longue, mince et chargée par ses voisines : il faut plusieurs microsecondes pour que la tension s'établisse jusqu'au bout."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Une seule de ces couches, dans une seule tranche du bloc, passe à haute tension pour écrire la page qui contient nos 4 Kio. Les autres couches laissent simplement passer le courant.",
+   "avoid": "Amincir les couches permet d'en empiler plus, mais rend le métal plus résistant, rapproche les cellules voisines et raccourcit leur grille. Chaque lecture impose aussi une tension moyenne aux autres étages : répétée des dizaines ou centaines de milliers de fois, elle finit par décaler leurs cellules, et le firmware doit réécrire le bloc.",
+   "inside": [
+    "Feuille de métal, en général du tungstène",
+    "Barrière et isolant fins autour du métal",
+    "Oxyde de séparation au-dessus et au-dessous",
+    "Trous des colonnes, disposés en quinconce",
+    "Une marche de contact à son extrémité"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre de couches",
+     "v": "≈ 200 à 320 sur les puces vendues de 2022 à 2025"
+    },
+    {
+     "k": "Pas vertical, métal et oxyde",
+     "v": "≈ 40 à 60 nm"
+    },
+    {
+     "k": "Tension d'écriture",
+     "v": "≈ 15 à 20 V, par impulsions"
+    },
+    {
+     "k": "Tension de passage",
+     "v": "≈ 6 à 10 V sur les couches non choisies"
+    }
+   ],
+   "links": [
+    "string",
+    "staircase",
+    "page",
+    "programming",
+    "charge-trap-cell",
+    "charge-pump"
+   ],
+   "xref": [
+    "hardware/ram:wordline"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Samsung V-NAND à 236 et 286 couches",
+    "Micron à 232 et 276 couches",
+    "SK hynix à 238 et 321 couches",
+    "Kioxia et Sandisk BiCS à 218 couches"
+   ],
+   "myth": "« Plus de couches, donc un SSD plus rapide » → les couches augmentent surtout la capacité par plaquette ; la vitesse vient du nombre de plans, du débit des canaux et du temps de programmation.",
+   "further": [
+    "J. Jang et al., « Vertical cell array using TCAT technology for ultra high density NAND flash memory » (VLSI, 2009)",
+    "imec, « Unlocking z-pitch scaling for next-generation 3D NAND flash »",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)"
+   ]
   },
   {
    "id": "staircase",
    "family": "array",
    "name": "L'escalier de contacts",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bord des couches, taillé en marches pour que chaque étage offre un endroit où brancher un fil.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Des centaines de feuilles de métal sont empilées à quelques dizaines de nanomètres d'écart. Pour les commander séparément, il faut un contact sur chacune, sans toucher celles du dessus. On taille donc le bord de la pile en gradins : chaque couche dépasse un peu de celle qui la recouvre. Un puits vertical rempli de métal descend ensuite sur chaque marche.",
+    "Graver chaque marche avec son propre masque coûterait beaucoup trop cher. Les fabricants posent une résine épaisse, gravent une ou quelques couches, rognent la résine sur le côté, gravent de nouveau, et recommencent. Un seul passage en lithographie donne ainsi une série de marches. Des découpes plus profondes reproduisent ensuite cette série à d'autres hauteurs, souvent en répartissant les marches dans deux directions.",
+    "Les puits ont des profondeurs très différentes : quelques centaines de nanomètres pour la couche du haut, plus de dix micromètres pour celle du bas. Ils sont pourtant souvent gravés ensemble, et chacun doit s'arrêter exactement sur sa marche. De là, des pistes rejoignent les transistors haute tension du décodeur, au-dessous ou sur la plaquette collée."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les impulsions de près de 20 V qui écrivent notre page entrent dans la matrice par une seule marche de cet escalier : celle de la couche choisie.",
+   "avoid": "L'escalier ne stocke rien : c'est de la surface perdue, qui grandit avec le nombre de couches. Un contact qui perce sa marche met deux étages en court-circuit et peut condamner le bloc. Les concepteurs cherchent donc à raccourcir les marches, à les replier ou à faire traverser la pile aux contacts.",
+   "inside": [
+    "Une marche par couche de grille",
+    "Un puits de contact par marche",
+    "Oxyde épais qui comble le vide au-dessus",
+    "Piliers de soutien, qui tiennent la pile pendant le remplacement du nitrure",
+    "Pistes vers le décodeur de bloc"
+   ],
+   "numbers": [
+    {
+     "k": "Marches",
+     "v": "une par couche, soit 200 à plus de 300, plus les couches de sélection"
+    },
+    {
+     "k": "Hauteur d'une marche",
+     "v": "≈ 40 à 60 nm, le pas d'une couche"
+    },
+    {
+     "k": "Profondeur des contacts",
+     "v": "de moins de 1 µm à plus de 10 µm sur la même puce"
+    }
+   ],
+   "links": [
+    "wordline",
+    "peripheral-circuits",
+    "string",
+    "block",
+    "nand-die"
+   ],
+   "xref": [
+    "hardware/cpu:process-node"
+   ],
+   "layers": [
+    "fabrication",
+    "devices"
+   ],
+   "examples": [
+    "Toshiba, 2007 : l'escalier est décrit dès la première présentation de la technologie BiCS",
+    "Flash 3D de Samsung, Micron, SK hynix et Kioxia : toutes ont une zone de marches",
+    "Lam Research, Tokyo Electron, Applied Materials : fabricants de machines de gravure et de dépôt pour la flash 3D"
+   ],
+   "myth": "« Chaque couche demande son propre passage en lithographie » → une même résine, rognée par étapes, sert à plusieurs marches ; sans cette astuce, l'empilement coûterait plus cher que la flash à plat.",
+   "further": [
+    "H. Tanaka et al., « Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory » (VLSI, 2007)",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)",
+    "Semiconductor Engineering, articles sur la gravure de la flash 3D"
+   ]
   },
   {
    "id": "slc-cache",
    "family": "array",
    "name": "Cache SLC",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une partie de la flash utilisée avec un seul bit par cellule, pour encaisser vite les écritures avant de les ranger serré.",
    "what": [
-    "Fiche en cours d'écriture."
+    "N'importe quel bloc TLC peut être utilisé comme s'il était SLC : la puce accepte une commande qui n'écrit que deux niveaux au lieu de huit. Quelques impulsions grossières suffisent alors, et la lecture se fait en une seule comparaison. Le prix est la place : le bloc contient trois fois moins de données.",
+    "Les SSD grand public combinent souvent deux zones. La première, fixe, compte quelques gigaoctets toujours réservés. La seconde, dynamique, prend des blocs TLC libres et les rend quand le disque se remplit. Chaque fabricant a ses réglages : certains y consacrent tout l'espace libre, d'autres une petite part, pour garder un débit plus régulier.",
+    "Quand le SSD est au repos, le firmware vide le cache : il relit trois pages SLC, les réécrit en une fois sur un rang TLC, met à jour la table de correspondance et efface les anciens blocs. Certaines puces font cette recopie en interne, par leur registre de page. Si les écritures arrivent plus vite que ce rangement, le cache se remplit et le débit tombe à celui du TLC, parfois plus bas encore car il faut vider en même temps."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La page contenant nos 4 Kio s'écrit d'abord ici, en ≈ 0,1 ms. Plus tard, sans que le PC le sache, elle sera relue et réécrite en TLC avec deux autres pages.",
+   "avoid": "Une donnée qui passe par le cache est écrite deux fois dans la flash, ce qui augmente l'amplification d'écriture. Sur un SSD presque plein, la zone dynamique fond et la chute de vitesse arrive bien plus tôt. Les SSD de serveur s'en passent souvent, pour un débit prévisible.",
+   "inside": [
+    "Zone fixe de quelques gigaoctets",
+    "Zone dynamique prise sur les blocs TLC libres",
+    "Mode de programmation à deux niveaux",
+    "Recopie en TLC pendant les temps morts",
+    "Suivi séparé de l'usure des blocs"
+   ],
+   "numbers": [
+    {
+     "k": "Temps d'écriture d'une page",
+     "v": "≈ 0,1 ms en SLC, contre ≈ 0,5 à 1,5 ms pour un rang TLC"
+    },
+    {
+     "k": "Taille sur un SSD TLC de 1 To",
+     "v": "≈ 10 à 300 Go selon le modèle et l'espace libre"
+    },
+    {
+     "k": "Débit une fois plein",
+     "v": "≈ 1 à 2 Go/s sur un bon SSD TLC PCIe 4.0 ; quelques centaines de Mo/s ou moins en QLC"
+    },
+    {
+     "k": "Place occupée",
+     "v": "≈ 3 fois plus qu'en TLC, 4 fois plus qu'en QLC"
+    }
+   ],
+   "links": [
+    "bits-per-cell",
+    "page",
+    "write-buffer",
+    "garbage-collection",
+    "write-amplification",
+    "endurance"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung TurboWrite : ≈ 6 à 114 Go sur le 990 Pro de 1 To, selon le remplissage",
+    "WD et Sandisk : nCache",
+    "Crucial et Micron : « Dynamic Write Acceleration »",
+    "SSD QLC d'entrée de gamme : grand cache dynamique, puis chute très marquée"
+   ],
+   "myth": "« Le débit affiché sur la boîte est celui de la flash » → c'est celui du cache SLC ; un test qui écrit des centaines de gigaoctets d'affilée montre la vitesse réelle du TLC ou du QLC.",
+   "further": [
+    "Samsung, fiche technique du SSD 990 PRO (Intelligent TurboWrite)",
+    "Tom's Hardware et TechPowerUp, tests d'écriture prolongée",
+    "Micron, documentation « Dynamic Write Acceleration »"
+   ]
   },
   {
    "id": "charge-trap-cell",
    "family": "cell",
    "name": "Cellule à piège de charge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un transistor en forme d'anneau, avec une couche isolante qui retient des électrons même sans courant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est un transistor auquel on a ajouté une couche mémoire. En partant du centre du trou, on trouve un cœur d'oxyde, un canal en tube de silicium, l'oxyde tunnel, une couche de nitrure de silicium, un isolant de blocage, puis la grille métallique. La grille fait tout le tour : elle agit sur le canal de tous les côtés à la fois.",
+    "Le nitrure de silicium est un isolant plein de petits défauts, capables de capturer un électron et de le garder. Une fois piégés là, les électrons repoussent ceux du canal : la grille doit monter plus haut pour que le transistor conduise. C'est cet écart que la lecture mesure. L'oxyde tunnel sert de porte côté canal ; l'isolant de blocage empêche les électrons de filer vers la grille.",
+    "L'ancienne flash à plat stockait la charge dans une grille flottante, un morceau de silicium conducteur entouré d'isolant. Un seul défaut dans l'oxyde pouvait alors la vider entièrement. Dans le nitrure, chaque électron est retenu sur place, si bien qu'un défaut ne perd que la charge proche. Surtout, cette couche se dépose d'un seul tenant sur la paroi du trou, sans être découpée cellule par cellule : c'est ce qui rend l'empilement simple à fabriquer."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chaque bit de nos 4 Kio aboutit dans l'une de ces cellules : quelques électrons de plus ou de moins dans un anneau de nitrure de quelques nanomètres d'épaisseur.",
+   "avoid": "Le nitrure est continu d'une cellule à la suivante, le long de la colonne : une partie des électrons peut glisser vers les voisines. Certains, piégés trop près de l'oxyde, repartent peu après l'écriture. Le firmware et le code correcteur doivent compenser ces deux dérives.",
+   "inside": [
+    "Cœur d'oxyde, qui remplit le tube",
+    "Canal en silicium polycristallin",
+    "Oxyde tunnel",
+    "Couche de piégeage en nitrure de silicium",
+    "Isolant de blocage, souvent oxyde de silicium et alumine",
+    "Grille métallique qui entoure le tout"
+   ],
+   "numbers": [
+    {
+     "k": "Diamètre du trou",
+     "v": "≈ 100 nm"
+    },
+    {
+     "k": "Couche de nitrure",
+     "v": "≈ 5 à 8 nm d'épaisseur"
+    },
+    {
+     "k": "Isolant de blocage",
+     "v": "≈ 6 à 10 nm"
+    },
+    {
+     "k": "Hauteur occupée",
+     "v": "≈ 40 à 60 nm par étage, oxyde de séparation compris"
+    }
+   ],
+   "links": [
+    "tunnel-oxide",
+    "string",
+    "wordline",
+    "threshold-voltage",
+    "programming",
+    "retention"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:cell"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Samsung V-NAND, SK hynix, Kioxia et Sandisk BiCS : piège de charge",
+    "Micron : grille flottante sur ses premières flash 3D, piège de charge depuis la génération à 128 couches",
+    "Solidigm, issue d'Intel : grille flottante conservée sur ses puces QLC à 144 et 192 couches",
+    "Spansion MirrorBit : piège de charge en flash NOR, dès les années 2000"
+   ],
+   "myth": "« Une cellule chargée vaut 1 » → par convention c'est l'inverse : une cellule effacée, sans électrons, se lit 1, et la programmer la fait passer à 0.",
+   "further": [
+    "H. Tanaka et al., « Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory » (VLSI, 2007)",
+    "K.-T. Park et al., « Three-dimensional 128Gb MLC vertical NAND flash memory with 24-WL stacked layers » (ISSCC, 2014)",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)"
+   ]
   },
   {
    "id": "tunnel-oxide",
    "family": "cell",
    "name": "Oxyde tunnel",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une barrière isolante de quelques nanomètres, que les électrons ne franchissent que sous une très forte tension.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Entre le canal et la couche de piégeage se trouve un film isolant, à base d'oxyde de silicium. Au repos, il bloque presque parfaitement les électrons : c'est grâce à lui que la donnée reste sans courant. Il doit pourtant les laisser passer pendant une écriture ou un effacement.",
+    "La solution est l'effet tunnel. Un électron n'a pas de position parfaitement définie : il existe une petite probabilité de le trouver de l'autre côté d'une barrière très mince. Un champ électrique intense penche la barrière et réduit l'épaisseur à franchir. Le courant croît alors de façon presque exponentielle avec le champ. Autour de 10 millions de volts par centimètre, il devient utile ; à la tension d'une lecture, il reste négligeable.",
+    "Son épaisseur est un compromis. Trop mince, l'oxyde laisse fuir la charge au fil des mois. Trop épais, il exige des tensions que la puce ne peut plus fournir ni isoler. Beaucoup de flash 3D emploient un film composite, oxyde, oxynitrure puis oxyde : il se comporte comme une barrière épaisse au repos et plus mince sous un champ fort, ce qui aide surtout l'effacement."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est la dernière frontière de nos 4 Kio. Pendant chaque impulsion, des électrons du canal traversent ce film et s'arrêtent dans le nitrure, où ils représentent nos bits.",
+   "avoid": "Chaque passage laisse des défauts dans le film. Ils capturent eux-mêmes des charges, ce qui fausse le seuil, et ils servent d'étapes aux électrons qui s'échappent : la cellule use sa propre barrière en fonctionnant.",
+   "inside": [
+    "Interface avec le canal de silicium",
+    "Oxyde de silicium",
+    "Oxynitrure au milieu, dans les films composites",
+    "Interface avec la couche de piégeage",
+    "Défauts, de plus en plus nombreux avec l'usure"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur",
+     "v": "≈ 4 à 8 nm, soit quelques dizaines d'atomes"
+    },
+    {
+     "k": "Champ pendant l'écriture",
+     "v": "≈ 10 MV/cm"
+    },
+    {
+     "k": "Tension appliquée à la grille",
+     "v": "≈ 15 à 20 V, répartie entre les trois couches isolantes"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "programming",
+    "erase",
+    "endurance",
+    "retention",
+    "charge-pump"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Flash à piège de charge : film composite oxyde, oxynitrure, oxyde",
+    "Flash à grille flottante : oxyde simple, un peu plus épais, ≈ 6 à 8 nm",
+    "EEPROM : même principe d'écriture par effet tunnel",
+    "Flash NOR : écriture par électrons chauds, effacement par effet tunnel"
+   ],
+   "myth": "« Les électrons percent un trou dans l'isolant » → ils le traversent sans l'ouvrir, par un effet quantique ; les dégâts viennent de l'énergie qu'ils perdent et des liaisons qu'ils abîment, peu à peu.",
+   "further": [
+    "R. H. Fowler et L. Nordheim, « Electron Emission in Intense Electric Fields » (Proceedings of the Royal Society A, 1928)",
+    "S. M. Sze, « Physics of Semiconductor Devices », chapitre sur les mémoires non volatiles",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)"
+   ]
   },
   {
    "id": "programming",
    "family": "cell",
    "name": "Programmation par impulsions",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La façon d'écrire une cellule : de petites impulsions, un peu plus fortes à chaque fois, avec un contrôle après chacune.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La méthode s'appelle ISPP. La puce applique à la couche choisie une première impulsion, vers 15 V, puis relit les cellules pour voir où elles en sont. Celles qui n'ont pas atteint leur niveau reçoivent une impulsion un peu plus haute, et ainsi de suite. Cette boucle existe parce que les cellules ne sont pas identiques : sous une même tension, certaines se chargent bien plus vite que d'autres.",
+    "Toutes les cellules du rang voient la même grille, mais toutes ne doivent pas recevoir de charge. La différence se fait par le canal. Pour une cellule à programmer, la ligne de bits est à 0 V : le champ est maximal et les électrons passent. Pour une cellule à épargner, la ligne de bits est à une tension positive et la colonne se retrouve isolée ; son canal monte alors avec les grilles voisines, à plusieurs volts. Le champ devient trop faible, et rien ne passe.",
+    "Le registre de page tient les comptes. Il retient le niveau visé par chaque cellule et la fait basculer dans le groupe épargné dès qu'elle l'atteint. En TLC, une même suite d'impulsions place les cellules sur sept niveaux programmés, avec plusieurs contrôles entre deux impulsions. C'est pourquoi l'opération dure environ cinq fois plus longtemps qu'en SLC."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "En mode SLC, une poignée d'impulsions suffit pour nos 4 Kio. Quand le firmware les réécrit en TLC, la puce en enchaîne bien davantage, avec des vérifications après chacune.",
+   "avoid": "Des pas plus grands accélèrent l'écriture mais étalent les niveaux, donc augmentent les erreurs. Les impulsions dérangent aussi un peu les cellules voisines et celles que l'on épargne. Une coupure de courant au milieu laisse le rang dans un état illisible, y compris pour des pages écrites plus tôt si la puce programme en plusieurs passes.",
+   "inside": [
+    "Impulsion de programmation sur la couche choisie",
+    "Tension de passage sur les autres couches",
+    "Vérification par une lecture après l'impulsion",
+    "Mise hors jeu des cellules arrivées au niveau",
+    "Petit pas de tension avant la suivante",
+    "Compteur d'impulsions, avec échec signalé au-delà d'une limite"
+   ],
+   "numbers": [
+    {
+     "k": "Tension des impulsions",
+     "v": "≈ 15 à 20 V, un peu plus en fin de séquence"
+    },
+    {
+     "k": "Pas entre deux impulsions",
+     "v": "≈ 0,2 à 0,6 V en TLC, plus grand en SLC"
+    },
+    {
+     "k": "Durée d'une impulsion",
+     "v": "≈ 10 µs, hors vérifications"
+    },
+    {
+     "k": "Durée totale",
+     "v": "≈ 0,1 ms en SLC, ≈ 0,5 à 1,5 ms en TLC, ≈ 2 ms en QLC (puces présentées vers 2020)"
+    }
+   ],
+   "links": [
+    "tunnel-oxide",
+    "threshold-voltage",
+    "charge-pump",
+    "wordline",
+    "page-register",
+    "bits-per-cell"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Samsung, 1995 : la méthode par paliers est présentée sur une puce NAND de 32 Mbit",
+    "Programmation TLC en une séquence : les trois pages du rang sont écrites ensemble",
+    "QLC en deux passes : un placement grossier, puis un réglage fin",
+    "Suspension de programmation : la puce interrompt une écriture pour servir une lecture urgente"
+   ],
+   "myth": "« Écrire, c'est appliquer 20 V une fois » → un seul choc donnerait des charges trop dispersées pour distinguer huit niveaux ; la précision vient de la boucle impulsion, contrôle, impulsion.",
+   "further": [
+    "K.-D. Suh et al., « A 3.3 V 32 Mb NAND flash memory with incremental step pulse programming scheme » (ISSCC, 1995)",
+    "Rino Micheloni, Luca Crippa, Alessia Marelli, « Inside NAND Flash Memories » (Springer, 2010)",
+    "Y. Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (Proceedings of the IEEE, 2017)"
+   ]
   },
   {
    "id": "threshold-voltage",
    "family": "cell",
    "name": "Tension de seuil",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La tension à partir de laquelle une cellule laisse passer le courant : c'est elle qui porte l'information.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un transistor conduit quand sa grille dépasse une certaine tension, le seuil. Dans une cellule de flash, les électrons piégés dans le nitrure contrecarrent la grille : plus il y en a, plus le seuil monte. Écrire revient donc à régler un seuil, et lire à le situer.",
+    "La puce ne mesure pas ce seuil directement. Elle applique une tension de référence à la couche choisie, ouvre toutes les autres cellules de la colonne, et regarde si un courant passe. La ligne de bits est chargée au préalable ; si la cellule conduit, sa tension baisse, et l'amplificateur du registre de page note un 1 ou un 0. En SLC, une comparaison suffit. En TLC, sept références séparent les huit niveaux.",
+    "Une page TLC n'a pas besoin des sept. Les niveaux sont numérotés de sorte que deux voisins ne diffèrent que d'un bit : chaque page se lit avec une à quatre comparaisons, et confondre deux niveaux voisins ne fausse qu'un seul bit. Sur une page entière, chaque niveau forme une bosse, car les cellules ne sont jamais exactement égales. Quand les bosses se touchent, des erreurs apparaissent."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Relire nos 4 Kio, c'est comparer le seuil de quelques dizaines de milliers de cellules à une ou plusieurs tensions, toutes en même temps.",
+   "avoid": "Les seuils bougent avec le temps, la température, l'usure et les écritures voisines. Des références fixes donneraient vite trop d'erreurs : le firmware les déplace, et relit la page avec d'autres valeurs quand le code correcteur échoue. Chaque nouvel essai ajoute plusieurs dizaines de microsecondes.",
+   "inside": [
+    "Charge piégée, qui décale le seuil",
+    "Huit distributions en TLC, dont une pour l'état effacé",
+    "Sept tensions de référence entre elles",
+    "Marges entre deux distributions voisines",
+    "Numérotation des niveaux à un bit d'écart",
+    "Table de décalages pour les relectures"
+   ],
+   "numbers": [
+    {
+     "k": "Plage utilisée",
+     "v": "≈ −3 à +6 V, état effacé compris"
+    },
+    {
+     "k": "Écart entre niveaux voisins",
+     "v": "≈ 0,5 à 1 V en TLC, environ moitié moins en QLC"
+    },
+    {
+     "k": "Références",
+     "v": "≈ 1 en SLC, 7 en TLC, 15 en QLC"
+    },
+    {
+     "k": "Comparaisons par page TLC",
+     "v": "≈ 1 à 4, souvent 2 ou 3"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "bits-per-cell",
+    "programming",
+    "ecc-engine",
+    "retention",
+    "page-register"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:sense-amplifier"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Commande « read retry » : relecture avec des références décalées",
+    "Lecture souple : plusieurs lectures rapprochées pour donner au décodeur LDPC un degré de confiance",
+    "Codage 2-3-2 : les trois pages d'un rang TLC demandent 2, 3 et 2 comparaisons",
+    "Calibrage automatique des références, présent dans plusieurs puces récentes"
+   ],
+   "myth": "« Une cellule contient un 0 ou un 1 » → elle contient une quantité de charge continue ; les bits n'apparaissent qu'au moment où on la compare à des références.",
+   "further": [
+    "Y. Cai et al., « Threshold Voltage Distribution in MLC NAND Flash Memory: Characterization, Analysis, and Modeling » (DATE, 2013)",
+    "Y. Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (Proceedings of the IEEE, 2017)",
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)"
+   ]
   },
   {
    "id": "bits-per-cell",
    "family": "cell",
    "name": "Bits par cellule",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le nombre de bits que l'on range dans une même cellule, en distinguant plus ou moins finement sa charge.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une cellule garde une quantité de charge, et rien n'oblige à n'y voir que « vide » ou « plein ». En découpant la plage en quatre niveaux, on code deux bits ; en huit, trois bits ; en seize, quatre bits. On parle de SLC pour un bit, MLC pour deux, TLC pour trois, QLC pour quatre. La structure physique est la même : la différence tient à la précision de l'écriture et de la lecture.",
+    "Le gain diminue à chaque marche. Passer d'un à deux bits double la capacité ; de deux à trois ajoute 50 % ; de trois à quatre, 33 %. La difficulté, elle, double à chaque fois, puisqu'il faut loger deux fois plus de niveaux dans la même plage de tension. Les impulsions deviennent plus fines et plus nombreuses, les lectures demandent plus de comparaisons, et la moindre dérive fait changer de niveau.",
+    "Ce compromis fixe l'usage de chaque type. Le TLC équipe la plupart des SSD de PC et de serveur. Le QLC vise les gros volumes surtout lus. Le SLC survit dans des puces spécialisées et, sous forme simulée, dans le cache des SSD TLC et QLC."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 4 Kio changent de densité en chemin : un bit par cellule dans le cache SLC, puis trois dans leur place définitive. Leurs bits y partagent alors chaque cellule avec ceux de deux autres pages.",
+   "avoid": "Chaque bit ajouté réduit l'endurance et la vitesse d'écriture, et demande un code correcteur plus puissant. Un SSD QLC paraît rapide tant que son cache SLC absorbe les écritures, puis peut tomber au niveau d'un disque dur.",
+   "inside": [
+    "SLC : 2 niveaux, 1 bit",
+    "MLC : 4 niveaux, 2 bits",
+    "TLC : 8 niveaux, 3 bits",
+    "QLC : 16 niveaux, 4 bits",
+    "PLC : 32 niveaux, 5 bits, encore au stade des démonstrations"
+   ],
+   "numbers": [
+    {
+     "k": "Niveaux",
+     "v": "2, 4, 8, 16 pour 1, 2, 3, 4 bits"
+    },
+    {
+     "k": "Écriture d'un rang",
+     "v": "≈ 0,1 ms en SLC, ≈ 0,5 à 1,5 ms en TLC, ≈ 2 ms en QLC (puces présentées vers 2020)"
+    },
+    {
+     "k": "Cycles d'effacement",
+     "v": "≈ 50 000 à 100 000 en SLC, ≈ 1 000 à 3 000 en TLC, ≈ 500 à 1 500 en QLC"
+    }
+   ],
+   "links": [
+    "threshold-voltage",
+    "slc-cache",
+    "programming",
+    "endurance",
+    "ecc-engine",
+    "page"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "TLC : Samsung 990 Pro, WD Black SN850X, Crucial T700",
+    "QLC : Crucial P3, Solidigm D5-P5336 pour serveurs, jusqu'à 61 To et plus",
+    "SLC : Kioxia XL-FLASH, puces pour l'embarqué et l'industrie",
+    "PLC : puce de démonstration de Solidigm à 5 bits par cellule"
+   ],
+   "myth": "« MLC veut dire deux bits » → c'est l'usage courant, mais le mot signifie seulement « plusieurs niveaux » ; Samsung vend du TLC sous le nom « 3-bit MLC ».",
+   "further": [
+    "Y. Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (Proceedings of the IEEE, 2017)",
+    "L. M. Grupp, J. D. Davis, S. Swanson, « The Bleak Future of NAND Flash Memory » (FAST, 2012)",
+    "Wikipédia : « Multi-level cell »"
+   ]
   },
   {
    "id": "erase",
    "family": "cell",
    "name": "Effacement",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'opération qui remet à zéro un bloc entier, en inversant le champ électrique dans toutes ses cellules.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour effacer, la puce met toutes les couches de grille du bloc près de 0 V et porte le canal des colonnes à environ 20 V. Le champ change de sens. Des charges positives, les trous, passent du canal vers le nitrure et y neutralisent les électrons ; une partie des électrons repart aussi par l'oxyde. Le seuil des cellules redescend, souvent sous zéro volt, et elles se lisent toutes comme des 1.",
+    "Amener 20 V dans le canal n'est pas immédiat, car la colonne est un long tube mince posé au-dessus de la logique. Selon les puces, la tension vient du silicium de la base, ou les trous sont créés sur place, aux extrémités de la colonne, par un champ très fort près des transistors de sélection. Dans les deux cas, il faut du temps pour remplir tout le tube.",
+    "Comme pour l'écriture, la puce avance par étapes : une longue impulsion, une vérification, puis une autre un peu plus haute si des cellules résistent. Un bloc usé demande plus d'impulsions. Quand la limite est atteinte sans succès, la puce signale un échec et le firmware retire le bloc du service."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avant de recevoir nos 4 Kio, ces cellules ont été effacées avec tout leur bloc. L'ancienne version du document, elle, attend encore dans un autre bloc que son tour vienne.",
+   "avoid": "L'effacement est l'opération la plus lente de la flash, et il occupe le plan ou la puce pendant plusieurs millisecondes. Une lecture qui tombe à ce moment attendrait longtemps : les puces récentes savent donc suspendre un effacement, puis le reprendre. C'est aussi, avec l'écriture, ce qui use l'oxyde.",
+   "inside": [
+    "Toutes les grilles du bloc près de 0 V",
+    "Canal des colonnes porté à haute tension",
+    "Trous injectés dans la couche de piégeage",
+    "Vérification de tout le bloc",
+    "Nouvelle impulsion plus haute si besoin",
+    "Échec signalé et bloc retiré"
+   ],
+   "numbers": [
+    {
+     "k": "Durée",
+     "v": "≈ 3 à 10 ms par bloc, davantage sur un bloc usé"
+    },
+    {
+     "k": "Tension du canal",
+     "v": "≈ 20 V"
+    },
+    {
+     "k": "Taille effacée",
+     "v": "≈ 10 à 50 Mio en une opération"
+    },
+    {
+     "k": "Débit équivalent",
+     "v": "plusieurs Go/s par plan : l'effacement est long, mais porte sur beaucoup de données"
+    }
+   ],
+   "links": [
+    "block",
+    "tunnel-oxide",
+    "endurance",
+    "garbage-collection",
+    "trim",
+    "charge-trap-cell"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Effacement multiplan : un bloc par plan, en même temps",
+    "Suspension d'effacement pour laisser passer une lecture",
+    "Commande NVMe Sanitize : efface tout le SSD, blocs de réserve compris",
+    "Effacement cryptographique : détruire la clé suffit à rendre les données illisibles"
+   ],
+   "myth": "« Écrire des zéros sur tout le disque l'efface » → le firmware place ces zéros ailleurs et des copies anciennes peuvent rester dans la réserve ; il faut la commande d'effacement du SSD ou la destruction de la clé.",
+   "further": [
+    "Rino Micheloni (dir.), « 3D Flash Memories » (Springer, 2016)",
+    "Michael Wei et al., « Reliably Erasing Data From Flash-Based Solid State Drives » (FAST, 2011)",
+    "Spécification NVM Express, commande Sanitize"
+   ]
   },
   {
    "id": "endurance",
    "family": "cell",
    "name": "Usure",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le nombre limité d'écritures et d'effacements qu'une cellule supporte avant de ne plus garder ses données.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque cycle fait passer des charges à travers l'oxyde tunnel sous un champ énorme. Certaines perdent leur énergie dans le film et y rompent des liaisons. Les défauts s'accumulent : ils piègent des charges de façon permanente, ce qui décale le seuil, et ils facilitent les fuites. Les niveaux s'élargissent, se rapprochent, et le nombre de bits faux augmente à la relecture.",
+    "La fin de vie est une affaire de statistiques. Le fabricant annonce un nombre de cycles pour lequel le taux d'erreurs reste corrigeable, avec une durée de conservation donnée. Au-delà, la cellule fonctionne encore, mais la marge disparaît peu à peu. Un code correcteur plus fort repousse donc directement cette limite.",
+    "À l'échelle du SSD, on parle de téraoctets écrits, ou TBW. Le calcul de base est simple : capacité × cycles ÷ amplification d'écriture. Pour 1 To, 600 To garantis représentent 600 remplissages complets ; avec une amplification de 2, les cellules auront vu environ 1 200 cycles. La garantie s'arrête à ce chiffre ou au bout de quelques années, selon ce qui arrive en premier."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Écrire nos 4 Kio consomme une part infime de cette réserve : un cycle partiel, sur un bloc parmi des milliers. C'est la répétition, sur des années, qui compte.",
+   "avoid": "De petites écritures aléatoires sur un disque presque plein usent bien plus que le volume demandé ne le laisse croire. Et l'usure n'est pas la seule cause de panne : contrôleur, alimentation ou firmware peuvent lâcher bien avant, sans prévenir.",
+   "inside": [
+    "Défauts créés dans l'oxyde tunnel",
+    "Charges piégées pour de bon",
+    "Élargissement des niveaux",
+    "Compteur d'effacements pour chaque bloc",
+    "Pourcentage d'usure publié par le SSD",
+    "Blocs retirés et remplacés par la réserve"
+   ],
+   "numbers": [
+    {
+     "k": "Cycles d'effacement",
+     "v": "≈ 50 000 à 100 000 en SLC, ≈ 1 000 à 3 000 en TLC, ≈ 500 à 1 500 en QLC"
+    },
+    {
+     "k": "Garantie d'un SSD TLC de 1 To",
+     "v": "≈ 600 To écrits sur 5 ans, soit ≈ 330 Go par jour"
+    },
+    {
+     "k": "SSD de serveur",
+     "v": "≈ 1 à 3 fois sa capacité par jour, pendant 5 ans"
+    },
+    {
+     "k": "Usage courant d'un PC",
+     "v": "≈ 10 à 50 Go écrits par jour"
+    }
+   ],
+   "links": [
+    "erase",
+    "tunnel-oxide",
+    "wear-leveling",
+    "write-amplification",
+    "bits-per-cell",
+    "retention"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 990 Pro et WD Black SN850X, 1 To : 600 To garantis",
+    "Crucial P3 (QLC), 1 To : 220 To garantis",
+    "Attribut « Percentage Used » du journal de santé NVMe, lisible avec `smartctl` ou `nvme smart-log`",
+    "Micron XTR (SLC) : SSD de serveur conçu pour des écritures intensives"
+   ],
+   "myth": "« Il faut éviter d'écrire sur un SSD pour le préserver » → à 30 Go par jour, 600 To représentent plus de cinquante ans ; un PC est remplacé bien avant que sa flash soit usée.",
+   "further": [
+    "JEDEC JESD218 et JESD219, exigences et charges de test d'endurance des SSD",
+    "B. Schroeder, R. Lagisetty, A. Merchant, « Flash Reliability in Production: The Expected and the Unexpected » (FAST, 2016)",
+    "Y. Cai et al., « Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives » (Proceedings of the IEEE, 2017)"
+   ]
   },
   {
    "id": "retention",
    "family": "cell",
    "name": "Rétention",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le temps pendant lequel une cellule garde sa charge, et donc sa donnée, sans être réécrite.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Rien n'alimente une cellule au repos, et rien ne la recharge. Ses électrons sont retenus par des barrières isolantes, mais quelques-uns s'échappent toujours : par l'oxyde tunnel, souvent en passant d'un défaut à l'autre, ou le long du nitrure vers les cellules voisines. Le seuil baisse lentement, et les niveaux les plus chargés glissent le plus.",
+    "En flash 3D, la perte est rapide au début. Des électrons mal piégés repartent dans les minutes et les heures qui suivent l'écriture, puis le mouvement ralentit fortement. La chaleur accélère tout : une différence de quelques dizaines de degrés change la durée d'un facteur dix ou plus. L'usure compte aussi, puisque chaque défaut de l'oxyde offre un chemin de plus.",
+    "Un SSD sous tension se défend. À la lecture, il décale ses tensions de référence pour suivre le glissement, et le code correcteur rattrape le reste. En tâche de fond, le firmware parcourt la flash et réécrit ailleurs les pages qui accumulent trop d'erreurs. Débranché, il ne peut rien faire de tout cela."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le document est enregistré, et la charge de ses cellules commence déjà à baisser un peu. Tant que le PC sert régulièrement, le firmware surveille et réécrit ces pages avant qu'elles deviennent illisibles.",
+   "avoid": "Un SSD ne convient pas comme archive oubliée dans un tiroir, surtout s'il est usé ou rangé au chaud. Pour garder des données longtemps, il faut plusieurs copies, sur des supports différents, et les relire de temps en temps.",
+   "inside": [
+    "Fuite à travers l'oxyde tunnel",
+    "Glissement des électrons le long du nitrure",
+    "Perte rapide juste après l'écriture",
+    "Tensions de référence ajustées à la lecture",
+    "Réécriture des pages dégradées en tâche de fond"
+   ],
+   "numbers": [
+    {
+     "k": "Exigence JEDEC, SSD de PC en fin d'endurance",
+     "v": "≈ 1 an sans courant à 30 °C"
+    },
+    {
+     "k": "Exigence JEDEC, SSD de serveur en fin d'endurance",
+     "v": "≈ 3 mois sans courant à 40 °C"
+    },
+    {
+     "k": "Flash TLC peu usée",
+     "v": "plusieurs années à température ambiante"
+    },
+    {
+     "k": "Premières heures (flash 3D, étude de 2018)",
+     "v": "taux d'erreurs ≈ 10 fois plus élevé après ≈ 3 heures, puis hausse bien plus lente"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "tunnel-oxide",
+    "ecc-engine",
+    "threshold-voltage",
+    "endurance",
+    "firmware"
+   ],
+   "xref": [
+    "hardware/ram:refresh",
+    "hardware/ram:leakage"
+   ],
+   "layers": [
+    "physics",
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 840 EVO, 2014 : fichiers anciens devenus lents à relire, corrigés par un firmware qui réécrit les données",
+    "Clé USB oubliée des années : même physique, avec un contrôleur plus simple",
+    "DRAM : sa charge fuit en quelques dizaines de millisecondes, d'où un rafraîchissement permanent",
+    "Bande magnétique LTO : support prévu pour l'archivage, donné pour ≈ 30 ans"
+   ],
+   "myth": "« Un SSD débranché perd ses données en une semaine » → ce chiffre vient d'un tableau JEDEC mal lu, qui décrivait une flash en fin de vie gardée à une chaleur extrême ; un SSD peu usé tient des années à température ambiante.",
+   "further": [
+    "JEDEC JESD218, « Solid-State Drive Requirements and Endurance Test Method »",
+    "Y. Luo et al., « Improving 3D NAND Flash Memory Lifetime by Tolerating Early Retention Loss and Process Variation » (SIGMETRICS, 2018)",
+    "AnandTech, « The Truth About SSD Data Retention » (2015)"
+   ]
   }
  ],
  "journey": {
@@ -845,7 +3092,7 @@
     "phase": "controller",
     "title": "« C'est fait », dit-il un peu tôt",
     "tag": "≈ 10 à 20 µs vues du PC",
-    "body": "Dès que les données sont dans le tampon, le contrôleur écrit 16 octets de réponse dans la file de retour et prévient le processeur. Rien n'est encore dans la flash. Pour une donnée qui ne doit pas se perdre, comme une transaction bancaire, le système envoie ensuite une commande `Flush`, qui oblige le SSD à tout écrire pour de bon.",
+    "body": "Dès que les données sont dans le tampon, le contrôleur écrit 16 octets de réponse dans la file de retour et prévient le processeur. Rien n'est encore dans la flash. Pour une donnée qui ne doit pas se perdre, comme une transaction bancaire, le système envoie ensuite une commande `Flush`, qui oblige le SSD à tout écrire pour de bon. Un SSD de serveur peut y répondre tout de suite : ses condensateurs lui laissent le temps de finir.",
     "cards": [
      "write-buffer",
      "queues",
@@ -953,7 +3200,7 @@
     "id": "s14",
     "phase": "package",
     "title": "La puce travaille seule, les autres continuent",
-    "tag": "≈ 0,1 ms en SLC, ≈ 0,4 à 0,8 ms en TLC",
+    "tag": "≈ 0,1 ms en SLC, ≈ 0,5 à 1,5 ms en TLC",
     "body": "Une fois l'ordre reçu, la puce se déclare occupée et programme ses cellules. Pour une puce électronique, c'est une éternité. Le canal, lui, est libre : le contrôleur en profite pour remplir le registre de la puce suivante. Avec huit puces de quatre plans, trente-deux pages peuvent s'écrire en parallèle.",
     "cards": [
      "nand-die",
@@ -969,7 +3216,7 @@
     "phase": "block",
     "title": "Un immeuble de plus de 200 étages",
     "tag": "≈ 200 à 300 couches",
-    "body": "Dans la flash 3D, les cellules sont empilées. Des centaines de couches conductrices et isolantes alternent, puis des milliards de trous verticaux les traversent. Dans chaque trou, une colonne de cellules partage le même canal. Au bord, les couches sont taillées en escalier : c'est le seul moyen de poser un contact sur chacune.",
+    "body": "Dans la flash 3D, les cellules sont empilées. Des centaines de couches conductrices et isolantes alternent, puis des milliards de trous verticaux les traversent. Dans chaque trou, une colonne de cellules partage le même canal. Au bord, les couches sont taillées en escalier : chacune offre ainsi une marche où poser un contact.",
     "cards": [
      "block",
      "string",
@@ -1001,7 +3248,7 @@
     "id": "s17",
     "phase": "block",
     "title": "D'abord vite, avec un seul bit par cellule",
-    "tag": "≈ 3 à 6 fois plus rapide, 3 fois moins dense",
+    "tag": "opération 4 à 8 fois plus courte, 3 fois moins dense",
     "body": "Notre page atterrit d'abord dans une zone utilisée en mode SLC : un bit par cellule au lieu de trois. C'est plus rapide et plus sûr. Plus tard, quand le SSD est au repos, il relit ces pages et les réécrit en TLC, trois fois plus serrées. Si l'on copie un très gros fichier, cette zone se remplit et la vitesse chute d'un coup.",
     "cards": [
      "slc-cache",
@@ -1128,8 +3375,8 @@
   "takeaways": [
    "Un SSD répond « c'est fait » quand les données sont dans son tampon, pas dans la flash. Seule une commande de vidage garantit qu'elles y sont.",
    "La flash s'écrit par pages et s'efface par blocs entiers : tout le firmware, de la table de correspondance au ramasse-miettes, existe à cause de cela.",
-   "Une puce de flash est lente ; un SSD est rapide parce qu'il en fait travailler des dizaines de morceaux en même temps.",
-   "Plus on met de bits par cellule, moins l'espace coûte cher, et plus l'écriture est lente et l'usure rapide. Le cache SLC cache cette lenteur, jusqu'à ce qu'il soit plein.",
+   "Une puce de flash est lente ; un SSD est rapide parce qu'il fait travailler des dizaines de plans en même temps.",
+   "Plus on met de bits par cellule, moins l'espace coûte cher, et plus l'écriture est lente et l'usure rapide. Le cache SLC masque cette lenteur, jusqu'à ce qu'il soit plein.",
    "Un bit, c'est une petite charge piégée dans un isolant : elle tient des années sans courant, mais pas pour toujours."
   ]
  }

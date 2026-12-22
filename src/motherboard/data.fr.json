@@ -4,689 +4,2879 @@
    "id": "atx-board",
    "family": "board",
    "name": "Carte ATX",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La grande plaque sur laquelle tout se branche : elle tient les pièces du PC en place et fait passer entre elles le courant et les signaux.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Vue de près, la carte est un circuit imprimé rigide de 1,6 mm d'épaisseur, couvert de connecteurs, de quelques grosses puces et de centaines de composants minuscules. Le processeur, la mémoire, la carte graphique et les disques arrivent séparément et s'y enfichent. Des pistes de cuivre, réparties sur plusieurs couches, les relient ; des plans de cuivre pleins leur apportent le courant et la masse.",
+    "Le mot ATX désigne un format : il fixe la taille maximale, l'emplacement des trous de vis, la fenêtre du panneau arrière et la position des slots d'extension, espacés de 20,32 mm. C'est grâce à lui qu'une carte d'une marque entre dans le boîtier d'une autre. Micro-ATX et Mini-ITX reprennent les mêmes repères avec moins de slots, donc moins de surface.",
+    "Dans ce cadre, le placement suit les signaux. Les liens les plus rapides sont les plus courts : mémoire collée au socket, premier slot PCI Express juste au-dessous. Le régulateur de tension entoure le socket, car faire voyager plus de 100 A sous 1 V sur dix centimètres gaspillerait trop d'énergie. Le chipset, plus tolérant, s'installe vers le bas, et les prises lentes occupent les bords. Les trous de vis, cerclés de métal, relient en plus la masse de la carte au châssis."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est le terrain de toute l'histoire. Avant l'appui sur le bouton, seule une petite partie de cette carte est alimentée ; quelques secondes plus tard, les courants, les horloges et les paquets la traversent d'un bord à l'autre.",
+   "avoid": "Presque tout est soudé : une piste coupée ou une puce grillée condamne souvent la carte entière. Une entretoise oubliée au mauvais endroit peut créer un court-circuit au dos, et une carte graphique lourde fait plier le circuit si rien ne la soutient.",
+   "inside": [
+    "Circuit imprimé à plusieurs couches de cuivre",
+    "Socket du processeur et emplacements mémoire, en haut",
+    "Régulateur de tension autour du socket",
+    "Slots PCI Express et emplacements M.2",
+    "Chipset, puce de firmware et contrôleur de la carte",
+    "Prises du panneau arrière, connecteurs de façade et de ventilateurs sur les bords"
+   ],
+   "numbers": [
+    {
+     "k": "ATX",
+     "v": "305 × 244 mm"
+    },
+    {
+     "k": "Micro-ATX · Mini-ITX",
+     "v": "≈ 244 × 244 mm · 170 × 170 mm"
+    },
+    {
+     "k": "Épaisseur du circuit",
+     "v": "≈ 1,6 mm"
+    },
+    {
+     "k": "Couches de cuivre",
+     "v": "≈ 6 à 10 sur une carte ATX DDR5 récente, 4 sur les plus simples"
+    }
+   ],
+   "links": [
+    "socket",
+    "dimm-slots",
+    "pcie-slot",
+    "rear-io",
+    "pcb-layers",
+    "chipset"
+   ],
+   "xref": [
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "devices",
+    "architecture",
+    "fabrication"
+   ],
+   "examples": [
+    "ASUS ROG Maximus Z890 Hero : ATX, socket LGA1851",
+    "MSI MAG Z890 Tomahawk WiFi : ATX, socket LGA1851",
+    "Gigabyte Z890 AORUS Master : carte Intel haut de gamme",
+    "ASRock Z890 Taichi : régulateur à 24 phases pour les cœurs"
+   ],
+   "myth": "« Une carte mère plus chère rend le PC plus rapide » → à processeur, mémoire et réglages égaux, l'écart est en général de quelques pour cent au plus. Le prix paie surtout des ports, un régulateur plus solide et des réglages.",
+   "further": [
+    "Intel, « ATX Specification », version 2.2",
+    "Scott Mueller, « Upgrading and Repairing PCs », chapitre sur les cartes mères",
+    "Le manuel d'une carte mère ATX récente, page « Motherboard layout »"
+   ]
   },
   {
    "id": "socket",
    "family": "board",
    "name": "Socket du processeur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le support soudé sur la carte où l'on pose le processeur : près de deux mille petits ressorts le relient à tout le reste.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Côté carte, le socket est un cadre de plastique traversé par des contacts métalliques. Chaque contact se termine en haut par une lamelle qui fait ressort, et en bas par une bille de soudure fixée à une pastille du circuit imprimé. Le processeur, lui, ne porte que des pastilles plates. Un cadre métallique et un levier l'appuient avec une force de plusieurs dizaines de kilos, et chaque lamelle plie de quelques dixièmes de millimètre pour garantir le contact.",
+    "Une grande partie de ces contacts amène le courant et le ramène par la masse. Il en faut des centaines en parallèle, car un seul ne supporte qu'un ampère environ. Les autres se regroupent par fonction, du côté où part le lien : la mémoire vers les barrettes, les voies PCI Express vers les slots, le lien vers le chipset, l'horloge, le reset et la liaison qui commande la tension.",
+    "Sous le socket, le circuit imprimé est la zone la plus dense de la carte. Chaque contact doit trouver une sortie, par une piste en surface ou par un via qui descend vers une autre couche. Ce travail de sortie fixe en bonne partie le nombre de couches nécessaires. Au dos, et souvent dans l'ouverture centrale, des dizaines de condensateurs céramiques se tiennent au plus près de la puce."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le courant du régulateur entre par là, puis l'horloge et la fin du reset. La première demande du processeur, à l'adresse `0xFFFFFFF0`, sort par les contacts du lien vers le chipset, et la question à la carte graphique par ceux des voies PCI Express.",
+   "avoid": "Les lamelles sont très fragiles : un doigt ou un tournevis les tord, et le défaut peut se limiter à un canal mémoire muet ou à des voies PCI Express manquantes. Le brochage lie aussi la carte à une famille de processeurs : le même socket ne garantit pas la compatibilité, qui dépend du chipset et du firmware.",
+   "inside": [
+    "Corps en plastique, soudé par une bille sous chaque contact",
+    "Lamelles à ressort plaquées or",
+    "Cadre de serrage et levier",
+    "Détrompeurs qui imposent le sens de pose",
+    "Condensateurs au dos, et souvent dans l'ouverture centrale"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "1 851 (Intel LGA1851) · 1 718 (AMD AM5)"
+    },
+    {
+     "k": "Écart entre contacts",
+     "v": "≈ 0,8 à 1 mm"
+    },
+    {
+     "k": "Courant de pointe des cœurs",
+     "v": "≈ 350 A au maximum prévu pour un Core Ultra 9 285K"
+    },
+    {
+     "k": "Voies PCI Express sorties",
+     "v": "≈ 24 utilisables, hors lien chipset (Core Ultra 200S, Ryzen 9000)"
+    }
+   ],
+   "links": [
+    "vrm",
+    "dimm-slots",
+    "pcie-slot",
+    "dmi-link",
+    "eps-connector",
+    "reset-vector"
+   ],
+   "xref": [
+    "hardware/cpu:socket",
+    "hardware/cpu:package",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Intel LGA1851 : Core Ultra 200S",
+    "Intel LGA1700 : Core de 12e à 14e génération",
+    "AMD AM5 : Ryzen 7000 à 9000",
+    "AMD AM4 : l'ancien principe, avec les broches sous le processeur"
+   ],
+   "myth": "« Si le processeur entre dans le socket, il fonctionnera » → les Core de 8e génération avaient le même format LGA1151 que les précédents, mais demandaient un autre chipset : le brochage électrique et le firmware comptent autant que la forme.",
+   "further": [
+    "Intel, « Core Ultra 200S Series Processors Datasheet », volume 1",
+    "WikiChip, pages sur les sockets LGA et AM5",
+    "Fiche « Socket » de l'anatomie du processeur, sur ce site"
+   ]
   },
   {
    "id": "dimm-slots",
    "family": "board",
    "name": "Emplacements mémoire",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les longues fentes à côté du processeur où l'on enfiche les barrettes de mémoire vive.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque emplacement est une fente bordée de deux rangées de contacts à ressort, avec un verrou à une ou aux deux extrémités. Une barrette DDR5 y présente 288 contacts dorés, 144 par face. Une encoche décalée empêche d'y mettre une DDR4, dont le brochage et l'alimentation sont différents.",
+    "Une carte grand public a deux canaux mémoire et, le plus souvent, quatre emplacements : deux par canal. Chaque canal transporte 64 bits de données, organisés en DDR5 en deux moitiés indépendantes de 32 bits. Les pistes vont droit du socket aux emplacements, serrées et de longueurs ajustées. Dans le câblage courant, dit en chaîne, elles passent par le premier emplacement et finissent au second, le plus éloigné du processeur.",
+    "D'où le conseil des manuels : avec deux barrettes, remplir les deuxième et quatrième emplacements. Placée au bout de la piste, la barrette ne laisse derrière elle aucun bout de fil vide, qui renverrait un écho. La carte fournit surtout du 5 V ; un régulateur sur la barrette en tire les tensions proches de 1,1 V. Deux fils lents servent à lire la petite mémoire où la barrette décrit ses caractéristiques."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Au moment de la première instruction, ces emplacements ne servent encore à rien. Le firmware lit d'abord la fiche de chaque barrette par les deux fils lents, puis règle les fils rapides un à un. Il ne se recopie en RAM qu'ensuite.",
+   "avoid": "Remplir les quatre emplacements charge davantage les pistes et abaisse la vitesse garantie, parfois de plus d'un tiers. Une barrette mal enfoncée d'un seul côté est une cause classique de PC qui refuse de démarrer.",
+   "inside": [
+    "Deux rangées de contacts à ressort",
+    "Détrompeur propre à chaque génération de DDR",
+    "Verrou à une ou deux extrémités",
+    "Contacts de données, de commande et d'horloge",
+    "Arrivée de 5 V pour le régulateur de la barrette",
+    "Deux fils lents pour l'identification"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts par emplacement DDR5",
+     "v": "288, espacés de ≈ 0,85 mm"
+    },
+    {
+     "k": "Débit théorique, deux canaux",
+     "v": "≈ 90 Go/s en DDR5-5600"
+    },
+    {
+     "k": "Vitesse officielle, 2 puis 4 barrettes",
+     "v": "≈ 5 600 puis ≈ 3 600 MT/s (Ryzen 9000)"
+    },
+    {
+     "k": "Capacité maximale",
+     "v": "≈ 192 à 256 Go sur une carte DDR5 récente à quatre emplacements"
+    }
+   ],
+   "links": [
+    "socket",
+    "memory-training",
+    "length-matching",
+    "trace",
+    "standby-power"
+   ],
+   "xref": [
+    "hardware/ram:slot",
+    "hardware/ram:dimm",
+    "hardware/ram:contacts",
+    "hardware/ram:channel"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Quatre emplacements DDR5 sur la plupart des cartes ATX Z890 et X870E",
+    "Deux emplacements seulement sur les cartes Mini-ITX et certaines cartes d'overclocking",
+    "Huit emplacements ou plus sur les cartes de stations de travail et de serveurs",
+    "LPCAMM2 sur certains portables : un module plat, vissé, sans fente"
+   ],
+   "myth": "« Quatre barrettes sont plus rapides que deux » → une carte grand public a deux canaux, que deux barrettes suffisent à occuper. Quatre apportent de la capacité, et souvent une fréquence plus basse.",
+   "further": [
+    "JEDEC, norme JESD79-5 (DDR5 SDRAM)",
+    "AMD et Intel, tableaux de vitesse mémoire selon le nombre de barrettes, dans les fiches des processeurs",
+    "Anatomie de la barrette de RAM, sur ce site"
+   ]
   },
   {
    "id": "pcie-slot",
    "family": "board",
    "name": "Slot PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La fente où l'on enfiche une carte d'extension, le plus souvent la carte graphique : elle lui apporte des données et du courant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le slot est un connecteur de plastique dont les ressorts pincent le bord doré de la carte. Un détrompeur le sépare en deux zones. La petite zone, 22 contacts, est la même pour toutes les tailles : 12 V, 3,3 V, deux fils de gestion lents et le signal de reset PERST#. La grande porte l'horloge de référence et les voies de données, en paires séparées par des contacts de masse qui limitent les parasites entre voisines.",
+    "La longueur dépend du nombre de voies prévues : ×1, ×4, ×8 ou ×16. Une carte courte fonctionne dans un slot long. À l'inverse, un slot de longueur ×16 n'est parfois câblé qu'en ×4 : il faut lire le manuel. Des contacts de présence, placés à des endroits différents selon la taille, indiquent qu'une carte est là.",
+    "Le grand slot du haut est relié directement au processeur. Certaines cartes peuvent partager ses seize voies en deux groupes de huit, pour un autre slot ou un M.2. En PCI Express 5.0, le connecteur devient un point délicat : chaque ressort est une petite irrégularité qui renvoie une partie de l'onde. Les slots récents sont donc soudés en surface, sans broche qui traverse la carte, et souvent renforcés d'une coque métallique contre le poids des cartes graphiques."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est ici que loge la carte graphique interrogée. Par lui, elle a reçu du courant, l'horloge, puis la fin du reset ; ses contacts laissent maintenant passer la question « qui es-tu ? » dans un sens et le numéro `0x10DE` dans l'autre.",
+   "avoid": "Le slot fournit 75 W au plus : une carte graphique plus gourmande a besoin d'un câble de l'alimentation. Une rallonge souple de mauvaise qualité suffit à faire retomber un lien 5.0 à une vitesse inférieure ou à provoquer des erreurs.",
+   "inside": [
+    "Zone d'alimentation et de service, 22 contacts",
+    "Détrompeur",
+    "Zone des voies : 142 contacts en ×16",
+    "Contacts de masse entre les paires",
+    "Contacts de détection de présence",
+    "Verrou de retenue au bout du slot ×16"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "164 en ×16 · 98 en ×8 · 64 en ×4 · 36 en ×1"
+    },
+    {
+     "k": "Écart entre contacts",
+     "v": "1 mm"
+    },
+    {
+     "k": "Puissance fournie",
+     "v": "≤ 75 W, dont ≈ 66 W en 12 V"
+    },
+    {
+     "k": "Débit d'un ×16 en 5.0",
+     "v": "≈ 63 Go/s dans chaque sens"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "link-training",
+    "reset-signal",
+    "clock-generator",
+    "differential-pair",
+    "atx-connector"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/gpu:graphics-card",
+    "hardware/nic:edge-connector"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Slot ×16 en 5.0 relié au processeur, sur les cartes Z890 et X870E",
+    "NVIDIA GeForce RTX 5090 : carte ×16 en PCI Express 5.0",
+    "Cartes réseau 10 Gb/s : souvent en ×4",
+    "Second grand slot de beaucoup de cartes ATX : longueur ×16, câblé en ×4"
+   ],
+   "myth": "« Une carte graphique en ×8 perd la moitié de ses performances » → dans la plupart des jeux, l'écart est de quelques pour cent, tant que sa mémoire suffit : elle travaille surtout sur des données déjà chargées.",
+   "further": [
+    "PCI-SIG, « PCI Express Card Electromechanical Specification »",
+    "Mike Jackson et Ravi Budruk, « PCI Express Technology », MindShare",
+    "Le manuel de la carte mère, tableau de répartition des voies"
+   ]
   },
   {
    "id": "m2-slot",
    "family": "board",
    "name": "Emplacement M.2",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit connecteur plat où l'on glisse un SSD de la taille d'une barrette de chewing-gum, sans câble.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le connecteur, large d'environ 22 mm, reçoit le module en biais ; on l'abaisse ensuite à plat, et une vis ou un loquet le retient à l'autre bout. L'encoche, appelée clé, indique l'usage : la clé M sert aux SSD, avec jusqu'à quatre voies PCI Express, et la clé E aux cartes Wi-Fi. Les nombres comme 2280 donnent la taille du module : 22 mm de large, 80 mm de long.",
+    "Électriquement, c'est un petit slot PCI Express. On y retrouve quatre voies, soit seize fils de données, l'horloge de référence, le reset PERST# et une alimentation, limitée ici au 3,3 V. Le SSD qu'on y place parle en général NVMe, un protocole posé sur PCI Express. Certains emplacements acceptent aussi le SATA, plus ancien et bien plus lent, avec le même connecteur.",
+    "Tous les emplacements d'une carte ne se valent pas. En général, un ou deux sont reliés directement au processeur, et les autres au chipset, donc par le lien partagé. La fiche technique précise aussi lesquels coupent un port SATA ou prennent des voies au grand slot quand on les occupe."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant le démarrage, le firmware découvre le SSD de la même façon que la carte graphique : négociation du lien, puis lecture de son numéro de fabricant. C'est ensuite de là qu'il lira le système d'exploitation.",
+   "avoid": "Un SSD PCI Express 5.0 peut dissiper plus de 10 W dans un espace coincé sous la carte graphique : sans dissipateur, il ralentit pour se protéger. Les modules les plus longs n'entrent pas partout.",
+   "inside": [
+    "Connecteur à 75 positions, 67 contacts avec la clé M",
+    "Encoche de détrompage (M, E, B)",
+    "Quatre voies PCI Express",
+    "Contacts d'alimentation en 3,3 V",
+    "Vis ou loquet de maintien",
+    "Dissipateur et coussin thermique sur beaucoup de cartes"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "67, espacés de 0,5 mm"
+    },
+    {
+     "k": "Débit d'un ×4",
+     "v": "≈ 8 Go/s en 4.0 · ≈ 16 Go/s en 5.0, par sens"
+    },
+    {
+     "k": "SATA, à titre de comparaison",
+     "v": "≈ 0,55 Go/s"
+    },
+    {
+     "k": "Emplacements",
+     "v": "≈ 3 à 6 sur une carte ATX récente"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "chipset",
+    "dmi-link",
+    "pcie-slot",
+    "enumeration"
+   ],
+   "xref": [
+    "hardware/ssd:m2-module",
+    "hardware/ssd:edge-connector",
+    "hardware/ssd:nvme",
+    "hardware:ssd"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 PRO : SSD 2280 en PCI Express 4.0 ×4",
+    "Crucial T705 : SSD 2280 en PCI Express 5.0 ×4",
+    "Modules Wi-Fi 2230 à clé E",
+    "Emplacements M.2 du chipset Z890, en 4.0"
+   ],
+   "myth": "« M.2 veut dire NVMe » → M.2 est une forme de connecteur. Il existe des SSD M.2 en SATA, qui ne vont pas plus vite qu'un SSD SATA à câble, et des cartes Wi-Fi au même format.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification »",
+    "NVM Express, « NVMe Base Specification »",
+    "Anatomie du SSD, sur ce site"
+   ]
   },
   {
    "id": "rear-io",
    "family": "board",
    "name": "Panneau arrière",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La rangée de prises à l'arrière du PC : USB, réseau, son, écran, antennes Wi-Fi.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le format ATX réserve une fenêtre de taille fixe au bord de la carte. Les fabricants y alignent les prises qu'ils veulent, soudées au circuit, derrière une plaque métallique qui ferme le boîtier et fait écran aux ondes parasites. La disposition change d'un modèle à l'autre, la fenêtre jamais.",
+    "Une prise n'est que le bout visible d'une chaîne. L'USB vient du chipset, du processeur ou d'un contrôleur séparé ; les ports les plus rapides passent en plus par une petite puce qui remet le signal en forme avant la sortie. Le réseau a son contrôleur, relié au chipset par une voie PCI Express, puis un transformateur logé dans la prise ou à côté, qui isole la carte du câble. Le son sort d'un codec, qui convertit les nombres en tension. Les prises d'écran, elles, partent de la partie graphique du processeur.",
+    "Comme ces prises touchent le monde extérieur, chacune est protégée. De minuscules diodes dévient vers la masse les décharges d'électricité statique, et des interrupteurs électroniques coupent le 5 V d'un port USB en court-circuit. Ces liens supportent des câbles d'un mètre ou plus, ce qui permet de les placer au bord, loin du socket."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant les premières secondes, ces prises sont presque toutes inertes. Le firmware les met en service en configurant le chipset, une fois la mémoire prête : le clavier USB répond alors, et l'écran s'allume après l'initialisation de la carte graphique.",
+   "avoid": "Des ports d'apparence identique peuvent aller de 480 Mb/s à 40 Gb/s : seuls le marquage et le manuel le disent. Les prises d'écran de la carte restent muettes si le processeur n'a pas de partie graphique.",
+   "inside": [
+    "Prises USB-A et USB-C",
+    "Prise réseau RJ45, avec son transformateur",
+    "Sorties HDMI ou DisplayPort",
+    "Prises audio analogiques, parfois optique",
+    "Connecteurs d'antennes Wi-Fi",
+    "Protections contre les décharges et les courts-circuits"
+   ],
+   "numbers": [
+    {
+     "k": "Fenêtre ATX",
+     "v": "≈ 159 × 44,5 mm"
+    },
+    {
+     "k": "USB",
+     "v": "de 480 Mb/s (2.0) à 40 Gb/s (USB4), 80 Gb/s sur les ports Thunderbolt 5"
+    },
+    {
+     "k": "Réseau filaire",
+     "v": "2,5 ou 5 Gb/s sur la plupart des cartes récentes, 10 Gb/s en haut de gamme"
+    },
+    {
+     "k": "Isolation de la prise réseau",
+     "v": "≈ 1 500 V"
+    }
+   ],
+   "links": [
+    "atx-board",
+    "chipset",
+    "dmi-link",
+    "super-io",
+    "standby-power"
+   ],
+   "xref": [
+    "hardware:usb",
+    "hardware/nic:copper-port",
+    "hardware:audio"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Realtek RTL8125 : contrôleur réseau 2,5 Gb/s très répandu",
+    "Realtek ALC4080 : codec audio relié en USB",
+    "ASMedia ASM4242 : contrôleur USB4 des cartes AMD X870E",
+    "Bouton de mise à jour du firmware sans processeur, sur beaucoup de cartes"
+   ],
+   "myth": "« Il faut brancher l'écran sur la carte mère » → avec une carte graphique, il se branche sur elle. Les sorties de la carte mère affichent l'image de la partie graphique du processeur.",
+   "further": [
+    "USB Implementers Forum, « USB4 Specification »",
+    "IEEE 802.3, partie sur l'Ethernet à paires torsadées",
+    "Intel, « ATX Specification », dimensions de l'ouverture arrière"
+   ]
   },
   {
    "id": "front-panel",
    "family": "board",
    "name": "Bouton et façade",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bouton de démarrage, les diodes et leurs petits fils : ils transmettent une demande à la carte, qui décide.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Derrière le bouton du boîtier, il n'y a qu'un contact à ressort et deux fils. Ils arrivent sur un petit groupe de picots dans un coin de la carte, avec ceux du bouton de reset et des deux diodes, marche et activité du disque. Le bouton n'a pas de sens de branchement ; les diodes en ont un.",
+    "La carte maintient en permanence l'un de ces picots à une tension faible, tirée de l'alimentation de veille. Appuyer le relie à la masse : la tension tombe à zéro. Un contact mécanique rebondit pendant quelques millisecondes et produit une rafale de fausses pressions. Un circuit attend donc que le niveau se stabilise avant d'y croire. Sur beaucoup de cartes, le contrôleur de la carte voit le signal le premier, puis le transmet au chipset.",
+    "Le sens de l'appui dépend de l'état du PC. Éteint, il demande le démarrage. Allumé, un appui bref n'est qu'un message au système d'exploitation, qui choisit : s'arrêter, se mettre en veille, ou ne rien faire. Maintenu environ quatre secondes, il fait couper l'alimentation par le matériel, sans demander l'avis du logiciel : c'est le recours quand tout est bloqué."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Tout part d'ici : deux fils se touchent une fraction de seconde. Le contrôleur filtre les rebonds, le chipset sort de veille, puis fait demander le courant à l'alimentation.",
+   "avoid": "Un fil décalé d'un picot, et le PC paraît mort alors que tout va bien. L'arrêt forcé coupe le courant sans prévenir : les fichiers en cours d'écriture peuvent être perdus.",
+   "inside": [
+    "Contact à ressort du bouton",
+    "Picots de façade : marche, reset, diodes",
+    "Résistance qui maintient le niveau au repos",
+    "Filtre anti-rebond",
+    "Prises USB et audio de façade, sur d'autres connecteurs"
+   ],
+   "numbers": [
+    {
+     "k": "Picots du connecteur principal",
+     "v": "9, espacés de 2,54 mm (disposition Intel courante)"
+    },
+    {
+     "k": "Tension sur le bouton",
+     "v": "≈ 3 à 5 V, avec un courant infime"
+    },
+    {
+     "k": "Filtrage des rebonds",
+     "v": "≈ 10 à 50 ms"
+    },
+    {
+     "k": "Arrêt forcé",
+     "v": "≈ 4 s d'appui, parfois plus selon le réglage"
+    }
+   ],
+   "links": [
+    "super-io",
+    "chipset",
+    "standby-power",
+    "power-sequence",
+    "reset-signal"
+   ],
+   "xref": [
+    "hardware:embedded-controller"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Bouton « Start » soudé sur certaines cartes haut de gamme, pour tester hors du boîtier",
+    "Connecteur « F_PANEL » ou « JFP1 » dans les manuels Gigabyte et MSI",
+    "Réveil par le clavier, le réseau ou une heure fixée : la même demande, sans le bouton",
+    "Bouton d'un portable : même principe, lu par le contrôleur embarqué"
+   ],
+   "myth": "« Le bouton coupe le courant » → seul l'interrupteur à l'arrière de l'alimentation le fait. Après un arrêt normal, la carte reste alimentée en veille.",
+   "further": [
+    "Intel, « Front Panel I/O Connectivity Design Guide »",
+    "UEFI Forum, « ACPI Specification », partie sur le bouton d'alimentation",
+    "Le manuel de la carte mère, page du connecteur de façade"
+   ]
   },
   {
    "id": "atx-connector",
    "family": "power",
    "name": "Connecteur 24 broches",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La plus grosse prise de courant de la carte : vingt-quatre fils qui viennent de l'alimentation du PC.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Ce connecteur de deux rangées de douze broches réunit plusieurs circuits. Trois tensions principales arrivent ensemble : 12 V sur deux broches, 5 V sur cinq et 3,3 V sur quatre. Huit broches de masse assurent le retour du courant. S'y ajoutent la veille de 5 V, une vieille tension de −12 V presque inutilisée et deux fils de dialogue : PS_ON# pour demander le courant, PWR_OK pour annoncer qu'il est bon.",
+    "La répartition raconte l'histoire du PC. Dans les années 1990, l'essentiel de la puissance passait en 5 V et en 3,3 V, d'où leurs nombreuses broches. Aujourd'hui, les gros consommateurs prennent du 12 V : à puissance égale, un courant plus faible chauffe moins les fils. Le 12 V de ce connecteur sert surtout aux slots PCI Express et aux ventilateurs.",
+    "À partir de là, les tensions rejoignent des plans de cuivre dans l'épaisseur de la carte. De petits régulateurs proches de chaque puce en tirent celles qui manquent, 1,8 V ou 1 V par exemple. La norme ATX12VO va plus loin : un connecteur à 10 broches ne livre que du 12 V, et la carte mère fabrique elle-même le reste."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avant le démarrage, une seule de ses broches d'alimentation est active : la veille de 5 V. Quand la carte tire PS_ON# à 0 V, les autres tensions montent en quelques millisecondes, puis PWR_OK annonce qu'elles sont bonnes.",
+   "avoid": "Ce connecteur dur à enfoncer reste parfois à demi enclenché : le PC démarre mal ou pas du tout, et les contacts peuvent chauffer. Les câbles d'alimentations modulaires de marques différentes ne sont pas interchangeables, car le brochage côté bloc varie et peut détruire la carte.",
+   "inside": [
+    "2 broches de 12 V",
+    "5 broches de 5 V",
+    "4 broches de 3,3 V, dont une avec un fil de mesure",
+    "8 broches de masse",
+    "1 broche de veille, 5VSB",
+    "PS_ON# et PWR_OK, les fils de dialogue"
+   ],
+   "numbers": [
+    {
+     "k": "Broches",
+     "v": "24, espacées de 4,2 mm"
+    },
+    {
+     "k": "Courant admis par broche",
+     "v": "≈ 6 à 9 A selon les contacts"
+    },
+    {
+     "k": "12 V disponible par ce connecteur",
+     "v": "≈ 150 à 200 W sur deux broches"
+    },
+    {
+     "k": "Tolérance du 5 V et du 3,3 V",
+     "v": "± 5 %"
+    }
+   ],
+   "links": [
+    "eps-connector",
+    "standby-power",
+    "power-sequence",
+    "pcie-slot",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:psu"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Molex Mini-Fit Jr. : la famille de connecteurs d'origine",
+    "Ancien connecteur ATX à 20 broches, prolongé par 4 broches",
+    "ATX12VO à 10 broches : surtout dans des PC de marque",
+    "Prises de 12 V ajoutées près des slots, sur certaines cartes haut de gamme"
+   ],
+   "myth": "« Le connecteur à 24 broches alimente le processeur » → ses cœurs tirent leur énergie du connecteur séparé de 12 V, près du socket. Celui-ci alimente le reste de la carte.",
+   "further": [
+    "Intel, « ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide »",
+    "Intel, « ATX12VO Desktop Power Supply Design Guide »",
+    "Molex, fiche technique de la série Mini-Fit Jr."
+   ]
   },
   {
    "id": "eps-connector",
    "family": "power",
    "name": "Connecteur du processeur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La prise à huit broches près du processeur, réservée à son courant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Elle compte quatre broches de 12 V et quatre de masse. Elle ne porte aucun signal ni aucune autre tension. On la trouve en haut à gauche de la carte, à quelques centimètres du régulateur du processeur, pour que ce fort courant n'ait pas à traverser tout le circuit. Beaucoup de cartes en ont une deuxième, de 8 ou de 4 broches.",
+    "Le choix du 12 V tient à une règle simple : la chaleur perdue dans un fil augmente avec le carré du courant. Amener 250 W en 12 V demande environ 21 A, répartis sur quatre broches. Les amener directement à 1,1 V en demanderait près de 230, et il faudrait des barres de cuivre à la place des câbles. La conversion se fait donc au dernier moment, contre le socket.",
+    "À l'entrée de la carte, des condensateurs lissent les à-coups que le régulateur renvoie vers le câble. Une bobine d'entrée complète souvent ce filtre. Le 12 V se répartit ensuite sur de larges surfaces de cuivre, jusqu'aux étages de puissance rangés autour du processeur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Tant que l'alimentation est en veille, ces broches sont sans tension. Dès que PS_ON# est tiré à 0 V, elles reçoivent le 12 V d'où le régulateur tirera le volt du processeur.",
+   "avoid": "Si on oublie de le brancher, les ventilateurs tournent mais rien ne démarre. La prise à huit broches des cartes graphiques lui ressemble avec un brochage inversé : les détrompeurs évitent l'erreur, forcer peut provoquer un court-circuit.",
+   "inside": [
+    "4 broches de 12 V",
+    "4 broches de masse",
+    "Détrompeurs et loquet",
+    "Câble souvent séparable en deux fois 4 broches",
+    "Condensateurs et bobine de filtrage à l'entrée"
+   ],
+   "numbers": [
+    {
+     "k": "Puissance par connecteur à 8 broches",
+     "v": "≈ 300 W selon les fils et les contacts"
+    },
+    {
+     "k": "Courant à 250 W",
+     "v": "≈ 21 A, soit ≈ 5 A par broche"
+    },
+    {
+     "k": "Puissance maximale d'un processeur de bureau",
+     "v": "≈ 90 à 250 W (Core Ultra 200S, Ryzen 9000), davantage avec des réglages poussés"
+    },
+    {
+     "k": "Broches",
+     "v": "8, espacées de 4,2 mm"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "vrm",
+    "power-stage",
+    "socket",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/gpu:power-connector",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Une prise à 8 broches sur la plupart des cartes d'entrée et de milieu de gamme",
+    "Deux prises à 8 broches sur les cartes Z890 et X870E haut de gamme",
+    "Prise à 4 broches, dite ATX12V ou P4, apparue avec le Pentium 4",
+    "Cartes de calcul NVIDIA pour serveurs : certaines utilisent ce même connecteur"
+   ],
+   "myth": "« Il faut absolument brancher les deux prises » → une seule suffit à la plupart des processeurs de bureau. La seconde partage le courant et sert surtout aux modèles les plus gourmands ou à l'overclocking ; le manuel de la carte tranche.",
+   "further": [
+    "SSI Forum, « EPS12V Power Supply Design Guide »",
+    "Intel, « ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide »",
+    "Molex, fiche technique de la série Mini-Fit Jr."
+   ]
   },
   {
    "id": "standby-power",
    "family": "power",
    "name": "Tension de veille",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite tension qui reste présente quand le PC est éteint mais branché, pour qu'il puisse entendre le bouton.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Dans l'alimentation cohabitent deux convertisseurs. Le gros, qui fournit le 12 V, s'arrête avec le PC. Un second, bien plus petit, fonctionne dès que la prise est sous tension et livre du 5 V sur une broche du grand connecteur, appelée 5VSB. Aucune commande de la carte ne peut l'éteindre : seuls l'interrupteur arrière ou la prise le coupent.",
+    "Sur la carte, de petits régulateurs en tirent du 3,3 V et des tensions plus basses. Ils font vivre ce qui doit rester éveillé : une partie du chipset, le contrôleur de la carte et, selon les réglages, le réseau, le clavier USB ou la recharge d'un téléphone. C'est cette zone, dite de veille, qui guette une raison de démarrer.",
+    "La même tension sert à la mise en veille avec maintien en mémoire. Tout s'éteint sauf les barrettes, qui continuent à rafraîchir leurs données grâce au 5 V de veille. Au réveil, une fois la mémoire réactivée, le système reprend là où il s'était arrêté. L'énergie disponible étant faible, la carte coupe tout ce qui n'est pas utile."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est la seule alimentation active au début de l'histoire. Elle maintient à l'affût le contrôleur et le chipset, qui verront le contact du bouton et tireront PS_ON# à 0 V.",
+   "avoid": "Un PC éteint n'est donc pas hors tension : on débranche avant d'ajouter une barrette ou une carte. L'option « ErP » du firmware réduit cette consommation, mais désactive souvent le réveil par le réseau ou le clavier.",
+   "inside": [
+    "Petit convertisseur indépendant dans l'alimentation",
+    "Broche 5VSB du grand connecteur",
+    "Régulateurs de veille en 3,3 V et moins",
+    "Zone du chipset toujours alimentée",
+    "Contrôleur de la carte",
+    "Interrupteurs qui basculent la mémoire et l'USB sur la veille"
+   ],
+   "numbers": [
+    {
+     "k": "Tension",
+     "v": "5 V ± 5 %"
+    },
+    {
+     "k": "Courant disponible",
+     "v": "≈ 2 à 3 A, soit ≈ 10 à 15 W"
+    },
+    {
+     "k": "PC de bureau éteint",
+     "v": "≈ 0,5 à 2 W à la prise"
+    },
+    {
+     "k": "Avec l'option ErP",
+     "v": "moins de 0,5 W"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "super-io",
+    "chipset",
+    "cmos-battery",
+    "front-panel",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:psu"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "La diode de la carte qui reste allumée PC éteint",
+    "Le réveil par le réseau (Wake-on-LAN)",
+    "Les ports USB qui rechargent un téléphone PC éteint",
+    "La veille S3 : seule la mémoire reste alimentée"
+   ],
+   "myth": "« La pile de la carte fait vivre la veille » → branché, le PC utilise le 5 V de l'alimentation. La pile bouton prend le relais quand il est débranché, pour l'horloge et quelques réglages.",
+   "further": [
+    "Intel, « ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide », partie sur le +5VSB",
+    "UEFI Forum, « ACPI Specification », états S0 à S5",
+    "Règlement européen sur l'écoconception des équipements en veille"
+   ]
   },
   {
    "id": "power-sequence",
    "family": "power",
    "name": "Séquence d'alimentation",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'ordre précis dans lequel les tensions de la carte s'allument, chacune attendant que la précédente soit bonne.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce comme le chipset ou le processeur reçoit plusieurs tensions : une basse pour la logique, d'autres pour les entrées et sorties, une autre encore pour les circuits analogiques. Si l'une arrive bien avant l'autre, du courant peut passer par des chemins imprévus, à travers les protections des broches, ou un circuit peut se réveiller dans un état quelconque. Les fabricants imposent donc un ordre et des délais.",
+    "La carte le réalise en chaîne. Chaque régulateur a une entrée « démarre » et une sortie « ma tension est bonne » ; la sortie de l'un autorise le suivant. La veille vient d'abord, avec les tensions permanentes du chipset. Quand il quitte l'état éteint, le chipset relâche des signaux de sommeil, dont SLP_S3#, et la carte tire PS_ON# à 0 V. Les tensions principales montent, puis celles de la mémoire et du processeur, selon la plateforme.",
+    "Deux signaux encadrent le tout du côté de l'alimentation : PS_ON#, la demande, et PWR_OK, la réponse. PWR_OK n'arrive qu'après un délai volontaire, pour laisser les tensions se poser. Le chipset combine cette réponse avec celles des régulateurs de la carte avant de libérer les resets. À l'arrêt, l'ordre est à peu près inversé, et PWR_OK retombe un peu avant les tensions pour laisser le temps de tout figer."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Entre l'appui et la fin du reset, tout ce qui se passe est cette séquence. PS_ON# tombe à 0 V, les tensions montent l'une après l'autre, PWR_OK confirme, et le processeur est libéré ≈ 100 à 500 ms après la demande.",
+   "avoid": "Un seul maillon manquant bloque toute la chaîne : le PC s'allume une seconde puis s'éteint, ou reste figé sans rien afficher. Pour réparer, on mesure les tensions dans l'ordre et on cherche la première absente.",
+   "inside": [
+    "Signaux de sommeil du chipset (SLP_S3#, SLP_S4#…)",
+    "PS_ON#, la demande à l'alimentation",
+    "Régulateurs en chaîne, avec leurs sorties « tension bonne »",
+    "PWR_OK, la confirmation",
+    "Logique du chipset et du contrôleur de la carte",
+    "Libération des resets, à la fin"
+   ],
+   "numbers": [
+    {
+     "k": "Montée des tensions de l'alimentation",
+     "v": "≈ 0,2 à 20 ms"
+    },
+    {
+     "k": "Délai avant PWR_OK",
+     "v": "≈ 100 à 500 ms, ≈ 100 à 150 ms conseillés pour les blocs ATX 3 récents"
+    },
+    {
+     "k": "Reset des slots",
+     "v": "maintenu au moins 100 ms après des tensions stables"
+    },
+    {
+     "k": "Maintien après une coupure du secteur",
+     "v": "≈ 12 à 17 ms selon la charge et la version d'ATX"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "standby-power",
+    "reset-signal",
+    "clock-generator",
+    "chipset",
+    "super-io"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "PS_ON# et PWR_OK, définis par la norme ATX",
+    "SLP_S3#, SLP_S4# et SLP_S5# sur les chipsets Intel",
+    "Le trombone entre PS_ON# et la masse, pour tester une alimentation seule",
+    "Séquenceurs dédiés sur les cartes de serveurs, souvent un petit circuit programmable"
+   ],
+   "myth": "« Tout s'allume d'un coup » → à l'œil, oui. À l'oscilloscope, on voit des tensions qui montent l'une après l'autre sur quelques dizaines de millisecondes ou plus.",
+   "further": [
+    "Intel, « ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide », chronogrammes",
+    "Intel, fiche technique des chipsets série 800, partie sur la gestion de l'énergie",
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », délais de PERST#"
+   ]
   },
   {
    "id": "vrm",
    "family": "power",
    "name": "Régulateur du processeur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le convertisseur autour du socket qui transforme le 12 V en environ 1 V, avec un courant énorme.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le principe est celui d'un robinet ouvert et fermé très vite. Des transistors relient la sortie au 12 V pendant ≈ 9 % du temps et à la masse le reste. La moyenne donne 1,1 V. Une bobine et des condensateurs effacent les à-coups. Comme rien ne freine le courant par une résistance, peu d'énergie est perdue, contrairement à un régulateur simple qui brûlerait tout l'écart de tension en chaleur.",
+    "Un seul de ces circuits ne tiendrait pas 200 A. On en met donc plusieurs en parallèle, les phases, chacune avec son étage de puissance et sa bobine. Elles partagent les condensateurs de sortie et un même contrôleur, qui les déclenche à tour de rôle. Leurs ondulations se compensent en partie : le résultat est plus lisse et réagit plus vite qu'avec une seule grosse phase.",
+    "La tension n'est pas fixe. Le processeur la demande selon sa fréquence et sa charge, et le régulateur la laisse volontairement baisser un peu quand le courant augmente. Cette pente, la « load line », évite un dépassement dangereux quand la charge s'arrête net. D'autres régulateurs, plus petits, alimentent la partie graphique et les circuits annexes du processeur : c'est le sens des chiffres du type 16+1+2 sur les boîtes."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Une fois le 12 V présent sur le connecteur du processeur, le VRM fabrique la tension demandée, puis signale qu'elle est bonne. Sans ce signal, le reset n'est jamais relâché et la première instruction n'est jamais lue.",
+   "avoid": "À 90 % de rendement et 250 W, il reste ≈ 28 W de chaleur à évacuer autour du socket. Un petit VRM sans dissipateur atteint sa limite et force le processeur à ralentir. Le nombre de phases annoncé ne dit rien de la qualité de chacune.",
+   "inside": [
+    "Condensateurs d'entrée, côté 12 V",
+    "Contrôleur de phases",
+    "Étages de puissance, un par phase",
+    "Bobines, une par étage",
+    "Condensateurs de sortie, côté processeur",
+    "Dissipateurs posés sur les étages de puissance"
+   ],
+   "numbers": [
+    {
+     "k": "Conversion",
+     "v": "12 V → ≈ 0,7 à 1,4 V selon la charge"
+    },
+    {
+     "k": "Phases pour les cœurs",
+     "v": "≈ 6 à 24 étages selon la gamme"
+    },
+    {
+     "k": "Rendement",
+     "v": "≈ 85 à 92 % en charge"
+    },
+    {
+     "k": "Fréquence de découpage",
+     "v": "≈ 300 kHz à 1 MHz par phase"
+    }
+   ],
+   "links": [
+    "pwm-controller",
+    "power-stage",
+    "inductor",
+    "capacitors",
+    "eps-connector",
+    "socket"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-delivery",
+    "hardware/gpu:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "ASUS ROG Maximus Z890 Hero : 22 étages de 110 A pour les cœurs",
+    "ASRock Z890 Taichi : 24+2+1, étages de 110 A",
+    "Cartes d'entrée de gamme : souvent 6 à 8 étages, parfois sans dissipateur",
+    "Cartes graphiques : le même principe, avec d'autres tensions"
+   ],
+   "myth": "« Plus de phases, meilleur processeur » → au-delà de ce que le processeur demande, les phases en plus baissent surtout la température du VRM. Un processeur de la classe 65 W n'y gagne à peu près rien.",
+   "further": [
+    "Texas Instruments, « Multiphase Buck Design From Start to Finish »",
+    "Robert Erickson et Dragan Maksimović, « Fundamentals of Power Electronics »",
+    "Actually Hardcore Overclocking, analyses de VRM de cartes mères"
+   ]
   },
   {
    "id": "pwm-controller",
    "family": "power",
    "name": "Contrôleur de phases",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite puce qui commande le régulateur du processeur : elle décide quand chaque interrupteur s'ouvre et se ferme.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le processeur lui envoie un code de tension par une liaison série dédiée : SVID chez Intel, SVI3 chez AMD. Le contrôleur traduit ce code en consigne, mesure la tension réelle par deux fils fins qui remontent jusqu'au processeur, et compare. Si la tension est trop basse, il allonge le temps où le 12 V est branché ; si elle est trop haute, il le raccourcit. Cette durée réglable, dans un cycle régulier, donne son nom à la commande : PWM, une modulation de largeur d'impulsion.",
+    "Il distribue aussi le travail. À dix phases, chaque départ est décalé d'un dixième de cycle sur le précédent. Chaque étage lui renvoie son courant et sa température ; il rééquilibre alors les phases trop chargées. Quand le processeur est au repos, il en éteint la plupart, car faire basculer des transistors pour presque rien gaspille de l'énergie. Quand la charge bondit, il peut en déclencher plusieurs à la fois.",
+    "Enfin, il protège. Courant trop fort, tension anormale ou surchauffe : il coupe tout en quelques microsecondes. Le firmware peut régler ses seuils, sa fréquence et sa pente de tension par une autre liaison lente ; c'est ce que modifient les menus d'overclocking."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Au démarrage, il reçoit l'autorisation de la séquence d'alimentation, fait monter la tension en douceur, puis annonce qu'elle est bonne. Ensuite, il suit les demandes du processeur par pas de 5 à 10 mV, sans arrêt.",
+   "avoid": "Il ne peut pas tout corriger : dans la première microseconde d'une forte demande, seuls les condensateurs répondent. Des réglages trop agressifs dans le firmware font osciller la tension ou la laissent monter trop haut, ce qui use le processeur.",
+   "inside": [
+    "Interface SVID ou SVI3 avec le processeur",
+    "Mesure de la tension au plus près des cœurs",
+    "Boucle de régulation, numérique sur les cartes récentes",
+    "Générateur d'impulsions décalées, une sortie par phase",
+    "Équilibrage des courants entre phases",
+    "Protections et liaison de réglage"
+   ],
+   "numbers": [
+    {
+     "k": "Pas de réglage",
+     "v": "≈ 5 à 10 mV"
+    },
+    {
+     "k": "Sorties de commande",
+     "v": "≈ 6 à 20 par puce"
+    },
+    {
+     "k": "Durée du 12 V à chaque cycle",
+     "v": "≈ 180 ns à 500 kHz, pour 1,1 V"
+    },
+    {
+     "k": "Décalage entre 10 phases",
+     "v": "36°, soit ≈ 200 ns à 500 kHz"
+    }
+   ],
+   "links": [
+    "vrm",
+    "power-stage",
+    "inductor",
+    "capacitors",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-management"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Renesas RAA229130 : ASRock Z890 Taichi",
+    "Renesas RAA229131 : contrôleur à 20 phases, ASUS ROG Maximus Z790 Hero",
+    "Infineon, série XDPE : contrôleurs numériques multiphases",
+    "MPS et Richtek : fréquents sur les cartes de milieu de gamme"
+   ],
+   "myth": "« 20 étages, donc 20 phases » → beaucoup de cartes pilotent les étages par deux, avec le même signal. Le contrôleur ne voit alors que dix phases, chacune plus robuste.",
+   "further": [
+    "Renesas, documentation des contrôleurs multiphases numériques",
+    "Texas Instruments, « Multiphase Buck Design From Start to Finish »",
+    "Igor's Lab, analyses de cartes mères et de leurs régulateurs"
+   ]
   },
   {
    "id": "power-stage",
    "family": "power",
    "name": "Étage de puissance",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les gros interrupteurs électroniques du régulateur : ils hachent le 12 V des centaines de milliers de fois par seconde.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un étage de puissance réunit deux transistors MOSFET montés l'un au-dessus de l'autre, et le circuit qui les commande. Le transistor du haut relie la bobine au 12 V ; celui du bas la relie à la masse. Ils ne doivent jamais conduire ensemble, sinon le 12 V se viderait directement dans la masse. Entre les deux, le circuit de commande garde un temps mort de quelques nanosecondes à quelques dizaines de nanosecondes.",
+    "Les deux transistors n'ont pas le même travail. Celui du haut conduit peu, ≈ 9 % du temps, mais il bascule sous 12 V : il est conçu pour commuter vite. Celui du bas conduit les 91 % restants : il est grand, pour que sa résistance soit la plus faible possible. Pendant ce temps, le courant de la bobine continue de tourner par la masse.",
+    "Sur les cartes récentes, tout tient dans un boîtier plat de quelques millimètres de côté. Ces étages dits intelligents mesurent aussi leur courant et leur température, et les renvoient au contrôleur. Réunir les transistors et leur commande raccourcit les connexions : à ces vitesses, chaque millimètre de cuivre ajoute une petite surtension à chaque bascule. La chaleur sort par le dessous, vers les plans de cuivre, et par le dessus, vers le dissipateur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand le contrôleur lance la conversion, ces interrupteurs commencent à hacher le 12 V. À 500 kHz, ils le branchent ≈ 180 ns, puis relient la bobine à la masse pendant ≈ 1,8 µs : en moyenne, 1,1 V.",
+   "avoid": "Chaque bascule perd un peu d'énergie : monter en fréquence lisse mieux la sortie mais chauffe davantage. L'intensité inscrite sur la fiche est une limite de laboratoire, avec un refroidissement idéal ; en continu, un étage de 90 A travaille plutôt entre 10 et 40 A. S'il claque en court-circuit, le 12 V peut atteindre le processeur.",
+   "inside": [
+    "MOSFET du haut, côté 12 V",
+    "MOSFET du bas, côté masse",
+    "Circuit de commande des grilles",
+    "Petit condensateur qui aide à ouvrir le MOSFET du haut",
+    "Capteurs de courant et de température",
+    "Grande pastille de masse, qui évacue la chaleur"
+   ],
+   "numbers": [
+    {
+     "k": "Courant nominal",
+     "v": "≈ 50 à 110 A par étage"
+    },
+    {
+     "k": "Courant réel en charge",
+     "v": "≈ 10 à 40 A par étage"
+    },
+    {
+     "k": "Chaleur par étage",
+     "v": "≈ 1 à 4 W en forte charge"
+    },
+    {
+     "k": "Taille du boîtier",
+     "v": "≈ 5 × 6 mm"
+    }
+   ],
+   "links": [
+    "pwm-controller",
+    "inductor",
+    "vrm",
+    "capacitors",
+    "eps-connector"
+   ],
+   "xref": [
+    "hardware/gpu:vrm",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Infineon TDA21490 : étage de 90 A",
+    "Renesas ISL99390 : étage de 90 A, ASUS ROG Maximus Z790 Hero",
+    "Renesas R2209004 : étage de 110 A, ASRock Z890 Taichi",
+    "Deux MOSFET séparés et un circuit de commande : le montage des cartes économiques"
+   ],
+   "myth": "« Vingt étages de 90 A fournissent 1 800 A » → ce total n'a pas de sens en pratique. Le processeur demande au plus quelques centaines d'ampères ; la marge sert à garder chaque étage froid et dans sa zone efficace.",
+   "further": [
+    "Infineon, fiche technique du TDA21490",
+    "Texas Instruments, notes d'application sur les pertes dans un convertisseur abaisseur synchrone",
+    "Robert Erickson et Dragan Maksimović, « Fundamentals of Power Electronics »"
+   ]
   },
   {
    "id": "inductor",
    "family": "power",
    "name": "Bobine",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le petit cube gris près du socket : une pièce de cuivre dans un bloc magnétique, qui lisse le courant haché.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Tout courant crée un champ magnétique autour de son fil. Le noyau de la bobine concentre ce champ et y emmagasine de l'énergie. Pour changer le courant, il faut changer le champ, ce qui prend du temps : la bobine s'oppose donc aux variations rapides. Plus la tension à ses bornes est forte, plus le courant change vite.",
+    "Dans le régulateur, elle reçoit d'un côté 12 V ou 0 V, par à-coups, et donne de l'autre ≈ 1,1 V. Quand l'interrupteur du haut conduit, elle voit près de 11 V et son courant monte. Quand celui du bas conduit, elle voit −1,1 V et son courant redescend, dix fois plus lentement, tout en continuant d'alimenter le processeur avec l'énergie du champ. Le courant dessine ainsi une dent de scie autour de sa moyenne, au lieu de passer de tout à rien.",
+    "À l'intérieur du cube, il y a rarement un long fil enroulé. Pour quelques dizaines d'ampères, une seule spire suffit, voire une barre épaisse de cuivre, dans de la ferrite ou de la poudre de métal compressée. Moins de cuivre veut dire moins de résistance, donc moins de chaleur. La valeur est un compromis : une grande bobine lisse mieux, une petite laisse le courant monter plus vite quand le processeur en réclame."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le 12 V haché sort de l'étage de puissance et traverse cette pièce. Il en ressort un courant presque continu, que les condensateurs finissent de lisser à une dizaine de millivolts près avant le processeur.",
+   "avoid": "Si le courant est trop fort, le noyau sature : il ne peut plus stocker davantage, la bobine se comporte presque comme un simple fil et le courant s'emballe. Quand le processeur s'arrête net, l'énergie encore stockée doit aller quelque part, et la tension monte un instant. Certaines bobines vibrent et émettent un sifflement, sans danger.",
+   "inside": [
+    "Conducteur de cuivre épais : une spire, ou une barre",
+    "Noyau en ferrite ou en poudre de métal",
+    "Fin entrefer dans les noyaux de ferrite, contre la saturation",
+    "Deux pastilles de soudure",
+    "Boîtier moulé, souvent marqué de sa valeur (R20 : 0,20 µH)"
+   ],
+   "numbers": [
+    {
+     "k": "Valeur",
+     "v": "≈ 100 à 300 nH par phase"
+    },
+    {
+     "k": "Ondulation du courant",
+     "v": "≈ 10 A d'amplitude totale pour 200 nH à 500 kHz"
+    },
+    {
+     "k": "Résistance du cuivre",
+     "v": "de l'ordre de quelques dixièmes de milliohm"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ 6 à 12 mm de côté"
+    }
+   ],
+   "links": [
+    "power-stage",
+    "capacitors",
+    "vrm",
+    "pwm-controller"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/gpu:vrm"
+   ],
+   "layers": [
+    "physics",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Les cubes marqués R15, R20 ou R22 autour du socket",
+    "Un cube par étage de puissance : 22 pour les cœurs sur la ROG Maximus Z890 Hero",
+    "Bobine d'entrée, près du connecteur de 12 V, sur beaucoup de cartes",
+    "Les mêmes pièces autour de la puce d'une carte graphique"
+   ],
+   "myth": "« Une bobine qui siffle va tomber en panne » → le champ magnétique variable fait vibrer très légèrement ses pièces, à une fréquence audible quand la charge varie. C'est gênant, sans conséquence sur le fonctionnement.",
+   "further": [
+    "Robert Erickson et Dragan Maksimović, « Fundamentals of Power Electronics », partie sur les composants magnétiques",
+    "Coilcraft, guides de choix des inductances de puissance",
+    "Texas Instruments, « Basic Calculation of a Buck Converter's Power Stage »"
+   ]
   },
   {
    "id": "capacitors",
    "family": "power",
    "name": "Condensateurs",
-   "line": "Fiche en cours d'écriture.",
+   "line": "De petites réserves de charge électrique qui fournissent du courant tout de suite, le temps que le régulateur réagisse.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un condensateur, ce sont deux surfaces conductrices séparées par un isolant très mince. Des charges s'accumulent de part et d'autre, et la tension entre les deux ne peut varier que si du courant entre ou sort. Placé entre l'alimentation et la masse, il amortit donc tout : il absorbe le surplus quand la tension monte, il en rend quand elle baisse.",
+    "Aucun modèle ne convient à toutes les vitesses, car chacun a aussi une petite résistance et une petite inductance internes qui le freinent. La carte en combine plusieurs. Les cylindres métalliques visibles près du socket sont des condensateurs à polymère, de plusieurs centaines de microfarads : beaucoup de réserve, une réponse de l'ordre de la microseconde. Les petits blocs beiges ou bruns sont des céramiques multicouches, de 0,1 à quelques dizaines de microfarads : peu de réserve, mais une réponse bien plus rapide. On en soude des dizaines dans l'ouverture du socket et au dos de la carte, au plus court. Le relais est ensuite pris par ceux du boîtier du processeur, puis par ceux gravés dans la puce.",
+    "La distance compte autant que la valeur. Chaque millimètre de cuivre ajoute de l'inductance, qui retarde le courant. C'est pour cette raison que les plus petits sont toujours les plus proches de la puce à servir."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Derrière les bobines, ils réduisent l'ondulation à une dizaine de millivolts. Quand le processeur réclame cent ampères de plus en moins d'une microseconde, ce sont eux qui les fournissent, le temps que le contrôleur de phases augmente le débit.",
+   "avoid": "La réserve est vite épuisée : 100 A pendant 1 µs vident 100 µC, soit ≈ 30 mV de baisse sur 3 000 µF. Une céramique soumise à une tension continue perd une bonne part de sa valeur, parfois plus de la moitié. La chaleur use les modèles à électrolyte liquide, qui finissent par sécher ou gonfler ; les polymères y résistent mieux.",
+   "inside": [
+    "Deux électrodes et un isolant très mince (oxyde d'aluminium ou céramique)",
+    "Polymère conducteur dans les cylindres métalliques",
+    "Centaines de couches empilées dans les céramiques",
+    "Résistance et inductance internes, qui limitent la vitesse",
+    "Groupe d'entrée côté 12 V, groupe de sortie côté processeur"
+   ],
+   "numbers": [
+    {
+     "k": "Polymère de sortie",
+     "v": "≈ 270 à 820 µF pièce, ≈ 5 à 10 mΩ de résistance interne"
+    },
+    {
+     "k": "Céramique de découplage",
+     "v": "≈ 0,1 à 47 µF pièce"
+    },
+    {
+     "k": "Durée de vie annoncée d'un polymère",
+     "v": "≈ 5 000 à 12 000 h à 105 °C, bien plus à température normale"
+    },
+    {
+     "k": "Ondulation restante sur la tension du processeur",
+     "v": "≈ 10 mV"
+    }
+   ],
+   "links": [
+    "inductor",
+    "vrm",
+    "power-stage",
+    "pwm-controller",
+    "copper-plane",
+    "socket"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Cylindres à polymère alignés entre les bobines et le socket",
+    "Céramiques soudées dans l'ouverture centrale du socket",
+    "Condensateurs de liaison d'une voie PCI Express, au rôle différent : bloquer le continu",
+    "Condensateurs au boîtier jaune ou noir de la section audio"
+   ],
+   "myth": "« Un condensateur stocke l'énergie comme une batterie » → il en stocke infiniment moins, mais la rend en une fraction de microseconde. Ceux du processeur se videraient en quelques dizaines de microsecondes sans le régulateur.",
+   "further": [
+    "Paul Horowitz et Winfield Hill, « The Art of Electronics »",
+    "Larry D. Smith et Eric Bogatin, « Principles of Power Integrity for PDN Design »",
+    "Henry Ott, « Electromagnetic Compatibility Engineering », chapitre sur le découplage"
+   ]
   },
   {
    "id": "chipset",
    "family": "chipset",
    "name": "Chipset",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La puce qui réunit la plupart des ports de la carte et les relie au processeur par un seul lien, tout en surveillant l'allumage.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le nombre de contacts du processeur est limité, et beaucoup d'appareils sont trop lents pour mériter une liaison directe. Le chipset les regroupe. C'est une puce soudée en bas à droite de la carte, souvent sous un dissipateur plat. Intel l'appelle PCH.",
+    "À l'intérieur, un réseau de communication relie des contrôleurs spécialisés : USB, SATA, ponts PCI Express, son, réseau, bus lents. Chacun traduit les demandes du processeur dans le langage de son port et range les données reçues directement en mémoire. Côté sorties, des émetteurs-récepteurs rapides sont partagés : une même sortie peut servir de voie PCI Express ou de port SATA selon le choix du fabricant de la carte. D'où les notes du manuel, du type « ce port SATA est désactivé si cet emplacement M.2 est occupé ».",
+    "Une petite partie de la puce vit sur la tension de veille. Elle tient l'horloge, reçoit la demande du bouton, pilote l'ordre des mises sous tension et relâche les resets. Chez Intel, elle contient aussi le moteur de gestion et l'accès à la puce de firmware. Chez AMD, le processeur Ryzen assure lui-même une bonne partie de ce travail, et le chipset sert surtout à ajouter des ports."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il intervient trois fois : il reçoit la demande du bouton et réclame le courant, il attend que tout soit stable avant de relâcher le reset, puis il transmet au processeur les premiers octets lus dans la flash. Plus tard, le firmware y réveille USB, SATA et réseau.",
+   "avoid": "Tout ce qui passe par lui partage un seul lien vers le processeur. Plusieurs SSD rapides branchés derrière lui se partagent ce débit quand ils lisent en même temps. Il ajoute aussi un peu de latence à chaque échange, et il ne se remplace pas : le choix du chipset fixe les ports et les réglages possibles pour toute la vie de la carte.",
+   "inside": [
+    "Pont vers le processeur",
+    "Contrôleurs USB, SATA, audio et réseau",
+    "Ponts PCI Express pour les M.2 et petits slots",
+    "Émetteurs-récepteurs rapides à usage configurable",
+    "Gestion d'alimentation et des resets, sur la tension de veille",
+    "Moteur de gestion et contrôleur de la flash (Intel)"
+   ],
+   "numbers": [
+    {
+     "k": "Voies PCI Express offertes",
+     "v": "≈ 24 en version 4.0 (Intel Z890), ≈ 14 (B860)"
+    },
+    {
+     "k": "Lien vers le processeur",
+     "v": "≈ 16 Go/s par sens (Z890), ≈ 8 Go/s (B860, AMD X870E)"
+    },
+    {
+     "k": "Ports SATA",
+     "v": "≈ 4 à 8"
+    },
+    {
+     "k": "Puissance",
+     "v": "≈ 5 à 10 W"
+    }
+   ],
+   "links": [
+    "dmi-link",
+    "management-engine",
+    "spi-flash",
+    "reset-signal",
+    "rear-io",
+    "m2-slot"
+   ],
+   "xref": [
+    "hardware:chipset",
+    "hardware:usb",
+    "hardware:sata",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Z890 et B860, pour les Core Ultra 200S",
+    "Intel Z790, pour les Core de 12e à 14e génération",
+    "AMD X870E : deux puces identiques en chaîne",
+    "AMD B850 : une seule de ces puces"
+   ],
+   "myth": "« Le chipset gère la mémoire et la carte graphique » → c'était vrai chez Intel jusqu'à la fin des années 2000. Depuis, le contrôleur mémoire et les voies du grand slot sont dans le processeur.",
+   "further": [
+    "Intel, « 800 Series Chipset Family Platform Controller Hub », fiche technique",
+    "WikiChip, pages sur les chipsets Intel et AMD",
+    "Manuel d'une carte mère, schéma fonctionnel (« block diagram »)"
+   ]
   },
   {
    "id": "dmi-link",
    "family": "chipset",
    "name": "Lien processeur-chipset",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La seule route entre le processeur et le chipset : tout ce que font l'USB, le SATA ou le réseau passe par là.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Ce lien s'appelle DMI chez Intel. Physiquement, c'est du PCI Express sous un autre nom : les mêmes paires de fils, les mêmes émetteurs, le même découpage en paquets. Sur une carte Z890 ou Z790, il compte huit voies à 16 GT/s, soit trente-deux fils qui courent sur quelques centimètres entre le socket et le chipset. AMD utilise directement quatre voies PCI Express ordinaires.",
+    "Chaque paquet porte un type et une adresse. Une lecture part du processeur, le chipset regarde à quel contrôleur appartient l'adresse, la lui confie, puis renvoie la réponse. Dans l'autre sens, un disque ou une carte réseau envoie ses données vers la mémoire sans déranger les cœurs. Les paquets de tous les appareils se mélangent sur les mêmes voies ; un système de crédits empêche un émetteur de saturer le récepteur, et plusieurs files virtuelles séparent les trafics qui ne doivent pas se bloquer.",
+    "Le regroupement évite de tirer des dizaines de voies jusqu'au processeur. Le pari est statistique : un clavier, une carte son et un disque travaillent rarement tous à plein débit au même instant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La première lecture du processeur, à l'adresse `0xFFFFFFF0`, emprunte ce lien pour atteindre la flash. Le lien doit donc s'établir tout seul, sans aucun logiciel, avant la première instruction.",
+   "avoid": "Un SSD PCI Express 4.0 rapide, à ≈ 7 Go/s, prend déjà près de la moitié d'un lien à huit voies. Sur une carte d'entrée de gamme à quatre voies, il l'occupe presque entièrement. Une copie entre deux SSD placés derrière le chipset occupe les deux sens à la fois : les données montent vers la mémoire, puis redescendent.",
+   "inside": [
+    "Huit voies (quatre sur les modèles d'entrée de gamme)",
+    "Une paire de fils par sens et par voie",
+    "Paquets de type PCI Express, avec contrôle d'erreur et renvoi",
+    "Crédits et files virtuelles contre la saturation",
+    "Horloge de référence de 100 MHz commune aux deux puces"
+   ],
+   "numbers": [
+    {
+     "k": "DMI 4.0 à huit voies (Intel, depuis 2021)",
+     "v": "≈ 16 Go/s par sens"
+    },
+    {
+     "k": "Quatre voies 4.0 (AMD AM5, Intel B760 et B860)",
+     "v": "≈ 8 Go/s par sens"
+    },
+    {
+     "k": "DMI 3.0 à quatre voies (2015)",
+     "v": "≈ 4 Go/s par sens"
+    },
+    {
+     "k": "DMI 2.0 (2011)",
+     "v": "≈ 2 Go/s par sens"
+    }
+   ],
+   "links": [
+    "chipset",
+    "socket",
+    "pcie-link",
+    "spi-flash",
+    "serdes",
+    "m2-slot"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:chipset",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "Intel Z690, Z790 et Z890 : huit voies",
+    "Intel B760 et B860 : quatre voies",
+    "AMD X870E et B850 : quatre voies PCI Express 4.0 vers le Ryzen"
+   ],
+   "myth": "« Un port M.2 du chipset est lent » → un seul SSD PCI Express 4.0 y tient en général son débit annoncé sur un lien à huit voies. La gêne apparaît quand plusieurs appareils rapides travaillent ensemble.",
+   "further": [
+    "Intel, fiche technique des processeurs Core Ultra 200S, chapitre sur l'interface DMI",
+    "PCI-SIG, « PCI Express Base Specification »",
+    "AnandTech, présentation de la plateforme Intel Z690 (2021)"
+   ]
   },
   {
    "id": "clock-generator",
    "family": "chipset",
    "name": "Générateur d'horloge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le métronome de la carte : il fabrique un battement de 100 MHz à partir duquel chaque puce calcule sa propre vitesse.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Tout part d'un quartz, un petit boîtier métallique de quelques millimètres. Le cristal vibre à une fréquence fixée par sa taille et sa coupe, de 24 à 48 MHz selon la plateforme, et un circuit entretient cette vibration. Une boucle à verrouillage de phase la multiplie ensuite : un oscillateur réglable tourne plus vite, on divise sa sortie, on la compare au quartz et on corrige l'écart en permanence.",
+    "Le résultat, 100 MHz, est distribué à chaque destination par sa propre paire de fils : processeur, slots PCI Express, emplacements M.2. Longtemps confié à une puce séparée, ce travail est aujourd'hui intégré au chipset chez Intel et au processeur chez AMD. Certaines cartes haut de gamme gardent un générateur externe pour régler la fréquence de base du processeur sans dérégler le reste.",
+    "Personne ne calcule à 100 MHz. Chaque puce contient ses propres boucles qui multiplient ce battement : par cinquante pour un cœur à 5 GHz, par 160 pour l'horloge de 16 GHz d'une voie PCI Express 5.0. Distribuer une fréquence basse est bien plus facile que d'envoyer plusieurs gigahertz à travers la carte."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le battement de 100 MHz doit être stable avant que le reset ne soit relâché : une puce libérée sans horloge correcte partirait dans un état imprévisible. Il sert ensuite de référence commune au processeur et à la carte graphique pour leurs 32 GT/s.",
+   "avoid": "Toute irrégularité du battement, appelée gigue, est transmise aux signaux rapides et réduit la marge du récepteur. L'horloge est donc volontairement modulée très lentement, et de peu, pour étaler ses parasites radio, sans toucher aux variations rapides. Augmenter la fréquence de base accélère d'un coup tout ce qui en dépend, et rend souvent les liens instables.",
+   "inside": [
+    "Quartz et son circuit d'entretien",
+    "Boucle à verrouillage de phase",
+    "Diviseurs vers les différentes fréquences",
+    "Sorties en paires de fils, une par destination",
+    "Étalement de spectre contre les parasites",
+    "Demande d'horloge : une sortie est coupée si l'appareil dort"
+   ],
+   "numbers": [
+    {
+     "k": "Horloge de référence",
+     "v": "≈ 100 MHz, une période de 10 ns"
+    },
+    {
+     "k": "Gigue tolérée en PCI Express 5.0",
+     "v": "≈ 0,15 ps efficaces, après filtrage"
+    },
+    {
+     "k": "Étalement de spectre",
+     "v": "≈ 0 à −0,5 %, à ≈ 30 à 33 kHz"
+    },
+    {
+     "k": "Quartz de l'heure, séparé",
+     "v": "32 768 Hz"
+    }
+   ],
+   "links": [
+    "reset-signal",
+    "chipset",
+    "pcie-link",
+    "serdes",
+    "cmos-battery",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware/cpu:clock"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Chipset Intel récent : générateur intégré, avec un quartz soudé à côté",
+    "AMD Ryzen : générateur intégré au processeur",
+    "Générateurs externes sur certaines cartes d'overclocking",
+    "Puces d'horloge PCI Express de Renesas ou Skyworks, dans les serveurs"
+   ],
+   "myth": "« L'horloge de la carte fixe la vitesse du processeur » → elle ne donne que la référence. La vitesse vient du multiplicateur, que le processeur change de lui-même de nombreuses fois par seconde.",
+   "further": [
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », chapitre sur l'horloge de référence",
+    "Renesas, « PCIe Reference Clock Jitter Measurements: Gen5 and Beyond »",
+    "Behzad Razavi, « Design of CMOS Phase-Locked Loops »"
+   ]
   },
   {
    "id": "reset-signal",
    "family": "chipset",
    "name": "Signal de reset",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un fil qui maintient chaque puce immobile tant que le courant et l'horloge ne sont pas prêts, puis qui donne le départ.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À la mise sous tension, chaque bascule d'une puce prend une valeur au hasard. Sans précaution, une machine à états commencerait n'importe où. Le reset règle la question : tant que le signal est actif, les registres importants sont forcés à une valeur connue. Le relâcher, c'est laisser la puce avancer depuis ce point.",
+    "Presque tous les resets de la carte sont actifs à l'état bas, ce qu'indique le # de leur nom : 0 V signifie « ne bouge pas ». C'est un choix prudent, car une puce sans courant laisse le fil à 0 V, et le reset est donc actif par défaut. Le chipset produit un reset général de plateforme. Des circuits tampons le recopient vers le processeur, le réseau, l'emplacement M.2 et les slots, où il s'appelle PERST#.",
+    "Le relâchement suit des délais écrits dans les normes : les tensions doivent être stables depuis un certain temps, puis l'horloge aussi. Au même instant, certaines puces lisent des broches de configuration, tirées à 0 ou à 1 par une simple résistance, qui leur indiquent par exemple la fréquence de leur quartz."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Dernier verrou avant le démarrage. Quand PWR_OK est arrivé et que les 100 MHz battent, le chipset le relâche : la carte graphique commence à négocier son lien, et le processeur part chercher sa première instruction à `0xFFFFFFF0`.",
+   "avoid": "Un reset relâché trop tôt donne des pannes intermittentes, difficiles à reproduire : un SSD absent un démarrage sur dix, par exemple. Un redémarrage ne remet pas tout à zéro : ce qui vit sur la tension de veille garde son état, et il faut parfois débrancher la prise pour sortir d'un blocage.",
+   "inside": [
+    "Reset général de plateforme, produit par le chipset",
+    "PERST#, sa copie vers chaque slot et chaque M.2",
+    "Circuits tampons pour alimenter plusieurs destinations",
+    "Broches de configuration lues au relâchement",
+    "Reset séparé pour la partie en veille"
+   ],
+   "numbers": [
+    {
+     "k": "Tensions stables avant le relâchement de PERST#",
+     "v": "≈ 100 ms au minimum"
+    },
+    {
+     "k": "Horloge stable avant le relâchement",
+     "v": "≈ 100 µs au minimum"
+    },
+    {
+     "k": "Début de la négociation du lien ensuite",
+     "v": "≈ 20 ms au plus"
+    },
+    {
+     "k": "Niveau actif",
+     "v": "≈ 0 V, contre ≈ 3,3 V au repos sur un slot"
+    }
+   ],
+   "links": [
+    "power-sequence",
+    "clock-generator",
+    "chipset",
+    "link-training",
+    "reset-vector",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:flip-flop"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "PERST#, sur chaque slot PCI Express et chaque M.2",
+    "PLTRST#, le reset de plateforme des chipsets Intel",
+    "RESET#, sur chaque barrette DDR5",
+    "Bouton reset du boîtier, relié à deux broches de la façade"
+   ],
+   "myth": "« Redémarrer et éteindre puis rallumer, c'est pareil » → un redémarrage à chaud garde les tensions et relance seulement les resets. Un arrêt complet, prise débranchée, vide aussi la partie en veille.",
+   "further": [
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », séquence de mise sous tension",
+    "Intel, fiche technique du chipset série 800, chapitre sur les resets",
+    "David Harris et Sarah Harris, « Digital Design and Computer Architecture »"
+   ]
   },
   {
    "id": "super-io",
    "family": "chipset",
    "name": "Contrôleur de la carte",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une petite puce qui s'occupe des tâches lentes : ventilateurs, températures, bouton, vieux ports.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Sur une carte de bureau, on l'appelle Super I/O. C'est un composant noir d'un centimètre environ, souvent marqué Nuvoton ou ITE, soudé près du bord. Il réunit des fonctions trop lentes ou trop anciennes pour mériter une place dans le chipset : port série, clavier et souris PS/2, broches à usage général.",
+    "Son travail le plus visible est la surveillance. Un convertisseur analogique-numérique mesure tour à tour les tensions de la carte, réduites par des résistances quand elles dépassent sa plage, et des sondes de température dont la résistance change avec la chaleur. Des compteurs relèvent les impulsions envoyées par chaque ventilateur, deux par tour. Un petit automate compare la température à une courbe programmée par le firmware et ajuste la vitesse : il allume et coupe la commande du ventilateur ≈ 25 000 fois par seconde, et la part de temps allumée fixe le régime.",
+    "Il parle au chipset par un bus à quelques fils, eSPI sur les plateformes récentes, LPC avant. Sur un portable, son équivalent est le contrôleur embarqué : un vrai petit microcontrôleur, avec son propre programme, qui gère aussi la batterie, le clavier et le rétroéclairage. Certaines cartes de bureau en ajoutent un pour leurs diodes et sondes supplémentaires."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Alimenté par la tension de veille, il est déjà éveillé quand on appuie. Il voit le contact du bouton, filtre les rebonds et transmet une demande propre au chipset, qui décide de démarrer.",
+   "avoid": "Ses mesures sont indicatives : une tension lue avec quelques pour cent d'erreur ne remplace pas un voltmètre. Ses registres changent d'un modèle à l'autre et sont peu documentés, si bien que les logiciels de surveillance affichent parfois des valeurs absurdes, comme un ventilateur imaginaire ou −60 °C sur une sonde non branchée.",
+   "inside": [
+    "Convertisseur analogique-numérique et son sélecteur d'entrées",
+    "Compteurs de tours des ventilateurs",
+    "Générateurs d'impulsions pour régler leur vitesse",
+    "Logique d'alimentation, sur la tension de veille",
+    "Port série, PS/2 et broches à usage général",
+    "Interface eSPI ou LPC vers le chipset"
+   ],
+   "numbers": [
+    {
+     "k": "Commande d'un ventilateur à 4 fils",
+     "v": "≈ 25 kHz"
+    },
+    {
+     "k": "Pas de mesure des tensions",
+     "v": "≈ 8 à 16 mV"
+    },
+    {
+     "k": "Débit du bus LPC",
+     "v": "≈ 16 Mo/s au plus"
+    },
+    {
+     "k": "Débit du bus eSPI",
+     "v": "jusqu'à 33 Mo/s par sens de transfert, à 66 MHz sur 4 fils"
+    }
+   ],
+   "links": [
+    "chipset",
+    "front-panel",
+    "standby-power",
+    "rear-io",
+    "atx-board",
+    "post"
+   ],
+   "xref": [
+    "hardware:embedded-controller",
+    "hardware:sensors",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Nuvoton NCT6798D et NCT6799D, courants chez ASUS et ASRock",
+    "ITE IT8689E, chez Gigabyte",
+    "Contrôleurs embarqués ITE et Nuvoton dans les portables",
+    "Pilotes `nct6775` et `it87` de Linux, qui lisent ces puces"
+   ],
+   "myth": "« C'est Windows qui règle les ventilateurs » → la boucle tourne dans cette puce, même quand le système est planté. Le logiciel du fabricant ne fait que modifier la courbe.",
+   "further": [
+    "Documentation du noyau Linux, pilotes `nct6775` et `it87` (hwmon)",
+    "Intel, « 4-Wire PWM Controlled Fans Specification »",
+    "Intel, « eSPI Interface Base Specification »"
+   ]
   },
   {
    "id": "spi-flash",
    "family": "firmware",
    "name": "Puce du firmware",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La puce à huit pattes où est rangé le premier programme de l'ordinateur, et qui le garde sans courant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est une mémoire flash de type NOR, dans un boîtier de quelques millimètres. Comme dans un SSD, chaque cellule est un transistor qui piège des électrons, mais l'organisation diffère : chaque cellule est reliée directement à sa ligne de lecture. On peut donc lire n'importe quel octet tout de suite, sans charger une page entière. En échange, elle prend plus de place et contient des milliers de fois moins qu'une puce de SSD.",
+    "Elle dialogue par une poignée de fils : une horloge, une sélection, et quatre fils de données. Pour lire, le chipset envoie une commande, une adresse, attend quelques cycles, puis les octets sortent à la suite. Le chipset présente ce contenu comme une plage d'adresses ordinaire, juste sous 4 Gio : le processeur croit lire de la mémoire. Écrire est bien plus lent, car il faut d'abord effacer un secteur entier de 4 Ko.",
+    "Sur une plateforme Intel, elle est découpée en régions. Un descripteur au début dit qui a le droit de lire et d'écrire où. Viennent ensuite la région du moteur de gestion et celle du firmware UEFI, qui comprend aussi un espace pour les réglages, l'ordre de démarrage et les résultats de l'entraînement mémoire."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Elle sert deux lecteurs de suite : d'abord le moteur de gestion, qui y prend son propre code, puis le processeur, qui y trouve sa première instruction. Tout le début du démarrage dépend d'elle.",
+   "avoid": "Une mise à jour coupée au milieu peut laisser la carte muette. Beaucoup de modèles prévoient un secours : deuxième puce, ou bouton qui réécrit la flash depuis une clé USB sans processeur. Un code malveillant écrit ici survit à la réinstallation du système, d'où les protections en écriture et les signatures.",
+   "inside": [
+    "Matrice de cellules NOR",
+    "Secteurs de 4 Ko, blocs de 64 Ko à l'effacement",
+    "Interface à quatre fils de données",
+    "Descripteur, région du moteur de gestion, région UEFI",
+    "Espace de réglages réécrit à l'usage",
+    "Broche ou registres de protection en écriture"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité",
+     "v": "≈ 16 à 64 Mo"
+    },
+    {
+     "k": "Débit de lecture",
+     "v": "≈ 25 à 50 Mo/s, à 50 à 100 MHz sur 4 fils"
+    },
+    {
+     "k": "Effacement d'un secteur de 4 Ko",
+     "v": "≈ 50 ms en général, jusqu'à quelques centaines"
+    },
+    {
+     "k": "Endurance et rétention",
+     "v": "≈ 100 000 cycles, ≈ 20 ans"
+    }
+   ],
+   "links": [
+    "uefi",
+    "reset-vector",
+    "management-engine",
+    "chipset",
+    "dmi-link",
+    "memory-training"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:nand-flash",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Winbond W25Q256 : 32 Mo",
+    "Macronix MX25L et MX25U",
+    "GigaDevice GD25",
+    "ASUS BIOS FlashBack et MSI Flash BIOS Button, pour réécrire la puce sans processeur"
+   ],
+   "myth": "« Le BIOS est dans la pile » → la pile n'entretient que l'heure et un peu de mémoire. Le programme est dans cette puce de flash, qui n'a besoin d'aucun courant pour le garder.",
+   "further": [
+    "Winbond, fiche technique W25Q256JV",
+    "Intel, « SPI Programming Guide » des chipsets",
+    "Projet flashrom, documentation sur les puces prises en charge"
+   ]
   },
   {
    "id": "management-engine",
    "family": "firmware",
    "name": "Moteur de gestion",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit ordinateur caché dans le chipset, qui démarre avant le processeur principal et vérifie une partie de ce qu'il va exécuter.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Il a tout d'un ordinateur complet en miniature : un cœur x86 simple, sa propre mémoire, des circuits de chiffrement et un petit système d'exploitation. Intel l'appelle CSME. Depuis la génération Skylake, ce système dérive de MINIX, un système à micro-noyau conçu à l'origine pour l'enseignement. Il fonctionne indépendamment de Windows ou de Linux, qui le voient comme un simple périphérique.",
+    "Son démarrage est une chaîne de confiance. Un premier code, gravé dans le silicium et impossible à modifier, lit la région qui lui est réservée dans la flash. Il en vérifie la signature à l'aide d'une empreinte de clé inscrite dans la puce, puis passe la main à l'étage suivant, vérifié de la même façon. Une fois en route, le moteur participe à la configuration des horloges et de l'alimentation de la plateforme, fournit au firmware les informations de Boot Guard et peut tenir le rôle de module de sécurité TPM. Sur les gammes professionnelles, il offre aussi l'administration à distance, avec un accès au réseau même quand le PC est éteint mais branché.",
+    "Sur les Core Ultra 200S, le processeur contient un second moteur du même genre, qui passe par le chipset pour lire la même flash. AMD place un rôle voisin dans le processeur lui-même, avec un cœur Arm. Ce processeur de sécurité va plus loin au démarrage : sur les Ryzen, c'est lui qui initialise la mémoire avant que les cœurs x86 ne se réveillent."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il s'exécute avant le processeur principal : il lit sa partie de la flash, en contrôle la signature et prépare la plateforme. Si son code est absent ou abîmé, beaucoup de cartes refusent de démarrer, ou s'éteignent au bout d'une trentaine de minutes.",
+   "avoid": "Son code est fermé, puissant et impossible à retirer complètement : une faille y est grave. En 2017, des failles de son système et de l'administration à distance ont imposé des mises à jour de firmware sur un très grand nombre de machines. Des projets libres savent réduire son code sur certaines générations.",
+   "inside": [
+    "Cœur x86 simple et mémoire interne",
+    "Code de départ gravé dans le silicium",
+    "Circuits de chiffrement et de signature",
+    "Région réservée dans la flash",
+    "Canal de messages avec le firmware et le système",
+    "Administration à distance, sur les gammes professionnelles"
+   ],
+   "numbers": [
+    {
+     "k": "Taille de son firmware",
+     "v": "≈ 2 à 10 Mo selon les fonctions"
+    },
+    {
+     "k": "Première apparition",
+     "v": "2006"
+    },
+    {
+     "k": "Alimentation",
+     "v": "Active dès la veille sur les modèles administrables à distance"
+    },
+    {
+     "k": "Délai d'arrêt sans firmware valide",
+     "v": "≈ 30 min sur les plateformes qui l'imposent"
+    }
+   ],
+   "links": [
+    "chipset",
+    "spi-flash",
+    "standby-power",
+    "reset-signal",
+    "uefi",
+    "reset-vector"
+   ],
+   "xref": [
+    "hardware:bmc",
+    "hardware:tpm",
+    "hardware:uefi"
+   ],
+   "layers": [
+    "firmware",
+    "security",
+    "architecture"
+   ],
+   "examples": [
+    "Intel CSME, dans les chipsets des PC à processeur Core",
+    "Intel vPro et AMT, l'administration à distance",
+    "AMD PSP, dans les Ryzen et EPYC",
+    "Puce Apple T2, qui tenait un rôle comparable dans les Mac à processeur Intel",
+    "me_cleaner, l'outil libre qui réduit ce firmware sur d'anciennes générations"
+   ],
+   "myth": "« C'est une porte dérobée prouvée » → aucune preuve publique ne le montre. Les reproches fondés portent sur son code fermé, ses droits étendus et ses failles passées.",
+   "further": [
+    "Intel, « CSME Security White Paper »",
+    "Mark Ermolov et Maxim Goryachy, « How to Hack a Turned-Off Computer » (Black Hat Europe, 2017)",
+    "Xiaoyu Ruan, « Platform Embedded Security Technology Revealed »"
+   ]
   },
   {
    "id": "reset-vector",
    "family": "firmware",
    "name": "Vecteur de reset",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'adresse, fixée dans le processeur, où il va chercher sa toute première instruction.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un processeur qui sort du reset ne connaît ni disque, ni système, ni mémoire. Il lui faut un point de départ gravé dans sa conception. Sur x86, c'est `0xFFFFFFF0`, 16 octets sous la limite des 4 Gio. Les registres prennent eux aussi des valeurs imposées, et un seul cœur part ; les autres attendent son appel.",
+    "Le processeur démarre dans un mode hérité du 8086 de 1978, en 16 bits, qui ne devrait voir que le premier mégaoctet. Une exception l'aide : la base cachée du segment de code est réglée sur `0xFFFF0000` et le pointeur d'instruction sur `0xFFF0`. Leur somme donne l'adresse haute. Aucune barrette ne répond là : le processeur envoie cette plage vers le chipset, qui la traduit en lecture dans la flash.",
+    "Comme il ne reste que 16 octets jusqu'à la limite, on y place un saut vers un code situé un peu plus bas. Celui-ci installe quelques tables et passe vite en 32 ou 64 bits. Sur les plateformes Intel protégées par Boot Guard, un petit module signé par Intel s'exécute juste avant, pour vérifier le début du firmware. Sur les Ryzen, la mémoire est déjà prête à ce moment-là : le processeur de sécurité y a copié le firmware, et le premier code x86 y est lu directement."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est la toute première instruction du scénario. L'adresse part du processeur, traverse le lien vers le chipset, et quelques octets de la flash reviennent : un saut, et le firmware est lancé.",
+   "avoid": "Aucune erreur n'est rattrapable à cet endroit : si la flash est vide ou mal lue, le processeur exécute n'importe quoi ou s'arrête, sans message. L'écran noir, sans code ni bip, est le symptôme typique. Exécuter depuis la flash est aussi très lent, tant que le cache n'est pas activé.",
+   "inside": [
+    "Adresse de départ fixée par le processeur",
+    "Base de segment cachée et pointeur d'instruction",
+    "Plage d'adresses dirigée vers la flash",
+    "Saut vers la suite du firmware",
+    "Passage du mode 16 bits au mode 32 ou 64 bits"
+   ],
+   "numbers": [
+    {
+     "k": "Adresse sur x86",
+     "v": "`0xFFFFFFF0`, soit 4 Gio moins 16 octets"
+    },
+    {
+     "k": "Place disponible",
+     "v": "16 octets"
+    },
+    {
+     "k": "Lecture d'une ligne de 64 octets dans la flash",
+     "v": "≈ 1 à 4 µs, contre ≈ 0,1 µs en RAM"
+    },
+    {
+     "k": "Adresse sur le 8086 (1978)",
+     "v": "`0xFFFF0`, soit 1 Mio moins 16 octets"
+    }
+   ],
+   "links": [
+    "spi-flash",
+    "dmi-link",
+    "uefi",
+    "reset-signal",
+    "management-engine",
+    "socket"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/cpu:fetch",
+    "hardware/cpu:isa"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Processeurs Intel Core : premier code lu dans la flash, à travers le chipset",
+    "AMD Ryzen : premier code x86 lu en RAM, préparée par le processeur de sécurité",
+    "Arm Cortex-M : adresse de départ lue dans une table au début de la mémoire",
+    "RISC-V : adresse laissée au choix du concepteur"
+   ],
+   "myth": "« Le processeur commence par lire le disque » → il exécute d'abord des millions d'instructions du firmware. Le disque n'est lu que plusieurs secondes plus tard.",
+   "further": [
+    "Intel, « Software Developer's Manual », volume 3, chapitre sur l'initialisation du processeur",
+    "AMD, « AMD64 Architecture Programmer's Manual », volume 2",
+    "coreboot, documentation « AMD Family 17h in coreboot »"
+   ]
   },
   {
    "id": "uefi",
    "family": "firmware",
    "name": "Firmware UEFI",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le programme rangé sur la carte mère qui réveille le matériel, puis cherche et lance le système d'exploitation.",
    "what": [
-    "Fiche en cours d'écriture."
+    "On l'appelle encore souvent BIOS, du nom de son ancêtre. UEFI est une norme : elle décrit comment un firmware se présente au système d'exploitation et aux cartes d'extension. Le programme lui-même est assemblé par le fabricant de la carte à partir d'une base commerciale, elle-même en grande partie fondée sur le projet libre EDK II, et de modules fournis par Intel ou AMD.",
+    "Il avance par étapes. Sur une plateforme Intel, la première s'exécute sans RAM : une partie du cache du processeur est verrouillée et sert de mémoire provisoire, juste assez pour une pile et quelques variables. La deuxième configure le strict nécessaire et met la mémoire en service. La troisième, une fois en RAM, charge des dizaines à des centaines de petits pilotes : PCI Express, USB, disques, affichage. Chacun publie ses services dans un catalogue commun où les autres viennent les chercher. La dernière consulte l'ordre de démarrage, ouvre une petite partition FAT du disque et y lance un fichier `.efi`.",
+    "Avec Secure Boot, ce fichier doit porter une signature reconnue, sans quoi il est refusé. Le firmware remet ensuite au système une carte de la mémoire et les tables ACPI, qui décrivent le matériel, puis s'efface. Quelques services restent disponibles, comme la lecture de l'heure ou des réglages."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il tient toute la phase du premier code : il démarre sans mémoire, la fait fonctionner, réveille les ports du chipset, puis pose à la carte graphique la question « qui es-tu ? ». Il charge ensuite le programme qui lui permettra d'afficher.",
+   "avoid": "C'est du code volumineux, écrit par plusieurs entreprises, avec des droits très étendus. Une faille dans un détail, comme le décodage du logo de démarrage (LogoFAIL, 2023), suffit à contourner les protections. Les mises à jour cessent souvent au bout de quelques années.",
+   "inside": [
+    "Première étape dans le cache verrouillé",
+    "Mise en service de la mémoire et du chipset",
+    "Pilotes chargés en RAM",
+    "Gestionnaire de démarrage et menu de réglages",
+    "Secure Boot et ses clés",
+    "Tables ACPI remises au système"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 16 à 64 Mo de flash, contenu compressé"
+    },
+    {
+     "k": "Mémoire provisoire dans le cache",
+     "v": "quelques centaines de Ko à quelques Mo"
+    },
+    {
+     "k": "Durée, mémoire déjà réglée",
+     "v": "≈ 5 à 20 s sur un PC de bureau"
+    },
+    {
+     "k": "Norme",
+     "v": "2006 pour la première version UEFI, 2.11 fin 2024"
+    }
+   ],
+   "links": [
+    "spi-flash",
+    "reset-vector",
+    "memory-training",
+    "post",
+    "enumeration",
+    "management-engine"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware:tpm",
+    "hardware/cpu:l2"
+   ],
+   "layers": [
+    "firmware",
+    "security",
+    "os"
+   ],
+   "examples": [
+    "AMI Aptio V, sur la plupart des cartes ASUS, MSI, Gigabyte et ASRock",
+    "Insyde InsydeH2O, sur beaucoup de portables",
+    "TianoCore EDK II, la base libre",
+    "coreboot, une autre voie, sur les Chromebook"
+   ],
+   "myth": "« UEFI, c'est le menu avec la souris » → le menu n'est qu'un des programmes. L'essentiel du travail est fait avant qu'une image puisse s'afficher.",
+   "further": [
+    "UEFI Forum, « Unified Extensible Firmware Interface Specification »",
+    "UEFI Forum, « Platform Initialization Specification »",
+    "Vincent Zimmer, Michael Rothman et Suresh Marisetty, « Beyond BIOS »"
+   ]
   },
   {
    "id": "post",
    "family": "firmware",
    "name": "Tests de démarrage",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La série de vérifications faites à l'allumage, qui signale une panne par un code, une diode ou des bips.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le firmware ne peut pas afficher de message d'erreur tant que l'écran ne marche pas. Il laisse donc une trace de son avancée. À chaque étape, il écrit un nombre d'un octet à une adresse d'entrée-sortie particulière, le port `0x80`, une habitude qui remonte au PC AT de 1984. Si la machine se bloque, le dernier nombre écrit indique où.",
+    "Sur les cartes haut de gamme, un afficheur à deux chiffres montre ce nombre en permanence. D'autres se contentent de quatre diodes, processeur, mémoire, affichage et disque de démarrage : celle qui reste allumée désigne l'étape bloquée. Un petit haut-parleur peut aussi jouer une suite de bips.",
+    "Les tests eux-mêmes sont plus légers qu'autrefois. Le firmware vérifie que le processeur est pris en charge, que la mémoire répond et que son réglage aboutit, qu'une carte graphique est présente et qu'un appareil de démarrage existe. Il ne relit plus toute la mémoire, ce qui prendrait trop longtemps avec des dizaines de gigaoctets."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il accompagne tout le démarrage : ses codes défilent pendant que le firmware travaille sans écran, restent longtemps sur la mémoire, puis s'arrêtent quand la carte graphique a répondu et que l'image apparaît.",
+   "avoid": "Un code dit où le firmware s'est arrêté, pas quelle pièce est en panne : un blocage sur la mémoire peut venir d'une barrette, du slot, d'un contact du socket ou d'un réglage trop ambitieux. La signification des codes dépend de l'éditeur du firmware et de la carte ; seul le manuel fait foi.",
+   "inside": [
+    "Port `0x80`, où le code est écrit",
+    "Afficheur à deux chiffres ou quatre diodes",
+    "Haut-parleur ou buzzer optionnel",
+    "Contrôle du processeur, de la mémoire et de l'affichage",
+    "Recherche d'un appareil de démarrage"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'un code",
+     "v": "1 octet, de `00` à `FF`"
+    },
+    {
+     "k": "Durée habituelle",
+     "v": "≈ 5 à 20 s, mémoire déjà réglée"
+    },
+    {
+     "k": "Premier démarrage ou mémoire changée",
+     "v": "de quelques secondes à quelques minutes"
+    },
+    {
+     "k": "Origine du port `0x80`",
+     "v": "1984, avec le PC AT"
+    }
+   ],
+   "links": [
+    "uefi",
+    "memory-training",
+    "super-io",
+    "front-panel",
+    "enumeration",
+    "cmos-battery"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "ASUS Q-Code et Q-LED",
+    "MSI EZ Debug LED",
+    "ASRock Dr. Debug",
+    "Code `55` chez AMI : mémoire non installée",
+    "Cartes de diagnostic à brancher dans un slot, pour les anciens PC"
+   ],
+   "myth": "« Si l'écran reste noir, la carte mère est morte » → c'est souvent la mémoire qui est mal enfoncée ou en plein réglage. Attendre quelques minutes, puis lire la diode ou le code, évite bien des remplacements.",
+   "further": [
+    "AMI, « Aptio V Status Codes »",
+    "UEFI Forum, « Platform Initialization Specification », chapitre sur les codes d'état",
+    "Manuel de la carte mère, tableau des codes d'erreur"
+   ]
   },
   {
    "id": "memory-training",
    "family": "firmware",
    "name": "Entraînement de la mémoire",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les essais que fait le firmware pour trouver le bon instant et la bonne tension de lecture de chaque fil de la mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À 6 000 millions de transferts par seconde, un bit de DDR5 dure 167 picosecondes. Une piste plus longue d'un centimètre décale déjà le signal d'environ 70 picosecondes. Aucun calcul fait en usine ne peut prévoir l'effet de cette barrette, dans ce slot, avec ce processeur. Le réglage se fait donc sur place.",
+    "Le firmware lit d'abord la fiche d'identité de chaque barrette, une petite mémoire qui donne sa capacité et ses vitesses. Il règle la tension et la fréquence, puis procède par essais. Le contrôleur mémoire écrit un motif connu, le relit, décale le moment de lecture d'un cran et recommence, jusqu'à connaître les deux bords de la zone qui marche. Il se place au milieu. Il fait de même pour la tension qui sépare le 0 du 1.",
+    "L'opération se répète pour les commandes, pour les écritures, pour les lectures, et presque pour chaque fil de données. La DDR5 ajoute le réglage d'une égalisation dans les puces mêmes de la barrette. Les résultats, des centaines de petites valeurs, sont gardés dans la flash : au démarrage suivant, le firmware les recharge et les vérifie."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est souvent l'étape la plus longue du démarrage, et l'écran reste noir pendant ce temps. Une fois qu'elle a réussi, le firmware se recopie en RAM et quitte le cache qui lui servait de mémoire provisoire.",
+   "avoid": "Changer une barrette, un réglage ou parfois le firmware oblige à tout refaire. Quatre barrettes, ou un profil très rapide, réduisent la zone qui marche et font parfois échouer l'opération. Un réglage juste à la limite passe les tests puis provoque des erreurs quand la température monte.",
+   "inside": [
+    "Lecture de la fiche d'identité des barrettes",
+    "Réglage des commandes et des adresses",
+    "Réglage des instants d'écriture et de lecture, fil par fil",
+    "Réglage de la tension de décision",
+    "Égalisation, avec la DDR5",
+    "Sauvegarde des résultats dans la flash"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un bit en DDR5-6000",
+     "v": "≈ 167 ps"
+    },
+    {
+     "k": "Premier réglage",
+     "v": "de quelques secondes à quelques minutes"
+    },
+    {
+     "k": "Fiche d'identité d'une barrette DDR5",
+     "v": "≈ 1 Ko"
+    },
+    {
+     "k": "Fils de données à régler",
+     "v": "64 par paire de canaux de 32 bits, sans compter les signaux de cadence"
+    }
+   ],
+   "links": [
+    "dimm-slots",
+    "uefi",
+    "spi-flash",
+    "post",
+    "length-matching",
+    "eye-diagram"
+   ],
+   "xref": [
+    "hardware/ram:training",
+    "hardware/ram:spd",
+    "hardware:memory-controller",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "Memory Reference Code d'Intel, intégré au firmware",
+    "AMD : réglage fait par le processeur de sécurité, avant les cœurs x86",
+    "Memory Context Restore, l'option AM5 qui réutilise les résultats",
+    "Profils Intel XMP et AMD EXPO, qui demandent des vitesses plus élevées"
+   ],
+   "myth": "« Un premier démarrage de plusieurs minutes est une panne » → avec de la DDR5 neuve, surtout en grande capacité, c'est courant. Couper le courant au milieu oblige à recommencer.",
+   "further": [
+    "JEDEC, « JESD79-5 DDR5 SDRAM », chapitres sur les modes d'entraînement",
+    "Bruce Jacob, Spencer Ng et David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Micron, notes techniques sur la DDR5"
+   ]
   },
   {
    "id": "cmos-battery",
    "family": "firmware",
    "name": "Pile et horloge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La pile ronde qui fait avancer l'heure du PC quand il est débranché.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est une pile au lithium CR2032 de 3 V, la même que dans une télécommande ou une balance. Elle alimente un tout petit circuit du chipset : une horloge, son quartz, et une minuscule mémoire. Quand le PC est branché, la tension de veille prend le relais et la pile ne débite presque rien.",
+    "L'horloge repose sur un quartz qui vibre 32 768 fois par seconde. Ce nombre est une puissance de deux : quinze divisions par deux donnent exactement un battement par seconde. Un compteur en tire l'heure et la date. Le circuit est conçu pour ne consommer que quelques microampères, ce qui explique les années d'autonomie.",
+    "La mémoire voisine garde quelques réglages et indicateurs dans 128 ou 256 octets. Elle s'appelle CMOS, du nom d'une technique de fabrication peu gourmande qui était remarquable dans les années 1980. Les cartes actuelles rangent la plupart des réglages dans la flash. Le contact « Clear CMOS » vide cette petite mémoire, et le firmware qui s'en aperçoit revient aux réglages d'usine."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La pile alimente le seul circuit encore actif d'un PC débranché, avant même la tension de veille. Quand le firmware démarre, il y lit l'heure et vérifie si la petite mémoire a été vidée.",
+   "avoid": "Une pile usée donne une heure fausse après chaque coupure, et parfois un message au démarrage. Une date trop ancienne empêche les sites sécurisés de s'ouvrir, car leurs certificats semblent invalides. L'horloge dérive aussi de quelques secondes à une vingtaine de secondes par semaine : le système la corrige par le réseau.",
+   "inside": [
+    "Pile CR2032 et son support",
+    "Quartz de 32 768 Hz",
+    "Compteur de l'heure et de la date, avec alarme",
+    "Mémoire de 128 ou 256 octets",
+    "Commutation entre pile et tension de veille",
+    "Broches ou bouton « Clear CMOS »"
+   ],
+   "numbers": [
+    {
+     "k": "Pile CR2032",
+     "v": "≈ 3 V, ≈ 220 mAh, 20 mm de diamètre"
+    },
+    {
+     "k": "Consommation, PC débranché",
+     "v": "quelques µA"
+    },
+    {
+     "k": "Durée de vie",
+     "v": "≈ 3 à 10 ans"
+    },
+    {
+     "k": "Dérive de l'horloge",
+     "v": "≈ 1 à 3 s par jour au plus, pour ≈ 20 à 30 ppm"
+    }
+   ],
+   "links": [
+    "standby-power",
+    "chipset",
+    "spi-flash",
+    "uefi",
+    "clock-generator",
+    "atx-board"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Pile CR2032 sur la plupart des cartes ATX",
+    "Pile à fil et connecteur, sur beaucoup de portables et cartes compactes",
+    "Réveil programmé du PC, grâce à l'alarme de l'horloge",
+    "Commande `hwclock` de Linux, qui lit et règle cette horloge"
+   ],
+   "myth": "« Retirer la pile efface toujours le mot de passe du BIOS » → sur les cartes récentes, il est souvent gardé dans la flash et survit au retrait, surtout sur les portables professionnels.",
+   "further": [
+    "Intel, fiche technique du chipset série 700, chapitre « Real Time Clock »",
+    "Motorola, fiche technique MC146818, l'horloge du PC AT",
+    "Page de manuel Linux `hwclock(8)`"
+   ]
   },
   {
    "id": "pcb-layers",
    "family": "pcb",
    "name": "Couches du circuit",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La carte est un millefeuille : des feuilles de cuivre gravées, séparées par de la fibre de verre et de la résine.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une carte mère compte des milliers de liaisons qui se croiseraient sur une seule face. On les répartit donc sur plusieurs couches de cuivre. L'isolant entre elles, souvent appelé FR-4, est un tissu de verre imprégné de résine époxy : le verre donne la rigidité, la résine colle et isole.",
+    "La fabrication part de plaques déjà recouvertes de cuivre sur leurs deux faces. On y dépose un film sensible à la lumière, on l'expose selon le dessin des pistes, puis un bain dissout le cuivre non protégé. Les plaques gravées sont empilées avec des feuilles de résine encore molle, alignées, puis pressées à chaud, à près de 200 °C. On perce ensuite les trous, on les cuivre pour relier les couches, on grave les faces extérieures et on couvre le tout d'un vernis, noir, blanc ou vert.",
+    "L'ordre des couches n'est pas libre. Les pistes rapides sont placées à côté d'un plan de masse, à un dixième de millimètre environ. D'autres plans distribuent l'alimentation, parfois en cuivre plus épais pour le courant du processeur. L'empilement est symétrique de part et d'autre du milieu, sinon la carte se voilerait en refroidissant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le paquet « qui es-tu ? » entre dans cette épaisseur en quittant le socket. Il court dans une couche de pistes, au-dessus d'un plan de masse, jusqu'au slot. La couche choisie décide des pertes et du nombre de vias à traverser.",
+   "avoid": "Le FR-4 ordinaire absorbe beaucoup au-delà de quelques gigahertz : pour le PCI Express 5.0, les fabricants passent à des résines à faibles pertes, plus chères. Chaque paire de couches ajoute du coût. Le tissu de verre n'est pas homogène : une piste posée sur un fil de verre va un peu moins vite que sa voisine posée sur la résine.",
+   "inside": [
+    "Couches de signaux gravées",
+    "Plans pleins de masse et d'alimentation",
+    "Plaques rigides de verre et de résine",
+    "Feuilles de résine qui collent l'ensemble à la presse",
+    "Vernis de protection et marquages imprimés",
+    "Trous cuivrés entre les couches"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre de couches",
+     "v": "≈ 6 à 10 sur une carte de bureau, davantage sur un serveur"
+    },
+    {
+     "k": "Épaisseur totale",
+     "v": "≈ 1,6 mm"
+    },
+    {
+     "k": "Épaisseur du cuivre",
+     "v": "≈ 35 µm, ≈ 70 µm sur les couches renforcées"
+    },
+    {
+     "k": "Isolant entre une piste rapide et son plan",
+     "v": "≈ 0,07 à 0,15 mm"
+    }
+   ],
+   "links": [
+    "trace",
+    "via",
+    "copper-plane",
+    "impedance",
+    "atx-board"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:package"
+   ],
+   "layers": [
+    "materials",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "ASRock Z890 Taichi AQUA : 10 couches, cuivre intérieur de 70 µm",
+    "MSI MPG Z890 EDGE TI WIFI : 8 couches",
+    "Isolants à faibles pertes de Panasonic (Megtron) et d'Isola, dans les serveurs et réseaux",
+    "Mention « 2 oz copper » des fiches produit : ≈ 70 µm de cuivre"
+   ],
+   "myth": "« Les pistes visibles sont tout le câblage » → on ne voit que les deux faces. Une bonne partie des liaisons, et presque tout le courant, passent dans les couches cachées.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »",
+    "Clyde Coombs et Happy Holden, « Printed Circuits Handbook »",
+    "IPC-2221, « Generic Standard on Printed Board Design »"
+   ]
   },
   {
    "id": "trace",
    "family": "pcb",
    "name": "Piste",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un ruban de cuivre très fin, gravé dans la carte, qui relie deux puces à la place d'un fil.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une piste est ce qui reste d'une feuille de cuivre après gravure : un ruban plus large que haut, collé sur l'isolant. Pour un signal lent, comme celui d'un ventilateur, c'est un simple fil et sa forme importe peu. Le tracé doit seulement relier les bons points.",
+    "À haute vitesse, il faut penser en ondes. Le signal n'est pas transporté par des électrons qui iraient d'un bout à l'autre ; c'est un champ électrique et magnétique qui avance dans l'isolant, entre la piste et le plan de masse voisin. Il progresse à ≈ 15 cm par nanoseconde, freiné par le verre et la résine. Le courant de retour suit dans le plan, juste en dessous. Piste et plan forment donc un seul objet, une ligne de transmission, dont la largeur et la distance au plan fixent l'impédance.",
+    "Deux phénomènes affaiblissent ce signal. À 16 GHz, le courant ne circule plus que dans la peau du cuivre, sur un demi-micromètre environ, ce qui augmente la résistance ; la moindre rugosité de la surface aggrave les choses. L'isolant, lui, absorbe un peu d'énergie à chaque alternance. C'est pourquoi les liens les plus rapides sont aussi les plus courts."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La paire qui porte la question du firmware file du socket au slot, sur 10 à 15 cm. À 32 milliards de bits par seconde, un bit y occupe ≈ 5 mm : une vingtaine ou plus se suivent dans le cuivre au même moment.",
+   "avoid": "Deux pistes trop proches s'influencent : on les écarte de plusieurs fois leur distance au plan. Une coupure dans le plan de masse, sous la piste, force le courant de retour à un détour et crée échos et parasites. Et les pertes en décibels croissent en proportion de la longueur : au-delà d'une certaine distance, il faut une puce qui régénère le signal.",
+   "inside": [
+    "Ruban de cuivre gravé",
+    "Isolant sous la piste, et au-dessus dans les couches internes",
+    "Plan de masse voisin, qui porte le retour",
+    "Vernis de protection sur les couches externes",
+    "Écart avec les pistes voisines"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur d'une piste rapide",
+     "v": "≈ 0,1 mm"
+    },
+    {
+     "k": "Vitesse du signal",
+     "v": "≈ 15 cm/ns, la moitié de celle de la lumière"
+    },
+    {
+     "k": "Épaisseur utile du cuivre à 16 GHz",
+     "v": "≈ 0,5 µm"
+    },
+    {
+     "k": "Résistance en courant continu, sur 10 cm",
+     "v": "≈ 0,5 Ω pour 0,1 mm × 35 µm"
+    }
+   ],
+   "links": [
+    "pcb-layers",
+    "copper-plane",
+    "impedance",
+    "via",
+    "length-matching",
+    "differential-pair"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "physics",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Pistes du premier slot PCI Express, entre le socket et le slot",
+    "Pistes de la DDR5, courtes elles aussi, entre le socket et les barrettes",
+    "Puces de régénération PCI Express (« retimers »), sur les cartes de serveur",
+    "Zones de cuivre larges, à la place des pistes, pour l'alimentation du processeur"
+   ],
+   "myth": "« Le signal va à la vitesse des électrons » → les électrons se traînent, à quelques millimètres par seconde ou moins. C'est l'onde qui va vite, et elle voyage surtout dans l'isolant.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »",
+    "Howard Johnson et Martin Graham, « High-Speed Digital Design: A Handbook of Black Magic »",
+    "Stephen Hall et Howard Heck, « Advanced Signal Integrity for High-Speed Digital Designs »"
+   ]
   },
   {
    "id": "via",
    "family": "pcb",
    "name": "Via",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit trou percé dans la carte et tapissé de cuivre, qui fait passer un signal ou un courant d'une couche à une autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une piste ne peut pas en croiser une autre sur la même couche sans la toucher. L'une des deux descend donc par un via, continue plus bas, puis remonte. L'usine perce la carte entière avec un foret de deux ou trois dixièmes de millimètre, puis dépose du cuivre sur la paroi du trou par bain chimique, et enfin par électrolyse. Le résultat est un minuscule tube métallique.",
+    "Sur chaque couche où il doit se connecter, le tube touche un anneau de cuivre, la pastille. Sur les plans qu'il ne doit pas toucher, on découpe autour de lui un disque vide, l'antipastille. Ces formes comptent autant que le trou : la pastille ajoute de la capacité, le tube ajoute de l'inductance, et le diamètre de l'antipastille sert à équilibrer les deux.",
+    "Un via traverse en général toute l'épaisseur, même si le signal le quitte à mi-chemin. Le bout qui dépasse, le moignon, est une impasse : l'onde y entre, rebondit au fond et revient en retard. Près de la fréquence où sa longueur vaut un quart d'onde, il efface presque le signal. Les remèdes sont de changer de couche là où le moignon est court, de le retirer au foret par l'autre face, ou de payer des vias qui ne traversent que quelques couches."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La paire qui porte la question du firmware rencontre peu de vias entre le socket et le slot. Chacun est accompagné de vias de masse tout proches, pour que le courant de retour puisse changer de plan en même temps que le signal.",
+   "avoid": "Chaque via prend de la place sur toutes les couches qu'il traverse et perce les plans de masse et d'alimentation. Une rangée serrée de vias peut y découper une vraie fente. C'est aussi un point fragile : la résine se dilate plus que le cuivre à la chaleur, et des cycles répétés peuvent fissurer le tube.",
+   "inside": [
+    "Trou percé dans l'empilement",
+    "Tube de cuivre déposé sur la paroi",
+    "Pastilles sur les couches connectées",
+    "Antipastilles dans les plans à éviter",
+    "Moignon, la partie que le signal n'emprunte pas",
+    "Vias de masse voisins pour le courant de retour"
+   ],
+   "numbers": [
+    {
+     "k": "Diamètre percé",
+     "v": "≈ 0,2 à 0,3 mm pour un via de signal courant"
+    },
+    {
+     "k": "Cuivre sur la paroi",
+     "v": "≈ 20 à 25 µm"
+    },
+    {
+     "k": "Moignon de 1,5 mm",
+     "v": "résonance vers ≈ 20 à 25 GHz ; un lien à 32 GT/s a sa fréquence principale à 16 GHz"
+    },
+    {
+     "k": "Longueur du tube",
+     "v": "≈ 1,6 mm sur une carte mère, son épaisseur"
+    }
+   ],
+   "links": [
+    "trace",
+    "pcb-layers",
+    "impedance",
+    "copper-plane",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "circuits",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "Via traversant : le type standard des cartes mères de bureau",
+    "Via borgne ou enterré : téléphones et cartes très denses",
+    "Contre-perçage des moignons : cartes de serveurs et de commutateurs réseau",
+    "Nappes de vias sous les étages de puissance, pour conduire courant et chaleur"
+   ],
+   "myth": "« Un via est juste un bout de fil vertical » → en continu, oui. À 16 GHz, c'est un changement de forme sur le trajet de l'onde, avec sa capacité, son inductance et parfois un moignon qui résonne.",
+   "further": [
+    "Howard Johnson & Martin Graham, « High-Speed Digital Design », chapitre sur les vias",
+    "Eric Bogatin, « Signal and Power Integrity – Simplified »",
+    "IPC-6012, exigences de qualité des circuits imprimés rigides"
+   ]
   },
   {
    "id": "copper-plane",
    "family": "pcb",
    "name": "Plan de masse",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une couche presque entière de cuivre, reliée au zéro volt, qui sert de chemin de retour à tous les courants de la carte.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un courant circule toujours en boucle : ce qui part dans une piste doit revenir. Plutôt que de tracer un fil de retour pour chaque signal, on consacre des couches entières de cuivre à la masse. D'autres zones pleines distribuent les tensions d'alimentation. Un plan offre très peu de résistance, et il étale la chaleur des étages de puissance.",
+    "À haute fréquence, le retour ne prend pas le chemin le plus court mais celui qui enferme la boucle la plus petite, donc de moindre inductance. Il se concentre en une bande étroite juste sous la piste et la suit dans ses virages. Le champ électrique et le champ magnétique du signal restent alors logés entre la piste et le plan : c'est cet espace qui guide l'onde.",
+    "Le plan sert aussi d'écran entre deux couches de pistes. Face à un plan d'alimentation proche, il forme en plus un condensateur mince et très étendu, rapide mais de faible valeur, qui complète les composants soudés autour du processeur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Sous chaque piste qui mène au slot, un courant de retour de même intensité file en sens inverse dans le plan. Le slot lui-même aligne de nombreux contacts de masse entre les paires pour que ce chemin continue dans la carte graphique.",
+   "avoid": "Une fente dans le plan sous une piste rapide oblige le retour à faire un détour : l'impédance saute, la boucle rayonne et les voisines captent du bruit. C'est pourquoi on évite de faire passer une paire au-dessus de la frontière entre deux zones d'alimentation.",
+   "inside": [
+    "Feuille de cuivre presque continue",
+    "Antipastilles autour des vias qui ne s'y connectent pas",
+    "Vias de masse qui relient les plans entre eux",
+    "Liaisons amincies vers les broches à souder, pour que la chaleur ne fuie pas",
+    "Zones séparées pour les différentes alimentations"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur du cuivre",
+     "v": "≈ 35 µm, ou ≈ 70 µm sur les cartes dites « 2 oz »"
+    },
+    {
+     "k": "Résistance d'un carré de plan",
+     "v": "≈ 0,5 mΩ à 35 µm, quelle que soit sa taille"
+    },
+    {
+     "k": "Largeur du retour",
+     "v": "≈ 80 % du courant à moins de 3 fois la hauteur piste-plan, de chaque côté"
+    },
+    {
+     "k": "Épaisseur utile à 16 GHz",
+     "v": "≈ 0,5 µm : le courant reste en surface (effet de peau)"
+    }
+   ],
+   "links": [
+    "pcb-layers",
+    "trace",
+    "via",
+    "impedance",
+    "capacitors",
+    "differential-pair"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Plans de masse des couches internes d'une carte mère ATX",
+    "Zones de cuivre épaisses entre le régulateur et le socket",
+    "Contacts de masse répartis le long d'un slot PCI Express",
+    "Trous de fixation cerclés de cuivre, reliés au châssis"
+   ],
+   "myth": "« Le courant de retour prend le chemin le plus court » → c'est à peu près vrai en continu, où il s'étale selon la résistance. Dès les mégahertz, il se range sous la piste, même si elle fait un long détour.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity – Simplified », chapitres sur l'inductance et les plans",
+    "Henry Ott, « Electromagnetic Compatibility Engineering »",
+    "Howard Johnson & Martin Graham, « High-Speed Digital Design », chapitre sur les plans de masse"
+   ]
   },
   {
    "id": "impedance",
    "family": "pcb",
    "name": "Impédance",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le rapport entre la tension et le courant d'une onde qui avance dans une piste : tant qu'il reste constant, l'onde passe sans rebondir.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Quand un émetteur envoie un front, celui-ci ne sait pas encore ce qu'il y a au bout de la piste. Il charge le cuivre de proche en proche, et ne voit que la portion où il se trouve. Le courant qu'il demande par volt dépend de l'inductance et de la capacité de cette portion : l'impédance caractéristique vaut la racine carrée de leur rapport.",
+    "Elle se règle donc par la géométrie. Une piste plus large ou plus proche de son plan de masse a plus de capacité, et une impédance plus basse. L'isolant compte aussi, comme l'écart entre les deux fils d'une paire. Le fabricant ajuste ces cotes d'après son empilement, puis mesure des pistes témoins gravées en bordure du panneau.",
+    "Là où l'impédance change, une part de l'onde repart en arrière. La fraction réfléchie est la différence des deux impédances divisée par leur somme : de 85 à 100 ohms, environ 8 %. Aux deux extrémités, des résistances intégrées aux puces ont la même valeur que la ligne. Elles absorbent l'onde au lieu de la renvoyer."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La paire qui mène au slot est dessinée pour 85 ohms du processeur jusqu'à la carte graphique. Les écarts viennent des vias, des pastilles et des contacts du slot, et chacun ajoute un petit écho au paquet du firmware.",
+   "avoid": "La gravure et l'épaisseur de résine varient d'un lot à l'autre, et tenir une tolérance plus serrée coûte plus cher. Respecter l'impédance ne supprime pas les pertes : une ligne parfaite de 85 ohms affaiblit quand même les hautes fréquences.",
+   "inside": [
+    "Largeur et épaisseur de la piste",
+    "Hauteur au-dessus du plan de masse",
+    "Écart entre les deux fils de la paire",
+    "Permittivité de l'isolant",
+    "Terminaisons intégrées aux puces"
+   ],
+   "numbers": [
+    {
+     "k": "Paire PCI Express",
+     "v": "≈ 85 Ω entre les deux fils"
+    },
+    {
+     "k": "Autres paires",
+     "v": "≈ 90 Ω pour l'USB, ≈ 100 Ω pour l'Ethernet"
+    },
+    {
+     "k": "Tolérance de fabrication courante",
+     "v": "≈ ± 10 %"
+    },
+    {
+     "k": "Écho de 85 à 100 Ω",
+     "v": "≈ 8 % de l'amplitude"
+    }
+   ],
+   "links": [
+    "trace",
+    "via",
+    "copper-plane",
+    "pcb-layers",
+    "differential-pair",
+    "equalization"
+   ],
+   "xref": [
+    "hardware/ram:termination",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "Paires de 85 Ω entre le socket et le slot PCI Express",
+    "Pistes simples proches de 50 Ω, valeur usuelle en électronique rapide",
+    "Câble réseau en cuivre de 100 Ω",
+    "Réflectomètre TDR, qui localise un défaut par son écho"
+   ],
+   "myth": "« 85 ohms, cela se mesure à l'ohmmètre » → un ohmmètre lirait environ un demi-ohm sur 10 cm de piste fine. Les 85 ohms décrivent l'onde pendant qu'elle avance, et ne dépendent pas de la longueur.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity – Simplified », chapitres sur les lignes de transmission",
+    "IPC-2141, guide de conception des circuits à impédance contrôlée",
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », révision 5.0"
+   ]
   },
   {
    "id": "length-matching",
    "family": "pcb",
    "name": "Pistes de même longueur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'art d'allonger exprès certaines pistes par de petits zigzags, pour que des signaux partis ensemble arrivent ensemble.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un signal met environ 7 picosecondes à parcourir un millimètre de piste. Deux fils de longueurs différentes livrent donc leurs fronts à des instants différents. On ne peut pas raccourcir le plus long, contraint par la place des composants : on allonge le plus court en lui faisant faire des méandres.",
+    "Dans une paire différentielle, la règle est stricte. Si un fil est en retard, les deux tensions ne sont plus exactement opposées pendant la transition : une partie du signal utile devient une tension commune aux deux fils, que le récepteur ignore et qui rayonne. On corrige donc au dixième de millimètre, par une ou deux petites bosses placées près du virage qui a créé l'écart.",
+    "Entre voies PCI Express, la tolérance se compte en nanosecondes. Chaque voie porte son propre rythme, et le récepteur aligne les seize flux grâce à des repères et à de petites files d'attente. La mémoire est plus exigeante : un groupe de fils de données partage un même signal d'échantillonnage. Leurs longueurs restent donc proches, puis l'entraînement au démarrage règle le reste, fil par fil."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Entre le socket et le slot, chaque paire tourne plusieurs fois. Les petites ondulations visibles sur la carte rattrapent ces virages pour que les deux moitiés de chaque bit de la question arrivent ensemble.",
+   "avoid": "Les méandres rallongent la piste, donc ses pertes, et prennent de la place. Trop serrés, leurs brins voisins s'influencent et le signal prend un raccourci. À longueur égale, un écart peut subsister : un fil posé sur une mèche de verre et l'autre sur de la résine n'avancent pas à la même vitesse.",
+   "inside": [
+    "Bosses de correction à l'intérieur d'une paire",
+    "Serpentins des lignes de mémoire",
+    "Longueurs internes au boîtier du processeur, à inclure dans le compte",
+    "Files de réalignement entre voies, dans le récepteur",
+    "Règles de longueur vérifiées par le logiciel de dessin"
+   ],
+   "numbers": [
+    {
+     "k": "Retard par millimètre",
+     "v": "≈ 7 ps"
+    },
+    {
+     "k": "Écart admis dans une paire PCI Express",
+     "v": "≈ 0,1 à 0,2 mm, soit environ 1 ps"
+    },
+    {
+     "k": "Écart admis entre voies à la réception",
+     "v": "quelques nanosecondes, des milliers de fois plus"
+    },
+    {
+     "k": "Durée d'un bit de DDR5-6000",
+     "v": "≈ 167 ps, contre ≈ 31 ps en PCI Express 5.0"
+    }
+   ],
+   "links": [
+    "trace",
+    "differential-pair",
+    "dimm-slots",
+    "memory-training",
+    "pcie-link",
+    "link-training"
+   ],
+   "xref": [
+    "hardware/ram:strobe",
+    "hardware/ram:training"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Serpentins entre le socket et les emplacements DDR5",
+    "Petites bosses près des virages d'une paire PCI Express",
+    "Outils de réglage de longueur d'Altium Designer, Cadence Allegro ou KiCad",
+    "Stratifiés à tissu de verre étalé, pour des vitesses plus uniformes"
+   ],
+   "myth": "« Les seize voies d'un slot doivent avoir la même longueur » → seuls les deux fils d'une même paire l'exigent au dixième de millimètre. Les voies peuvent différer de plusieurs centimètres, le récepteur les réaligne.",
+   "further": [
+    "Howard Johnson & Martin Graham, « High-Speed Digital Design »",
+    "Stephen Hall & Howard Heck, « Advanced Signal Integrity for High-Speed Digital Designs »",
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », révision 5.0"
+   ]
   },
   {
    "id": "pcie-link",
    "family": "pcie",
    "name": "Lien PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La liaison directe entre deux puces, faite de 1 à 16 voies qui transportent des paquets dans les deux sens à la fois.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un lien relie exactement deux extrémités, par exemple le processeur et la carte graphique. Il est formé de voies identiques, et chaque voie compte deux paires de fils, une par sens. Pour raccorder plus d'appareils, on ajoute des liens ou un commutateur, jamais une dérivation sur les fils existants.",
+    "Le travail est réparti en trois couches. La couche transaction formule les demandes et les réponses sous forme de paquets. La couche liaison numérote chaque paquet, y ajoute un contrôle, en garde une copie et le renvoie si l'autre bout signale une erreur. La couche physique distribue les octets sur les voies, les brouille et les convertit en signaux.",
+    "Le récepteur annonce aussi combien de place il lui reste dans ses tampons, sous forme de crédits. L'émetteur n'envoie un paquet que s'il a les crédits nécessaires : rien n'est jamais jeté faute de place. Ce découpage a permis de doubler le débit à chaque génération en changeant surtout la couche physique, tandis que les logiciels continuent de voir le même modèle."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La question « qui es-tu ? » part sur les seize voies qui mènent au slot, et la réponse revient par les seize paires de l'autre sens. Les deux trajets sont indépendants : aucun ne doit attendre que l'autre libère les fils.",
+   "avoid": "Le débit affiché n'est jamais atteint en entier : les en-têtes, les accusés de réception et le contrôle de flux en prennent une part, plus lourde quand les paquets sont petits. Une largeur physique ne garantit rien non plus : un slot long de seize voies peut n'en avoir que quatre câblées.",
+   "inside": [
+    "Voies : une paire à l'aller, une au retour",
+    "Couche transaction : les paquets",
+    "Couche liaison : numéros, contrôle, renvois",
+    "Couche physique : répartition, brouillage, signal",
+    "Crédits de contrôle de flux"
+   ],
+   "numbers": [
+    {
+     "k": "Débit d'une voie, par sens",
+     "v": "≈ 2 Go/s en 4.0, ≈ 4 Go/s en 5.0"
+    },
+    {
+     "k": "Slot ×16 en 5.0",
+     "v": "≈ 63 Go/s par sens, avant les en-têtes"
+    },
+    {
+     "k": "Surcoût du codage 128b/130b (3.0 à 5.0)",
+     "v": "≈ 1,5 %"
+    },
+    {
+     "k": "Vitesse par voie",
+     "v": "2,5 GT/s en 2003, 32 GT/s en 5.0, 64 GT/s en 6.0"
+    }
+   ],
+   "links": [
+    "pcie-slot",
+    "link-training",
+    "tlp",
+    "serdes",
+    "differential-pair",
+    "dmi-link"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/gpu:pcie-link",
+    "hardware/ssd:pcie-link",
+    "hardware/nic:pcie-link"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "Slot ×16 d'une carte graphique GeForce ou Radeon",
+    "Quatre voies vers un SSD NVMe au format M.2",
+    "Lien du processeur vers le chipset, proche parent du PCI Express",
+    "CXL, qui réutilise la couche physique du PCI Express sur serveur"
+   ],
+   "myth": "« Le PCI Express est un bus que les cartes se partagent » → c'était le cas du PCI d'origine. Chaque slot PCI Express a son propre lien ; le partage n'apparaît que plus haut, par exemple derrière le chipset.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », révision 5.0",
+    "Mike Jackson & Ravi Budruk, « PCI Express Technology » (MindShare)",
+    "Page de manuel de lspci (pciutils)"
+   ]
   },
   {
    "id": "link-training",
    "family": "pcie",
    "name": "Négociation du lien",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La conversation automatique par laquelle deux puces se détectent, comptent leurs voies et montent à la plus grande vitesse commune.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque port PCI Express contient un automate, le LTSSM, câblé dans le silicium. Il commence par chercher quelqu'un : l'émetteur déplace légèrement la tension de ses fils et observe la vitesse de montée. Si un récepteur est branché au bout, ses résistances ferment le circuit, le condensateur de liaison doit se charger et la montée est lente. Sans rien au bout, elle est presque immédiate.",
+    "Les deux côtés échangent ensuite des motifs convenus à 2,5 GT/s. Ils y calent leur horloge, repèrent les fils inversés et numérotent les voies. Une voie muette est écartée, et le lien se forme avec une largeur réduite, par exemple 8 au lieu de 16. Le lien est alors actif, à sa vitesse la plus basse.",
+    "Les vitesses supérieures viennent après. Le lien passe par un état appelé Recovery, change de cadence, puis chaque récepteur demande à l'émetteur d'en face de corriger la forme de son signal jusqu'à obtenir une lecture propre. Ce réglage se fait à 8, puis 16, puis 32 GT/s. En cas d'échec, le lien revient à une vitesse qui fonctionne."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Dès que le reset du slot est relâché, le processeur et la carte graphique mènent cette négociation seuls. Quand le firmware pose sa première question, le lien est déjà prêt et ses seize voies sont numérotées.",
+   "avoid": "Un contact sale ou un câble d'extension médiocre ne produit pas toujours une panne nette : le lien peut se former à une vitesse ou une largeur plus faible sans aucun message. Il faut alors comparer l'état du lien à ses capacités, que le système sait lire.",
+   "inside": [
+    "Détection d'un récepteur par le temps de charge",
+    "Séquences d'entraînement TS1 et TS2",
+    "Numérotation des voies et correction de polarité",
+    "État Recovery, pour changer de vitesse",
+    "Réglage de l'égalisation à chaque vitesse à partir de 8 GT/s"
+   ],
+   "numbers": [
+    {
+     "k": "Vitesse de départ",
+     "v": "2,5 GT/s, quelle que soit la génération"
+    },
+    {
+     "k": "Paliers jusqu'au 5.0",
+     "v": "2,5, 5, 8, 16 et 32 GT/s"
+    },
+    {
+     "k": "Attente après le reset avant la première lecture",
+     "v": "≈ 100 ms au moins, d'après la norme"
+    },
+    {
+     "k": "États principaux de l'automate",
+     "v": "11"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "pcie-slot",
+    "reset-signal",
+    "equalization",
+    "serdes",
+    "enumeration"
+   ],
+   "xref": [
+    "hardware:pcie"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Commande lspci sous Linux : LnkCap donne la capacité, LnkSta l'état actuel",
+    "GPU-Z sous Windows, qui affiche vitesse et largeur du lien",
+    "Réglage de la génération du slot dans le menu UEFI",
+    "Slot ×16 qui passe à ×8 quand la carte prête huit voies à un autre emplacement"
+   ],
+   "myth": "« Ma carte graphique affiche 2,5 GT/s, le slot est défectueux » → au repos, beaucoup de cartes ralentissent le lien pour économiser l'énergie. La vitesse se vérifie pendant une charge.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », chapitre sur la couche physique et le LTSSM",
+    "Mike Jackson & Ravi Budruk, « PCI Express Technology » (MindShare)",
+    "Page de manuel de lspci (pciutils)"
+   ]
   },
   {
    "id": "enumeration",
    "family": "pcie",
    "name": "Énumération",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le recensement des appareils PCI Express : le firmware interroge chaque emplacement, puis donne des adresses à ceux qui répondent.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque appareil a une adresse de position en trois nombres : bus, périphérique, fonction. Il possède aussi un petit bloc de registres normalisé, l'espace de configuration. Les quatre premiers octets portent le numéro du fabricant et celui du modèle. Comme leur place est toujours la même, un logiciel peut identifier un appareil dont il ne sait rien.",
+    "Le parcours suit un arbre. Le firmware lit chaque position possible ; si personne ne répond, il obtient des 1 partout, soit le fabricant `0xFFFF`, qui n'existe pas. S'il trouve un pont, il lui attribue un nouveau numéro de bus et explore ce qu'il y a derrière avant de continuer. Chaque slot est ainsi derrière un pont du processeur ou du chipset.",
+    "Vient ensuite la distribution des adresses. Un appareil déclare ses besoins dans des registres appelés BAR : le firmware y écrit des 1, relit la valeur, et en déduit la taille demandée. Il choisit alors une plage libre et l'inscrit. Dès lors, une simple lecture ou écriture mémoire dans cette plage arrive à la carte. Le système d'exploitation relit tout cela, peut le modifier, et cherche un pilote d'après les numéros."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est ici que la question « qui es-tu ? » prend son sens. La carte graphique répond `0x10DE` et son numéro de modèle, puis reçoit les plages d'adresses par lesquelles le firmware et le pilote lui parleront.",
+   "avoid": "Une carte dont le lien ne s'est pas formé à temps est invisible, sans autre explication. Les grandes mémoires de carte graphique demandent aussi des plages au-dessus de 4 Gio : un ancien firmware qui ne sait pas le faire ne peut pas exposer toute la mémoire au processeur.",
+   "inside": [
+    "Adresse bus, périphérique, fonction",
+    "Espace de configuration de chaque fonction",
+    "Numéros de fabricant et de modèle",
+    "Ponts, qui ouvrent de nouveaux bus",
+    "Registres BAR et plages d'adresses",
+    "Tables transmises au système d'exploitation"
+   ],
+   "numbers": [
+    {
+     "k": "Espace de configuration",
+     "v": "4 Kio par fonction, dont 256 octets hérités du PCI"
+    },
+    {
+     "k": "Positions possibles",
+     "v": "256 bus × 32 périphériques × 8 fonctions = 65 536 par segment"
+    },
+    {
+     "k": "Plages par fonction",
+     "v": "6 registres BAR de 32 bits, ou 3 de 64 bits"
+    },
+    {
+     "k": "Une lecture de configuration",
+     "v": "≈ 1 µs"
+    }
+   ],
+   "links": [
+    "tlp",
+    "pcie-link",
+    "link-training",
+    "uefi",
+    "post",
+    "chipset"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:uefi",
+    "hardware:dma"
+   ],
+   "layers": [
+    "firmware",
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Position 01:00.0, fréquente pour la carte graphique d'un PC de bureau",
+    "Fabricants 0x10DE (NVIDIA), 0x1002 (AMD), 0x8086 (Intel)",
+    "Commande lspci -tv sous Linux, qui dessine l'arbre",
+    "Resizable BAR, qui ouvre toute la mémoire de la carte au processeur"
+   ],
+   "myth": "« C'est le pilote qui découvre la carte » → la carte est trouvée et adressée avant lui. Le système choisit justement le pilote d'après les numéros lus pendant l'énumération.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », chapitre sur l'espace de configuration",
+    "Documentation du noyau Linux, section PCI",
+    "OSDev Wiki, article « PCI Express »"
+   ]
   },
   {
    "id": "tlp",
    "family": "pcie",
    "name": "Paquet PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'enveloppe dans laquelle voyage toute demande ou réponse sur PCI Express : un en-tête, parfois des données, et de quoi vérifier l'arrivée.",
    "what": [
-    "Fiche en cours d'écriture."
+    "L'en-tête fait 12 ou 16 octets. Il dit le type de demande (lire ou écrire, en mémoire ou en configuration), la longueur, l'identité du demandeur, une étiquette et l'adresse visée. Les données suivent, s'il y en a. La couche liaison ajoute ensuite un numéro d'ordre et un code de contrôle, soit 8 octets de plus en PCI Express 3.0 à 5.0.",
+    "Une lecture se fait en deux temps. La demande part, le lien continue à transporter autre chose, puis un paquet de réponse arrive avec la même étiquette. Des dizaines ou des centaines de lectures peuvent ainsi être en attente à la fois. Une écriture en mémoire, elle, part sans attendre de réponse, ce qui la rend moins coûteuse pour l'émetteur.",
+    "Chaque paquet reçu est recalculé et comparé à son code de contrôle. S'il est bon, le récepteur l'accuse ; sinon il le refuse, et l'émetteur renvoie sa copie, conservée jusque-là. Cette vérification a lieu sur chaque lien traversé. Les programmes ne voient donc pas les rares erreurs de transmission, seulement un petit retard."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La question du firmware est une lecture de configuration : 12 octets d'en-tête, aucune donnée, 8 octets d'encadrement, soit 20 octets. La réponse a la même forme avec 4 octets de plus, ceux qui contiennent `0x10DE` et le numéro de modèle, soit 24 octets.",
+   "avoid": "Un petit transfert coûte cher en proportion : pour 4 octets utiles, l'enveloppe en pèse 20. C'est pourquoi les SSD, cartes réseau et cartes graphiques déplacent leurs données par gros blocs. Une réponse qui ne vient jamais finit par un délai dépassé, que le système peut signaler comme une erreur.",
+   "inside": [
+    "Numéro d'ordre et marque de début",
+    "En-tête : type, longueur, demandeur, étiquette, adresse",
+    "Données, de 0 à 4096 octets",
+    "LCRC, le code de contrôle du lien",
+    "Copie gardée par l'émetteur jusqu'à l'accusé"
+   ],
+   "numbers": [
+    {
+     "k": "Notre demande et sa réponse",
+     "v": "20 octets, puis 24 octets"
+    },
+    {
+     "k": "Données maximales par paquet",
+     "v": "4096 octets dans la norme, souvent 128 à 512 en pratique"
+    },
+    {
+     "k": "Part utile avec 256 octets de données",
+     "v": "≈ 91 à 93 %"
+    },
+    {
+     "k": "Durée de la demande sur 16 voies en 5.0",
+     "v": "≈ 0,3 ns"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "enumeration",
+    "serdes",
+    "link-training",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:dma",
+    "hardware/ssd:dma",
+    "hardware/nic:dma-engine"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Lecture de configuration envoyée par le firmware",
+    "Écriture mémoire d'un SSD NVMe qui dépose un bloc en RAM",
+    "Interruption MSI-X, qui est une écriture mémoire vers une adresse spéciale",
+    "Analyseurs de protocole de Teledyne LeCroy ou Viavi, qui capturent ces paquets"
+   ],
+   "myth": "« Lire un registre d'une carte est aussi rapide que lire la RAM » → la question et la réponse sont deux paquets distincts. L'aller-retour demande souvent plusieurs centaines de nanosecondes, voire une microseconde.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », chapitres sur les couches transaction et liaison",
+    "Mike Jackson & Ravi Budruk, « PCI Express Technology » (MindShare)",
+    "Rolf Neugebauer et al., « Understanding PCIe performance for end host networking », SIGCOMM 2018"
+   ]
   },
   {
    "id": "serdes",
    "family": "signal",
    "name": "Émetteur et récepteur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit placé à chaque bout d'une voie, qui transforme des octets côte à côte en une file de bits très rapide, et inversement.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À l'intérieur d'une puce, les données avancent par groupes de 32 bits ou plus, à une cadence de l'ordre du gigahertz. Pour les faire sortir sur deux fils, l'émetteur les met en file : des étages de multiplexeurs les entrelacent deux par deux, jusqu'à 32 milliards de bits par seconde. Un amplificateur de sortie pousse alors chaque fil vers le haut ou vers le bas, avec une résistance interne accordée à la ligne.",
+    "Le rythme vient d'une boucle à verrouillage de phase, qui multiplie l'horloge de référence de 100 MHz pour atteindre plusieurs gigahertz. Avant l'envoi, les données passent par un brouilleur, qui casse les longues suites de 0 ou de 1. Des blocs de 128 bits reçoivent aussi 2 bits d'en-tête pour que l'autre bout retrouve leurs frontières.",
+    "Aucun fil ne transporte le rythme des bits jusqu'au récepteur. Il le déduit des données : un circuit compare sans cesse l'instant des transitions à celui de sa propre horloge, et la décale pour échantillonner au milieu de chaque bit. Après l'égalisation, un comparateur tranche entre 0 et 1, puis les bits sont regroupés en mots et débrouillés. Une petite file absorbe l'écart de cadence entre les deux puces."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les octets de la question sont répartis entre seize émetteurs dans le processeur. À l'autre bout du slot, seize récepteurs de la carte graphique les retrouvent, chacun avec son propre calage.",
+   "avoid": "Ces circuits occupent les bords de la puce et consomment même quand le lien ne transporte rien d'utile, sauf si on le met en veille. À 32 GT/s, une fluctuation d'horloge de quelques picosecondes représente déjà une part notable du bit.",
+   "inside": [
+    "Boucle à verrouillage de phase, qui fabrique l'horloge rapide",
+    "Brouilleur et mise en blocs 128b/130b",
+    "Multiplexeurs et amplificateur de sortie",
+    "Récupération d'horloge du récepteur",
+    "Comparateurs et démultiplexeurs",
+    "File élastique entre les deux cadences"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un bit à 32 GT/s",
+     "v": "≈ 31 ps"
+    },
+    {
+     "k": "Multiplication de l'horloge",
+     "v": "× 160 de 100 MHz à 16 GHz"
+    },
+    {
+     "k": "Écart toléré entre les deux horloges",
+     "v": "≈ ± 100 ppm chacune en 5.0, soit 0,01 % (± 300 ppm jusqu'au 4.0)"
+    },
+    {
+     "k": "Énergie, exemple publié à 32 Gbit/s",
+     "v": "≈ 11 pJ par bit (gravure 10 nm, 2020), soit ≈ 6 W pour 16 voies"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "equalization",
+    "clock-generator",
+    "pcie-link",
+    "ac-coupling",
+    "eye-diagram"
+   ],
+   "xref": [
+    "hardware/nic:serdes",
+    "hardware/nic:clock-recovery",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Émetteurs PCI Express 5.0 des Intel Core de 12e à 14e génération et des AMD Ryzen 7000",
+    "Blocs prêts à intégrer de Synopsys, Cadence ou Alphawave",
+    "Ports 100 Gbit/s et plus des cartes réseau, sur le même principe",
+    "Retimers d'Astera Labs, qui reçoivent puis réémettent un lien trop long"
+   ],
+   "myth": "« Envoyer les bits en parallèle est plus rapide qu'en série » → au-delà d'une certaine vitesse, des fils parallèles soumis à une horloge commune n'arrivent plus assez ensemble. Des voies série, chacune avec son rythme, vont bien plus vite.",
+   "further": [
+    "William Dally & John Poulton, « Digital Systems Engineering »",
+    "Behzad Razavi, « Design of CMOS Phase-Locked Loops »",
+    "« A 32Gb/s NRZ 37dB SerDes in 10nm CMOS to Support PCI Express Gen 5 Protocol », CICC 2020"
+   ]
   },
   {
    "id": "differential-pair",
    "family": "signal",
    "name": "Paire différentielle",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Deux fils voisins qui portent toujours des tensions opposées : le bit est dans leur différence, et les parasites communs s'annulent.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour envoyer un 1, l'émetteur monte un fil et baisse l'autre ; pour un 0, il fait l'inverse. Le récepteur soustrait les deux tensions. Si chaque fil varie d'un demi-volt, leur différence passe de + 0,5 à − 0,5 volt, soit 1 volt d'amplitude totale. À tension égale sur chaque fil, on double le signal.",
+    "L'autre avantage est la résistance au bruit. Les deux fils courent côte à côte sur tout le trajet : un parasite les atteint presque de la même façon et disparaît dans la soustraction. Le récepteur n'a pas besoin non plus que les deux puces aient exactement la même masse. Dans l'autre sens, les champs des deux fils se compensent en grande partie à distance, et la paire rayonne peu.",
+    "Le courant total tiré par l'émetteur reste à peu près constant, puisqu'un fil monte quand l'autre descend. L'alimentation est donc moins secouée qu'avec des fils isolés. Le prix à payer est de deux broches et deux pistes par signal, tracées avec soin : même longueur, même écart, mêmes vias."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chaque voie de notre slot a deux paires : l'une porte la question vers la carte graphique, l'autre ramène la réponse. Avec seize voies, cela fait soixante-quatre fils de données.",
+   "avoid": "L'annulation n'est jamais parfaite. Si un fil est plus long, plus proche d'une voisine ou passe au-dessus d'une fente du plan de masse, une partie du bruit devient une vraie différence. Une autre paire rapide trop proche reste aussi une source de diaphonie, car elle touche surtout le fil le plus près.",
+   "inside": [
+    "Fil positif (D+)",
+    "Fil négatif (D−)",
+    "Écart constant entre les deux",
+    "Plan de masse en dessous",
+    "Terminaison d'environ 100 Ω ou un peu moins dans le récepteur"
+   ],
+   "numbers": [
+    {
+     "k": "Amplitude émise en PCI Express",
+     "v": "≈ 0,8 à 1,2 V, crête à crête, entre les deux fils"
+    },
+    {
+     "k": "Largeur d'une piste",
+     "v": "≈ 0,1 mm"
+    },
+    {
+     "k": "Fils de données d'un slot ×16",
+     "v": "64, soit 32 paires"
+    },
+    {
+     "k": "Rejet du bruit commun",
+     "v": "total en théorie, limité par l'asymétrie réelle"
+    }
+   ],
+   "links": [
+    "serdes",
+    "trace",
+    "impedance",
+    "length-matching",
+    "ac-coupling",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:copper-cable",
+    "hardware:usb",
+    "hardware/ram:strobe"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "USB, SATA, HDMI et DisplayPort, tous sur des paires",
+    "Câble Ethernet en cuivre : quatre paires torsadées",
+    "Horloge de référence de 100 MHz du slot",
+    "Contre-exemple : les fils de données DDR5 sont simples, seuls leurs signaux d'échantillonnage sont en paires"
+   ],
+   "myth": "« Le courant revient par l'autre fil, le plan de masse ne sert à rien » → sur une carte, chaque fil est souvent plus couplé au plan qu'à son jumeau. L'essentiel du retour passe donc sous lui, dans le cuivre du plan.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity – Simplified », chapitre sur les paires différentielles",
+    "Howard Johnson & Martin Graham, « High-Speed Signal Propagation »",
+    "PCI-SIG, « PCI Express Base Specification », chapitre sur la partie électrique"
+   ]
   },
   {
    "id": "ac-coupling",
    "family": "signal",
    "name": "Condensateur de liaison",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un minuscule condensateur en série sur chaque fil, qui arrête la tension continue et laisse passer les variations, donc les bits.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un condensateur est fait de deux armatures séparées par un isolant. Aucun courant continu ne le traverse, mais une variation de tension d'un côté se retrouve de l'autre. Placé en série sur une piste rapide, il transmet les fronts et bloque la tension moyenne. Chaque puce peut alors travailler autour du niveau qui convient à ses transistors.",
+    "Cela permet à un processeur et à une carte conçus à des années d'écart, avec des tensions internes différentes, de se comprendre. Cela évite aussi qu'un courant permanent circule d'une puce à l'autre quand l'une est éteinte. Au démarrage, le même composant sert de sonde : son temps de charge révèle si un récepteur est branché.",
+    "La valeur est un compromis. Avec les résistances du lien, le condensateur forme un filtre qui oublie lentement : une longue suite de bits identiques ferait dériver la tension. À 220 nF, cette mémoire dure une vingtaine de microsecondes, soit des centaines de milliers de bits à 32 GT/s. Le brouillage rend les suites de cette longueur pratiquement impossibles."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les bits de la question traversent un condensateur sur chacun de leurs deux fils, posé sur la carte mère. Pour la réponse, les condensateurs sont sur la carte graphique : la règle veut qu'ils soient du côté de l'émetteur.",
+   "avoid": "Pour l'onde, le composant et ses pastilles sont un changement de largeur sur la piste, donc un petit écho. On choisit de très petits boîtiers, posés côte à côte sur les deux fils, et on évide souvent le plan de masse en dessous pour rétablir l'impédance.",
+   "inside": [
+    "Couches alternées de métal et de céramique",
+    "Deux bornes à souder",
+    "Pastilles sur la piste, plus larges qu'elle",
+    "Évidement du plan de masse sous le composant",
+    "Résistances de terminaison, dans les puces"
+   ],
+   "numbers": [
+    {
+     "k": "Valeur courante",
+     "v": "≈ 220 nF ; la norme admet ≈ 176 à 265 nF depuis le 3.0"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ 0,6 × 0,3 mm ou 1,0 × 0,5 mm"
+    },
+    {
+     "k": "Fréquence de coupure",
+     "v": "≈ 7 kHz avec 100 Ω en tout sur chaque fil"
+    },
+    {
+     "k": "Nombre pour un lien ×16",
+     "v": "64 : 32 sur la carte mère, 32 sur la carte graphique"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "serdes",
+    "link-training",
+    "capacitors",
+    "impedance",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:pcie"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Rangée de petits composants près du slot ×16",
+    "La même rangée sur une carte graphique, juste au-dessus des contacts dorés",
+    "Voies rapides de l'USB 3 et du SATA, couplées de la même façon",
+    "Condensateurs céramique 0201 de Murata, Samsung Electro-Mechanics ou TDK"
+   ],
+   "myth": "« Ces condensateurs lissent l'alimentation, comme les autres » → ceux-ci sont dans le trajet du signal. Les condensateurs d'alimentation relient une tension à la masse, alors qu'eux coupent le fil en deux.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », chapitre sur la partie électrique",
+    "Howard Johnson & Martin Graham, « High-Speed Signal Propagation »",
+    "Eric Bogatin, « Signal and Power Integrity – Simplified »"
+   ]
   },
   {
    "id": "equalization",
    "family": "signal",
    "name": "Égalisation",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les corrections faites avant l'envoi et après la réception pour réparer un signal que la piste a déformé.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une piste laisse mieux passer les variations lentes que les rapides. Un bit isolé, bref, arrive petit et étalé ; une suite de bits identiques arrive presque entière. L'énergie d'un bit déborde ainsi sur ses voisins, et le récepteur ne sait plus lire un 0 seul au milieu de plusieurs 1. L'égalisation compense cette différence de traitement, en trois endroits.",
+    "L'émetteur commence, avec un filtre appelé FFE. Il garde sa pleine amplitude pour les transitions et la réduit quand le bit se répète : les variations rapides partent donc plus fortes que les lentes. À l'arrivée, un amplificateur analogique, le CTLE, relève les hautes fréquences par rapport aux basses.",
+    "La dernière étape, le DFE, se sert des décisions déjà prises. Connaissant les derniers bits reçus, le circuit calcule la traîne que chacun a laissée et la retranche avant de juger le suivant. Contrairement à un amplificateur, il n'augmente pas le bruit. Les réglages de l'émetteur et du récepteur sont trouvés par essais pendant la négociation du lien, puis affinés en marche."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La paire du slot affaiblit et étale les bits de la question. La carte graphique a déjà demandé au processeur la forme d'envoi qui lui convient, et ses propres circuits font le reste pour que chaque bit soit lisible.",
+   "avoid": "Amplifier les hautes fréquences amplifie aussi le bruit et la diaphonie. Le DFE peut se tromper en chaîne : une mauvaise décision fausse la correction suivante. Au-delà de la perte prévue par la norme, il faut une meilleure résine, un trajet plus court ou une puce qui régénère le signal.",
+   "inside": [
+    "FFE : filtre de l'émetteur, qui pèse le bit et ses voisins",
+    "CTLE : amplificateur du récepteur qui favorise les hautes fréquences",
+    "DFE : soustraction de la traîne des bits précédents",
+    "Préréglages communs à toutes les puces",
+    "Boucles qui ajustent les coefficients"
+   ],
+   "numbers": [
+    {
+     "k": "Perte maximale prévue en 5.0",
+     "v": "≈ 36 dB à 16 GHz, de puce à puce"
+    },
+    {
+     "k": "Perte maximale prévue en 4.0",
+     "v": "≈ 28 dB à 8 GHz"
+    },
+    {
+     "k": "Préréglages de l'émetteur",
+     "v": "11, de P0 à P10"
+    },
+    {
+     "k": "DFE du récepteur de référence",
+     "v": "3 bits passés corrigés en 5.0, 2 en 4.0 ; les puces réelles en font souvent plus"
+    }
+   ],
+   "links": [
+    "eye-diagram",
+    "serdes",
+    "link-training",
+    "impedance",
+    "trace",
+    "pcb-layers"
+   ],
+   "xref": [
+    "hardware/nic:equalizer",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "chip-design"
+   ],
+   "examples": [
+    "Réglage automatique à 8, 16 et 32 GT/s lors du démarrage d'un lien",
+    "Redrivers de Texas Instruments, qui amplifient et égalisent sans décoder",
+    "Retimers sur les cartes de serveurs, qui relisent et réémettent les bits",
+    "Mêmes techniques dans l'Ethernet rapide et l'USB4"
+   ],
+   "myth": "« Il suffit d'émettre plus fort » → une amplitude plus grande agrandit aussi la traîne de chaque bit et la gêne pour les voisines. Le problème vient de la déformation, qu'un volume plus élevé ne corrige pas.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », sections sur l'égalisation",
+    "Stephen Hall & Howard Heck, « Advanced Signal Integrity for High-Speed Digital Designs »",
+    "« A 32Gb/s NRZ 37dB SerDes in 10nm CMOS to Support PCI Express Gen 5 Protocol », CICC 2020"
+   ]
   },
   {
    "id": "eye-diagram",
    "family": "signal",
    "name": "Diagramme de l'œil",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une image obtenue en superposant des milliers de bits : plus l'espace vide au centre est grand, plus le signal est facile à lire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "On découpe le signal en tranches de la durée d'un bit ou deux, et on les dessine toutes au même endroit. Les 1 forment la paupière du haut, les 0 celle du bas, et les transitions se croisent sur les côtés. Au milieu reste une zone qu'aucune courbe ne traverse : l'œil. Le récepteur doit placer son instant de lecture et son seuil dedans.",
+    "La forme renseigne sur le défaut. Le bruit et les échos épaississent les paupières et réduisent la hauteur. Les fluctuations de rythme élargissent les croisements et réduisent la largeur. Une piste avec trop de pertes ferme l'œil complètement ; l'égalisation le rouvre, si bien que l'œil utile n'existe qu'à l'intérieur du récepteur.",
+    "Un œil n'a pas de bord net : plus on observe longtemps, plus une courbe rare s'approche du centre. On donne donc ses dimensions pour un taux d'erreur, par exemple une erreur sur mille milliards de bits. Depuis le PCI Express 4.0, le récepteur sait aussi décaler son point de lecture dans le temps et compter les erreurs, ce qui mesure la marge sans oscilloscope."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Aux contacts de la carte graphique, les bits de la question peuvent former un œil presque fermé. Après correction dans le récepteur, il se rouvre assez pour trancher entre 0 et 1, toutes les 31 picosecondes.",
+   "avoid": "Un bel œil mesuré sur quelques milliers de bits ne garantit pas le comportement sur des milliards. L'oscilloscope capte aussi le signal à l'entrée de la puce : pour voir ce que le récepteur voit, il doit simuler ses filtres par calcul.",
+   "inside": [
+    "Hauteur : la marge en tension",
+    "Largeur : la marge en temps",
+    "Croisements, où se lit la gigue",
+    "Point de lecture, au centre",
+    "Gabarit, la zone que les courbes ne doivent pas toucher"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur totale d'un bit à 32 GT/s",
+     "v": "≈ 31 ps"
+    },
+    {
+     "k": "Œil minimal du test de récepteur en 5.0",
+     "v": "≈ 15 mV de haut, ≈ 9 ps de large, après égalisation"
+    },
+    {
+     "k": "Taux d'erreur visé jusqu'au 5.0",
+     "v": "moins de 1 sur 10¹², soit une erreur toutes les ≈ 30 s par voie au pire"
+    },
+    {
+     "k": "En PCI Express 6.0",
+     "v": "4 niveaux de tension, donc 3 yeux superposés, plus petits"
+    }
+   ],
+   "links": [
+    "equalization",
+    "serdes",
+    "differential-pair",
+    "link-training",
+    "impedance"
+   ],
+   "xref": [
+    "hardware/nic:fec",
+    "hardware/nic:clock-recovery"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Oscilloscopes rapides de Keysight, Tektronix ou Teledyne LeCroy",
+    "Logiciel SigTest, utilisé pour la conformité PCI Express",
+    "Mesure de marge intégrée aux récepteurs depuis le PCI Express 4.0",
+    "Simulation de la carte avant fabrication, avec Ansys ou Cadence Sigrity"
+   ],
+   "myth": "« Un signal numérique est soit parfait, soit absent » → sur le fil, c'est une onde abîmée. Un lien dont l'œil est trop étroit fonctionne encore, avec des erreurs, des paquets renvoyés et parfois une vitesse réduite.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity – Simplified »",
+    "PCI-SIG, « PCI Express Base Specification », sections sur le récepteur et la mesure de marge",
+    "Notes d'application de Keysight et de Tektronix sur l'analyse de l'œil et de la gigue"
+   ]
   }
  ],
  "journey": {
@@ -769,7 +2959,7 @@
     "phase": "board",
     "title": "Deux gros connecteurs apportent l'énergie",
     "tag": "24 broches pour la carte, 8 ou 16 pour le processeur",
-    "body": "Le grand connecteur à 24 broches fournit à la carte du 12 V, du 5 V et du 3,3 V. Le processeur a droit à une arrivée séparée de 12 V, sur un ou deux connecteurs à 8 broches, tout près de lui. Il peut consommer à lui seul plus que tout le reste de la carte. Pour l'instant, ces broches sont encore sans tension.",
+    "body": "Le grand connecteur à 24 broches fournit à la carte du 12 V, du 5 V et du 3,3 V. Le processeur a droit à une arrivée séparée de 12 V, sur un ou deux connecteurs à 8 broches, tout près de lui. Il peut consommer à lui seul plus que tout le reste de la carte. Pour l'instant, une seule de ces broches est sous tension : celle de la veille.",
     "cards": [
      "atx-connector",
      "eps-connector",
@@ -927,7 +3117,7 @@
     "phase": "firmware",
     "title": "Le chipset réveille les ports",
     "tag": "1 lien ≈ 16 Go/s pour tous",
-    "body": "USB, SATA, réseau, son, seconds emplacements M.2 : tout cela passe par le chipset. Le processeur ne garde pour lui que la mémoire, le grand slot et en général un M.2. Tous les appareils du chipset partagent donc un seul lien vers le processeur, équivalent à huit voies PCI Express 4.0. C'est rarement gênant, car ils travaillent rarement tous à la fois.",
+    "body": "USB, SATA, réseau, son, seconds emplacements M.2 : presque tout cela passe par le chipset. Le processeur garde surtout pour lui la mémoire, le grand slot et un ou deux M.2. Tous les appareils du chipset partagent donc un seul lien vers le processeur, équivalent à huit voies PCI Express 4.0. C'est rarement gênant, car ils travaillent rarement tous à la fois.",
     "cards": [
      "chipset",
      "dmi-link",
@@ -1009,7 +3199,7 @@
     "phase": "slot",
     "title": "Les zigzags ne sont pas une décoration",
     "tag": "1 mm d'écart ≈ 7 ps de retard",
-    "body": "Les deux fils d'une paire doivent arriver ensemble. Dans un virage, celui de l'extérieur parcourt plus de chemin : on allonge donc l'autre par de petites ondulations, à un ou deux dixièmes de millimètre près. Entre voies différentes, l'écart compte moins, car le récepteur les réaligne. Au bout, 164 contacts à ressort font passer le signal dans la carte.",
+    "body": "Les deux fils d'une paire doivent arriver ensemble. Dans un virage, celui de l'extérieur parcourt plus de chemin : on allonge donc l'autre par de petites ondulations, à un ou deux dixièmes de millimètre près. Entre voies différentes, l'écart compte moins, car le récepteur les réaligne. Au bout, les contacts à ressort du slot font passer le signal dans la carte.",
     "cards": [
      "length-matching",
      "pcie-slot",
@@ -1024,7 +3214,7 @@
     "id": "m20",
     "phase": "lane",
     "title": "Un bit est une différence entre deux fils",
-    "tag": "≈ 0,8 à 1,2 V d'écart à l'émission",
+    "tag": "≈ 0,8 à 1,2 V crête à crête à l'émission",
     "body": "Une voie envoie ses bits sur deux fils qui font toujours l'inverse l'un de l'autre. Le récepteur ne regarde que leur différence. Un parasite touche les deux fils de la même façon : il disparaît dans la soustraction. Une autre paire, à côté, fait le trajet inverse. Seize voies font donc soixante-quatre fils pour les données.",
     "cards": [
      "differential-pair",

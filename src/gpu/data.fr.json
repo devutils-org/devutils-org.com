@@ -4,657 +4,2696 @@
    "id": "graphics-card",
    "family": "card",
    "name": "Carte graphique",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit ordinateur spécialisé, enfichable, avec sa propre puce de calcul, sa propre mémoire, sa propre alimentation et son propre refroidissement.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une carte graphique réunit sur un même circuit imprimé tout ce qu'il faut à un GPU pour travailler. La puce est au centre, soudée par une grille serrée de billes d'étain. Les puces de mémoire l'entourent, à quelques centimètres seulement, car des signaux à 30 Gbit/s s'abîment vite dans le cuivre. Plus loin viennent les étages de régulation, puis les connecteurs : PCI Express en bas, courant sur la tranche, écrans à l'arrière.",
+    "Trois flux s'y croisent. Le courant arrive en 12 V et descend à environ 1 V juste à côté de la puce. Les données entrent par le PCI Express, s'installent en mémoire, puis font des allers-retours entre la GDDR7 et le GPU. La chaleur part dans l'autre sens, vers le radiateur, qui occupe presque tout le volume. Une petite mémoire flash garde le firmware de la carte : elle permet d'afficher une image dès l'allumage, avant que le système et son pilote soient chargés.",
+    "Ce format séparé existe parce qu'un gros GPU demande plus de courant, de débit mémoire et de refroidissement que ne peut en offrir l'emplacement d'un processeur. Le fabricant de la puce (NVIDIA, AMD, Intel) la vend à des assembleurs comme ASUS, MSI ou Sapphire, qui dessinent leur propre circuit et leur propre radiateur. Deux cartes au nom identique ont donc le même GPU, mais pas la même taille, le même bruit ni tout à fait la même fréquence."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est le décor de tout le récit. L'appel de dessin entre par le PCI Express, les 20 000 triangles et les textures attendent déjà dans la GDDR7, et l'image terminée ressort par la prise vidéo.",
+   "avoid": "La mémoire est soudée : on ne peut pas l'agrandir. Si un jeu en demande plus que la carte n'en a, les données débordent vers la RAM du PC, à travers un lien environ quinze fois plus lent, et l'image saccade. Le poids compte aussi : une carte de plus d'un kilo et demi tire sur son slot, d'où les équerres de soutien.",
+   "inside": [
+    "Circuit imprimé à une dizaine de couches de cuivre ou plus",
+    "GPU soudé au centre",
+    "Puces de GDDR7 autour, au plus près",
+    "Étages de régulation et condensateurs",
+    "Mémoire flash du firmware",
+    "Radiateur, ventilateurs et plaque arrière"
+   ],
+   "numbers": [
+    {
+     "k": "Puissance totale",
+     "v": "≈ 150 à 600 W selon le modèle (RTX 5080 : 360 W)"
+    },
+    {
+     "k": "Mémoire embarquée",
+     "v": "≈ 8 à 32 Go sur les cartes grand public de 2025 (RTX 5080 : 16 Go)"
+    },
+    {
+     "k": "Poids",
+     "v": "≈ 1,6 kg pour la RTX 5080 Founders Edition, ≈ 2 kg ou plus pour de grands modèles d'assembleurs"
+    },
+    {
+     "k": "Épaisseur",
+     "v": "≈ 2 à 4 emplacements"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "power-connector",
+    "vrm",
+    "cooler",
+    "gddr7",
+    "gpu-die"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware/motherboard:pcie-slot",
+    "hardware/cpu:igpu"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA GeForce RTX 5080 : 16 Go de GDDR7, 360 W",
+    "AMD Radeon RX 9070 XT : 16 Go de GDDR6, 304 W",
+    "Intel Arc B580 : 12 Go de GDDR6, 190 W",
+    "NVIDIA RTX PRO 6000 Blackwell : 96 Go de GDDR7, pour stations de travail"
+   ],
+   "myth": "« La carte graphique, c'est le GPU » → le GPU est une seule des puces de la carte. Sans la mémoire, la régulation et le radiateur qui l'entourent, il ne pourrait ni démarrer ni tenir sa fréquence.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture » (livre blanc), annexe sur le GB203",
+    "PCI-SIG, « PCI Express Card Electromechanical Specification »",
+    "TechPowerUp, tests de cartes avec photos du circuit imprimé"
+   ]
   },
   {
    "id": "pcie-link",
    "family": "card",
    "name": "Lien PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La route entre le processeur et la carte graphique : seize voies en cuivre dans chaque sens, par où passent les commandes et les textures.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le lien PCI Express est fait de voies indépendantes. Chacune compte deux paires de fils, une par sens, et chaque paire transporte un même signal en deux exemplaires opposés, ce qui élimine les parasites communs. Une carte graphique en utilise le plus souvent seize. En PCIe 5.0, chaque voie passe 32 milliards de bits par seconde et par sens, soit environ 63 Go/s une fois retiré le codage 128b/130b.",
+    "Les données y circulent en paquets, avec une adresse, une longueur et un code de contrôle ; un paquet abîmé est renvoyé automatiquement. La carte n'attend pas qu'on lui pousse tout. Le pilote écrit une liste de commandes en mémoire, puis un petit mot dans un registre de la carte, comme on appuie sur une sonnette. Le GPU vient alors lire la liste lui-même, par DMA. Des moteurs de copie dédiés transfèrent textures et géométrie pendant que le reste de la puce dessine.",
+    "Au démarrage, les deux côtés négocient la vitesse et le nombre de voies, puis règlent leurs égaliseurs pour compenser les pertes du cuivre. Au repos, le lien redescend à une vitesse plus basse pour économiser l'énergie. Le système voit la mémoire de la carte à travers une fenêtre d'adresses ; avec l'option Resizable BAR, cette fenêtre couvre toute la mémoire au lieu de 256 Mo."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'appel de dessin ne pèse ici que quelques octets de commandes : les 20 000 triangles et les textures ont traversé le lien bien avant, au chargement du niveau.",
+   "avoid": "Un aller-retour prend de l'ordre d'une microseconde, une éternité pour un GPU : un programme qui attend sans cesse une réponse du GPU perd tout son avantage. Le lien est aussi environ quinze fois plus étroit que la GDDR7 de la carte. Il devient un vrai goulot quand la mémoire de la carte déborde, ou sur les cartes à huit voies placées dans un vieux slot.",
+   "inside": [
+    "Seize voies, deux paires différentielles chacune",
+    "Émetteurs-récepteurs série avec égalisation",
+    "Paquets numérotés, contrôlés et renvoyés en cas d'erreur",
+    "Registres « sonnette » pour prévenir la carte",
+    "Moteurs de copie par DMA",
+    "Fenêtre d'accès à la mémoire (Resizable BAR)"
+   ],
+   "numbers": [
+    {
+     "k": "Débit en PCIe 5.0 ×16",
+     "v": "≈ 63 Go/s par sens"
+    },
+    {
+     "k": "Débit en PCIe 4.0 ×16",
+     "v": "≈ 32 Go/s par sens"
+    },
+    {
+     "k": "Comparé à la GDDR7 d'une RTX 5080",
+     "v": "≈ 15 fois moins (960 Go/s)"
+    },
+    {
+     "k": "Perte en jeu entre 5.0 et 3.0 en ×16",
+     "v": "≈ 1 à 4 % mesurés sur RTX 5090"
+    }
+   ],
+   "links": [
+    "graphics-card",
+    "command-processor",
+    "draw-call",
+    "shader-compiler",
+    "gddr7"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:dma",
+    "hardware/motherboard:pcie-link",
+    "hardware/motherboard:link-training"
+   ],
+   "layers": [
+    "circuits",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "GeForce RTX 5080 et 5090 : PCIe 5.0 ×16",
+    "Radeon RX 9070 XT : PCIe 5.0 ×16",
+    "GeForce RTX 5060 : PCIe 5.0, mais huit voies seulement",
+    "Intel Arc B580 : PCIe 4.0 ×8"
+   ],
+   "myth": "« Il faut un slot PCIe 5.0 pour profiter d'une carte récente » → en jeu, l'écart avec la génération précédente est de l'ordre du pour cent, car presque tout ce qui sert à dessiner est déjà dans la mémoire de la carte.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », révision 5.0",
+    "Mike Jackson et Ravi Budruk, « PCI Express Technology 3.0 » (MindShare)",
+    "Gamers Nexus et TechPowerUp, mesures de la RTX 5090 en PCIe 3.0, 4.0 et 5.0"
+   ]
   },
   {
    "id": "power-connector",
    "family": "card",
    "name": "Connecteur d'alimentation",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite prise par laquelle l'alimentation du PC envoie à la carte les centaines de watts que le slot ne peut pas fournir.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un slot PCI Express fournit au plus 75 W. Tout le reste passe par un câble qui vient directement de l'alimentation. Sur les cartes de la classe d'une RTX 5080, c'est la prise 12V-2×6 : six contacts en 12 V, six contacts de masse pour le retour, et quatre petits contacts de détection. Elle remplace jusqu'à quatre anciennes prises à 8 broches, limitées à 150 W chacune.",
+    "La puissance est le produit de la tension par le courant. À 12 V, 360 W demandent 30 A, et 600 W en demandent 50. Ce courant se partage entre les six contacts, soit environ 8 A chacun à pleine charge. Chaque contact oppose une résistance de quelques milliohms, et la chaleur qu'il dégage croît avec le carré du courant : un contact qui porte deux fois plus que prévu chauffe quatre fois plus.",
+    "Les contacts de détection annoncent à la carte la puissance que le câble autorise. Dans la version 12V-2×6, qui a corrigé la première, 12VHPWR, ils sont plus courts que les contacts de puissance. Une fiche mal enfoncée ne les touche donc pas, et la carte refuse de tirer du courant. La carte place ensuite des résistances de mesure très faibles sur l'arrivée, pour surveiller sa consommation et baisser sa fréquence si elle dépasse sa limite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le personnage de 20 000 triangles réveille une grande partie de la puce : la carte peut alors tirer jusqu'à 360 W, dont l'essentiel entre par ces six contacts de 12 V.",
+   "avoid": "La marge est mince. Sur beaucoup de cartes, les six contacts se rejoignent dès l'entrée : la carte mesure le courant total, sans voir qu'un contact en porte trop. Des fiches ont fondu ainsi, sur RTX 4090 puis 5090. Il faut enfoncer la prise à fond et éviter de plier le câble juste derrière elle.",
+   "inside": [
+    "Six contacts 12 V",
+    "Six contacts de masse",
+    "Quatre contacts de détection, plus courts",
+    "Verrou en plastique",
+    "Résistances de mesure du courant, côté carte",
+    "Condensateurs et inductance de filtrage à l'entrée"
+   ],
+   "numbers": [
+    {
+     "k": "Puissance maximale en 12V-2×6",
+     "v": "≈ 600 W, soit ≈ 50 A"
+    },
+    {
+     "k": "Courant par contact à 600 W",
+     "v": "≈ 8,3 A, pour ≈ 9,5 A admis par contact"
+    },
+    {
+     "k": "Prise 8 broches classique",
+     "v": "150 W"
+    },
+    {
+     "k": "Slot PCI Express",
+     "v": "75 W au plus"
+    }
+   ],
+   "links": [
+    "vrm",
+    "graphics-card",
+    "cooler",
+    "pcie-link"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/motherboard:eps-connector"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "GeForce RTX 5080 et 5090 : une prise 12V-2×6",
+    "GeForce RTX 4090 : 12VHPWR, la première version",
+    "Radeon RX 9070 XT : deux ou trois prises 8 broches sur la plupart des modèles",
+    "Intel Arc B580 : une prise 8 broches sur le modèle d'Intel"
+   ],
+   "myth": "« Une prise de 600 W envoie 600 W à la carte » → c'est un plafond. La carte ne tire que ce dont elle a besoin à chaque instant, parfois une vingtaine de watts sur le bureau.",
+   "further": [
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », révision 5.1",
+    "Intel, guide de conception des alimentations ATX 3.1",
+    "Igor's Lab, analyses des fiches 12VHPWR fondues"
+   ]
   },
   {
    "id": "vrm",
    "family": "card",
    "name": "Étages de régulation",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La rangée de petits convertisseurs qui transforme le 12 V de l'alimentation en environ 1 V, avec des centaines d'ampères, juste à côté de la puce.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un GPU moderne fonctionne autour de 1 V, parce que l'énergie de chaque bascule de transistor croît avec le carré de la tension. Faire venir ce 1 V depuis l'alimentation serait impossible : à plusieurs centaines d'ampères, le câble fondrait. On transporte donc du 12 V, douze fois moins de courant, et on convertit au dernier moment.",
+    "Chaque étage est un hacheur. Deux gros transistors relient tour à tour une bobine au 12 V puis à la masse, plusieurs centaines de milliers de fois par seconde. La bobine et des condensateurs lissent ces impulsions. Pour obtenir 1 V, le transistor du haut n'est ouvert qu'environ un douzième du temps. Un seul étage ne fournit que quelques dizaines d'ampères : on en met donc une quinzaine ou plus en parallèle, décalés dans le temps pour que leurs ondulations se compensent.",
+    "Un contrôleur numérique mesure la tension au niveau de la puce et corrige la durée des impulsions. C'est le GPU qui lui demande une tension, selon sa fréquence, sa température et sa consommation. D'autres étages, séparés, alimentent la GDDR7. Tout près du GPU, des centaines de petits condensateurs céramiques fournissent le courant pendant la fraction de microseconde où les étages n'ont pas encore réagi."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand les pixels du personnage arrivent, des milliers de voies de calcul se réveillent presque ensemble et l'appel de courant bondit. Les condensateurs, puis les étages, doivent tenir la tension pour que notre multiplication donne le bon résultat.",
+   "avoid": "La conversion perd de l'ordre de 10 % de l'énergie en chaleur, que le radiateur doit évacuer aussi. Une chute de tension trop forte fait planter la puce, donc on garde une marge, payée en watts. Les bobines peuvent vibrer et siffler quand la charge varie à une fréquence audible.",
+   "inside": [
+    "Contrôleur numérique à plusieurs phases",
+    "Étages de puissance : deux transistors et leur pilote dans un boîtier",
+    "Une bobine par étage",
+    "Condensateurs de sortie, puis céramiques au dos du GPU",
+    "Étages séparés pour la mémoire",
+    "Sondes de courant et de température"
+   ],
+   "numbers": [
+    {
+     "k": "Conversion",
+     "v": "12 V → ≈ 0,8 à 1,1 V"
+    },
+    {
+     "k": "Courant total",
+     "v": "≈ 300 A ou plus sur une carte de 360 W"
+    },
+    {
+     "k": "Étages pour le GPU",
+     "v": "≈ 10 à 25 sur les cartes haut de gamme de 2025"
+    },
+    {
+     "k": "Fréquence de découpage",
+     "v": "≈ 300 kHz à 1 MHz"
+    }
+   ],
+   "links": [
+    "power-connector",
+    "gpu-die",
+    "cooler",
+    "graphics-card",
+    "transistor"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/motherboard:power-stage",
+    "hardware/motherboard:inductor",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "ASUS ROG Astral RTX 5080 : 20 phases pour le GPU",
+    "GeForce RTX 5090 Founders Edition : ≈ 27 à 34 phases en tout, selon qu'on compte ou non celles du dos",
+    "Monolithic Power Systems, Infineon et Vishay : fabricants d'étages de puissance"
+   ],
+   "myth": "« Plus il y a de phases, plus la carte est rapide » → au-delà de ce que la puce demande, des phases en plus répartissent surtout la chaleur. La limite de puissance fixée dans le firmware compte davantage.",
+   "further": [
+    "Robert W. Erickson et Dragan Maksimović, « Fundamentals of Power Electronics »",
+    "TechPowerUp, pages « circuit board » des tests de RTX 50",
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture », partie sur la gestion de l'énergie"
+   ]
   },
   {
    "id": "cooler",
    "family": "card",
    "name": "Refroidissement",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc de métal et de ventilateurs qui évacue la chaleur de la puce vers l'air, et qui occupe presque tout le volume de la carte.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Presque chaque watt qui entre dans la carte en ressort sous forme de chaleur. Sur une RTX 5080, l'essentiel de ces 360 W naît dans 378 mm² de silicium, soit environ 1 W par millimètre carré, une dizaine de fois plus qu'une plaque de cuisson. L'air conduit très mal la chaleur : il faut donc l'étaler sur une surface des milliers de fois plus grande que la puce.",
+    "Une pâte thermique, un matériau à changement de phase ou un métal liquide comble d'abord les creux microscopiques entre la puce et la base. Sur beaucoup de cartes haut de gamme, cette base est une chambre à vapeur : une boîte plate en cuivre, vidée d'air, avec un peu d'eau. L'eau s'évapore au-dessus de la puce, la vapeur file vers les zones froides, s'y condense, et une mèche poreuse ramène le liquide. Des caloducs, qui suivent le même principe en forme de tube, portent la chaleur jusqu'aux ailettes.",
+    "Les ventilateurs poussent l'air entre des dizaines d'ailettes d'aluminium fines. Des coussinets souples relient aussi la mémoire et les étages de régulation au radiateur. Des sondes surveillent plusieurs points de la puce, et le firmware règle les ventilateurs, la tension et la fréquence : si la température approche la limite, la carte ralentit avant de risquer quoi que ce soit."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chaque multiplication du personnage finit en chaleur, et c'est le radiateur qui l'évacue. S'il suit, la puce garde ses 2,6 GHz et l'image est prête en 8,3 ms.",
+   "avoid": "L'air chaud rejeté reste souvent dans le boîtier du PC : sans une bonne circulation d'air, la carte le réaspire. La poussière bouche les ailettes et la pâte vieillit au fil des années. Un grand radiateur, silencieux, impose aussi une carte longue, épaisse et lourde.",
+   "inside": [
+    "Pâte thermique, matériau à changement de phase ou métal liquide",
+    "Chambre à vapeur ou base en cuivre",
+    "Caloducs",
+    "Ailettes en aluminium",
+    "Deux ou trois ventilateurs",
+    "Coussinets pour la mémoire et la régulation"
+   ],
+   "numbers": [
+    {
+     "k": "Flux de chaleur",
+     "v": "≈ 1 W par mm² de puce (RTX 5080)"
+    },
+    {
+     "k": "Température du GPU en charge",
+     "v": "≈ 60 à 80 °C selon la carte"
+    },
+    {
+     "k": "Seuil de ralentissement",
+     "v": "≈ 90 °C (RTX 5080 : 88 °C)"
+    },
+    {
+     "k": "Ventilateurs",
+     "v": "≈ 1 000 à 2 500 tours par minute en charge, souvent arrêtés au repos"
+    }
+   ],
+   "links": [
+    "gpu-die",
+    "vrm",
+    "graphics-card",
+    "gddr7",
+    "power-connector"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware/cpu:thermal"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "GeForce RTX 5090 Founders Edition : chambre à vapeur, métal liquide et air soufflé à travers la carte",
+    "GeForce RTX 5080 Founders Edition : deux emplacements d'épaisseur pour 360 W",
+    "ASUS ROG Astral RTX 5080 : quatre ventilateurs",
+    "NVIDIA GB200 NVL72 : refroidissement liquide direct en centre de données"
+   ],
+   "myth": "« Une carte à 75 °C est en danger » → c'est une température de travail normale. La puce est faite pour, et elle réduit d'elle-même sa fréquence bien avant de s'abîmer.",
+   "further": [
+    "Frank Incropera et David DeWitt, « Fundamentals of Heat and Mass Transfer »",
+    "TechPowerUp, mesures de température et de bruit des RTX 50",
+    "Gamers Nexus, analyses du refroidissement de la RTX 5090 Founders Edition"
+   ]
   },
   {
    "id": "display-outputs",
    "family": "card",
    "name": "Sorties vidéo",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les prises DisplayPort et HDMI à l'arrière de la carte, par lesquelles l'image calculée part vers l'écran.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À l'arrière de la carte, chaque prise est le bout d'un émetteur série très rapide, gravé sur le bord du GPU. DisplayPort et HDMI, dans leurs versions récentes, utilisent tous deux quatre paires de fils. L'image y passe ligne par ligne, découpée en paquets, avec le son et des informations comme la luminosité maximale d'une scène HDR. L'horloge n'a pas son fil : l'écran la retrouve dans les transitions du signal.",
+    "Avant d'envoyer quoi que ce soit, la carte détecte le branchement, puis lit par un canal lent une fiche d'identité gardée par l'écran : définitions acceptées, fréquences, couleurs. Les deux côtés testent ensuite les quatre paires et choisissent la vitesse la plus haute que le câble supporte. Si elle ne suffit pas, l'image est comprimée à la volée par DSC, dans un rapport d'environ 3 pour 1, avec une perte conçue pour rester invisible.",
+    "Avec un taux de rafraîchissement variable (G-Sync, FreeSync), l'écran attend que l'image soit prête au lieu de suivre une cadence fixe. Le délai entre deux images s'allonge ou se raccourcit, ce qui évite à la fois les déchirures et les saccades."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'image de 2 560 × 1 440 pixels qui contient le personnage sort par ici, 120 fois par seconde, à environ 11 Gbit/s. DisplayPort 2.1 en permet sept fois plus : ce maillon n'est pas la limite.",
+   "avoid": "Le câble compte : aux vitesses les plus hautes, le cuivre passif ne tient que sur un mètre ou deux, sinon l'image clignote ou la vitesse retombe. Le nombre d'écrans est limité, en général à quatre, par le moteur d'affichage de la puce et non par le nombre de prises.",
+   "inside": [
+    "Quatre paires différentielles par prise",
+    "Émetteurs série sur le bord du GPU",
+    "Canal lent pour identifier l'écran",
+    "Fil de détection du branchement",
+    "Compression DSC, côté moteur d'affichage",
+    "Protections contre l'électricité statique"
+   ],
+   "numbers": [
+    {
+     "k": "2 560 × 1 440 à 120 Hz, 24 bits",
+     "v": "≈ 11 Gbit/s, sans les marges de synchronisation"
+    },
+    {
+     "k": "DisplayPort 2.1 au plus vite (UHBR20)",
+     "v": "80 Gbit/s bruts, ≈ 77 utiles"
+    },
+    {
+     "k": "HDMI 2.1",
+     "v": "48 Gbit/s bruts, ≈ 43 utiles"
+    },
+    {
+     "k": "4K à 240 Hz, 10 bits par couleur",
+     "v": "≈ 60 Gbit/s sans compression"
+    }
+   ],
+   "links": [
+    "display-engine",
+    "framebuffer",
+    "graphics-card",
+    "gddr7"
+   ],
+   "xref": [
+    "hardware:display",
+    "hardware:copper-cable",
+    "hardware/motherboard:serdes"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "GeForce RTX 5080 : trois DisplayPort 2.1b et une HDMI 2.1b",
+    "Radeon RX 9070 XT : DisplayPort 2.1a et HDMI 2.1b",
+    "Intel Arc B580 : DisplayPort 2.1 et HDMI 2.1a",
+    "Ordinateurs portables : DisplayPort transporté dans une prise USB-C"
+   ],
+   "myth": "« Un meilleur câble donne une plus belle image » → le signal est numérique. Un câble suffisant donne exactement les mêmes pixels qu'un câble de luxe ; un câble insuffisant donne des coupures ou une vitesse réduite.",
+   "further": [
+    "VESA, « DisplayPort Standard », version 2.1",
+    "HDMI Forum, « HDMI Specification », version 2.1",
+    "VESA, « Display Stream Compression Standard »"
+   ]
   },
   {
    "id": "gddr7",
    "family": "memory",
    "name": "Mémoire GDDR7",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La mémoire de la carte graphique : de la DRAM réglée pour débiter énormément, où attendent textures, triangles et images.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Au fond, la GDDR7 est de la DRAM comme celle d'un PC : chaque bit est une charge dans un minuscule condensateur, qu'il faut rafraîchir régulièrement. Ce qui change, c'est la sortie. Une puce de GDDR7 a 32 fils de données, contre 4 ou 8 pour une puce de DDR5 courante, et chacun va environ cinq fois plus vite. Huit puces côte à côte donnent 256 fils, donc 960 Go/s à 30 Gbit/s par fil.",
+    "Pour monter si haut, le signal utilise trois niveaux de tension au lieu de deux : c'est le PAM3. Deux impulsions de suite offrent neuf combinaisons, dont on se sert pour coder trois bits. Le fil transporte ainsi 30 Gbit/s avec environ 20 milliards d'impulsions par seconde. La GDDR6X utilisait quatre niveaux, plus serrés et donc plus faciles à confondre. Chaque puce est découpée en quatre canaux indépendants de 8 bits, et chaque accès rapporte un petit bloc d'environ 32 octets.",
+    "L'intérieur de la puce n'est pas plus rapide : ouvrir une ligne de condensateurs et la lire prend toujours des dizaines de nanosecondes. Le débit vient de nombreuses banques qui travaillent en même temps et d'une lecture très large, envoyée ensuite en rafale. La puce corrige elle-même les erreurs d'un bit, et des codes de contrôle sur le lien font renvoyer un bloc mal reçu."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 20 000 triangles, la texture de la peau et l'image en cours attendent dans ces huit puces. Quand notre pixel demande un morceau de texture absent des caches, c'est ici qu'on va le chercher.",
+   "avoid": "Vue du GPU, une lecture prend quelques centaines de nanosecondes, bien plus que la RAM vue d'un processeur, à cause des files d'attente et du long trajet dans la puce. Les fils doivent être courts et de longueur égale, donc la mémoire est soudée et sa capacité figée. Déplacer un bit hors de la puce coûte aussi beaucoup d'énergie.",
+   "inside": [
+    "Quatre canaux indépendants de 8 bits par puce",
+    "Banques de cellules DRAM",
+    "Émetteurs et récepteurs PAM3",
+    "Correction d'erreur d'un bit dans la puce",
+    "Codes de contrôle sur le lien",
+    "Boîtier à billes, soudé près du GPU"
+   ],
+   "numbers": [
+    {
+     "k": "Débit par fil",
+     "v": "≈ 28 à 32 Gbit/s sur les cartes RTX 50 (RTX 5080 : 30)"
+    },
+    {
+     "k": "Débit par puce",
+     "v": "≈ 120 Go/s à 30 Gbit/s"
+    },
+    {
+     "k": "Capacité par puce",
+     "v": "2 ou 3 Go en 2025"
+    },
+    {
+     "k": "Latence vue du GPU",
+     "v": "≈ 330 ns sur Blackwell (mesuré)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "l2-cache",
+    "framebuffer",
+    "texture-unit",
+    "graphics-card",
+    "latency-hiding"
+   ],
+   "xref": [
+    "hardware:hbm",
+    "hardware:ram",
+    "hardware/ram:dram-chip",
+    "hardware/ram:latency-bandwidth"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "GeForce RTX 5080 : huit puces, 16 Go, 960 Go/s",
+    "GeForce RTX 5090 : seize puces, 32 Go, ≈ 1,8 To/s",
+    "Samsung, SK hynix et Micron : les trois fabricants",
+    "Radeon RX 9070 XT : GDDR6 à 20 Gbit/s, 640 Go/s",
+    "NVIDIA H200 : HBM3E, ≈ 4,8 To/s, empilée à côté de la puce"
+   ],
+   "myth": "« La mémoire d'un GPU est plus rapide que la RAM » → elle débite une dizaine de fois plus, mais chaque lecture prend plus de temps vue du programme. Large et rapide à répondre sont deux qualités différentes.",
+   "further": [
+    "JEDEC, norme JESD239 sur la GDDR7",
+    "Bruce Jacob, Spencer Ng et David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Chips and Cheese, « Blackwell: Nvidia's Massive GPU »"
+   ]
   },
   {
    "id": "memory-controller",
    "family": "memory",
    "name": "Contrôleurs mémoire",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les blocs, sur les bords de la puce, qui parlent aux puces de GDDR7 et décident dans quel ordre servir les milliers de demandes en attente.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La mémoire d'un GPU n'est pas gérée par un seul bloc. La puce d'une RTX 5080 a huit contrôleurs de 32 bits, un par puce de GDDR7, répartis sur ses bords pour raccourcir les fils. Les adresses sont mélangées par un calcul fixe, si bien que deux morceaux voisins d'une texture tombent chez deux contrôleurs différents. Une lecture un peu longue occupe ainsi les huit puces à la fois.",
+    "Chaque contrôleur garde une file de demandes et la réordonne sans cesse. Dans une puce de DRAM, lire dans une ligne déjà ouverte va vite, en ouvrir une autre coûte des dizaines de nanosecondes, et passer de la lecture à l'écriture impose un temps mort. Le contrôleur regroupe donc les demandes qui visent la même ligne, sert les lectures par paquets, puis les écritures. Il insère aussi les rafraîchissements dont la DRAM a besoin.",
+    "Le dernier étage est analogique. Il transforme les bits en trois niveaux de tension, compense les pertes du cuivre et place l'instant de lecture au milieu d'une impulsion qui dure environ 50 picosecondes. Ces réglages sont appris au démarrage, puis ajustés quand la température change. Un code de contrôle accompagne les données : si un bloc arrive abîmé, le contrôleur le redemande."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Si le morceau de texture de la peau n'est pas dans le L2, un contrôleur le demande à sa puce de GDDR7. Il fait passer cette demande parmi beaucoup d'autres, car il cherche le meilleur débit total, pas la réponse la plus rapide pour notre pixel.",
+   "avoid": "Le débit annoncé est un plafond : des accès dispersés en petits morceaux ouvrent sans cesse de nouvelles lignes et le font chuter. Les circuits d'entrée-sortie rétrécissent mal d'une génération de gravure à l'autre et occupent les bords de la puce : élargir le bus coûte donc cher en silicium, en puces de mémoire et en watts.",
+   "inside": [
+    "File de demandes et ordonnanceur",
+    "Calcul qui répartit les adresses",
+    "Gestion des lignes ouvertes et du rafraîchissement",
+    "Émetteurs-récepteurs PAM3 et égalisation",
+    "Apprentissage des réglages au démarrage",
+    "Détection d'erreur et nouvelle demande"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur sur une RTX 5080",
+     "v": "8 × 32 = 256 bits"
+    },
+    {
+     "k": "Débit par contrôleur",
+     "v": "≈ 120 Go/s à 30 Gbit/s par fil"
+    },
+    {
+     "k": "Durée d'une impulsion",
+     "v": "≈ 50 ps (≈ 20 milliards par seconde)"
+    },
+    {
+     "k": "Largeur selon la gamme",
+     "v": "≈ 128 à 512 bits sur les cartes grand public de 2025"
+    }
+   ],
+   "links": [
+    "gddr7",
+    "l2-cache",
+    "crossbar",
+    "rop",
+    "latency-hiding"
+   ],
+   "xref": [
+    "hardware:memory-controller",
+    "hardware/ram:command-scheduler",
+    "hardware/ram:training",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "GeForce RTX 5090 : 512 bits, seize puces de GDDR7",
+    "GeForce RTX 5080 : 256 bits, huit puces",
+    "Radeon RX 9070 XT : 256 bits de GDDR6",
+    "GeForce RTX 5060 : 128 bits, huit voies PCI Express",
+    "NVIDIA H100 : cinq piles de HBM3, 5 120 bits"
+   ],
+   "myth": "« Un bus plus large donne toujours une carte plus rapide » → c'est la largeur multipliée par la vitesse de chaque fil qui compte, et un gros cache réduit le besoin. Une carte de 256 bits récente en dépasse d'anciennes de 512.",
+   "further": [
+    "Bruce Jacob, Spencer Ng et David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Scott Rixner et al., « Memory Access Scheduling » (ISCA 2000)",
+    "JEDEC, norme JESD239 sur la GDDR7"
+   ]
   },
   {
    "id": "l2-cache",
    "family": "memory",
    "name": "Cache L2 partagé",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La grande réserve de données au milieu de la puce, partagée par tous les blocs de calcul, qui évite une bonne partie des voyages vers la GDDR7.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le L2 est de la SRAM, gravée sur la puce elle-même. Tous les SM le partagent, ainsi que les unités de sortie et les moteurs de copie. Il est découpé en tranches, rattachées aux contrôleurs mémoire : chaque adresse n'a qu'une tranche possible, celle du contrôleur qui la gère. Il n'y a donc jamais deux copies à accorder à ce niveau, et les tranches répondent toutes en parallèle.",
+    "Une demande arrive par le réseau d'interconnexion. La tranche compare l'adresse à ses étiquettes. Si la donnée est là, elle repart aussitôt. Sinon, la demande est notée, puis transmise au contrôleur mémoire. Quand plusieurs SM veulent le même morceau de texture, une seule lecture part vers la GDDR7 et sert tout le monde. Les écritures s'accumulent aussi dans le L2 avant de descendre en mémoire, et les opérations atomiques, comme un compteur partagé par des milliers de fils, s'y font sur place.",
+    "Pendant longtemps, ce cache n'a pesé que quelques mégaoctets : la RTX 3080 en avait 5. La génération suivante est passée à des dizaines, et la RTX 5080 en a 64. Les calculs progressent plus vite que le débit de la mémoire, et chaque accès évité épargne à la fois du débit et de l'énergie."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La texture de la peau couvre des milliers de pixels voisins. Le premier warp qui en lit un morceau le fait venir de la GDDR7 ; les suivants, même sur un autre SM, le trouvent dans le L2.",
+   "avoid": "Il reste lent vu d'un shader : plus de 100 ns, soit des centaines de cycles. Il ne sert à rien si les données sont lues une seule fois ou dépassent de loin sa taille. Et la SRAM ne rétrécit presque plus d'une génération de gravure à l'autre : 64 Mo occupent une part visible de la puce.",
+   "inside": [
+    "Tranches indépendantes, liées aux contrôleurs mémoire",
+    "Tableaux de SRAM",
+    "Étiquettes et comparateurs",
+    "File des demandes en attente de la GDDR7",
+    "Unités d'opérations atomiques",
+    "Compression et décompression des données"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "64 Mo sur RTX 5080, 96 Mo sur RTX 5090"
+    },
+    {
+     "k": "Latence",
+     "v": "≈ 130 ns, soit ≈ 360 cycles (mesuré sur GB203)"
+    },
+    {
+     "k": "Débit",
+     "v": "≈ 8,7 To/s mesurés sur le plus gros GPU Blackwell, ≈ 5 fois sa GDDR7"
+    },
+    {
+     "k": "Latence de la GDDR7, pour comparer",
+     "v": "≈ 330 ns, soit ≈ 880 cycles (mesuré sur GB203)"
+    }
+   ],
+   "links": [
+    "crossbar",
+    "memory-controller",
+    "l1-cache",
+    "gddr7",
+    "rop",
+    "texture-unit"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:sram",
+    "hardware/cpu:l3",
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "GeForce RTX 3080 : 5 Mo",
+    "GeForce RTX 4080 et 5080 : 64 Mo",
+    "GeForce RTX 5090 : 96 Mo",
+    "Radeon RX 9070 XT : 8 Mo de L2, puis 64 Mo d'Infinity Cache",
+    "Intel Arc B580 : 18 Mo"
+   ],
+   "myth": "« Le cache d'un GPU sert à répondre vite, comme celui d'un processeur » → son rôle principal est d'économiser le débit de la mémoire et l'énergie. L'attente, elle, est surtout masquée en changeant de warp.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture »",
+    "Chips and Cheese, « Blackwell: Nvidia's Massive GPU » et « Microbenchmarking Nvidia's RTX 4090 »",
+    "« Dissecting the NVIDIA Blackwell Architecture with Microbenchmarks » (arXiv, 2025)"
+   ]
   },
   {
    "id": "framebuffer",
    "family": "memory",
    "name": "Tampon d'image",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La zone de mémoire où l'image se construit pixel par pixel, avant d'être montrée à l'écran.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un tampon d'image est un tableau en GDDR7 : une case par pixel, avec le rouge, le vert, le bleu et souvent une transparence. En 4 octets par pixel, une image de 2 560 × 1 440 pèse environ 15 Mo. Un second tableau de même taille garde la profondeur, c'est-à-dire la distance de l'objet visible dans chaque pixel. Un jeu moderne en remplit plusieurs autres en cours de route : orientation des surfaces, matière, mouvement, lumière avant réglage de l'exposition.",
+    "Les pixels n'y sont pas rangés ligne par ligne comme sur l'écran, mais par petits carrés, car un triangle touche des pixels voisins dans les deux directions. Chaque carré est comprimé sans perte quand c'est possible : un carré tout bleu tient en une seule valeur, un dégradé en quelques différences. Cela n'économise pas la place, qui reste réservée en entier, mais le débit : moins d'octets traversent les fils de la GDDR7.",
+    "On garde au moins deux images. L'écran lit l'une pendant que le GPU dessine l'autre, puis les rôles s'échangent en changeant une simple adresse, sans rien copier. Si l'échange se fait au milieu d'un balayage, le haut de l'écran montre l'ancienne image et le bas la nouvelle : c'est la déchirure que la synchronisation verticale évite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 500 000 pixels du personnage atterrissent ici, dans l'image en cours de dessin. Quand tous les autres objets y sont aussi, les deux images s'échangent et le moteur d'affichage commence à lire celle-ci.",
+   "avoid": "Un pixel recouvert plusieurs fois est écrit plusieurs fois, et la transparence oblige à relire avant d'écrire : la mémoire peut saturer alors que les calculs sont légers. Attendre l'écran avant d'échanger supprime les déchirures, mais retarde l'image de quelques millisecondes.",
+   "inside": [
+    "Image affichée",
+    "Image en cours de dessin",
+    "Tampon de profondeur",
+    "Tampons intermédiaires (matière, mouvement, lumière)",
+    "Petits carrés de pixels comprimés",
+    "Adresse de l'image à afficher"
+   ],
+   "numbers": [
+    {
+     "k": "Une image 2 560 × 1 440 en 4 octets",
+     "v": "≈ 15 Mo"
+    },
+    {
+     "k": "Une image 4K en 4 octets",
+     "v": "≈ 33 Mo"
+    },
+    {
+     "k": "Ensemble des tampons d'un jeu récent",
+     "v": "≈ quelques centaines de Mo"
+    },
+    {
+     "k": "Relecture à 120 images par seconde",
+     "v": "≈ 1,8 Go/s, moins de 1 % du débit d'une RTX 5080"
+    }
+   ],
+   "links": [
+    "rop",
+    "display-engine",
+    "depth-test",
+    "gddr7",
+    "l2-cache"
+   ],
+   "xref": [
+    "hardware:display"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Vulkan : la « swapchain », la file des images à montrer",
+    "Direct3D 12 : l'échange d'images sans copie",
+    "NVIDIA et AMD : compression sans perte des couleurs",
+    "Linux : `/dev/fb0`, l'ancien accès direct au tampon d'image",
+    "GPU de téléphones : l'image est dessinée tuile par tuile dans une petite mémoire sur la puce"
+   ],
+   "myth": "« La mémoire de la carte est surtout remplie par l'image » → l'image finale pèse une quinzaine de mégaoctets. Ce sont les textures et la géométrie qui occupent les gigaoctets.",
+   "further": [
+    "Tomas Akenine-Möller et al., « Real-Time Rendering », 4e édition",
+    "Khronos, « Vulkan Specification », partie sur la présentation des images",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 »"
+   ]
   },
   {
    "id": "gpu-die",
    "family": "chip",
    "name": "Puce GPU",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le rectangle de silicium où tout se calcule : une même tuile répétée des dizaines de fois, entourée de cache et de circuits de mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La puce d'une RTX 5080, nommée GB203, mesure 378 mm², un peu moins de deux centimètres de côté. Elle est montée face vers le bas sur un petit circuit intermédiaire, qui étale ses milliers de contacts microscopiques vers des billes plus grosses, soudées à la carte. Le dos du silicium, nu, touche directement le radiateur : il n'y a pas de couvercle métallique comme sur un processeur de bureau.",
+    "Vue de dessus, elle montre surtout des motifs identiques. Sept groupes de calcul contiennent 84 SM de 128 voies, soit 10 752 voies. Entre eux passent le réseau d'interconnexion et le cache L2. Les bords sont pris par ce qui doit sortir : contrôleurs de GDDR7, PCI Express, sorties vidéo. Le reste loge le processeur de commandes, le moteur d'affichage et des circuits qui encodent et décodent la vidéo.",
+    "Cette répétition est un choix économique autant que technique. On conçoit un SM une fois, on le vérifie à fond, puis on le copie. Avec plus ou moins de copies, la même architecture donne toute une gamme de puces. Et si une poussière abîme un SM à la fabrication, on le désactive et la puce est vendue dans un modèle inférieur : la RTX 5070 Ti utilise le même GB203, avec 70 SM actifs."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 15 625 warps de notre appel de dessin se répartissent sur les 84 SM de cette puce. Un seul pixel n'en occupe qu'une voie sur 10 752, le temps de son shader.",
+   "avoid": "Le prix monte plus vite que la surface : une grande puce a plus de chances de contenir un défaut, et il en tient moins par galette de silicium. Les machines de gravure imposent aussi un maximum d'environ 850 mm² d'un seul tenant. Au-delà, il faut relier plusieurs puces.",
+   "inside": [
+    "Sept GPC, qui contiennent les SM",
+    "Cache L2 et réseau d'interconnexion",
+    "Contrôleurs mémoire sur les bords",
+    "Processeur de commandes",
+    "Moteur d'affichage et circuits vidéo",
+    "Interfaces PCI Express et sorties vidéo"
+   ],
+   "numbers": [
+    {
+     "k": "Surface",
+     "v": "378 mm² (RTX 5080), ≈ 750 mm² (RTX 5090)"
+    },
+    {
+     "k": "Transistors",
+     "v": "45,6 milliards, ≈ 120 millions par mm²"
+    },
+    {
+     "k": "Voies de calcul",
+     "v": "10 752, à ≈ 2,6 GHz"
+    },
+    {
+     "k": "Calcul en FP32",
+     "v": "≈ 56 000 milliards d'opérations par seconde"
+    }
+   ],
+   "links": [
+    "gpc",
+    "sm",
+    "l2-cache",
+    "crossbar",
+    "memory-controller",
+    "transistor"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware/cpu:die",
+    "hardware/cpu:process-node"
+   ],
+   "layers": [
+    "chip-design",
+    "fabrication",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA GB203 : RTX 5080 et RTX 5070 Ti",
+    "NVIDIA GB202 : RTX 5090, 92 milliards de transistors",
+    "AMD Navi 48 : Radeon RX 9070 XT, ≈ 357 mm²",
+    "Intel BMG-G21 : Arc B580, ≈ 272 mm²"
+   ],
+   "myth": "« Un GPU a des milliers de cœurs, un processeur en a huit » → les « cœurs » d'un GPU sont des voies de calcul qui avancent par 32 avec la même instruction. Ce qui ressemble le plus à un cœur de processeur est le SM, et il y en a 84.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture », annexe sur le GB203",
+    "David Kirk et Wen-mei Hwu, « Programming Massively Parallel Processors »",
+    "Hennessy et Patterson, « Computer Architecture: A Quantitative Approach », chapitre sur les GPU"
+   ]
   },
   {
    "id": "command-processor",
    "family": "chip",
    "name": "Processeur de commandes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc d'entrée du GPU, qui lit la liste d'ordres écrite par le jeu et distribue le travail au reste de la puce.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le jeu et le pilote n'appellent pas le GPU comme on appelle une fonction. Ils écrivent des commandes dans un tampon en mémoire, puis préviennent la carte par une écriture dans un registre. Le processeur de commandes vient lire ce tampon par DMA et décode les commandes l'une après l'autre : utiliser ce shader, lire cette texture, dessiner tant de triangles, attendre que telle étape soit finie.",
+    "Beaucoup de commandes ne font que régler l'état du pipeline : programme en cours, format de l'image, règles de profondeur et de mélange. Quand vient un appel de dessin, le bloc fige cet état, découpe la liste des triangles en lots et les envoie aux groupes de calcul qui ont de la place. Il tient aussi les comptes : il sait quand un travail est terminé, et écrit alors une valeur en mémoire que le processeur peut consulter.",
+    "Plusieurs files coexistent : une pour le dessin, d'autres pour le calcul, d'autres pour les copies. Elles avancent en même temps, ce qui permet de remplir les SM avec du calcul pendant que le dessin attend. Dans la génération Blackwell, un petit processeur RISC-V placé à l'entrée se charge en plus de répartir le temps entre les programmes, un travail que le système faisait auparavant depuis le processeur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il lit notre appel, quelques octets qui disent « ces 20 000 triangles, avec ces shaders et ces textures », et le transforme en milliers de fils répartis dans la puce.",
+   "avoid": "Il lit les commandes d'une file dans l'ordre et à un débit limité. Des dizaines de milliers de tout petits appels peuvent donc le saturer, ou saturer le processeur qui les prépare, alors que les SM sont presque vides. Attendre qu'une étape finisse avant de lancer la suivante vide aussi une partie de la puce.",
+   "inside": [
+    "Lecteur du tampon de commandes, par DMA",
+    "Décodeur de commandes",
+    "État courant du pipeline",
+    "Répartiteur de lots vers les groupes",
+    "Files séparées : dessin, calcul, copie",
+    "Petits processeurs programmés par le firmware"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'un appel de dessin",
+     "v": "≈ quelques dizaines d'octets de commandes"
+    },
+    {
+     "k": "Appels par image dans un jeu",
+     "v": "≈ quelques milliers, parfois plus de 10 000"
+    },
+    {
+     "k": "Travail créé par notre appel",
+     "v": "≥ 15 625 warps de pixels, plus ceux des sommets"
+    },
+    {
+     "k": "Temps disponible par image à 120 Hz",
+     "v": "8,3 ms"
+    }
+   ],
+   "links": [
+    "draw-call",
+    "pcie-link",
+    "gpc",
+    "shader-compiler",
+    "vertex-shader"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware/ssd:doorbell",
+    "hardware/cpu:decoder"
+   ],
+   "layers": [
+    "architecture",
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "NVIDIA Blackwell : AI Management Processor, à base de RISC-V",
+    "AMD Radeon : processeur de commandes graphique et files de calcul asynchrones",
+    "Vulkan et Direct3D 12 : listes de commandes préparées par plusieurs fils du processeur",
+    "Windows : ordonnancement GPU à accélération matérielle, depuis Windows 10 version 2004"
+   ],
+   "myth": "« Le processeur envoie chaque triangle au GPU » → il envoie des ordres qui désignent des triangles déjà en mémoire. Le GPU peut même écrire lui-même ses prochains appels de dessin.",
+   "further": [
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », premières parties",
+    "Khronos, « Vulkan Specification », parties sur les files et les tampons de commandes",
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture », partie sur l'AI Management Processor"
+   ]
   },
   {
    "id": "gpc",
    "family": "chip",
    "name": "Groupe de blocs (GPC)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un grand quartier de la puce, presque un petit GPU complet, avec son propre rastériseur, ses blocs de calcul et ses unités de sortie.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La puce d'une RTX 5080 en compte sept. Chacun réunit douze SM, un rastériseur et seize unités de sortie. Les SM y vont par paires, et chaque paire partage un circuit de géométrie, qui va chercher les sommets et prépare les triangles. Un groupe a donc sur place tout ce qu'il faut pour placer des sommets, découper des triangles en pixels, les colorer et les écrire. Il ne lui manque que la mémoire.",
+    "L'écran est partagé d'avance entre les groupes, comme un damier de petites zones. Les sommets d'un appel sont traités n'importe où, puis chaque triangle est envoyé aux groupes dont il touche les cases. Un grand triangle est ainsi rempli par plusieurs groupes à la fois. Comme chaque case n'a qu'un seul propriétaire, deux groupes n'écrivent jamais le même pixel, et l'ordre des dessins reste facile à garantir.",
+    "Ce découpage existe pour garder les distances courtes. Un rastériseur unique devrait nourrir 84 SM à travers toute la puce, et deviendrait vite trop lent. En répétant un quartier complet, on augmente tout ensemble : triangles, pixels et calcul. Les concepteurs changent le nombre de groupes et leur taille pour créer une puce plus grande ou plus petite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 20 000 triangles sont répartis entre les sept groupes. Le personnage couvre beaucoup de cases du damier, si bien que ses 500 000 pixels occupent les sept rastériseurs, soit environ 71 000 pixels chacun si le partage est égal.",
+   "avoid": "Le partage n'est jamais parfait. Une foule de triangles minuscules dans un coin de l'écran charge quelques groupes pendant que les autres attendent. Pour le calcul pur, sans dessin, le rastériseur et les unités de sortie du groupe ne servent à rien.",
+   "inside": [
+    "Un rastériseur",
+    "Six TPC, de deux SM chacun",
+    "Un circuit de géométrie par paire",
+    "Seize ROP, en deux blocs",
+    "Accès au réseau d'interconnexion"
+   ],
+   "numbers": [
+    {
+     "k": "Groupes sur une RTX 5080",
+     "v": "7, de 12 SM chacun"
+    },
+    {
+     "k": "Voies de calcul par groupe",
+     "v": "1 536"
+    },
+    {
+     "k": "Pixels écrits par cycle et par groupe",
+     "v": "16 au mieux, soit 112 pour la puce"
+    },
+    {
+     "k": "Groupes sur le GB202 complet",
+     "v": "12, de 16 SM chacun"
+    }
+   ],
+   "links": [
+    "sm",
+    "rasterizer",
+    "rop",
+    "crossbar",
+    "gpu-die",
+    "command-processor"
+   ],
+   "xref": [
+    "hardware/cpu:core",
+    "hardware/cpu:chiplets"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "NVIDIA GB203 : 7 GPC, 84 SM",
+    "NVIDIA GB202 : 12 GPC, 192 SM sur la puce complète",
+    "AMD Navi 48 : 4 « shader engines », 64 unités de calcul",
+    "Intel Arc B580 : 5 « render slices », 20 cœurs Xe"
+   ],
+   "myth": "« Les groupes se partagent les objets de la scène » → ils se partagent surtout les zones de l'écran. Un même personnage est dessiné par plusieurs groupes à la fois, chacun sur ses propres cases.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture », figure du GPC",
+    "Steven Molnar et al., « A Sorting Classification of Parallel Rendering » (1994)",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 »"
+   ]
   },
   {
    "id": "crossbar",
    "family": "chip",
    "name": "Réseau d'interconnexion",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le réseau de fils et d'aiguillages qui relie tous les blocs de calcul à toutes les tranches du cache L2.",
    "what": [
-    "Fiche en cours d'écriture."
+    "N'importe lequel des 84 SM peut demander n'importe quelle adresse, et cette adresse peut se trouver dans n'importe quelle tranche du L2. Il faut donc un réseau capable de relier tout le monde à tout le monde. Sur un GPU, on l'appelle souvent crossbar, d'après sa forme de base : une grille où les entrées croisent les sorties, avec un aiguillage à chaque croisement. Plusieurs paires peuvent parler en même temps, tant qu'elles ne visent pas la même sortie.",
+    "Il y a en fait deux réseaux. L'un porte les demandes, courtes pour une lecture : une adresse et l'identité du demandeur. L'autre ramène les données, bien plus lourdes. À chaque sortie, un arbitre choisit qui passe quand plusieurs demandes arrivent ensemble ; les autres patientent dans de petites files. Un système de crédits empêche d'envoyer vers une file pleine.",
+    "Un croisement complet grossit comme le produit des entrées par les sorties, donc il deviendrait énorme avec 84 SM. Les concepteurs regroupent les SM : ils partagent les accès de leur groupe, et le grand réseau ne relie que les groupes aux tranches. Les adresses sont mélangées pour répartir les demandes entre les tranches. NVIDIA ne publie pas le détail de ce réseau : sa forme exacte est surtout connue par des mesures et des brevets."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La demande de texture de notre warp quitte son SM, passe l'aiguillage, atteint la tranche du L2 qui garde cette adresse, et la réponse revient par l'autre réseau. Pendant ce temps, d'autres warps calculent.",
+   "avoid": "Traverser une puce de deux centimètres coûte du temps et de l'énergie : une bonne partie de la latence du L2 vient du trajet et des files, pas de la lecture elle-même. Si trop de fils visent la même tranche, par exemple un compteur unique, ils font la queue alors que le reste du réseau est libre.",
+   "inside": [
+    "Réseau des demandes",
+    "Réseau des réponses",
+    "Aiguillages à chaque croisement",
+    "Arbitres et petites files d'attente",
+    "Crédits pour ne pas saturer une file",
+    "Regroupement des SM par GPC"
+   ],
+   "numbers": [
+    {
+     "k": "Blocs à relier sur une RTX 5080",
+     "v": "84 SM, dans 7 groupes, vers 64 Mo de L2"
+    },
+    {
+     "k": "Débit vers le L2",
+     "v": "≈ 8,7 To/s mesurés sur le plus gros GPU Blackwell"
+    },
+    {
+     "k": "Aller-retour jusqu'au L2",
+     "v": "≈ 130 ns, lecture comprise (≈ 360 cycles mesurés sur GB203)"
+    },
+    {
+     "k": "Pour comparer, un accès au L1",
+     "v": "≈ 12 à 15 ns (30 à 40 cycles mesurés sur GB203)"
+    }
+   ],
+   "links": [
+    "l2-cache",
+    "gpc",
+    "sm",
+    "memory-controller",
+    "gpu-die"
+   ],
+   "xref": [
+    "hardware/cpu:interconnect",
+    "hardware:switch"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "circuits"
+   ],
+   "examples": [
+    "NVIDIA : crossbar entre les GPC et les tranches du L2",
+    "NVIDIA MIG (A100, H100) : des chemins réservés à chaque partition du GPU",
+    "AMD Radeon : Infinity Fabric entre le L2 et l'Infinity Cache",
+    "Processeurs : anneau ou maillage, pour bien moins de débit"
+   ],
+   "myth": "« Les données vont d'un SM à l'autre directement » → les SM ne se parlent pas entre eux dans le cas général. Ce que l'un écrit, l'autre le lit en passant par le L2.",
+   "further": [
+    "William Dally et Brian Towles, « Principles and Practices of Interconnection Networks »",
+    "Tor Aamodt, Wilson Fung et Timothy Rogers, « General-Purpose Graphics Processor Architectures », chapitre sur la mémoire",
+    "Chips and Cheese, « Blackwell: Nvidia's Massive GPU »"
+   ]
   },
   {
    "id": "display-engine",
    "family": "chip",
    "name": "Moteur d'affichage",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc de la puce qui relit l'image terminée en mémoire et l'envoie à l'écran, à un rythme que rien ne doit interrompre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un écran attend ses pixels dans un ordre fixe, de gauche à droite et de haut en bas, à une cadence précise. Le moteur d'affichage tient cette cadence. Un générateur de synchronisation compte les pixels et les lignes ; un lecteur va chercher l'image dans la mémoire de la carte, par blocs, un peu en avance ; un tampon interne garde de quoi tenir quelques lignes. Les calculs de la puce peuvent prendre du retard, pas ce bloc : s'il manque de données, l'écran affiche un défaut.",
+    "Entre la mémoire et la prise, les pixels traversent une petite chaîne de circuits fixes. Elle superpose plusieurs plans (l'image du jeu, une vidéo, le curseur de la souris), change l'échelle si besoin, convertit les couleurs vers ce que l'écran sait montrer, puis compresse éventuellement le flux avec DSC. Un émetteur série met enfin le tout au format DisplayPort ou HDMI. Une carte récente répète cette chaîne, en général quatre fois, pour piloter plusieurs écrans.",
+    "Pour changer d'image, rien n'est copié : le jeu ou le système donne l'adresse de la nouvelle image, et le moteur bascule dessus. S'il le fait entre deux balayages, c'est la synchronisation verticale ; s'il le fait au milieu, le haut de l'écran montre l'ancienne image et le bas la nouvelle. Avec la fréquence variable, l'écran attend que l'image suivante soit prête, dans certaines limites."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand le personnage est entièrement dessiné, le jeu demande à présenter l'image. Le moteur d'affichage relit alors ses 3 686 400 pixels, dont les 500 000 du personnage, pendant que le reste de la puce travaille déjà sur l'image suivante.",
+   "avoid": "Une très haute définition à haute fréquence dépasse le débit du câble : il faut alors compresser. Plusieurs écrans à cadences différentes peuvent empêcher la mémoire de ralentir, et la carte consomme davantage au repos.",
+   "inside": [
+    "Générateur de synchronisation (lignes, images)",
+    "Lecteur de l'image en mémoire et son tampon",
+    "Mélangeur de plans (image, vidéo, curseur)",
+    "Mise à l'échelle et conversion des couleurs",
+    "Compression DSC",
+    "Émetteurs série DisplayPort et HDMI"
+   ],
+   "numbers": [
+    {
+     "k": "Pixels à relire",
+     "v": "3 686 400 par image, ≈ 440 millions par seconde à 120 Hz"
+    },
+    {
+     "k": "Lecture en mémoire",
+     "v": "≈ 1,8 Go/s à 4 octets par pixel, ≈ 0,2 % du débit de la GDDR7"
+    },
+    {
+     "k": "Temps pour une image",
+     "v": "≈ 8,3 ms à 120 Hz"
+    },
+    {
+     "k": "Écrans pilotés",
+     "v": "4 au plus sur une GeForce RTX 50"
+    }
+   ],
+   "links": [
+    "framebuffer",
+    "display-outputs",
+    "memory-controller",
+    "gddr7",
+    "rop"
+   ],
+   "xref": [
+    "hardware:display",
+    "hardware:gpu"
+   ],
+   "layers": [
+    "circuits",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "GeForce RTX 50 : DisplayPort 2.1b, jusqu'à 80 Gbit/s bruts",
+    "NVIDIA G-SYNC et AMD FreeSync : l'écran suit la cadence du GPU",
+    "AMD Radiance Display Engine, sur les Radeon RX 7000 et 9000",
+    "Linux KMS : le noyau y décrit plans, contrôleurs et connecteurs"
+   ],
+   "myth": "« L'écran affiche ce que le GPU est en train de calculer » → il montre une image déjà terminée, relue par un bloc séparé, pendant que la suivante se construit ailleurs en mémoire.",
+   "further": [
+    "Documentation du noyau Linux, « Kernel Mode Setting »",
+    "VESA, norme DisplayPort 2.1",
+    "NVIDIA, livre blanc « RTX Blackwell GPU Architecture »"
+   ]
   },
   {
    "id": "draw-call",
    "family": "pipeline",
    "name": "Appel de dessin",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'ordre que le jeu donne au GPU : dessine ces triangles, avec ces programmes et ces textures.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un appel de dessin contient très peu de choses : combien de points lire, à partir d'où, et combien d'exemplaires dessiner. En Vulkan comme en Direct3D 12, un appel indexé se résume à cinq nombres de 32 bits. Tout le reste a été réglé avant lui : les shaders, le format des sommets, les textures, le mode de mélange, l'image de destination. Ces réglages forment l'état du pipeline.",
+    "Le jeu enregistre ces ordres dans une liste de commandes, une zone de mémoire que le pilote remplit dans le format propre au GPU. Plusieurs cœurs du processeur peuvent en écrire chacun une. Le jeu soumet ensuite les listes à une file, et le pilote prévient la carte en écrivant dans un de ses registres. Le GPU lit les commandes à son rythme, souvent pendant que le processeur prépare déjà l'image suivante.",
+    "Chaque appel a un coût fixe, côté processeur et côté GPU, qu'il dessine dix triangles ou un million. Les jeux cherchent donc à en réduire le nombre : regrouper les objets, dessiner mille arbres en un seul appel par instanciation, ou laisser le GPU écrire lui-même ses appels dans la mémoire. Pour un calcul sans image, l'équivalent est le lancement d'un kernel : une grille de fils à la place des triangles."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est le fil de cette page : un seul appel, 20 000 triangles, environ 500 000 pixels couverts. Ses paramètres tiennent en 20 octets, car le personnage lui-même est déjà en GDDR7.",
+   "avoid": "Trop de petits appels, et c'est le processeur qui limite la cadence : le GPU attend du travail. Changer d'état entre deux appels coûte aussi du temps, car certains réglages obligent la puce à finir ce qui est en cours.",
+   "inside": [
+    "Nombre d'indices et position de départ",
+    "Nombre d'exemplaires (instanciation)",
+    "État du pipeline : shaders, formats, mélange",
+    "Références vers les textures et les tampons",
+    "Image et profondeur de destination"
+   ],
+   "numbers": [
+    {
+     "k": "Paramètres d'un appel indexé",
+     "v": "20 octets (Vulkan, Direct3D 12)"
+    },
+    {
+     "k": "Indices de notre personnage",
+     "v": "60 000, soit ≈ 120 à 240 Ko déjà sur la carte"
+    },
+    {
+     "k": "Appels par image",
+     "v": "≈ 1 000 à 10 000 dans un jeu récent"
+    },
+    {
+     "k": "Coût côté processeur",
+     "v": "≈ d'une fraction de µs à quelques µs par appel"
+    }
+   ],
+   "links": [
+    "command-processor",
+    "vertex-shader",
+    "shader-compiler",
+    "pcie-link",
+    "graphics-card",
+    "gddr7"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware:dma"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "vkCmdDrawIndexed (Vulkan)",
+    "DrawIndexedInstanced et ExecuteIndirect (Direct3D 12)",
+    "drawIndexedPrimitives (Metal)",
+    "Nanite, dans Unreal Engine 5 : le GPU choisit lui-même ce qu'il dessine",
+    "RenderDoc : montre chaque appel d'une image, un par un"
+   ],
+   "myth": "« Le processeur envoie les triangles à chaque image » → les modèles sont chargés une fois dans la mémoire de la carte ; à chaque image ne passent que des ordres et quelques données qui changent, comme la pose et la caméra.",
+   "further": [
+    "Khronos, spécification Vulkan, chapitre « Drawing Commands »",
+    "Microsoft, documentation Direct3D 12 sur les listes de commandes",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 »"
+   ]
   },
   {
    "id": "vertex-shader",
    "family": "pipeline",
    "name": "Shader de sommets",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le petit programme qui calcule où chaque point du modèle tombe sur l'écran.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un modèle 3D est une liste de sommets (position, orientation de la surface, coordonnées de texture) et une liste d'indices qui les relie trois par trois. Un circuit fixe lit les indices, repère les sommets déjà vus récemment pour ne pas les recalculer, et regroupe les nouveaux par paquets de 32. Chaque paquet devient un warp dans un SM.",
+    "Le programme lit alors les données du sommet et les multiplie par des matrices. Pour un personnage animé, il mélange d'abord les mouvements de quelques os voisins, souvent quatre. Une dernière matrice 4 × 4 combine la position de l'objet, la caméra et la perspective. Le résultat est une position à quatre composantes, accompagnée de valeurs que le pixel utilisera plus tard : coordonnées de texture, orientation, couleur.",
+    "La suite revient à des circuits fixes. Ils écartent les triangles hors champ ou vus de dos, coupent ceux qui passent derrière la caméra, divisent par la quatrième composante pour créer la perspective, et convertissent le tout en coordonnées d'écran. Les mesh shaders, plus récents, remplacent la lecture des sommets par un programme qui produit directement de petits paquets de triangles."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avec 20 000 triangles qui partagent leurs points, le personnage compte de l'ordre de 10 000 sommets, soit un peu plus de 300 warps répartis entre les SM. Chaque sommet reçoit la pose du bras et du torse, puis sa place à l'écran.",
+   "avoid": "Un modèle très détaillé vu de loin fait calculer des milliers de sommets pour quelques pixels. Les jeux préparent donc plusieurs versions du même objet, de moins en moins détaillées avec la distance.",
+   "inside": [
+    "Lecture des indices et réutilisation des sommets",
+    "Matrices de pose, de caméra et de perspective",
+    "Valeurs transmises aux pixels",
+    "Élimination des triangles invisibles",
+    "Découpe et division de perspective"
+   ],
+   "numbers": [
+    {
+     "k": "Une matrice 4 × 4 sur un point",
+     "v": "16 multiplications et 12 additions"
+    },
+    {
+     "k": "Sommets de notre personnage",
+     "v": "≈ 10 000 à 15 000 pour 20 000 triangles"
+    },
+    {
+     "k": "Taille d'un sommet",
+     "v": "≈ 16 à 64 octets"
+    },
+    {
+     "k": "Paquet d'un mesh shader",
+     "v": "256 sommets et 256 triangles au plus (Direct3D 12)"
+    }
+   ],
+   "links": [
+    "draw-call",
+    "rasterizer",
+    "sm",
+    "warp",
+    "pixel-shader",
+    "gddr7"
+   ],
+   "xref": [
+    "hardware/cpu:vector-unit"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Shaders de sommets en HLSL, GLSL ou Metal Shading Language",
+    "Animation par squelette de tous les personnages de jeu",
+    "Mesh shaders : GeForce depuis Turing, Radeon depuis RDNA 2",
+    "Alan Wake 2 (2023) : un des premiers jeux bâtis sur les mesh shaders"
+   ],
+   "myth": "« Le GPU a des cœurs pour les sommets et d'autres pour les pixels » → c'était vrai avant 2006 environ ; depuis, les mêmes voies de calcul exécutent tous les shaders, selon le besoin du moment.",
+   "further": [
+    "Akenine-Möller et al., « Real-Time Rendering », 4e édition",
+    "Christoph Kubisch, « Introduction to Turing Mesh Shaders », NVIDIA, 2018",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », parties sur les sommets"
+   ]
   },
   {
    "id": "rasterizer",
    "family": "pipeline",
    "name": "Rastériseur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui cherche quels pixels de l'écran se trouvent à l'intérieur d'un triangle.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque côté du triangle est une droite. Une petite équation, a·x + b·y + c, donne un nombre positif d'un côté de cette droite et négatif de l'autre. Un pixel est dans le triangle si son centre est du bon côté des trois droites. Le circuit de préparation calcule ces coefficients une seule fois par triangle, à partir des positions des sommets arrondies au 1/256 de pixel.",
+    "Tester tous les pixels de l'écran serait absurde. Le rastériseur commence donc par des tuiles de plusieurs pixels de côté : si une tuile est entièrement hors d'un côté, elle est éliminée d'un coup. Dans les tuiles restantes, il évalue beaucoup de points en parallèle, car passer au pixel voisin revient à ajouter une constante. Il sort des carrés de 2 × 2 pixels, chacun avec un masque qui dit lesquels sont couverts.",
+    "Quand deux triangles partagent un côté, une règle fixe attribue chaque pixel de la frontière à un seul des deux : ni trou, ni pixel dessiné deux fois. Le circuit fournit aussi la position du pixel par rapport aux trois sommets. Elle sert à interpoler la profondeur, la couleur ou les coordonnées de texture, en corrigeant la perspective."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les triangles du personnage couvrent en moyenne 25 pixels chacun. Les sept rastériseurs de la puce se partagent l'écran en damier, et chacun ne traite que la part des triangles qui tombe sur ses cases.",
+   "avoid": "Les triangles minuscules le mettent en difficulté : un triangle d'un seul pixel coûte autant de préparation qu'un grand, et occupe quand même un carré de quatre voies dans le SM. C'est pourquoi Nanite, dans Unreal Engine 5, dessine les plus petits avec un programme de calcul à la place de ce circuit.",
+   "inside": [
+    "Préparation du triangle (équations des trois côtés)",
+    "Parcours grossier, par tuiles",
+    "Parcours fin, pixel par pixel",
+    "Règle de partage des bords",
+    "Coordonnées pour l'interpolation",
+    "Sortie en carrés de 2 × 2 et masque de couverture"
+   ],
+   "numbers": [
+    {
+     "k": "Rastériseurs",
+     "v": "7 sur une GeForce RTX 5080, un par GPC"
+    },
+    {
+     "k": "Précision des sommets",
+     "v": "1/256 de pixel (Direct3D)"
+    },
+    {
+     "k": "Cadence",
+     "v": "≈ 1 triangle par cycle et par rastériseur, en ordre de grandeur"
+    },
+    {
+     "k": "Notre personnage",
+     "v": "500 000 pixels, soit au moins 125 000 carrés de 2 × 2"
+    }
+   ],
+   "links": [
+    "vertex-shader",
+    "depth-test",
+    "pixel-shader",
+    "gpc",
+    "warp"
+   ],
+   "xref": [
+    "hardware:gpu"
+   ],
+   "layers": [
+    "logic",
+    "architecture"
+   ],
+   "examples": [
+    "Raster Engine des GPC de NVIDIA",
+    "Rastériseurs des Shader Engines d'AMD RDNA",
+    "GPU de téléphone (Arm Mali, Apple) : l'écran est traité tuile par tuile",
+    "Nanite : rastérisation par logiciel des très petits triangles"
+   ],
+   "myth": "« Le GPU remplit un triangle ligne par ligne » → c'était la méthode des anciens moteurs logiciels ; le matériel actuel teste des tuiles entières contre les trois côtés, en parallèle.",
+   "further": [
+    "Juan Pineda, « A Parallel Algorithm for Polygon Rasterization », SIGGRAPH 1988",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », partie sur la rastérisation",
+    "Brian Karis et al., « A Deep Dive into Nanite Virtualized Geometry », SIGGRAPH 2021"
+   ]
   },
   {
    "id": "depth-test",
    "family": "pipeline",
    "name": "Test de profondeur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La comparaison qui décide, pixel par pixel, si un objet est devant ou derrière ce qui est déjà dessiné.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À côté de l'image en couleur, le GPU garde une deuxième image de même taille : le tampon de profondeur. Il contient, pour chaque pixel, la distance de l'objet le plus proche rencontré jusque-là. Quand un nouveau morceau de triangle arrive, sa profondeur est comparée à la valeur stockée. S'il est plus proche, il passe et la remplace. Sinon, il disparaît.",
+    "L'essentiel de ce tri se fait avant le calcul de la couleur, en deux temps. Un premier filtre conserve, pour chaque petite tuile de l'écran, un résumé des profondeurs qu'elle contient : si un triangle est derrière tout ce que contient la tuile, celle-ci est rejetée sans lire un seul pixel. Un second circuit teste ensuite les pixels restants un par un, dans des caches dédiés.",
+    "Ce test anticipé n'est pas toujours permis. Si le shader modifie lui-même la profondeur, ou peut décider d'effacer le pixel (un feuillage découpé dans une texture, par exemple), la valeur n'est définitive qu'à la fin. Au moins l'écriture attend alors que le calcul soit terminé. Le tampon est aussi compressé : sur un triangle plat, la profondeur varie de façon régulière, et quelques coefficients suffisent à décrire une tuile."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le bras du personnage passe devant son torse. Si le bras est dessiné en premier, les pixels du torse qu'il cache sont abandonnés ici. Le nôtre est visible : sa profondeur est enregistrée et il part vers le SM.",
+   "avoid": "Le gain dépend de l'ordre : dessiner du plus loin au plus proche fait calculer des couleurs aussitôt recouvertes. Les objets transparents doivent être triés par le jeu. Et deux surfaces presque à la même distance clignotent, faute de précision.",
+   "inside": [
+    "Tampon de profondeur, une valeur par pixel",
+    "Résumé par tuile, pour rejeter en bloc",
+    "Comparateurs, avant le shader",
+    "Test tardif, après le shader si nécessaire",
+    "Compression sans perte par tuile"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une profondeur",
+     "v": "≈ 24 ou 32 bits par pixel"
+    },
+    {
+     "k": "Tampon en 2 560 × 1 440",
+     "v": "≈ 15 Mo en 32 bits, avant compression"
+    },
+    {
+     "k": "Tuile du premier filtre",
+     "v": "≈ 8 × 8 pixels, selon l'architecture"
+    },
+    {
+     "k": "Première description",
+     "v": "1974, thèse d'Edwin Catmull"
+    }
+   ],
+   "links": [
+    "rasterizer",
+    "pixel-shader",
+    "rop",
+    "framebuffer",
+    "l2-cache"
+   ],
+   "layers": [
+    "logic",
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Format D32_FLOAT (Direct3D 12) et profondeur inversée des moteurs récents",
+    "Hiérarchie de profondeur : HiZ chez AMD et Intel, ZCull chez NVIDIA",
+    "Passe de profondeur préalable, dans beaucoup de moteurs de jeu",
+    "Ombres portées : un tampon de profondeur vu depuis la lumière"
+   ],
+   "myth": "« Le GPU trie les objets du plus proche au plus lointain » → il ne trie rien : il compare chaque pixel à une seule valeur mémorisée, et le résultat est juste quel que soit l'ordre, pour les objets opaques.",
+   "further": [
+    "Edwin Catmull, « A Subdivision Algorithm for Computer Display of Curved Surfaces », 1974",
+    "Greene, Kass et Miller, « Hierarchical Z-Buffer Visibility », SIGGRAPH 1993",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », partie sur la profondeur"
+   ]
   },
   {
    "id": "pixel-shader",
    "family": "pipeline",
    "name": "Shader de pixels",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le petit programme qui calcule la couleur d'un pixel.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour chaque pixel visible, ce programme reçoit des valeurs interpolées entre les trois sommets du triangle : l'orientation de la surface, les coordonnées de texture, la position. Il lit des textures, calcule la lumière reçue, et rend une couleur. Il est écrit par les auteurs du jeu, puis traduit par le pilote dans les instructions du GPU.",
+    "Les pixels arrivent par carrés de 2 × 2, et huit carrés remplissent un warp de 32 fils. Le carré sert à mesurer des différences : en comparant la coordonnée de texture d'un pixel à celle de son voisin, le GPU sait si la texture est vue de près ou de loin, et choisit le bon niveau de détail. Si un seul pixel du carré est dans le triangle, les trois autres sont calculés quand même, puis jetés.",
+    "Le programme peut rendre une couleur finale, ou plusieurs valeurs à la fois. Beaucoup de moteurs écrivent d'abord la matière, l'orientation et la profondeur dans plusieurs images, puis calculent l'éclairage plus tard, une seule fois par pixel visible. Cette seconde étape passe souvent par un programme de calcul général, sans triangle ni rastériseur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre pixel rejoint un warp avec 31 autres. Son programme lit la couleur de la peau, 0,8, la multiplie par la lumière, 0,5, ajoute l'ambiante, 0,1, et rend 0,5. Les 500 000 pixels demandent au moins 15 625 warps, soit environ 186 par SM.",
+   "avoid": "C'est souvent le poste le plus cher d'une image, et il grandit avec la définition : passer de 2 560 × 1 440 à 3 840 × 2 160 multiplie les pixels par 2,25. Les petits triangles gaspillent des voies, à cause des pixels calculés puis jetés.",
+   "inside": [
+    "Valeurs interpolées entre les sommets",
+    "Lectures de textures",
+    "Calcul de la lumière",
+    "Différences entre voisins du carré 2 × 2",
+    "Abandon éventuel du pixel",
+    "Une ou plusieurs couleurs en sortie"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur du programme",
+     "v": "≈ quelques dizaines à plusieurs centaines d'instructions"
+    },
+    {
+     "k": "Warps de notre appel",
+     "v": "15 625 au moins, ≈ 186 par SM"
+    },
+    {
+     "k": "Budget théorique",
+     "v": "≈ 127 000 opérations par pixel et par image, sur RTX 5080 en 2 560 × 1 440 à 120 Hz"
+    },
+    {
+     "k": "Pixels calculés pour rien",
+     "v": "jusqu'à 3 sur 4 avec des triangles d'un pixel"
+    }
+   ],
+   "links": [
+    "rasterizer",
+    "depth-test",
+    "warp",
+    "texture-unit",
+    "rop",
+    "sm"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "Shaders en HLSL (Direct3D), GLSL (Vulkan, OpenGL), Metal Shading Language",
+    "Shadertoy : des scènes entières écrites dans un seul shader de pixels",
+    "Rendu différé, dans Unreal Engine et beaucoup de moteurs",
+    "Variable Rate Shading : une couleur pour plusieurs pixels, là où l'œil ne le voit pas"
+   ],
+   "myth": "« Chaque pixel est calculé une fois par image » → un même pixel peut l'être plusieurs fois (objets superposés, transparence, effets successifs), ou pas du tout quand un réseau de neurones agrandit une image plus petite.",
+   "further": [
+    "Akenine-Möller et al., « Real-Time Rendering », 4e édition",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », partie sur les pixels",
+    "Patricio Gonzalez Vivo et Jen Lowe, « The Book of Shaders »"
+   ]
   },
   {
    "id": "rop",
    "family": "pipeline",
    "name": "Unité de sortie (ROP)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui pose la couleur calculée dans l'image, en la mélangeant si besoin avec ce qui s'y trouve.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le shader rend une couleur, mais n'écrit pas lui-même dans l'image. Il la confie à une unité de sortie, un circuit fixe. Celle-ci fait la dernière vérification de profondeur si elle n'a pas pu être faite plus tôt, convertit la couleur au format de l'image, puis l'écrit. Pour une matière transparente, elle lit d'abord la couleur déjà présente et calcule un mélange : une part de la nouvelle, le reste de l'ancienne.",
+    "L'ordre compte. Des milliers de warps finissent dans le désordre, mais deux vitres superposées doivent se mélanger dans l'ordre où le jeu les a dessinées. Le GPU garde donc la trace de l'ordre des triangles et le rétablit ici, pixel par pixel. Chaque portion de l'écran est toujours traitée par le même groupe d'unités, ce qui évite d'avoir à se coordonner à travers toute la puce.",
+    "Avant de partir vers le L2, les pixels sont compressés sans perte, par petits blocs : une couleur de référence et des écarts, souvent faibles entre voisins. La place réservée en mémoire reste la même, mais il y a moins d'octets à transporter. Depuis Ampere, NVIDIA range ces unités dans les GPC ; elles étaient auparavant liées aux contrôleurs mémoire."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La couleur 0,5 de notre pixel arrive ici au retour du SM. La peau est opaque : aucun mélange, la valeur remplace l'ancienne. À 112 pixels par cycle, les 500 000 pixels du personnage demandent au moins 4 500 cycles environ, soit moins de 2 µs.",
+   "avoid": "La fumée, le feu et la végétation empilent des dizaines de couches transparentes : chaque couche relit et réécrit l'image, et la bande passante mémoire sature. Les formats de couleur plus larges peuvent aussi réduire la cadence.",
+   "inside": [
+    "Vérification tardive de la profondeur",
+    "Remise en ordre des pixels",
+    "Circuit de mélange",
+    "Conversion vers le format de l'image",
+    "Compression sans perte des couleurs",
+    "Fusion des échantillons, pour l'anticrénelage MSAA"
+   ],
+   "numbers": [
+    {
+     "k": "Unités de sortie",
+     "v": "112 sur GeForce RTX 5080, 128 sur Radeon RX 9070 XT, 80 sur Intel Arc B580"
+    },
+    {
+     "k": "Débit maximal",
+     "v": "≈ 290 milliards de pixels par seconde sur RTX 5080"
+    },
+    {
+     "k": "Mélange courant",
+     "v": "part × nouvelle + (1 − part) × ancienne"
+    },
+    {
+     "k": "Taille d'un pixel écrit",
+     "v": "≈ 4 octets, 8 pour les images intermédiaires en HDR"
+    }
+   ],
+   "links": [
+    "pixel-shader",
+    "depth-test",
+    "framebuffer",
+    "l2-cache",
+    "gpc"
+   ],
+   "layers": [
+    "logic",
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Raster Operators des GPC de NVIDIA",
+    "Render Backends des Radeon d'AMD",
+    "Début 2025 : un petit nombre de GeForce RTX 50 vendues avec 8 unités de sortie en moins",
+    "GPU de téléphone : le mélange se fait dans une mémoire de tuile, sur la puce"
+   ],
+   "myth": "« Plus d'unités de sortie donne toujours plus d'images par seconde » → dans les jeux récents, le temps passe surtout dans les shaders et la mémoire ; ces unités limitent plutôt les scènes très transparentes ou les très hautes définitions.",
+   "further": [
+    "Porter et Duff, « Compositing Digital Images », SIGGRAPH 1984",
+    "NVIDIA, livre blanc « RTX Blackwell GPU Architecture »",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », partie sur les sorties"
+   ]
   },
   {
    "id": "sm",
    "family": "sm",
    "name": "Bloc de calcul (SM)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc qui exécute les programmes du GPU ; la puce en contient des dizaines, tous identiques.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un SM est ce qui ressemble le plus à un cœur de processeur dans un GPU : il lit des instructions, les décode, les exécute et possède ses propres caches. La différence est dans les proportions. Il garde plus de mille fils ouverts en même temps, sans prédicteur de branchement ni exécution dans le désordre à la manière d'un processeur, et consacre la place gagnée aux registres et aux unités de calcul.",
+    "Il est divisé en quatre partitions identiques. Chacune a son ordonnanceur, son petit cache d'instructions, 64 Ko de registres, 32 voies de calcul et une unité matricielle. Un warp est attribué à une partition et y reste jusqu'à la fin. Autour des quatre, des ressources sont partagées : 128 Ko de L1 et de mémoire partagée, quatre unités de texture, une unité de lancer de rayons.",
+    "Ce découpage simplifie le câblage : un ordonnanceur ne commande que des unités proches, sur des fils courts. Et il suffit de copier le bloc plus ou moins de fois pour faire toute une gamme de puces, puis de désactiver ceux qui ont un défaut. AMD appelle son équivalent Compute Unit, Intel Xe-core ; les tailles diffèrent, l'idée est la même."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le SM reçoit d'abord des warps de sommets, puis des warps de pixels. Le nôtre arrive dans une de ses quatre partitions. Il y lit la texture de la peau, fait sa multiplication-addition et repart vers l'unité de sortie.",
+   "avoid": "Un SM n'est rapide que si beaucoup de fils font la même chose. Un seul fil, ou un programme plein de décisions imprévisibles, y avance bien plus lentement que sur un cœur de processeur.",
+   "inside": [
+    "Quatre partitions, chacune avec un ordonnanceur",
+    "256 Ko de registres au total",
+    "128 voies de calcul",
+    "L1 et mémoire partagée de 128 Ko",
+    "Quatre unités de texture",
+    "Unité de lancer de rayons et unités matricielles"
+   ],
+   "numbers": [
+    {
+     "k": "SM par puce",
+     "v": "84 sur RTX 5080, 170 sur RTX 5090"
+    },
+    {
+     "k": "Fils gardés ouverts",
+     "v": "1 536 au plus par SM (Ampere, Ada, Blackwell grand public)"
+    },
+    {
+     "k": "Puissance de calcul",
+     "v": "≈ 670 milliards d'opérations FP32 par seconde et par SM à 2,6 GHz"
+    },
+    {
+     "k": "Mémoire interne",
+     "v": "256 Ko de registres et 128 Ko de L1"
+    }
+   ],
+   "links": [
+    "warp-scheduler",
+    "register-file",
+    "simt-lane",
+    "l1-cache",
+    "texture-unit",
+    "gpc"
+   ],
+   "xref": [
+    "hardware:gpu",
+    "hardware/cpu:core"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "NVIDIA GeForce RTX 5080 : 84 SM actifs",
+    "NVIDIA H100 (SXM) : 132 SM, avec 256 Ko de L1 chacun",
+    "AMD Radeon RX 9070 XT : 64 Compute Units",
+    "Intel Arc B580 : 20 Xe-cores"
+   ],
+   "myth": "« Un GPU a dix mille cœurs » → la RTX 5080 a 84 blocs qui décodent et exécutent des instructions ; les 10 752 « cœurs » de la fiche technique sont leurs voies de calcul.",
+   "further": [
+    "NVIDIA, livre blanc « RTX Blackwell GPU Architecture »",
+    "Lindholm et al., « NVIDIA Tesla: A Unified Graphics and Computing Architecture », IEEE Micro, 2008",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures », 2018"
+   ]
   },
   {
    "id": "warp",
    "family": "sm",
    "name": "Warp",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un groupe de 32 fils qui exécutent ensemble la même instruction, chacun sur ses propres données.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le programmeur écrit du code pour un seul fil : un pixel, un sommet, une case de tableau. Le matériel regroupe ces fils par 32 et les fait avancer d'un bloc. Une instruction est lue et décodée une seule fois pour tout le groupe, puis appliquée 32 fois. Le mot vient du métier à tisser, où il désigne la chaîne : les fils tendus en parallèle.",
+    "Un warp en attente se résume à peu de choses : l'endroit où il en est dans le programme, un masque de 32 bits qui dit quels fils sont actifs, et ses registres, 32 valeurs pour chaque nom de registre. Tout cela reste dans le SM du début à la fin. Il n'y a rien à sauvegarder quand un autre warp prend la main, ce qui rend le changement gratuit.",
+    "Les fils d'un warp gagnent à se ressembler. S'ils lisent des adresses voisines, leurs 32 demandes fusionnent en un ou deux accès au cache. S'ils prennent des chemins différents, le warp parcourt ces chemins l'un après l'autre. Depuis Volta, NVIDIA suit la position de chaque fil séparément, ce qui évite certains blocages, mais un warp n'exécute toujours qu'une instruction à la fois."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre pixel est l'un des 32 fils d'un warp, avec ses trois voisins de carré et sept autres carrés du personnage. À eux tous, les pixels de l'appel forment au moins 15 625 warps.",
+   "avoid": "Un warp n'est pas toujours plein : en bordure de triangle, une partie des fils travaille pour rien. Et il avance au rythme du plus lent : si un seul fil attend la mémoire, les 32 attendent.",
+   "inside": [
+    "32 fils et leur numéro",
+    "Position dans le programme",
+    "Masque des fils actifs",
+    "Une rangée de 32 valeurs par registre",
+    "Suivi des attentes en cours"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "32 fils chez NVIDIA ; 32 ou 64 chez AMD RDNA ; 16 ou 32 chez Intel Xe2"
+    },
+    {
+     "k": "Warps ouverts par SM",
+     "v": "48 au plus (Ampere, Ada, Blackwell grand public), 12 par partition"
+    },
+    {
+     "k": "Fils ouverts sur la puce",
+     "v": "≈ 129 000 au plus sur RTX 5080"
+    },
+    {
+     "k": "Un registre pour tout le warp",
+     "v": "128 octets"
+    }
+   ],
+   "links": [
+    "warp-scheduler",
+    "simt",
+    "register-file",
+    "divergence",
+    "pixel-shader",
+    "simt-lane"
+   ],
+   "xref": [
+    "hardware/cpu:smt",
+    "hardware/cpu:vector-unit"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "Warp de 32 fils, sur tous les GPU CUDA depuis 2006",
+    "Wavefront d'AMD : 64 fils sur GCN, 32 ou 64 sur RDNA",
+    "SIMD-group de 32 fils sur les GPU d'Apple",
+    "Subgroup : le nom commun dans Vulkan et OpenCL"
+   ],
+   "myth": "« Les fils d'un GPU sont comme ceux du système d'exploitation » → ils sont bien plus légers : créés et ordonnancés par le matériel, ils ne vivent souvent que quelques microsecondes et avancent par groupes de 32.",
+   "further": [
+    "NVIDIA, « CUDA C++ Programming Guide », chapitre sur l'implémentation matérielle",
+    "Lindholm et al., « NVIDIA Tesla: A Unified Graphics and Computing Architecture », IEEE Micro, 2008",
+    "Fung et al., « Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow », MICRO 2007"
+   ]
   },
   {
    "id": "warp-scheduler",
    "family": "sm",
    "name": "Ordonnanceur de warps",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui choisit, à chaque cycle, quel groupe de 32 fils avance.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque partition d'un SM a un ordonnanceur et une douzaine de places pour des warps. À chaque cycle, il regarde lesquels sont prêts : leur prochaine instruction est décodée, ses opérandes sont disponibles, l'unité demandée est libre. Il en choisit un et lance son instruction pour les 32 fils. Au cycle suivant, il peut en prendre un autre, sans aucun coût de changement.",
+    "Un processeur découvre les dépendances entre instructions pendant l'exécution, avec de grandes tables. Le GPU de NVIDIA laisse une grande partie de ce travail au compilateur. Pour un calcul de durée connue, celui-ci inscrit dans l'instruction le nombre de cycles à attendre. Pour une durée inconnue, comme une lecture en mémoire, il pose un marqueur, et le warp dort jusqu'à ce que le marqueur soit levé. Le circuit reste petit et sobre.",
+    "Les instructions d'un même warp partent donc dans l'ordre du programme. Le parallélisme vient du nombre de warps : pendant que l'un attend une texture, les onze autres remplissent les cycles vides. La règle exacte de choix n'est pas publiée. Les travaux de recherche en comparent plusieurs, comme rester sur le même warp tant qu'il peut avancer, puis passer au plus ancien."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre warp demande la couleur de la peau, puis s'endort. L'ordonnanceur en fait avancer d'autres. Quand la texture arrive, le warp redevient prêt, et l'instruction `couleur × lumière + ambiante` part à l'un des cycles suivants.",
+   "avoid": "Si tous les warps attendent la mémoire en même temps, il n'y a plus rien à lancer et la partition tourne à vide. C'est ce qui arrive quand un shader lit beaucoup de données dispersées, ou prend tant de registres que peu de warps tiennent.",
+   "inside": [
+    "Une douzaine d'emplacements de warps",
+    "Tampons d'instructions décodées",
+    "Compteurs d'attente et marqueurs de dépendance",
+    "Logique de choix du warp prêt",
+    "Envoi vers les voies, la mémoire ou les textures"
+   ],
+   "numbers": [
+    {
+     "k": "Ordonnanceurs",
+     "v": "4 par SM, 336 sur RTX 5080"
+    },
+    {
+     "k": "Cadence",
+     "v": "1 instruction par cycle chacun, pour 32 fils"
+    },
+    {
+     "k": "Warps suivis",
+     "v": "12 par partition (Blackwell), 16 par unité SIMD (AMD RDNA 4)"
+    },
+    {
+     "k": "Attente à couvrir",
+     "v": "≈ 330 ns jusqu'à la GDDR7, ≈ 880 cycles (mesuré sur GB203)"
+    }
+   ],
+   "links": [
+    "warp",
+    "latency-hiding",
+    "register-file",
+    "sm",
+    "simt-lane",
+    "shader-compiler"
+   ],
+   "xref": [
+    "hardware/cpu:scheduler",
+    "hardware/cpu:out-of-order"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Les quatre ordonnanceurs d'un SM, depuis Volta et Turing",
+    "Ordonnanceurs des unités SIMD d'AMD RDNA 4, 16 places chacun",
+    "NVIDIA Nsight Graphics et Nsight Compute : montrent pourquoi les warps attendent",
+    "GPGPU-Sim et Accel-Sim : simulateurs où l'on compare les règles de choix"
+   ],
+   "myth": "« Le GPU répartit les fils comme le fait un système d'exploitation » → le choix est refait par un circuit à chaque cycle, moins d'une nanoseconde, sans logiciel et sans rien sauvegarder.",
+   "further": [
+    "Rogers, O'Connor et Aamodt, « Cache-Conscious Wavefront Scheduling », MICRO 2012",
+    "Jia et al., « Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking », 2018",
+    "Chips and Cheese, « Blackwell: Nvidia's Massive GPU », 2025"
+   ]
   },
   {
    "id": "register-file",
    "family": "sm",
    "name": "Fichier de registres",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La mémoire la plus proche des unités de calcul, où chaque fil garde les nombres sur lesquels il travaille.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un calcul ne lit pas la mémoire : il lit des registres. Dans un GPU, chaque fil ouvert garde les siens en permanence, ce qui en demande énormément. Un SM en possède 256 Ko, répartis en quatre blocs de 64 Ko, un par partition. Un registre y est stocké comme une rangée de 32 valeurs de 32 bits, une par fil du warp, soit 128 octets lus d'un coup.",
+    "Une multiplication-addition a besoin de trois opérandes à la fois. Une mémoire capable de servir trois lectures quelconques par cycle serait très grosse. Le fichier de registres est donc fait de plusieurs bancs de SRAM plus simples, qui servent chacun une rangée à la fois. De petits tampons rassemblent les opérandes, et le compilateur choisit les numéros de registres pour éviter que deux d'entre eux tombent dans le même banc. Un opérande réutilisé aussitôt peut rester dans un petit cache, ce qui économise une lecture.",
+    "L'espace est partagé entre les warps au moment de leur lancement, selon ce que le compilateur a compté. Un shader qui demande 40 registres par fil laisse tenir les 48 warps du SM. S'il en demande 80, il n'en tient plus que la moitié environ, et il reste moins de warps pour couvrir les attentes. Au-delà de 255, les valeurs en trop débordent vers la mémoire."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'instruction de notre warp lit trois rangées, la peau, la lumière et l'ambiante : 3 × 128 = 384 octets. Le résultat, dont le 0,5 de notre pixel, est écrit dans une quatrième rangée.",
+   "avoid": "Déplacer ces octets coûte de l'énergie, parfois autant que le calcul lui-même. Et un shader trop gourmand en registres ralentit sans que rien ne l'indique : le code est correct, mais il n'y a plus assez de warps ouverts.",
+   "inside": [
+    "Quatre blocs de 64 Ko, un par partition",
+    "Bancs de SRAM",
+    "Rangées de 32 × 32 bits",
+    "Tampons qui rassemblent les opérandes",
+    "Petit cache des opérandes réutilisés",
+    "Registres uniformes, communs à tout le warp"
+   ],
+   "numbers": [
+    {
+     "k": "Taille par SM",
+     "v": "256 Ko, soit 65 536 registres de 32 bits"
+    },
+    {
+     "k": "Total sur la puce",
+     "v": "≈ 21 Mo sur RTX 5080"
+    },
+    {
+     "k": "Registres par fil",
+     "v": "255 au plus ; ≈ 40 si les 48 warps sont ouverts"
+    },
+    {
+     "k": "Comparaison",
+     "v": "≈ 24 Ko de registres vectoriels dans un cœur AMD Zen 5"
+    }
+   ],
+   "links": [
+    "warp",
+    "warp-scheduler",
+    "simt-lane",
+    "sm",
+    "l1-cache",
+    "fma"
+   ],
+   "xref": [
+    "hardware/cpu:register-file",
+    "hardware/cpu:sram-cell",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA Blackwell : 64 Ko par partition",
+    "AMD Radeon RX 9070 XT : 192 Ko par unité SIMD, deux par Compute Unit",
+    "AMD RDNA 4 : attribution dynamique des registres pendant l'exécution, pour certains shaders de calcul",
+    "Apple M3 et A17 Pro : Dynamic Caching, qui ajuste la mémoire locale à l'usage réel"
+   ],
+   "myth": "« Le GPU a peu de mémoire rapide, contrairement au processeur » → additionnés, les registres d'une RTX 5080 pèsent ≈ 21 Mo, plus que ses caches L1 ; mais cela ne fait qu'environ 170 octets par fil quand tous les warps sont ouverts.",
+   "further": [
+    "Gebhart et al., « Energy-efficient Mechanisms for Managing Thread Context in Throughput Processors », ISCA 2011",
+    "Chips and Cheese, « Dynamic Register Allocation on AMD's RDNA 4 GPU Architecture », 2025",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures », 2018"
+   ]
   },
   {
    "id": "simt-lane",
    "family": "sm",
    "name": "Voie de calcul",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une unité de calcul élémentaire, qui fait une opération par cycle pour un seul fil ; la publicité l'appelle un « cœur ».",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une voie est un petit chemin de calcul : trois nombres de 32 bits entrent, un résultat sort. Elle contient surtout une unité de multiplication-addition en virgule flottante, et de quoi traiter les nombres entiers, les comparaisons et les opérations sur les bits. Elle ne lit pas d'instructions et ne décide de rien. L'ordonnanceur de sa partition envoie le même ordre à 32 voies côte à côte.",
+    "Chaque voie travaille pour un fil du warp et utilise sa colonne du fichier de registres. Un bit du masque lui dit si elle participe. S'il est à zéro, elle ne fait rien pendant ce cycle et ne modifie pas ses registres. C'est ainsi que des fils partageant la même instruction peuvent suivre des chemins différents dans le programme.",
+    "L'unité est découpée en étages : une opération prend environ quatre cycles, mais une nouvelle peut entrer à chaque cycle. Les fonctions plus rares, comme l'inverse, la racine carrée ou le sinus, passent par des unités spécialisées moins nombreuses, avec un débit plus faible. Les nombres sur 64 bits sont eux aussi bien plus lents sur les cartes grand public."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre pixel occupe une voie parmi 32. Elle reçoit 0,8, 0,5 et 0,1, et rend 0,5 environ quatre cycles plus tard. Ses voisines font la même opération, au même moment, avec les nombres de leurs propres pixels.",
+   "avoid": "Le chiffre de puissance affiché suppose que chaque voie fait une multiplication-addition à chaque cycle. Les attentes de mémoire, les branches et les warps incomplets en font perdre une bonne part dans un vrai jeu.",
+   "inside": [
+    "Unité FMA sur 32 bits",
+    "Unité pour les entiers et les bits",
+    "Comparaisons et sélection",
+    "Bit d'activation, venu du masque",
+    "Accès à sa colonne de registres"
+   ],
+   "numbers": [
+    {
+     "k": "Voies",
+     "v": "10 752 sur RTX 5080, 128 par SM"
+    },
+    {
+     "k": "Débit d'une voie",
+     "v": "1 multiplication-addition par cycle, soit ≈ 5,2 milliards d'opérations par seconde"
+    },
+    {
+     "k": "Latence",
+     "v": "≈ 4 cycles, soit ≈ 1,5 ns à 2,6 GHz"
+    },
+    {
+     "k": "Total théorique",
+     "v": "≈ 56 000 milliards d'opérations FP32 par seconde"
+    }
+   ],
+   "links": [
+    "simt",
+    "fma",
+    "floating-point",
+    "register-file",
+    "sm",
+    "divergence"
+   ],
+   "xref": [
+    "hardware/cpu:alu",
+    "hardware/cpu:vector-unit"
+   ],
+   "layers": [
+    "logic",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "« CUDA cores » de NVIDIA : 10 752 sur RTX 5080, 21 760 sur RTX 5090",
+    "« Stream processors » d'AMD : 4 096 sur Radeon RX 9070 XT",
+    "Moteurs vectoriels d'Intel Xe2 : 16 voies chacun",
+    "Voies AVX-512 d'un processeur : 16 nombres de 32 bits par instruction"
+   ],
+   "myth": "« Une voie est un petit processeur » → elle n'a ni lecture d'instructions, ni cache, ni indépendance ; comparer 10 752 voies à 8 cœurs de processeur revient à comparer des calculatrices à des bureaux entiers.",
+   "further": [
+    "NVIDIA, « CUDA C++ Programming Guide », chapitre sur l'implémentation matérielle",
+    "NVIDIA, livre blanc « RTX Blackwell GPU Architecture »",
+    "Hennessy et Patterson, « Computer Architecture: A Quantitative Approach », chapitre 4"
+   ]
   },
   {
    "id": "texture-unit",
    "family": "sm",
    "name": "Unité de texture",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui va lire une image plaquée sur un objet et en rend la couleur au bon endroit et à la bonne finesse.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le shader ne demande pas une adresse, mais un point de l'image, par exemple à 37,2 % de la largeur et 81 % de la hauteur. L'unité de texture fait tout le reste en circuit fixe. Elle choisit la version de l'image à lire, car une texture est stockée en plusieurs tailles, chacune deux fois plus petite que la précédente. Elle convertit ensuite le point en adresses, en tenant compte des bords.",
+    "Le point tombe rarement au centre d'un texel, le nom d'un pixel de texture. L'unité lit donc les quatre plus proches et les mélange selon leur distance : c'est le filtrage bilinéaire. Pour passer en douceur d'une taille à l'autre, elle en mélange huit, dans deux versions. Pour une surface vue de biais, comme un sol, elle répète l'opération plusieurs fois le long de la direction étirée : c'est le filtrage anisotrope.",
+    "Les textures restent compressées en mémoire, par blocs de 4 × 4 texels d'une taille fixe. L'unité peut ainsi calculer directement où se trouve un bloc et ne décoder que celui-là. Les texels voisins sur l'image sont aussi rangés près les uns des autres en mémoire, dans les deux directions, pour qu'une même ligne de cache serve à plusieurs pixels."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre pixel demande la couleur de la peau à un point précis. L'unité lit quatre texels, les décompresse, les mélange et rend 0,8 au registre. Pour les 32 fils du warp, les quatre unités du SM y passent environ huit cycles, si tout est dans le cache.",
+   "avoid": "Une lecture dont l'adresse dépend du résultat d'une autre lecture enchaîne deux attentes. Et un filtrage anisotrope poussé peut demander plusieurs dizaines de texels pour un seul pixel. Le mélange se fait avec des poids peu précis, suffisants pour une image, pas toujours pour un calcul scientifique.",
+   "inside": [
+    "Choix du niveau de détail",
+    "Calcul des adresses et gestion des bords",
+    "Lecture dans le cache L1",
+    "Décompression des blocs",
+    "Filtre : mélange pondéré des texels",
+    "Conversion des couleurs vers des nombres à virgule"
+   ],
+   "numbers": [
+    {
+     "k": "Unités",
+     "v": "4 par SM, 336 sur RTX 5080"
+    },
+    {
+     "k": "Débit maximal",
+     "v": "≈ 880 milliards de lectures filtrées par seconde sur RTX 5080"
+    },
+    {
+     "k": "Texels par lecture",
+     "v": "4 en bilinéaire, 8 en trilinéaire, jusqu'à 128 en anisotrope 16×"
+    },
+    {
+     "k": "Texture compressée",
+     "v": "0,5 à 1 octet par texel (BC1, BC7), contre 4 sans compression"
+    }
+   ],
+   "links": [
+    "l1-cache",
+    "pixel-shader",
+    "sm",
+    "latency-hiding",
+    "l2-cache",
+    "gddr7"
+   ],
+   "layers": [
+    "logic",
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Formats BC1 à BC7 sur PC, ASTC sur téléphone",
+    "Réglage « filtrage anisotrope 16× » dans les options des jeux",
+    "AMD Radeon RX 9070 XT : 256 unités de texture",
+    "Neural Texture Compression de NVIDIA : décompression par un petit réseau de neurones"
+   ],
+   "myth": "« Des textures plus fines ralentissent toujours le jeu » → tant qu'elles tiennent dans la mémoire de la carte, le coût par pixel change peu, car l'unité choisit la taille adaptée ; la chute arrive quand la mémoire déborde.",
+   "further": [
+    "Lance Williams, « Pyramidal Parametrics », SIGGRAPH 1983",
+    "Fabian Giesen, « A trip through the Graphics Pipeline 2011 », partie sur les textures",
+    "Akenine-Möller et al., « Real-Time Rendering », 4e édition, chapitre sur les textures"
+   ]
   },
   {
    "id": "l1-cache",
    "family": "sm",
    "name": "Cache L1 et mémoire partagée",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La mémoire rapide de chaque SM : elle garde les données récentes et sert aussi d'espace de travail commun à ses fils.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque SM possède un bloc de SRAM de 128 Ko, utilisé de deux façons. Une partie fonctionne en cache : elle garde automatiquement les textures et les données lues récemment. L'autre est une mémoire partagée, que le programme remplit et lit lui-même, à des adresses qu'il choisit. Un programme de calcul fixe la part partagée dont il a besoin ; le reste sert de cache.",
+    "Quand un warp lit la mémoire, ses 32 adresses passent d'abord par un circuit qui réunit celles qui tombent dans la même ligne de 128 octets. Des adresses voisines coûtent un seul accès ; des adresses dispersées peuvent en coûter 32. Le cache compare ensuite les étiquettes. Si la donnée est là, elle repart vers les registres. Sinon, la demande traverse le réseau vers le L2, et le warp attend pendant que d'autres avancent.",
+    "Son but diffère de celui du L1 d'un processeur. Il est lent à répondre, 30 à 40 cycles, mais large, et il évite surtout que des centaines de fils voisins redemandent la même donnée au L2. Il n'est pas non plus tenu à jour automatiquement avec ceux des autres SM : un programme qui partage des données entre SM doit le demander par des instructions de synchronisation."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les quatre texels de la peau sont cherchés ici en premier. Les pixels voisins du personnage lisent presque les mêmes : le premier warp paie le voyage, les suivants trouvent souvent la donnée sur place.",
+   "avoid": "Partagé entre 1 536 fils, il ne laisse qu'environ 85 octets à chacun : il ne peut pas garder longtemps les données d'un fil. Des lectures dispersées le rendent presque inutile.",
+   "inside": [
+    "128 Ko de SRAM, en plusieurs bancs",
+    "Circuit qui réunit les adresses d'un warp",
+    "Étiquettes et lignes de 128 octets",
+    "Part réservée à la mémoire partagée",
+    "File des demandes en attente vers le L2"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "128 Ko par SM (GeForce RTX 50), 256 Ko (H100)"
+    },
+    {
+     "k": "Débit",
+     "v": "≈ 128 octets par cycle et par SM, ≈ 28 To/s sur toute une RTX 5080"
+    },
+    {
+     "k": "Mémoire partagée",
+     "v": "≈ 100 Ko au plus par SM sur GeForce RTX 50"
+    },
+    {
+     "k": "Si la donnée est absente",
+     "v": "≈ 130 ns jusqu'au L2 (mesuré sur Blackwell)"
+    }
+   ],
+   "links": [
+    "l2-cache",
+    "texture-unit",
+    "register-file",
+    "sm",
+    "latency-hiding",
+    "crossbar"
+   ],
+   "xref": [
+    "hardware/cpu:l1",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA Turing (2018) : premières GeForce à réunir L1, textures et mémoire partagée dans un seul bloc",
+    "AMD RDNA 4 : cache L0 de 32 Ko par Compute Unit, et mémoire partagée séparée",
+    "Intel Arc B580 : 256 Ko par Xe-core",
+    "`__shared__` en CUDA, `groupshared` en HLSL : la part gérée par le programme"
+   ],
+   "myth": "« Un cache L1 est toujours presque instantané » → dans un processeur, il répond en 4 ou 5 cycles ; dans un GPU, il en faut plusieurs dizaines, et c'est le nombre de warps ouverts qui masque l'attente.",
+   "further": [
+    "NVIDIA, « CUDA C++ Programming Guide », mémoire partagée et « Compute Capabilities »",
+    "Chips and Cheese, « Blackwell: Nvidia's Massive GPU », 2025",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures », 2018"
+   ]
   },
   {
    "id": "ray-core",
    "family": "sm",
    "name": "Unité de lancer de rayons",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un circuit spécialisé qui répond très vite à une seule question : parmi des millions de triangles, lequel ce rayon de lumière touche-t-il en premier ?",
    "what": [
-    "Fiche en cours d'écriture."
+    "Tester un rayon contre chaque triangle d'une scène serait bien trop long. Les triangles sont donc rangés d'avance dans un arbre de boîtes, le BVH : une grande boîte contient toute la scène, elle en contient de plus petites, et ainsi de suite jusqu'à des paquets de quelques triangles. Si le rayon rate une boîte, tout ce qu'elle contient est éliminé d'un coup.",
+    "L'unité parcourt cet arbre seule. Elle lit un nœud en mémoire, compare le rayon aux boîtes filles, empile celles qui restent à visiter et descend dans la plus proche. Arrivée aux triangles, un second circuit calcule le point d'impact exact. Le shader, lui, a seulement donné l'origine et la direction du rayon ; il récupère le numéro du triangle, la distance et la position dans le triangle, puis calcule la couleur sur les voies ordinaires.",
+    "Le même parcours écrit en shader prendrait des milliers d'instructions par rayon, avec des branches imprévisibles et des lectures dispersées : tout ce qu'un warp supporte mal. Le circuit fixe garde ce désordre pour lui. Le BVH, de son côté, est construit et mis à jour par des programmes de calcul du GPU, à chaque image pour les objets qui bougent."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre pixel n'en a pas besoin : son triangle a été trouvé par le rastériseur. Le jeu peut s'en servir ensuite pour un reflet exact ou une ombre : à raison d'un rayon par pixel, une image de 2 560 × 1 440 demande déjà 3,7 millions de rayons.",
+   "avoid": "Des rayons qui partent dans tous les sens lisent des nœuds éloignés en mémoire et touchent des matières différentes : caches peu efficaces, warps qui divergent. Le BVH occupe aussi de la mémoire, souvent des centaines de mégaoctets. Avec peu de rayons par pixel, l'image est bruitée et doit être filtrée, souvent par un réseau de neurones.",
+   "inside": [
+    "Circuit de test rayon contre boîte",
+    "Circuit de test rayon contre triangle",
+    "Logique de parcours et pile des nœuds à visiter",
+    "Lecture des nœuds du BVH à travers les caches",
+    "Test de transparence simple sans repasser par un shader (Ada et Blackwell)"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre",
+     "v": "84 sur une GeForce RTX 5080, une par SM"
+    },
+    {
+     "k": "Débit sur Blackwell",
+     "v": "≈ 2 × plus de tests de triangles par unité que sur Ada, selon NVIDIA"
+    },
+    {
+     "k": "Débit sur RDNA 4",
+     "v": "≈ 8 tests de boîtes ou 2 de triangles par cycle et par unité"
+    },
+    {
+     "k": "Un rayon par pixel, en 2 560 × 1 440 à 120 Hz",
+     "v": "≈ 440 millions de rayons par seconde"
+    }
+   ],
+   "links": [
+    "sm",
+    "tensor-core",
+    "simt-lane",
+    "divergence",
+    "l1-cache",
+    "pixel-shader"
+   ],
+   "xref": [
+    "hardware:gpu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "NVIDIA Turing (2018) : premières unités de ce type dans une GeForce",
+    "NVIDIA Blackwell : circuits dédiés aux grappes de triangles et aux cheveux",
+    "AMD RDNA 4 : deux moteurs d'intersection par unité",
+    "Apple M3 : premier GPU d'Apple pour Mac à lancer des rayons en matériel"
+   ],
+   "myth": "« Cette unité calcule les reflets et les ombres » → elle dit seulement quel triangle est touché et où. La couleur, la lumière et le filtrage du bruit restent à la charge des shaders et des unités matricielles.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture » (livre blanc)",
+    "Aila et Laine, « Understanding the Efficiency of Ray Traversal on GPUs »",
+    "Pharr, Jakob et Humphreys, « Physically Based Rendering »"
+   ]
   },
   {
    "id": "tensor-core",
    "family": "sm",
    "name": "Unité matricielle",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un circuit qui multiplie d'un seul coup deux petits blocs de nombres, l'opération qui occupe presque tout le temps d'un réseau de neurones.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un réseau de neurones passe l'essentiel de son temps à multiplier des matrices : chaque nombre du résultat est une somme de produits, une ligne de la première matrice contre une colonne de la seconde. Sur les voies ordinaires, chaque produit demande une instruction, trois lectures de registres et une écriture. Une unité matricielle lit deux petites tuiles de nombres et enchaîne tous les produits et toutes les sommes à l'intérieur du circuit.",
+    "L'économie vient de là. Une valeur lue une fois dans les registres sert à plusieurs multiplieurs, et les sommes intermédiaires ne ressortent pas. Il y a une unité par partition du SM, donc quatre par SM. Elle reçoit ses instructions du même ordonnanceur et ses nombres du même fichier de registres que les 32 voies voisines.",
+    "L'autre levier est la précision. Un réseau tolère des nombres grossiers, sur 16, 8 ou même 4 bits. Or la surface d'un multiplieur croît à peu près comme le carré du nombre de bits de la mantisse : plus les nombres sont courts, plus on en loge. Les produits sont courts, mais on les additionne dans un format plus large, sinon les erreurs d'arrondi s'accumuleraient."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le calcul de notre pixel passe par une voie ordinaire. L'unité matricielle peut servir après lui : le jeu calcule l'image en plus petit, puis un réseau de neurones l'agrandit en 2 560 × 1 440 en s'aidant des images précédentes.",
+   "avoid": "Elle ne sait faire que cela : un shader classique la laisse inactive. Il faut du code écrit pour elle, des matrices assez grandes et une mémoire qui suit ; pour un grand modèle de langage, c'est souvent la bande passante qui limite. Les débits annoncés sont souvent donnés en 4 bits et avec la moitié des poids à zéro.",
+   "inside": [
+    "Grille de petits multiplieurs",
+    "Arbres d'additionneurs qui font les sommes de produits",
+    "Accumulateurs dans un format plus large",
+    "Décodeurs de formats : FP16, BF16, FP8, FP4, INT8",
+    "Accès au fichier de registres de la partition"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre",
+     "v": "336 sur une GeForce RTX 5080, quatre par SM"
+    },
+    {
+     "k": "Débit en FP16 (RTX 5080)",
+     "v": "≈ 225 000 milliards d'opérations par seconde, 4 fois celui des voies en FP32"
+    },
+    {
+     "k": "Débit en FP4 (RTX 5080)",
+     "v": "≈ 900 000 milliards d'opérations par seconde ; ≈ 1 800 TOPS annoncés en comptant les zéros sautés"
+    },
+    {
+     "k": "Par unité et par cycle (Blackwell)",
+     "v": "≈ 128 multiplications-additions en FP16, ≈ 512 en FP4"
+    }
+   ],
+   "links": [
+    "sm",
+    "ray-core",
+    "simt-lane",
+    "fma",
+    "floating-point",
+    "register-file"
+   ],
+   "xref": [
+    "hardware:npu",
+    "hardware/cpu:vector-unit"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "NVIDIA Volta (2017) : première génération, pour les centres de données",
+    "GeForce RTX : DLSS s'exécute sur ces unités",
+    "AMD RDNA 4 : calcul matriciel dans chaque bloc, utilisé par FSR 4",
+    "Apple M5 : un accélérateur neuronal dans chaque cœur du GPU"
+   ],
+   "myth": "« Un GPU fait de l'IA grâce à ces seules unités » → les voies ordinaires font aussi tourner un réseau, plus lentement, et la vitesse de la mémoire compte souvent autant que le nombre de multiplieurs.",
+   "further": [
+    "NVIDIA, « NVIDIA RTX Blackwell GPU Architecture » (livre blanc)",
+    "Jouppi et al., « In-Datacenter Performance Analysis of a Tensor Processing Unit »",
+    "Micikevicius et al., « FP8 Formats for Deep Learning »"
+   ]
   },
   {
    "id": "simt",
    "family": "ideas",
    "name": "Une instruction, 32 fils",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le principe de base d'un GPU : on écrit un programme pour un seul pixel, et la puce l'exécute pour 32 pixels à la fois, avec une seule instruction pour tous.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Lire une instruction, la décoder et décider du moment de la lancer coûte souvent plus d'énergie que le calcul lui-même. Le GPU partage donc ce travail : un seul décodeur et un seul ordonnanceur commandent 32 voies de calcul. Chaque voie applique l'instruction à ses propres registres, donc aux valeurs de son propre pixel.",
+    "Un processeur a une idée proche, ses instructions vectorielles, mais le vecteur y est visible : le programme manipule des registres de 8 ou 16 nombres. Ici, le programmeur écrit du code pour un fil isolé, avec ses variables, ses « si » et ses adresses. Le regroupement en paquets de 32 est l'affaire du matériel et du compilateur. Un masque de 32 bits indique à chaque instant quelles voies sont actives, ce qui permet aux fils de prendre des chemins différents.",
+    "Chaque fil peut aussi lire à sa propre adresse. Une seule instruction de lecture produit alors jusqu'à 32 adresses, que le circuit mémoire regroupe quand elles tombent dans la même ligne de cache. Si tous les fils lisent des données voisines, un ou deux accès suffisent ; s'ils sont dispersés, il en faut jusqu'à 32."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'instruction `couleur × lumière + ambiante` est décodée une fois et produit 32 résultats, un par pixel du warp. Pour les 500 000 pixels du personnage, le GPU la lance donc environ 15 625 fois au lieu de 500 000.",
+   "avoid": "Le gain suppose que les 32 fils fassent la même chose, sur des données proches. Des branches différentes ou des adresses dispersées font retomber le rendement. Un programme qui n'a qu'un seul fil n'utilise qu'une voie sur 32.",
+   "inside": [
+    "Un compteur d'instructions pour le warp, complété par un état par fil depuis Volta",
+    "Masque des voies actives, 1 bit par fil",
+    "Décodeur et ordonnanceur partagés",
+    "32 voies avec leurs propres registres",
+    "Regroupement des adresses à la sortie"
+   ],
+   "numbers": [
+    {
+     "k": "Fils par instruction",
+     "v": "32 chez NVIDIA et Apple, 32 ou 64 chez AMD (RDNA)"
+    },
+    {
+     "k": "Warps pour notre dessin",
+     "v": "≈ 15 625 au minimum pour 500 000 pixels"
+    },
+    {
+     "k": "Fils en vol sur une RTX 5080",
+     "v": "≈ 130 000 au maximum, avec 48 warps par SM"
+    }
+   ],
+   "links": [
+    "warp",
+    "simt-lane",
+    "divergence",
+    "warp-scheduler",
+    "latency-hiding",
+    "sm"
+   ],
+   "xref": [
+    "hardware/cpu:vector-unit",
+    "hardware/cpu:smt"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "CUDA : une fonction écrite pour un fil, lancée sur des millions",
+    "AMD RDNA : le même principe, sous le nom de wavefront",
+    "Apple : groupes de 32 fils, appelés SIMD-groups dans Metal",
+    "Shaders de Vulkan et Direct3D : écrits pour un seul pixel ou un seul sommet"
+   ],
+   "myth": "« Un GPU de 10 752 cœurs exécute 10 752 programmes différents » → les voies avancent par groupes de 32 sous la même instruction : la puce choisit au plus 336 instructions par cycle, quatre par SM.",
+   "further": [
+    "Lindholm et al., « NVIDIA Tesla: A Unified Graphics and Computing Architecture »",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures »",
+    "NVIDIA, « CUDA C++ Programming Guide »"
+   ]
   },
   {
    "id": "divergence",
    "family": "ideas",
    "name": "Divergence",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Ce qui arrive quand les 32 fils d'un groupe ne sont pas d'accord sur le chemin à prendre : le GPU parcourt les deux chemins, l'un après l'autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un « si » dans un shader pose une question à 32 fils à la fois. S'ils répondent tous pareil, le warp prend une seule branche et rien n'est perdu. S'ils répondent différemment, le SM exécute la première branche avec un masque qui éteint les fils non concernés, puis la seconde avec le masque inverse. Une voie éteinte n'écrit aucun résultat, mais son temps est perdu.",
+    "Les fils se retrouvent ensuite à un point de réunion que le compilateur a placé dans le code, en général juste après le « si ». Les boucles suivent la même règle : le warp tourne jusqu'à ce que le fil le plus long ait fini. Pour les « si » très courts, le compilateur supprime souvent le saut : il calcule les deux résultats et garde le bon.",
+    "La mémoire connaît une divergence du même genre. Si 32 fils lisent 32 adresses éloignées, l'instruction ne se termine que lorsque la plus lente des lectures est arrivée. Les moteurs récents attaquent le problème en amont : ils trient les fils pour regrouper ceux qui vont exécuter le même code. Le matériel aide à ce tri depuis la génération Ada chez NVIDIA, surtout pour le lancer de rayons."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Si la moitié des pixels de notre warp est à l'ombre, les 16 pixels éclairés passent d'abord, puis les 16 autres. Avec 20 instructions d'un côté et 10 de l'autre, tout le warp en paie 30.",
+   "avoid": "Peu de désaccord suffit. Si chaque fil a une chance sur dix, au hasard, de prendre la branche rare, ≈ 97 % des warps de 32 fils devront parcourir les deux. En pratique les voisins se ressemblent, et seuls les warps à cheval sur une frontière, comme le bord d'une ombre, paient ce prix.",
+   "inside": [
+    "Masque des voies actives",
+    "Point de réunion choisi par le compilateur",
+    "État gardé par fil pour reprendre au bon endroit",
+    "Exécution conditionnelle, sans saut, pour les branches courtes",
+    "Tri des fils avant l'exécution (Ada, Blackwell)"
+   ],
+   "numbers": [
+    {
+     "k": "Coût d'un « si » partagé",
+     "v": "≈ la somme des deux branches"
+    },
+    {
+     "k": "Pire cas",
+     "v": "1 voie utile sur 32, soit ≈ 3 % du débit"
+    },
+    {
+     "k": "Gain annoncé du tri des fils",
+     "v": "≈ 20 à 50 % sur un exemple de lancer de chemins de NVIDIA (Ada)"
+    }
+   ],
+   "links": [
+    "simt",
+    "warp",
+    "simt-lane",
+    "ray-core",
+    "shader-compiler",
+    "pixel-shader"
+   ],
+   "xref": [
+    "hardware/cpu:branch-predictor"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "Bord d'une ombre : un warp à cheval sur les deux zones",
+    "Lancer de rayons : des voisins qui touchent des matières différentes",
+    "Shader Execution Reordering de NVIDIA, depuis Ada",
+    "AMD RDNA : warps de 32 fils au lieu de 64 auparavant, donc moins de désaccords"
+   ],
+   "myth": "« Il ne faut jamais mettre de condition dans un shader » → une branche que tout le warp prend ensemble coûte très peu, et peut faire gagner beaucoup en évitant un calcul inutile.",
+   "further": [
+    "Fung et al., « Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow »",
+    "NVIDIA, « Shader Execution Reordering » (livre blanc)",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures »"
+   ]
   },
   {
    "id": "latency-hiding",
    "family": "ideas",
    "name": "Masquer l'attente",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'art de ne jamais attendre : quand un groupe de fils est bloqué par la mémoire, la puce en fait avancer un autre, et l'attente ne se voit plus.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une donnée qui vient de la GDDR7 met des centaines de cycles à arriver. Un processeur dépense beaucoup de silicium pour réduire cette attente ou la contourner : grands caches, prédiction, exécution dans le désordre. Un GPU l'accepte. Il garde des dizaines de warps ouverts dans chaque SM, et l'ordonnanceur passe à un autre dès que l'un d'eux est bloqué.",
+    "Ce changement est gratuit parce que rien n'est déplacé : les registres de tous les warps restent en place dans le fichier de registres. Un petit tableau note, pour chaque warp, quels registres attendent une donnée. Quand elle arrive, la ligne est effacée et le warp redevient candidat. Entre-temps, le warp avance quand même s'il a des instructions qui n'ont pas besoin de cette donnée.",
+    "Une règle simple dit combien de travail il faut en réserve : le débit multiplié par l'attente. À 960 Go/s et 300 ns, environ 290 Ko de lectures doivent être en route en permanence pour occuper la mémoire, soit plus de 2 000 lignes de 128 octets. Seul un travail très parallèle en fournit autant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La texture de la peau n'est ni dans le L1 ni dans le L2 : notre warp s'endort pour des centaines de cycles. Les autres warps du SM calculent leurs pixels pendant ce temps. Notre pixel n'est pas plus rapide, mais l'image entière l'est.",
+   "avoid": "Il faut assez de warps, donc assez de registres. À 40 registres par fil, 48 warps tiennent dans les 256 Ko d'un SM ; à 128, il n'en tient plus que 16, et l'attente réapparaît. Le procédé n'aide pas non plus si la bande passante est saturée, ni si le travail compte trop peu de fils.",
+   "inside": [
+    "Réserve de warps ouverts dans chaque partition",
+    "Tableau des registres en attente de donnée",
+    "Fichier de registres assez grand pour tous",
+    "Files des lectures en route dans le L1 et le L2",
+    "Choix d'un warp prêt à chaque cycle"
+   ],
+   "numbers": [
+    {
+     "k": "Attente jusqu'à la GDDR",
+     "v": "≈ 200 à 400 ns, soit ≈ 500 à 1 000 cycles à 2,6 GHz"
+    },
+    {
+     "k": "Warps ouverts par SM",
+     "v": "48 au maximum sur les GeForce d'Ampere à Blackwell"
+    },
+    {
+     "k": "Lectures en route pour occuper 960 Go/s",
+     "v": "≈ 290 Ko, pour une attente de 300 ns"
+    },
+    {
+     "k": "Coût d'un changement de warp",
+     "v": "≈ 0 cycle perdu"
+    }
+   ],
+   "links": [
+    "warp-scheduler",
+    "warp",
+    "register-file",
+    "gddr7",
+    "l1-cache",
+    "simt"
+   ],
+   "xref": [
+    "hardware/cpu:out-of-order",
+    "hardware/cpu:smt",
+    "hardware/ram:latency-bandwidth"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "NVIDIA Blackwell : 12 warps ouverts par partition du SM",
+    "AMD RDNA 2 et 3 : 16 groupes de fils par unité de calcul vectorielle",
+    "SMT d'un processeur : la même idée, avec 2 fils par cœur",
+    "Tera MTA (années 1990) : 128 fils par processeur, sans cache de données"
+   ],
+   "myth": "« La mémoire d'une carte graphique répond plus vite que la RAM » → elle débite beaucoup plus, mais une lecture isolée y prend en général plus de temps. Le GPU s'en sort en ayant toujours autre chose à faire.",
+   "further": [
+    "Garland et Kirk, « Understanding Throughput-Oriented Architectures »",
+    "Aamodt, Fung et Rogers, « General-Purpose Graphics Processor Architectures »",
+    "Chips and Cheese, mesures de latence mémoire des GPU"
+   ]
   },
   {
    "id": "shader-compiler",
    "family": "ideas",
    "name": "Pilote et compilateur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le logiciel qui traduit les petits programmes d'un jeu dans la langue exacte du GPU installé, et qui parle à la carte à sa place.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Il n'existe pas de langue commune à tous les GPU : chaque marque a la sienne, et elle change d'une génération à l'autre. Le jeu livre donc ses shaders dans un format intermédiaire, indépendant de la carte : SPIR-V pour Vulkan, DXIL pour Direct3D 12. Le pilote, écrit par le fabricant, contient un vrai compilateur qui finit la traduction sur le PC du joueur.",
+    "Ce compilateur fait un travail que le matériel ne refait pas. Il choisit quel registre porte quelle valeur, en essayant d'en utiliser peu pour laisser de la place à plus de warps. Il fusionne les multiplications et les additions en FMA, place les points de réunion après les « si » et mélange les instructions pour éloigner chaque lecture de son usage. Sur les puces NVIDIA, il écrit même dans l'instruction combien de cycles attendre avant la suivante, ce qui simplifie l'ordonnanceur.",
+    "Le reste du pilote gère la carte. Une partie vit dans le processus du jeu et transforme les appels de l'API en commandes ; une autre, dans le noyau du système, partage la mémoire et le temps du GPU entre les programmes. Avec Vulkan et Direct3D 12, la première est mince : le jeu décrit à l'avance chaque combinaison de shaders et de réglages, et le pilote compile l'ensemble en un objet prêt à l'emploi."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le shader de peau du personnage a été compilé avant l'appel de dessin, en général au chargement. Le `couleur × lumière + ambiante` du jeu est devenu une seule instruction FMA, avec des numéros de registres précis.",
+   "avoid": "Un shader compilé au dernier moment bloque l'image pendant des dizaines de millisecondes ou plus, alors que le budget est de 8,3 ms : c'est la saccade bien connue des jeux sur PC. Un jeu peut avoir des milliers de combinaisons, à refaire après chaque mise à jour du pilote.",
+   "inside": [
+    "Lecture du format intermédiaire (SPIR-V, DXIL)",
+    "Optimiseur",
+    "Répartition des registres",
+    "Ordre des instructions et temps d'attente",
+    "Cache des shaders compilés, sur le disque",
+    "Partie noyau : mémoire, files de commandes, partage du GPU"
+   ],
+   "numbers": [
+    {
+     "k": "Compiler un ensemble de shaders",
+     "v": "≈ de quelques millisecondes à plusieurs centaines"
+    },
+    {
+     "k": "Combinaisons dans un gros jeu",
+     "v": "≈ des milliers à des dizaines de milliers"
+    },
+    {
+     "k": "Taille d'une instruction",
+     "v": "16 octets sur les NVIDIA depuis Volta ; ≈ 4 à 12 octets en général sur RDNA"
+    }
+   ],
+   "links": [
+    "draw-call",
+    "command-processor",
+    "warp-scheduler",
+    "register-file",
+    "divergence",
+    "pixel-shader"
+   ],
+   "xref": [
+    "hardware/cpu:isa",
+    "hardware:gpu"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA : CUDA passe par PTX, puis par le code machine du GPU",
+    "Mesa : pilotes libres sous Linux, avec leurs propres compilateurs",
+    "Steam : shaders déjà compilés envoyés aux Steam Deck",
+    "Consoles : une seule puce, donc shaders compilés par le studio"
+   ],
+   "myth": "« Un pilote sert juste à faire reconnaître la carte » → c'est l'un des plus gros logiciels du PC, avec un compilateur complet, et une nouvelle version peut accélérer un jeu sans que rien ne change dans la puce.",
+   "further": [
+    "Khronos, « SPIR-V Specification »",
+    "AMD, « RDNA3 Instruction Set Architecture » (guide de référence)",
+    "Documentation de Mesa"
+   ]
   },
   {
    "id": "floating-point",
    "family": "silicon",
    "name": "Nombre à virgule flottante",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La façon d'écrire un nombre à virgule sur 32 bits, comme en notation scientifique : un signe, une puissance de deux et des chiffres.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un pixel mélange des grandeurs très différentes : une couleur entre 0 et 1, une distance de plusieurs kilomètres, un angle minuscule. Avec une virgule fixe, il faudrait énormément de bits. La virgule flottante garde un nombre constant de chiffres et note à part où se trouve la virgule, comme 6,02 × 10²³ sur une calculatrice, mais en base 2.",
+    "En FP32, le premier bit est le signe. Les 8 suivants donnent l'exposant, décalé de 127 pour pouvoir coder les puissances négatives sans second signe. Les 23 derniers sont la mantisse. Comme le premier chiffre d'un nombre binaire normalisé est toujours 1, on ne l'écrit pas : on dispose de 24 bits de précision pour 23 stockés. Des codes réservés représentent zéro, l'infini et le résultat d'un calcul impossible (NaN).",
+    "La plupart des nombres tombent entre deux valeurs représentables et sont arrondis. L'écart entre deux voisins grandit avec le nombre : il est d'environ 0,00000006 autour de 0,5 et de 1 autour de dix millions. Les formats plus courts comme FP16, BF16 ou FP8 suivent le même plan avec moins de bits : moins de mémoire et de surface, mais des pas plus gros."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "0,8 s'écrit 1,6 × 2⁻¹, 0,5 s'écrit 1 × 2⁻¹ et 0,1 s'écrit 1,6 × 2⁻⁴. Seul 0,5 est exact ; 0,8 est rangé comme ≈ 0,80000001. Une fois le calcul arrondi, le résultat retombe pourtant exactement sur 0,5.",
+   "avoid": "Les erreurs d'arrondi s'accumulent, et soustraire deux nombres presque égaux ne laisse que du bruit. Dans un très grand monde de jeu, les objets lointains tremblent pour cette raison : à 100 km de l'origine, le pas est de presque 1 cm. L'ordre des additions change aussi le dernier chiffre.",
+   "inside": [
+    "Signe : 1 bit",
+    "Exposant : 8 bits, décalés de 127",
+    "Mantisse : 23 bits stockés, plus un 1 sous-entendu",
+    "Codes réservés : zéro, infini, NaN",
+    "Nombres très petits, sans le 1 sous-entendu"
+   ],
+   "numbers": [
+    {
+     "k": "Précision en FP32",
+     "v": "≈ 7 chiffres décimaux"
+    },
+    {
+     "k": "Plus grand nombre en FP32",
+     "v": "≈ 3,4 × 10³⁸"
+    },
+    {
+     "k": "Précision en FP16",
+     "v": "≈ 3 chiffres décimaux, jusqu'à 65 504"
+    },
+    {
+     "k": "Débit en FP32 (RTX 5080)",
+     "v": "≈ 56 000 milliards d'opérations par seconde"
+    }
+   ],
+   "links": [
+    "fma",
+    "multiplier",
+    "simt-lane",
+    "tensor-core",
+    "register-file"
+   ],
+   "xref": [
+    "hardware/cpu:vector-unit"
+   ],
+   "layers": [
+    "logic",
+    "architecture"
+   ],
+   "examples": [
+    "FP32 : positions, matrices et la plupart des shaders",
+    "FP16 : couleurs intermédiaires, images à grande dynamique",
+    "BF16 : l'exposant de FP32 avec une mantisse de 7 bits, pour les réseaux de neurones",
+    "FP8 et FP4 : unités matricielles de Blackwell"
+   ],
+   "myth": "« L'ordinateur se trompe quand 0,1 + 0,2 donne 0,30000000000000004 » → il applique la règle : 0,1 n'a pas d'écriture finie en base 2, pas plus que 1/3 en base 10, et chaque valeur est donc arrondie.",
+   "further": [
+    "IEEE 754, norme de l'arithmétique à virgule flottante",
+    "David Goldberg, « What Every Computer Scientist Should Know About Floating-Point Arithmetic »",
+    "Muller et al., « Handbook of Floating-Point Arithmetic »"
+   ]
   },
   {
    "id": "fma",
    "family": "silicon",
    "name": "Multiplication-addition (FMA)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui calcule a × b + c en un seul passage : l'opération la plus courante d'un GPU, et ce que contient surtout une voie de calcul.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Éclairer une surface, déplacer un point, mélanger deux couleurs, faire tourner un réseau de neurones : presque tout se ramène à des produits que l'on additionne. Une unité FMA fait les deux d'un coup. Elle lit trois nombres et en rend un, et l'instruction compte pour deux opérations dans les débits annoncés.",
+    "Le trajet a quatre temps. D'abord, les deux mantisses entrent dans le multiplieur pendant que les exposants sont additionnés à côté. En parallèle, le troisième nombre est décalé pour s'aligner sur le produit, qui n'est pas encore connu. Ensuite, un arbre d'additionneurs réduit le tout à deux lignes, qu'un additionneur large réunit. Enfin, le résultat est recalé pour commencer par un 1, puis arrondi. Un petit circuit devine le décalage nécessaire pendant l'addition, pour gagner du temps.",
+    "Le produit de 48 bits n'est jamais arrondi en route : il n'y a qu'un arrondi, à la toute fin. Le résultat est plus précis qu'avec deux opérations séparées. L'unité sert aussi aux opérations simples : une addition est un FMA avec b = 1, une multiplication un FMA avec c = 0."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le produit de 0,8 et 0,5 vaut 1,6 × 2⁻². L'ambiante, 1,6 × 2⁻⁴, est décalée de deux rangs et devient 0,4 × 2⁻². La somme fait 2 × 2⁻², recalée en 1 × 2⁻¹ : c'est 0,5.",
+   "avoid": "Trois lectures de registres par opération, soit 384 octets par warp et par cycle : alimenter l'unité coûte souvent plus que le calcul. Le même code compilé avec et sans fusion peut donner un dernier chiffre différent, ce qui gêne parfois quand deux shaders doivent tomber sur la même profondeur.",
+   "inside": [
+    "Multiplieur de mantisses de 24 × 24 bits",
+    "Additionneur d'exposants",
+    "Décaleur qui aligne le troisième nombre",
+    "Arbre de réduction, puis additionneur large",
+    "Détecteur du premier 1 et décaleur de recalage",
+    "Circuit d'arrondi"
+   ],
+   "numbers": [
+    {
+     "k": "Durée",
+     "v": "≈ 4 cycles, soit ≈ 1,5 ns à 2,6 GHz"
+    },
+    {
+     "k": "Cadence",
+     "v": "1 nouvelle opération par cycle et par voie"
+    },
+    {
+     "k": "Débit d'une RTX 5080",
+     "v": "10 752 voies × 2 × 2,6 GHz ≈ 56 000 milliards d'opérations par seconde"
+    },
+    {
+     "k": "Énergie, carte entière",
+     "v": "≈ 13 pJ par FMA à 360 W et plein débit, dont une petite part pour le calcul seul"
+    }
+   ],
+   "links": [
+    "multiplier",
+    "compressor-tree",
+    "floating-point",
+    "pipeline-register",
+    "simt-lane",
+    "register-file"
+   ],
+   "xref": [
+    "hardware/cpu:vector-unit",
+    "hardware/cpu:alu"
+   ],
+   "layers": [
+    "logic",
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "IBM RISC System/6000 (1990) : première unité de ce type dans un processeur vendu en série",
+    "NVIDIA Fermi (2010) : vrai FMA à un seul arrondi en FP32",
+    "Extensions vectorielles : la même opération dans les processeurs x86",
+    "Fonctions `fma()` de CUDA et de GLSL"
+   ],
+   "further": [
+    "Montoye, Hokenek et Runyon, « Design of the IBM RISC System/6000 Floating-Point Execution Unit »",
+    "Muller et al., « Handbook of Floating-Point Arithmetic »",
+    "IEEE 754-2008, qui normalise l'opération"
+   ]
   },
   {
    "id": "multiplier",
    "family": "silicon",
    "name": "Multiplieur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui multiplie deux nombres binaires en posant l'opération comme à l'école, mais avec toutes les lignes écrites en même temps.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Poser une multiplication en binaire est simple : chaque chiffre du second nombre vaut 0 ou 1, donc chaque ligne est soit zéro, soit une copie du premier nombre, décalée. Une porte ET par bit suffit pour la produire. Avec deux mantisses de 24 bits, cela fait 24 lignes à additionner, et c'est l'addition qui coûte cher.",
+    "Le recodage de Booth réduit ce nombre de lignes. Le circuit lit le second nombre par groupes de trois bits qui se chevauchent d'un bit, et traduit chaque groupe en un chiffre parmi −2, −1, 0, 1 et 2. Chacun de ces multiples est facile à fabriquer : doubler, c'est décaler les fils d'un rang ; changer de signe, c'est inverser les bits et ajouter 1. Il ne reste que 13 lignes au lieu de 24.",
+    "Toutes les lignes apparaissent ensemble, après la traversée de quelques portes seulement. Elles descendent alors dans l'arbre d'additionneurs, souvent entremêlé avec elles sur le silicium pour raccourcir les fils. Le résultat fait 48 bits. Pendant ce temps, un petit additionneur de 8 bits calcule l'exposant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le multiplieur reçoit les mantisses de 0,8 et de 0,5. Celle de 0,5 est un 1 suivi de 23 zéros : si c'est elle qui est recodée, seules 2 des 13 lignes sont non nulles. Le circuit prend le même temps que pour un produit difficile, mais il consomme moins.",
+   "avoid": "La surface croît à peu près comme le carré du nombre de bits : une mantisse de 53 bits, en double précision, demande près de cinq fois plus de place que 24 bits. C'est pourquoi les GPU de jeu ont très peu d'unités en double précision, et pourquoi les formats de 8 et 4 bits sont si avantageux pour les réseaux de neurones.",
+   "inside": [
+    "Recodeurs de Booth, un par ligne",
+    "Sélecteurs qui choisissent −2, −1, 0, 1 ou 2 fois le premier nombre",
+    "13 lignes décalées",
+    "Bits de correction pour les lignes négatives",
+    "Additionneur d'exposants, à côté"
+   ],
+   "numbers": [
+    {
+     "k": "Lignes pour 24 × 24 bits",
+     "v": "24 sans recodage, 13 avec"
+    },
+    {
+     "k": "Largeur du produit",
+     "v": "48 bits"
+    },
+    {
+     "k": "Double précision sur Blackwell grand public",
+     "v": "1/64 du débit en FP32"
+    },
+    {
+     "k": "Énergie d'une multiplication FP32",
+     "v": "≈ 4 pJ en 45 nm (Horowitz, 2014), nettement moins en 4 nm"
+    }
+   ],
+   "links": [
+    "fma",
+    "compressor-tree",
+    "full-adder",
+    "floating-point",
+    "tensor-core"
+   ],
+   "xref": [
+    "hardware/cpu:alu",
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Multiplieurs de mantisse des voies FP32",
+    "Petits multiplieurs des unités matricielles",
+    "Multiplieur entier d'une ALU de processeur",
+    "Blocs de multiplication câblés des FPGA"
+   ],
+   "myth": "« Une multiplication, c'est une suite d'additions répétées » → le circuit n'enchaîne rien : il fabrique toutes les lignes à la fois, puis les additionne en parallèle, pour un temps à peine plus long qu'une addition flottante.",
+   "further": [
+    "Andrew D. Booth, « A Signed Binary Multiplication Technique » (1951)",
+    "Weste et Harris, « CMOS VLSI Design », chapitre sur les chemins de données",
+    "Mark Horowitz, « Computing's Energy Problem (and what we can do about it) »"
+   ]
   },
   {
    "id": "compressor-tree",
    "family": "silicon",
    "name": "Arbre d'additionneurs",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un réseau de petits additionneurs qui ramène une pile de treize nombres à deux, sans jamais attendre qu'une retenue traverse toute la largeur.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Dans une addition ordinaire, le temps perdu vient de la retenue, qui peut devoir se propager d'un bout à l'autre du nombre. Pour additionner 13 lignes, on paierait ce prix douze fois. L'arbre évite le problème : il ne propage pas les retenues, il les met de côté.",
+    "Chaque colonne contient jusqu'à 13 bits de même poids. Un additionneur complet en prend trois et en rend deux : un bit de somme, qui reste dans la colonne, et une retenue, qui passe dans la colonne voisine et attend l'étage suivant. Trois lignes en deviennent deux, partout à la fois, dans le temps d'un seul additionneur. En répétant, 13 lignes deviennent 9, puis 6, 4, 3 et enfin 2.",
+    "Les deux dernières lignes passent dans un vrai additionneur rapide, le seul à propager des retenues. L'arbre accueille aussi le troisième nombre du FMA : c'est une ligne de plus, donc au plus un étage de plus. Beaucoup de puces emploient des blocs qui réduisent quatre lignes à deux ; le dessin est plus régulier et plus facile à câbler."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 13 lignes de 0,8 × 0,5 et l'ambiante de 0,1 entrent par le haut, deux lignes sortent par le bas. C'est ici que le « + ambiante » du shader est vraiment fait, presque gratuitement.",
+   "avoid": "L'arbre a peu d'étages mais beaucoup de fils qui se croisent, et c'est le câblage qui complique son dessin. Des chemins de longueurs inégales font aussi basculer des portes plusieurs fois pour rien, ce qui gaspille de l'énergie.",
+   "inside": [
+    "Étages d'additionneurs complets (3 vers 2)",
+    "Blocs de réduction 4 vers 2",
+    "Demi-additionneurs dans les colonnes courtes",
+    "Entrée du troisième nombre du FMA",
+    "Additionneur final à propagation rapide"
+   ],
+   "numbers": [
+    {
+     "k": "Étages pour 13 lignes",
+     "v": "5 étages d'additionneurs complets, 6 avec le troisième nombre"
+    },
+    {
+     "k": "Additionneurs complets pour 24 × 24 bits",
+     "v": "≈ 250 à 350 avec le recodage de Booth"
+    },
+    {
+     "k": "Sans arbre",
+     "v": "12 additions à la suite"
+    }
+   ],
+   "links": [
+    "full-adder",
+    "multiplier",
+    "fma",
+    "pipeline-register",
+    "tensor-core"
+   ],
+   "xref": [
+    "hardware/cpu:adder"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "Arbre de Wallace (1964) : réduire le plus tôt possible",
+    "Arbre de Dadda (1965) : juste ce qu'il faut à chaque étage",
+    "Sommes de produits dans les unités matricielles",
+    "Multiplieurs entiers des processeurs"
+   ],
+   "further": [
+    "C. S. Wallace, « A Suggestion for a Fast Multiplier »",
+    "Luigi Dadda, « Some Schemes for Parallel Multipliers »",
+    "Weste et Harris, « CMOS VLSI Design », chapitre sur les chemins de données"
+   ]
   },
   {
    "id": "full-adder",
    "family": "silicon",
    "name": "Additionneur complet",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le plus petit circuit qui sait additionner : trois bits entrent, et leur total, de 0 à 3, ressort écrit sur deux bits.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Trois bits de même poids donnent un total de 0, 1, 2 ou 3, qui s'écrit 00, 01, 10 ou 11. Le bit de droite est la somme, celui de gauche la retenue. La somme vaut 1 quand un nombre impair d'entrées est à 1. La retenue vaut 1 quand au moins deux entrées sur trois sont à 1 : c'est un vote à la majorité.",
+    "La version classique en CMOS compte 28 transistors. Un premier groupe calcule la retenue, inversée. Un second la réutilise pour trouver la somme, ce qui évite de construire des portes OU exclusif complètes. Deux inverseurs remettent les sorties à l'endroit. La moitié des transistors relie la sortie à l'alimentation, l'autre moitié à la masse, et leurs entrées font qu'un seul côté conduit à la fois.",
+    "Les deux sorties n'arrivent pas en même temps : la somme, calculée à partir de la retenue, est un peu plus lente. Les concepteurs en tiennent compte et branchent les signaux tardifs sur les entrées les plus rapides de l'étage suivant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Des centaines de ces circuits forment l'arbre qui réduit les 13 lignes de notre produit. Dans une colonne où les bits sont 1, 1 et 0, l'un d'eux rend une somme de 0 et une retenue de 1 : le total est 2.",
+   "avoid": "Seul, il n'additionne qu'une colonne. En chaîner 48 pour additionner deux nombres de 48 bits serait lent, car la retenue passerait par tous : l'additionneur final emploie une autre structure. La version à 28 transistors est robuste, mais il existe des versions plus petites ou plus rapides selon l'endroit.",
+   "inside": [
+    "Trois entrées : deux bits et une retenue",
+    "Groupe de transistors de la retenue (majorité)",
+    "Groupe de transistors de la somme",
+    "Deux inverseurs de sortie",
+    "Alimentation d'un côté, masse de l'autre"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors",
+     "v": "28 dans la version CMOS classique"
+    },
+    {
+     "k": "Temps de traversée",
+     "v": "≈ 10 à 30 ps dans un procédé récent"
+    },
+    {
+     "k": "Dans l'arbre d'un multiplieur FP32",
+     "v": "≈ 250 à 350, soit ≈ 7 000 à 10 000 transistors"
+    }
+   ],
+   "links": [
+    "compressor-tree",
+    "transistor",
+    "multiplier",
+    "fma"
+   ],
+   "xref": [
+    "hardware/cpu:adder",
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits"
+   ],
+   "examples": [
+    "Cellule standard fournie par le fondeur, en plusieurs tailles",
+    "Brique des arbres de Wallace et de Dadda",
+    "Chaînes de retenue câblées des FPGA",
+    "Puces 7483 et 74LS283 : quatre additionneurs complets à câbler soi-même"
+   ],
+   "further": [
+    "Weste et Harris, « CMOS VLSI Design », section sur les additionneurs",
+    "Harris et Harris, « Digital Design and Computer Architecture »",
+    "Nand2Tetris, projet sur l'arithmétique booléenne"
+   ]
   },
   {
    "id": "pipeline-register",
    "family": "silicon",
    "name": "Registre de pipeline",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une rangée de petites mémoires d'un bit placée au milieu d'un calcul, pour qu'un nouveau calcul puisse commencer avant que le précédent soit fini.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un FMA complet demande trop de temps pour un seul cycle d'horloge. Au lieu de ralentir l'horloge, on coupe le trajet en étages, comme une chaîne de montage. Entre deux étages, une rangée de bascules retient les résultats intermédiaires. À chaque battement, tout avance d'un étage et une nouvelle opération entre au début.",
+    "L'opération met toujours environ 4 cycles à traverser, un peu plus même, car chaque rangée ajoute un léger délai. Mais il en sort une par cycle. Quatre warps différents peuvent ainsi se trouver dans la même unité, chacun à un étage différent. L'ordonnanceur n'a pas besoin de renvoyer les résultats en urgence vers l'entrée, comme le fait un processeur : pendant que l'un attend, il lance un autre warp.",
+    "L'endroit de la coupe se choisit avec soin. Tous les étages doivent durer à peu près autant, car le plus lent fixe la fréquence. Et mieux vaut couper là où peu de fils passent : après l'arbre, il reste deux lignes à retenir au lieu de treize."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre calcul passe d'une rangée à la suivante à chaque battement, pendant ≈ 1,5 ns. Derrière lui, l'unité a déjà accepté trois autres opérations. Au dernier battement, 0,5 part vers le fichier de registres.",
+   "avoid": "Les bascules prennent de la place et consomment à chaque battement, même quand la donnée ne change pas. Trop d'étages coûteraient plus qu'ils ne rapportent : un GPU préfère beaucoup de voies à fréquence modérée. L'horloge des étages vides est coupée pour économiser.",
+   "inside": [
+    "Bascules, une par bit à retenir",
+    "Arrivée de l'horloge, avec coupure quand l'étage est vide",
+    "Deux lignes de l'arbre, exposant et signe en transit",
+    "Numéro du registre de destination et masque des voies",
+    "Entrées de test utilisées en usine"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un cycle à 2,6 GHz",
+     "v": "≈ 0,38 ns"
+    },
+    {
+     "k": "Étages d'un FMA",
+     "v": "≈ 4 sur les NVIDIA depuis Volta"
+    },
+    {
+     "k": "Débit sans ces registres",
+     "v": "≈ 4 fois plus faible, à durée de calcul égale"
+    },
+    {
+     "k": "Transistors par bascule",
+     "v": "≈ 20 à 24"
+    }
+   ],
+   "links": [
+    "fma",
+    "compressor-tree",
+    "simt-lane",
+    "register-file",
+    "warp-scheduler"
+   ],
+   "xref": [
+    "hardware/cpu:flip-flop",
+    "hardware/cpu:pipeline",
+    "hardware/cpu:clock"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "NVIDIA Volta et suivants : FMA en 4 cycles, contre 6 sur Pascal",
+    "Processeurs récents : FMA en ≈ 4 cycles, à une fréquence deux fois plus haute",
+    "Unités de texture : pipelines bien plus longs, de dizaines d'étages ou plus",
+    "Pentium 4 : exemple connu d'un pipeline poussé trop loin"
+   ],
+   "myth": "« Ajouter des étages rend chaque calcul plus rapide » → chaque calcul prend autant de temps, ou un peu plus. C'est le nombre de calculs terminés par seconde qui augmente.",
+   "further": [
+    "Jia et al., « Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking »",
+    "Harris et Harris, « Digital Design and Computer Architecture »",
+    "Weste et Harris, « CMOS VLSI Design », chapitre sur les circuits séquentiels"
+   ]
   },
   {
    "id": "transistor",
    "family": "silicon",
    "name": "Transistor",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un interrupteur minuscule commandé par une tension, sans pièce mobile : tout le reste de la puce, calcul comme mémoire, en est fait.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un transistor a trois contacts utiles : une source, un drain et une grille. Entre la source et le drain se trouve un canal de silicium. La grille l'entoure en partie, séparée de lui par un isolant de quelques couches d'atomes. Une tension sur la grille attire des charges dans le canal et le courant passe ; sans elle, il est presque coupé. Il en existe deux types, l'un qui conduit quand la grille est haute, l'autre quand elle est basse. Les associer donne les portes logiques.",
+    "Dans une RTX 5080, le canal est une fine ailette dressée que la grille couvre sur trois côtés : c'est le FinFET. La grille le ferme mieux qu'un canal plat, et il fuit moins. La génération suivante remplace l'ailette par des feuillets empilés, entourés de tous côtés. Au-dessus des transistors, plus d'une dizaine de couches de fils de métal les relient.",
+    "À chaque bascule, il faut charger ou vider la minuscule capacité des grilles et des fils suivants. Cette énergie croît comme le carré de la tension, et part en chaleur. C'est ce qui rend les fils si coûteux : plus une donnée voyage loin, plus il y a de métal à charger. Un GPU fonctionne donc à tension basse et à fréquence modérée, avec beaucoup d'unités."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'addition de notre pixel se termine ici : dans chaque additionneur complet, 28 interrupteurs s'ouvrent et se ferment. Lire un seul nombre de 32 bits en GDDR7 demande de l'ordre de cent fois l'énergie de tout notre FMA.",
+   "avoid": "Fermé, un transistor laisse encore fuir un peu de courant ; multiplié par des dizaines de milliards, cela compte. Tous ne peuvent pas basculer à la fois sans dépasser ce que le refroidissement évacue. Et sur une grande puce, quelques défauts sont presque inévitables : les blocs touchés sont désactivés et la puce est vendue sous un autre nom.",
+   "inside": [
+    "Source, drain et canal en silicium",
+    "Grille métallique",
+    "Isolant très mince entre grille et canal",
+    "Ailettes, une ou plusieurs par transistor",
+    "Contacts et premières couches de fils"
+   ],
+   "numbers": [
+    {
+     "k": "Transistors sur la puce d'une RTX 5080",
+     "v": "45,6 milliards dans 378 mm²"
+    },
+    {
+     "k": "Densité",
+     "v": "≈ 120 millions par mm²"
+    },
+    {
+     "k": "Pas entre deux grilles",
+     "v": "≈ 50 nm dans la famille 5 nm de TSMC"
+    },
+    {
+     "k": "Part des 64 Mo de L2",
+     "v": "≈ 3,2 milliards de transistors, à 6 par bit"
+    }
+   ],
+   "links": [
+    "full-adder",
+    "gpu-die",
+    "pipeline-register",
+    "register-file",
+    "cooler"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/cpu:process-node",
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "devices",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "GeForce RTX 5080 : procédé 4N de TSMC, en FinFET",
+    "GeForce RTX 5090 : 92,2 milliards de transistors sur 750 mm²",
+    "GeForce 256 (1999) : ≈ 17 millions de transistors",
+    "Samsung 3 nm, Intel 18A et TSMC 2 nm : transistors à feuillets entourés"
+   ],
+   "myth": "« Gravé en 4 nm veut dire que les transistors font 4 nm » → c'est le nom commercial d'une génération. L'écart entre deux grilles voisines est d'une cinquantaine de nanomètres.",
+   "further": [
+    "Weste et Harris, « CMOS VLSI Design »",
+    "WikiChip, pages sur les procédés de TSMC",
+    "Mark Horowitz, « Computing's Energy Problem (and what we can do about it) »"
+   ]
   }
  ],
  "journey": {
@@ -750,7 +2789,7 @@
     "phase": "card",
     "title": "L'image finie sort par l'arrière",
     "tag": "2 560 × 1 440 à 120 Hz ≈ 11 Gbit/s",
-    "body": "À l'autre bout de l'histoire, quelques millisecondes plus tard, l'image quitte la carte par une prise DisplayPort ou HDMI. À 24 bits par pixel et 120 images par seconde, il faut environ 11 gigabits par seconde. C'est des centaines de fois moins que ce que la mémoire de la carte débite : le plus dur est de calculer l'image, pas de l'envoyer.",
+    "body": "À l'autre bout de l'histoire, quelques millisecondes plus tard, l'image quitte la carte par une prise DisplayPort ou HDMI. À 24 bits par pixel et 120 images par seconde, il faut environ 11 gigabits par seconde. C'est plusieurs centaines de fois moins que le débit de la mémoire de la carte : le plus dur est de calculer l'image, pas de l'envoyer.",
     "cards": [
      "display-outputs",
      "graphics-card"

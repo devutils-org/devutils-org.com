@@ -4,689 +4,2831 @@
    "id": "dimm",
    "family": "module",
    "name": "Module (DIMM)",
-   "line": "This card is being written.",
+   "line": "The long, thin board you plug into a computer to give it working memory.",
    "what": [
-    "This card is being written."
+    "A module is a circuit board 133 mm long with DRAM chips soldered onto it. The usual desktop type, the UDIMM, connects those chips straight to the processor. Our 16 GB module carries eight of them, 16 gigabits each, plus some supporting parts: a power regulator, an identity chip, and rows of small capacitors that smooth out sudden demands for current.",
+    "Each chip has only 8 data wires. Four chips side by side give 32, the width of one subchannel; the other four form the second subchannel at the far end of the board. The chips of a subchannel receive the same command and open the same row at the same moment. A group of chips that answers in unison like this is called a rank. A 32 GB module may have two, one per side: they share the same wires and take turns.",
+    "The circuit board stacks about 8 to 10 copper layers. Data traces are short and nearly straight, running from each chip to the nearest contacts. Command traces instead pass from chip to chip along the board. Putting all this on a removable card lets people choose the capacity, change it later, and buy memory separately from the processor."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The read uses only half of the module: four chips out of eight open a row, and each supplies 16 of the 64 bytes requested.",
+   "avoid": "The connector and the trace length limit speed, so the fastest and the most power-efficient memories are soldered close to the processor. Adding modules raises capacity, but every extra module on a channel loads the wires and often forces a lower frequency.",
+   "inside": [
+    "Eight DRAM chips with 8 data wires each (one rank)",
+    "A multilayer circuit board",
+    "288 gold contacts along the edge",
+    "A power regulator and its inductors",
+    "An identity chip, read at boot",
+    "Decoupling capacitors and resistors"
+   ],
+   "numbers": [
+    {
+     "k": "Length of a desktop module",
+     "v": "≈ 133 mm (DDR4 and DDR5)"
+    },
+    {
+     "k": "Capacity per module",
+     "v": "≈ 8 to 64 GB for DDR5 UDIMMs; 128 GB on the first four-rank CUDIMMs (2026)"
+    },
+    {
+     "k": "Theoretical bandwidth of a DDR5-5600 module",
+     "v": "≈ 44.8 GB/s"
+    },
+    {
+     "k": "Data chips",
+     "v": "≈ 4 to 16 on a DDR5 UDIMM"
+    }
+   ],
+   "links": [
+    "dram-chip",
+    "slot",
+    "contacts",
+    "module-pmic",
+    "spd",
+    "channel"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/motherboard:dimm-slots"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Crucial CT16G56C46U5: 16 GB DDR5-5600 UDIMM, CL46",
+    "Kingston Fury Beast DDR5",
+    "Corsair Vengeance DDR5",
+    "G.Skill Trident Z5"
+   ],
+   "myth": "\"A module with chips on both sides must have two ranks\" → a rank is an electrical grouping, whatever side the chips are on. A DDR4 module built from chips with 4 data wires can fill both sides with a single rank.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "JEDEC standard JESD79-5 (DDR5)",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\""
+   ]
   },
   {
    "id": "slot",
    "family": "module",
    "name": "Memory slot",
-   "line": "This card is being written.",
+   "line": "The connector on the motherboard that a memory module is pushed into.",
    "what": [
-    "This card is being written."
+    "The slot is a long plastic channel lined with 288 metal springs. As the module goes down, each spring is pushed aside, then presses on a gold contact. One or two latches close at the ends and hold the board. A key, a small off-centre wall, lines up with a notch in the module: its position changes with every generation, which keeps a DDR4 module out of a DDR5 slot.",
+    "Under the plastic, each spring is soldered to the motherboard, and a trace links it to the processor. A typical PC has two channels and often four slots, so two slots per channel, wired to the same lines. Most boards connect them as a chain: the signal passes the first slot before it reaches the second. If a channel holds a single module, it belongs at the end of the chain. Placed earlier, it would leave a piece of wire with nothing at its end, where the signal would bounce.",
+    "The slot also tells the module its number. One pin goes to a resistor whose value differs from slot to slot; the identity chip measures it and works out its own address on the small management bus. That is how the firmware knows which module sits where."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The request leaves the processor, crosses a few centimetres of motherboard and climbs into the module through the springs of the slot. The 64 bytes come back through the same connector.",
+   "avoid": "Filling four slots lowers the guaranteed speed: for Ryzen 9000, AMD specifies DDR5-5600 with two modules but DDR5-3600 with four. A module that is not fully seated is still a classic reason for a PC that will not start.",
+   "inside": [
+    "288 contact springs in two rows",
+    "An insulating plastic body",
+    "A key specific to each generation",
+    "One or two latches",
+    "Solder joints to the motherboard traces"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "288 for DDR4 and DDR5, 240 for DDR3 (desktop modules)"
+    },
+    {
+     "k": "Contact pitch",
+     "v": "≈ 0.85 mm (DDR5)"
+    },
+    {
+     "k": "Rated insertions",
+     "v": "≈ 25 for a common DDR5 slot"
+    },
+    {
+     "k": "Slots",
+     "v": "≈ 2 to 4 in a PC, 12 to 24 per processor in a recent server"
+    }
+   ],
+   "links": [
+    "dimm",
+    "contacts",
+    "channel",
+    "training",
+    "memory-controller"
+   ],
+   "xref": [
+    "hardware/motherboard:dimm-slots",
+    "hardware/motherboard:trace",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "DDR5 slots from TE Connectivity, Molex, Amphenol and Foxconn",
+    "Slots A2 and B2, the ones to fill first on most four-slot boards",
+    "262-contact DDR5 SO-DIMM slots in laptops",
+    "CAMM2: a module screwed down flat, with no slot to slide into"
+   ],
+   "myth": "\"Any slot will do\" → two modules should go one per channel, in the slots named by the manual. On the same channel, they give half the bandwidth.",
+   "further": [
+    "TE Connectivity and Molex datasheets for DDR5 connectors",
+    "The motherboard manual, section on installing memory",
+    "Howard Johnson, Martin Graham, \"High-Speed Digital Design\""
+   ]
   },
   {
    "id": "contacts",
    "family": "module",
    "name": "Gold contacts",
-   "line": "This card is being written.",
+   "line": "The gold strips along the edge of the module, which carry the power, the orders and the data.",
    "what": [
-    "This card is being written."
+    "The bottom edge of the module has 288 copper strips, 144 on each side, each one independent of the strip behind it. Copper oxidises, and its oxide conducts poorly. It is therefore covered with nickel, which acts as a barrier, then with a layer of hardened gold less than a micrometre thick. Gold does not oxidise, and in its hardened form it withstands the rubbing of the springs.",
+    "The contacts have different jobs. Some bring in 5 V and ground. Others carry the data and its strobes, others the commands and clock of the two subchannels, and a few serve the management bus. A very large number are grounds, spread out between the signals.",
+    "Those grounds have a precise electrical purpose. The current of a fast signal always returns to its source, along the nearest path. A neighbouring ground gives it a short way back and reduces the influence of one wire on another. Even so, the contact remains a bump in the line: it is shaped differently from a trace, and a small part of the signal is reflected there. The higher the speed, the more this flaw matters."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Thirty-two of these contacts carry the 64 bytes, 16 bits one after another on each. The commands had come in through other contacts: `ACTIVATE` about 32 ns before the first bit, `READ` about 16 ns before.",
+   "avoid": "Dust, skin oil or worn gold is enough to cause a poor contact and intermittent errors. Hold the module by its edges, and cut the power before removing it.",
+   "inside": [
+    "A copper base, etched along with the traces",
+    "A nickel barrier",
+    "A layer of hardened gold",
+    "Data and strobe contacts",
+    "Command and clock contacts",
+    "Many grounds in between"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "288, or 144 per side (DDR4 and DDR5)"
+    },
+    {
+     "k": "Gold thickness",
+     "v": "≈ 0.4 to 0.8 µm on the slot side, depending on the version"
+    },
+    {
+     "k": "Data contacts used by one read",
+     "v": "32 (DDR5 without ECC)"
+    },
+    {
+     "k": "Duration of one bit on a contact",
+     "v": "≈ 0.18 ns at DDR5-5600"
+    }
+   ],
+   "links": [
+    "slot",
+    "dimm",
+    "data-bus",
+    "command-bus",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:dimm-slots"
+   ],
+   "layers": [
+    "materials",
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "DDR5 UDIMM: 288 contacts",
+    "DDR5 SO-DIMM: 262 contacts",
+    "DDR4 SO-DIMM: 260 contacts",
+    "DDR3 UDIMM: 240 contacts"
+   ],
+   "myth": "\"DDR4 and DDR5 both have 288 contacts, so they are compatible\" → the notch is in a different place, the contacts have different roles and the supply differs: 1.2 V for DDR4, 5 V for DDR5.",
+   "further": [
+    "Molex, Amphenol and TE Connectivity datasheets for DDR5 connectors",
+    "Howard Johnson, Martin Graham, \"High-Speed Digital Design\"",
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\""
+   ]
   },
   {
    "id": "module-pmic",
    "family": "module",
    "name": "Power regulator (PMIC)",
-   "line": "This card is being written.",
+   "line": "The small chip in the middle of the module that turns the motherboard's supply into the voltages the memory chips need.",
    "what": [
-    "This card is being written."
+    "DRAM chips need low, very steady voltages. In DDR5 the module makes them itself. It receives 5 V, and its PMIC derives three main supplies: 1.1 V for the core of the chips, 1.1 V for their outputs, and 1.8 V, the headroom they need to drive the wordlines. Two small linear regulators also power the identity chip and the management bus.",
+    "Each main supply is a switching converter. Two transistors connect an inductor to 5 V, then to ground, several hundred thousand times a second or more. The inductor smooths the current, capacitors smooth the voltage, and the share of time spent on the 5 V side sets the result: about 22% to get 1.1 V. A loop constantly compares the output with a reference and corrects that share.",
+    "Bringing in 5 V and converting it on the spot reduces the current through the contacts: for the same power it is more than four times lower than at 1.1 V, and the losses along the way fall with it. Regulation also happens right next to the chips. The firmware talks to the PMIC through the identity chip: it can read its measurements and alarms, and adjust the voltages."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When four chips each open a 1 KB row at once, they suddenly draw current. The capacitors on the module respond first, then the PMIC brings the voltage back to 1.1 V.",
+   "avoid": "It adds cost, a point of failure and heat to the module. Many PMICs are locked to about 1.43 V at most; overclocking modules use versions that accept more.",
+   "inside": [
+    "Three switching converters",
+    "Inductors, placed next to the chip",
+    "Two small linear regulators",
+    "A control loop and its voltage reference",
+    "Protection against overvoltage, overcurrent and overheating",
+    "Registers reachable over the management bus"
+   ],
+   "numbers": [
+    {
+     "k": "Input voltage",
+     "v": "≈ 5 V on a DDR5 UDIMM, 12 V on a DDR5 RDIMM"
+    },
+    {
+     "k": "Output voltages",
+     "v": "≈ 1.1 V, 1.1 V and 1.8 V (standard DDR5)"
+    },
+    {
+     "k": "Current per 1.1 V output",
+     "v": "≈ 4 to 6 A at most on a DDR5 PMIC for PCs"
+    },
+    {
+     "k": "Switching frequency",
+     "v": "≈ 0.75 to 1.5 MHz, adjustable"
+    }
+   ],
+   "links": [
+    "dimm",
+    "dram-chip",
+    "spd",
+    "wordline",
+    "memory-profiles",
+    "ddr-generations"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware/motherboard:inductor",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Rambus PMIC5100, for PC modules",
+    "Samsung S2FPC01",
+    "Renesas P8900, for server RDIMMs",
+    "Texas Instruments TPS53830A, for servers"
+   ],
+   "myth": "\"The motherboard sets the voltage of DDR5 chips directly\" → it supplies 5 V and passes on a setting; the voltage is produced on the module.",
+   "further": [
+    "JEDEC standard JESD301-2 (PMIC5100)",
+    "Renesas and Texas Instruments datasheets for DDR5 PMICs",
+    "Robert Erickson, Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
   },
   {
    "id": "spd",
    "family": "module",
    "name": "Identity chip (SPD)",
-   "line": "This card is being written.",
+   "line": "A tiny permanent memory on the module, where the maker has written what it is and how fast it can run.",
    "what": [
-    "This card is being written."
+    "At power-on the RAM is not usable yet, and the firmware knows nothing about it. The SPD chip fills the gap. In DDR5 it is a small EEPROM of 1,024 bytes, which keeps its contents without power. It lists the generation, the capacity, the number of ranks, banks, rows and columns, the minimum delays, the maker and the serial number, with a check code to detect a bad read.",
+    "The firmware reads it over a two-wire management bus, one clock and one data line, shared by all the modules and very slow next to the memory bus. Each module answers at its own address, set by the slot. Delays are written in units of time rather than in cycles: the firmware divides them by the chosen clock period and rounds to get the timings. A free area holds the faster profiles, XMP or EXPO.",
+    "In DDR5 this chip is also a hub. The module's PMIC and any sensors sit behind it; it relays the traffic and keeps their wires off the main bus, which stays lightly loaded. It often includes a temperature sensor that the operating system can read."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "During the read, the SPD chip does nothing. Its work is already done: it told the firmware about the 16 ns to respect between `ACTIVATE` and `READ`, and that the chips are organised in 32 banks.",
+   "avoid": "Its contents are only a declaration: a wrong or overly optimistic profile makes an unstable machine. The blocks can be write-protected, but software that writes to an unprotected chip can leave the module unrecognisable at boot.",
+   "inside": [
+    "An EEPROM divided into blocks that can be protected",
+    "A two-wire management interface (I²C or I3C)",
+    "A relay to the PMIC and the sensors",
+    "A temperature sensor, depending on the model",
+    "The standard characteristics and delays",
+    "An area for XMP or EXPO profiles"
+   ],
+   "numbers": [
+    {
+     "k": "Capacity",
+     "v": "1,024 bytes in DDR5, 512 in DDR4"
+    },
+    {
+     "k": "Layout",
+     "v": "16 blocks of 64 bytes (DDR5)"
+    },
+    {
+     "k": "Management bus speed",
+     "v": "up to ≈ 12.5 MHz with I3C"
+    },
+    {
+     "k": "Temperature sensor resolution",
+     "v": "≈ 0.25 °C (DDR5)"
+    }
+   ],
+   "links": [
+    "dimm",
+    "training",
+    "memory-profiles",
+    "timings",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/motherboard:post",
+    "hardware/motherboard:uefi",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "Renesas SPD5118",
+    "ABLIC S-34HTS08AB",
+    "CPU-Z, SPD tab, to read the contents on Windows",
+    "The Linux kernel's spd5118 driver, which exposes the temperature"
+   ],
+   "myth": "\"RAM runs at the speed on the box by itself\" → that speed is often an XMP or EXPO profile. Until it is enabled, the firmware normally applies the standard settings from the SPD chip.",
+   "further": [
+    "JEDEC standard JESD400-5 (DDR5 SPD contents)",
+    "JEDEC standard JESD300-5 (SPD5118)",
+    "Linux kernel documentation, \"Kernel driver spd5118\""
+   ]
   },
   {
    "id": "memory-controller",
    "family": "controller",
    "name": "Memory controller",
-   "line": "This card is being written.",
+   "line": "The block of the processor that receives memory requests and translates them into orders the RAM chips understand.",
    "what": [
-    "This card is being written."
+    "A DRAM chip decides almost nothing. It waits for simple commands (open a row, read a column, close, refresh) and assumes that its delays are respected. The memory controller holds all of that knowledge. It receives requests for 64-byte lines from the cores, the integrated graphics or the peripherals, and turns them into a valid sequence of commands.",
+    "A request goes through several stages. Its address is first cut into coordinates. It then enters a queue, for reads or for writes, where a scheduler picks the next command to send. Next to it, a table remembers the state of each bank (closed, or open on a given row), and counters say when a command becomes legal again. Finally, the physical interface sends the signals and collects the answer. Writes wait in their queue: if a read targets a line that is still there, the controller answers directly with that copy.",
+    "It also triggers refreshes, checks the error codes of ECC modules and can encrypt data on the way through. It used to sit in a separate chip on the motherboard; on PCs it moved into the processor during the 2000s, which removed a costly round trip."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "It receives the address that L1, L2 and L3 did not have, issues `ACTIVATE` then `READ`, collects the 64-byte burst and sends it back to the core. The DRAM answers in about 35 ns; seen from the core, with the caches, the interconnect and the queueing, the access takes more like 70 to 110 ns.",
+   "avoid": "It often limits the frequency before the modules do. Beyond a certain speed it has to run at a fraction of the memory clock, which adds a few nanoseconds and can cancel the latency gain.",
+   "inside": [
+    "Read and write queues",
+    "Address mapping",
+    "A table of bank states",
+    "The scheduler and its delay counters",
+    "The refresh manager",
+    "ECC and encryption engines, depending on the platform"
+   ],
+   "numbers": [
+    {
+     "k": "Latency seen from the core",
+     "v": "≈ 70 to 110 ns (DDR5 PC)"
+    },
+    {
+     "k": "Channels",
+     "v": "≈ 2 in a PC, 8 to 16 in a recent server"
+    },
+    {
+     "k": "Bandwidth of two DDR5-5600 channels",
+     "v": "≈ 90 GB/s in theory"
+    },
+    {
+     "k": "Pending requests",
+     "v": "≈ dozens per channel"
+    }
+   ],
+   "links": [
+    "address-mapping",
+    "command-scheduler",
+    "memory-phy",
+    "channel",
+    "refresh",
+    "timings"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware:memory-controller",
+    "hardware/cpu:l3"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "AMD Ryzen 9000: controller in the I/O die",
+    "AMD EPYC 9005: 12 DDR5 channels",
+    "Intel Core Ultra 200S: two DDR5 channels",
+    "AMD Athlon 64 (2003): integrated controller on a mainstream x86"
+   ],
+   "myth": "\"The memory controller is on the motherboard\" → that was true of most older PCs. Today it is inside the processor, and the motherboard only provides the traces and the slots.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\"",
+    "Onur Mutlu, computer architecture lectures (ETH Zurich)"
+   ]
   },
   {
    "id": "address-mapping",
    "family": "controller",
    "name": "Address mapping",
-   "line": "This card is being written.",
+   "line": "The rule that turns a memory address into a precise location: which channel, which bank, which row, which column.",
    "what": [
-    "This card is being written."
+    "Programs work with virtual addresses, which the processor has already translated into physical ones. To the controller, a physical address is just a binary number whose bits it hands out to the coordinates of the DRAM. With our single 16 GB module, that is 34 address bits, and the sum works out exactly: 6 bits for the byte within the cache line, 1 for the subchannel, 3 for the bank group, 2 for the bank, 16 for the row and 6 for the piece of the row to read.",
+    "Which bits go where matters a great deal. If the lowest bits selected the column, a sequential walk would stay in one bank for a long time, held back by that bank's own pace. Controllers therefore vary the channel and the bank group first: two neighbouring cache lines go to two places that can work at the same time. Row numbers tend to come from the high bits, so that nearby data shares an open row.",
+    "That leaves programs that advance in large regular strides and keep landing in the same bank. To avoid this, the controller computes each bank bit as an exclusive OR of several address bits, some of them row bits. The circuit is only a few logic gates, and it breaks up most of the unlucky alignments."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The address of the 64-byte line becomes a subchannel, a group, a bank, a 16-bit row number and a column. `ACTIVATE` will carry the group, bank and row, and `READ` the column.",
+   "avoid": "No mapping suits every program: two streams can still fight over a bank. Makers rarely document their full formula; researchers recover it by measuring access times, in particular to study Rowhammer.",
+   "inside": [
+    "The bits for the position in the cache line",
+    "The channel and subchannel bits",
+    "The rank, group and bank bits",
+    "The row bits",
+    "The column bits",
+    "The exclusive OR gates that mix the bits"
+   ],
+   "numbers": [
+    {
+     "k": "Bits for 16 GB",
+     "v": "34"
+    },
+    {
+     "k": "Row bits",
+     "v": "16 (16 Gbit DDR5 chip with 8 data wires)"
+    },
+    {
+     "k": "Banks to choose from",
+     "v": "32 per subchannel and per rank (16 Gbit DDR5)"
+    },
+    {
+     "k": "Cache lines in one open DRAM row",
+     "v": "64 (4 KB per subchannel, DDR5 chips with 8 data wires)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "channel",
+    "bank-group",
+    "bank",
+    "row-buffer",
+    "rowhammer"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "The \"BankGroupSwap\" option, or its equivalent, in the firmware of AMD motherboards",
+    "NPS interleaving on AMD EPYC",
+    "DRAMA, a research tool that recovers the mapping by measurement"
+   ],
+   "myth": "\"Two consecutive addresses are neighbours in the chip\" → two consecutive cache lines are often placed in different bank groups, or even different channels.",
+   "further": [
+    "Peter Pessl et al., \"DRAMA: Exploiting DRAM Addressing for Cross-CPU Attacks\" (USENIX Security, 2016)",
+    "Zhao Zhang, Zhichun Zhu, Xiaodong Zhang, \"A Permutation-based Page Interleaving Scheme to Reduce Row-buffer Conflicts and Exploit Data Locality\" (MICRO, 2000)",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "command-scheduler",
    "family": "controller",
    "name": "Command scheduler",
-   "line": "This card is being written.",
+   "line": "The dispatcher of the memory controller: among the waiting requests, it chooses which one moves forward now.",
    "what": [
-    "This card is being written."
+    "Serving requests in order of arrival would waste a lot of time. A read in a row that is already open costs about 19 ns, burst included; if the row has to be changed, about 51 ns. So the scheduler keeps dozens of requests in view and reorders them. A classic policy has two rules: requests whose row is open go first, then, between equals, the oldest.",
+    "On every cycle it looks at which commands are allowed. For each bank, counters track the delays: time to open, minimum time a row stays open, time to close. Other rules cover the whole chip, such as the maximum number of activations within a short window, which limits current peaks. While one bank opens its row, the scheduler launches reads in others. It also alternates between bank groups: two bursts from different groups can follow each other with no gap, while two from the same group have to be spaced further apart.",
+    "The data bus is shared by both directions, and turning it around costs dead time. Writes are therefore collected, then drained in a batch. The scheduler also decides whether to leave a row open or close it in advance, and it places the refreshes, which it can delay a little when traffic is heavy."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The request waits a few nanoseconds on a quiet machine, hundreds under heavy load. Its bank is closed: the scheduler issues `ACTIVATE`, serves other requests for about 16 ns, then issues `READ`.",
+   "avoid": "Favouring open rows can starve a program with scattered accesses when another one reads sequentially. Schedulers therefore add an age limit or priorities. As the bus nears saturation, waiting times soar whatever the algorithm.",
+   "inside": [
+    "A read queue and a write queue",
+    "The state of each bank",
+    "Counters for the delays",
+    "An arbiter that picks the command",
+    "Thresholds for draining writes in batches",
+    "An age limit against starvation"
+   ],
+   "numbers": [
+    {
+     "k": "Requests examined",
+     "v": "≈ dozens per channel"
+    },
+    {
+     "k": "Row already open",
+     "v": "≈ 19 ns, burst included (DDR5-5600 CL46)"
+    },
+    {
+     "k": "Row change",
+     "v": "≈ 51 ns, burst included (DDR5-5600 CL46)"
+    },
+    {
+     "k": "Gap between two reads",
+     "v": "≈ 2.9 ns across groups, ≈ 5 ns within one group (DDR5-5600)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "row-buffer",
+    "timings",
+    "bank-group",
+    "refresh",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware/cpu:prefetcher"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "The memory controllers of AMD Ryzen and Intel Core",
+    "Ramulator and DRAMSim3: simulators used to compare schedulers",
+    "LiteDRAM: an open source controller for FPGAs"
+   ],
+   "myth": "\"Memory accesses happen in program order\" → the controller reorders them freely as long as the result stays correct, and those of several cores get mixed together.",
+   "further": [
+    "Scott Rixner et al., \"Memory Access Scheduling\" (ISCA, 2000)",
+    "Onur Mutlu, Thomas Moscibroda, \"Parallelism-Aware Batch Scheduling\" (ISCA, 2008)",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "memory-phy",
    "family": "controller",
    "name": "Physical interface (PHY)",
-   "line": "This card is being written.",
+   "line": "The part of the controller that actually touches the wires: it turns bits into voltages, and voltages into bits.",
    "what": [
-    "This card is being written."
+    "The controller thinks in commands and numbers. The physical interface, or PHY, deals with the electricity. It takes up a strip along the edge of the die, as close as possible to the bumps that lead to the motherboard, with a small block for each wire. These blocks mix analogue and logic circuits, and their area shrinks little from one manufacturing process to the next.",
+    "To transmit, a serialiser takes slow, wide data and sends it out one bit at a time. An adjustable delay line shifts the departure by a few picoseconds, then calibrated transistors pull the wire up or down with a resistance close to that of the trace, to avoid echoes. To receive, a comparator checks the voltage on the wire against a reference. The moment of that comparison comes from the strobe sent by the memory chip, delayed so that it falls in the middle of the bit. The bits then go through a small queue that brings them back in step with the controller's clock.",
+    "At these speeds each bit spills over into the next ones, because the trace has no time to settle. An equaliser subtracts a share of the bits already received before deciding on the new one. All these settings, wire by wire, are found at boot by link training."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "It shapes `ACTIVATE` and then `READ` on the command wires. About 16 ns after `READ`, it samples 32 wires, 16 times each, and hands 512 clean bits to the controller.",
+   "avoid": "The PHY draws power even when the bus does little work, and its quality sets much of the maximum frequency. Two processors of the same model do not always reach the same memory speed.",
+   "inside": [
+    "A serialiser and a deserialiser per wire",
+    "Adjustable delay lines",
+    "Calibrated output stages",
+    "Comparators and their reference voltage",
+    "An equaliser",
+    "A resynchronisation queue"
+   ],
+   "numbers": [
+    {
+     "k": "Duration of one bit",
+     "v": "≈ 179 ps at DDR5-5600"
+    },
+    {
+     "k": "Delay adjustment step",
+     "v": "≈ on the order of a picosecond"
+    },
+    {
+     "k": "Output resistance",
+     "v": "≈ 30 to 50 Ω (DDR5)"
+    },
+    {
+     "k": "Data signal voltage",
+     "v": "≈ 1.1 V (DDR5)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "training",
+    "data-bus",
+    "strobe",
+    "command-bus",
+    "termination"
+   ],
+   "xref": [
+    "hardware/motherboard:equalization",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:impedance"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "DDR5 PHYs sold as ready-made blocks by Synopsys and Cadence",
+    "The PHY in the I/O die of AMD Ryzen 7000 and 9000",
+    "The LPDDR5X PHYs of phone chips and of the Apple M4"
+   ],
+   "myth": "\"A digital signal is either 0 or 1, so it is easy to read\" → on the wire it is a voltage distorted by losses and echoes; the PHY has to pick the right moment and the right threshold to recover a bit.",
+   "further": [
+    "The DFI specification, on the interface between controller and PHY",
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\"",
+    "William Dally, John Poulton, \"Digital Systems Engineering\""
+   ]
   },
   {
    "id": "training",
    "family": "controller",
    "name": "Link training",
-   "line": "This card is being written.",
+   "line": "The automatic tuning at boot that teaches the processor and the memory to understand each other on every wire.",
    "what": [
-    "This card is being written."
+    "At DDR5-5600 a bit lasts only 179 picoseconds, the time a signal takes to cover less than 3 cm of trace. A difference of a few millimetres between two wires, or a variation in manufacturing or temperature, is enough to shift the right moment to read. These offsets cannot be known in advance for every combination of processor, board and module, so the machine measures them itself.",
+    "The firmware works in stages. It calibrates the output resistances, then aligns the commands with the clock, then the strobes, then each data wire, for reads and for writes. The method stays the same: send a known pattern, compare, shift by one step, start again. This gives a range of delays where everything is correct, with an error zone on either side, and the setting goes in the middle. The reference voltage is swept the same way. Drawn together, the time range and the voltage range form a shape like an eye. For reads, the chip can generate patterns itself, without going through its cells.",
+    "The result, hundreds of settings, is often saved in the motherboard's flash memory. Later boots reuse it and are much shorter. While running, some controllers make small corrections, because delays drift with temperature."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Training happened long before the read. Thanks to it, the PHY knows when to sample each of the 32 wires as the burst arrives.",
+   "avoid": "The first boot with new memory can leave the screen black for several minutes with nothing broken. Reusing old settings saves time, but can make a configuration that is already at its limit unstable.",
+   "inside": [
+    "Resistance calibration",
+    "Command and clock alignment",
+    "Strobe alignment",
+    "Tuning of each wire, for reads and writes",
+    "Choice of reference voltages",
+    "Saving of the results"
+   ],
+   "numbers": [
+    {
+     "k": "First boot",
+     "v": "≈ a few seconds to a few minutes (DDR5)"
+    },
+    {
+     "k": "Duration of the bit to hit",
+     "v": "≈ 179 ps at DDR5-5600"
+    },
+    {
+     "k": "Delay step",
+     "v": "≈ on the order of a picosecond"
+    },
+    {
+     "k": "Reference voltage step in the chip",
+     "v": "≈ 5 mV (DDR5)"
+    }
+   ],
+   "links": [
+    "memory-phy",
+    "strobe",
+    "spd",
+    "termination",
+    "mode-registers",
+    "memory-profiles"
+   ],
+   "xref": [
+    "hardware/motherboard:memory-training",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "AMD AGESA: the code that trains memory on Ryzen",
+    "Intel Memory Reference Code",
+    "The \"Memory Context Restore\" option on AMD motherboards",
+    "The \"DRAM\" light that stays on during the process on many motherboards"
+   ],
+   "myth": "\"Black screen on first boot: the RAM is dead\" → it is often training in progress. Wait several minutes before cutting the power.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5), sections on training",
+    "Micron technical notes on DDR5",
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\""
+   ]
   },
   {
    "id": "channel",
    "family": "bus",
    "name": "Channel and subchannel",
-   "line": "This card is being written.",
+   "line": "An independent path between the processor and the memory, with its own wires and its own orders.",
    "what": [
-    "This card is being written."
+    "A channel combines data wires, command wires and a clock. Everything attached to it shares those wires: only one burst can travel on it at a time. To serve more requests at once, you add channels. A typical PC has two, a recent server eight to sixteen per processor, and the controller spreads addresses across them.",
+    "DDR5 splits each module into two 32-bit subchannels. Each has its own commands, its own four data chips and its own 32 banks per rank, and works without waiting for the other. In DDR4 the module formed a single 64-bit channel. The split comes from the size of cache lines. To raise bandwidth, DDR5 doubled the burst length, from 8 to 16 transfers. Over 64 bits, a burst would have delivered 128 bytes, twice what an x86 processor asks for. Over 32 bits, it delivers exactly 64.",
+    "A burst therefore occupies a subchannel for twice as long as it would with 64 wires, but two requests move forward in parallel. With many cores and scattered accesses, this keeps the bus better filled. Software sometimes shows \"4 × 32 bits\" for a PC with two modules: those are the four subchannels."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The read uses a single subchannel for 2.9 ns. The other half of the module stays free for another request.",
+   "avoid": "Every channel costs contacts under the processor and traces on the motherboard, which is why large channel counts are kept for servers. A single module in a two-channel PC halves the maximum bandwidth.",
+   "inside": [
+    "32 data wires per subchannel",
+    "One command bus per subchannel",
+    "Strobes, one per group of 8 wires",
+    "A clock",
+    "4 or 8 extra wires per subchannel on ECC modules"
+   ],
+   "numbers": [
+    {
+     "k": "Width",
+     "v": "2 × 32 bits per DDR5 module, 64 bits in DDR4 (without ECC)"
+    },
+    {
+     "k": "Bandwidth of one subchannel",
+     "v": "≈ 22.4 GB/s at DDR5-5600"
+    },
+    {
+     "k": "Bandwidth of a PC with two DDR5-5600 modules",
+     "v": "≈ 89.6 GB/s in theory"
+    },
+    {
+     "k": "Channels per processor",
+     "v": "≈ 2 in a PC, 12 on AMD EPYC 9005, 16 on the EPYC 9006 announced in 2026"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "command-bus",
+    "burst",
+    "dimm",
+    "address-mapping",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 and Intel Core Ultra 200S: two DDR5 channels",
+    "AMD EPYC 9005: 12 DDR5 channels",
+    "AMD Threadripper PRO 9000: 8 DDR5 channels",
+    "Apple M4 Max: 512-bit LPDDR5X bus"
+   ],
+   "myth": "\"A single DDR5 module already gives you dual channel\" → its two subchannels add up to 64 bits, the same as a DDR4 module. It still takes two modules to use both channels of a PC.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5)",
+    "Micron white paper on the new features of DDR5",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "command-bus",
    "family": "bus",
    "name": "Command and address bus",
-   "line": "This card is being written.",
+   "line": "The wires that carry orders from the processor to the memory chips: what to do, and where.",
    "what": [
-    "This card is being written."
+    "Data and orders do not travel on the same wires. The command bus goes one way only, from the controller to the chips, and carries both the order and the address. Each DDR5 subchannel has its own, made of 13 or 14 wires. One select wire per rank says who the command is for, and a clock sets the pace.",
+    "A row address does not fit on so few wires. Long commands such as `ACTIVATE` and `READ` are therefore sent in two parts. The first bits say which command it is, the following ones give the group, the bank, then the row or the column. These wires change at most once per clock cycle, half as fast as the data. A more cautious mode gives each half two cycles. DDR4 used nearly twice as many wires and sent everything at once; DDR5 chose to save contacts.",
+    "On the module, the bus passes from one chip to the next, with resistors at the end. The chips therefore receive the command at slightly different times, and training makes up for the offset. On RDIMM server modules, an intermediate chip receives the commands and sends them out again: the processor has one load to drive instead of dozens."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Two orders are enough for our read: `ACTIVATE` with the bank and row numbers, then `READ` with the column, about 16 ns later. The four chips of the subchannel hear them together.",
+   "avoid": "Because all the chips of a subchannel share these wires, they are more heavily loaded than the data wires and often limit the frequency when modules are added. The two-cycle mode is more stable but lets fewer commands through.",
+   "inside": [
+    "13 or 14 command and address wires",
+    "One select wire per rank",
+    "Pairs of clock wires",
+    "Resistors at the end of the line",
+    "A command decoder in each chip"
+   ],
+   "numbers": [
+    {
+     "k": "Wires per subchannel",
+     "v": "≈ 13 or 14 (DDR5)"
+    },
+    {
+     "k": "Clock frequency",
+     "v": "≈ 2.8 GHz at DDR5-5600"
+    },
+    {
+     "k": "Time an ACTIVATE takes on the bus",
+     "v": "≈ 0.7 to 1.4 ns depending on the mode (DDR5-5600)"
+    },
+    {
+     "k": "Wait before READ",
+     "v": "≈ 16 ns (DDR5-5600 CL46)"
+    }
+   ],
+   "links": [
+    "memory-phy",
+    "command-scheduler",
+    "dram-chip",
+    "row-decoder",
+    "mode-registers",
+    "channel"
+   ],
+   "xref": [
+    "hardware/motherboard:trace",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "circuits",
+    "logic",
+    "memory"
+   ],
+   "examples": [
+    "UDIMM: the processor drives the chips directly",
+    "RDIMM: a register chip sends the commands out again, made for example by Rambus, Renesas or Montage Technology",
+    "CUDIMM: a chip regenerates the clock on the module, introduced with DDR5-6400",
+    "The \"Command Rate\" setting, 1T or 2T, in the firmware"
+   ],
+   "myth": "\"The address reaches the memory all at once\" → it arrives in two pieces about 16 ns apart: the row with `ACTIVATE`, the column with `READ`.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5), command table",
+    "Micron datasheets for DDR5 chips",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "data-bus",
    "family": "bus",
    "name": "Data bus",
-   "line": "This card is being written.",
+   "line": "The wires that bytes travel on between the memory and the processor, in one direction or the other.",
    "what": [
-    "This card is being written."
+    "The data bus of a DDR5 subchannel has 32 wires. Each one links a pin of a chip to a pin of the processor, across the module, the slot and the motherboard. A chip has 8 of them, and each group of 8 has its own strobe. The same wires are used to read and to write: at any moment, only one side talks.",
+    "A wire carries one bit at a time, as a voltage. At 5,600 million transfers per second, each bit lasts 179 ps and takes up less than 3 cm of trace: on a longer line, several bits are in flight at once. The wire then behaves as a transmission line, where any irregularity sends back an echo. Traces therefore have a calculated width, a ground right underneath and nearly the same length within a group; some of them zigzag to achieve it.",
+    "The line is terminated by a resistor connected to 1.1 V. At rest, or for a 1, it stays high and almost no current flows. For a 0, the transmitter pulls it down and current runs through the resistor. The receiver compares the incoming voltage with a reference set during training."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Thirty-two wires carry 16 bits each, which makes the 64 bytes of the line in 2.9 ns. Each chip supplies 16 of those bytes on its 8 wires.",
+   "avoid": "Parallel wires have to stay aligned with each other, which gets harder as speed rises. Changing direction imposes dead time. An ordinary UDIMM has nothing to correct a bit damaged on the way: the chips' internal correction does not cover this trip.",
+   "inside": [
+    "32 data wires per subchannel",
+    "A group of 8 wires per chip",
+    "A pair of strobe wires per group",
+    "Reference grounds around the traces",
+    "A transmitter and a receiver at each end"
+   ],
+   "numbers": [
+    {
+     "k": "Speed per wire",
+     "v": "≈ 5.6 Gbit/s at DDR5-5600"
+    },
+    {
+     "k": "Bandwidth of 32 wires",
+     "v": "≈ 22.4 GB/s at DDR5-5600"
+    },
+    {
+     "k": "Duration of one bit",
+     "v": "≈ 179 ps at DDR5-5600"
+    },
+    {
+     "k": "Voltage",
+     "v": "≈ 1.1 V in DDR5, 1.2 V in DDR4"
+    }
+   ],
+   "links": [
+    "burst",
+    "strobe",
+    "termination",
+    "io-circuits",
+    "channel",
+    "contacts"
+   ],
+   "xref": [
+    "hardware/motherboard:length-matching",
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "DDR5-5600: 32 wires per subchannel",
+    "LPDDR5X soldered near the processor: shorter traces and a higher speed per wire",
+    "GDDR7 on graphics cards: three voltage levels per wire",
+    "HBM3E: 1,024 wires per stack, on a silicon carrier"
+   ],
+   "myth": "\"Data moves faster in faster RAM\" → signals propagate at the same speed, about half that of light. The bits are simply shorter and closer together.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\"",
+    "Howard Johnson, Martin Graham, \"High-Speed Digital Design\"",
+    "JEDEC standard JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "strobe",
    "family": "bus",
    "name": "Data strobe",
-   "line": "This card is being written.",
+   "line": "A signal that beats time alongside the data, to tell the receiver when to read each bit.",
    "what": [
-    "This card is being written."
+    "To read a wire, you have to know when to look at it. The main clock will not do: it starts from the processor, takes time to reach the chip, and the answer takes time to come back. At 179 ps per bit, that uncertainty is longer than a bit. So whoever sends the data also sends a beat, on neighbouring wires. Both make the same trip and suffer roughly the same delays.",
+    "This strobe, written DQS, uses two wires moving in opposite directions: when one rises, the other falls. The point where they cross gives a clean instant, little affected by noise common to both. There is one pair for every 8 data wires. Each crossing marks a bit, on the rise and on the fall alike: this is the \"double data rate\" that gives DDR its name. A 2.8 GHz beat is thus enough for 5,600 million transfers per second.",
+    "On a read, the chip switches the strobe at the same time as the data. The controller therefore has to delay it by half a bit, about 90 ps, to sample in the middle. On a write, the controller sends the strobe, with an offset found during training. The signal only exists during transfers: a few warning beats, the preamble, alert the receiver, which starts listening only then."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Along with the 64 bytes, each of the four chips sends its own strobe: 8 periods, so 16 edges, one per transfer. The PHY uses it to capture the 8 wires of each chip.",
+   "avoid": "If the receiver starts listening too early or too late, the whole burst is shifted. Temperature also makes the offset between strobe and data drift, which some controllers correct while running.",
+   "inside": [
+    "A pair of opposite wires for every 8 data wires",
+    "A preamble before the burst",
+    "One edge per bit, rising or falling",
+    "A half-bit delay line on the controller side",
+    "A listening window set by training"
+   ],
+   "numbers": [
+    {
+     "k": "Frequency",
+     "v": "≈ 2.8 GHz at DDR5-5600"
+    },
+    {
+     "k": "Pairs per subchannel",
+     "v": "4 with chips that have 8 data wires (DDR5 without ECC)"
+    },
+    {
+     "k": "Half-bit delay",
+     "v": "≈ 90 ps at DDR5-5600"
+    },
+    {
+     "k": "Useful edges per read",
+     "v": "16 (DDR5)"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "burst",
+    "training",
+    "memory-phy",
+    "io-circuits"
+   ],
+   "xref": [
+    "hardware/motherboard:differential-pair",
+    "hardware/motherboard:clock-generator",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "DQS in every DDR generation, from the first to DDR5",
+    "Separate strobes for reading and writing in LPDDR5 (RDQS and WCK)",
+    "The ONFI interface of NAND flash memory, which uses the same principle"
+   ],
+   "myth": "\"DDR5-5600 means 5,600 MHz\" → the clock and the strobe run at 2,800 MHz; there are two transfers per beat, hence the unit MT/s.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5)",
+    "William Dally, John Poulton, \"Digital Systems Engineering\"",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "burst",
    "family": "bus",
    "name": "Burst",
-   "line": "This card is being written.",
+   "line": "Several groups of bits sent one after another in a single run, in response to a single command.",
    "what": [
-    "This card is being written."
+    "Opening a DRAM row and choosing a column in it takes some thirty nanoseconds. Sending only 4 bytes after that would be a waste. A `READ` command therefore always triggers a burst: in DDR5, 16 transfers in a row on the same wires. Four chips with 8 wires each give 4 bytes per transfer, which makes 64 bytes, the size of a cache line on x86.",
+    "The chip reads 128 bits at once from the open row, places them in a queue next to the data pads, then sends them out 8 at a time. The burst length therefore follows the width of the internal read. It has grown over the generations, 8 transfers in DDR3 and DDR4, 16 in DDR5, because the array barely gets faster: to feed a quicker bus, more bits have to be pulled out each time.",
+    "The controller can chain bursts with no gap, provided the next one comes from another bank group. It then sends a `READ` every 8 clock periods, and the bus stays full. On a read, the burst can also start with the quarter of the line that holds the requested byte, which makes it possible to deliver the data the core is waiting for slightly sooner."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 64 bytes go through in 16 transfers and 2.9 ns. This is the shortest part of the trip: `ACTIVATE` and `READ` each took about 16 ns before it.",
+   "avoid": "A program that uses only one byte per line wastes the other 63, even though the bus was busy for all of them. Useful data is therefore best stored side by side. DDR5 keeps a shortened mode of 8 transfers, of little use with 64-byte cache lines.",
+   "inside": [
+    "A `READ` or `WRITE` command that triggers it",
+    "A fixed delay before the first bit",
+    "16 transfers on both edges of the strobe",
+    "An output queue in each chip",
+    "A starting point chosen by the column"
+   ],
+   "numbers": [
+    {
+     "k": "Length",
+     "v": "16 transfers in DDR5, 8 in DDR4"
+    },
+    {
+     "k": "Duration",
+     "v": "≈ 2.9 ns at DDR5-5600, ≈ 2.5 ns at DDR4-3200"
+    },
+    {
+     "k": "Amount delivered",
+     "v": "64 bytes per subchannel (DDR5)"
+    },
+    {
+     "k": "Delay between READ and the first bit",
+     "v": "≈ 16 ns (DDR5-5600 CL46)"
+    }
+   ],
+   "links": [
+    "prefetch",
+    "data-bus",
+    "strobe",
+    "channel",
+    "bank-group",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:l1",
+    "hardware/cpu:l3",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "DDR5: 16 transfers over 32 wires",
+    "DDR4: 8 transfers over 64 wires",
+    "LPDDR5: bursts of 16 or 32 transfers",
+    "Apple M: 128-byte cache lines, or two times 64 bytes"
+   ],
+   "myth": "\"Reading one byte from RAM is faster than reading 64\" → on a PC, ordinary memory is read in whole cache lines: a single byte costs the same burst.",
+   "further": [
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\"",
+    "JEDEC standard JESD79-5 (DDR5)",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\""
+   ]
   },
   {
    "id": "termination",
    "family": "bus",
    "name": "On-die termination",
-   "line": "This card is being written.",
+   "line": "Resistors built into the chips, at the end of the wires, that absorb the signal so it does not come back like an echo.",
    "what": [
-    "This card is being written."
+    "At several billion bits per second, a copper trace behaves as a transmission line. The signal is a wave that travels about 15 cm per nanosecond and sees an impedance of roughly 40 to 50 ohms. If the end of the wire presents a different impedance, part of the wave bounces, heads back and lands on top of the following bits. A resistor close in value to the line's impedance absorbs the wave on arrival.",
+    "Inside the chip, this resistor is made of several legs of transistors and resistors in parallel, tied to the VDDQ supply. Switching on more or fewer of them gives the wanted value, from 240 down to 34 ohms. Silicon varies with temperature and manufacturing, so the chip regularly compares its legs with a 240-ohm precision resistor soldered on the module and connected to its ZQ pin: this is ZQ calibration.",
+    "The right value depends on the moment. During a write, the chip is receiving and must terminate the wires; during a read, the controller is the receiver and its own resistors do the work. When two ranks share the same wires, the one that is not addressed also turns on a termination, so as not to leave an open stub. DDR5 extends the idea to the commands and the clock, which run from one chip to the next and are terminated only at the last one."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 64-byte line travels from the chips to the processor, so for the data it is the resistors in the controller's physical interface that absorb the 16 transfers. Those in the chips did their part just before, at the end of the command bus, so that `ACTIVATE` and `READ` arrived clean.",
+   "avoid": "Termination burns power: as long as a wire sits at 0, current flows through it. If it is too strong or too weak, it leaves an echo or shrinks the signal, and the link becomes unstable at high speed. The right values depend on the board and on the number of modules and ranks, which is part of the reason why four modules run at lower speeds than two.",
+   "inside": [
+    "Resistor legs switched by transistors",
+    "Connection to the VDDQ supply",
+    "Calibration against an external 240-ohm resistor (ZQ pin)",
+    "Separate values for writes, reads from another rank, and idle",
+    "Command and clock termination in DDR5"
+   ],
+   "numbers": [
+    {
+     "k": "Selectable values (data, DDR5)",
+     "v": "240, 120, 80, 60, 48, 40 or 34 ohms"
+    },
+    {
+     "k": "Impedance of a data trace",
+     "v": "≈ 40 to 50 ohms"
+    },
+    {
+     "k": "Length of one bit at DDR5-5600",
+     "v": "≈ 0.18 ns, or less than 3 cm of trace"
+    },
+    {
+     "k": "First use in PC memory",
+     "v": "DDR2, around 2003"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "command-bus",
+    "io-circuits",
+    "mode-registers",
+    "memory-phy",
+    "training"
+   ],
+   "xref": [
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "DDR2: the first data termination inside main-memory chips",
+    "DDR5: command termination built into the chips, where DDR4 put it on the module",
+    "\"ODT\" settings in the memory menu of a gaming motherboard's BIOS",
+    "First-generation DDR: termination resistors soldered on the motherboard"
+   ],
+   "myth": "\"A wire joins two points, its length does not matter\" → at 5,600 million transfers per second, a bit takes up only a few centimetres of trace: several bits follow each other along the same wire, and an echo lands on the ones coming behind.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5), section on termination",
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\"",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "dram-chip",
    "family": "chip",
    "name": "DRAM chip",
-   "line": "This card is being written.",
+   "line": "A black package the size of a fingernail that holds 16 billion bits in our example, and exchanges only 8 at a time with the outside.",
    "what": [
-    "This card is being written."
+    "Under the package lies a single piece of silicon, about 50 to 75 mm² for 16 gigabits, a little less on the newest generations. The cells are grouped into banks, 32 in our example. Strips of circuitry run between the banks: decoders, amplifiers, internal data wires, voltage generators. The pads that connect the die to its package usually sit in a line down the middle, so that the path to every bank stays short.",
+    "A chip never acts on its own. It receives a clock and commands, decodes them, then sets off a chain of electrical actions: open a row, send out a column, close, refresh. It does not signal when it is done. The delays are guaranteed by the standard and the datasheet, and the controller has to count them itself.",
+    "The same design is sold with 4, 8 or 16 data wires, written ×4, ×8 and ×16. PCs mostly use ×8 chips, as here, and ×16 on entry-level modules; servers like ×4, which makes error correction easier. Manufacturers count in gigabits: 16 gigabits make 2 gigabytes, hence eight chips for a 16 GB module."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Four chips of the subchannel answer our read. Each receives the same commands, opens the same row in the same bank and supplies 16 of the 64 bytes: 128 bits, sent over 8 wires in 16 transfers.",
+   "avoid": "DRAM silicon is tuned for dense cells that leak little, at the price of slow logic transistors: a chip can compute almost nothing. The cells take up only about half of the area, and the rest is there to read them. Above 85 °C, leakage means refreshing twice as often.",
+   "inside": [
+    "32 banks, arranged in 8 groups (×4 and ×8)",
+    "Command decoding and mode registers",
+    "Internal data wires, wide and slow",
+    "Internal error correction",
+    "Input/output: 8 data wires and their strobe",
+    "Internal voltage generators and pumps"
+   ],
+   "numbers": [
+    {
+     "k": "Area for 16 Gbit (DDR5)",
+     "v": "≈ 75 mm² on the 1y generation, ≈ 66 on 1z, ≈ 53 on 1a"
+    },
+    {
+     "k": "Package",
+     "v": "≈ 7.5 to 9 mm × 11 mm, ≈ 80 balls for ×8"
+    },
+    {
+     "k": "Supply",
+     "v": "1.1 V, plus 1.8 V for the wordlines"
+    },
+    {
+     "k": "Capacities sold in DDR5",
+     "v": "mostly 16, 24 and 32 Gbit"
+    }
+   ],
+   "links": [
+    "dimm",
+    "bank",
+    "bank-group",
+    "io-circuits",
+    "mode-registers",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/gpu:gddr7",
+    "hardware/ssd:nand-die"
+   ],
+   "layers": [
+    "chip-design",
+    "memory",
+    "devices"
+   ],
+   "examples": [
+    "SK hynix H5CG48: 16 Gbit DDR5, ×8",
+    "Micron MT60B2G8: 16 Gbit DDR5, ×8",
+    "Samsung: first 32 Gbit DDR5 on a single die, announced in 2023",
+    "CXMT: 16 Gbit DDR5 made in China"
+   ],
+   "myth": "\"A 16 Gbit chip holds 16 GB\" → a byte is 8 bits, so it holds 2 GB. Chips are sold in gigabits, modules in gigabytes.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5)",
+    "TechInsights, comparison of DDR5 chips from Micron, Samsung and SK hynix",
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\""
+   ]
   },
   {
    "id": "bank-group",
    "family": "chip",
    "name": "Bank group",
-   "line": "This card is being written.",
+   "line": "Four neighbouring banks that share the same output circuits; by alternating between groups, the data bus stays busy with no gaps.",
    "what": [
-    "This card is being written."
+    "Reading a column ties up, for a few nanoseconds, the internal wires and amplifiers that lead from the banks to the pads of the chip. As the external bus sped up, this internal path became too slow to serve two reads back to back. Rather than read even more bits at once, the designers of DDR4 duplicated it: each bank group has its own, and the groups take turns.",
+    "This creates two delays between two `READ` commands. To another group, waiting for the length of one burst is enough: 8 clock cycles. To the same group, its internal path has to be free again: about 5 ns, or 14 cycles at DDR5-5600. The \"S\" (short) and \"L\" (long) suffixes on the tCCD and tRRD delays refer to these two cases.",
+    "A 16-gigabit DDR5 chip has 8 groups of 4 banks in ×4 or ×8, and 4 groups of 4 in ×16. The controller plans for this when it cuts up the address: it takes the group number from low-order bits, often mixed with others, so that two neighbouring cache lines land in two different groups."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our read targets just one group out of eight. The group number, 3 bits, travels with `ACTIVATE` and again with `READ`. While this group sends out its 128 bits, the controller can already ask a neighbouring group for another line, whose data will follow on the bus without a break.",
+   "avoid": "If every request falls in the same group, bandwidth drops: one 8-cycle burst every 14 cycles, or about 57% of the maximum at DDR5-5600. Only good address mixing and a long enough queue avoid this case.",
+   "inside": [
+    "Four banks",
+    "An internal data path private to the group",
+    "Secondary amplifiers that relay the bits to the output",
+    "Decoding of the group number (3 bits for ×8)"
+   ],
+   "numbers": [
+    {
+     "k": "Groups per chip (16 Gbit DDR5)",
+     "v": "8 for ×4 and ×8, 4 for ×16"
+    },
+    {
+     "k": "Between two reads, different groups",
+     "v": "8 cycles, ≈ 2.9 ns at DDR5-5600"
+    },
+    {
+     "k": "Between two reads, same group",
+     "v": "≈ 5 ns, 14 cycles at DDR5-5600"
+    },
+    {
+     "k": "In DDR4",
+     "v": "4 groups of 4 banks for ×8"
+    }
+   ],
+   "links": [
+    "bank",
+    "dram-chip",
+    "prefetch",
+    "address-mapping",
+    "command-scheduler",
+    "timings"
+   ],
+   "xref": [
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "chip-design",
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "DDR4: the first PC main memory with bank groups",
+    "DDR5: the number of groups doubles for ×8",
+    "GDDR5 and GDDR6: the same principle on graphics cards",
+    "LPDDR5: bank groups switched on at high data rates"
+   ],
+   "myth": "\"The more banks, the faster the chip\" → banks alone are not enough: if they share the same way out, they queue for it. Alternating between groups is what fills the bus.",
+   "further": [
+    "JEDEC standards JESD79-4 (DDR4) and JESD79-5 (DDR5)",
+    "Micron, white paper on the new features of DDR5",
+    "Rixner et al., \"Memory Access Scheduling\", ISCA 2000"
+   ]
   },
   {
    "id": "bank",
    "family": "chip",
    "name": "Bank",
-   "line": "This card is being written.",
+   "line": "A large grid of cells that works on its own: it can open a row while the other banks do something else.",
    "what": [
-    "This card is being written."
+    "In our chip, a bank holds 65,536 rows of 8,192 bits, which makes 512 megabits or 64 MB. The row decoder sits along one side, the column decoder along another. The inside is a tiling of small tiles, called mats, of roughly a thousand rows by a thousand columns, separated by strips of amplifiers and small circuits that re-drive the row signal.",
+    "A bank behaves like a state machine. At rest it is closed, with its columns at half voltage. `ACTIVATE` opens a row, whose contents fill the buffer. Any number of `READ` and `WRITE` commands can follow in that row, then `PRECHARGE` closes it. Only one row can be open at a time, because they all share the same decoder and the same outputs.",
+    "The full cycle, opening then closing, takes about 48 ns, so a single bank can deliver only about twenty million different rows per second. Parallelism makes up for this slowness. With 32 banks, the controller keeps several of them at different stages, and the bus receives data almost without pause."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The controller has picked one bank out of 32, the same one in all four chips of the subchannel. It opens its row in about 16 ns, sends out 128 bits per chip, then keeps the row open just in case. The other 31 banks remain available for other requests.",
+   "avoid": "Two requests for two different rows of the same bank make a conflict: the second waits for the first row to close. Opening a row also draws a strong current, so the standard limits how often it may happen: no more than four times per window of about 11 ns at DDR5-5600 (tFAW).",
+   "inside": [
+    "Tiling of mats and amplifier strips",
+    "Row decoder along one edge",
+    "Column decoder along another",
+    "Global data wires running across the bank",
+    "Spare rows and columns for defects"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a bank (16 Gbit, ×8)",
+     "v": "512 Mbit: 65,536 rows × 8,192 bits"
+    },
+    {
+     "k": "Open-close cycle (tRC)",
+     "v": "≈ 48 ns in DDR5"
+    },
+    {
+     "k": "Openings allowed",
+     "v": "4 per window of ≈ 11.4 ns (DDR5-5600, ×8)"
+    },
+    {
+     "k": "Banks per ×8 chip",
+     "v": "8 in DDR3, 16 in DDR4, 32 in DDR5"
+    }
+   ],
+   "links": [
+    "bank-group",
+    "row-decoder",
+    "column-decoder",
+    "mat",
+    "row-buffer",
+    "timings"
+   ],
+   "xref": [
+    "hardware/ssd:plane"
+   ],
+   "layers": [
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "16 Gbit DDR5, ×8: 32 banks",
+    "8 Gbit DDR4, ×8: 16 banks",
+    "DDR3: 8 banks, no groups",
+    "DDR5: refresh of a single bank per group while the others keep working"
+   ],
+   "myth": "\"Memory serves one request at a time\" → each bank moves at its own pace: while one opens a row, another sends its data. Only the bus is shared.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "Kim et al., \"A Case for Exploiting Subarray-Level Parallelism (SALP) in DRAM\", ISCA 2012",
+    "JEDEC standard JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "row-decoder",
    "family": "chip",
    "name": "Row decoder",
-   "line": "This card is being written.",
+   "line": "The circuit that turns a row number into a single active wire out of tens of thousands.",
    "what": [
-    "This card is being written."
+    "A naive decoder would have a 16-input gate for each of the 65,536 rows. To save space, the work is done in stages. A predecoder first translates the address in small packets of 2 or 3 bits, each packet activating one wire out of 4 or 8. Along the bank, gates then combine these wires to select a main row line, which covers a small group of neighbouring rows, often 4 or 8.",
+    "The main line crosses the whole bank in metal. In each gap between two subarrays, a small driver combines it with the last address bits and pulls up the right local wordline. These drivers run at a higher voltage than the logic: a level shifter carries the signal from one to the other.",
+    "The decoder also deals with defects. No chip leaves the factory perfect: failed rows are replaced by spare ones, and their addresses are recorded in fuses. On every `ACTIVATE`, the address is compared with this list, and a match diverts the opening to the spare row. Some makers also shuffle the internal order of the rows, so two consecutive numbers are not always neighbours on the silicon."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "With `ACTIVATE`, our read sent a 16-bit row number. In each of the four chips, the decoder turns it into a single active wire out of 65,536. At the same time it wakes the two strips of amplifiers that border the target subarray, and leaves the others at rest.",
+   "avoid": "Decoding and raising the line take up a good part of the 16 ns tRCD delay. The logical number does not tell where the row physically is, so Rowhammer defences placed in the controller do not always know which rows are neighbours. That is one reason to put them in the chip.",
+   "inside": [
+    "Register that holds the row address",
+    "Predecoders working on packets of 2 or 3 bits",
+    "Main row lines in metal",
+    "Level shifters up to the wordline voltage",
+    "Comparators for repaired addresses, and fuses"
+   ],
+   "numbers": [
+    {
+     "k": "Row address (16 Gbit DDR5)",
+     "v": "16 bits, 65,536 rows per bank"
+    },
+    {
+     "k": "For a 32 Gbit chip",
+     "v": "17 bits, 131,072 rows per bank"
+    },
+    {
+     "k": "Local wordlines per main line",
+     "v": "≈ 4 to 8"
+    },
+    {
+     "k": "Delay before a read is possible (tRCD)",
+     "v": "≈ 16 ns in DDR5"
+    }
+   ],
+   "links": [
+    "bank",
+    "wordline",
+    "mat",
+    "address-mapping",
+    "column-decoder",
+    "rowhammer"
+   ],
+   "xref": [
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "16 Gbit DDR5: row addresses R0 to R15",
+    "Post-package repair in the DDR4 and DDR5 standards: a failing row is replaced in place",
+    "Server firmware that triggers this repair at boot",
+    "The SRAM of a cache: same principle, with a few hundred rows per block"
+   ],
+   "myth": "\"Rows 1000 and 1001 sit side by side\" → not necessarily: replaced rows and internal shuffling can move them apart, and the chip does not tell the controller.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\"",
+    "Nam et al., \"DRAMScope: Uncovering DRAM Microarchitecture and Characteristics by Issuing Memory Commands\", ISCA 2024",
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on memories"
+   ]
   },
   {
    "id": "column-decoder",
    "family": "chip",
    "name": "Column decoder",
-   "line": "This card is being written.",
+   "line": "The circuit that picks, within the row already open, the small piece to send.",
    "what": [
-    "This card is being written."
+    "Once the row is open, its 8,192 bits wait in the amplifiers. The `READ` command brings a column number. On a ×8 chip, a row has 1,024 columns of 8 bits, so 10 address bits. A burst takes 16 of them in one go: only the top 6 bits really choose a 128-bit block out of 64. The other 4 point to a place inside the burst.",
+    "The decoder activates select lines that run in the same direction as the bitlines, above the subarrays. Each one turns on a few transistors in the amplifier strip, and these connect the chosen amplifiers to local data wires. The bits then move onto longer, global wires, up to a second set of amplifiers at the edge of the bank. Images of recent chips show groups of 4 neighbouring bitlines selected together.",
+    "The check bits of the internal correction come out along with the data: 136 bits leave the bank for 128 useful ones. As with rows, spare columns replace defective ones. A write takes the same path the other way, with drivers strong enough to flip the amplifiers."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "About 16 ns after `ACTIVATE`, `READ` arrives with our column. In each chip, the decoder picks 128 bits out of the 8,192 in the open row: 1/64 of what was opened. All four chips make the same choice, and that gives our 64 bytes.",
+   "avoid": "Opening 4 KB to read only 64 bytes wastes energy, unless other reads follow in the same row. The column path is also one of the hardest to speed up, because it crosses the whole bank: it sets the wait of about 5 ns between two reads in the same group.",
+   "inside": [
+    "Column address register and predecoding",
+    "Column select lines",
+    "Select transistors in the amplifier strip",
+    "Local, then global data wires",
+    "Secondary amplifiers at the edge of the bank",
+    "Spare columns"
+   ],
+   "numbers": [
+    {
+     "k": "Columns per row (DDR5 ×8)",
+     "v": "1,024 columns of 8 bits, 10 address bits"
+    },
+    {
+     "k": "Actual choice per read",
+     "v": "1 block of 128 bits out of 64"
+    },
+    {
+     "k": "From READ to the first data",
+     "v": "46 cycles, ≈ 16 ns at DDR5-5600 CL46"
+    },
+    {
+     "k": "Bits leaving the bank",
+     "v": "136, of which 8 check bits"
+    }
+   ],
+   "links": [
+    "row-buffer",
+    "prefetch",
+    "sense-amplifier",
+    "bank",
+    "on-die-ecc",
+    "burst"
+   ],
+   "xref": [
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 ×4: 11 column bits, for the same 1 KB row",
+    "DDR5 ×16: 10 column bits, for a 2 KB row",
+    "The \"CL\" of a module: the delay between this command and the first data",
+    "Walking through an array in memory: a series of `READ` commands in the same row"
+   ],
+   "myth": "\"Memory reads exactly the byte you asked for\" → the smallest usual read from a DDR5 subchannel brings back 64 bytes; the processor then takes the bytes it needs from them.",
+   "further": [
+    "Marazzi et al., \"HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging\", ISCA 2024",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "JEDEC standard JESD79-5 (DDR5), column addressing"
+   ]
   },
   {
    "id": "prefetch",
    "family": "chip",
    "name": "Internal prefetch",
-   "line": "This card is being written.",
+   "line": "The trick that makes DDR fast: take many bits at once out of a slow memory, then send them in single file.",
    "what": [
-    "This card is being written."
+    "The cell array barely gets faster from one generation to the next: moving tiny charges along long wires takes time. To raise bandwidth anyway, each read takes out several times the width of the bus in parallel. In DDR5 the factor is 16: a chip with 8 wires reads 128 bits in one go, which datasheets write as \"16n\".",
+    "These 128 bits arrive over a wide internal bus and are parked in registers next to the pads. A serialiser then sends them out as 16 times 8 bits. So everything inside runs 16 times slower than the bus: at 5,600 million transfers per second, 128-bit blocks leave at a rate of 350 million per second.",
+    "The factor doubled at almost every generation: 2 for the first DDR, 4 in DDR2, 8 in DDR3. DDR4 stayed at 8, because a 64-wire channel would otherwise have delivered 128 bytes per read, two cache lines instead of one. It added bank groups instead. DDR5 moved to 16 by splitting the module into two subchannels of 32 wires: 16 × 4 bytes still make 64 bytes."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When `READ` points to our column, each chip prepares 128 bits in a single step. Together, the four of them then hold the complete cache line, before the first bit has even left on the bus.",
+   "avoid": "The bits that come out are not optional: if the program needs only 4 bytes, the other 60 travel anyway. A larger factor improves bandwidth and does nothing for the wait before the first bit. It also widens the internal buses, which cost area and energy.",
+   "inside": [
+    "Wide internal data bus (128 bits for ×8)",
+    "Registers next to the data pads",
+    "Serialiser for reads, deserialiser for writes",
+    "Internal error correction on each block"
+   ],
+   "numbers": [
+    {
+     "k": "Factor by generation",
+     "v": "DDR: 2, DDR2: 4, DDR3 and DDR4: 8, DDR5: 16"
+    },
+    {
+     "k": "Block read per chip (DDR5)",
+     "v": "64 bits for ×4, 128 for ×8, 256 for ×16"
+    },
+    {
+     "k": "Internal rate at 5,600 MT/s",
+     "v": "≈ 350 million blocks per second"
+    },
+    {
+     "k": "Internal rate at 3,200 MT/s (DDR4)",
+     "v": "≈ 400 million blocks per second"
+    }
+   ],
+   "links": [
+    "burst",
+    "column-decoder",
+    "io-circuits",
+    "bank-group",
+    "ddr-generations",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:prefetcher",
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "DDR3-1600: 200 million blocks per second inside, 1,600 million transfers outside",
+    "DDR5-5600: 16 bits per wire and per read",
+    "GDDR6: the same factor of 16, on 16-wire channels",
+    "HBM: a very wide bus, a smaller factor"
+   ],
+   "myth": "\"It is the same thing as the processor's prefetching\" → they share a name, but the processor guesses which lines to ask for next, whereas the DRAM chip always takes out the same number of neighbouring bits and guesses nothing.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\"",
+    "JEDEC standard JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "mode-registers",
    "family": "chip",
    "name": "Mode registers",
-   "line": "This card is being written.",
+   "line": "Small settings slots in each chip, filled in at boot, that decide how it answers.",
    "what": [
-    "This card is being written."
+    "A DRAM chip is built to run at several speeds and on very different boards. Its settings live in 8-bit registers, themselves numbered with 8 bits, so 256 at most. Each controls something specific: the number of cycles between `READ` and the data, the burst length, the strength of the output drivers, the termination values, the reference voltage, the equaliser coefficients.",
+    "The firmware writes them with a special command, which goes over the command bus like any other. In DDR5 it can also read them back: the value returns on the data wires. Some registers exist only to be read, such as the field that says whether the chip is hot and needs refreshing more often. Since every chip in a subchannel hears the same commands, a dedicated mode gives each one a number and makes it possible to set just one of them.",
+    "Many of these values come out of link training: the firmware tries a setting, measures the margin, starts again, then keeps the best. The chip keeps none of it without power. At every boot the firmware has to write everything again, often from a saved copy of earlier results, which avoids repeating the whole training."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "By the time of our read, these registers have long been set. One of them holds the latency, 46: it is what makes the first bit leave 46 cycles after `READ`, about 16 ns. The controller knows the same value, so it knows exactly when to listen.",
+   "avoid": "A setting that is too optimistic gives a machine that boots and then makes the odd mistake, which is worse than one that refuses to boot. Changing a register ties up the chip for ten nanoseconds or so, and many settings require all banks to be closed, so they are almost never changed in the middle of work.",
+   "inside": [
+    "Read latency and burst length",
+    "Driver strength and termination values",
+    "Internal reference voltages",
+    "Equaliser coefficients, wire by wire",
+    "Refresh settings and status",
+    "Counters of corrected errors"
+   ],
+   "numbers": [
+    {
+     "k": "Addressable registers (DDR5)",
+     "v": "256 at most, 8 bits each"
+    },
+    {
+     "k": "Wait after a write",
+     "v": "≈ 14 ns or more"
+    },
+    {
+     "k": "Latency set in the example",
+     "v": "46 cycles, ≈ 16 ns at 5,600 MT/s"
+    },
+    {
+     "k": "In DDR4",
+     "v": "7 main registers, MR0 to MR6"
+    }
+   ],
+   "links": [
+    "training",
+    "timings",
+    "io-circuits",
+    "termination",
+    "command-bus",
+    "spd"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/motherboard:memory-training"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "MR0 in DDR5: burst length and read latency",
+    "MR4 in DDR5: temperature hint for refresh",
+    "MR34 and MR35 in DDR5: data termination values",
+    "Changing \"CL\" in the BIOS: at the next boot, the firmware writes the new value into MR0"
+   ],
+   "myth": "\"CL is etched into the module\" → the module announces what its chips guarantee; the value in use is a setting, written into the chip at every boot. That is why it can be tightened, at your own risk.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5), section on mode registers",
+    "SK hynix, 16 Gbit DDR5 SDRAM datasheet",
+    "Micron, DDR5 SDRAM core datasheet"
+   ]
   },
   {
    "id": "io-circuits",
    "family": "chip",
    "name": "Input/output circuits",
-   "line": "This card is being written.",
+   "line": "The part of the chip that talks to the outside world: it lines up the bits and sends them at full speed over eight wires.",
    "what": [
-    "This card is being written."
+    "On the way out, the 128 bits from a bank wait in registers. A serialiser spreads them over 8 wires, one bit on each clock edge, rising then falling. Each wire has its driver: transistors that pull it up or down, with an adjustable resistance of about 34 to 48 ohms. At the same time the chip sends a strobe signal, aligned with its data.",
+    "A delay circuit, the DLL, shifts the internal clock so that the data leaves at the right moment relative to the incoming clock. Without it, the time needed to cross the chip, which depends on temperature and voltage, would make the output drift by far more than one bit.",
+    "On the way in, during a write, each wire reaches a comparator that checks it against a reference voltage made inside the chip. At these speeds, a bit spills over onto the next ones. DDR5 therefore adds an equaliser, the DFE: it subtracts from the current signal a fraction of the four bits it has just decided. A deserialiser then groups the bits and hands them to the array."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 128 bits of our piece of the line leave the bank together. 46 cycles after `READ`, the serialiser starts pushing them onto 8 wires: 16 transfers, 2.9 ns, and this chip's quarter of the line is gone.",
+   "avoid": "These circuits have to be fast although the DRAM manufacturing process gives fairly slow logic transistors, which is one of the brakes on higher data rates. They burn power on every transfer, even when the array has little to do. A small drift in voltage or temperature is enough to shrink the margin, hence regular recalibration.",
+   "inside": [
+    "Serialiser and deserialiser, 16 to 1",
+    "Output drivers with adjustable resistance",
+    "Receivers with an internal reference voltage",
+    "DFE, an equaliser with four coefficients per wire",
+    "DLL, which aligns the output with the clock",
+    "Strobe transmitter"
+   ],
+   "numbers": [
+    {
+     "k": "Data wires per chip",
+     "v": "4, 8 or 16; here 8"
+    },
+    {
+     "k": "Length of one bit at DDR5-5600",
+     "v": "≈ 0.18 ns"
+    },
+    {
+     "k": "Driver resistance (DDR5)",
+     "v": "≈ 34, 40 or 48 ohms"
+    },
+    {
+     "k": "I/O voltage",
+     "v": "1.1 V in DDR5, 1.2 V in DDR4"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "strobe",
+    "burst",
+    "prefetch",
+    "mode-registers",
+    "termination"
+   ],
+   "xref": [
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:equalization",
+    "hardware/nic:equalizer"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR5: the first PC main memory with a DFE equaliser in the chip",
+    "DDR4: receivers with an internal reference, no DFE in the standard",
+    "GDDR7: three signal levels instead of two on graphics cards",
+    "Eye diagram: the measurement that tells whether these circuits have enough margin"
+   ],
+   "myth": "\"Faster memory has faster cells\" → from one generation to the next, it is mostly these interface circuits that speed up, with more bits prepared in advance. The cells answer at about the same pace.",
+   "further": [
+    "JEDEC standard JESD79-5 (DDR5), section on the DFE equaliser",
+    "Micron, white paper on the new features of DDR5",
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\""
+   ]
   },
   {
    "id": "mat",
    "family": "array",
-   "name": "Subarray (mat)",
-   "line": "This card is being written.",
+   "name": "Array tile (mat)",
+   "line": "The basic tile of memory: a square of about a million cells, repeated thousands of times in the chip.",
    "what": [
-    "This card is being written."
+    "A row of 8,192 bits in one piece would take too long to charge, and a column of 65,536 cells would drown the signal. So the bank is cut into small tiles, called mats, 512 or 1,024 columns wide and a few hundred to a thousand rows high. The word subarray is used either for a single mat or for a whole line of mats side by side: that line opens as a block when a row is activated.",
+    "Each tile is bordered on two sides by strips of sense amplifiers, and on the other two by the wordline drivers. In today's layout, called open bitline, every other bitline goes to the strip above and the rest to the strip below. Each strip is shared between two neighbouring tiles, and the line used for comparison comes from the tile on the other side, still at rest.",
+    "The size is a compromise. Larger tiles need fewer amplifiers, so less area per bit, but have longer wires, a weaker signal and a slower opening. Makers have tended to stretch them over the generations to save space. Their height is not necessarily a power of two, and it can vary within a single chip."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our row runs across a line of mats in each of the four chips. They all open together, and the 128 bits requested come from a small number of columns in these tiles. The dozens of other subarrays in the bank do not move.",
+   "avoid": "Between the tiles, amplifiers and drivers take up a lot of room and store nothing. Low-latency memories use shorter tiles: they answer faster but cost more per bit, which limits them to a few uses.",
+   "inside": [
+    "≈ 1,000 rows × ≈ 1,000 columns of cells",
+    "Two strips of amplifiers, above and below",
+    "Two columns of wordline drivers, left and right",
+    "Unused edge rows and columns that keep the pattern regular"
+   ],
+   "numbers": [
+    {
+     "k": "Height of a tile",
+     "v": "≈ 600 to 1,000 rows (measured on DDR4)"
+    },
+    {
+     "k": "Width",
+     "v": "≈ 512 or 1,024 columns"
+    },
+    {
+     "k": "Side on the silicon",
+     "v": "≈ a few tens of µm"
+    },
+    {
+     "k": "Number in a 16 Gbit chip",
+     "v": "≈ 15,000 to 60,000 depending on their size"
+    }
+   ],
+   "links": [
+    "bank",
+    "wordline",
+    "bitline",
+    "sense-amplifier",
+    "cell",
+    "row-decoder"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "chip-design",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR4 chips studied by DRAMScope: heights of 576 to 832 rows depending on the maker",
+    "Micron RLDRAM: low-latency memory for network equipment",
+    "DDR4 and DDR5 from the three big makers: open bitlines, seen under the microscope"
+   ],
+   "myth": "\"A bank is one big grid\" → to the controller, yes; on the silicon it is a tiling of hundreds of tiles, and a row runs across a whole line of them.",
+   "further": [
+    "Nam et al., \"DRAMScope: Uncovering DRAM Microarchitecture and Characteristics by Issuing Memory Commands\", ISCA 2024",
+    "Marazzi et al., \"HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging\", ISCA 2024",
+    "Lee et al., \"Tiered-Latency DRAM: A Low Latency and Low Cost DRAM Architecture\", HPCA 2013"
+   ]
   },
   {
    "id": "wordline",
    "family": "array",
    "name": "Wordline",
-   "line": "This card is being written.",
+   "line": "The horizontal wire that opens every cell of a row at once.",
    "what": [
-    "This card is being written."
+    "A wordline is both a wire and a gate. Along its length it runs through each access transistor in the row and acts as its control electrode. In modern chips it is buried in a trench cut into the silicon and filled with metal, often tungsten: the transistor gets a longer channel without taking more room on the surface, and leaks less.",
+    "This wire is so thin that its resistance matters. To avoid waiting for a single end to charge the whole row, the line is cut into segments, one or two per mat, each with its own small driver. A main line in metal, less resistive, runs above and controls them all together.",
+    "For a capacitor to charge up to the full voltage through the transistor, the gate has to rise above that voltage, otherwise the transistor shuts off before the end. The module provides a separate 1.8 V supply for this, called VPP, from which the chip derives the exact level. At rest, the line often goes slightly below 0 V, to close the transistors more firmly and reduce leakage."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The wire picked by the decoder rises in all four chips. In each of them, 8,192 transistors open, and the cells empty or fill towards their bitlines. It stays up for at least 32 ns, long enough for the amplifiers to write everything back.",
+   "avoid": "Raising and lowering this wire over and over disturbs the neighbouring rows: this is the Rowhammer effect. Keeping it raised for a very long time disturbs them too, an effect known as RowPress. The finer the process, the more resistive the line, and the harder it is to open quickly.",
+   "inside": [
+    "Metal gate buried in a trench",
+    "Thin insulating layer between it and the silicon",
+    "Local segments, each with a driver",
+    "Main metal line above"
+   ],
+   "numbers": [
+    {
+     "k": "Cells controlled in a ×8 chip",
+     "v": "8,192 useful bits, plus ≈ 500 check bits"
+    },
+    {
+     "k": "Dedicated supply (VPP)",
+     "v": "1.8 V in DDR5, 2.5 V in DDR4"
+    },
+    {
+     "k": "Spacing between two neighbouring lines",
+     "v": "≈ a few tens of nm"
+    },
+    {
+     "k": "Minimum time raised (tRAS)",
+     "v": "≈ 32 ns in DDR5"
+    }
+   ],
+   "links": [
+    "row-decoder",
+    "access-transistor",
+    "mat",
+    "bitline",
+    "rowhammer",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/ssd:wordline"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "DDR5: VPP voltage made on the module by the PMIC",
+    "DDR4: 2.5 V VPP supplied by the motherboard",
+    "Buried-channel transistor: the structure seen at all three big makers",
+    "NAND in an SSD: same name, but a plate that controls a whole layer"
+   ],
+   "myth": "\"You can open just the cells you need\" → the wire is common to the whole row: to read 128 bits, the chip opens 8,192 and has to write them all back.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\"",
+    "Luo et al., \"RowPress: Amplifying Read Disturbance in Modern DRAM Chips\", ISCA 2023",
+    "Marazzi et al., \"HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging\", ISCA 2024"
+   ]
   },
   {
    "id": "bitline",
    "family": "array",
    "name": "Bitline",
-   "line": "This card is being written.",
+   "line": "The vertical wire that joins the cells of a column to their amplifier; it carries a very weak signal.",
    "what": [
-    "This card is being written."
+    "Hundreds of cells hang off the same bitline, each behind its closed transistor. Only one opens at a time, the one whose wordline is raised. Reading works by charge sharing: the capacitor and the wire, which were at different voltages, settle at a value in between.",
+    "The wire, however, is a capacitor too. Its length, its very close neighbours and the transistors attached to it give it a capacitance several times that of a cell. Take a ratio of 4 and cells at 1.1 V: the wire starts at 0.55 V, and settling moves it by only 0.55 / 5, about 110 mV. Upwards for a 1, downwards for a 0.",
+    "So the length of the wire sets two things: the size of the signal and the speed. A short wire gives a clearer difference and swings faster, but calls for more amplifiers. Makers usually stop somewhere between 500 and 1,000 cells. Around the wire they use insulators with low capacitance, sometimes plain air gaps, to lighten it."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "In our row, every bitline was at half voltage. When the wordline rises, those of our 128 bits, like the 8,064 others, shift by about a hundred millivolts. Once the amplifier is switched on, they go all the way to 0 or to the maximum, and recharge the cell on the way.",
+   "avoid": "Neighbouring wires affect each other: when one rises and the next falls, coupling eats into an already weak signal. The difference also shrinks if the cell has lost charge since its last refresh. Below a certain threshold, the amplifier may decide the wrong way.",
+   "inside": [
+    "Thin metal wire shared by a column of cells",
+    "Contact shared by two neighbouring access transistors",
+    "Low-capacitance insulators on the sides",
+    "Connection to the amplifier, at the top or bottom of the tile"
+   ],
+   "numbers": [
+    {
+     "k": "Cells per bitline",
+     "v": "≈ 500 to 1,000"
+    },
+    {
+     "k": "Capacitance compared with a cell",
+     "v": "≈ 3 to 8 times larger"
+    },
+    {
+     "k": "Shift during a read",
+     "v": "≈ 50 to 150 mV"
+    },
+    {
+     "k": "Starting voltage (DDR5)",
+     "v": "≈ 0.5 V, half that of the cells"
+    }
+   ],
+   "links": [
+    "sense-amplifier",
+    "capacitor",
+    "precharge",
+    "mat",
+    "wordline",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "DDR4 and DDR5: every other bitline goes to the amplifier above, the rest to the one below",
+    "Older generations: \"folded\" bitlines, where the compared pair sits in the same tile",
+    "Tiered-Latency DRAM: a research proposal that splits the wire into a short, fast part and a long one",
+    "The SRAM of a cache: two complementary wires per column, actively pulled by the cell"
+   ],
+   "myth": "\"The cell sends a 0 or a 1 down the wire\" → it only shifts it slightly. The clean 0 or 1 is born in the amplifier.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\"",
+    "Lee et al., \"Tiered-Latency DRAM: A Low Latency and Low Cost DRAM Architecture\", HPCA 2013",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "sense-amplifier",
    "family": "array",
    "name": "Sense amplifier",
-   "line": "This card is being written.",
+   "line": "A tiny circuit at the end of each column that sees a difference of about a hundred millivolts and turns it into a true 0 or a true 1.",
    "what": [
-    "This card is being written."
+    "The heart of the circuit is four transistors: two inverters, each wired to the output of the other. One side is connected to the bitline being read, the other to a reference line still at half voltage, in the neighbouring tile. As long as the inverters have no power, nothing happens. The chip waits for the charge sharing to settle, then switches them on.",
+    "The loop is unstable in the middle. If one side is slightly higher, it pulls the other down, which pushes itself further up, and the difference runs away until one wire is at full voltage and the other at 0. The circuit has then done three things: it has read the bit, it is holding it, and it has written it back into the cell, whose transistor is still open.",
+    "Two transistors meant to be identical never quite are. This mismatch can tip the decision the wrong way when the signal is weak. So some recent chips add four transistors that measure and cancel the mismatch before each read. Microscope images found them in three of the six DDR4 and DDR5 chips studied."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "In each of the four chips, 8,192 amplifiers tip over together for our row. After about 16 ns their state is safe enough for `READ` to take 128 bits from them. They then keep recharging the cells, until 32 ns after the opening.",
+   "avoid": "There has to be one per column and per tile, squeezed into the width of just a few wires. These strips therefore take a noticeable share of the chip without storing anything for long. As transistors shrink, their mismatch weighs more while the signal does not grow: this is one of the hard points of every new generation.",
+   "inside": [
+    "Two looped inverters (four transistors)",
+    "Supply lines switched on at the right moment",
+    "Precharge and equalisation circuit",
+    "Column select transistors",
+    "Mismatch cancellation, on some chips"
+   ],
+   "numbers": [
+    {
+     "k": "Difference to detect",
+     "v": "≈ 50 to 150 mV"
+    },
+    {
+     "k": "Amplifiers active for one row",
+     "v": "≈ 8,192 per ×8 chip, plus those for the check bits"
+    },
+    {
+     "k": "Before a read is possible (tRCD)",
+     "v": "≈ 16 ns in DDR5"
+    },
+    {
+     "k": "Until write-back is complete (tRAS)",
+     "v": "≈ 32 ns in DDR5"
+    }
+   ],
+   "links": [
+    "bitline",
+    "row-buffer",
+    "precharge",
+    "capacitor",
+    "column-decoder",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell",
+    "hardware/cpu:flip-flop"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "Classic looped-inverter circuit: three of the six chips studied by HiFi-DRAM",
+    "Circuit with mismatch cancellation: the other three, two of them DDR5",
+    "The SRAM of a cache: an amplifier of the same family, for a signal the cell itself reinforces",
+    "RowClone: a research idea that copies a whole row through these amplifiers"
+   ],
+   "myth": "\"Reading RAM does not change what is in it\" → the read drains or disturbs the cell. It only looks harmless because the amplifier immediately writes the value back.",
+   "further": [
+    "Marazzi et al., \"HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging\", ISCA 2024",
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\"",
+    "Seshadri et al., \"RowClone: Fast and Energy-Efficient In-DRAM Bulk Data Copy and Initialization\", MICRO 2013"
+   ]
   },
   {
    "id": "row-buffer",
    "family": "array",
    "name": "Row buffer",
-   "line": "This card is being written.",
+   "line": "The open row, held by the amplifiers: as long as it stays there, reading it again is much faster.",
    "what": [
-    "This card is being written."
+    "The row buffer is the name given to all the amplifiers that border the open subarray, once they have tipped over. Each ×8 chip holds 8,192 bits in it, or 1 KB, and the four chips of a subchannel hold 4 KB together. This content is also called a \"page\", which has nothing to do with the operating system's memory pages, even if the size is often the same.",
+    "A request can meet three situations. If the right row is open, a `READ` is enough. If the bank is closed, the row must be opened, then read. If another row is open, it has to be closed first, then the right one opened and read: this is the slowest case, nearly three times the first.",
+    "So the controller has to bet. Leaving the row open wins when the program walks through its data in order; closing it straight away wins when accesses jump all over the place, as on a heavily shared server. Many controllers mix the two: they close the row after some idle time, or depending on what has worked recently."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 64-byte line takes up 1/64 of the buffer formed by the four chips. Once the answer has left, the 4 KB remain available: a following request in the same row would take about 19 ns instead of 35.",
+   "avoid": "A row cannot stay open for ever: refreshing the bank requires closing it. The gap between an open and a closed row can also be measured from outside, and researchers have used it to spy on another program sharing the same bank (the DRAMA attack).",
+   "inside": [
+    "Amplifiers of the strip above and the strip below",
+    "1 KB per ×8 chip, 2 KB per ×16 chip",
+    "Access in blocks of 128 bits (×8)",
+    "State tracked by the controller: closed, or open on a given row"
+   ],
+   "numbers": [
+    {
+     "k": "Size for a subchannel (4 ×8 chips)",
+     "v": "4 KB, or 64 cache lines"
+    },
+    {
+     "k": "Row already open",
+     "v": "≈ 19 ns at DDR5-5600, burst included"
+    },
+    {
+     "k": "Bank closed",
+     "v": "≈ 35 ns"
+    },
+    {
+     "k": "Another row open",
+     "v": "≈ 51 ns"
+    }
+   ],
+   "links": [
+    "sense-amplifier",
+    "column-decoder",
+    "precharge",
+    "command-scheduler",
+    "timings",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/ssd:page-register",
+    "hardware/cpu:l1"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "Copying a large file in memory: the row is almost always open",
+    "Walking a scattered linked list: many row changes",
+    "DRAMA attack (2016): timing open rows to leak information",
+    "`READ` with automatic closing: the command used when not betting on what comes next"
+   ],
+   "myth": "\"RAM means random access, so every address costs the same\" → any address can indeed be read at any time, but the delay varies by a factor of nearly 3 depending on which row happens to be open.",
+   "further": [
+    "Rixner et al., \"Memory Access Scheduling\", ISCA 2000",
+    "Pessl et al., \"DRAMA: Exploiting DRAM Addressing for Cross-CPU Attacks\", USENIX Security 2016",
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\""
+   ]
   },
   {
    "id": "precharge",
    "family": "array",
    "name": "Precharge",
-   "line": "This card is being written.",
+   "line": "The reset between two rows: the old one is closed and every column is brought back to a balance point.",
    "what": [
-    "This card is being written."
+    "The word means both a command and a circuit. The `PRECHARGE` command targets one bank, the same bank in every group, or all of them at once. The chip first lowers the wordline, which locks the freshly rewritten charges into the cells. It then switches off the amplifiers and starts equalising the columns. The order matters: equalising before the transistors have closed would erase the row.",
+    "The equalisation is elegant. At the end of a read, each amplifier holds two wires, one at full voltage and the other at 0. Joining them with a transistor is enough to make them meet exactly in the middle, with almost no current from the supply. Two more transistors connect them to a half-voltage source, which makes up for small losses and keeps the balance at rest.",
+    "Why the middle? Because a 1 and a 0 then move away from it by the same amount, in opposite directions, and the bitline of the neighbouring tile, at the same voltage, is a ready-made reference. Starting from half also halves the swing of the wires on each read, and so the energy spent."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Before our read, the bank was closed and its columns at half voltage, so `ACTIVATE` could go out straight away and the DRAM answers in about 35 ns. Had another row been open, `PRECHARGE` would have had to come first, and the answer would have taken about 51 ns.",
+   "avoid": "A row cannot be closed too early: it must have been open for about 32 ns, and after a write another wait of about 30 ns is needed for the cells to fill properly. An incomplete equalisation leaves a trace of the old value, which skews the next read.",
+   "inside": [
+    "Equalising transistor between the two wires of a pair",
+    "Two transistors to the half-voltage source",
+    "Half-voltage generator",
+    "Sequence: lower the line, switch off the amplifier, equalise"
+   ],
+   "numbers": [
+    {
+     "k": "Duration (tRP)",
+     "v": "≈ 16 ns in DDR5, 45 cycles at 5,600 MT/s"
+    },
+    {
+     "k": "Target voltage (DDR5)",
+     "v": "≈ 0.5 V, half that of the cells"
+    },
+    {
+     "k": "Minimum opening before closing (tRAS)",
+     "v": "≈ 32 ns"
+    },
+    {
+     "k": "Wait after a write (tWR)",
+     "v": "≈ 30 ns"
+    }
+   ],
+   "links": [
+    "bitline",
+    "sense-amplifier",
+    "row-buffer",
+    "timings",
+    "command-scheduler",
+    "bank"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Third number of a \"46-45-45\" module: tRP",
+    "`READ` with auto-precharge: the row closes by itself after the read",
+    "DDR5: a command that closes the same bank in every group, before refreshing it",
+    "SRAM: its bitlines are precharged too, usually to full voltage"
+   ],
+   "myth": "\"Precharging means preparing the data for the next read\" → no data moves: the state of the wires is wiped so that they are neutral. The data comes with `ACTIVATE`.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, \"DRAM Circuit Design: Fundamental and High-Speed Topics\"",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "JEDEC standard JESD79-5 (DDR5), precharge commands"
+   ]
   },
   {
    "id": "cell",
    "family": "cell",
    "name": "1T1C cell",
-   "line": "This card is being written.",
+   "line": "The smallest part of memory: a charge reservoir that keeps one bit, and a switch that connects it to everything else.",
    "what": [
-    "This card is being written."
+    "A cell is made of two components. The capacitor keeps the bit: charged, it is a 1; emptied, it is a 0. The access transistor separates it from the bitline, the wire used both to read and to write. Its gate is a piece of the wordline, shared with the whole row. A cell therefore has no output and no address of its own: it exists where a wordline crosses a bitline.",
+    "To write, the transistor is opened and the bitline is forced to 0 or to the high voltage; the capacitor follows, then the transistor closes. To read, the transistor is opened while the bitline floats at half voltage: the charge spreads between the two, and the bitline voltage shifts a little. The cell amplifies nothing. It gives up its bit by losing it, and relies on the sense amplifier to detect the value and put it back.",
+    "An SRAM cell, the kind used in caches, takes six transistors that hold each other in place and need no refresh. With a single transistor and a capacitor standing above it, DRAM takes more than ten times less area per bit at a comparable feature size. That density is what makes tens of gigabytes affordable, at the cost of refresh and slower reads."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 64 bytes of our read are 512 bits, so 512 cells, 128 in each of the four chips. But `ACTIVATE` opened 8,192 per chip: all of them gave up their charge, and all of them are rewritten.",
+   "avoid": "The cell keeps getting harder to shrink: the capacitor must hold enough charge on a smaller footprint, and the transistor must leak just as little. Recent generations each gain only a few tens of percent in density.",
+   "inside": [
+    "Storage capacitor",
+    "Access transistor",
+    "Contact between the transistor and the capacitor",
+    "Bitline contact, shared by two cells",
+    "Common plate, held at half voltage"
+   ],
+   "numbers": [
+    {
+     "k": "Cell area",
+     "v": "≈ 0.0015 µm² on the 1a generation, a square about 40 nm on a side"
+    },
+    {
+     "k": "Capacitance",
+     "v": "≈ 5 to 10 fF"
+    },
+    {
+     "k": "Transistors per bit",
+     "v": "1 in DRAM, 6 in SRAM"
+    },
+    {
+     "k": "Data cells in a 16 Gbit chip",
+     "v": "17,179,869,184, plus check cells and spares"
+    }
+   ],
+   "links": [
+    "access-transistor",
+    "capacitor",
+    "bitline",
+    "wordline",
+    "sense-amplifier",
+    "leakage"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell",
+    "hardware:ram"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "Every DDR4 and DDR5 chip on the market uses this cell",
+    "LPDDR5, GDDR7 and HBM3: the same cell, only the organisation and the bus differ",
+    "Intel 1103 (1970): an older DRAM, with three transistors per bit"
+   ],
+   "myth": "\"A 0 is an empty cell, so a 0 is safe\" → the capacitor plate sits at half voltage, and a cell at 0 can also drift upwards. Some chips also store part of their bits inverted: there, a logical 0 is a charged cell.",
+   "further": [
+    "Robert Dennard, US patent 3,387,286, \"Field-Effect Transistor Memory\" (1968)",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "access-transistor",
    "family": "cell",
    "name": "Access transistor",
-   "line": "This card is being written.",
+   "line": "The tiny switch in every cell: when on, it lets the charge through; when off, it must hold it back almost perfectly.",
    "what": [
-    "This card is being written."
+    "It is an NMOS transistor. Its gate is the wordline, one of its terminals touches the bitline and the other the capacitor. When the wordline rises, a conducting channel forms under the gate and connects the capacitor to the bitline, in both directions: the same door is used to read, to restore and to write.",
+    "An NMOS turns itself off when its source gets within one threshold of the gate voltage. Driven at 1.1 V, it could not charge the cell all the way to 1.1 V. The wordline is therefore pushed well above that voltage, using a separate 1.8 V supply in DDR5 that the chip can raise further inside. At rest, many chips do the opposite and pull the wordline slightly below 0 V, to shut the channel more firmly.",
+    "A transistor this short would leak too much if it were flat. The gate is therefore buried in a trench cut into the silicon: the current has to go down, pass underneath and come back up, which lengthens the channel without using area. The bottom of the trench is often shaped into a small fin that the gate wraps on three sides, to conduct better. Two neighbouring cells share the same patch of silicon and the same bitline contact."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When the wordline of our row rises, 8,192 of these transistors turn on in each of the four chips. They stay on for at least 32 ns, long enough for the amplifiers to recharge the capacitors through them.",
+   "avoid": "Everything is a trade-off: a high threshold cuts leakage but slows charging and needs a higher wordline voltage, which wears the gate insulator. Its resistance grows as it shrinks, and mostly slows the restore after a read or a write.",
+   "inside": [
+    "Buried gate (the wordline)",
+    "Gate insulator",
+    "Channel folded around the trench",
+    "Bitline-side terminal, shared",
+    "Capacitor-side terminal"
+   ],
+   "numbers": [
+    {
+     "k": "Supply dedicated to the wordlines",
+     "v": "1.8 V in DDR5, 2.5 V in DDR4"
+    },
+    {
+     "k": "Transistors turned on by one `ACTIVATE`",
+     "v": "8,192 per 16 Gbit ×8 chip, check bits aside"
+    },
+    {
+     "k": "Leakage current of a typical cell",
+     "v": "≈ 1 fA or less, a few thousand electrons per second"
+    }
+   ],
+   "links": [
+    "cell",
+    "wordline",
+    "bitline",
+    "leakage",
+    "capacitor",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Buried gate: became general in DRAM around 2010, at the 40 to 30 nm generations",
+    "Samsung, SK hynix and Micron: the same principle on their 1a and 1b generations",
+    "Vertical transistor, standing under the capacitor: under study for later generations"
+   ],
+   "myth": "\"It is the same transistor as in a processor\" → a processor's transistor is built to switch fast, even if it leaks; the DRAM one is built to leak millions of times less, even if it is slow and needs a higher voltage.",
+   "further": [
+    "Weste & Harris, \"CMOS VLSI Design\", chapter on memories",
+    "Jeongdong Choe (TechInsights), \"DRAM Scaling Trend and Beyond\""
+   ]
   },
   {
    "id": "capacitor",
    "family": "cell",
    "name": "Capacitor",
-   "line": "This card is being written.",
+   "line": "The cell's charge reservoir, a very tall and very thin cylinder whose electric charge is the bit itself.",
    "what": [
-    "This card is being written."
+    "A capacitor is two conductors separated by an insulator. Here the first belongs to a single cell and touches the transistor; the second is a plate shared by thousands of cells and held at half voltage. The bit is therefore a difference of + or − 0.55 V across the insulator. Holding the plate in the middle halves the voltage the insulator must withstand, which allows it to be thinner.",
+    "Its capacitance depends on three things: the facing area, the thickness of the insulator and what it is made of. On the ground, it only has a square about 40 nm on a side. The area is therefore gained in height: a cylinder or pillar on the order of a micrometre, tens of times taller than it is wide. The insulator is a stack a few nanometres thick of high-permittivity oxides, based on zirconium and aluminium, held between two titanium nitride electrodes.",
+    "Capacitance cannot be reduced freely, because it is what creates the read signal. Connected to a bitline several times more capacitive, an 8 fF cell only moves it by about a hundred millivolts. Less charge would give a shift too close to the amplifier's own mismatch and to noise, and a cell that forgets sooner."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When the row opens, each capacitor shares its charge with its bitline and shifts it by about 50 to 150 mV. The amplifier decides, then fully recharges or empties it through the same path.",
+   "avoid": "Etching holes this deep without letting them lean or touch is one of the hardest steps in manufacturing. Thinning the insulator lets a tunnelling current through: there is a minimum thickness, and it is one of the main brakes on DRAM scaling.",
+   "inside": [
+    "Electrode belonging to the cell (titanium nitride)",
+    "High-permittivity insulator, a few nanometres",
+    "Common plate at half voltage",
+    "Insulating lattice that keeps the cylinders from falling over",
+    "Contact to the transistor"
+   ],
+   "numbers": [
+    {
+     "k": "Capacitance",
+     "v": "≈ 5 to 10 fF on recent generations, ≈ 25 to 30 fF in the 2000s"
+    },
+    {
+     "k": "Charge of one bit",
+     "v": "≈ 15,000 to 35,000 electrons away from balance, at 0.55 V"
+    },
+    {
+     "k": "Height to width",
+     "v": "≈ several tens"
+    },
+    {
+     "k": "Signal on the bitline",
+     "v": "≈ 50 to 150 mV"
+    }
+   ],
+   "links": [
+    "cell",
+    "access-transistor",
+    "bitline",
+    "sense-amplifier",
+    "leakage",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware:ram"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Samsung, 18 nm generation: ≈ 7.4 fF per cell, measured by TechInsights",
+    "Capacitor stacked above the transistor: the shape of all current DRAM",
+    "Trench capacitor, dug below the transistor: used by IBM and Infineon into the 2000s and 2010s"
+   ],
+   "further": [
+    "Jeongdong Choe (TechInsights), \"DRAM Scaling Trend and Beyond\"",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "leakage",
    "family": "cell",
    "name": "Charge leakage",
-   "line": "This card is being written.",
+   "line": "The slow loss of a cell's charge, even when nobody touches it: without regular re-reading, the bit fades away.",
    "what": [
-    "This card is being written."
+    "Charge escapes along several paths at once. Some passes under the gate of the closed transistor. Some goes into the silicon, at the junction on the capacitor side, helped by crystal defects and by the electric field at the edge of the gate: this is GIDL leakage. Some crosses the capacitor's insulator by tunnelling. Each current is tiny, but the reservoir only holds a few tens of thousands of electrons.",
+    "The bit is lost well before the cell is empty: the shift produced on the bitline only has to become too small for the amplifier to fall on the right side. How long a cell lasts is called its retention time. It varies enormously: at ordinary temperature, most cells last for seconds or more, and a tiny minority for less than one second. Those few set the rule for the whole chip.",
+    "Heat speeds everything up: retention is roughly halved for every 10 °C. At the factory, each chip is tested hot, and rows or columns that are too weak are replaced with spare ones. Some cells remain hard to catch, because their leakage jumps between levels at random over time: this is one of the reasons for on-die error correction."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The cells of our row were already leaking before the request, since their last refresh at most 32 ms earlier. Opening the row makes them good as new: reading a row counts as refreshing it.",
+   "avoid": "Leakage forces refresh, and therefore constant power use even at rest. It also makes memory sensitive to heat: a poorly cooled module makes more errors and has to be refreshed more often.",
+   "inside": [
+    "Leakage under the gate of the closed transistor",
+    "Junction leakage into the silicon",
+    "GIDL: leakage due to the field at the gate edge",
+    "Tunnelling through the capacitor's insulator",
+    "Weak cells, with short or changing retention"
+   ],
+   "numbers": [
+    {
+     "k": "Guaranteed retention",
+     "v": "32 ms up to 85 °C in DDR5, 64 ms in DDR4"
+    },
+    {
+     "k": "Retention of most cells",
+     "v": "≈ seconds to minutes, at room temperature"
+    },
+    {
+     "k": "Effect of temperature",
+     "v": "≈ retention halved every 10 °C"
+    }
+   ],
+   "links": [
+    "refresh",
+    "capacitor",
+    "access-transistor",
+    "cell",
+    "on-die-ecc",
+    "rowhammer"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 above 85 °C: refresh twice as often",
+    "Temperature sensor in every DDR5 chip, readable by the controller",
+    "Cold boot attack (2008): cooled modules keep their data after power-off, long enough to copy it"
+   ],
+   "myth": "\"RAM is wiped the instant the power goes off\" → the bits fade over seconds, and far more slowly if the module is cold; researchers have recovered encryption keys that way.",
+   "further": [
+    "Liu et al., \"An Experimental Study of Data Retention Behavior in Modern DRAM Devices\" (ISCA 2013)",
+    "Halderman et al., \"Lest We Remember: Cold Boot Attacks on Encryption Keys\" (USENIX Security 2008)"
+   ]
   },
   {
    "id": "refresh",
    "family": "cell",
    "name": "Refresh",
-   "line": "This card is being written.",
+   "line": "Memory's constant upkeep: every row is read and rewritten every 32 ms, before its charge has leaked too far.",
    "what": [
-    "This card is being written."
+    "Refreshing a row means opening it and closing it again without sending anything on the bus. Opening is enough: the amplifiers read the cells and recharge them fully. The memory controller decides when, but gives no row number. It sends the `REFRESH` command, and a counter inside the chip knows which rows come next.",
+    "The full round is cut into 8,192 commands spread over 32 ms, one every 3.9 µs. With 65,536 rows per bank, each command must therefore handle 8 rows in each of the 32 banks. The chip opens many at once, staggering the starts to limit the current surge, which takes about 300 ns during which no bank answers.",
+    "DDR5 offers another way: refresh a single bank in each group, more often and for a shorter time. The other banks keep serving reads. The controller can also postpone a few refreshes when traffic is heavy, then catch up. In sleep it stops altogether: the chip enters self-refresh and looks after itself with its own clock."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "If the read arrives during a refresh, it waits up to 300 ns, more than eight times the DRAM's normal time. This is one cause of the occasional access that is far slower than average.",
+   "avoid": "The cost grows with capacity: more rows to handle in the same period. On a 16 Gbit DDR5 chip, classic refresh takes about 7 to 8% of the time. It also burns energy on an idle machine. Stretching the interval in the firmware gains a little bandwidth, at the risk of losing bits when the module heats up.",
+   "inside": [
+    "`REFRESH` command from the controller",
+    "Row counter inside the chip",
+    "All-bank refresh",
+    "Same-bank refresh, one bank per group",
+    "Self-refresh in sleep",
+    "Extra rows refreshed against Rowhammer"
+   ],
+   "numbers": [
+    {
+     "k": "Full round",
+     "v": "32 ms in DDR5, 64 ms in DDR4, up to 85 °C"
+    },
+    {
+     "k": "tREFI, the average interval",
+     "v": "3.9 µs in DDR5, 7.8 µs in DDR4"
+    },
+    {
+     "k": "tRFC, the duration for all banks",
+     "v": "≈ 295 ns for a 16 Gbit DDR5 chip"
+    },
+    {
+     "k": "Duration for one bank per group",
+     "v": "≈ 130 ns for the same chip"
+    }
+   ],
+   "links": [
+    "leakage",
+    "row-buffer",
+    "sense-amplifier",
+    "command-scheduler",
+    "rowhammer",
+    "timings"
+   ],
+   "xref": [
+    "hardware:memory-controller",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "DDR5: same-bank refresh while the other banks keep working",
+    "LPDDR5: partial self-refresh, limited to part of the memory",
+    "A sleeping PC: only the RAM stays powered, in self-refresh",
+    "tREFI setting in the firmware of gaming motherboards"
+   ],
+   "myth": "\"Refresh slows memory down a lot\" → it takes less than a tenth of the time, and recent controllers hide part of it; it mostly shows in the slowest accesses, rarely in the average.",
+   "further": [
+    "JEDEC, JESD79-5 standard (DDR5 SDRAM), refresh section",
+    "Micron, white paper on the new features of DDR5",
+    "Liu et al., \"RAIDR: Retention-Aware Intelligent DRAM Refresh\" (ISCA 2012)"
+   ]
   },
   {
    "id": "dram-process",
    "family": "cell",
    "name": "DRAM manufacturing",
-   "line": "This card is being written.",
+   "line": "How billions of cells are etched onto a chip, in specialised factories that make almost nothing but memory.",
    "what": [
-    "This card is being written."
+    "Manufacturing goes from the bottom up. First, the wordline trenches are cut into the silicon and the gates are buried in them. The bitlines are then laid on top, and contacts pass between them to reach each transistor. Next comes the most delicate step: drilling holes about a micrometre deep through a thick layer, one per cell, and lining them, one atomic layer at a time, with an electrode, an insulator and a second electrode. A few levels of metal finish the chip.",
+    "The lines are tighter than a classic exposure can draw. Makers therefore multiply patterns: one line serves as a template for two, then four. Since the 1a generation, EUV lithography has gradually replaced some of those step sequences with a single exposure. The names 1a, 1b and 1c refer to successive \"10 nm-class\" generations, and to no exact dimension.",
+    "A processor process aims for fast transistors and around fifteen metal layers. A DRAM process aims for transistors that leak very little, very tall capacitors, and only a few metal layers to keep the cost down. Putting both on one wafer would give a chip that is expensive and mediocre at everything, hence separate chips. At the end, testing replaces faulty rows and columns with spares built into each bank."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The eight 16 Gbit chips of our module come out of this process. It is the reason the read has to leave the processor and cross the motherboard.",
+   "avoid": "Few companies can do it, and a factory costs billions: three makers produce most of the world's DRAM, and prices swing strongly with supply. Scaling is also slowing down, which pushes the industry towards stacked chips and vertical transistors.",
+   "inside": [
+    "Buried wordlines",
+    "Bitlines and contacts",
+    "Deep etching of the capacitors",
+    "Deposition one atomic layer at a time",
+    "Peripheral transistors and metal layers",
+    "Test and repair with spare rows"
+   ],
+   "numbers": [
+    {
+     "k": "Generation in production",
+     "v": "1a, 1b and 1c, called \"10 nm class\""
+    },
+    {
+     "k": "Density",
+     "v": "≈ 0.21 to 0.24 Gbit/mm² on 1y and 1z, ≈ 0.3 on 1a (16 Gbit DDR5)"
+    },
+    {
+     "k": "Layers exposed with EUV",
+     "v": "≈ 1 to 6 depending on maker and generation"
+    }
+   ],
+   "links": [
+    "dram-chip",
+    "cell",
+    "capacitor",
+    "access-transistor",
+    "ddr-generations",
+    "on-die-ecc"
+   ],
+   "xref": [
+    "hardware/cpu:process-node",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Samsung and SK hynix: EUV used from the 1a generation",
+    "Micron 1γ (2025): its first generation with EUV, on 16 Gbit DDR5",
+    "SK hynix 1c: 16 Gbit DDR5 announced in 2024",
+    "HBM: the same cells, on thinned and stacked chips"
+   ],
+   "myth": "\"All the RAM could go inside the processor\" → the two need different processes. When the memory sits in the same package, as with Apple's chips, it is still made of separate DRAM chips.",
+   "further": [
+    "Jeongdong Choe (TechInsights), \"DRAM Scaling Trend and Beyond\"",
+    "TechInsights, \"Quick Look at SK hynix D1c DRAM Node\""
+   ]
   },
   {
    "id": "timings",
    "family": "ideas",
    "name": "Timings",
-   "line": "This card is being written.",
+   "line": "The waiting times the controller must respect between commands, summed up on the label by a series such as 46-45-45.",
    "what": [
-    "This card is being written."
+    "A DRAM chip does not say when it is ready. The controller has to know how long each operation takes and count the cycles itself. Each delay matches something real: tRCD lets the bitline move and the amplifier decide; tCL lets the data travel from the amplifiers to the pins; tRP lets the bitlines return to half voltage; tRAS lets the cells recharge before the row is closed.",
+    "These durations are physical, in nanoseconds, but they are counted in clock cycles. The clock runs at half the data rate: 2,800 MHz in DDR5-5600, or 0.357 ns per cycle. A tCL of 46 is therefore 16.4 ns. To compare two modules, compute 2,000 × CL ÷ data rate: a DDR4-3200 CL22 gives 13.75 ns, a DDR5-6000 CL30 gives 10 ns.",
+    "Dozens of other delays frame the traffic. tRRD and tFAW limit how many rows open in quick succession, so that the current surge does not pull the voltage down. tCCD sets the gap between two bursts, longer within the same bank group. tWR protects the end of a write. The firmware reads the guaranteed values from the SPD chip and programs them into the controller."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our read adds up tRCD (16 ns), tCL (16 ns) and the burst (2.9 ns): about 35 ns. If another row were open in the same bank, tRP would come on top, for about 51 ns.",
+   "avoid": "Tightening delays beyond the guaranteed values can work on a good chip, often with more voltage. Set too tight, they do not always cause a clean crash: a few wrong bits now and then, and silently damaged data. It takes long testing.",
+   "inside": [
+    "tCL: from `READ` to the first data",
+    "tRCD: from opening the row to the first read",
+    "tRP: closing the row",
+    "tRAS: minimum time open",
+    "tRRD, tFAW, tCCD: spacing of commands",
+    "tRFC, tREFI: refresh"
+   ],
+   "numbers": [
+    {
+     "k": "Standard DDR5-5600",
+     "v": "46-45-45, ≈ 16 ns each"
+    },
+    {
+     "k": "One cycle at DDR5-5600",
+     "v": "≈ 0.357 ns"
+    },
+    {
+     "k": "tRAS, the minimum time open",
+     "v": "32 ns in DDR4-3200 and in DDR5"
+    },
+    {
+     "k": "tCL of common modules",
+     "v": "≈ 10 to 17 ns in DDR4 and DDR5 alike"
+    }
+   ],
+   "links": [
+    "latency-bandwidth",
+    "command-scheduler",
+    "precharge",
+    "row-buffer",
+    "memory-profiles",
+    "spd"
+   ],
+   "xref": [
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "DDR4-3200 CL22: standard timings, ≈ 13.75 ns",
+    "DDR5-5600 CL46: standard timings, ≈ 16.4 ns",
+    "DDR5-6000 CL30: a common profile on AMD Ryzen, 10 ns",
+    "`decode-dimms` on Linux: shows the timings read from the SPD chip"
+   ],
+   "myth": "\"CL46 is far slower than CL22\" → those are cycles, and DDR5 cycles are shorter: 16.4 ns against 13.75 ns, a real but modest gap, nothing like the factor of two on the label.",
+   "further": [
+    "JEDEC, JESD79-5 standard (DDR5 SDRAM), timing tables by speed",
+    "Bruce Jacob, Spencer Ng, David Wang, \"Memory Systems: Cache, DRAM, Disk\""
+   ]
   },
   {
    "id": "latency-bandwidth",
    "family": "ideas",
    "name": "Latency and bandwidth",
-   "line": "This card is being written.",
+   "line": "Two different measures of speed: how long before the first data arrives, and how much then flows every second.",
    "what": [
-    "This card is being written."
+    "Latency is the delay between the request and the answer. Seen from a program, it adds up the lookup in the caches, the trip across the chip, the wait in the controller, opening the row, reading it and the burst. The DRAM is only part of it: about 35 ns out of the 70 to 110 ns measured from a PC core. Bandwidth is the amount transferred per second: bus width times number of transfers.",
+    "The two evolve separately. Bandwidth is bought with parallelism: more channels, more banks, more bits read at once, a faster bus. Latency depends on charging long wires and flipping an amplifier, which finer etching barely improves. Between DDR and DDR5, the bandwidth of a module has grown more than tenfold, while DRAM latency has changed little.",
+    "They are tied together by the number of requests in flight. At 80 ns per 64-byte line, a program that waits for each answer before asking the next question, such as a walk through a linked list, tops out at 0.8 GB/s. Filling the 89.6 GB/s of two DDR5-5600 modules takes about 110 lines on their way at the same time. Out-of-order execution, prefetching and multiple cores all serve that purpose. Close to saturation, queues grow and latency climbs fast."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The first data of our line arrives about 32 ns after `ACTIVATE`, and the whole burst lasts only 2.9 ns. A bus twice as fast would save only about 1.5 ns on this single read.",
+   "avoid": "The advertised bandwidth is a maximum: refresh, bus turnarounds and row changes take a share of it, often 10 to 30%. An average latency also hides the slow accesses that hit a refresh or a full queue.",
+   "inside": [
+    "Idle latency: one request at a time",
+    "Loaded latency: with queues",
+    "Peak bus bandwidth",
+    "Bandwidth actually achieved",
+    "Number of requests in flight"
+   ],
+   "numbers": [
+    {
+     "k": "Bandwidth of a DDR5-5600 module",
+     "v": "44.8 GB/s, 89.6 GB/s for two"
+    },
+    {
+     "k": "Latency seen from a PC core",
+     "v": "≈ 70 to 110 ns with DDR5"
+    },
+    {
+     "k": "Share of the DRAM itself",
+     "v": "≈ 35 ns row closed, ≈ 19 ns row open (DDR5-5600)"
+    },
+    {
+     "k": "Latency seen from a server core",
+     "v": "≈ 100 to 150 ns, more to the other socket"
+    }
+   ],
+   "links": [
+    "timings",
+    "burst",
+    "channel",
+    "command-scheduler",
+    "row-buffer",
+    "ddr-generations"
+   ],
+   "xref": [
+    "hardware/cpu:out-of-order",
+    "hardware/cpu:prefetcher",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "STREAM: measures achieved bandwidth",
+    "Intel Memory Latency Checker: plots latency against load",
+    "HBM3: ≈ 800 GB/s per stack, at a latency close to that of DDR",
+    "AMD EPYC 9004: 12 channels of DDR5-4800, ≈ 460 GB/s"
+   ],
+   "myth": "\"Memory with twice the bandwidth answers twice as fast\" → it delivers more lines per second, but each one arrives almost as late. A game or a database that jumps from address to address gains little.",
+   "further": [
+    "Ulrich Drepper, \"What Every Programmer Should Know About Memory\" (2007)",
+    "John McCalpin, STREAM benchmark",
+    "David Patterson, \"Latency Lags Bandwidth\" (Communications of the ACM, 2004)"
+   ]
   },
   {
    "id": "memory-profiles",
    "family": "ideas",
    "name": "Overclocking profiles",
-   "line": "This card is being written.",
+   "line": "Settings faster than the standard, stored in the module by its maker and switched on with one click at boot.",
    "what": [
-    "This card is being written."
+    "A module sold as \"DDR5-6000\" usually starts at a lower speed, the one the JEDEC standard guarantees at 1.1 V. The speed on the box is an overclock tested by the maker. The recipe is written in the SPD chip: data rate, main and secondary timings, voltages. Intel defined one format, XMP; AMD another, EXPO. Many modules carry both.",
+    "When the profile is enabled in the firmware, the firmware reads these values, asks the module's regulator for a higher voltage, often 1.25 to 1.4 V, changes the memory controller's clock, then runs link training again. If training fails several times, the motherboard falls back to safe settings by itself. XMP 3.0 also reserves two slots that the user can write.",
+    "The profile involves three parts, not all of which it controls: the DRAM chips, sorted by the maker; the traces on the motherboard; and the processor's memory controller, whose quality varies from one unit to the next. That is why the same kit can be stable on one machine and not on another, especially with four modules, which load the bus more heavily."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our module runs at its standard speed, DDR5-5600 CL46. With a DDR5-6000 CL30 profile and a tRCD of 12 ns, the same read would go from about 35 to about 25 ns on the DRAM side.",
+   "avoid": "It is outside the processor's specification as soon as the speed exceeds what it guarantees, and the warranty can depend on it. Instability shows up as rare crashes or corrupted files: a memory test after enabling the profile is wise.",
+   "inside": [
+    "Target data rate",
+    "Main and secondary timings",
+    "Voltages requested from the regulator",
+    "Maker's profiles",
+    "User-writable profiles (XMP 3.0)"
+   ],
+   "numbers": [
+    {
+     "k": "Starting speed without a profile",
+     "v": "≈ DDR5-4800 to 5600 depending on the module"
+    },
+    {
+     "k": "Speed of common profiles",
+     "v": "≈ DDR5-6000 to 8000, more on CUDIMM"
+    },
+    {
+     "k": "Chip voltage",
+     "v": "≈ 1.25 to 1.45 V, against the standard 1.1 V"
+    },
+    {
+     "k": "XMP 3.0 slots",
+     "v": "3 for the maker, 2 for the user"
+    }
+   ],
+   "links": [
+    "spd",
+    "timings",
+    "training",
+    "module-pmic",
+    "memory-controller",
+    "dimm"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/motherboard:memory-training"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "Intel XMP 3.0 (2021): profiles for DDR5",
+    "AMD EXPO (2022): profiles for Ryzen on socket AM5",
+    "G.Skill Trident Z5 Neo: DDR5 modules with an EXPO profile",
+    "Corsair Vengeance DDR5: XMP and EXPO versions"
+   ],
+   "myth": "\"My memory runs at the speed printed on the box\" → only if the profile is enabled. Without it, a DDR5-6000 kit often runs at 4,800 or 5,600 MT/s for years.",
+   "further": [
+    "Intel, documentation on XMP profiles",
+    "AMD, \"EXPO Technology\" page",
+    "MemTest86, to check stability"
+   ]
   },
   {
    "id": "on-die-ecc",
    "family": "ideas",
    "name": "On-die ECC",
-   "line": "This card is being written.",
+   "line": "A small circuit hidden inside every DDR5 chip that repairs one wrong bit before the data goes out.",
    "what": [
-    "This card is being written."
+    "Each block of 128 bits is stored with 8 check bits, in extra columns of the array. On a write, the chip computes those 8 bits: each is the parity of a chosen subset of the data. On a read, it repeats the computation and compares. If everything agrees, the result is zero. If not, the pattern of differences, the syndrome, points to the position of the wrong bit, and an XOR gate flips it.",
+    "Eight bits give 256 patterns, enough to name 136 positions plus the error-free case: this is a Hamming code, which corrects one bit per block. With two wrong bits, it can be misled and flip a third. The correction applies to the data going out; the cell keeps its wrong value. DDR5 therefore provides scrubbing: the chip re-reads its blocks one by one, writes back the corrected version and counts the errors.",
+    "Its first purpose is industrial. Among billions of very small cells, a few leak too much or change behaviour over time. Correcting them one by one costs less than discarding the chip or using up spare rows. The memory controller sees nothing of this work during a normal read."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Each of the four chips checks its 128 bits between the array and the outputs, during the 16 ns that follow `READ`. The controller receives 64 bytes, without knowing whether a bit was repaired.",
+   "avoid": "Nothing is protected once it leaves the chip: not the bus, not the contacts, not a whole failed chip. The user is not told about each correction. And a write shorter than the block forces the chip to read it all back before recomputing its check bits, which lengthens some writes.",
+   "inside": [
+    "Extra columns for the check bits",
+    "Check-bit generator on writes",
+    "Syndrome computation on reads",
+    "Flipper for the bit it points to",
+    "Periodic scrubbing and error counter"
+   ],
+   "numbers": [
+    {
+     "k": "Protection",
+     "v": "8 check bits per 128 bits, 6.25% more cells"
+    },
+    {
+     "k": "Correction",
+     "v": "1 bit per block of 136"
+    },
+    {
+     "k": "Full scrub of a DDR5 chip",
+     "v": "≈ once every 24 h"
+    }
+   ],
+   "links": [
+    "ecc-dimm",
+    "dram-chip",
+    "leakage",
+    "dram-process",
+    "column-decoder",
+    "prefetch"
+   ],
+   "xref": [
+    "hardware/ssd:ecc-engine",
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "All DDR5 chips: internal correction required by the standard",
+    "LPDDR4 and LPDDR4X: already present in many chips, without being advertised",
+    "HBM3: internal correction on each chip of the stack"
+   ],
+   "myth": "\"DDR5 is ECC memory\" → an ordinary module corrects bits inside its chips, but does not protect the trip and reports nothing to the system. A real ECC module has extra chips and extra wires.",
+   "further": [
+    "JEDEC, JESD79-5 standard (DDR5 SDRAM), sections on on-die ECC and scrubbing",
+    "Synopsys, technical article on ECC in DDR memories",
+    "Patel et al., \"Bit-Exact ECC Recovery\" (MICRO 2020)"
+   ]
   },
   {
    "id": "ecc-dimm",
    "family": "ideas",
    "name": "ECC module",
-   "line": "This card is being written.",
+   "line": "A module with extra chips, which let the processor detect and correct errors, including those made on the way.",
    "what": [
-    "This card is being written."
+    "An ECC module makes the bus wider. In DDR5, each subchannel goes from 32 bits to 36 or 40: the 4 or 8 extra wires carry check bits. The additional chips are nothing special, they store those bits like any other data. It is the memory controller, in the processor, that computes them on writes and checks them on reads. The processor, the motherboard and the firmware must therefore all support it.",
+    "Because the computation is done at both ends of the trip, it covers everything in between: cells, chip outputs, contacts, traces. The simplest code corrects one bit and detects two. Servers do better: with 8 check bits for 32 and chips that have 4 data wires, a code that works on groups of bits can rebuild everything a failed chip should have sent.",
+    "Every error is also reported. A corrected error increments a counter that the system reads, which makes it possible to replace a module before it fails. An error that is detected but cannot be corrected raises a hardware alert: stopping the program or the machine is better than going on with wrong data. The controller also slowly re-reads all of memory in the background, to repair isolated errors before a second one joins them."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our PC module has none of this: a bit corrupted on the bus would reach the cache as it is. Its ECC version would have ten chips instead of eight, and the burst would carry 72 bytes per subchannel instead of 64.",
+   "avoid": "It costs more, uses a little more power and is not accepted everywhere. A registered server module does not work in a PC motherboard. And ECC does not fix everything: many errors in the same word can pass for correct data.",
+   "inside": [
+    "Extra chips for the check bits",
+    "Extra data wires",
+    "Computation and check in the controller",
+    "Error counters and log",
+    "Periodic re-reading of all memory"
+   ],
+   "numbers": [
+    {
+     "k": "Width in DDR5",
+     "v": "2 × 36 bits (ECC UDIMM) or 2 × 40 bits (common RDIMMs), against 2 × 32"
+    },
+    {
+     "k": "Chips on a 16 GB module with ×8 chips",
+     "v": "10 instead of 8"
+    },
+    {
+     "k": "Modules with a corrected error",
+     "v": "≈ 8% per year at Google (2009 study, DDR and DDR2)"
+    }
+   ],
+   "links": [
+    "on-die-ecc",
+    "dimm",
+    "memory-controller",
+    "data-bus",
+    "rowhammer",
+    "dram-chip"
+   ],
+   "xref": [
+    "hardware:server",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "logic",
+    "architecture"
+   ],
+   "examples": [
+    "AMD EPYC and Intel Xeon servers: ECC RDIMMs",
+    "AMD Ryzen: ECC possible on UDIMMs if the motherboard supports it",
+    "Intel: on PCs, ECC is limited to certain processors with a workstation chipset",
+    "Linux EDAC and `rasdaemon`: read corrected errors"
+   ],
+   "myth": "\"ECC makes memory much slower\" → checking costs a few percent at most. The gap mainly comes from ECC modules sticking to standard speeds, without overclocking profiles.",
+   "further": [
+    "Schroeder, Pinheiro, Weber, \"DRAM Errors in the Wild: A Large-Scale Field Study\" (SIGMETRICS 2009)",
+    "Synopsys, technical article on ECC in DDR memories"
+   ]
   },
   {
    "id": "rowhammer",
    "family": "ideas",
    "name": "Rowhammer",
-   "line": "This card is being written.",
+   "line": "A physical flaw turned into an attack: opening one memory row over and over can change bits in the rows next to it.",
    "what": [
-    "This card is being written."
+    "Wordlines are buried a few tens of nanometres from each other. Each time one rises and falls, it disturbs its neighbours slightly: their closed transistors let a little more charge through, and electrons released into the silicon can reach their capacitors. One opening changes nothing. Thousands of them, between two refreshes, can drain a weak cell enough for its bit to flip.",
+    "An ordinary program can cause this. It reads two addresses located in two rows of the same bank, on either side of the victim, and evicts them from the cache after each read, so that each one reopens its row in the DRAM. If the flipped bit sits in a page table, the program can gain access to memory that is not its own, then to the whole system. Keeping a row open for a long time has a related effect, called RowPress.",
+    "DDR4 and DDR5 chips watch the most opened rows and refresh their neighbours, but they track only a few, and carefully chosen access patterns fool them. DDR5 also lets the controller give them time for this work after a certain number of openings. A 2024 update of the standard adds an exact counter per row, stored in the row itself: when it passes a threshold, the chip asks the controller to pause while it refreshes the victims."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our read opens its row only once, which is harmless. Trouble starts when the same row is reopened thousands of times within 32 ms; in theory, a bank could do it more than 600,000 times.",
+   "avoid": "The smaller the cells, the fewer openings it takes. Refreshing more often helps, but costs bandwidth. ECC corrects isolated bits and makes the attack harder, not impossible. Per-row counters lengthen some delays slightly, and not all modules already sold have them.",
+   "inside": [
+    "Aggressor row, opened over and over",
+    "Victim rows, right next to it",
+    "TRR: tracking of the most opened rows, in the chip",
+    "RFM: time granted by the controller",
+    "PRAC: exact per-row counter"
+   ],
+   "numbers": [
+    {
+     "k": "Openings before a first flipped bit",
+     "v": "≈ 139,000 on DDR3 (2014), ≈ 10,000 on DDR4 and ≈ 5,000 on LPDDR4 (2020), on the most sensitive chips tested"
+    },
+    {
+     "k": "Possible openings in 32 ms",
+     "v": "≈ 650,000 per bank, at ≈ 48 ns each"
+    },
+    {
+     "k": "DDR5 modules hit by Phoenix",
+     "v": "15 out of 15, all SK hynix from 2021 to 2024 (2025 study)"
+    }
+   ],
+   "links": [
+    "refresh",
+    "wordline",
+    "leakage",
+    "row-buffer",
+    "ecc-dimm",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "security",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "Google Project Zero (2015): taking over the Linux kernel from an ordinary program",
+    "TRRespass (2020) and Blacksmith (2021): get around DDR4 protections",
+    "Phoenix (CVE-2025-6202): gets around those of SK hynix DDR5 chips",
+    "RAMBleed (2019): uses the same effect to read data instead of changing it"
+   ],
+   "myth": "\"DDR5 solved the problem\" → its protections made the attack harder, but researchers got around them in 2025. Only exact counting of openings addresses it systematically.",
+   "further": [
+    "Kim et al., \"Flipping Bits in Memory Without Accessing Them\" (ISCA 2014)",
+    "Kim et al., \"Revisiting RowHammer\" (ISCA 2020)",
+    "ETH Zurich COMSEC and Google, \"Phoenix: Rowhammer Attacks on DDR5 with Self-Correcting Synchronization\""
+   ]
   },
   {
    "id": "ddr-generations",
    "family": "ideas",
    "name": "DDR generations",
-   "line": "This card is being written.",
+   "line": "The successive versions of PC memory, each about twice as fast as the one before and incompatible with it.",
    "what": [
-    "This card is being written."
+    "DDR means that two transfers take place per clock cycle, one on each edge. The rest of the progress relies on one repeated trick: the array keeps roughly the same pace, but it supplies more bits per access, and the bus sends them out faster. DDR read 2 bits per data wire on each access, DDR2 4, DDR3 and DDR4 8, DDR5 16. At 5,600 MT/s, the inside of a DDR5 chip therefore works at only 350 MHz.",
+    "Reading 16 bits per wire means bursts of 16. On a 64-bit bus, that would give 128 bytes, twice a cache line. DDR5 therefore splits the module into two 32-bit subchannels. DDR4 had found another way: keep 8 bits, and alternate between bank groups to chain the bursts. DDR5 combines both.",
+    "Each generation also lowers the voltage, so that power does not follow bandwidth, and adds what it takes to keep the signal readable: on-die termination with DDR2, commands daisy-chained along the module with DDR3, data equalisation, a regulator on the module and internal correction with DDR5. Because voltages and pinouts change, the notch in the connector is moved to prevent mounting mistakes."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our read shows DDR5 at work: a burst of 16 on 32 wires gives 64 bytes in 2.9 ns. In DDR4-3200, a burst of 8 on 64 wires would take 2.5 ns, but would occupy the whole module.",
+   "avoid": "Latency does not follow: it stays around 14 to 16 ns to read an open row at standard timings. A new generation costs more in its early days and requires another motherboard, often another processor.",
+   "inside": [
+    "Bits read per wire on each access",
+    "Burst length",
+    "Supply voltage",
+    "Number of banks and groups",
+    "Pinout and notch of the connector"
+   ],
+   "numbers": [
+    {
+     "k": "Standard data rates, in MT/s",
+     "v": "DDR 200 to 400, DDR2 400 to 1,066, DDR3 800 to 2,133, DDR4 1,600 to 3,200, DDR5 4,800 to 9,200"
+    },
+    {
+     "k": "Voltage",
+     "v": "2.5 V, then 1.8, 1.5, 1.2 and 1.1 V"
+    },
+    {
+     "k": "Contacts on a desktop module",
+     "v": "184, 240, 240, 288 and 288"
+    },
+    {
+     "k": "Standards published",
+     "v": "2000, 2003, 2007, 2012 and 2020"
+    }
+   ],
+   "links": [
+    "prefetch",
+    "burst",
+    "channel",
+    "latency-bandwidth",
+    "bank-group",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware:hbm",
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "DDR4: 6th to 14th generation Intel Core (depending on the motherboard), AMD Ryzen on socket AM4",
+    "DDR5: Intel Core since the 12th generation (2021), AMD Ryzen on socket AM5",
+    "LPDDR5X: phones and thin laptops, a separate family",
+    "GDDR7: graphics cards, yet another family"
+   ],
+   "myth": "\"A DDR5 module fits a DDR4 slot\" → both have 288 contacts, but the notch, the voltages and the signals differ: the module does not go in.",
+   "further": [
+    "JEDEC, standards JESD79 (DDR) to JESD79-5 (DDR5)",
+    "Micron, white paper on the new features of DDR5",
+    "Hennessy & Patterson, \"Computer Architecture: A Quantitative Approach\", chapter on memory"
+   ]
   }
  ],
  "journey": {
@@ -907,7 +3049,7 @@
     "phase": "chip",
     "title": "The column pulls out 128 bits at once",
     "tag": "128 bits out of 8,192",
-    "body": "When `READ` arrives, the column decoder selects 128 bits out of the 8,192 in the open row. They all leave together on wide internal wires towards the edge of the chip. The array is slow, but it is wide: reading many bits at a time makes up for it, and every generation of DDR relies on this.",
+    "body": "When `READ` arrives, the column decoder selects 128 bits out of the 8,192 in the open row. They all leave together on wide internal wires towards the central strip of the chip, where the pads are. The array is slow, but it is wide: reading many bits at a time makes up for it, and every generation of DDR relies on this.",
     "cards": [
      "column-decoder",
      "prefetch"
@@ -937,7 +3079,7 @@
     "phase": "chip",
     "title": "128 slow bits become 16 fast transfers",
     "tag": "16 × 8 bits, 46 cycles after READ",
-    "body": "At the edge of the chip, the 128 bits are lined up and sent out on 8 wires, in 16 goes. This is where the slow, wide internal memory becomes a narrow, fast bus. Mode registers, set at boot, tell the chip when to start: here 46 clock cycles after `READ`, about 16 ns.",
+    "body": "Next to the data pads, the 128 bits are lined up and sent out on 8 wires, in 16 goes. This is where the slow, wide internal memory becomes a narrow, fast bus. Mode registers, set at boot, tell the chip when to start: here 46 clock cycles after `READ`, about 16 ns.",
     "cards": [
      "io-circuits",
      "mode-registers",
@@ -953,7 +3095,7 @@
     "phase": "array",
     "title": "Before the read, the columns sit at half voltage",
     "tag": "half the cell voltage",
-    "body": "A bank is a tiling of subarrays of roughly a thousand rows by a thousand columns. Vertical wires, the bitlines, connect the cells of the same column. Before any read, a precharge circuit sets them in pairs exactly halfway between 0 and 1. That balance point is what makes a tiny difference visible.",
+    "body": "A bank is a tiling of small tiles, called mats, of roughly a thousand rows by a thousand columns. Vertical wires, the bitlines, connect the cells of the same column. Before any read, a precharge circuit sets them in pairs exactly halfway between 0 and 1. That balance point is what makes a tiny difference visible.",
     "cards": [
      "mat",
      "bitline",
@@ -985,7 +3127,7 @@
     "phase": "array",
     "title": "The bitline barely moves",
     "tag": "≈ 50 to 150 mV",
-    "body": "The capacitor shares its charge with the bitline, whose capacitance is several times larger. So the voltage shifts by only a few tens of millivolts: slightly up if the cell held a 1, slightly down for a 0. The sense amplifier compares this line with its neighbour, still at half voltage.",
+    "body": "The capacitor shares its charge with the bitline, whose capacitance is several times larger. So the voltage shifts by only about a tenth of a volt: slightly up if the cell held a 1, slightly down for a 0. The sense amplifier compares this line with another one, taken from the neighbouring tile and still at half voltage.",
     "cards": [
      "bitline",
      "capacitor",
@@ -1065,7 +3207,7 @@
     "phase": "cell",
     "title": "The charge leaks, so it must be renewed",
     "tag": "every row within 32 ms",
-    "body": "No transistor is ever perfectly closed: the charge slowly escapes. So every row must be read and rewritten every 32 ms. The controller sends a refresh command every 3.9 µs on average, and the chip then deals with several rows for about 300 ns. That is the D in DRAM: a dynamic memory, which forgets everything without power.",
+    "body": "No transistor is ever perfectly closed: the charge slowly escapes. So every row must be read and rewritten every 32 ms. The controller sends a refresh command every 3.9 µs on average, and the chip then deals with several rows for about 300 ns. That is the D in DRAM: a dynamic memory, which would forget everything, even with the power on, without this upkeep.",
     "cards": [
      "leakage",
      "refresh"
@@ -1078,9 +3220,9 @@
    {
     "id": "r24",
     "phase": "cell",
-    "title": "Opening a row too often harms its neighbours",
+    "title": "Opening a row too often disturbs its neighbours",
     "tag": "a few thousand to tens of thousands of openings",
-    "body": "The cells are packed so tightly that opening a row thousands of times in succession makes a little charge leak from its neighbours. If this happens faster than the refresh, a bit can flip without anyone having written it. The Rowhammer attack uses this to get past protections. Recent chips track the openings and refresh the rows at risk.",
+    "body": "The cells are packed so tightly that opening a row thousands of times in succession makes a little charge leak from its neighbours. If this happens faster than the refresh, a bit can flip without anyone having written it. The Rowhammer attack uses this to get past protections. Recent chips watch the most opened rows and refresh their neighbours, a defence that researchers still got around in 2025.",
     "cards": [
      "rowhammer",
      "wordline",
@@ -1113,7 +3255,7 @@
    "Bandwidth rises with each generation, latency hardly does: opening a row and reading it still takes some thirty nanoseconds.",
    "Accessing memory in order is faster than at random, because the row is already open.",
    "A bit of RAM is a small electric charge that leaks: it must be read and rewritten all the time, and everything disappears without power.",
-   "Reading destroys the data, and the amplifier writes it back at once: most of the DRAM's delays come from there."
+   "Reading destroys the data, and the amplifier writes it back at once: many of the DRAM's delays come from there."
   ]
  }
 }

@@ -4,705 +4,2883 @@
    "id": "nic-card",
    "family": "card",
    "name": "Carte réseau",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La carte enfichée dans le serveur qui reçoit et envoie les données du réseau, et qui fait elle-même une grande partie du travail.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est un petit circuit imprimé qui relie deux mondes. D'un côté, le réseau : un flot de bits en série, qui arrive quand il veut et que rien ne peut mettre en pause. De l'autre, le serveur : une mémoire partagée, un processeur occupé à autre chose. La carte absorbe le premier et le dépose dans le second.",
+    "Sur le bord métallique, deux cages reçoivent les modules réseau. De fines paires de pistes les relient à la puce centrale, le contrôleur Ethernet, placée à quelques centimètres sous un radiateur. Seize autres paires vont de cette puce au bord doré, vers le PCI Express. Autour, on trouve ce dont la puce a besoin pour vivre : des convertisseurs de tension, un quartz de référence, une mémoire flash. La carte n'a en général pas de RAM à elle : les paquets ne font que passer par la mémoire interne de la puce.",
+    "Le même contrôleur existe sous d'autres formes : carte PCI Express à hauteur réduite, carte au format OCP 3.0 qui se glisse par l'arrière du serveur, ou puce soudée sur la carte mère. Sur un PC de bureau, tout tient dans une seule petite puce et une prise RJ45."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet entre par une cage, traverse la puce et ressort par le bord doré, environ une microseconde plus tard. Le processeur n'est intervenu à aucun moment.",
+   "avoid": "Une carte rapide ne suffit pas : un slot PCI Express trop étroit, un flux d'air trop faible ou un seul cœur chargé de tout le trafic peuvent la brider. Deux ports de 25 Gbit/s ne donnent pas non plus 50 Gbit/s à une seule connexion TCP, qui reste sur un seul port.",
+   "inside": [
+    "Deux cages SFP28 sur l'équerre métallique",
+    "Contrôleur Ethernet sous son radiateur",
+    "Bord doré PCI Express ×8",
+    "Convertisseurs de tension et condensateurs",
+    "Quartz de référence",
+    "Mémoire flash du firmware et voyants de lien"
+   ],
+   "numbers": [
+    {
+     "k": "Débit",
+     "v": "2 × 25 Gbit/s ici ; ≈ 10 à 400 Gbit/s par port sur les serveurs récents, 1 à 2,5 sur la plupart des PC"
+    },
+    {
+     "k": "Traversée de la carte",
+     "v": "≈ 1 µs"
+    },
+    {
+     "k": "Consommation",
+     "v": "≈ 10 à 25 W modules compris, en 2 × 25 GbE"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ 7 × 10 à 17 cm en hauteur réduite"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "sfp-cage",
+    "edge-connector",
+    "card-power",
+    "nic-firmware",
+    "packet-rate"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:motherboard",
+    "hardware/motherboard:pcie-slot"
+   ],
+   "layers": [
+    "architecture",
+    "networks"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx : deux ports 25 GbE en PCIe 4.0 ×8",
+    "Intel E810-XXVDA2 : deux ports SFP28 en PCIe 4.0 ×8",
+    "Broadcom BCM57414 : contrôleur double port 25 GbE, courant dans les serveurs",
+    "Intel I226 : contrôleur 2,5 GbE soudé sur des cartes mères de bureau"
+   ],
+   "myth": "« La carte réseau ne fait que convertir le signal » → elle vérifie les trames, lit les en-têtes, choisit le cœur qui traitera le paquet et écrit elle-même dans la mémoire du serveur.",
+   "further": [
+    "IEEE 802.3, la norme Ethernet",
+    "NVIDIA, « ConnectX-6 Lx Ethernet Adapter Cards User Manual »",
+    "Intel, « Ethernet Controller E810 Datasheet »"
+   ]
   },
   {
    "id": "sfp-cage",
    "family": "card",
    "name": "Cage SFP28",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le logement métallique au bord de la carte où l'on glisse le module qui parle à la fibre ou au câble.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Vue de l'extérieur, c'est une boîte en tôle fine, ouverte vers l'arrière du serveur. Au fond, un connecteur à 20 contacts attend la petite carte du module. Un ergot retient celui-ci ; un levier ou une languette le libère.",
+    "Parmi les 20 contacts, deux paires transportent les données à 25 Gbit/s, une dans chaque sens. Le reste sert à l'intendance : l'alimentation en 3,3 V, des masses, un bus I2C, et quelques fils d'état comme « module présent » ou « pas de lumière reçue ». Par le bus I2C, la carte lit la fiche d'identité du module (type, fabricant, portée), et souvent sa température et la puissance lumineuse mesurée.",
+    "Le branchement à chaud repose sur un détail mécanique : les contacts n'ont pas tous la même longueur. Les masses se touchent d'abord, puis l'alimentation, puis les signaux. La tôle a aussi un rôle électrique : reliée à la masse, avec ses petites lamelles élastiques, elle retient les ondes radio qu'un signal à 25 Gbit/s laisserait échapper."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le module qui reçoit notre paquet est clipsé ici. Une fois redevenu électrique, le signal franchit les contacts du fond, puis quelques centimètres de cuivre jusqu'à la puce.",
+   "avoid": "La cage accepte mécaniquement des modules que la carte ne sait pas gérer : débit différent, consommation trop forte, ou modèle refusé par le firmware. Une cage vide laisse entrer la poussière et sortir l'air de refroidissement, d'où les petits bouchons.",
+   "inside": [
+    "Boîtier en tôle relié à la masse",
+    "Connecteur à 20 contacts",
+    "Une paire différentielle dans chaque sens",
+    "Bus I2C vers la mémoire du module",
+    "Fils d'état : présence, perte de signal, défaut",
+    "Lamelles élastiques contre les fuites radio"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "20, dont 4 pour les données rapides"
+    },
+    {
+     "k": "Débit par sens",
+     "v": "≈ 25 Gbit/s en SFP28, 10 en SFP+"
+    },
+    {
+     "k": "Alimentation du module",
+     "v": "3,3 V, ≈ 1 à 2 W selon le module"
+    },
+    {
+     "k": "Largeur d'un module",
+     "v": "≈ 13,4 mm"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "fiber",
+    "nic-card",
+    "serdes",
+    "equalizer",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:switch"
+   ],
+   "layers": [
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "SFP+ : même format, 10 Gbit/s",
+    "SFP28 : même format, 25 Gbit/s, accepte souvent les modules SFP+",
+    "QSFP28 : plus large, quatre voies, 100 Gbit/s",
+    "`ethtool -m` sous Linux : affiche la fiche et les mesures du module"
+   ],
+   "myth": "« SFP28 veut dire 28 Gbit/s » → le 28 désigne la vitesse maximale prévue pour la voie électrique ; en Ethernet, elle porte 25 Gbit/s de données.",
+   "further": [
+    "SFF-8432, format mécanique des modules SFP+",
+    "SFF-8402, solution SFP28",
+    "SFF-8472, interface de gestion des modules SFP"
+   ]
   },
   {
    "id": "edge-connector",
    "family": "card",
    "name": "Connecteur PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bord doré de la carte, qui entre dans le slot et apporte à la fois le courant et la liaison avec le processeur.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le circuit imprimé sert lui-même de connecteur mâle : son bord est taillé en biseau, avec des plages de cuivre dorées sur ses deux faces. Dans le slot, des ressorts viennent appuyer dessus. L'or, déposé sur du nickel, évite l'oxydation et supporte les insertions.",
+    "Une encoche coupe le bord en deux. La partie courte, la même quelle que soit la largeur, porte surtout l'alimentation en 12 V et 3,3 V, le signal de remise à zéro et un petit bus de gestion. La partie longue porte les voies. Chaque voie utilise deux paires de contacts : une pour émettre, une pour recevoir. Des contacts de masse séparent les paires pour que leurs signaux ne se mélangent pas. Une horloge de 100 MHz, elle aussi fournie par le slot, sert de référence aux deux extrémités.",
+    "Sur les pistes d'émission de la carte, de minuscules condensateurs en série bloquent la tension continue et ne laissent passer que les variations. La carte et le processeur peuvent ainsi travailler à des tensions différentes. D'autres contacts, plus courts, indiquent au serveur qu'une carte est présente et combien de voies elle occupe."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est par ici que notre paquet quitte la carte, découpé en 3 à 12 paquets PCIe répartis sur les huit voies. Le même bord apporte le courant qui a servi à le traiter.",
+   "avoid": "Une carte ×8 fonctionne dans un slot ×16, mais un slot de forme ×8 peut n'avoir que quatre voies câblées : le lien s'établit quand même, deux fois moins large. Des contacts sales ou une carte mal enfoncée donnent un lien plus lent ou des erreurs corrigées en silence.",
+   "inside": [
+    "Contacts dorés sur les deux faces",
+    "Encoche de détrompage",
+    "Partie courte : 12 V, 3,3 V, remise à zéro, gestion",
+    "Huit voies, soit seize paires différentielles",
+    "Horloge de référence de 100 MHz",
+    "Condensateurs de liaison en série"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts d'un bord ×8",
+     "v": "98 (49 par face)"
+    },
+    {
+     "k": "Débit en PCIe 4.0 ×8",
+     "v": "≈ 15,8 Go/s dans chaque sens"
+    },
+    {
+     "k": "Vitesse d'une voie",
+     "v": "16 GT/s en PCIe 4.0, 32 en PCIe 5.0"
+    },
+    {
+     "k": "Condensateurs de liaison",
+     "v": "≈ 0,2 µF chacun"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "card-power",
+    "nic-card",
+    "dma-engine",
+    "serdes"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/motherboard:pcie-slot",
+    "hardware/motherboard:ac-coupling"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx et Intel E810-XXVDA2 : bord ×8 en PCIe 4.0",
+    "Cartes 100 GbE : bord ×16 en PCIe 3.0 ou 4.0",
+    "OCP 3.0 : autre connecteur, mêmes voies PCI Express",
+    "`lspci -vv` sous Linux : montre la largeur et la vitesse négociées"
+   ],
+   "myth": "« Une carte ×8 exige un slot ×8 » → elle s'enfiche dans tout slot au moins aussi long, et le lien se règle au démarrage sur le nombre de voies que les deux côtés ont en commun.",
+   "further": [
+    "PCI-SIG, « PCI Express Card Electromechanical Specification »",
+    "PCI-SIG, « PCI Express Base Specification »"
+   ]
   },
   {
    "id": "card-power",
    "family": "card",
    "name": "Alimentation et refroidissement",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Ce qui transforme le 12 V du slot en petites tensions pour la puce, puis évacue la chaleur que tout cela produit.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La puce ne peut pas utiliser le 12 V directement : ses transistors travaillent sous un volt environ. De petits convertisseurs à découpage font la conversion. Un interrupteur hache le 12 V des centaines de milliers de fois par seconde, une bobine et des condensateurs lissent le résultat. Pour les circuits les plus sensibles au bruit, comme les SerDes, un filtrage ou un régulateur supplémentaire nettoie la tension.",
+    "La carte a besoin de plusieurs tensions : moins d'un volt pour la logique, d'autres pour les circuits analogiques et les entrées-sorties, 3,3 V pour les modules optiques. Elles s'allument dans un ordre précis, puis la puce sort de la remise à zéro. Une petite alimentation de veille reste présente quand le serveur est éteint : elle permet, sur certaines cartes, de le réveiller par le réseau.",
+    "Presque toute l'énergie consommée finit en chaleur. Un radiateur en aluminium, collé à la puce par une couche conductrice, l'étale sur des ailettes. La plupart des cartes serveur n'ont pas de ventilateur : elles comptent sur le courant d'air du châssis. Un capteur dans la puce surveille la température et peut déclencher une alerte, voire un arrêt."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant la microseconde où notre paquet traverse la carte, celle-ci dépense une dizaine de microjoules. Elle en dépenserait presque autant sans lui : les SerDes et les lasers tournent en permanence.",
+   "avoid": "Dans un PC de bureau peu ventilé, une carte serveur sans ventilateur peut surchauffer, perdre son lien ou s'arrêter. Les modules optiques souffrent souvent les premiers : beaucoup sont limités à 70 °C de boîtier. Les modules cuivre 10GBASE-T, plus gourmands, aggravent le problème.",
+   "inside": [
+    "Convertisseurs à découpage 12 V vers moins de 1 V",
+    "Bobines et condensateurs de lissage",
+    "Filtres pour les circuits analogiques",
+    "Alimentation de veille 3,3 V",
+    "Radiateur à ailettes et pâte thermique",
+    "Capteur de température dans la puce"
+   ],
+   "numbers": [
+    {
+     "k": "Carte 2 × 25 GbE, sans optique",
+     "v": "≈ 11 à 13 W (ConnectX-6 Lx)"
+    },
+    {
+     "k": "Module optique 25GBASE-SR",
+     "v": "≈ 1 W chacun"
+    },
+    {
+     "k": "Courant tiré du 12 V",
+     "v": "≈ 1 à 2 A"
+    },
+    {
+     "k": "Flux d'air demandé",
+     "v": "≈ 1,5 à 2 m/s à 55 °C (ConnectX-6 Lx)"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "nic-card",
+    "ethernet-controller",
+    "transceiver",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware:cooling",
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx : radiateur passif, flux d'air minimal donné selon le type de câble",
+    "Cartes OCP 3.0 : refroidies par les ventilateurs du serveur",
+    "Cartes 10GBASE-T : radiateur plus gros, parfois un ventilateur",
+    "`sensors` sous Linux : affiche la température de certaines cartes"
+   ],
+   "myth": "« Une carte réseau au repos ne consomme presque rien » → un lien Ethernet rapide émet sans arrêt, même sans paquet, pour que l'autre bout garde son horloge ; la consommation baisse peu.",
+   "further": [
+    "NVIDIA, « ConnectX-6 Lx Ethernet Adapter Cards User Manual », chapitre Specifications",
+    "PCI-SIG, « PCI Express Card Electromechanical Specification », alimentation des cartes"
+   ]
   },
   {
    "id": "nic-firmware",
    "family": "card",
    "name": "Firmware et adresse MAC",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le petit logiciel stocké sur la carte, qui la met en route, et le numéro qui la distingue des autres sur le réseau.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce de mémoire flash, à côté du contrôleur, garde ce que la carte ne doit pas oublier : son firmware, ses réglages d'usine et ses adresses MAC. À la mise sous tension, un petit programme gravé dans le contrôleur lit cette flash, vérifie en général une signature, puis charge le firmware dans la mémoire interne.",
+    "Ce firmware tourne sur un ou plusieurs petits processeurs intégrés au contrôleur. Il règle les SerDes, identifie le module optique, négocie le lien, surveille la température et répond aux demandes du pilote : créer une file, ajouter un filtre, activer des cartes virtuelles. Il ne touche en principe pas à chaque paquet : ce sont des circuits câblés qui les traitent, bien trop vite pour un programme.",
+    "L'adresse MAC compte 48 bits, écrits en hexadécimal, par exemple `02:00:00:12:34:56`. Dans une adresse d'usine, les 24 premiers bits désignent souvent le fabricant et les suivants l'exemplaire. Deux bits du premier octet ont un sens spécial : l'un marque une adresse de groupe, l'autre une adresse choisie localement, comme celles que l'on donne aux machines virtuelles. La flash contient souvent aussi un petit programme qui permet au serveur de démarrer par le réseau."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avant l'arrivée du paquet, le firmware a chargé l'adresse du port dans les filtres de la puce. C'est à elle que sera comparée la destination écrite dans les 6 premiers octets de la trame.",
+   "avoid": "Un firmware et un pilote de versions trop éloignées provoquent des pannes étranges : lien instable, fonction absente. Une mise à jour interrompue peut rendre la carte inutilisable, sauf si elle garde une copie de secours. L'adresse MAC ne prouve rien : le système peut en utiliser une autre.",
+   "inside": [
+    "Mémoire flash série",
+    "Programme de démarrage gravé dans la puce",
+    "Petits processeurs internes",
+    "Réglages d'usine et une adresse MAC par port",
+    "Programme de démarrage réseau (PXE, UEFI)",
+    "Vérification de signature"
+   ],
+   "numbers": [
+    {
+     "k": "Adresse MAC",
+     "v": "48 bits, dont souvent 24 pour le fabricant"
+    },
+    {
+     "k": "Mémoire flash",
+     "v": "≈ quelques Mo à quelques dizaines de Mo"
+    },
+    {
+     "k": "Adresses possibles",
+     "v": "2⁴⁸, soit ≈ 281 000 milliards"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "mac-filter",
+    "sr-iov",
+    "driver",
+    "nic-card",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:uefi",
+    "hardware:bmc"
+   ],
+   "layers": [
+    "firmware",
+    "networks",
+    "security"
+   ],
+   "examples": [
+    "`ethtool -i` sous Linux : affiche les versions du pilote et du firmware",
+    "NVIDIA `mlxfwmanager` : met à jour les cartes ConnectX",
+    "Intel `nvmupdate` : met à jour les cartes E810 et X710",
+    "iPXE : programme libre de démarrage par le réseau"
+   ],
+   "myth": "« L'adresse MAC est gravée et ne peut pas changer » → celle de la flash reste en général en place, mais le système peut en programmer une autre dans la carte ; les téléphones le font pour éviter le pistage en Wi-Fi.",
+   "further": [
+    "IEEE Registration Authority, guide d'emploi des identifiants EUI et OUI",
+    "Documentation du noyau Linux, « Devlink Flash »",
+    "UEFI Specification, chapitre sur les protocoles réseau"
+   ]
   },
   {
    "id": "fiber",
    "family": "line",
    "name": "Fibre optique",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un fil de verre fin comme un cheveu, qui guide la lumière d'une machine à l'autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La fibre a deux couches de verre : un cœur au centre et une gaine autour, d'indice de réfraction légèrement plus faible. Un rayon qui touche la limite sous un angle rasant y est entièrement réfléchi. La lumière reste donc prisonnière du cœur et suit les courbes du câble. Un revêtement plastique protège l'ensemble.",
+    "Notre fibre est de type OM4, dite multimode : son cœur de 50 micromètres est assez large pour qu'on y injecte facilement la lumière d'un laser bon marché. En contrepartie, la lumière y suit de nombreux trajets à la fois, et tous n'ont pas la même longueur. Pour qu'ils arrivent presque ensemble, l'indice du verre décroît du centre vers le bord : les trajets les plus longs passent par un verre où la lumière va plus vite. La compensation est imparfaite, et les impulsions s'étalent avec la distance. C'est surtout ce qui limite la portée à 25 Gbit/s.",
+    "Pour aller plus loin, on prend une fibre monomode : un cœur d'environ 9 micromètres, un seul trajet possible, et des kilomètres de portée, avec des lasers plus chers et plus délicats à aligner. Une liaison classique utilise deux fibres, une par sens."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La trame de 1 518 octets s'étire sur une centaine de mètres de fibre : sur nos 20 mètres, son début arrive bien avant que sa fin ne soit partie. Chaque bit y occupe environ 8 millimètres.",
+   "avoid": "Une poussière sur l'extrémité suffit à bloquer une bonne part de la lumière : on inspecte et on nettoie avant de brancher. Une courbure trop serrée laisse fuir la lumière. Et on ne mélange pas : un module multimode sur une fibre monomode fonctionne mal ou pas du tout.",
+   "inside": [
+    "Cœur de verre, 50 µm en OM4",
+    "Gaine de verre, 125 µm de diamètre",
+    "Indice décroissant du centre vers le bord",
+    "Revêtement plastique de protection",
+    "Connecteur LC à embout de céramique"
+   ],
+   "numbers": [
+    {
+     "k": "Délai",
+     "v": "≈ 5 ns par mètre"
+    },
+    {
+     "k": "Portée à 25 Gbit/s (25GBASE-SR)",
+     "v": "≈ 70 m en OM3, ≈ 100 m en OM4"
+    },
+    {
+     "k": "Perte à 850 nm",
+     "v": "≈ 2,3 à 3 dB par km, donc négligeable sur 20 m"
+    },
+    {
+     "k": "Diamètre du verre",
+     "v": "125 µm"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "laser",
+    "photodiode",
+    "sfp-cage",
+    "copper-port",
+    "fec"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:copper-cable",
+    "hardware:switch"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "networks"
+   ],
+   "examples": [
+    "OM3 et OM4, gaine turquoise ou violette : liaisons courtes de centre de données",
+    "OS2, gaine jaune : fibre monomode, longues distances",
+    "Connecteur LC double : une fibre par sens",
+    "Corning ClearCurve : fibre multimode qui supporte mieux les courbures"
+   ],
+   "myth": "« La fibre est plus rapide parce que la lumière va plus vite que l'électricité » → dans le verre, la lumière avance à environ 200 000 km/s, comme un signal dans un bon câble de cuivre ; la fibre gagne en débit et en distance.",
+   "further": [
+    "ISO/IEC 11801, catégories de fibre OM3, OM4 et OS2",
+    "IEEE 802.3by, Ethernet à 25 Gbit/s",
+    "Govind Agrawal, « Fiber-Optic Communication Systems »"
+   ]
   },
   {
    "id": "transceiver",
    "family": "line",
    "name": "Module optique",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le petit boîtier interchangeable qui change la lumière en signal électrique à l'arrivée, et l'inverse au départ.",
    "what": [
-    "Fiche en cours d'écriture."
+    "De la taille d'un doigt, il contient deux chaînes indépendantes. À la réception, une lentille amène la lumière sur une photodiode ; un amplificateur en tire un signal électrique propre, envoyé vers la carte. À l'émission, un circuit de commande fait varier le courant d'un laser au rythme des bits, et une autre lentille envoie la lumière dans la seconde fibre.",
+    "Les modules à 25 Gbit/s ajoutent presque toujours une remise en forme dans les deux sens : un petit circuit retrouve l'horloge et réémet des bits aux fronts nets, pour que les défauts de la fibre et ceux du cuivre ne s'additionnent pas. Un microcontrôleur règle le courant du laser selon la température, mesure la lumière émise et reçue, et tient à jour la fiche que la carte vient lire.",
+    "Le module ne connaît ni trames ni adresses. Il traite des bits, sans savoir ce qu'ils veulent dire. C'est ce qui le rend interchangeable : pour passer de 100 mètres à 10 kilomètres, on change le module et la fibre, et la carte reste la même. Pour quelques mètres, on peut même s'en passer, avec un câble de cuivre dont les extrémités ont la forme d'un module."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre module est un 25GBASE-SR. Il reçoit la suite d'éclairs de 39 picosecondes qui forme le paquet et rend un signal électrique au même rythme. Son laser, pendant ce temps, émet vers le commutateur.",
+   "avoid": "Les deux extrémités doivent parler la même langue : même débit, même longueur d'onde, même type de fibre, même correction d'erreurs. Certains fabricants de matériel réseau refusent les modules d'autres marques. Et un laser vieillit, plus vite quand il fait chaud.",
+   "inside": [
+    "Laser et son circuit de commande",
+    "Photodiode et son amplificateur",
+    "Lentilles et connecteur LC double",
+    "Récupération d'horloge dans chaque sens",
+    "Microcontrôleur et mémoire d'identité",
+    "Petit circuit imprimé à 20 contacts"
+   ],
+   "numbers": [
+    {
+     "k": "Débit sur la fibre",
+     "v": "25,78 Gbit/s dans chaque sens"
+    },
+    {
+     "k": "Consommation",
+     "v": "≈ 1 W, parfois jusqu'à 1,5 W (25GBASE-SR)"
+    },
+    {
+     "k": "Portée",
+     "v": "≈ 100 m en 25GBASE-SR sur OM4, ≈ 10 km en 25GBASE-LR sur monomode"
+    },
+    {
+     "k": "Lumière acceptée à la réception",
+     "v": "≈ 0,1 à 1,7 mW (25GBASE-SR)"
+    }
+   ],
+   "links": [
+    "laser",
+    "photodiode",
+    "amplifier",
+    "sfp-cage",
+    "fiber",
+    "clock-recovery"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "25GBASE-SR : 850 nm, fibre multimode, dans la baie ou la salle",
+    "25GBASE-LR : 1 310 nm, fibre monomode",
+    "NVIDIA MMA2P00-AS : module SR à 25 Gbit/s",
+    "Câble cuivre à embouts SFP28 (25GBASE-CR) : quelques mètres, sans optique"
+   ],
+   "myth": "« Un module plus cher rend le réseau plus rapide » → à débit égal, il change la portée et le type de fibre ; le débit et la latence restent pratiquement les mêmes.",
+   "further": [
+    "IEEE 802.3by, 25GBASE-SR (clause 112)",
+    "SFF-8472, mesures et identité des modules SFP",
+    "Cisco, « 25GBASE SFP28 Modules Data Sheet »"
+   ]
   },
   {
    "id": "laser",
    "family": "line",
    "name": "Laser VCSEL",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un laser dont la surface éclairante est plus fine qu'un cheveu, et qui change d'intensité 25 milliards de fois par seconde pour écrire les bits dans la lumière.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La plupart des lasers à semi-conducteur émettent par la tranche de la puce. Celui-ci émet par le dessus, comme une minuscule lampe posée à plat. On peut donc en fabriquer des milliers sur une même plaque, les tester avant découpe, puis coupler leur faisceau rond à une fibre avec une simple lentille. D'où un prix bas.",
+    "Au milieu se trouve une zone active de quelques puits quantiques, des couches de quelques nanomètres où électrons et trous se rejoignent en émettant des photons. Au-dessus et au-dessous, deux miroirs faits de dizaines de couches alternées renvoient la lumière à travers cette zone. À chaque passage, elle déclenche l'émission d'autres photons identiques : c'est l'effet laser. Le miroir du dessus en laisse sortir environ un pour cent. Un anneau d'oxyde isolant force le courant à passer par une ouverture de quelques micromètres.",
+    "Pour envoyer des bits, on ne l'éteint jamais. Un courant constant le maintient au-dessus de son seuil, et le signal s'y ajoute ou s'en retranche : plus de lumière pour un 1, moins pour un 0. Le rallumer à chaque bit prendrait trop de temps."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet est parti d'un laser de ce type, dans le module du commutateur : environ 12 000 bits, écrits un par un en 0,49 microseconde. Le jumeau de ce laser, dans notre module, enverra l'accusé de réception.",
+   "avoid": "La lumière à 850 nm est invisible : ne jamais regarder dans une fibre ou un module actif, même si la puissance est faible. Au-delà de 25 à 50 gigabauds, la réponse du laser et la dispersion de la fibre multimode deviennent difficiles à compenser ; pour les longues distances, on emploie d'autres lasers, à 1 310 ou 1 550 nm.",
+   "inside": [
+    "Zone active à puits quantiques",
+    "Miroir du bas, presque parfait",
+    "Miroir du haut, qui laisse sortir la lumière",
+    "Anneau d'oxyde qui concentre le courant",
+    "Contacts métalliques",
+    "Circuit de commande du courant"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur d'onde",
+     "v": "≈ 850 nm (infrarouge)"
+    },
+    {
+     "k": "Ouverture",
+     "v": "≈ 5 à 9 µm"
+    },
+    {
+     "k": "Courant de seuil",
+     "v": "≈ moins de 1 mA"
+    },
+    {
+     "k": "Courant moyen à 25 Gbit/s",
+     "v": "≈ 6 à 8 mA"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "fiber",
+    "photodiode",
+    "amplifier",
+    "line-coding"
+   ],
+   "xref": [
+    "hardware:fiber"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Modules 25GBASE-SR et 100GBASE-SR4 : un ou quatre lasers de ce type",
+    "Broadcom et Coherent : fabricants de VCSEL à 850 nm",
+    "Reconnaissance faciale des téléphones : réseaux de VCSEL à ≈ 940 nm",
+    "Souris d'ordinateur dites « laser »"
+   ],
+   "myth": "« Le laser s'allume pour un 1 et s'éteint pour un 0 » → il reste allumé tout le temps ; seule son intensité change, car démarrer un laser prend plus de temps qu'un bit.",
+   "further": [
+    "Rainer Michalzik (dir.), « VCSELs: Fundamentals, Technology and Applications of Vertical-Cavity Surface-Emitting Lasers »",
+    "Larry Coldren et al., « Diode Lasers and Photonic Integrated Circuits »",
+    "IEC 60825-1, sécurité des appareils à laser"
+   ]
   },
   {
    "id": "photodiode",
    "family": "line",
    "name": "Photodiode",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La pastille de semi-conducteur qui transforme la lumière reçue en un minuscule courant électrique.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un photon qui entre dans un semi-conducteur peut y être absorbé, à condition d'avoir assez d'énergie. Il fait alors passer un électron dans un état où celui-ci peut circuler, et laisse derrière lui un trou. L'arséniure de gallium absorbe très bien la lumière à 850 nm : deux micromètres environ suffisent à capter l'essentiel, alors qu'il en faudrait bien plus avec du silicium.",
+    "La pastille est un empilement de trois couches : une dopée p, une dopée n et, entre les deux, une couche presque pure, dite intrinsèque. Une tension appliquée à l'envers y crée un champ électrique intense. Dès qu'une paire électron-trou apparaît, le champ sépare les deux charges et les entraîne vers les bords. Leur mouvement est le courant de sortie, proportionnel à la lumière reçue.",
+    "Sa vitesse dépend de deux choses qui s'opposent. Une couche intrinsèque épaisse absorbe plus de lumière, mais les charges mettent plus longtemps à la traverser. Une couche mince se traverse vite, mais augmente la capacité électrique, qui ralentit le circuit. On joue alors sur la surface : une petite pastille a peu de capacité, mais exige une lentille bien alignée."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chaque bit de notre paquet arrive ici sous forme d'environ 17 000 photons en moyenne à 0,1 milliwatt, dix fois plus à 1 milliwatt. La photodiode en tire de 50 à 500 microampères, que l'amplificateur voisin saisit aussitôt.",
+   "avoid": "Elle ne distingue pas le signal du reste : lumière parasite et bruit deviennent aussi du courant. Trop de lumière la sature ; trop peu, et le bruit de l'amplificateur l'emporte. Une photodiode en arséniure de gallium ne voit pas la lumière à 1 310 nm : les modules longue portée en utilisent d'autres, en InGaAs ou en germanium.",
+   "inside": [
+    "Couche p, couche intrinsèque, couche n",
+    "Champ électrique créé par la tension inverse",
+    "Fenêtre d'entrée avec couche antireflet",
+    "Contact métallique en anneau",
+    "Lentille de focalisation au-dessus"
+   ],
+   "numbers": [
+    {
+     "k": "Diamètre de la zone sensible",
+     "v": "≈ 30 µm à 25 Gbit/s"
+    },
+    {
+     "k": "Rendement à 850 nm",
+     "v": "≈ 0,5 A par watt de lumière"
+    },
+    {
+     "k": "Courant produit",
+     "v": "≈ 50 à 500 µA pour 0,1 à 1 mW"
+    },
+    {
+     "k": "Bande passante",
+     "v": "≈ 20 GHz"
+    }
+   ],
+   "links": [
+    "amplifier",
+    "transceiver",
+    "laser",
+    "fiber",
+    "equalizer"
+   ],
+   "xref": [
+    "hardware:sensors"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Broadcom SPD2025 : photodiode à 850 nm, bande passante de 24 GHz",
+    "Modules 100GBASE-SR4 : quatre photodiodes côte à côte",
+    "Modules à 1 310 nm : photodiodes en InGaAs ou en germanium sur silicium",
+    "Capteurs d'appareil photo : des millions de photodiodes en silicium, bien plus lentes"
+   ],
+   "myth": "« Une photodiode plus grande recevrait mieux » → elle capterait plus de lumière, mais sa capacité augmenterait avec sa surface, et elle ne suivrait plus 25 milliards de bits par seconde.",
+   "further": [
+    "Simon Sze, « Physics of Semiconductor Devices », chapitre sur les photodétecteurs",
+    "Govind Agrawal, « Fiber-Optic Communication Systems », chapitre sur les récepteurs",
+    "Broadcom, « SPD2025 Product Brief »"
+   ]
   },
   {
    "id": "amplifier",
    "family": "line",
    "name": "Amplificateur de courant",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit collé à la photodiode, qui change son courant infime en une tension assez forte pour voyager jusqu'à la puce.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une simple résistance changerait déjà un courant en tension, mais mal. Grande, elle donne un signal fort et lent, car elle met trop de temps à charger la capacité de la photodiode. Petite, elle est rapide, mais le signal se perd dans le bruit. Le TIA échappe en partie à ce compromis : il place la résistance en contre-réaction autour d'un amplificateur. Vue de la photodiode, l'entrée paraît alors bien plus petite que la résistance, et le montage reste rapide avec un gain élevé.",
+    "Un second étage prend le relais. Selon la fibre, la lumière reçue peut varier d'un facteur dix ou plus ; l'étage limiteur amplifie jusqu'à une amplitude fixe, pour que la suite voie toujours le même signal. Une boucle lente retire la composante continue, afin que la limite entre 0 et 1 tombe au milieu. La sortie se fait sur deux fils de polarités opposées, moins sensibles aux parasites.",
+    "Tout se joue à l'entrée. Le bruit du premier transistor s'ajoute à un signal encore minuscule, puis il est amplifié avec lui : aucun étage suivant ne pourra le retirer. On monte donc la puce tout contre la photodiode, avec des fils de connexion les plus courts possible."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand la photodiode délivre 50 microampères pour un bit de notre paquet, l'amplificateur en fait quelques centaines de millivolts, et suit le rythme : un nouveau bit toutes les 39 picosecondes.",
+   "avoid": "Le bruit de cet étage fixe la plus faible lumière utilisable, donc une partie de la portée. L'étage limiteur efface les différences d'amplitude : il convient à deux niveaux, pas aux signaux à quatre niveaux des liens plus rapides, qui demandent un amplificateur linéaire.",
+   "inside": [
+    "Étage d'entrée à contre-réaction",
+    "Résistance de contre-réaction",
+    "Boucle de retrait de la composante continue",
+    "Étage limiteur à amplitude fixe",
+    "Sortie différentielle",
+    "Détecteur d'absence de signal"
+   ],
+   "numbers": [
+    {
+     "k": "Gain",
+     "v": "≈ quelques kiloohms : 50 µA deviennent ≈ 300 mV avec 6 kΩ"
+    },
+    {
+     "k": "Bande passante",
+     "v": "≈ 15 à 20 GHz pour 25 Gbit/s"
+    },
+    {
+     "k": "Bruit ramené à l'entrée",
+     "v": "≈ quelques microampères"
+    },
+    {
+     "k": "Distance à la photodiode",
+     "v": "≈ une fraction de millimètre"
+    }
+   ],
+   "links": [
+    "photodiode",
+    "transceiver",
+    "equalizer",
+    "clock-recovery",
+    "sfp-cage"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Semtech GN1084 : TIA à 25 Gbit/s, gain différentiel de 6 kΩ",
+    "Modules SFP28 à 25 Gbit/s : TIA et étage limiteur, souvent suivis d'une récupération d'horloge",
+    "Modules à quatre niveaux (50 Gbit/s par voie et plus) : TIA linéaire",
+    "TI OPA857 : TIA plus lent, pour les mesures optiques"
+   ],
+   "myth": "« Il suffit d'amplifier davantage pour recevoir de plus loin » → le bruit est amplifié avec le signal ; seul un premier étage plus silencieux, ou plus de lumière, augmente la portée.",
+   "further": [
+    "Eduard Säckinger, « Analysis and Design of Transimpedance Amplifiers for Optical Receivers »",
+    "Behzad Razavi, « Design of Integrated Circuits for Optical Communications »"
+   ]
   },
   {
    "id": "copper-port",
    "family": "line",
    "name": "Port cuivre RJ45",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La prise réseau des ordinateurs de bureau, où quatre paires de fils de cuivre remplacent la fibre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le câble contient huit fils, torsadés deux par deux. La torsion fait que les deux fils d'une paire captent presque le même parasite ; comme le récepteur ne lit que leur différence, ce parasite s'annule en grande partie. Dans la prise, ou juste derrière, de petits transformateurs transmettent le signal sans liaison électrique directe entre les deux machines.",
+    "À partir de 1 Gbit/s, les quatre paires servent ensemble, et chacune dans les deux sens à la fois. Le récepteur entend donc son propre émetteur, beaucoup plus fort que la machine d'en face. Il connaît ce qu'il envoie : il calcule l'écho attendu et le soustrait. Il fait de même avec ce qui fuit des paires voisines.",
+    "Au lieu de deux niveaux, le signal en utilise davantage : 5 en 1000BASE-T, 16 en 2.5GBASE-T et en 10GBASE-T. Chaque symbole porte plus de bits, et le cuivre n'a pas à suivre des variations trop rapides. Tout cela demande beaucoup de calcul. C'est le travail du PHY, une puce ou un bloc qui convertit les tensions en nombres, filtre, corrige les erreurs et rend des bits au contrôleur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet n'est pas passé par là : il est arrivé par la fibre. Sur un PC de bureau, ce port remplacerait la cage, le module optique et une partie des SerDes ; à partir du bloc MAC, la suite serait la même.",
+   "avoid": "À 10 Gbit/s, le traitement du signal consomme plus et ajoute quelques microsecondes, là où un module optique court est presque transparent. Un câble trop ancien ou mal serti fait retomber le lien à une vitesse inférieure. Aucune carte courante ne propose 25 Gbit/s sur RJ45, même si une norme existe.",
+   "inside": [
+    "Prise à huit contacts",
+    "Transformateurs d'isolation",
+    "PHY : convertisseurs et filtres numériques",
+    "Annulation d'écho et de diaphonie",
+    "Négociation automatique de la vitesse",
+    "Voyants de lien et d'activité"
+   ],
+   "numbers": [
+    {
+     "k": "Portée",
+     "v": "≈ 100 m avec le câble adapté (Cat6A pour 10 Gbit/s)"
+    },
+    {
+     "k": "Symboles par paire",
+     "v": "125 millions/s en 1 GbE, 200 en 2,5 GbE, 800 en 10 GbE"
+    },
+    {
+     "k": "Consommation du PHY",
+     "v": "≈ moins de 1 W en 1 GbE, ≈ 1,5 à 5 W en 10 GbE"
+    },
+    {
+     "k": "Délai du PHY en 10GBASE-T",
+     "v": "≈ 1,5 à 2,6 µs pour les deux bouts réunis"
+    }
+   ],
+   "links": [
+    "nic-card",
+    "ethernet-controller",
+    "sfp-cage",
+    "equalizer",
+    "fec",
+    "card-power"
+   ],
+   "xref": [
+    "hardware:ethernet-phy",
+    "hardware:copper-cable",
+    "hardware/motherboard:rear-io"
+   ],
+   "layers": [
+    "circuits",
+    "networks",
+    "physics"
+   ],
+   "examples": [
+    "Realtek RTL8125 et Intel I226 : 2,5 GbE sur cartes mères de bureau",
+    "Intel X550 : carte serveur à deux ports 10GBASE-T",
+    "Modules SFP+ 10GBASE-T : une prise RJ45 dans une cage, souvent limitée à ≈ 30 m",
+    "PoE : les mêmes paires alimentent une caméra ou une borne Wi-Fi"
+   ],
+   "myth": "« Un câble Cat8 accélère une connexion à 1 Gbit/s » → si le lien s'établit déjà à cette vitesse sans erreur, un meilleur câble ne change rien.",
+   "further": [
+    "IEEE 802.3ab, 1000BASE-T",
+    "IEEE 802.3an, 10GBASE-T",
+    "IEEE 802.3bz, 2.5GBASE-T et 5GBASE-T"
+   ]
   },
   {
    "id": "serdes",
    "family": "signal",
    "name": "SerDes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc qui fait passer les données de quelques fils très rapides à beaucoup de fils lents, et inversement.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce calcule en parallèle : des dizaines ou des centaines de fils côte à côte, à quelques centaines de mégahertz. Sortir autant de fils jusqu'au réseau serait impraticable : ils occuperaient toute la carte, et leurs signaux n'arriveraient pas ensemble. On préfère donc une seule paire, très rapide. Le SerDes fait la conversion à la frontière de la puce.",
+    "À la réception, la paire entre d'abord dans un égaliseur, puis dans des échantillonneurs qui décident 0 ou 1 au rythme de l'horloge retrouvée dans le signal. Vient ensuite une cascade : chaque étage range les bits reçus sur deux fois plus de fils, deux fois plus lents. En bout de course, on obtient un mot de quelques dizaines de bits à la fois. L'émission fait le chemin inverse, puis un amplificateur de sortie pousse le signal dans la paire, déformé d'avance pour compenser une partie des pertes.",
+    "Une PLL fabrique l'horloge rapide à partir d'un quartz ; 156,25 MHz est une référence courante. Notre contrôleur contient deux familles de SerDes : ceux du réseau, un par port, et ceux du PCI Express, un par voie. Le principe est le même, les vitesses et les réglages diffèrent."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 12 144 bits de la trame entrent ici à la file sur une seule paire. Ils en ressortent par paquets de quelques dizaines, à une cadence que la logique de la puce peut suivre. Plus loin, d'autres SerDes les remettront en série vers le serveur.",
+   "avoid": "Un SerDes consomme en permanence, même sans trafic, et son circuit analogique profite peu des gravures plus fines. Ses réglages doivent correspondre au module ou au câble branché : un mauvais réglage donne un lien qui tombe ou des erreurs en rafale. À partir de 50 Gbit/s par voie, on passe à quatre niveaux par symbole, avec plus de bruit et une correction d'erreurs obligatoire.",
+   "inside": [
+    "Égaliseur et échantillonneurs d'entrée",
+    "Récupération d'horloge",
+    "Désérialiseur en cascade",
+    "Sérialiseur et amplificateur de sortie",
+    "PLL et quartz de référence",
+    "Circuits de test et de mesure du signal"
+   ],
+   "numbers": [
+    {
+     "k": "Vitesse d'une voie réseau",
+     "v": "25,78 Gbit/s ici ; ≈ 53 et 106 Gbit/s sur les cartes récentes plus rapides"
+    },
+    {
+     "k": "Côté parallèle",
+     "v": "≈ 64 fils à ≈ 400 MHz, par exemple"
+    },
+    {
+     "k": "Voies sur notre carte",
+     "v": "2 pour le réseau, 8 pour le PCI Express"
+    },
+    {
+     "k": "Énergie",
+     "v": "≈ quelques pJ par bit"
+    }
+   ],
+   "links": [
+    "equalizer",
+    "clock-recovery",
+    "line-coding",
+    "ethernet-controller",
+    "pcie-link",
+    "sfp-cage"
+   ],
+   "xref": [
+    "hardware/motherboard:serdes",
+    "hardware/motherboard:differential-pair",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "25 GbE : une voie à 25,78 Gbit/s ; 100 GbE : quatre voies identiques",
+    "PCI Express, SATA, USB 3 et DisplayPort : tous reposent sur des SerDes",
+    "Puces de commutateur : des centaines de SerDes sur une seule puce",
+    "FPGA AMD et Altera : SerDes configurables pour plusieurs normes"
+   ],
+   "myth": "« Des fils en parallèle vont forcément plus vite qu'un seul » → au-delà d'une certaine vitesse, les fils parallèles n'arrivent plus ensemble ; quelques paires série, chacune avec sa propre horloge, transportent davantage.",
+   "further": [
+    "William Dally et John Poulton, « Digital Systems Engineering »",
+    "Behzad Razavi, « Design of Integrated Circuits for Optical Communications »",
+    "OIF, « Common Electrical I/O »"
+   ]
   },
   {
    "id": "equalizer",
    "family": "signal",
    "name": "Égaliseur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui remet en forme un signal que le cuivre a étalé et affaibli.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une piste de cuivre ne traite pas toutes les fréquences de la même façon. Plus le signal varie vite, plus le courant se serre à la surface du métal, et plus l'isolant autour absorbe d'énergie. Un long palier traverse presque intact ; un bit isolé arrive plus petit et traîne derrière lui. Sa queue déborde sur les bits suivants, et un 0 précédé de plusieurs 1 peut finir par ressembler à un 1.",
+    "On corrige en plusieurs endroits. À l'émission, un filtre exagère d'avance les transitions. À la réception, un premier étage analogique, le CTLE, amplifie les hautes fréquences plus que les basses, à l'inverse du cuivre. Il a un défaut : il amplifie aussi le bruit qui s'y trouve.",
+    "Vient alors le DFE. Il part d'une idée simple : les bits déjà décidés sont connus, donc leur traînée l'est aussi. Il la calcule et la retranche avant de décider du bit suivant, sans ajouter de bruit. La difficulté est le délai : la première correction doit être prête en moins d'un bit, soit 39 picosecondes. Les coefficients se règlent tout seuls au démarrage, puis sont ajustés en continu, car les pertes changent avec la température."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Entre le module et la puce, les bits de notre paquet ont parcouru quelques centimètres de cuivre et se chevauchent un peu. L'égaliseur leur rend des contours assez nets pour que chaque décision soit fiable.",
+   "avoid": "Il ne recrée pas une information noyée dans le bruit. Le DFE a en plus un effet pervers : un bit mal décidé fausse la correction des suivants, et les erreurs arrivent en rafale, d'où l'intérêt d'un code correcteur qui travaille par symboles de plusieurs bits. Un câble de cuivre de quelques mètres demande bien plus d'égalisation qu'un module optique.",
+   "inside": [
+    "FFE : filtre à l'émission",
+    "CTLE : étage analogique d'entrée",
+    "DFE : boucle de retour des bits décidés",
+    "Contrôle automatique de gain",
+    "Boucle d'adaptation des coefficients",
+    "Mesure de l'ouverture du signal"
+   ],
+   "numbers": [
+    {
+     "k": "Fréquence la plus critique",
+     "v": "≈ 12,9 GHz, la moitié de 25,78 Gbit/s"
+    },
+    {
+     "k": "Pertes entre module et puce",
+     "v": "≈ jusqu'à 10 dB à cette fréquence"
+    },
+    {
+     "k": "Pertes compensables sur un long lien cuivre",
+     "v": "≈ 30 à 35 dB, soit une amplitude divisée par ≈ 32 à 56"
+    },
+    {
+     "k": "Temps pour corriger",
+     "v": "≈ 39 ps, la durée d'un bit"
+    }
+   ],
+   "links": [
+    "serdes",
+    "clock-recovery",
+    "amplifier",
+    "sfp-cage",
+    "fec",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware/motherboard:equalization",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "25GBASE-CR : câble cuivre de quelques mètres, réglé par un échange entre les deux bouts",
+    "PCI Express : égalisation négociée au démarrage du lien",
+    "USB 3 et SATA : même principe, à des vitesses plus basses",
+    "Retimers : puces placées sur les longs trajets, qui égalisent le signal puis le réémettent"
+   ],
+   "myth": "« Un signal numérique arrive intact ou pas du tout » → à ces vitesses, il arrive déformé en permanence ; ce sont l'égaliseur et la correction d'erreurs qui en refont des 0 et des 1.",
+   "further": [
+    "Howard Johnson et Martin Graham, « High-Speed Signal Propagation »",
+    "OIF, « Common Electrical I/O »",
+    "IEEE 802.3by, annexes sur les interfaces électriques à 25 Gbit/s"
+   ]
   },
   {
    "id": "clock-recovery",
    "family": "signal",
    "name": "Récupération d'horloge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui devine le rythme de l'émetteur en regardant le signal, pour lire chaque bit au bon moment.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour lire un flot de bits, il faut savoir quand regarder. Envoyer l'horloge sur un fil à part ne marcherait pas : à 25 Gbit/s, un bit n'occupe que quelques millimètres, et un écart de cet ordre entre les deux chemins suffirait à la décaler d'un bit entier. Et le quartz du récepteur ne bat jamais tout à fait comme celui de l'émetteur.",
+    "Le CDR utilise donc le signal lui-même. Chaque passage de 0 à 1 ou de 1 à 0 marque une frontière entre deux bits. Un détecteur compare l'instant de ces passages à son horloge locale : trop tôt, trop tard. Un filtre fait la moyenne de ces indications et pousse doucement l'horloge dans le bon sens. Une fois calée, elle échantillonne au milieu du bit, là où le signal est le plus stable.",
+    "Le filtre fait un choix. Il suit les dérives lentes, comme la différence entre les deux quartz, mais ignore les tremblements rapides, qui sont du bruit. Quand aucun changement ne se présente, l'horloge continue sur sa lancée et dérive peu à peu : c'est pour cela que l'émetteur brouille les données, afin que les longues suites identiques restent rarissimes. Plus loin, une petite file absorbe l'écart entre l'horloge retrouvée et celle de la puce."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant les 0,49 microseconde de notre trame, ce circuit décide environ 12 500 fois si un bit vaut 0 ou 1, codage compris. Il était déjà calé avant son arrivée, car le commutateur émet sans arrêt, même entre deux paquets.",
+   "avoid": "Si la lumière disparaît, l'horloge perd ses repères et le lien tombe ; il faut la recaler avant de recevoir à nouveau. Un signal trop tremblant déplace les frontières jusqu'à provoquer des erreurs. Chaque circuit de ce type sur le trajet ajoute aussi un peu de tremblement.",
+   "inside": [
+    "Détecteur de phase, sur les transitions",
+    "Filtre de boucle",
+    "Oscillateur ou décaleur de phase",
+    "Échantillonneurs au milieu et au bord du bit",
+    "Détecteur de calage",
+    "File d'adaptation entre les deux horloges"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un bit",
+     "v": "≈ 38,8 ps"
+    },
+    {
+     "k": "Écart toléré entre les deux quartz",
+     "v": "≈ ± 100 millionièmes de chaque côté"
+    },
+    {
+     "k": "Dérive sans correction, au pire",
+     "v": "≈ 1 bit tous les 5 000 bits"
+    },
+    {
+     "k": "Tremblements suivis",
+     "v": "≈ jusqu'à une dizaine de MHz"
+    }
+   ],
+   "links": [
+    "serdes",
+    "equalizer",
+    "line-coding",
+    "transceiver",
+    "mac"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware/cpu:clock"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Modules SFP28 à 25 Gbit/s : souvent un CDR dans chaque sens",
+    "PCI Express : chaque voie retrouve sa propre horloge",
+    "USB et SATA : même principe, sans fil d'horloge",
+    "Synchronous Ethernet : l'horloge retrouvée sert à cadencer tout un réseau d'opérateur"
+   ],
+   "myth": "« Les deux machines sont synchronisées » → leurs horloges diffèrent toujours un peu ; le récepteur suit celle de l'émetteur, puis rattrape l'écart en ajoutant ou en retirant des symboles de repos entre les trames.",
+   "further": [
+    "J. D. H. Alexander, « Clock Recovery from Random Binary Signals », Electronics Letters, 1975",
+    "Behzad Razavi, « Design of CMOS Phase-Locked Loops »"
+   ]
   },
   {
    "id": "line-coding",
    "family": "signal",
    "name": "Codage de ligne",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La façon de ranger les bits avant de les envoyer, pour que le récepteur sache où commence chaque groupe et garde le rythme.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un flot de bits brut pose deux problèmes. Rien n'indique où commence un octet. Et une longue suite de 0 ne contient aucun changement, donc plus rien pour caler l'horloge. Le codage de ligne règle les deux, au prix de quelques bits en plus.",
+    "À 25 GbE, on groupe les données par 64 bits et on place 2 bits devant. Ces deux bits sont toujours différents : 01 annonce 64 bits de données, 10 annonce un bloc qui contient aussi des commandes, comme le début ou la fin d'une trame, ou du repos. 00 et 11 sont interdits. Pour trouver les frontières, le récepteur essaie un découpage. Si les deux bits de tête sont valides de nombreuses fois de suite, il est calé ; sinon, il décale d'un bit et recommence.",
+    "Les 64 autres bits sont brouillés : chacun est combiné par OU exclusif avec deux bits envoyés plus tôt. Le résultat ressemble à du hasard, avec à peu près autant de 0 que de 1 et des changements fréquents. Le récepteur fait l'opération inverse avec les bits qu'il a reçus, sans clé ni synchronisation préalable. Avec le code correcteur, une étape s'intercale : quatre blocs de 66 bits sont resserrés en un seul de 257, et la place gagnée loge les symboles de correction. Des repères réguliers donnent alors les frontières. Le débit sur la fibre ne change pas."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre trame et son préambule occupent environ 191 blocs. Le premier annonce le début de la trame, le dernier dit où elle s'arrête : c'est ainsi que le bloc MAC sait la délimiter.",
+   "avoid": "Le brouillage n'est pas un chiffrement : sa règle est publique, et n'importe qui peut l'inverser. Il propage aussi les erreurs : un bit faux en réception en donne trois après débrouillage. La somme de contrôle de la trame et la correction d'erreurs sont là pour cela.",
+   "inside": [
+    "Découpage en blocs de 64 bits",
+    "Deux bits d'en-tête par bloc",
+    "Brouilleur et débrouilleur",
+    "Recherche des frontières de bloc",
+    "Codes de commande : début, fin, repos",
+    "Resserrage en blocs de 257 bits avec le code correcteur"
+   ],
+   "numbers": [
+    {
+     "k": "Bits ajoutés en 64b/66b",
+     "v": "2 pour 64, soit ≈ 3 %"
+    },
+    {
+     "k": "Débit réel sur la fibre",
+     "v": "25 × 66/64 = 25,78 Gbit/s"
+    },
+    {
+     "k": "Durée d'un bloc de 66 bits",
+     "v": "≈ 2,56 ns"
+    },
+    {
+     "k": "En-têtes valides pour se caler",
+     "v": "64 de suite"
+    }
+   ],
+   "links": [
+    "clock-recovery",
+    "fec",
+    "serdes",
+    "mac",
+    "frame"
+   ],
+   "xref": [
+    "hardware:ethernet-phy",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "64b/66b : Ethernet à 10, 25, 40 et 100 Gbit/s",
+    "8b/10b : 1000BASE-X et PCI Express 1 et 2, avec 25 % de bits en plus",
+    "128b/130b : PCI Express 3, 4 et 5",
+    "256b/257b : Ethernet avec code correcteur Reed-Solomon"
+   ],
+   "myth": "« Un lien à 25 Gbit/s envoie 25 milliards de bits par seconde » → il en envoie 25,78 milliards ; la différence paie les bits de tête, et les 25 annoncés sont ce que reçoit le bloc MAC.",
+   "further": [
+    "IEEE 802.3, clause 49 : codage 64b/66b",
+    "IEEE 802.3by, clauses 107 et 108 : Ethernet à 25 Gbit/s et code correcteur"
+   ]
   },
   {
    "id": "fec",
    "family": "signal",
    "name": "Correction d'erreurs",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un code ajouté par l'expéditeur, qui permet à la puce de retrouver les bits abîmés pendant le trajet sans redemander le paquet.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À 25 Gbit/s, un récepteur optique se trompe de temps en temps : un peu de bruit au mauvais moment et un 1 est lu comme un 0. Plutôt que d'exiger une liaison parfaite, la norme accepte ces erreurs et les répare. Sur une fibre multimode à 25 GbE, le code employé est RS-FEC, un code de Reed-Solomon noté RS(528,514) : l'expéditeur regroupe 514 symboles de 10 bits de données et leur ajoute 14 symboles de contrôle, calculés à partir des premiers.",
+    "À la réception, un premier circuit retrouve le début des blocs grâce à des marqueurs réguliers. Un deuxième calcule les syndromes, des valeurs toutes nulles si le bloc est intact. Sinon, un troisième résout un petit système d'équations qui donne la position et la valeur des symboles faux, jusqu'à 7 par bloc. Peu importe qu'un symbole ait 1 ou 10 bits faux : il compte pour un seul, ce qui rend le code efficace contre les erreurs groupées.",
+    "Ces 14 symboles ne prennent pas de débit supplémentaire. Avant le calcul, les blocs de 66 bits sont recompactés par quatre en blocs de 257 bits, et la place gagnée sur leurs bits de tête accueille exactement les symboles de contrôle. Un code plus simple, FC-FEC, corrige moins mais retarde moins. Les deux bouts de la liaison doivent utiliser le même."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre trame de 1 518 octets s'étale sur trois ou quatre blocs du code. La puce doit attendre qu'un bloc soit arrivé en entier avant de le valider : c'est l'essentiel du retard que la correction ajoute au paquet.",
+   "avoid": "Le retard est fixe, même sur une liaison sans erreur. Au-delà de 7 symboles faux, le bloc est perdu et toutes les trames qu'il touche avec lui. Un réglage différent entre la carte et le commutateur empêche la liaison de s'établir, une panne courante en 25 GbE.",
+   "inside": [
+    "Recherche des marqueurs d'alignement",
+    "Calcul des syndromes",
+    "Localisation et valeur des symboles faux",
+    "Mémoire qui garde le bloc pendant le calcul",
+    "Compteurs de blocs corrigés et de blocs perdus"
+   ],
+   "numbers": [
+    {
+     "k": "Bloc RS(528,514)",
+     "v": "5 280 bits, dont 140 de contrôle, soit ≈ 205 ns à 25,78 Gbit/s"
+    },
+    {
+     "k": "Correction",
+     "v": "jusqu'à 7 symboles de 10 bits par bloc"
+    },
+    {
+     "k": "Retard ajouté à 25 GbE",
+     "v": "≈ 250 ns avec RS-FEC, ≈ 80 ns avec FC-FEC"
+    },
+    {
+     "k": "Erreurs tolérées avant correction (25GBASE-SR)",
+     "v": "≈ 5 bits sur 100 000"
+    }
+   ],
+   "links": [
+    "line-coding",
+    "serdes",
+    "transceiver",
+    "mac",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware/ssd:ecc-engine",
+    "hardware/ram:ecc-dimm",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "RS-FEC sur 25GBASE-SR (IEEE 802.3by, clause 108)",
+    "FC-FEC, dit aussi BASE-R FEC (clause 74), sur des câbles cuivre courts",
+    "RS(544,514) sur les liaisons PAM4 à 50, 100 et 400 Gbit/s",
+    "`ethtool --show-fec` sous Linux pour lire le mode en service"
+   ],
+   "myth": "« Une liaison qui fait des erreurs est une liaison en panne » → à 25 Gbit/s et plus, des erreurs corrigées en permanence sont normales. Ce qu'il faut surveiller, ce sont les blocs que le code n'a pas pu réparer.",
+   "further": [
+    "IEEE 802.3by, clause 108 (RS-FEC à 25 Gbit/s)",
+    "Lin & Costello, « Error Control Coding »",
+    "Reed & Solomon, « Polynomial Codes over Certain Finite Fields » (1960)"
+   ]
   },
   {
    "id": "ethernet-controller",
    "family": "controller",
    "name": "Contrôleur Ethernet",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La grosse puce de la carte réseau : elle reçoit des bits d'un côté et dépose des paquets vérifiés et triés en mémoire de l'autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le contrôleur Ethernet est une puce spécialisée, un ASIC. Pour la réception, ses blocs se suivent comme les postes d'une chaîne : entrée série et égaliseur, décodage et correction d'erreurs, bloc MAC, filtres d'adresses, analyseur d'en-têtes, calcul d'empreinte, tampon interne, moteur DMA, interface PCI Express. L'émission suit le chemin inverse, avec ses propres circuits, car les deux sens fonctionnent en même temps.",
+    "Les données avancent dans cette chaîne sur un bus large, 64 bits ou plus par cycle, à quelques centaines de mégahertz. Pendant que la fin d'une trame passe encore dans le bloc MAC, son début est déjà dans l'analyseur. Chaque poste ne dispose que de quelques cycles par paquet : c'est pourquoi ce chemin est câblé, ou microprogrammé dans des moteurs dédiés, au lieu d'être confié à un processeur classique.",
+    "À côté, un ou plusieurs petits processeurs exécutent le firmware : ils établissent la liaison, parlent au module optique, surveillent la température et répondent aux commandes du pilote. Le trafic ordinaire ne passe pas par eux. Sur un PC de bureau, une puce de quelques millimètres réunit les mêmes fonctions, à moindre débit, avec souvent l'émetteur-récepteur cuivre inclus."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "C'est là que notre paquet passe presque toute sa microseconde dans la carte : il y entre en bits à 25,78 Gbit/s et en sort en écritures vers la RAM, trié et vérifié.",
+   "avoid": "Les fonctions câblées sont figées : un protocole apparu après la puce repasse par le processeur, sauf si l'analyseur est programmable. Les erreurs de conception se contournent dans le pilote ou le firmware, d'où l'importance des mises à jour.",
+   "inside": [
+    "Entrées et sorties série, une paire par voie",
+    "Décodage de ligne et bloc MAC, par port",
+    "Filtres, analyseur et calcul d'empreinte",
+    "SRAM de réception et d'émission",
+    "Moteurs DMA et files",
+    "Interface PCI Express et processeurs de gestion"
+   ],
+   "numbers": [
+    {
+     "k": "Cadence d'un chemin de 64 bits à 25 GbE",
+     "v": "≈ 390 MHz"
+    },
+    {
+     "k": "Boîtier",
+     "v": "≈ 7 à 9 mm de côté en 1 à 2,5 GbE, ≈ 2 à 3 cm en 25 à 100 GbE"
+    },
+    {
+     "k": "Gravure de l'Intel E810",
+     "v": "16 nm (2020)"
+    },
+    {
+     "k": "Trames de 1 518 octets à traiter",
+     "v": "≈ 2 millions par seconde et par port à 25 Gbit/s"
+    }
+   ],
+   "links": [
+    "mac",
+    "parser",
+    "rss",
+    "rx-fifo",
+    "dma-engine",
+    "nic-card"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "chip-design",
+    "networks",
+    "architecture"
+   ],
+   "examples": [
+    "Intel E810 : 25 à 100 GbE en PCIe 4.0",
+    "NVIDIA ConnectX-6 Lx : deux ports 25 GbE en PCIe 4.0 ×8",
+    "Broadcom BCM57414 : deux ports 25 GbE en PCIe 3.0 ×8",
+    "Intel I226 et Realtek RTL8125 : 2,5 GbE sur cartes mères"
+   ],
+   "myth": "« La carte réseau se contente de passer les octets au processeur » → elle vérifie, filtre, trie et range chaque paquet avant que le processeur en entende parler.",
+   "further": [
+    "Intel, « Ethernet Controller E810 Datasheet »",
+    "Documentation du noyau Linux, « Ethernet Device Drivers »",
+    "IEEE 802.3, norme Ethernet"
+   ]
   },
   {
    "id": "mac",
    "family": "controller",
    "name": "Bloc MAC",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc qui reconnaît où commence et où finit chaque trame, et jette celles qui sont arrivées abîmées.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le bloc MAC se place entre le décodage de ligne, qui livre des blocs de 64 bits, et le reste de la puce, qui veut des trames. Il attend le marqueur de début, saute le préambule, puis transmet les octets utiles en signalant le premier et le dernier. Pendant ce temps, il compte la longueur pour écarter les trames trop courtes ou trop longues.",
+    "Sa vérification porte sur un CRC de 32 bits. L'expéditeur a traité la trame comme un très long nombre binaire et l'a divisée par une constante fixée par la norme ; le reste, sur 32 bits, occupe les 4 derniers octets. Le récepteur refait la même division. En matériel, c'est un registre de 32 bits et un réseau de portes XOR qui avale 8 octets ou plus par cycle : le résultat est prêt presque en même temps que le dernier octet.",
+    "En émission, le même bloc fait l'inverse : il ajoute le préambule, complète les trames trop courtes, calcule le CRC et laisse un silence réglementaire avant la suivante. Il gère aussi les trames de pause, par lesquelles une machine débordée demande à son voisin direct de se taire un instant."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 1 518 octets de notre trame défilent en 0,49 µs. Le CRC calculé au vol correspond aux 4 derniers octets : la trame continue, sans eux, sur 1 514 octets.",
+   "avoid": "Le CRC détecte, il ne répare pas. Il ne protège qu'un tronçon : chaque commutateur le vérifie, et un routeur le recalcule, si bien qu'une erreur née dans la mémoire d'un équipement lui échappe. Une trame jetée ici ne laisse qu'un compteur incrémenté.",
+   "inside": [
+    "Détection du début et de la fin de trame",
+    "Calcul du CRC de 32 bits, au fil des octets",
+    "Contrôle des longueurs",
+    "Gestion des trames de pause",
+    "Compteurs de trames, d'octets et d'erreurs"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'une trame de 1 518 octets à 25 GbE",
+     "v": "≈ 0,49 µs"
+    },
+    {
+     "k": "Erreurs toujours détectées à cette taille",
+     "v": "jusqu'à 3 bits faux, ou une rafale de 32 bits au plus"
+    },
+    {
+     "k": "Trame très abîmée qui passerait quand même",
+     "v": "≈ 1 chance sur 4 milliards"
+    },
+    {
+     "k": "Pause la plus longue demandée en une fois à 25 GbE",
+     "v": "≈ 1,3 ms"
+    }
+   ],
+   "links": [
+    "frame",
+    "line-coding",
+    "mac-filter",
+    "rx-fifo",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "`rx_crc_errors` dans `ethtool -S` : les trames jetées ici",
+    "Trames de pause IEEE 802.3x, et PFC, leur version par priorité",
+    "Blocs MAC intégrés aux contrôleurs Intel E810 et NVIDIA ConnectX",
+    "Blocs MAC proposés pour FPGA par AMD et Altera"
+   ],
+   "myth": "« MAC, c'est l'adresse de la carte » → l'adresse porte le nom de ce niveau d'Ethernet, mais le bloc MAC est surtout le circuit qui délimite et vérifie les trames.",
+   "further": [
+    "IEEE 802.3, clauses 3 et 4 (trame et contrôle d'accès)",
+    "Philip Koopman, « 32-Bit Cyclic Redundancy Codes for Internet Applications » (2002)",
+    "Tanenbaum & Wetherall, « Computer Networks », chapitre sur la sous-couche MAC"
+   ]
   },
   {
    "id": "frame",
    "family": "controller",
    "name": "Trame Ethernet",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'enveloppe dans laquelle voyage un paquet sur un réseau local : une adresse d'arrivée, une adresse de départ, un contenu et un contrôle.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une trame Ethernet commence par un en-tête de 14 octets : 6 pour l'adresse MAC de destination, 6 pour celle de la source, 2 pour le type du contenu, par exemple 0x0800 pour IPv4. Vient ensuite le contenu, de 46 à 1 500 octets, puis 4 octets de contrôle. La destination est en tête exprès : un commutateur sait où envoyer la trame dès les premiers octets.",
+    "Sur le fil, il faut un peu plus. Huit octets de préambule annoncent la trame, et un silence d'au moins 12 octets en moyenne la sépare de la suivante. Une trame de 1 518 octets occupe donc la ligne pendant 1 538 octets. Un réseau découpé en VLAN insère en plus une étiquette de 4 octets après les adresses, avec un numéro de réseau sur 12 bits.",
+    "Le contenu est lui-même une enveloppe : un paquet IP, qui contient un segment TCP, qui contient un morceau de fichier. La limite de 1 500 octets date des débuts d'Ethernet, quand la mémoire était chère et le câble partagé. Des trames géantes d'environ 9 000 octets existent, mais toutes les machines du réseau local doivent les accepter."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre trame fait 1 518 octets : 14 d'en-tête Ethernet, 20 d'IP, 32 de TCP (dont 12 pour l'horodatage), 1 448 de fichier et 4 de contrôle.",
+   "avoid": "Une petite trame coûte autant de travail qu'une grande au reste de la chaîne : des trames de 64 octets saturent une machine bien avant de remplir la ligne en données utiles. Mélanger des trames de 1 500 et de 9 000 octets sur un même réseau provoque des pertes difficiles à comprendre.",
+   "inside": [
+    "Adresse de destination (6 octets)",
+    "Adresse source (6 octets)",
+    "Étiquette VLAN, facultative (4 octets)",
+    "Type du contenu (2 octets)",
+    "Contenu (46 à 1 500 octets)",
+    "Somme de contrôle (4 octets)"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une trame normale",
+     "v": "64 à 1 518 octets, 1 522 avec une étiquette VLAN"
+    },
+    {
+     "k": "Place prise en plus sur le fil",
+     "v": "20 octets : préambule et silence"
+    },
+    {
+     "k": "Part utile de la ligne avec notre paquet",
+     "v": "≈ 94 %, soit ≈ 23,5 Gbit/s à 25 GbE"
+    },
+    {
+     "k": "Trames par seconde à 25 GbE",
+     "v": "≈ 2 millions en 1 518 octets, ≈ 37 millions en 64 octets"
+    }
+   ],
+   "links": [
+    "mac",
+    "mac-filter",
+    "parser",
+    "packet-rate",
+    "tcp-ip"
+   ],
+   "xref": [
+    "hardware:switch",
+    "hardware:nic"
+   ],
+   "layers": [
+    "networks"
+   ],
+   "examples": [
+    "Ethernet II (type 0x0800 pour IPv4, 0x86DD pour IPv6, 0x0806 pour ARP)",
+    "Étiquette VLAN IEEE 802.1Q",
+    "Trames géantes d'environ 9 000 octets dans des réseaux de stockage",
+    "Wireshark et `tcpdump`, pour voir les champs un à un"
+   ],
+   "myth": "« Trame et paquet, c'est pareil » → la trame est l'enveloppe Ethernet, refaite à chaque routeur ; le paquet IP qu'elle contient fait tout le voyage.",
+   "further": [
+    "IEEE 802.3, clause 3 (format de la trame)",
+    "Kurose & Ross, « Computer Networking: A Top-Down Approach »",
+    "RFC 894, transport d'IP sur Ethernet"
+   ]
   },
   {
    "id": "parser",
    "family": "controller",
    "name": "Analyseur d'en-têtes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui lit les en-têtes d'un paquet pour savoir ce qu'il transporte et où se trouve chaque information utile.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Au départ, la puce ne voit qu'une suite d'octets. L'analyseur la parcourt comme un arbre de décisions. Les octets 12 et 13 disent 0x0800 : c'est de l'IPv4. L'en-tête IP donne sa propre longueur, et son champ de protocole vaut 6 : c'est du TCP, qui commence donc à l'octet 34. Les ports sont aux octets 34 à 37, les données commencent à l'octet 66.",
+    "En matériel, c'est une machine à états. À chaque étape, elle compare quelques octets à une table de motifs, souvent une TCAM, une mémoire qui interroge toutes ses lignes en même temps. La ligne trouvée dit quel champ extraire, de combien avancer et quel état prendre ensuite. Les premiers octets suffisent : l'analyse se fait pendant que la fin de la trame arrive encore.",
+    "Il en sort un petit résumé qui accompagne le paquet : un numéro de type (« IPv4, TCP, sans fragment »), la position de chaque en-tête et les champs clés. Les blocs suivants travaillent sur ce résumé sans relire le paquet. Sur les cartes récentes, la table est chargeable : on peut y ajouter un protocole ou un tunnel sans changer de puce."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pour notre paquet, l'analyseur suit le chemin Ethernet, IPv4, TCP, et retient deux adresses et deux ports : la matière première de l'empreinte qui choisira la file.",
+   "avoid": "Un protocole inconnu, des options inhabituelles ou un tunnel trop profond font abandonner l'analyse : le paquet arrive quand même, mais sans les aides de la carte, et parfois avec tous les flux d'un tunnel dans la même file. Un paquet IP fragmenté ne porte les ports que dans son premier morceau.",
+   "inside": [
+    "Fenêtre sur les premiers octets du paquet",
+    "Machine à états, une étape par en-tête",
+    "Table de motifs (TCAM ou équivalent)",
+    "Extraction des champs clés",
+    "Résumé : type de paquet et positions"
+   ],
+   "numbers": [
+    {
+     "k": "En-têtes de notre paquet",
+     "v": "66 octets : 14 + 20 + 32"
+    },
+    {
+     "k": "En-têtes ajoutés par un tunnel VXLAN sur IPv4",
+     "v": "50 octets"
+    },
+    {
+     "k": "Temps disponible par paquet à 25 GbE",
+     "v": "≈ 27 ns en trames de 64 octets, ≈ 490 ns en 1 518 octets"
+    }
+   ],
+   "links": [
+    "frame",
+    "mac-filter",
+    "checksum-offload",
+    "rss",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:smartnic",
+    "hardware:switch"
+   ],
+   "layers": [
+    "logic",
+    "networks",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel E810 : analyseur complété par un paquet DDP chargé par le pilote",
+    "NVIDIA ConnectX : analyseur extensible (« flex parser »)",
+    "AMD Pensando : chaîne de traitement programmable en P4",
+    "Commutateurs programmables en P4, même principe à plus grande échelle"
+   ],
+   "further": [
+    "Gibb, Varghese, Horowitz & McKeown, « Design Principles for Packet Parsers » (2013)",
+    "Bosshart et al., « P4: Programming Protocol-Independent Packet Processors » (2014)",
+    "Intel, « Ethernet Controller E810 Datasheet », chapitre sur l'analyse des paquets"
+   ]
   },
   {
    "id": "mac-filter",
    "family": "controller",
    "name": "Filtres MAC et VLAN",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le vigile de la carte : il compare l'adresse de chaque trame à une liste et écarte celles qui ne sont pas pour cette machine.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une carte reçoit aussi des trames qui ne la concernent pas : trames de groupes auxquels elle n'est pas abonnée, trames destinées à d'autres machines, qu'un commutateur envoie partout faute de savoir où se trouve le destinataire. Le filtre les élimine tout de suite, avant qu'elles ne coûtent de la mémoire et du temps de processeur.",
+    "Il fait plusieurs contrôles en parallèle. L'adresse de destination, sur 48 bits, est comparée en même temps à toutes les lignes d'une petite table d'adresses exactes. Pour les groupes, trop nombreux, beaucoup de puces emploient une empreinte de quelques bits qui désigne une case dans un tableau : si la case vaut 1, la trame passe, avec parfois un faux positif que le noyau rejettera. L'adresse de diffusion, 48 bits à 1, a son propre réglage.",
+    "Le numéro de VLAN passe par un autre tableau, d'un bit par réseau possible, soit 4 096 bits. Avec des cartes virtuelles, le filtre devient un aiguillage : l'adresse trouvée indique à quelle machine virtuelle remettre la trame. Un mode dit « promiscuous » ouvre tout, pour l'analyse de trafic ou pour un pont logiciel."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'adresse de destination de notre trame est celle du port, lue au démarrage dans la mémoire flash : la première comparaison suffit et le paquet continue vers l'analyseur.",
+   "avoid": "La table exacte est courte. Au-delà, le pilote doit passer en mode ouvert et laisser le noyau trier. Ce filtre n'est pas une protection contre un attaquant : une adresse MAC se change par une simple commande.",
+   "inside": [
+    "Table d'adresses exactes, comparées en parallèle",
+    "Tableau à empreinte pour les groupes",
+    "Réglage de la diffusion",
+    "Tableau de VLAN, 1 bit par réseau",
+    "Aiguillage vers la carte virtuelle concernée"
+   ],
+   "numbers": [
+    {
+     "k": "Adresses exactes",
+     "v": "16 sur un Intel I226 (2,5 GbE), 128 sur un Intel 82599 (10 GbE)"
+    },
+    {
+     "k": "Tableau de VLAN",
+     "v": "4 096 bits, soit 512 octets"
+    },
+    {
+     "k": "VLAN utilisables",
+     "v": "4 094"
+    }
+   ],
+   "links": [
+    "mac",
+    "frame",
+    "nic-firmware",
+    "sr-iov",
+    "parser"
+   ],
+   "xref": [
+    "hardware:switch",
+    "hardware:nic"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "Intel 82599 et X540 : 128 adresses exactes",
+    "`ip link set dev eth0 promisc on` pour ouvrir le filtre",
+    "`tcpdump`, qui demande ce mode par défaut",
+    "`ip maddr` pour voir les groupes auxquels la carte est abonnée"
+   ],
+   "myth": "« Ma carte reçoit tout le trafic du réseau » → le commutateur ne lui envoie presque que ce qui la concerne, et le filtre écarte le reste. Ouvrir le filtre ne montre donc pas les échanges des voisins.",
+   "further": [
+    "Intel, « 82599 10 GbE Controller Datasheet », chapitre sur le filtrage des paquets",
+    "IEEE 802.1Q, ponts et VLAN",
+    "Documentation du noyau Linux, « Switchdev »"
+   ]
   },
   {
    "id": "checksum-offload",
    "family": "controller",
    "name": "Calculs délégués à la carte",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Des calculs répétitifs que la carte fait à la place du processeur : vérifier les sommes de contrôle, découper les gros envois, recoller les petits paquets reçus.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le plus ancien de ces calculs est la somme de contrôle. IP protège son en-tête, TCP protège ses données et quelques champs d'IP, par une addition de mots de 16 bits. Dans la puce, un additionneur traite les octets au passage, sans délai notable. Le résultat part dans le compte rendu du paquet : le noyau lit « déjà vérifié » et n'a plus à parcourir les 1 448 octets.",
+    "À l'envoi, le gain est plus grand encore avec le TSO. Le noyau remet à la carte un seul bloc d'environ 64 Kio et un modèle d'en-têtes. La puce le découpe en 45 segments, recopie les en-têtes devant chacun, avance le numéro de séquence, calcule les sommes et envoie. Le noyau n'a parcouru ses couches qu'une fois au lieu de 45.",
+    "À la réception, l'opération inverse s'appelle LRO, ou GRO matériel dans sa version plus stricte : la carte accumule les paquets successifs d'une même connexion et les livre comme un seul. Linux le fait le plus souvent en logiciel, dans le noyau. Des cartes récentes prennent aussi en charge le chiffrement TLS ou IPsec, et l'ajout ou le retrait des étiquettes VLAN."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La carte additionne les mots de notre paquet, trouve les sommes IP et TCP correctes et inscrit ce verdict dans le descripteur. Le noyau lui fera confiance.",
+   "avoid": "Le LRO efface les limites entre paquets : une machine qui les retransmet, routeur ou pont, doit s'en passer. Une erreur dans ces circuits corrompt des données en silence, et désactiver ces aides est un test classique de dépannage. Un protocole que la carte ne reconnaît pas n'en profite pas.",
+   "inside": [
+    "Additionneurs de sommes de contrôle, en réception et en émission",
+    "TSO : découpe des gros envois",
+    "Regroupement à la réception (LRO, GRO matériel)",
+    "Ajout et retrait des étiquettes VLAN",
+    "Chiffrement, sur certaines cartes"
+   ],
+   "numbers": [
+    {
+     "k": "Bloc remis à la carte en TSO",
+     "v": "≈ 64 Kio, soit 45 segments de 1 448 octets"
+    },
+    {
+     "k": "Somme de contrôle TCP",
+     "v": "16 bits, contre 32 pour la trame Ethernet"
+    },
+    {
+     "k": "Segments par seconde à 25 Gbit/s",
+     "v": "≈ 2 millions, issus de ≈ 45 000 blocs"
+    }
+   ],
+   "links": [
+    "parser",
+    "descriptor",
+    "gro",
+    "tcp-ip",
+    "packet-rate"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:smartnic"
+   ],
+   "layers": [
+    "logic",
+    "networks",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -k eth0` : la liste des aides actives",
+    "TSO et sommes de contrôle : présents même sur des puces de bureau comme l'Intel I226",
+    "NVIDIA ConnectX-6 Dx : chiffrement TLS et IPsec dans la carte",
+    "Linux GSO : la même découpe en logiciel, au dernier moment, si la carte ne sait pas la faire"
+   ],
+   "myth": "« Wireshark affiche des sommes de contrôle fausses, donc le réseau est abîmé » → sur les paquets envoyés, la capture a lieu avant la carte, qui remplit la somme ensuite. L'alerte est normale.",
+   "further": [
+    "Documentation du noyau Linux, « Segmentation Offloads » et « Checksum Offloads »",
+    "RFC 1071, « Computing the Internet Checksum »",
+    "Jeffrey Mogul, « TCP offload is a dumb idea whose time has come » (2003)"
+   ]
   },
   {
    "id": "rss",
    "family": "controller",
    "name": "Répartition entre files",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le tri qui envoie chaque connexion vers une file, et donc vers un cœur du processeur, pour que plusieurs cœurs se partagent le trafic.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un seul cœur ne suit pas le débit d'une carte rapide. La carte possède donc plusieurs files de réception, chacune avec son anneau et son interruption, liées à des cœurs différents. Reste à répartir les paquets sans mélanger ceux d'une même connexion : TCP avance bien mieux quand ils restent dans l'ordre.",
+    "La carte calcule une empreinte de 32 bits à partir des deux adresses et des deux ports, 12 octets en IPv4. La fonction courante, dite de Toeplitz, est simple à câbler : pour chaque bit d'entrée à 1, on combine par XOR une fenêtre de 32 bits d'une clé secrète, décalée d'un cran à chaque bit. Mêmes adresses et mêmes ports donnent toujours la même empreinte.",
+    "Les bits de poids faible de cette empreinte désignent une case d'une table d'indirection, et la case contient un numéro de file. Cette étape rend la répartition réglable : pour retirer un cœur ou en charger un autre davantage, le pilote réécrit la table sans toucher au calcul. L'empreinte elle-même est transmise au noyau, qui la réutilise."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les adresses et les ports de notre téléchargement donnent toujours la même file. Tous ses paquets arrivent donc sur le même cœur, dans l'ordre, et ses caches gardent l'état de la connexion.",
+   "avoid": "Une connexion unique reste sur un seul cœur, quel que soit le nombre de files : un gros flux peut le saturer pendant que les autres attendent. Deux gros flux peuvent aussi tomber dans la même file par hasard. Au-delà du nombre de cœurs, ajouter des files n'apporte presque rien.",
+   "inside": [
+    "Champs choisis : adresses et ports",
+    "Clé secrète de 40 octets ou plus",
+    "Calcul de l'empreinte de 32 bits",
+    "Table d'indirection, d'une empreinte à une file",
+    "Règles exactes, prioritaires pour certains flux"
+   ],
+   "numbers": [
+    {
+     "k": "Table d'indirection",
+     "v": "128 cases (Intel 82599, I226) à 2 048 (Intel E810)"
+    },
+    {
+     "k": "Clé",
+     "v": "40 octets, 52 sur l'Intel E810"
+    },
+    {
+     "k": "Files",
+     "v": "4 sur un Intel I226, 128 sur un 82599, davantage sur les cartes à 25 GbE et plus"
+    },
+    {
+     "k": "Paquets par file, trafic également réparti",
+     "v": "≈ 250 000 par seconde avec 8 files, à 25 Gbit/s en trames de 1 518 octets"
+    }
+   ],
+   "links": [
+    "parser",
+    "rx-ring",
+    "msi-x",
+    "napi",
+    "packet-rate",
+    "descriptor"
+   ],
+   "xref": [
+    "hardware/cpu:core",
+    "hardware/cpu:l2"
+   ],
+   "layers": [
+    "architecture",
+    "networks",
+    "logic"
+   ],
+   "examples": [
+    "`ethtool -x eth0` : la clé et la table",
+    "`ethtool -L eth0 combined 8` : le nombre de files",
+    "Intel Flow Director et aRFS de Linux : placer un flux sur le cœur du programme qui le lit",
+    "RPS de Linux : la même répartition en logiciel, pour les cartes à une seule file"
+   ],
+   "myth": "« Avec 32 files, un téléchargement va 32 fois plus vite » → une connexion n'utilise qu'une file. La répartition aide quand il y a beaucoup de connexions.",
+   "further": [
+    "Microsoft, documentation « Receive Side Scaling »",
+    "Documentation du noyau Linux, « Scaling in the Linux Networking Stack »",
+    "Hugo Krawczyk, « LFSR-based Hashing and Authentication » (1994), sur les matrices de Toeplitz"
+   ]
   },
   {
    "id": "rx-fifo",
    "family": "controller",
    "name": "Tampon interne",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite salle d'attente dans la puce, où les paquets patientent quelques instants avant de partir vers la mémoire du serveur.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La ligne n'attend pas : à 25 Gbit/s, plus de 3 octets arrivent chaque nanoseconde, que le serveur soit prêt ou non. Le lien PCI Express, lui, a des à-coups : la mémoire est occupée, un descripteur n'est pas encore lu, l'autre port vient de passer devant. Le tampon interne absorbe la différence.",
+    "C'est un bloc de SRAM sur la puce, la même technologie que les caches du processeur, découpé en bancs pour écrire et lire en même temps. Les paquets y entrent dans l'ordre, chacun avec son résumé, et en sortent quand le moteur DMA a la place de les écrire. Souvent, cette mémoire est partagée en zones, par port ou par classe de trafic, pour qu'un trafic en retard ne bloque pas les autres.",
+    "Des seuils surveillent le remplissage. Si le contrôle de flux est activé, dépasser le seuil haut fait partir une trame de pause vers le commutateur ; repasser sous le seuil bas relance l'envoi. Sans contrôle de flux, ce qui est courant sur un réseau de serveurs ordinaire, un tampon plein signifie simplement que les paquets suivants sont jetés."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet n'y reste que le temps de trouver un descripteur libre et un créneau sur le PCI Express. Si l'anneau en RAM était plein, c'est ici qu'il attendrait, puis que ses successeurs seraient perdus.",
+   "avoid": "Ce tampon couvre des retards de l'ordre d'une fraction de milliseconde, pas davantage. L'agrandir coûte cher en surface de puce et allonge l'attente des paquets quand il se remplit. Un cœur bloqué trop longtemps finit toujours par faire déborder l'anneau, puis lui.",
+   "inside": [
+    "Bancs de SRAM",
+    "Pointeurs d'écriture et de lecture",
+    "Zones par port ou par classe de trafic",
+    "Seuils haut et bas",
+    "Compteur de paquets perdus"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 384 à 512 Ko en réception par port à 10 GbE (Intel X540, 82599), jusqu'à quelques Mo sur des cartes plus rapides"
+    },
+    {
+     "k": "Remplissage de 1 Mo",
+     "v": "≈ 0,3 ms à 25 Gbit/s, ≈ 0,08 ms à 100 Gbit/s"
+    },
+    {
+     "k": "Trames de 1 518 octets dans 1 Mo",
+     "v": "≈ 650 à 700"
+    },
+    {
+     "k": "Transistors pour 1 Mo de SRAM",
+     "v": "≈ 50 millions, à 6 par bit"
+    }
+   ],
+   "links": [
+    "mac",
+    "dma-engine",
+    "rx-ring",
+    "packet-rate",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware/cpu:sram-cell",
+    "system-architecture:backpressure"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Intel 82599 : 512 Ko en réception, 160 Ko en émission, par port",
+    "`rx_missed_errors` sous Linux : sur beaucoup de cartes, les paquets perdus ici",
+    "Trames de pause IEEE 802.3x, envoyées quand le seuil haut est franchi",
+    "PFC dans les réseaux RoCE, où l'on évite de perdre des paquets"
+   ],
+   "myth": "« Des paquets perdus, c'est la faute du câble » → un câble abîmé donne des erreurs de contrôle. Des paquets « manqués » sont arrivés intacts, mais la machine n'a pas eu la place de les prendre.",
+   "further": [
+    "Intel, « 82599 10 GbE Controller Datasheet », chapitre sur le tampon de réception",
+    "Documentation du noyau Linux, « Interface statistics »",
+    "Gettys & Nichols, « Bufferbloat: Dark Buffers in the Internet » (2011)"
+   ]
   },
   {
    "id": "sr-iov",
    "family": "controller",
    "name": "Cartes virtuelles",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une carte réseau qui se présente comme plusieurs, pour que chaque machine virtuelle ait la sienne et reçoive ses paquets sans intermédiaire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "D'ordinaire, une machine virtuelle ne voit pas la vraie carte. L'hyperviseur lui en montre une fausse, reçoit les paquets à sa place et les lui transmet, ce qui coûte du temps de processeur à chaque paquet. Le SR-IOV, une extension du PCI Express, supprime ce détour : la carte se déclare elle-même en plusieurs exemplaires.",
+    "L'exemplaire principal, appelé PF, reste au système hôte et commande tout. Les autres, les VF, sont allégés : chacun a son adresse sur le PCI Express, quelques files, ses interruptions et sa zone de registres, mais ne peut pas régler le port. Un petit commutateur dans la puce distribue les trames selon l'adresse MAC et le VLAN, y compris entre deux machines virtuelles du même serveur, sans sortir sur le câble.",
+    "La machine virtuelle pilote sa VF directement, et la carte écrit directement dans sa mémoire. C'est l'IOMMU du processeur qui rend cela sûr : elle traduit chaque adresse utilisée par une VF et refuse tout accès hors de la mémoire de sa machine. L'hôte garde la main sur l'adresse MAC, le VLAN et le débit de chacune."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre serveur reçoit le paquet par la PF. Si le téléchargement était fait par une machine virtuelle, le filtre aurait choisi sa VF, et la carte aurait déposé le paquet dans la mémoire de cette machine.",
+   "avoid": "Une machine virtuelle liée à une vraie carte se déplace mal vers un autre serveur. Les paquets échappent au pare-feu et au commutateur logiciels de l'hôte. Le nombre de VF, de files et d'interruptions est fini et se partage entre toutes.",
+   "inside": [
+    "PF : l'exemplaire principal, géré par l'hôte",
+    "VF : les exemplaires allégés, un par machine virtuelle",
+    "Commutateur interne à la puce",
+    "Files, registres et interruptions propres à chaque VF",
+    "IOMMU du processeur, qui cloisonne la mémoire"
+   ],
+   "numbers": [
+    {
+     "k": "VF par carte ou par port",
+     "v": "64 par port sur un Intel 82599, 256 par carte sur un E810"
+    },
+    {
+     "k": "Files par VF",
+     "v": "souvent ≈ 1 à 16"
+    },
+    {
+     "k": "Année de la norme",
+     "v": "2007 (PCI-SIG, version 1.0)"
+    }
+   ],
+   "links": [
+    "mac-filter",
+    "pcie-link",
+    "dma-engine",
+    "msi-x",
+    "driver",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:mmu-tlb",
+    "hardware:nic"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Fichier `sriov_numvfs` de Linux : le nombre de VF à créer",
+    "KVM et VFIO, pour confier une VF à une machine virtuelle",
+    "AWS « Enhanced Networking », fondé sur le SR-IOV",
+    "Azure « Accelerated Networking », fondé sur le SR-IOV"
+   ],
+   "myth": "« Une carte virtuelle est forcément simulée par du logiciel » → une VF est une vraie portion de la puce, avec ses files et ses registres. La machine virtuelle lui parle sans passer par l'hyperviseur.",
+   "further": [
+    "PCI-SIG, « Single Root I/O Virtualization and Sharing Specification »",
+    "Dong et al., « High Performance Network Virtualization with SR-IOV » (2010)",
+    "Documentation du noyau Linux, « PCI Express I/O Virtualization Howto »"
+   ]
   },
   {
    "id": "pcie-link",
    "family": "host",
    "name": "Lien PCI Express",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La liaison rapide entre la carte et le processeur : huit voies de cuivre, chacune ouverte dans les deux sens, sur lesquelles tout voyage aussi en paquets.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le PCI Express relie directement la carte au processeur, ou à un commutateur, sans partager ses fils avec un autre périphérique. Chaque voie compte deux paires de fils, une par sens. En PCIe 4.0, une voie transporte 16 milliards de bits par seconde ; huit voies donnent environ 15,8 Go/s dans chaque sens, en même temps. Au démarrage, les deux bouts négocient la vitesse et le nombre de voies.",
+    "Les échanges se font en petits paquets, les TLP. Une écriture en mémoire contient l'adresse puis les données, jusqu'à une taille maximale fixée au démarrage, souvent 256 ou 512 octets. Elle est dite « postée » : la carte l'envoie sans attendre de réponse. Une lecture demande un aller-retour, une question puis une réponse qui contient les données. Recevoir est donc surtout affaire d'écritures.",
+    "Sous les TLP, une couche de liaison ajoute un numéro et un CRC de 32 bits à chacun. Un paquet abîmé est renvoyé automatiquement, sans que le pilote ait à s'en occuper. Des crédits évitent les débordements : l'émetteur n'envoie que ce que le récepteur a annoncé pouvoir stocker. Une règle d'ordre garantit enfin que deux écritures postées ordinaires arrivent dans l'ordre d'envoi."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 1 514 octets de notre paquet partent en 3 à 12 TLP selon la taille maximale, en ≈ 0,1 µs. Le compte rendu les suit et ne peut pas les dépasser.",
+   "avoid": "Une carte ×8 dans un slot câblé en ×4, ou retombée en génération 3 après un mauvais contact, marche en silence à moitié débit. Les en-têtes mangent ≈ 5 à 15 % du débit, plus encore avec de petits paquets. Une lecture lancée par la carte coûte plusieurs centaines de nanosecondes d'attente.",
+   "inside": [
+    "Huit voies, deux paires de fils chacune",
+    "Couche physique : série, égalisation, codage 128b/130b",
+    "Couche de liaison : numéros, CRC, renvois",
+    "Couche de transaction : TLP et crédits",
+    "Registres de la carte, visibles comme des adresses mémoire"
+   ],
+   "numbers": [
+    {
+     "k": "Débit ×8 dans chaque sens",
+     "v": "≈ 7,9 Go/s (3.0), ≈ 15,8 (4.0), ≈ 31,5 (5.0)"
+    },
+    {
+     "k": "Besoin de deux ports 25 GbE",
+     "v": "≈ 6,25 Go/s dans chaque sens"
+    },
+    {
+     "k": "Habillage d'un TLP d'écriture",
+     "v": "≈ 24 octets, soit ≈ 9 % du lien pour 256 octets de données"
+    },
+    {
+     "k": "Lecture en RAM par une carte",
+     "v": "≈ 0,5 à 1 µs aller-retour"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "dma-engine",
+    "doorbell",
+    "msi-x",
+    "serdes"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/ssd:pcie-link",
+    "hardware/motherboard:tlp",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx et Intel E810-XXVDA2 : deux ports 25 GbE en PCIe 4.0 ×8",
+    "Cartes à deux ports 100 GbE en PCIe 3.0 ×16 : ≈ 15,8 Go/s pour 25 de besoin, les deux ports ne peuvent pas être pleins ensemble",
+    "`lspci -vv` : lignes « LnkCap » et « LnkSta », possible et obtenu",
+    "`MaxPayload` dans la même sortie : la taille maximale d'un TLP"
+   ],
+   "myth": "« Le PCI Express transporte les octets tels quels » → il a ses propres paquets, avec adresses, numéros, CRC et renvois. C'est un petit réseau à l'intérieur du serveur.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification »",
+    "Neugebauer et al., « Understanding PCIe performance for end host networking » (2018)",
+    "MindShare, « PCI Express Technology »"
+   ]
   },
   {
    "id": "dma-engine",
    "family": "host",
    "name": "Moteur DMA",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui écrit lui-même les paquets dans la mémoire du serveur, pendant que le processeur fait autre chose.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Sans DMA, un cœur devrait lire chaque octet dans la carte puis l'écrire en RAM. Le moteur DMA renverse les rôles : le pilote dit une fois pour toutes où ranger les paquets, et la carte écrit d'elle-même à ces adresses. Il en existe un pour chaque sens, partagé entre toutes les files.",
+    "Pour recevoir, il travaille en trois temps. D'abord, il lit des descripteurs à l'avance, par lots, et les garde dans une petite réserve sur la puce : aller les chercher au dernier moment coûterait un aller-retour de plusieurs centaines de nanosecondes. Ensuite, il prend le paquet en tête du tampon interne, le découpe à la taille maximale des paquets PCI Express et l'envoie en écritures successives. Enfin, il écrit le compte rendu dans le descripteur.",
+    "Ces écritures passent par le contrôleur PCI Express du processeur, qui prévient les caches : aucun cœur ne lira une ancienne version. Chez Intel, la fonction DDIO les place directement dans une partie du cache L3 ; les EPYC récents d'AMD ont un mécanisme comparable, que la carte et le pilote doivent prendre en charge. Quand l'IOMMU est active, elle traduit et contrôle chaque adresse."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le moteur prend le prochain descripteur, y lit l'adresse d'un tampon de 2 Kio et y écrit nos 1 514 octets en ≈ 0,1 µs. Aucun cœur n'a encore exécuté une instruction pour ce paquet.",
+   "avoid": "Une carte qui écrit en mémoire est puissante, donc dangereuse : mal réglée ou malveillante, elle peut toucher n'importe quelle page si l'IOMMU est désactivée. Active, celle-ci ajoute un coût quand ses traductions ne sont pas en cache. Et si la carte est branchée sur l'autre processeur d'un serveur à deux sockets, chaque accès fait un détour.",
+   "inside": [
+    "Réserve de descripteurs lus à l'avance",
+    "Arbitre entre les files et les ports",
+    "Découpe en écritures PCI Express",
+    "Suivi des lectures en attente de réponse",
+    "Écriture du compte rendu"
+   ],
+   "numbers": [
+    {
+     "k": "Écriture de 1 514 octets en PCIe 4.0 ×8",
+     "v": "≈ 0,1 µs"
+    },
+    {
+     "k": "Aller-retour d'une lecture en RAM",
+     "v": "≈ 0,5 à 1 µs"
+    },
+    {
+     "k": "Détour par l'autre processeur",
+     "v": "≈ 0,1 µs de plus par accès"
+    },
+    {
+     "k": "Traduction absente du cache de l'IOMMU",
+     "v": "≈ 0,3 µs de plus (mesures de 2018)"
+    }
+   ],
+   "links": [
+    "descriptor",
+    "rx-ring",
+    "packet-buffers",
+    "pcie-link",
+    "rx-fifo",
+    "rdma"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware/ssd:dma",
+    "hardware/cpu:l3"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel DDIO, sur les Xeon depuis 2012 : écriture directe dans le L3",
+    "AMD SDCI, sur les EPYC 9005",
+    "API DMA de Linux : `dma_map_page`, `dma_alloc_coherent`",
+    "VT-d chez Intel et AMD-Vi chez AMD : les IOMMU qui contrôlent ces accès"
+   ],
+   "myth": "« Le processeur copie les paquets depuis la carte » → c'est la carte qui écrit en RAM. Le premier cœur à toucher ces octets les trouve déjà en mémoire, ou en cache.",
+   "further": [
+    "Documentation du noyau Linux, « Dynamic DMA mapping Guide »",
+    "Neugebauer et al., « Understanding PCIe performance for end host networking » (2018)",
+    "Farshin et al., « Reexamining Direct Cache Access to Optimize I/O Intensive Applications for Multi-hundred-gigabit Networks » (2020)"
+   ]
   },
   {
    "id": "rx-ring",
    "family": "host",
    "name": "Anneau de réception",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un tableau en mémoire, parcouru en boucle, où le noyau propose des emplacements vides et où la carte rend des paquets.",
    "what": [
-    "Fiche en cours d'écriture."
+    "L'anneau est un simple tableau de descripteurs, contigu en RAM. Arrivé à la dernière place, on revient à la première : c'est de là que vient son nom. Chaque file de réception a le sien, préparé par le pilote à l'activation de la carte, et un seul cœur s'en occupe à la fois, ce qui évite les verrous.",
+    "Deux positions suffisent à le gérer. La carte avance la sienne chaque fois qu'elle remplit une place. Le noyau avance l'autre chaque fois qu'il remet des tampons vides, et l'annonce à la carte en écrivant dans un registre. Entre les deux se trouvent les places que la carte peut encore utiliser. Une place reste souvent inutilisée, pour distinguer un anneau vide d'un anneau plein.",
+    "Pour savoir ce qui est arrivé, le noyau n'interroge pas la carte : une lecture à travers le PCI Express prendrait près d'une microseconde. Il regarde le descripteur suivant en RAM ; si le bit « terminé » est mis, le paquet est là. Certaines cartes séparent les deux rôles : un anneau pour les tampons vides, un autre pour les comptes rendus."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet occupe une des 1 024 places. Le noyau la retrouve sans chercher : c'est celle qui suit la dernière qu'il a traitée.",
+   "avoid": "Trop court, l'anneau déborde dès que le cœur est occupé ailleurs. Trop long, il disperse les paquets sur des mégaoctets, qui sortent du cache, et laisse s'accumuler une attente. Un anneau par file multiplie la mémoire : 32 files de 2 Mio en prennent 64.",
+   "inside": [
+    "Tableau de descripteurs, contigu en RAM",
+    "Position de la carte",
+    "Position du noyau, annoncée par un registre",
+    "Table du pilote : le tampon associé à chaque place",
+    "Second anneau pour les comptes rendus, sur certaines cartes"
+   ],
+   "numbers": [
+    {
+     "k": "Places par défaut sous Linux",
+     "v": "≈ 256 à 2 048 selon le pilote (512 pour `ixgbe`, 2 048 pour `ice`)"
+    },
+    {
+     "k": "Maximum",
+     "v": "≈ 4 096 à 8 192 places sur beaucoup de cartes"
+    },
+    {
+     "k": "Durée couverte par 1 024 places à 25 Gbit/s",
+     "v": "≈ 0,5 ms en trames de 1 518 octets, ≈ 28 µs en 64 octets"
+    },
+    {
+     "k": "Mémoire des descripteurs",
+     "v": "16 à 32 Kio pour 1 024 places"
+    }
+   ],
+   "links": [
+    "descriptor",
+    "packet-buffers",
+    "doorbell",
+    "dma-engine",
+    "driver",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:queues",
+    "hardware:ram",
+    "system-architecture:backpressure"
+   ],
+   "layers": [
+    "memory",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -g eth0` : tailles actuelle et maximale",
+    "`ethtool -G eth0 rx 4096` : agrandir l'anneau",
+    "NVIDIA `mlx5` : une file de tampons et une file de comptes rendus séparées",
+    "AF_XDP : des anneaux du même genre, partagés avec un programme"
+   ],
+   "myth": "« Agrandir l'anneau rend le réseau plus rapide » → il encaisse mieux les à-coups, rien de plus. Si le noyau vide moins vite que la carte ne remplit, un grand anneau déborde simplement plus tard.",
+   "further": [
+    "Corbet, Rubini & Kroah-Hartman, « Linux Device Drivers », chapitres sur le DMA et les pilotes réseau",
+    "Intel, « 82599 10 GbE Controller Datasheet », chapitre sur la file de réception",
+    "Documentation du noyau Linux, « AF_XDP »"
+   ]
   },
   {
    "id": "descriptor",
    "family": "host",
    "name": "Descripteur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une fiche de quelques octets en mémoire : le noyau y écrit où déposer un paquet, la carte y répond avec ce qu'elle a déposé.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un descripteur sert deux fois. À l'aller, le pilote y inscrit l'adresse d'un tampon vide, sur 64 bits, telle que la carte doit l'utiliser. Au retour, sur beaucoup de cartes, celle-ci écrit au même endroit un compte rendu : longueur du paquet, type reconnu, empreinte de 32 bits, résultat des sommes de contrôle, étiquette VLAN, parfois l'heure d'arrivée. L'adresse est alors écrasée ; le pilote en garde donc une copie dans sa propre table.",
+    "Un bit dit « terminé », noté DD chez Intel, signale que le compte rendu est valable. Le noyau lit ce bit en premier, puis place une barrière mémoire pour que le processeur ne lise pas les autres champs en avance. De son côté, la carte n'écrit le compte rendu qu'après les données, et le PCI Express garde cet ordre.",
+    "La petite taille compte. Une ligne de cache de 64 octets contient deux à quatre descripteurs : la carte peut en écrire plusieurs d'un coup et le cœur en lire plusieurs pour un seul accès mémoire. D'autres cartes, comme les ConnectX, écrivent des comptes rendus de 64 octets dans un anneau à part et inversent un bit de propriété à chaque tour, ce qui évite de les effacer."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avant le paquet, le descripteur contenait l'adresse d'un tampon de 2 Kio. Après, il dit : 1 514 octets, IPv4 et TCP, sommes correctes, telle empreinte, terminé.",
+   "avoid": "Lire les champs sans barrière mémoire donne une erreur rare et presque impossible à reproduire sur certains processeurs. Le format change d'un fabricant à l'autre, et parfois d'une génération à l'autre : c'est une bonne part du travail d'un pilote. À fort nombre de paquets, ces petites écritures pèsent sur le lien PCI Express.",
+   "inside": [
+    "Adresse du tampon (à l'aller)",
+    "Longueur et type du paquet (au retour)",
+    "Empreinte de 32 bits",
+    "Verdict des sommes de contrôle et erreurs",
+    "Étiquette VLAN, horodatage",
+    "Bit « terminé »"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "16 octets (Intel 82599), 32 (Intel E810), 64 pour un compte rendu de ConnectX"
+    },
+    {
+     "k": "Descripteurs par ligne de cache",
+     "v": "2 à 4, avec 16 ou 32 octets"
+    },
+    {
+     "k": "Poids face à notre paquet",
+     "v": "≈ 1 à 2 % des octets écrits, avec 16 ou 32 octets"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "packet-buffers",
+    "dma-engine",
+    "checksum-offload",
+    "rss",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:queues",
+    "hardware/cpu:coherence"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Pilote `ixgbe` : `union ixgbe_adv_rx_desc`, 16 octets, un format à l'aller, un autre au retour",
+    "Pilote `ice` : `union ice_32b_rx_flex_desc`, 32 octets, contenu réglable",
+    "NVIDIA `mlx5` : `struct mlx5_cqe64`, 64 octets",
+    "virtio-net : des descripteurs du même genre entre une machine virtuelle et son hôte"
+   ],
+   "myth": "« Le descripteur contient le paquet » → il n'en contient que l'adresse, puis la description. Le paquet est ailleurs, dans son tampon.",
+   "further": [
+    "Code du noyau Linux, `drivers/net/ethernet/intel/ice/ice_lan_tx_rx.h`",
+    "Documentation du noyau Linux, « Linux kernel memory barriers »",
+    "OASIS, spécification VIRTIO"
+   ]
   },
   {
    "id": "packet-buffers",
    "family": "host",
    "name": "Tampons de paquets",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les cases de RAM réservées à l'avance où la carte dépose les paquets, et que le noyau recycle ensuite.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un paquet doit avoir une place avant d'arriver. Le pilote réserve donc des pages de mémoire, souvent de 4 Kio, et coupe chacune en deux tampons de 2 Kio : assez pour une trame normale et les marges. Devant, 64 à 256 octets libres permettront d'ajouter un en-tête sans rien déplacer. Derrière, environ 300 octets recevront une petite structure du noyau.",
+    "Chaque page doit être rendue accessible à la carte : le noyau obtient pour elle une adresse que la carte peut utiliser et, si l'IOMMU est active, y inscrit l'autorisation. Demander une page, l'ouvrir à la carte, la refermer puis la rendre coûterait trop cher à deux millions de paquets par seconde. Le mécanisme `page_pool` de Linux garde donc une réserve de pages déjà ouvertes, par file, et les remet en service dès que le dernier utilisateur a fini.",
+    "Le tampon vit plus longtemps que le passage dans l'anneau. Le noyau en met aussitôt un autre à sa place et garde celui-ci jusqu'à ce que le programme ait lu les données. Beaucoup de pilotes recopient seulement les en-têtes dans une petite zone à part et laissent le contenu où la carte l'a mis. Une trame de 9 000 octets s'étale sur plusieurs tampons ou demande des pages plus grandes."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 1 514 octets tiennent dans un tampon de 2 Kio et n'en bougeront plus jusqu'au `recv` du programme. Les en-têtes seront écartés en déplaçant des pointeurs.",
+   "avoid": "Un programme qui lit lentement retient ses tampons, et la réserve doit demander de nouvelles pages. Un paquet de 64 octets occupe 2 Kio comme un grand : la mémoire réelle dépasse largement les données utiles. Réservés sur le mauvais processeur d'un serveur à deux sockets, les tampons ralentissent chaque accès.",
+   "inside": [
+    "Marge avant, pour ajouter des en-têtes",
+    "Zone où la carte écrit la trame",
+    "Marge arrière, pour une structure du noyau",
+    "Adresse utilisable par la carte",
+    "Compteur d'utilisateurs de la page",
+    "Réserve de pages par file (`page_pool`)"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'un tampon",
+     "v": "≈ 2 Kio pour une trame normale, 4 Kio sur certains pilotes"
+    },
+    {
+     "k": "Total pour 1 024 places",
+     "v": "2 Mio par file"
+    },
+    {
+     "k": "Marge avant",
+     "v": "64 octets, 256 avec XDP, qui demande alors un tampon plus grand"
+    },
+    {
+     "k": "Part occupée par notre trame",
+     "v": "≈ 74 % des 2 Kio"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "descriptor",
+    "dma-engine",
+    "sk-buff",
+    "driver",
+    "socket-buffer"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/cpu:l3",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "memory",
+    "os"
+   ],
+   "examples": [
+    "`page_pool` de Linux, utilisé par `mlx5` et `bnxt`",
+    "Pilote `ixgbe` : une page de 4 Kio coupée en deux tampons de 2 Kio",
+    "Pilote `r8169` (Realtek) : 256 tampons de 16 Kio",
+    "Réserves de tampons `mbuf` de DPDK, dans des pages géantes"
+   ],
+   "myth": "« Le noyau réserve de la mémoire quand un paquet arrive » → la place existe déjà. Un paquet arrivé sans tampon libre attend un instant dans la puce, puis est perdu.",
+   "further": [
+    "Documentation du noyau Linux, « Page Pool API »",
+    "Documentation du noyau Linux, « Dynamic DMA mapping Guide »",
+    "Documentation de DPDK, « Mbuf Library »"
+   ]
   },
   {
    "id": "doorbell",
    "family": "host",
    "name": "Registre de queue",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une case de la carte où le noyau écrit un numéro pour dire « tu peux aller jusqu'ici dans l'anneau ».",
    "what": [
-    "Fiche en cours d'écriture."
+    "L'anneau de réception a deux repères. La tête avance quand la carte consomme un descripteur ; la queue avance quand le pilote fournit de nouveaux tampons vides. Le registre de queue, souvent appelé doorbell (la sonnette), contient ce second numéro. Entre les deux, les descripteurs appartiennent à la carte ; au-delà, ils appartiennent au noyau.",
+    "Ce registre se trouve dans la puce, mais il a une adresse comme une case de RAM : au démarrage, la carte a obtenu une plage d'adresses, et le pilote y écrit avec une simple instruction de stockage. L'écriture traverse le PCI Express sans attendre de réponse, donc le cœur repart vite. Avant elle, une barrière mémoire garantit que les descripteurs sont déjà visibles en RAM : sinon, la carte pourrait lire une adresse de tampon périmée.",
+    "Chaque écriture coûte quand même un paquet PCIe et un accès hors cache. Les pilotes regroupent donc : ils remplissent un lot de descripteurs, puis sonnent une seule fois. Certaines cartes vont plus loin : le pilote tient le compteur de réception en RAM, et la carte vient le lire par DMA. L'émission utilise le même mécanisme dans l'autre sens : la sonnette y annonce des paquets à envoyer."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Bien avant l'arrivée de notre paquet, le pilote a rempli des descripteurs et écrit le nouveau numéro de queue. C'est cette écriture qui a donné à la carte le droit d'utiliser le tampon où les 1 514 octets vont tomber.",
+   "avoid": "Si le noyau prend du retard et ne fait plus avancer la queue, la tête la rattrape : la carte n'a plus de tampon, son tampon interne se remplit, puis elle jette les paquets. Lire un registre de la carte est bien plus lent que l'écrire, car le cœur attend l'aller-retour ; les pilotes évitent de le faire pendant la réception.",
+   "inside": [
+    "Un registre de queue par file",
+    "Une plage d'adresses de la carte, visible par le processeur",
+    "La tête, avancée par la carte",
+    "La barrière mémoire placée avant l'écriture",
+    "Le lot de descripteurs annoncé d'un coup"
+   ],
+   "numbers": [
+    {
+     "k": "Taille du registre",
+     "v": "32 bits"
+    },
+    {
+     "k": "Lot annoncé d'un coup",
+     "v": "≈ 16 à 64 descripteurs, selon le pilote"
+    },
+    {
+     "k": "Lecture d'un registre par PCIe",
+     "v": "≈ 0,5 à 1 µs d'attente pour le cœur"
+    },
+    {
+     "k": "Anneau vidé sans recharge",
+     "v": "≈ 0,5 ms : 1 024 trames de 1 518 octets à 25 Gbit/s"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "descriptor",
+    "driver",
+    "pcie-link",
+    "dma-engine",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:doorbell",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Pilote Linux `ice` (Intel E810) : recharge par lots d'au moins 16 descripteurs",
+    "Pilote `igb` (Intel, 1 Gbit/s) : un registre de queue par file de réception",
+    "NVIDIA ConnectX (`mlx5`) : compteur de réception tenu en RAM, sonnette dans la carte pour l'émission",
+    "NVMe : le même principe pour les files d'un SSD"
+   ],
+   "further": [
+    "Documentation du noyau Linux, « Linux kernel memory barriers »",
+    "Fiche technique de l'Intel Ethernet Controller E810, chapitre sur les files de réception",
+    "Corbet, Rubini et Kroah-Hartman, « Linux Device Drivers », 3e édition"
+   ]
   },
   {
    "id": "msi-x",
    "family": "host",
    "name": "Interruption MSI-X",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un signal que la carte envoie à un cœur précis du processeur en écrivant une valeur à une adresse spéciale.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Les anciennes cartes prévenaient le processeur par un fil électrique, souvent partagé entre plusieurs périphériques : à chaque alerte, le noyau devait demander à chacun si elle venait de lui. Avec MSI-X, le fil disparaît. L'interruption est une petite écriture PCI Express de 32 bits vers une adresse réservée, que le matériel transforme en interruption pour un cœur.",
+    "La carte contient une table. Chaque entrée fait 16 octets : une adresse de 64 bits, une valeur de 32 bits et un mot de contrôle dont un bit sert à masquer l'entrée. Sur un processeur x86, l'adresse désigne le cœur visé et la valeur porte le numéro d'interruption. Le noyau remplit la table au chargement du pilote, avec en général une entrée par file de réception, plus une ou deux pour les événements de la carte comme la perte du lien.",
+    "Ce découpage permet de répartir le travail : la file 5 réveille le cœur 5, la file 6 le cœur 6, sans registre commun à consulter. Comme l'interruption est une écriture PCIe de même nature que les données, elle ne peut pas non plus les doubler : quand le cœur se réveille, le paquet et son compte rendu sont déjà déposés."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Une fois le paquet et son compte rendu en mémoire, la carte lit l'entrée associée à la file et écrit la valeur à l'adresse indiquée. Le cœur lié à cette file suspend ce qu'il faisait et entre dans le gestionnaire du pilote.",
+   "avoid": "Interrompre un cœur lui coûte de l'ordre de la microseconde, entre la sauvegarde de son état et les caches perturbés. Sur une machine à plusieurs processeurs, une interruption envoyée du mauvais côté oblige chaque accès au paquet à traverser le lien entre les puces. Le service irqbalance peut déplacer les interruptions, parfois à contretemps d'un réglage manuel.",
+   "inside": [
+    "La table des vecteurs, dans la puce",
+    "L'adresse, qui désigne un cœur",
+    "La valeur, qui porte le numéro d'interruption",
+    "Le bit de masquage de chaque entrée",
+    "Le contrôleur d'interruptions du cœur visé"
+   ],
+   "numbers": [
+    {
+     "k": "Vecteurs par fonction PCIe",
+     "v": "jusqu'à 2 048 selon la norme, contre 32 pour MSI"
+    },
+    {
+     "k": "Une entrée de table",
+     "v": "16 octets"
+    },
+    {
+     "k": "De l'écriture au gestionnaire",
+     "v": "≈ 1 à quelques µs, davantage si le cœur dort profondément"
+    }
+   ],
+   "links": [
+    "interrupt-moderation",
+    "napi",
+    "rss",
+    "pcie-link",
+    "driver",
+    "sr-iov"
+   ],
+   "xref": [
+    "hardware:interrupt-controller",
+    "hardware/cpu:core"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`/proc/interrupts` sous Linux : une ligne par vecteur, une colonne par cœur",
+    "`/proc/irq/<n>/smp_affinity_list` : choisir le cœur visé",
+    "Intel E810 et NVIDIA ConnectX : un vecteur par file",
+    "SSD NVMe : une interruption par file, sur le même principe"
+   ],
+   "further": [
+    "Documentation du noyau Linux, « The MSI Driver Guide HOWTO »",
+    "PCI Express Base Specification, chapitre sur les interruptions MSI et MSI-X",
+    "Documentation du noyau Linux, « Scaling in the Linux Networking Stack »"
+   ]
   },
   {
    "id": "interrupt-moderation",
    "family": "host",
    "name": "Modération d'interruptions",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le réglage qui fait patienter la carte un court instant pour annoncer plusieurs paquets avec une seule interruption.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À pleine vitesse, un port 25 GbE reçoit environ deux millions de trames de 1 518 octets par seconde. Une interruption pour chacune occuperait un cœur presque entier, rien qu'à s'interrompre et à reprendre. La carte espace donc ses alertes : chaque file a une minuterie, et tant qu'elle n'a pas expiré, les paquets déposés en RAM attendent sans bruit.",
+    "Deux seuils se combinent en général : un délai et un nombre de paquets. Le premier atteint déclenche l'interruption. Ce délai se règle à la main, ou s'adapte tout seul : le pilote regarde combien de paquets et d'octets sont arrivés au dernier passage, puis raccourcit l'attente pour un trafic clairsemé et l'allonge pour un gros flux. Linux fournit une bibliothèque commune pour ce calcul, et certains pilotes ont le leur.",
+    "La modération agit surtout sur la première alerte d'une rafale. Quand NAPI est déjà en train de vider l'anneau, les interruptions de la file sont coupées et la minuterie ne joue plus aucun rôle."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet est déjà en RAM, mais la carte ne dit encore rien. À deux millions de paquets par seconde, une attente de 50 µs en laisse arriver une centaine : une seule interruption les annonce tous.",
+   "avoid": "Le délai s'ajoute à la latence : pour une requête isolée, attendre 50 µs peut coûter plus que tout le trajet dans la carte. Pour des échanges très courts, on le réduit ou on l'annule, au prix de plus de temps processeur. Trop long, il peut laisser l'anneau se remplir : 1 024 places partent en une demi-milliseconde à 25 Gbit/s avec de grandes trames, bien plus vite avec des petites.",
+   "inside": [
+    "Une minuterie par file",
+    "Un seuil en nombre de paquets, sur certaines cartes",
+    "Le mode adaptatif, calculé par le pilote ou la carte",
+    "Les réglages `rx-usecs` et `rx-frames`",
+    "Le lien avec NAPI, qui coupe et rétablit l'alerte"
+   ],
+   "numbers": [
+    {
+     "k": "Délai courant",
+     "v": "≈ 0 à 100 µs, selon le trafic et le pilote"
+    },
+    {
+     "k": "Fréquence obtenue",
+     "v": "≈ 10 000 à 100 000 interruptions par seconde et par file"
+    },
+    {
+     "k": "Paquets annoncés d'un coup à 25 Gbit/s",
+     "v": "≈ 40 à 100 pour 20 à 50 µs d'attente"
+    },
+    {
+     "k": "Sans modération, grandes trames",
+     "v": "≈ 2 millions d'alertes par seconde"
+    }
+   ],
+   "links": [
+    "msi-x",
+    "napi",
+    "packet-rate",
+    "rx-ring",
+    "driver"
+   ],
+   "xref": [
+    "hardware:interrupt-controller",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -c eth0` affiche les réglages, `ethtool -C eth0 rx-usecs 20` les change",
+    "Intel E810 (`ice`) : mode adaptatif actif par défaut",
+    "NVIDIA ConnectX (`mlx5`) : utilise la bibliothèque adaptative commune du noyau",
+    "`sar -I` ou `/proc/interrupts` pour compter les interruptions"
+   ],
+   "myth": "« Moins d'attente donne toujours un réseau plus rapide » → la latence d'un paquet isolé baisse, mais à fort débit le cœur passe son temps à s'interrompre et le débit total peut chuter.",
+   "further": [
+    "Documentation du noyau Linux, « Net DIM - Generic Network Dynamic Interrupt Moderation »",
+    "Page de manuel `ethtool(8)`, option de coalescence",
+    "Mogul et Ramakrishnan, « Eliminating Receive Livelock in an Interrupt-Driven Kernel »"
+   ]
   },
   {
    "id": "driver",
    "family": "kernel",
    "name": "Pilote",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La partie du noyau qui connaît ce modèle de carte précis et sait lui parler.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque famille de cartes a ses propres registres, son format de descripteur et ses commandes. Le pilote traduit tout cela vers une interface commune à toutes les cartes réseau de Linux, `net_device`. Grâce à elle, la pile TCP/IP ignore si le paquet vient d'une carte à 1 ou à 400 Gbit/s.",
+    "Au démarrage, le noyau lit l'identifiant PCI de la carte et charge le module qui le déclare. Le pilote obtient alors l'accès aux registres, dialogue avec le firmware, alloue les anneaux et les tampons, demande des vecteurs MSI-X, puis crée une interface comme `eth0`. Quand on l'active, il remplit les anneaux et autorise la carte à recevoir.",
+    "Ensuite, son travail tient surtout dans deux fonctions. Le gestionnaire d'interruption, très court, programme une tournée NAPI. La fonction de tournée lit les descripteurs terminés, construit un `sk_buff` pour chaque paquet, le remet au noyau et recharge l'anneau. Une réserve de pages réutilisables évite de demander de la mémoire et de déclarer une nouvelle adresse à la carte pour chaque paquet."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le pilote a préparé le tampon où notre paquet est tombé. À la tournée, il lit le compte rendu de la carte (longueur, empreinte, sommes de contrôle vérifiées), en remplit la fiche du paquet, puis remet un tampon vide dans l'anneau.",
+   "avoid": "Il tourne avec tous les droits du noyau : un défaut peut bloquer la machine entière. Un pilote et un firmware de versions éloignées donnent des pannes difficiles à lire. Les réglages par défaut (taille d'anneau, nombre de files) conviennent à un usage moyen, pas forcément à un serveur saturé.",
+   "inside": [
+    "La liste des identifiants PCI reconnus",
+    "L'initialisation des registres et du firmware",
+    "Les anneaux et la réserve de pages",
+    "Le gestionnaire d'interruption",
+    "La fonction de tournée NAPI",
+    "Les réglages exposés à `ethtool`"
+   ],
+   "numbers": [
+    {
+     "k": "Files créées",
+     "v": "≈ une par cœur, dans la limite de la carte"
+    },
+    {
+     "k": "Places par anneau",
+     "v": "≈ 256 à 2 048 par défaut, souvent jusqu'à 4 096 ou 8 192"
+    },
+    {
+     "k": "Tampon par paquet (trame de 1 518 octets)",
+     "v": "≈ 2 Kio"
+    }
+   ],
+   "links": [
+    "napi",
+    "rx-ring",
+    "packet-buffers",
+    "doorbell",
+    "msi-x",
+    "nic-firmware"
+   ],
+   "xref": [
+    "hardware:nic",
+    "architecture:abstraction"
+   ],
+   "layers": [
+    "os",
+    "firmware"
+   ],
+   "examples": [
+    "`ice` : Intel série E800, de 10 à 200 Gbit/s",
+    "`mlx5_core` : NVIDIA ConnectX récentes",
+    "`bnxt_en` : Broadcom NetXtreme-C et NetXtreme-E",
+    "`r8169` : puces Realtek des PC de bureau",
+    "`ethtool -i eth0` : nom du pilote et version du firmware"
+   ],
+   "further": [
+    "Corbet, Rubini et Kroah-Hartman, « Linux Device Drivers », 3e édition, chapitre sur les pilotes réseau",
+    "Documentation du noyau Linux, « Page Pool API »",
+    "Code source de Linux, dossier `drivers/net/ethernet`"
+   ]
   },
   {
    "id": "napi",
    "family": "kernel",
    "name": "NAPI",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La méthode de Linux pour recevoir : une interruption donne l'alerte, puis le noyau vide l'anneau par tournées.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Deux façons simples de recevoir échouent chacune à un bout. Une interruption par paquet réagit vite mais étouffe le processeur sous la charge. Interroger la carte sans arrêt tient la charge mais gaspille un cœur quand rien n'arrive. NAPI passe de l'une à l'autre selon le trafic.",
+    "Au repos, l'interruption de la file est active. Quand elle se déclenche, le gestionnaire la coupe et inscrit la file sur la liste du cœur. Juste après, dans un contexte appelé softirq, le noyau appelle la fonction de tournée du pilote avec un budget, en général 64 paquets. Si le pilote en traite moins, l'anneau est vide : il quitte la liste et réactive l'interruption. S'il a épuisé son budget, la file reste inscrite et un nouveau passage suit.",
+    "Un second budget couvre l'ensemble des files du cœur, en paquets et en temps. Une fois dépassé, la suite est confiée à un processus du noyau, `ksoftirqd`, que l'ordonnanceur met en concurrence avec les programmes. Ainsi, un déluge de paquets ne prend pas tout le cœur sans limite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'interruption annonce notre paquet parmi une centaine d'autres. Une première tournée en prend 64, une deuxième le reste. Le nôtre reçoit sa fiche pendant l'une d'elles, puis part vers le regroupement.",
+   "avoid": "Quand `ksoftirqd` prend le relais sur un cœur chargé, la latence devient irrégulière. Si une seule connexion remplit une file, un seul cœur fait les tournées, même quand les autres sont libres. Le compteur `time_squeeze` signale des tournées arrêtées faute de budget ; il ne signale pas en lui-même des paquets perdus.",
+   "inside": [
+    "La liste des files à visiter, une par cœur",
+    "La fonction de tournée du pilote",
+    "Le budget par file et le budget global",
+    "La softirq de réception",
+    "Le processus `ksoftirqd`",
+    "La réactivation de l'interruption"
+   ],
+   "numbers": [
+    {
+     "k": "Budget par file",
+     "v": "≈ 64 paquets par passage"
+    },
+    {
+     "k": "Budget global",
+     "v": "≈ 300 paquets ou quelques ms, par défaut sous Linux"
+    },
+    {
+     "k": "64 grandes trames à 25 Gbit/s",
+     "v": "≈ 31 µs de trafic"
+    }
+   ],
+   "links": [
+    "msi-x",
+    "interrupt-moderation",
+    "driver",
+    "rx-ring",
+    "gro",
+    "sk-buff"
+   ],
+   "xref": [
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "`/proc/net/softnet_stat` : paquets traités, perdus et tournées écourtées, par cœur",
+    "Réglage `net.core.netdev_budget`",
+    "NAPI dans un fil dédié (Linux 5.12 et après), pour le placer sur un cœur choisi",
+    "Interrogation active depuis le programme avec l'option de socket `SO_BUSY_POLL`"
+   ],
+   "myth": "« NAPI supprime les interruptions » → il les coupe seulement pendant que l'anneau se vide ; sur un réseau calme, chaque paquet peut encore en déclencher une.",
+   "further": [
+    "Documentation du noyau Linux, « NAPI »",
+    "Salim, Olsson et Kuznetsov, « Beyond Softnet », 2001",
+    "Mogul et Ramakrishnan, « Eliminating Receive Livelock in an Interrupt-Driven Kernel »"
+   ]
   },
   {
    "id": "sk-buff",
    "family": "kernel",
    "name": "sk_buff",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La fiche que Linux attache à chaque paquet : où sont ses octets, d'où il vient, où commence chaque en-tête.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un paquet traverse des dizaines de fonctions du noyau. Plutôt que de recopier ses octets à chaque étage, Linux fait circuler une structure, le `sk_buff`, qui les désigne. Elle note la carte d'arrivée, la longueur, le protocole, l'empreinte calculée par la carte, l'état des sommes de contrôle et la position de chaque en-tête.",
+    "Quatre pointeurs délimitent la zone principale : `head` et `end` marquent les bords du tampon, `data` et `tail` ceux des octets utiles. Retirer un en-tête revient à avancer `data` ; en ajouter un, à l'émission, à le reculer dans un espace laissé libre devant. Les gros contenus peuvent aussi rester dans d'autres pages mémoire : une petite table placée au bout du tampon, `skb_shared_info`, en donne la liste.",
+    "Un compteur de références permet à plusieurs parties du noyau de garder le même contenu. Un clone, par exemple pour une capture avec `tcpdump`, duplique la fiche mais partage les octets. Les fiches viennent d'un allocateur spécialisé et d'une petite réserve par cœur, car il en faut parfois des millions par seconde."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La fiche de notre paquet pointe d'abord sur les 1 514 octets déposés par la carte. `data` avance de 14 octets pour passer l'Ethernet, de 20 pour IP, puis de 32 pour TCP : il reste 1 448 octets de fichier, qui n'ont pas bougé.",
+   "avoid": "À très haut débit, allouer, remplir et libérer cette fiche pèse autant que lire l'en-tête ; c'est une des raisons d'être de XDP, qui agit avant sa création. Et « aucune copie » a ses exceptions : beaucoup de pilotes recopient les en-têtes ou les très petits paquets dans un tampon court, ce qui coûte moins que de gérer une page entière.",
+   "inside": [
+    "Les pointeurs `head`, `data`, `tail` et `end`",
+    "Les positions des en-têtes Ethernet, IP et TCP",
+    "La carte d'arrivée et l'empreinte",
+    "L'état des sommes de contrôle",
+    "La table des morceaux, `skb_shared_info`",
+    "Le compteur de références"
+   ],
+   "numbers": [
+    {
+     "k": "Taille de la fiche",
+     "v": "≈ 230 à 256 octets sur 64 bits, soit 4 lignes de cache"
+    },
+    {
+     "k": "Table des morceaux",
+     "v": "≈ 320 octets en bout de tampon"
+    },
+    {
+     "k": "Morceaux par fiche",
+     "v": "≈ 17 par défaut ; au-delà, une autre fiche est chaînée à la suite"
+    }
+   ],
+   "links": [
+    "packet-buffers",
+    "driver",
+    "gro",
+    "tcp-ip",
+    "socket-buffer",
+    "descriptor"
+   ],
+   "xref": [
+    "hardware/cpu:l1",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "memory"
+   ],
+   "examples": [
+    "`struct sk_buff`, dans `include/linux/skbuff.h`",
+    "`pahole -C sk_buff` : affiche la structure du noyau installé",
+    "`dropwatch` et le point de trace `kfree_skb` : où les paquets sont jetés",
+    "`mbuf` : la structure équivalente de FreeBSD"
+   ],
+   "further": [
+    "Documentation du noyau Linux, « struct sk_buff »",
+    "Christian Benvenuti, « Understanding Linux Network Internals »",
+    "Code source de Linux, `net/core/skbuff.c`"
+   ]
   },
   {
    "id": "gro",
    "family": "kernel",
    "name": "Regroupement de paquets",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le noyau recolle les paquets voisins d'une même connexion pour ne payer le reste du chemin qu'une fois.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Traverser IP, le pare-feu et TCP coûte à peu près le même temps pour 1 448 octets que pour 64 Kio : ce sont les en-têtes qu'on examine, pas le contenu. GRO, exécuté pendant la tournée NAPI, profite de cela. Il garde quelques paquets en attente et compare chaque nouvel arrivant à ceux de la même connexion.",
+    "Pour être recollé, un paquet doit suivre exactement le précédent : mêmes adresses et mêmes ports, numéro de séquence attendu, options TCP identiques, horodatage compris. L'empreinte fournie par la carte accélère la recherche. Le noyau retire alors les en-têtes du nouveau venu et accroche ses octets à la première fiche, comme un morceau de plus, sans les copier. La longueur annoncée dans l'en-tête IP est corrigée pour décrire le tout.",
+    "Le gros paquet monte dès que quelque chose rompt la série : un trou, un paquet plus court, un indicateur TCP particulier, la taille maximale ou la fin de la tournée. Certaines cartes savent faire ce travail dans la puce, avec le format attendu par GRO. À l'émission, l'opération inverse existe : le noyau prépare un gros paquet et la carte le découpe."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet de 1 448 octets suit celui d'avant dans le téléchargement : ses octets sont accrochés à la même fiche. Jusqu'à 45 paquets tiennent dans 64 Kio, et TCP n'en verra qu'un.",
+   "avoid": "Le gain dépend du mélange : si des centaines de connexions s'entrelacent dans une file, chaque série est courte. Rien à gagner non plus sur de petits messages isolés. Une machine qui route des paquets doit pouvoir les redécouper à l'identique, ce que GRO permet ; l'ancienne méthode LRO perdait des informations d'en-tête et convient mal à cet usage.",
+   "inside": [
+    "Les séries en attente, rangées par empreinte",
+    "La comparaison des en-têtes",
+    "L'accrochage des morceaux à une seule fiche",
+    "Les règles qui terminent une série",
+    "La variante exécutée par la carte"
+   ],
+   "numbers": [
+    {
+     "k": "Taille maximale classique",
+     "v": "≈ 64 Kio, soit 45 paquets de 1 448 octets"
+    },
+    {
+     "k": "Temps d'arrivée de 45 trames à 25 Gbit/s",
+     "v": "≈ 22 µs"
+    },
+    {
+     "k": "Passages dans TCP/IP à 25 Gbit/s",
+     "v": "≈ 2 millions par seconde sans GRO, ≈ 45 000 au mieux avec"
+    }
+   ],
+   "links": [
+    "napi",
+    "sk-buff",
+    "packet-rate",
+    "tcp-ip",
+    "checksum-offload",
+    "driver"
+   ],
+   "xref": [
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "`ethtool -k eth0` : ligne `generic-receive-offload`",
+    "Réglage `rx-gro-hw` : regroupement fait par la carte, si elle le propose",
+    "BIG TCP (Linux 5.19 en IPv6, 6.3 en IPv4) : paquets internes au-delà de 64 Kio",
+    "`tcpdump` sur le serveur : montre des paquets de dizaines de Kio qui n'ont jamais existé sur le fil"
+   ],
+   "myth": "« Une capture qui montre des paquets de 60 Kio prouve que le réseau accepte de très grandes trames » → la capture se fait après le regroupement ; sur la fibre, chaque trame faisait au plus 1 518 octets.",
+   "further": [
+    "Jonathan Corbet, « JLS2009: Generic receive offload », LWN",
+    "Documentation du noyau Linux, « Segmentation Offloads »",
+    "Code source de Linux, `net/core/gro.c`"
+   ]
   },
   {
    "id": "tcp-ip",
    "family": "kernel",
    "name": "Pile TCP/IP",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le code du noyau qui vérifie l'adresse du paquet, retrouve sa connexion et remet les octets dans l'ordre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le réseau peut perdre, retarder, doubler ou mélanger les paquets. IP s'occupe de l'adresse : ce paquet est-il pour cette machine, ou faut-il le relayer ? TCP s'occupe du reste, pour que le programme voie une suite d'octets complète et ordonnée.",
+    "IP contrôle l'en-tête, passe par les points d'accroche où le pare-feu pose ses règles, puis confie le paquet à TCP. Celui-ci cherche la connexion dans une table de hachage, avec quatre valeurs : les deux adresses et les deux ports. Il trouve une structure qui résume l'état de la connexion, dont le numéro du prochain octet attendu. Quand le paquet porte ce numéro, un chemin court suffit : les octets rejoignent la file du socket.",
+    "Si un numéro manque, les paquets suivants attendent dans une file à part, triée par numéro de séquence, et les accusés de réception signalent le trou à l'expéditeur. Ces accusés servent aussi de métronome : l'émetteur règle sa vitesse d'après leur retour et les pertes ou délais observés. Le tout s'exécute en général sur le cœur qui fait la tournée NAPI. Si le programme tient le verrou du socket au même moment, le paquet passe par une file d'attente provisoire."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "IP reconnaît l'adresse du serveur. TCP retrouve la connexion du téléchargement, constate que nos 1 448 octets sont les suivants attendus, les ajoute à la file du socket et prépare un accusé de réception.",
+   "avoid": "Un seul paquet perdu bloque la livraison de tous ceux qui le suivent dans la connexion, même déjà arrivés. De longues listes de règles de pare-feu, parcourues une à une, s'ajoutent au coût de chaque paquet. Une connexion est traitée pour l'essentiel par un cœur à la fois : un seul flux ne profite pas de tous les cœurs.",
+   "inside": [
+    "Le contrôle de l'en-tête IP et le routage",
+    "Les points d'accroche du pare-feu",
+    "La table des connexions",
+    "L'état de la connexion : numéros, fenêtre, minuteries",
+    "La file des paquets arrivés en avance",
+    "Le contrôle de congestion, côté émetteur"
+   ],
+   "numbers": [
+    {
+     "k": "En-têtes de notre paquet",
+     "v": "52 octets : 20 pour IP, 32 pour TCP avec horodatage"
+    },
+    {
+     "k": "Traversée d'IP et de TCP",
+     "v": "≈ 1 à quelques µs par paquet, même recollé"
+    },
+    {
+     "k": "Débit d'une connexion sur un cœur",
+     "v": "≈ 20 à 60 Gbit/s avec les aides de la carte, serveurs récents"
+    },
+    {
+     "k": "Accusés de réception",
+     "v": "≈ 1 pour 2 paquets sans regroupement, beaucoup moins avec"
+    }
+   ],
+   "links": [
+    "sk-buff",
+    "gro",
+    "socket-buffer",
+    "checksum-offload",
+    "frame",
+    "kernel-bypass"
+   ],
+   "xref": [
+    "hardware:router",
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "`ss -ti` : état, débit et retransmissions de chaque connexion",
+    "`nftables` et `iptables` : règles posées sur les points d'accroche",
+    "CUBIC : contrôle de congestion par défaut de Linux ; BBR en option",
+    "`nstat` : compteurs d'IP et de TCP du noyau"
+   ],
+   "myth": "« Un paquet TCP envoyé correspond à un appel `recv` » → TCP livre une suite d'octets sans frontières ; un appel peut rendre un morceau de paquet ou quarante paquets à la fois.",
+   "further": [
+    "RFC 9293, « Transmission Control Protocol (TCP) »",
+    "Stevens et Fall, « TCP/IP Illustrated, Volume 1 »",
+    "Cai et al., « Understanding Host Network Stack Overheads », SIGCOMM 2021"
+   ]
   },
   {
    "id": "socket-buffer",
    "family": "kernel",
    "name": "Tampon de socket",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La file où les octets reçus attendent, dans le noyau, que le programme vienne les lire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le réseau et le programme n'avancent pas au même rythme. Le tampon du socket absorbe l'écart : TCP y range les octets dans l'ordre, le programme les retire quand il peut. Chaque connexion a le sien, plus un autre pour l'émission.",
+    "Il ne s'agit pas d'une zone réservée d'avance. C'est une liste de `sk_buff`, avec un compteur de mémoire et une limite. Le compteur inclut les fiches et la place perdue au bout des tampons : la limite en octets de fichier est donc plus basse que le chiffre affiché. Le noyau relève cette limite tout seul quand la connexion débite beaucoup et que le programme suit.",
+    "L'espace libre sert à prévenir l'expéditeur. Chaque accusé de réception porte une fenêtre : le nombre d'octets que ce côté peut encore accepter. Quand la file se remplit, la fenêtre se réduit, jusqu'à zéro si nécessaire ; l'émetteur s'arrête, puis sonde de temps en temps pour savoir s'il peut reprendre."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Nos 1 448 octets rejoignent la file du téléchargement, derrière ceux d'avant. Le noyau réveille le programme s'il dormait dans `recv` ou `epoll`. S'il tarde, la fenêtre annoncée au serveur distant diminue.",
+   "avoid": "Trop petit, le tampon bride les longues distances : l'émetteur attend les accusés sans pouvoir remplir le lien. Très grand, il consomme de la mémoire du noyau, multipliée par le nombre de connexions. Fixer sa taille à la main avec `SO_RCVBUF` désactive l'ajustement automatique, souvent au détriment du débit.",
+   "inside": [
+    "La liste des `sk_buff` dans l'ordre",
+    "La file à part des paquets en avance",
+    "Le compteur de mémoire et sa limite",
+    "La fenêtre annoncée à l'expéditeur",
+    "La liste des programmes à réveiller"
+   ],
+   "numbers": [
+    {
+     "k": "Limite de départ (TCP, Linux)",
+     "v": "≈ 128 Kio"
+    },
+    {
+     "k": "Plafond automatique par défaut",
+     "v": "≈ 6 Mio pendant des années, 32 Mio dans les noyaux récents"
+    },
+    {
+     "k": "128 Kio à 25 Gbit/s",
+     "v": "≈ 40 µs de trafic"
+    },
+    {
+     "k": "Besoin pour 1 Gbit/s à 50 ms d'aller-retour",
+     "v": "≈ 6 Mo en vol"
+    }
+   ],
+   "links": [
+    "tcp-ip",
+    "system-call",
+    "sk-buff",
+    "packet-buffers",
+    "rx-fifo"
+   ],
+   "xref": [
+    "system-architecture:backpressure",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "Réglage `net.ipv4.tcp_rmem` : minimum, départ et plafond",
+    "`ss -tm` : mémoire utilisée par chaque socket",
+    "Colonne `Recv-Q` de `ss` : octets que le programme n'a pas encore lus",
+    "UDP : pas de fenêtre, donc les paquets en trop sont jetés"
+   ],
+   "myth": "« Une file de réception pleine montre que le réseau est lent » → elle montre l'inverse : les octets sont arrivés et c'est le programme qui tarde à les lire.",
+   "further": [
+    "Page de manuel `tcp(7)`, section sur `tcp_rmem`",
+    "Documentation du noyau Linux, « IP Sysctl »",
+    "RFC 7323, « TCP Extensions for High Performance »"
+   ]
   },
   {
    "id": "system-call",
    "family": "kernel",
    "name": "Appel système recv",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La demande par laquelle le programme obtient enfin les octets : le noyau les copie dans sa mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un programme ne peut lire ni la mémoire du noyau ni la carte. Il appelle `recv` en donnant un socket, l'adresse d'un tampon à lui et une taille. Une instruction spéciale fait passer le cœur en mode noyau, à un point d'entrée fixé d'avance ; au retour, une autre le ramène en mode utilisateur.",
+    "Le noyau verrouille le socket et parcourt sa file de `sk_buff`. Il copie les octets vers le tampon du programme, jusqu'à la taille demandée ou jusqu'au bout de ce qui est disponible, et renvoie le nombre copié. Les fiches entièrement lues sont libérées, et leurs pages peuvent retourner à la réserve du pilote. L'espace gagné peut déclencher l'annonce d'une fenêtre plus grande à l'expéditeur.",
+    "Si la file est vide, un socket ordinaire endort le programme jusqu'au prochain paquet. Un serveur qui suit des milliers de connexions utilise plutôt des sockets non bloquants et `epoll`, qui rend la liste de ceux qui ont quelque chose à lire. Avec `io_uring`, le programme dépose ses demandes dans un anneau partagé avec le noyau et peut ainsi réduire le nombre d'appels."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le programme demande par exemple 64 Kio. Le noyau copie nos 1 448 octets avec ceux de leurs voisins, puis libère les tampons. Notre paquet a cessé d'exister ; il en reste un morceau de fichier dans la mémoire du programme.",
+   "avoid": "Lire par très petites tailles multiplie les appels et leur coût fixe. À haut débit, la copie domine : elle occupe le cœur et remplit ses caches. Linux propose des réceptions sans copie, mais elles imposent des contraintes d'alignement, de pages ou de matériel qui les réservent à quelques usages.",
+   "inside": [
+    "Le passage en mode noyau et le retour",
+    "Le verrou du socket",
+    "La copie vers la mémoire du programme",
+    "La libération des tampons",
+    "La mise en sommeil et le réveil"
+   ],
+   "numbers": [
+    {
+     "k": "Aller-retour dans le noyau, sans travail",
+     "v": "≈ 0,1 à 1 µs selon le processeur et ses protections"
+    },
+    {
+     "k": "Vitesse de copie d'un cœur",
+     "v": "≈ 5 à 20 Go/s selon le cache"
+    },
+    {
+     "k": "Copie de 1 448 octets",
+     "v": "≈ 0,1 à 0,3 µs"
+    },
+    {
+     "k": "Réveil d'un programme endormi",
+     "v": "≈ quelques µs à quelques dizaines de µs"
+    }
+   ],
+   "links": [
+    "socket-buffer",
+    "tcp-ip",
+    "packet-buffers",
+    "kernel-bypass",
+    "sk-buff"
+   ],
+   "xref": [
+    "hardware/cpu:core",
+    "hardware/cpu:l3",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "os",
+    "applications"
+   ],
+   "examples": [
+    "`recv`, `read` et `recvmsg` : trois entrées vers la même file",
+    "`epoll` : utilisé par NGINX, Redis et Node.js",
+    "`io_uring` : anneaux de demandes et de réponses, Linux 5.1 et après",
+    "`strace -c` : compte les appels système d'un programme",
+    "`perf top` : montre la part prise par la copie"
+   ],
+   "myth": "« `recv` va chercher les données sur la carte réseau » → elles sont en général déjà en RAM ou en cache ; l'appel les copie depuis la file du socket, et n'attend que si elle est vide.",
+   "further": [
+    "Page de manuel `recv(2)`",
+    "Michael Kerrisk, « The Linux Programming Interface », chapitres sur les sockets",
+    "Cai et al., « Understanding Host Network Stack Overheads », SIGCOMM 2021"
+   ]
   },
   {
    "id": "packet-rate",
    "family": "ideas",
    "name": "Paquets par seconde",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le nombre de paquets reçus chaque seconde, qui fatigue le processeur bien plus que le nombre d'octets.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un débit en Gbit/s dit combien d'octets passent, pas combien de fois il faut travailler. Or presque tout le travail se fait par paquet : lire un descripteur, créer une fiche, chercher une connexion, choisir une règle de pare-feu. À débit égal, des paquets vingt fois plus petits demandent près de vingt fois plus de travail.",
+    "Le calcul part de la place réelle sur la fibre. À chaque trame s'ajoutent 20 octets : 8 de préambule et 12 de silence obligatoire. Une trame de 1 518 octets en occupe donc 1 538, soit 0,49 µs à 25 Gbit/s et environ 2 millions par seconde. La plus petite trame permise, 64 octets, en occupe 84 : 37,2 millions par seconde, une toutes les 27 nanosecondes.",
+    "Pour un cœur à 3 GHz, 27 nanosecondes font environ 80 cycles, moins qu'un seul aller-retour en RAM. Aucune pile réseau généraliste ne tient ce rythme sur un cœur. Il faut répartir les paquets entre cœurs, les traiter par lots, les recoller, ou en écarter le plus possible avant que la pile ne les voie."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre paquet fait partie d'un flux de grandes trames : 2 millions par seconde si le port est plein. Chaque cœur dispose alors d'environ 1 500 cycles par paquet s'il est seul, et le regroupement divise encore les passages dans TCP/IP.",
+   "avoid": "Une attaque par déni de service exploite cet écart : de très petits paquets saturent le serveur alors que le lien paraît peu rempli. Les cartes ont aussi leur propre plafond en paquets par seconde, parfois inférieur au maximum théorique avec les plus petites trames. Un test fait seulement avec de grandes trames ne le révèle pas.",
+   "inside": [
+    "La taille de la trame",
+    "Les 20 octets ajoutés sur le fil",
+    "Le budget de cycles par paquet",
+    "Le nombre de files et de cœurs",
+    "Les compteurs de paquets perdus"
+   ],
+   "numbers": [
+    {
+     "k": "25 GbE, trames de 1 518 octets",
+     "v": "≈ 2,03 millions de paquets par seconde"
+    },
+    {
+     "k": "25 GbE, trames de 64 octets",
+     "v": "≈ 37,2 millions de paquets par seconde"
+    },
+    {
+     "k": "100 GbE, trames de 64 octets",
+     "v": "≈ 148,8 millions, un toutes les 6,7 ns"
+    },
+    {
+     "k": "Pile Linux complète, par cœur",
+     "v": "≈ 1 à quelques millions de petits paquets par seconde"
+    }
+   ],
+   "links": [
+    "gro",
+    "rss",
+    "rx-fifo",
+    "interrupt-moderation",
+    "kernel-bypass",
+    "frame"
+   ],
+   "xref": [
+    "system-architecture:back-of-envelope",
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "networks",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`pktgen` (Linux) et TRex : générateurs de paquets pour les tests",
+    "`sar -n DEV 1` : paquets et octets par seconde pour chaque interface",
+    "`ethtool -S eth0` : compteurs de la carte, dont les paquets perdus",
+    "RFC 2544 : méthode de mesure avec plusieurs tailles de trame"
+   ],
+   "myth": "« Une carte 25 Gbit/s reçoit toujours 25 Gbit/s » → avec de petits paquets, le serveur peut perdre des trames bien avant que le débit en octets n'approche cette valeur.",
+   "further": [
+    "RFC 2544, « Benchmarking Methodology for Network Interconnect Devices »",
+    "Documentation du noyau Linux, « Scaling in the Linux Networking Stack »",
+    "Rapports de performance DPDK pour cartes Intel"
+   ]
   },
   {
    "id": "kernel-bypass",
    "family": "ideas",
    "name": "Contourner le noyau",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Lire l'anneau de la carte depuis un programme, ou juste à la sortie du pilote, pour éviter le coût de la pile réseau.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La pile de Linux sait tout faire, et ce caractère général se paie sur chaque paquet. Un pare-feu, un répartiteur de charge ou un routeur logiciel n'a souvent besoin que de lire quelques champs et de décider. Deux voies existent : sortir du noyau, ou décider plus tôt à l'intérieur.",
+    "DPDK prend la première. Son pilote tourne dans le programme lui-même : les registres et les anneaux de la carte sont rendus accessibles à ce processus. Des cœurs dédiés interrogent l'anneau en boucle, sans interruption ni appel système, et traitent les paquets par lots, souvent de 32. Les tampons sont dans de grandes pages mémoire, pour ménager la traduction d'adresses, et les paquets n'y sont jamais recopiés.",
+    "XDP prend la seconde. Un petit programme eBPF, vérifié par le noyau avant son chargement, s'exécute dans le pilote pour chaque paquet, avant la création du `sk_buff`. Il rend un verdict : jeter, laisser monter, renvoyer par la même carte ou rediriger. Une variante, AF_XDP, redirige les paquets choisis vers un anneau lu par un programme. Le reste du trafic continue vers la pile normale."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre téléchargement n'en a pas besoin : à 25 Gbit/s et avec de grandes trames, le noyau suffit. Avec DPDK, le paquet serait resté dans l'anneau jusqu'à ce qu'un programme l'y lise, sans `sk_buff`, ni socket, ni `recv`.",
+   "avoid": "Un cœur DPDK tourne à 100 % même sans trafic. La carte échappe alors au noyau : plus de TCP, de pare-feu ni de `tcpdump` ordinaires, il faut les remplacer. XDP garde ces outils, mais ses programmes sont limités par le vérificateur et dépendent de ce que le pilote prend en charge.",
+   "inside": [
+    "Un pilote qui interroge l'anneau en boucle (DPDK)",
+    "Des cœurs réservés",
+    "Une réserve de tampons en grandes pages",
+    "Un programme eBPF accroché au pilote (XDP)",
+    "Un verdict par paquet",
+    "Un anneau partagé avec un programme (AF_XDP)"
+   ],
+   "numbers": [
+    {
+     "k": "DPDK, simple renvoi de trames de 64 octets",
+     "v": "≈ quelques dizaines à plus de 100 millions par seconde et par cœur, cartes 100 GbE"
+    },
+    {
+     "k": "XDP, paquets jetés",
+     "v": "≈ 24 millions par seconde et par cœur, mesure publiée en 2018"
+    },
+    {
+     "k": "Grandes pages utilisées",
+     "v": "2 Mio ou 1 Gio, au lieu de 4 Kio (x86)"
+    },
+    {
+     "k": "Lot DPDK courant",
+     "v": "≈ 32 paquets"
+    }
+   ],
+   "links": [
+    "packet-rate",
+    "rx-ring",
+    "driver",
+    "sk-buff",
+    "tcp-ip",
+    "rdma"
+   ],
+   "xref": [
+    "hardware:nic",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "networks",
+    "applications"
+   ],
+   "examples": [
+    "DPDK : utilisé par Open vSwitch (en option) et VPP",
+    "Katran (Meta) : répartiteur de charge fondé sur XDP",
+    "Cilium : réseau de conteneurs en eBPF, avec XDP en option",
+    "Cloudflare : filtrage d'attaques avec XDP",
+    "Seastar, base de ScyllaDB : pile TCP en espace utilisateur sur DPDK, en option"
+   ],
+   "myth": "« XDP contourne le noyau comme DPDK » → un programme XDP s'exécute dans le noyau ; il contourne seulement la pile réseau, et la carte reste gérée par son pilote habituel.",
+   "further": [
+    "Høiland-Jørgensen et al., « The eXpress Data Path », CoNEXT 2018",
+    "DPDK Programmer's Guide",
+    "Documentation du noyau Linux, « AF_XDP »"
+   ]
   },
   {
    "id": "rdma",
    "family": "ideas",
    "name": "RDMA",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une carte écrit ou lit directement dans la mémoire d'un autre serveur, sans faire travailler ses cœurs.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Dans une réception ordinaire, le paquet passe par le noyau, puis un cœur copie les octets vers le programme. Avec RDMA, la carte connaît d'avance la mémoire du programme et y dépose les données elle-même. Le transport, la remise en ordre, les accusés de réception et les renvois sont faits par la puce.",
+    "Avant tout échange, le programme enregistre une zone de mémoire. Le noyau la fixe en RAM pour qu'elle ne soit pas déplacée et donne à la carte la correspondance entre adresses du programme et adresses physiques. La carte rend une clé, à transmettre à la machine autorisée. Le programme crée aussi une paire de files, une d'envoi et une de réception, puis une file de comptes rendus. Il y dépose ses demandes et sonne la carte directement, sans appel système.",
+    "Certaines opérations impliquent les deux côtés, comme un envoi classique. D'autres n'en occupent qu'un : pour une écriture distante, la demande porte l'adresse et la clé, et la carte d'en face range les octets sans prévenir son processeur. RDMA est né avec les réseaux InfiniBand ; RoCEv2 transporte les mêmes opérations dans des paquets UDP sur Ethernet."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avec RDMA, notre morceau de fichier irait de la fibre à la mémoire du programme par une seule écriture DMA. Les étapes du noyau, du `sk_buff` à la copie de `recv`, disparaîtraient ; il faudrait en échange que les deux machines aient préparé leurs zones et leurs clés.",
+   "avoid": "RoCE supporte mal les pertes : beaucoup de cartes renvoient alors toute une série de paquets. On règle donc le réseau pour les éviter, avec des signaux de pause et de congestion délicats à mettre au point. La mémoire enregistrée reste bloquée en RAM. Une clé divulguée expose la zone qu'elle protège, et l'usage reste surtout limité à l'intérieur d'un centre de données.",
+   "inside": [
+    "La zone de mémoire enregistrée et sa clé",
+    "La paire de files, envoi et réception",
+    "La file de comptes rendus",
+    "Le transport fiable, exécuté par la puce",
+    "Les opérations distantes : lire, écrire, opérations atomiques"
+   ],
+   "numbers": [
+    {
+     "k": "Petit message entre deux serveurs proches",
+     "v": "≈ 1 à 3 µs, contre ≈ 10 à 50 µs par TCP et le noyau"
+    },
+    {
+     "k": "Débit d'un port",
+     "v": "≈ 25 à 400 Gbit/s, 800 sur les cartes les plus récentes"
+    },
+    {
+     "k": "Travail du processeur distant",
+     "v": "≈ nul pour une lecture ou une écriture distante"
+    }
+   ],
+   "links": [
+    "dma-engine",
+    "kernel-bypass",
+    "pcie-link",
+    "doorbell",
+    "system-call",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware:datacenter",
+    "hardware:gpu"
+   ],
+   "layers": [
+    "networks",
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 et ConnectX-7 : InfiniBand ou RoCE selon le modèle",
+    "Intel E810 : RoCEv2 et iWARP",
+    "NVMe-oF : disques NVMe distants, avec RDMA parmi les transports possibles",
+    "GPUDirect RDMA : la carte écrit directement dans la mémoire d'un GPU",
+    "Stockage d'Azure : RDMA déployé à grande échelle (article NSDI 2023)"
+   ],
+   "further": [
+    "Guo et al., « RDMA over Commodity Ethernet at Scale », SIGCOMM 2016",
+    "Bai et al., « Empowering Azure Storage with RDMA », NSDI 2023",
+    "Kalia, Kaminsky et Andersen, « Design Guidelines for High Performance RDMA Systems », USENIX ATC 2016"
+   ]
   },
   {
    "id": "smartnic",
    "family": "ideas",
    "name": "Carte réseau programmable",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une carte réseau qui contient son propre petit ordinateur et peut exécuter une partie du travail du serveur.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une carte classique applique une liste fixe d'opérations. Dans un centre de données, chaque paquet demande souvent davantage : l'emballer dans un réseau virtuel, le chiffrer, appliquer des règles par client, le compter. Fait par le serveur, ce travail prend des cœurs qui auraient pu être loués ou servir aux programmes. La carte programmable le reprend.",
+    "Trois constructions existent, parfois combinées. Un circuit FPGA se recâble pour exécuter une chaîne sur mesure. Une chaîne de traitement programmable, décrite par exemple dans le langage P4, applique des tables de règles au rythme du lien. Enfin, des cœurs Arm avec leur propre RAM et leur propre Linux traitent les cas complexes ; une carte de ce type est souvent appelée DPU. Autour, des blocs dédiés s'occupent du chiffrement, de la compression ou du stockage.",
+    "Le partage entre circuits et logiciel suit une règle simple. Le premier paquet d'une connexion, inconnu des tables, monte vers les cœurs Arm, qui décident et inscrivent une règle. Les suivants la trouvent dans la puce et passent sans toucher un cœur. Cette séparation sert aussi la sécurité : le réseau est administré depuis la carte, hors de portée du système installé sur le serveur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Sur une telle carte, notre paquet pourrait être déchiffré, sorti de son enveloppe de réseau virtuel et filtré avant de toucher la RAM du serveur. Ensuite, l'anneau, NAPI et le socket resteraient les mêmes.",
+   "avoid": "Elle coûte et chauffe bien plus qu'une carte simple, et ajoute un second ordinateur à mettre à jour et à surveiller. Ses cœurs sont moins rapides que ceux du serveur : un trafic que les tables ne savent pas traiter y crée un bouchon. Les outils dépendent beaucoup du fabricant.",
+   "inside": [
+    "Les ports et le contrôleur Ethernet",
+    "La chaîne de traitement et ses tables de règles",
+    "Les cœurs Arm et leur RAM",
+    "Les blocs de chiffrement et de compression",
+    "Un stockage local pour le système de la carte",
+    "L'interface PCIe vers le serveur"
+   ],
+   "numbers": [
+    {
+     "k": "Débit total",
+     "v": "≈ 50 à 400 Gbit/s, 800 sur la BlueField-4 annoncée fin 2025"
+    },
+    {
+     "k": "Cœurs embarqués",
+     "v": "≈ 8 à 16 cœurs Arm sur les modèles de 2020 à 2024, 64 sur la BlueField-4"
+    },
+    {
+     "k": "RAM embarquée",
+     "v": "≈ 16 à 48 Go"
+    },
+    {
+     "k": "Puissance",
+     "v": "≈ 30 à 150 W, contre ≈ 10 à 25 W pour notre carte"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "sr-iov",
+    "parser",
+    "rdma",
+    "kernel-bypass",
+    "card-power"
+   ],
+   "xref": [
+    "hardware:smartnic",
+    "hardware:fpga",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "networks",
+    "security"
+   ],
+   "examples": [
+    "NVIDIA BlueField-3 : jusqu'à 16 cœurs Arm et 400 Gbit/s",
+    "Intel IPU E2100 : 16 cœurs Arm Neoverse N1, 200 Gbit/s",
+    "AMD Pensando : chaîne programmable en P4",
+    "AWS Nitro : cartes maison qui portent réseau et stockage des machines virtuelles",
+    "Microsoft Azure : cartes à FPGA décrites en 2018"
+   ],
+   "myth": "« Une carte programmable accélère n'importe quel serveur » → elle aide quand le traitement réseau occupe beaucoup de cœurs ; pour un simple téléchargement, une carte ordinaire et ses calculs délégués suffisent.",
+   "further": [
+    "Firestone et al., « Azure Accelerated Networking: SmartNICs in the Public Cloud », NSDI 2018",
+    "Bosshart et al., « P4: Programming Protocol-Independent Packet Processors », 2014",
+    "NVIDIA BlueField-3 Networking Platform User Guide"
+   ]
   }
  ],
  "journey": {
@@ -875,7 +3053,7 @@
     "phase": "controller",
     "title": "Les bits retrouvent leurs frontières",
     "tag": "64 bits utiles sur 66",
-    "body": "Le flot est découpé en blocs de 66 bits : 64 de données et 2 qui marquent le début. Ces deux bits permettent de se recaler, et un brouillage garantit assez de changements pour garder l'horloge. Sur une fibre à 25 GbE, un code correcteur répare en plus les erreurs de transmission, contre un retard de l'ordre de 100 à 250 nanosecondes.",
+    "body": "Sur notre fibre à 25 GbE, un code correcteur répare d'abord les erreurs de transmission, contre un retard d'environ 250 nanosecondes. Le flot redevient alors une suite de blocs de 66 bits : 64 de données et 2 qui marquent le début et permettent de se recaler. L'expéditeur a aussi brouillé les données, pour garantir assez de changements et garder l'horloge ; la puce défait ce brouillage.",
     "cards": [
      "line-coding",
      "fec",
@@ -1002,7 +3180,7 @@
     "phase": "ring",
     "title": "La carte réveille un cœur, mais pas à chaque fois",
     "tag": "1 interruption pour des dizaines de paquets",
-    "body": "Pour prévenir, la carte écrit une valeur à une adresse spéciale : c'est une interruption MSI-X, qui vise précisément le cœur lié à cette file. À deux millions de paquets par seconde, une interruption par paquet l'épuiserait. La carte attend donc un peu, quelques dizaines de microsecondes au plus, pour en annoncer plusieurs d'un coup.",
+    "body": "Pour prévenir, la carte écrit une valeur à une adresse spéciale : c'est une interruption MSI-X, qui vise précisément le cœur lié à cette file. À deux millions de paquets par seconde, une interruption par paquet l'épuiserait. La carte attend donc un peu, souvent quelques dizaines de microsecondes, pour en annoncer plusieurs d'un coup.",
     "cards": [
      "msi-x",
      "interrupt-moderation"

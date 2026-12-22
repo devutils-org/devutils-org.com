@@ -4,725 +4,2972 @@
    "id": "m2-module",
    "family": "module",
    "name": "M.2 2280 card",
-   "line": "This card is being written.",
+   "line": "The small card, about as long as a finger, that carries all the SSD's chips and is screwed flat onto the motherboard.",
    "what": [
-    "This card is being written."
+    "Its name gives its size: 22 mm wide, 80 mm long. At one end, gold contacts slide into the connector; at the other, a half-moon notch takes the screw that holds the card and ties its ground to the motherboard's. The order in between is almost always the same: the controller and its regulators near the connector, the DRAM beside it, then the flash packages.",
+    "The card is a printed circuit board with several copper layers. Some carry signals, others are ground and power planes. The PCI Express pairs are the most delicate traces: they have to stay short and keep a constant impedance, which is why the controller sits near the edge. The flash channels leave from the other side of the controller towards the packages. Dozens of tiny capacitors surround each chip to absorb its surges of current.",
+    "M.2 describes a shape and a connector, and says nothing about speed. The same card can speak NVMe over PCI Express or, on older models, SATA. Other lengths exist: 2230 in handheld consoles and some thin laptops, 2242, and 22110 mostly in servers, where the extra room often goes to backup capacitors."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 4 KiB cross this card from one end to the other: in through the gold contacts, a stop in the controller, then on to one of the two flash packages. The whole trip is only a few centimetres.",
+   "avoid": "A small board leaves little room for flash and little area to shed heat. A double-sided card may not fit in a very thin laptop, and an M.2 slot does not say by itself whether it takes NVMe, SATA or both.",
+   "inside": [
+    "Printed circuit board with several copper layers",
+    "Gold contacts on the edge",
+    "Controller, DRAM and flash packages",
+    "Regulators, inductors and capacitors",
+    "Mounting notch, tied to ground",
+    "Label, sometimes backed with copper"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a 2280 card",
+     "v": "22 × 80 mm"
+    },
+    {
+     "k": "Board thickness",
+     "v": "≈ 0.8 mm"
+    },
+    {
+     "k": "Weight without heatsink",
+     "v": "≈ 6 to 10 g"
+    },
+    {
+     "k": "Capacity in 2280",
+     "v": "≈ 250 GB to 8 TB (TLC and QLC, PCIe 3.0 to 5.0 models)"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "controller",
+    "nand-package",
+    "dram-cache",
+    "power-supply",
+    "thermal"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware/motherboard:m2-slot"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Samsung 990 Pro: 2280, with controller, DRAM and flash on a single side at 1 TB",
+    "WD Black SN770M: 2230 format, for handheld consoles",
+    "Micron 7450: a server SSD offered in M.2 2280 and 22110, among other formats"
+   ],
+   "myth": "\"M.2 means fast\" → M.2 is a form factor. An M.2 SATA SSD tops out around 550 MB/s, like a 2.5-inch one.",
+   "further": [
+    "PCI-SIG, \"PCI Express M.2 Specification\"",
+    "Rino Micheloni et al., \"Inside Solid State Drives (SSDs)\", Springer",
+    "TechPowerUp, SSD database, with photos of the boards"
+   ]
   },
   {
    "id": "edge-connector",
    "family": "module",
    "name": "M.2 connector",
-   "line": "This card is being written.",
+   "line": "The row of gold contacts at the end of the card: everything that enters or leaves the SSD, data and power alike, goes through it.",
    "what": [
-    "This card is being written."
+    "This connector has no separate plug: it is the edge of the circuit board itself, with gold-plated copper pads on both faces. In the motherboard's slot, small metal blades act as springs and press against them. The gold is not there to conduct better than copper: it does not oxidise, so the contact stays good for years.",
+    "The format has 75 positions, 0.5 mm apart on each face. A notch, the M key, removes eight of them and leaves 67 contacts. Eight pairs of contacts carry the four PCI Express lanes, four pairs to send and four to receive, with grounds in between. Another pair brings the 100 MHz reference clock. Nine contacts bring in 3.3 V. A few slow signals remain: PERST# for reset, CLKREQ# to request the clock, and a pin that tells whether the card is SATA or PCI Express.",
+    "The key stops a card from going into a slot meant for something else. The M key goes with four lanes, the B key with at most two lanes or SATA. Some cards have both notches so they fit everywhere, at the cost of two lanes."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 4 KiB arrive here as fast-changing voltages, spread over the four receive pairs. At PCIe 4.0 ×4 speed, they are through in about half a microsecond.",
+   "avoid": "This connector is made to be plugged in a few dozen times, not every day, and it is not designed for removal with the power on. A dirty contact or a badly seated card can drop the link to fewer lanes or a slower generation, with no visible error message.",
+   "inside": [
+    "Gold-plated pads on both faces",
+    "M-key notch",
+    "Eight pairs for data, one for the clock",
+    "3.3 V and ground contacts",
+    "Housekeeping signals: PERST#, CLKREQ#"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts with the M key",
+     "v": "67, out of 75 positions"
+    },
+    {
+     "k": "Spacing between contacts on one face",
+     "v": "0.5 mm"
+    },
+    {
+     "k": "Current per contact",
+     "v": "≈ 0.5 A, so ≈ 15 W at most for the nine 3.3 V contacts"
+    },
+    {
+     "k": "Rated insertions",
+     "v": "≈ 25 to 60 depending on the connector"
+    }
+   ],
+   "links": [
+    "m2-module",
+    "pcie-link",
+    "power-supply",
+    "controller"
+   ],
+   "xref": [
+    "hardware/motherboard:m2-slot",
+    "hardware/motherboard:differential-pair",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "M key: nearly all ×4 NVMe SSDs, such as the Samsung 990 Pro or the WD Black SN850X",
+    "B and M keys together: M.2 SATA SSDs, such as the M.2 version of the Crucial MX500",
+    "E key: the slot for Wi-Fi cards, incompatible with an SSD",
+    "Amphenol, JAE and TE Connectivity: makers of M.2 connectors"
+   ],
+   "myth": "\"If the card fits, it works\" → a two-notch SATA card fits in an M-key slot wired only for PCI Express, and is simply not detected there.",
+   "further": [
+    "PCI-SIG, \"PCI Express M.2 Specification\", chapter on pinouts",
+    "M.2 connector datasheets from Amphenol, JAE and TE Connectivity"
+   ]
   },
   {
    "id": "power-supply",
    "family": "module",
    "name": "SSD power supply",
-   "line": "This card is being written.",
+   "line": "The small circuits that turn the single voltage coming from the motherboard into all the ones the SSD's chips need.",
    "what": [
-    "This card is being written."
+    "Only one voltage comes in through the connector: 3.3 V. Yet the controller's core logic runs below 1 V, the DRAM slightly above 1 V, and the flash wants both a low voltage for its input/output and 2.5 to 3.3 V for its array. A power management chip, or a few separate regulators, makes these rails.",
+    "The main ones are switching converters. Two transistors connect a small inductor to 3.3 V, then to ground, one to several million times per second. The inductor and some capacitors smooth these pulses into a steady voltage, set by the share of time spent on the 3.3 V side. About a tenth is lost, whereas a linear regulator would waste the whole voltage difference as heat. The rails also have to come up in a precise order, or the chips will not start properly.",
+    "At rest, the goal is to switch things off. NVMe defines power states, which the SSD lists with their consumption and wake-up time. After a while without commands, the drive moves to a deeper state on its own, turns off part of the controller and puts the PCI Express link to sleep. In a laptop this matters more than peak consumption."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "While the 4 KiB are being written, the controller, the link and a flash die all draw current at the same time. These regulators, and the capacitors around them, keep the voltages from sagging.",
+   "avoid": "The 3.3 V supply has a tolerance of only a few percent: a motherboard or USB enclosure that feeds it poorly causes disconnections under load. Deep sleep states add a wake-up delay to the first command, and mismatches between firmware and operating system have been known to make drives vanish on resume.",
+   "inside": [
+    "3.3 V input and filtering",
+    "Power management chip",
+    "Switching converters and inductors",
+    "Output and decoupling capacitors",
+    "Power-up sequence",
+    "NVMe power states"
+   ],
+   "numbers": [
+    {
+     "k": "M.2 input voltage",
+     "v": "3.3 V ± 5%"
+    },
+    {
+     "k": "Power while writing",
+     "v": "≈ 5 to 7 W (PCIe 4.0), ≈ 7 to 12 W (PCIe 5.0)"
+    },
+    {
+     "k": "Deep sleep",
+     "v": "≈ 2 to 10 mW, link asleep"
+    },
+    {
+     "k": "Controller core voltage",
+     "v": "≈ 0.8 to 0.9 V"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "power-loss-protection",
+    "thermal",
+    "charge-pump",
+    "controller",
+    "dram-cache"
+   ],
+   "xref": [
+    "hardware/cpu:power-delivery",
+    "hardware/motherboard:inductor",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 TB: ≈ 5 W writing, 50 mW idle, 5 mW in L1.2 sleep according to its datasheet",
+    "U.2 server SSDs: fed with 12 V, and around 15 to 25 W",
+    "Linux: `nvme id-ctrl` shows the power states the SSD reports"
+   ],
+   "myth": "\"An SSD uses almost no power\" → at rest, true. Under sustained writes, a fast M.2 drive draws more than a laptop hard disk, and as much as a desktop one.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\", section on power management",
+    "Samsung NVMe SSD 990 PRO datasheet",
+    "Robert W. Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
   },
   {
    "id": "power-loss-protection",
    "family": "module",
    "name": "Power-loss protection",
-   "line": "This card is being written.",
+   "line": "A reserve of energy on the card that gives the SSD time to put away what it is holding in memory when the power stops.",
    "what": [
-    "This card is being written."
+    "At any moment, an SSD keeps in volatile memory some data it has already declared written, along with part of its mapping table not yet copied to flash. A power cut wipes both. Programming a page takes from a few hundred microseconds to a few milliseconds, so finishing the job takes energy.",
+    "On a server SSD, a row of tantalum or polymer capacitors charges at power-up, often to a higher voltage than the input, because stored energy grows with the square of the voltage. A circuit watches the supply. As soon as it falls below a threshold, it isolates the card so the energy does not flow back to the motherboard, switches over to the capacitors and alerts the firmware. The firmware then refuses new commands, turns off whatever it can, empties its buffers in the faster SLC mode and records where it stopped.",
+    "A consumer SSD usually has only software protection. Its firmware keeps a journal of changes to the table and, on restart, rereads the last pages written to rebuild it. The drive stays consistent, but writes that were not flushed are lost, which the standard allows. Hence the `Flush` command, which databases and file systems use at the moments that matter."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When the PC is told the write is done, the 4 KiB are only in a buffer. With capacitors, they will reach the flash even if the plug is pulled at that instant. Without them, only a completed `Flush` guarantees it.",
+   "avoid": "The capacitors take space, cost money and age, especially in the heat, so the firmware tests them regularly. They protect what the SSD has received, not what is still waiting in the PC's RAM.",
+   "inside": [
+    "Row of tantalum or polymer capacitors",
+    "Converter that charges them",
+    "Voltage-drop detector",
+    "Switch that isolates the input",
+    "Emergency routine in the firmware",
+    "Journal replayed on restart"
+   ],
+   "numbers": [
+    {
+     "k": "Time gained on a server SSD",
+     "v": "a few ms to a few tens of ms"
+    },
+    {
+     "k": "Energy to last 10 ms at 10 W",
+     "v": "0.1 J"
+    },
+    {
+     "k": "Duration of a `Flush` command without capacitors",
+     "v": "≈ 0.5 to 5 ms depending on the consumer SSD"
+    },
+    {
+     "k": "The same with capacitors",
+     "v": "a few tens of µs or less"
+    }
+   ],
+   "links": [
+    "power-supply",
+    "write-buffer",
+    "dram-cache",
+    "mapping-table",
+    "nvme",
+    "firmware"
+   ],
+   "xref": [
+    "hardware:ups",
+    "hardware:server",
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Micron 7450 and Samsung PM9A3: server SSDs with capacitors",
+    "Kingston DC2000B: M.2 2280 with capacitors, for booting servers",
+    "Samsung 990 Pro, WD Black SN850X: consumer SSDs, without this reserve"
+   ],
+   "myth": "\"My file system has a journal, so I'm safe\" → the journal assumes the SSD really wrote what it confirmed after a `Flush`. Tests have shown that some models did not always do so.",
+   "further": [
+    "Zheng et al., \"Understanding the Robustness of SSDs under Power Fault\", FAST 2013",
+    "Micron, white paper on SSD power-loss protection",
+    "Samsung, \"Power loss protection\" white paper for the SSD 845DC"
+   ]
   },
   {
    "id": "thermal",
    "family": "module",
    "name": "Heat and throttling",
-   "line": "This card is being written.",
+   "line": "How heat leaves a tiny card that has no fan, and what the SSD does when it does not leave fast enough.",
    "what": [
-    "This card is being written."
+    "A fast SSD dissipates several watts, most of them in the controller: its PCI Express circuits, error-correction decoders and cores run flat out on about one square centimetre. The flash heats up less, but it sits on the same circuit board, a few centimetres away.",
+    "Heat has two ways out. Downwards, through the solder balls and the board's copper planes, to the screw and the connector. Upwards, through the top of the package, then a copper-backed label or a soft pad and a heatsink, then the air. A heatsink mostly adds mass to warm up and surface area: it delays the climb, and only settles the matter for good if air is moving.",
+    "Sensors in the controller, and often near the flash, give a composite temperature that the system can read. The SSD reports two thresholds, a warning one and a critical one. Near the first, the firmware throttles: it lowers clock speeds or inserts pauses between flash operations. Throughput goes down in steps, then recovers as the chip cools. Beyond the second, it may shut down to avoid damage."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "A single 4 KiB write produces no measurable heat. Repeated millions of times during a large copy, it pushes the controller up to its throttling point, and each write then waits a little longer.",
+   "avoid": "Flash has two conflicting needs: heat helps writing slightly, but speeds up charge leakage once the data is in place. Cooling it to excess gains nothing. A badly fitted heatsink, or one whose plastic film was left on, can do worse than no heatsink at all.",
+   "inside": [
+    "Controller, the main heat source",
+    "Copper planes in the board",
+    "Conductive label or heatsink, with thermal pad",
+    "Temperature sensors",
+    "Warning and critical thresholds",
+    "Throttling steps in the firmware"
+   ],
+   "numbers": [
+    {
+     "k": "Start of throttling",
+     "v": "≈ 70 to 85 °C depending on the model and the sensor"
+    },
+    {
+     "k": "Rated operating range",
+     "v": "0 to 70 °C on most consumer SSDs"
+    },
+    {
+     "k": "Power to remove under load",
+     "v": "≈ 5 to 7 W (PCIe 4.0), ≈ 7 to 12 W (PCIe 5.0)"
+    },
+    {
+     "k": "Idle temperature",
+     "v": "≈ 30 to 50 °C in a desktop PC"
+    }
+   ],
+   "links": [
+    "controller",
+    "m2-module",
+    "power-supply",
+    "firmware",
+    "retention",
+    "nand-package"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware/cpu:thermal"
+   ],
+   "layers": [
+    "physics",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 990 Pro: nickel-coated controller and heat-spreading label, with an optional heatsink version",
+    "Crucial T700 (PCIe 5.0): sold with or without a heatsink, but meant to have one",
+    "PlayStation 5: Sony requires a heatsink or heat-transfer sheet on an added M.2 SSD",
+    "Linux: `nvme smart-log` shows the temperature and the time spent above the thresholds"
+   ],
+   "myth": "\"Keep your SSD as cold as possible\" → an SSD at 50 °C under load is in its normal range. Only going past the thresholds costs performance.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\", sections on temperature and Host Controlled Thermal Management",
+    "JEDEC JESD218, SSD endurance and retention requirements",
+    "Tom's Hardware and TechPowerUp, thermal throttling tests of M.2 SSDs"
+   ]
   },
   {
    "id": "dram-cache",
    "family": "module",
    "name": "SSD DRAM",
-   "line": "This card is being written.",
+   "line": "A memory chip sitting next to the controller, which uses it mainly to hold the map of where every piece of data is in the flash.",
    "what": [
-    "This card is being written."
+    "It is ordinary DRAM, from the low-power family used in phones, soldered near the controller and wired to it by its own bus. The PC does not see it and cannot use it: it belongs to the firmware.",
+    "Its main occupant is the mapping table. At 4 bytes per 4 KiB block, the table takes a thousandth of the capacity: about 1 GB for 1 TB. Reading it from DRAM takes a hundred nanoseconds or so; fetching the same piece of table from flash takes several tens of microseconds, before the data itself is even read. For accesses scattered across the whole drive, that difference can double the response time.",
+    "The table also lives in the flash, or it would vanish at every shutdown. The firmware loads pieces of it at startup or on demand, changes them in DRAM, and regularly copies back what has changed, with a journal for the latest updates. Depending on the model, the DRAM also holds wear counters and data in transit. Budget SSDs do without it and combine a small internal SRAM with a little of the PC's RAM."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When the 4 KiB are given their place, the firmware changes a single 4-byte entry here: the requested address now points to the new page. That entry will be copied to flash later, grouped with others.",
+   "avoid": "The chip costs money, space and a little power, since it has to be refreshed constantly. Its contents disappear when power is cut. In desktop use, where you work on a few tens of gigabytes at a time, its absence is hard to notice; for a database spread over the whole drive, it shows much more.",
+   "inside": [
+    "Mapping table",
+    "List of modified pieces to copy back",
+    "Block counters and states",
+    "Sometimes, data in transit",
+    "Dedicated bus to the controller"
+   ],
+   "numbers": [
+    {
+     "k": "Usual size",
+     "v": "≈ 1 GB per TB of flash"
+    },
+    {
+     "k": "DRAM access",
+     "v": "≈ 100 ns"
+    },
+    {
+     "k": "Reading a TLC page, for comparison",
+     "v": "≈ 40 to 100 µs"
+    },
+    {
+     "k": "Block covered by one entry",
+     "v": "4 KiB for 4 bytes"
+    }
+   ],
+   "links": [
+    "mapping-table",
+    "host-memory-buffer",
+    "controller",
+    "ftl",
+    "write-buffer",
+    "power-loss-protection"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/ram:dram-chip",
+    "hardware/ram:refresh"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 TB: 1 GB of LPDDR4",
+    "WD Black SN850X and SK hynix Platinum P41: PCIe 4.0 SSDs with DRAM",
+    "WD Black SN770 and Samsung 990 EVO Plus: no DRAM, with memory borrowed from the PC"
+   ],
+   "myth": "\"The SSD's DRAM keeps my files so they reread faster\" → it mostly holds the address table. The operating system is what keeps recent files, in the PC's RAM.",
+   "further": [
+    "Gupta et al., \"DFTL: A Flash Translation Layer Employing Demand-based Selective Caching of Page-level Address Mappings\", ASPLOS 2009",
+    "Rino Micheloni et al., \"Inside Solid State Drives (SSDs)\", Springer",
+    "Arpaci-Dusseau, \"Operating Systems: Three Easy Pieces\", chapter on SSDs"
+   ]
   },
   {
    "id": "nvme",
    "family": "protocol",
    "name": "NVMe",
-   "line": "This card is being written.",
+   "line": "The common language between the operating system and the SSD: which commands exist, where to leave them, how the answer comes back.",
    "what": [
-    "This card is being written."
+    "Before it, SSDs spoke AHCI, an interface designed for SATA hard disks: a single queue of 32 commands, and several slow register accesses for each one. That was negligible next to a mechanical arm that takes milliseconds to move, but too heavy for flash. NVMe, published in 2011, assumes that the drive is attached directly to PCI Express and can do many things at once.",
+    "The core of it has few parts. The driver sets up command queues and answer queues in RAM. A command is 64 bytes: an operation code, a namespace, the address of the first block, the number of blocks, and where in RAM the data is. An answer is 16 bytes. Three commands cover daily life: `Read`, `Write` and `Flush`. A separate queue handles administration: identifying the drive, creating queues, reading its health, changing its firmware.",
+    "The drive presents itself as one or more namespaces, meaning runs of numbered blocks of 512 bytes or 4 KiB. Nothing in there mentions pages, blocks to erase or wear: NVMe keeps up the fiction of a simple disk and leaves the flash to the controller. Because the interface is standard, a single driver shipped with the system works for every brand."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our request becomes a 64-byte `Write` command: write 4 KiB starting at this block, the data is at this RAM address. The 16-byte answer arrives about 10 to 20 µs later.",
+   "avoid": "This interface hides the flash, which is also its weakness: the system does not know when the SSD is doing its housekeeping, and the SSD does not know which data belongs together. Extensions such as zoned namespaces let the system manage part of the placement, mostly in data centres.",
+   "inside": [
+    "64-byte commands, 16-byte answers",
+    "Admin and I/O queues",
+    "Controller registers, including the doorbells",
+    "Namespaces and numbered blocks",
+    "Health logs",
+    "Networked variants: RDMA, TCP, Fibre Channel"
+   ],
+   "numbers": [
+    {
+     "k": "Command and answer",
+     "v": "64 and 16 bytes"
+    },
+    {
+     "k": "Allowed queues and depth",
+     "v": "up to 65,535 queues of 65,536 entries, against one of 32 in AHCI"
+    },
+    {
+     "k": "Latency of a small write seen from the PC",
+     "v": "≈ 10 to 20 µs (consumer PCIe 4.0 SSD)"
+    },
+    {
+     "k": "Peak 4 KiB operations per second",
+     "v": "≈ 1 to 1.5 million (PCIe 4.0), ≈ 2 million and up (PCIe 5.0)"
+    }
+   ],
+   "links": [
+    "queues",
+    "doorbell",
+    "dma",
+    "pcie-link",
+    "trim",
+    "controller"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:sata",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Linux: the kernel's `nvme` driver and the `nvme-cli` tool",
+    "Windows: the `stornvme.sys` driver shipped with the system",
+    "Samsung 990 Pro, WD Black SN850X, Crucial T700: consumer NVMe SSDs",
+    "AWS Nitro: EBS volumes show up as NVMe drives"
+   ],
+   "myth": "\"NVMe and M.2 are the same thing\" → NVMe is a protocol, M.2 is a card shape. There are M.2 SSDs that use SATA, and NVMe SSDs in PCI Express cards or server drive bays.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\" and \"NVM Command Set Specification\"",
+    "Bjørling et al., \"Linux Block IO: Introducing Multi-queue SSD Access on Multi-core Systems\", SYSTOR 2013",
+    "Linux source code, `drivers/nvme/host/`"
+   ]
   },
   {
    "id": "queues",
    "family": "protocol",
    "name": "Command queues",
-   "line": "This card is being written.",
+   "line": "Waiting lists in memory: the system drops its commands there, the SSD answers there, and neither waits for the other.",
    "what": [
-    "This card is being written."
+    "They come in pairs. The submission queue, written SQ, takes the commands; the completion queue, written CQ, takes the answers. Both are plain arrays in the PC's RAM, used as rings: after the last slot, you start again from the first. A head index and a tail index tell what is left to read and what is free.",
+    "The sequence is always the same. The driver writes a 64-byte command into the next SQ slot, then announces the new tail through the doorbell. The SSD reads the command, handles it, writes 16 bytes into the CQ and sends an interrupt. How does the driver recognise a new answer? By a phase bit, which the SSD flips on each lap of the ring, so there is no slow register to read. Answers come back out of order, each carrying the number of its command.",
+    "There are two gains. Each processor core can have its own pair of queues, and so submit without a lock shared with the others. And a deep queue gives the controller choice: with thirty-two commands waiting, it can keep several flash dies busy at once; with only one, most of them sit idle."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The command describing our 4 KiB takes one slot in the queue of the core that sent it. A few microseconds after the data reaches the buffer, a 16-byte answer appears in the completion queue and the core is interrupted.",
+   "avoid": "A very full queue raises throughput, but also the wait of each command. The speeds printed on the box are measured with tens or hundreds of commands waiting, whereas a desktop PC usually has one to four. Order between commands is not guaranteed: the system has to wait for an answer before sending anything that depends on it.",
+   "inside": [
+    "Submission queue, as a ring",
+    "Completion queue, as a ring",
+    "Head and tail indexes",
+    "Phase bit",
+    "One MSI-X interrupt per queue",
+    "Separate admin queue"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a slot",
+     "v": "64 bytes going out, 16 coming back"
+    },
+    {
+     "k": "Default depth on Linux",
+     "v": "1,024 entries, or 64 KiB of commands"
+    },
+    {
+     "k": "Number of queues on a PC",
+     "v": "one per core, plus the admin queue"
+    },
+    {
+     "k": "Commands waiting in desktop use",
+     "v": "≈ 1 to 4"
+    }
+   ],
+   "links": [
+    "nvme",
+    "doorbell",
+    "dma",
+    "controller",
+    "write-buffer"
+   ],
+   "xref": [
+    "hardware:cpu-core",
+    "hardware:interrupt-controller",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Linux: hardware queues tied to cores by `blk-mq`",
+    "`io_uring`: the same shared-ring idea, between a program and the kernel",
+    "`fio`: a benchmarking tool, where `iodepth` sets the number of commands waiting",
+    "SPDK: a driver outside the kernel that polls the completion queue, with no interrupts"
+   ],
+   "myth": "\"More queues make a faster SSD\" → the number of queues mainly keeps cores out of each other's way. Speed comes from the number of commands waiting and of flash dies able to handle them.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\", chapter on queues",
+    "Bjørling et al., \"Linux Block IO: Introducing Multi-queue SSD Access on Multi-core Systems\", SYSTOR 2013",
+    "Jens Axboe, \"Efficient IO with io_uring\""
+   ]
   },
   {
    "id": "doorbell",
    "family": "protocol",
    "name": "Doorbell",
-   "line": "This card is being written.",
+   "line": "A small register in the SSD where the processor writes a number to say: there is something new in the queue.",
    "what": [
-    "This card is being written."
+    "The SSD does not watch the PC's RAM. Once the driver has left a command there, someone has to tell it. For this, the controller exposes 32-bit registers that the processor sees as plain memory addresses. There are two per pair of queues: one for the tail of the submission queue, one for the head of the completion queue.",
+    "Writing to one takes an ordinary store instruction, but the address is not RAM: the processor turns the store into a PCI Express packet bound for the SSD. It does not wait for an acknowledgement, so the gesture costs it little. The value written is the new tail index. The controller compares it with the old one and knows how many commands to go and read.",
+    "Two precautions matter. The command must be visible in RAM before the bell rings: the driver puts a memory barrier between the two, or the SSD might read a slot that is still empty. And since the value is an index, you can leave ten commands and ring only once. The second doorbell works the other way: the driver uses it to say how far it has read the answers, and the SSD can reuse those slots."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "This is the only move the processor makes towards the SSD to start writing our 4 KiB: 4 bytes written to a register. It will make a second one, just as brief, to say it has read the answer. Everything else, reading the command, fetching the data, answering, is up to the controller.",
+   "avoid": "Reading a register across PCI Express makes the core wait for the round trip, so the driver avoids doing it for every command. In a virtual machine, each doorbell can trigger an exit to the hypervisor, which costs far more than the command itself: an NVMe extension then keeps a copy of the doorbells in shared memory.",
+   "inside": [
+    "Submission queue tail register",
+    "Completion queue head register",
+    "Register area mapped into memory",
+    "Memory barrier before the write",
+    "Several commands grouped per ring"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a doorbell",
+     "v": "4 bytes"
+    },
+    {
+     "k": "Doorbells per pair of queues",
+     "v": "2"
+    },
+    {
+     "k": "Position in the controller's registers",
+     "v": "from byte 4,096 onwards"
+    },
+    {
+     "k": "Trip to the SSD",
+     "v": "a few hundred ns"
+    }
+   ],
+   "links": [
+    "queues",
+    "nvme",
+    "pcie-link",
+    "controller",
+    "dma"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/cpu:load-store",
+    "hardware/motherboard:tlp"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Linux: `nvme_write_sq_db` in the NVMe driver",
+    "Network cards and graphics cards: the same doorbell mechanism for their own queues",
+    "QEMU: supports shared-memory doorbells for its virtual NVMe drives"
+   ],
+   "myth": "\"The processor sends the command to the SSD\" → it leaves it in RAM and rings. The SSD comes to fetch it.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\", sections on registers and Doorbell Buffer Config",
+    "Linux source code, `drivers/nvme/host/pci.c`",
+    "Corbet, Rubini and Kroah-Hartman, \"Linux Device Drivers\", chapter on communicating with hardware"
+   ]
   },
   {
    "id": "pcie-link",
    "family": "protocol",
    "name": "PCI Express link",
-   "line": "This card is being written.",
+   "line": "The four fast lanes that link the SSD to the processor, each able to send and receive at the same time.",
    "what": [
-    "This card is being written."
+    "A lane is made of two pairs of wires, one in each direction. On a pair, a bit is read from the voltage difference between the two wires, which cancels noise that hits both. The SSD uses four lanes, or sixteen data wires, and bytes are dealt out to them in turn.",
+    "At each end, a serialiser turns wide words into a stream of bits, and the reverse on arrival. In PCIe 4.0, a lane carries 16 billion bits per second. At that rate the trace distorts the signal: the transmitter boosts the transitions, the receiver corrects, and the two tune these corrections together at startup, during link training. That is also when they agree on the generation and the number of lanes.",
+    "Packets travel on top of the bits. Each has a header with an address, up to a few hundred bytes of data, and a check code. A damaged packet is resent automatically, without the software knowing. In a PC, the main M.2 slot is often wired straight to the processor; the others go through the chipset and share its link."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "One write uses the link several times: the doorbell goes down, the read of the command goes up and comes back down, the 4 KiB arrive in 8 to 32 packets, and the answer leaves. The data alone takes up the link for about 0.5 µs of the 10 to 20 µs total.",
+   "avoid": "Doubling the link's speed does not double everyday speed. It sets the ceiling for large sequential transfers; a small isolated read mostly waits for the flash. A slot wired with two lanes, or limited to an older generation, pulls the SSD down to its own limit.",
+   "inside": [
+    "Four lanes, two pairs per lane",
+    "Serialisers and deserialisers at both ends",
+    "Signal equalisation",
+    "Link training",
+    "Packets with header and error check",
+    "Link sleep states, such as L1.2"
+   ],
+   "numbers": [
+    {
+     "k": "Raw ×4 throughput each way",
+     "v": "≈ 3.9 GB/s (3.0), ≈ 7.9 GB/s (4.0), ≈ 15.8 GB/s (5.0)"
+    },
+    {
+     "k": "Rate per lane in 4.0",
+     "v": "16 GT/s, 128b/130b encoding"
+    },
+    {
+     "k": "Measured throughput in 4.0 ×4",
+     "v": "≈ 7 to 7.5 GB/s in sequential reads"
+    },
+    {
+     "k": "Time for 4 KiB in 4.0 ×4",
+     "v": "≈ 0.5 µs"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "dma",
+    "nvme",
+    "controller",
+    "doorbell"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/cpu:io",
+    "hardware/motherboard:pcie-link",
+    "hardware/motherboard:serdes"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 Pro and WD Black SN850X: PCIe 4.0 ×4",
+    "Samsung 9100 Pro and Crucial T705: PCIe 5.0 ×4, ≈ 14 to 15 GB/s reading",
+    "Linux: `lspci -vv` shows the negotiated speed and width, on the `LnkSta` line"
+   ],
+   "myth": "\"A PCIe 5.0 SSD makes the PC boot twice as fast\" → booting is a string of small reads and computation. The gap with a good PCIe 4.0 or even 3.0 SSD is small there.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\"",
+    "Mike Jackson and Ravi Budruk, \"PCI Express Technology\", MindShare",
+    "Neugebauer et al., \"Understanding PCIe performance for end host networking\", SIGCOMM 2018"
+   ]
   },
   {
    "id": "dma",
    "family": "protocol",
    "name": "Direct transfer (DMA)",
-   "line": "This card is being written.",
+   "line": "How the SSD reads and writes the PC's RAM by itself, without the processor copying a single byte.",
    "what": [
-    "This card is being written."
+    "The simplest way would be for the processor to read the data from RAM and send it to the drive, word by word. At several gigabytes per second, it would do nothing else. With direct access, it only hands over an address; a circuit in the controller does the transfer.",
+    "The NVMe command holds that address, as pointers to 4 KiB memory pages. Two fit in the command; beyond that, the second points to a list. For a write, the SSD's engine sends read requests over PCI Express. The processor's memory controller serves them, and the data comes back in several packets, each tagged with the number of its request. The engine puts them back in order in its buffer. For a read from the drive, the direction flips: the SSD writes into RAM.",
+    "Two guards surround this mechanism. Cache coherence ensures, on a PC, that the SSD sees the latest version of the data even if it is still in a processor cache. The IOMMU translates the addresses the SSD uses and refuses those it has not been granted. During the transfer the system must also keep the page where it is: it pins it."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The controller asks for the 4 KiB at the given address and receives them in 8 to 32 packets of 128 to 512 bytes. A buffer aligned on a page needs only one pointer. Meanwhile, the core is running something else.",
+   "avoid": "A device that reads RAM unchecked can read all of it: attacks through external ports have shown this, which is why the IOMMU matters. For very small transfers, setting up the access and handling the interrupt cost more than the copy itself.",
+   "inside": [
+    "Transfer engine in the controller",
+    "Page pointers in the command",
+    "Read requests and data packets",
+    "IOMMU, on the processor side",
+    "Pinned RAM pages",
+    "Coherence with the caches"
+   ],
+   "numbers": [
+    {
+     "k": "Packets for 4 KiB",
+     "v": "8 to 32, of 512 to 128 bytes"
+    },
+    {
+     "k": "Round trip to RAM",
+     "v": "≈ 0.5 to 1 µs"
+    },
+    {
+     "k": "Header and checks per packet",
+     "v": "≈ 20 to 30 bytes"
+    },
+    {
+     "k": "Pointers in a command",
+     "v": "2, then a list"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "write-buffer",
+    "nvme",
+    "queues",
+    "host-memory-buffer",
+    "controller"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware:ram",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Linux: the `dma_map` API prepares addresses for the device",
+    "Intel VT-d and AMD-Vi: the IOMMUs in PCs",
+    "NVIDIA GPUDirect Storage: the SSD exchanges data directly with the graphics card's memory",
+    "Network cards and graphics cards: the same mechanism"
+   ],
+   "myth": "\"Copying a large file keeps the processor busy\" → the transfer with the SSD hardly does. The visible work comes from the file system, encryption, antivirus and copies between program and kernel.",
+   "further": [
+    "Corbet, Rubini and Kroah-Hartman, \"Linux Device Drivers\", chapter on memory mapping and DMA",
+    "NVM Express, \"NVM Express Base Specification\", section on PRPs and SGLs",
+    "Neugebauer et al., \"Understanding PCIe performance for end host networking\", SIGCOMM 2018"
+   ]
   },
   {
    "id": "host-memory-buffer",
    "family": "protocol",
    "name": "Memory borrowed from the host",
-   "line": "This card is being written.",
+   "line": "A small piece of the PC's RAM lent to the SSD, which keeps part of its table there when it has no DRAM of its own.",
    "what": [
-    "This card is being written."
+    "Removing the DRAM chip lowers the price of an SSD, but leaves the mapping table homeless: the controller's SRAM holds only a small part of it. In 2014, NVMe 1.2 added a way out: the SSD can ask the computer for memory.",
+    "When it identifies itself, the drive states a preferred size and a minimum size. The driver sets aside pieces of RAM, gives their addresses to the controller and allows it to use them. From then on the area belongs to the SSD: it reads and writes there by direct access, across PCI Express, without telling the processor. The system can take it back, for instance before going to sleep, as long as it asks first.",
+    "The area is small next to the full table. At 4 bytes per 4 KiB block, 64 MB describe about 64 GB of data. That is enough for what is actively used on a PC. So the firmware keeps the most recent pieces of table there, like a cache, and goes back to flash for the rest. It cannot trust the area fully: the contents vanish with the power, and the firmware usually adds a way to detect corruption."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our SSD has its own DRAM and does not need this. On a DRAM-less model, the table entry for the 4 KiB would be changed in the PC's RAM, at the cost of a PCI Express round trip of about a microsecond.",
+   "avoid": "As soon as accesses spread over more data than the area describes, each command may need an extra flash read. The help also disappears in most USB enclosures, whose bridge cannot lend the PC's RAM.",
+   "inside": [
+    "Preferred and minimum sizes reported",
+    "Pieces of RAM set aside by the driver",
+    "List of addresses given to the controller",
+    "Recent pieces of the table",
+    "Integrity check by the firmware"
+   ],
+   "numbers": [
+    {
+     "k": "Usual size",
+     "v": "≈ 32 to 64 MB, up to ≈ 200 MB on some models"
+    },
+    {
+     "k": "Data described by 64 MB",
+     "v": "≈ 64 GB"
+    },
+    {
+     "k": "Access from the SSD",
+     "v": "≈ 0.5 to 1 µs, against ≈ 0.1 µs for local DRAM"
+    },
+    {
+     "k": "Default limit on Linux",
+     "v": "128 MB per SSD"
+    }
+   ],
+   "links": [
+    "dram-cache",
+    "mapping-table",
+    "dma",
+    "pcie-link",
+    "nvme",
+    "firmware"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware:dma"
+   ],
+   "layers": [
+    "memory",
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "WD Black SN770 and WD Blue SN580: DRAM-less PCIe 4.0 SSDs",
+    "Samsung 990 EVO Plus: a DRAM-less SSD",
+    "Linux: the `max_host_mem_size_mb` parameter of the `nvme` module",
+    "Windows 11 24H2: by agreeing to lend ≈ 200 MB, it exposed a firmware flaw in several WD SSDs, fixed by an update"
+   ],
+   "myth": "\"An SSD without DRAM is always bad\" → with borrowed RAM, good models nearly match the others in everyday use. The gap shows on large databases or widely scattered accesses.",
+   "further": [
+    "NVM Express, \"NVM Express Base Specification\", Host Memory Buffer section",
+    "Gupta et al., \"DFTL\", ASPLOS 2009, on keeping only part of the table in memory",
+    "Linux source code, `drivers/nvme/host/pci.c`"
+   ]
   },
   {
    "id": "trim",
    "family": "protocol",
    "name": "TRIM",
-   "line": "This card is being written.",
+   "line": "The message by which the system tells the SSD: these blocks are no longer used, no need to keep them.",
    "what": [
-    "This card is being written."
+    "Deleting a file barely touches the drive. The file system notes in its own tables that the space is free, and stops there. The SSD, which sees only numbered blocks, still believes the data matters. It copies it again at every clean-up, for nothing.",
+    "TRIM fills that gap. The name comes from the SATA world; in NVMe it is the `Dataset Management` command with the deallocate option. It carries a list of ranges, each with a starting block and a length. The firmware removes those blocks from the mapping table and marks their pages stale. Nothing is erased on the spot: the space comes back when garbage collection gets there, with fewer valid pages to move.",
+    "The system can send it at every deletion or in batches. Many Linux distributions run `fstrim` once a week; Windows sends it on deletion and runs a full pass during scheduled drive optimisation. The effect shows mostly over time: more free pages, fewer copies, steadier write speed and slower wear."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The old version of our document, replaced at the same address, is already stale without TRIM: the new write is enough to say so. TRIM is for deleted files, or for when the editor writes a new file and then removes the old one.",
+   "avoid": "Deleted data soon becomes unrecoverable, which comes as a surprise after erasing a file by mistake. Conversely, this is no secure erase: copies can linger in the flash for a while. On an encrypted drive, TRIM reveals which blocks are empty, and some tools disable it for that reason. It also has to get through every layer, RAID and USB enclosures included.",
+   "inside": [
+    "List of block ranges",
+    "Entries removed from the table",
+    "Pages marked stale",
+    "Sent at once or in batches",
+    "Space recovered later, by garbage collection"
+   ],
+   "numbers": [
+    {
+     "k": "Ranges per NVMe command",
+     "v": "up to 256, 16 bytes each"
+    },
+    {
+     "k": "How often `fstrim` runs on many Linux distributions",
+     "v": "once a week"
+    },
+    {
+     "k": "Table freed per 1 GB deleted",
+     "v": "≈ 1 MB of entries"
+    },
+    {
+     "k": "Arrival in operating systems",
+     "v": "≈ 2008 to 2011 (Linux, Windows 7, macOS)"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "mapping-table",
+    "write-amplification",
+    "over-provisioning",
+    "nvme",
+    "block"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "os",
+    "firmware",
+    "security"
+   ],
+   "examples": [
+    "Linux: `fstrim`, or the `discard` mount option",
+    "Windows: \"Optimize Drives\" and `fsutil behavior query DisableDeleteNotify`",
+    "LUKS and `cryptsetup`: TRIM blocked by default, allowed with `--allow-discards`",
+    "Equivalents: `UNMAP` in SCSI, `Discard` for eMMC"
+   ],
+   "myth": "\"TRIM erases the data\" → it declares it useless. Physical erasure comes later. To wipe an SSD before giving it away, use a `Sanitize` or `Format` command, or an encrypted drive whose key you destroy.",
+   "further": [
+    "NVM Express, \"NVM Command Set Specification\", Dataset Management command",
+    "Arpaci-Dusseau, \"Operating Systems: Three Easy Pieces\", chapter on SSDs",
+    "`fstrim(8)` manual page"
+   ]
   },
   {
    "id": "controller",
    "family": "controller",
    "name": "Controller",
-   "line": "This card is being written.",
+   "line": "The chip that runs the SSD: a complete small computer, placed between the PC and the flash.",
    "what": [
-    "This card is being written."
+    "Seen from the computer, it answers simple commands: read, write, flush. Seen from the flash, it drives dozens of planes that are written by page, erased by block and regularly get things wrong. Its whole job is to hide the second world from the first.",
+    "Inside, two paths run side by side. The data path is made of hard-wired circuits: PCI Express interface, direct access engine, SRAM buffer, AES encryption, LDPC error correction, then a sequencer for each flash channel. Bytes go through it without any program touching them. The decision path belongs to a few processor cores, often Arm Cortex-R cores built to respond within a predictable time, which run the firmware: where to write, what to clean, when to slow down.",
+    "This split comes from simple arithmetic. At one million operations per second, there is one microsecond per command, or about a thousand cycles of a 1 GHz core. That is too little to do everything in software. So the cores share out the tasks, and repetitive gestures, such as looking up a table entry, get their own circuit. The number of channels sets the range: four for budget models, eight for the fastest."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "It reads the command, fetches the 4 KiB, holds them in its buffer, reports success, picks a page for them, encrypts them, adds the error-correcting code and sends them down a channel. The flash only comes in at the very end.",
+   "avoid": "It is a single point of failure: if the controller dies, the flash is intact but almost unreadable, because the data is scattered, scrambled and often encrypted. It is also the chip that runs hottest.",
+   "inside": [
+    "PCI Express interface and NVMe logic",
+    "Processor cores for the firmware",
+    "Internal SRAM and DRAM controller",
+    "AES and LDPC engines",
+    "One sequencer per flash channel",
+    "Boot ROM and temperature sensor"
+   ],
+   "numbers": [
+    {
+     "k": "Flash channels",
+     "v": "4 or 8 in consumer drives, up to 16 in servers"
+    },
+    {
+     "k": "Main cores",
+     "v": "≈ 1 to 5, around 1 GHz"
+    },
+    {
+     "k": "Process",
+     "v": "≈ 12 nm (2021 to 2023), ≈ 5 to 8 nm for the most recent"
+    },
+    {
+     "k": "Time per command at 1 million operations per second",
+     "v": "1 µs"
+    }
+   ],
+   "links": [
+    "firmware",
+    "flash-interface",
+    "ecc-engine",
+    "write-buffer",
+    "encryption",
+    "dram-cache"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:soc",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "logic"
+   ],
+   "examples": [
+    "Phison PS5026-E26: PCIe 5.0, 8 channels, two Cortex-R5 cores and in-house coprocessors, made in 12 nm",
+    "Silicon Motion SM2508: PCIe 5.0, 8 channels, made in 6 nm",
+    "Samsung: in-house controller of the 990 Pro",
+    "InnoGrit and Maxio: controllers found in many other brands' SSDs"
+   ],
+   "myth": "\"Two SSDs with the same flash are equal\" → the controller and its firmware decide the speed once the cache is full, the consistency and the power draw. With identical flash, the gaps can be large.",
+   "further": [
+    "Rino Micheloni et al., \"Inside Solid State Drives (SSDs)\", Springer",
+    "Tavakkol et al., \"MQSim: A Framework for Enabling Realistic Studies of Modern Multi-Queue SSD Devices\", FAST 2018",
+    "Cosmos+ OpenSSD, an open controller for research"
+   ]
   },
   {
    "id": "firmware",
    "family": "controller",
    "name": "SSD firmware",
-   "line": "This card is being written.",
+   "line": "The program that runs inside the SSD, invisible from the computer, and makes all the decisions.",
    "what": [
-    "This card is being written."
+    "This software has no screen and no files. It is written for one specific controller and flash, and runs on the chip's few cores, usually with a small real-time kernel or a plain event loop. Each core has a role: talking to the PC, managing the mapping table, driving the flash channels.",
+    "At startup, a small program etched into the chip loads the firmware from the NAND flash or a small separate chip, and checks its signature. The firmware then finds its last save point, rereads the journal and rebuilds whatever is missing from the table. After that, two kinds of work alternate. In the foreground, the PC's commands. In the background, all the upkeep: garbage collection, wear leveling, emptying the SLC cache, rereading pages that are degrading.",
+    "The hard part is doing the second job without disturbing the first. The firmware also carries settings specific to the flash: read voltages to try when a page reads back badly, pulse shapes suited to the age of the block. These recipes are the maker's secret, and explain why the same hardware can behave differently after an update."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "It decides where the 4 KiB go, when they leave the buffer and which other data they are grouped with. None of this gets back to the PC, which already has its answer.",
+   "avoid": "A flaw here can make the drive inaccessible all at once, with the flash in perfect condition. An update normally keeps the data, but a power cut at the wrong moment is still a risk, so make a backup. And since the code is closed, neither its choices nor its encryption can be checked.",
+   "inside": [
+    "Boot program and signature check",
+    "NVMe command handling",
+    "Translation layer",
+    "Background upkeep tasks",
+    "Flash read and write settings",
+    "Health log"
+   ],
+   "numbers": [
+    {
+     "k": "Firmware slots allowed by NVMe",
+     "v": "1 to 7"
+    },
+    {
+     "k": "Cores running it",
+     "v": "≈ 1 to 5, around 1 GHz"
+    },
+    {
+     "k": "Budget per command at 1 million operations per second",
+     "v": "≈ 1,000 cycles of a 1 GHz core"
+    },
+    {
+     "k": "Size of the NVMe health log",
+     "v": "512 bytes"
+    }
+   ],
+   "links": [
+    "controller",
+    "ftl",
+    "garbage-collection",
+    "wear-leveling",
+    "thermal",
+    "power-loss-protection"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "firmware",
+    "security"
+   ],
+   "examples": [
+    "Linux: `fwupd` and `nvme fw-download` install updates",
+    "Samsung Magician and Crucial Storage Executive: makers' tools on Windows",
+    "HPE, 2019: some SAS SSDs failed after 32,768 hours of operation, fixed by an update",
+    "Crucial m4, 2012: hangs after ≈ 5,184 hours, fixed the same way"
+   ],
+   "myth": "\"SSDs die because their cells wear out\" → in everyday use, the write limit is rarely reached. Sudden failures come more often from the firmware, the controller or the power supply.",
+   "further": [
+    "Arpaci-Dusseau, \"Operating Systems: Three Easy Pieces\", chapter on SSDs",
+    "Meijer and van Gastel, \"Self-encrypting deception: weaknesses in the encryption of solid state drives (SSDs)\", IEEE S&P 2019",
+    "NVM Express, \"NVM Express Base Specification\", section on firmware updates"
+   ]
   },
   {
    "id": "write-buffer",
    "family": "controller",
    "name": "Write buffer",
-   "line": "This card is being written.",
+   "line": "A small, very fast memory inside the controller where data waits briefly before leaving for the flash.",
    "what": [
-    "This card is being written."
+    "The buffer is SRAM, made on the same chip as the controller. It is divided into slots, often 4 KiB each. When a write command arrives, the controller reserves a slot, has the DMA engine drop the data into it, and records which logical address it belongs to.",
+    "It does two jobs. The first is to answer quickly: data is received in a few microseconds, while the flash needs a hundred to a thousand. The second is to group: flash is written in 16 KiB pages, often on four planes at once. The controller therefore waits until it has enough 4 KiB pieces to fill a complete operation: sixteen for four planes in SLC mode, forty-eight in TLC.",
+    "A slot is released only once its data is safe in the flash, or at least handed to a die that holds it in its registers. Until then, a read of the same address is served from the buffer, otherwise the PC would get the old version. If writes arrive faster than the flash can absorb them, the buffer fills up and new commands wait their turn: the speed seen by the PC becomes that of the flash."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "This is the first stop for our 4 KiB. As soon as they are here, the PC is told the write is done, after about 10 to 20 µs. A `Flush` then forces the SSD to empty this buffer into the flash before answering.",
+   "avoid": "Without backup capacitors, a power cut wipes the buffer. Data that was acknowledged but not yet flushed is lost, which is why `fsync` matters so much to a database. Flushing often is expensive: each `Flush` can force a half-empty page to be written.",
+   "inside": [
+    "SRAM blocks divided into slots",
+    "List of free and occupied slots",
+    "Index by logical address, to serve reads of fresh data",
+    "Logic that groups pieces into full pages",
+    "Parity or ECC protecting the SRAM itself"
+   ],
+   "numbers": [
+    {
+     "k": "Size on a consumer SSD",
+     "v": "a few hundred KiB to a few MiB"
+    },
+    {
+     "k": "Answer to a single 4 KiB write",
+     "v": "≈ 10 to 20 µs seen from the PC"
+    },
+    {
+     "k": "Time to fill 1 MiB at 5 GB/s",
+     "v": "≈ 0.2 ms"
+    },
+    {
+     "k": "Answer to a `Flush`",
+     "v": "tens of µs with capacitors, often ≈ 1 ms or more without"
+    }
+   ],
+   "links": [
+    "controller",
+    "dma",
+    "slc-cache",
+    "power-loss-protection",
+    "queues",
+    "page-register"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "NVMe `Flush` command and FUA bit: two ways to demand a durable write",
+    "`fsync` on Linux, `FlushFileBuffers` on Windows: the calls that end up as a `Flush`",
+    "Micron 7450 and Samsung PM9A3: server SSDs whose buffer is protected by capacitors"
+   ],
+   "myth": "\"An SSD's cache is its DRAM chip\" → on many models the DRAM mostly holds the mapping table; written data goes through the controller's SRAM, then through the SLC area of the flash.",
+   "further": [
+    "\"NVM Express Base\" specification, Flush command and volatile write cache",
+    "Zheng et al., \"Understanding the Robustness of SSDs under Power Fault\" (USENIX FAST, 2013)",
+    "Arpaci-Dusseau, \"Operating Systems: Three Easy Pieces\", chapter on SSDs"
+   ]
   },
   {
    "id": "encryption",
    "family": "controller",
    "name": "Hardware encryption",
-   "line": "This card is being written.",
+   "line": "A circuit that encrypts everything going to the flash and decrypts everything coming back, with no work for the PC.",
    "what": [
-    "This card is being written."
+    "The AES block sits on the data path, between the buffer and the error-correcting code. AES transforms 16-byte blocks through 14 rounds of substitutions, permutations and mixing with a 256-bit key. In hardware the rounds are laid out like an assembly line, so a new block enters on every cycle. At 500 MHz a single line already handles 8 GB/s, enough to keep up with a PCIe 4.0 ×4 link.",
+    "The usual mode for storage is XTS. It mixes the sector's logical address into the calculation, so two sectors with the same content give different results. The size stays the same: 4 KiB of plain data become 4 KiB of encrypted data. XTS hides the content, but on its own it does not detect tampering.",
+    "The key that encrypts the data is drawn at random inside the SSD and never leaves it. The user's password only protects that key, so the password can change without rewriting anything. The key can also be destroyed: the entire content becomes unreadable at once, including old copies left behind in stale blocks. The TCG Opal standard defines how the PC locks and unlocks ranges of the drive."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB pass through this circuit in less than a microsecond, just before getting their error-correcting code. The logical address the PC asked for goes into the calculation.",
+   "avoid": "If no password is set, the SSD decrypts for whoever plugs it in: the encryption is there, but it protects nothing. The user also has to trust the firmware. In 2018, researchers at Radboud University showed that several models could be unlocked without the password. Since 2019, BitLocker encrypts in software by default.",
+   "inside": [
+    "AES pipeline, one stage per round",
+    "XTS mask computed from the logical address",
+    "Random number generator",
+    "Data key, itself stored encrypted",
+    "Key registers, one per lockable range"
+   ],
+   "numbers": [
+    {
+     "k": "Common AES key size",
+     "v": "256 bits, meaning 14 rounds"
+    },
+    {
+     "k": "Unit of calculation",
+     "v": "16 bytes, so 256 blocks for 4 KiB"
+    },
+    {
+     "k": "Speed to keep up with",
+     "v": "≈ 7 GB/s on PCIe 4.0 ×4, ≈ 14 GB/s on PCIe 5.0 ×4"
+    },
+    {
+     "k": "Erasing by destroying the key",
+     "v": "a few seconds at most, whatever the capacity"
+    }
+   ],
+   "links": [
+    "controller",
+    "ecc-engine",
+    "firmware",
+    "write-buffer",
+    "dma"
+   ],
+   "xref": [
+    "hardware:tpm",
+    "hardware:ssd"
+   ],
+   "layers": [
+    "security",
+    "logic"
+   ],
+   "examples": [
+    "Samsung 990 Pro: 256-bit AES and TCG Opal",
+    "Crucial MX500: a SATA SSD that supports Opal",
+    "`sedutil-cli`: an open-source tool to manage an Opal drive",
+    "NVMe `Format` command with cryptographic erase"
+   ],
+   "myth": "\"An SSD with hardware encryption protects my files\" → only if a password or a security chip guards the key; as shipped, it unlocks itself.",
+   "further": [
+    "Meijer and van Gastel, \"Self-Encrypting Deception: Weaknesses in the Encryption of Solid State Drives\" (IEEE S&P, 2019)",
+    "NIST SP 800-38E, XTS-AES mode for storage devices",
+    "Trusted Computing Group, Opal SSC specification"
+   ]
   },
   {
    "id": "ecc-engine",
    "family": "controller",
    "name": "Error correction",
-   "line": "This card is being written.",
+   "line": "The circuit that adds check bytes on a write, then uses them on a read to recover the bits the flash got wrong.",
    "what": [
-    "This card is being written."
+    "On a write, the engine takes a chunk of data, often 4 KiB, and computes a few hundred bytes of parity. With an LDPC code, each parity bit is chosen so that a small group of bits has an even sum. Thousands of these groups overlap, and each bit belongs to several of them. Data and parity travel together into the page, which has extra room set aside for this.",
+    "On a read, the decoder recomputes all those sums. One wrong bit breaks several of them. The decoder works in rounds: groups point at suspicious bits, bits revise their value, and the process repeats until every sum is right. This first attempt, called \"hard\" decoding, uses only 0s and 1s and takes just a few microseconds.",
+    "If it fails, the controller reads the page again with shifted read voltages. By combining several reads, it learns which bits sat close to the border between two levels and are therefore unreliable. This \"soft\" decoding recovers far more errors, but each extra read adds tens of microseconds. As a last resort, many SSDs keep parity spread over several dies, like an internal RAID, which lets them rebuild a whole page."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Here our 4 KiB gain about 10% more bytes before leaving on a channel. Months later, when the document is read back, those bytes will fix the few wrong bits among its 32,768.",
+   "avoid": "Correction has a sharp limit: past a certain error rate, the decoder no longer converges and the page is lost, unless there is parity across dies. Before that point, repeated reads slow the SSD down, especially on old data or worn flash.",
+   "inside": [
+    "LDPC encoder, on the write path",
+    "Hard decoder, fast, tried first",
+    "Soft decoder, fed by several reads",
+    "Scrambler that makes the bits pseudo-random before writing",
+    "CRC check to confirm the result",
+    "Parity calculation across dies"
+   ],
+   "numbers": [
+    {
+     "k": "Bytes added",
+     "v": "≈ 10% on recent TLC"
+    },
+    {
+     "k": "Raw error rate in TLC",
+     "v": "≈ 1 bit in 10,000 in good condition, up to ≈ 1 in 100 at end of life"
+    },
+    {
+     "k": "Extra read",
+     "v": "≈ 40 to 100 µs each"
+    },
+    {
+     "k": "Target for uncorrected errors",
+     "v": "fewer than 1 per 10¹⁵ bits read on a consumer SSD, 10¹⁶ on servers (JEDEC JESD218 standard)"
+    }
+   ],
+   "links": [
+    "controller",
+    "threshold-voltage",
+    "retention",
+    "bits-per-cell",
+    "page",
+    "flash-interface"
+   ],
+   "xref": [
+    "hardware/ram:ecc-dimm",
+    "hardware/ram:on-die-ecc",
+    "hardware/nic:fec"
+   ],
+   "layers": [
+    "logic",
+    "memory"
+   ],
+   "examples": [
+    "LDPC: the norm on current controllers from Phison, Silicon Motion and Samsung",
+    "BCH: the simpler code of early-2010s SSDs",
+    "Micron RAIN: parity spread across the flash dies",
+    "\"Media and Data Integrity Errors\" counter in the NVMe SMART log"
+   ],
+   "myth": "\"Good memory makes no errors\" → all TLC flash makes them constantly; a good SSD is one that fixes them without anyone noticing.",
+   "further": [
+    "Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (Proceedings of the IEEE, 2017)",
+    "Zhao et al., \"LDPC-in-SSD: Making Advanced Error Correction Codes Work Effectively in Solid State Drives\" (USENIX FAST, 2013)",
+    "Robert Gallager, \"Low-Density Parity-Check Codes\" (1963)"
+   ]
   },
   {
    "id": "flash-interface",
    "family": "controller",
    "name": "Flash channels",
-   "line": "This card is being written.",
+   "line": "The parallel links, independent of one another, over which the controller exchanges commands and data with the flash dies.",
    "what": [
-    "This card is being written."
+    "A channel has 8 data wires, a timing signal that travels with them (DQS) and a few control wires. Commands, addresses and data take turns on the same 8 wires; separate signals tell the die which is which. On each edge of the timing signal, one byte goes across.",
+    "Several dies share a channel. A select wire per die, or an address, picks the one that listens. A write goes like this: the controller sends command `80h`, the address, the 16 KiB of the page, then `10h` to start programming. The die reports itself busy and releases the wires. The controller turns to the next die, and comes back later to read a status byte and check that all went well.",
+    "The controller has one sequencer per channel, a small programmable circuit that chains these steps and decides their order. At several gigatransfers per second, the eight wires do not all have the same delay. At start-up the controller measures the differences and compensates for them wire by wire, as is done for DRAM. There are two closely related families of standards: ONFI, backed by Micron among others, and Toggle, from Samsung and Kioxia."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Once grouped with other writes, our 4 KiB go down just one of these channels, in about 1 to 4 µs. The die will then take ≈ 0.1 ms to program them, and the channel serves other dies in the meantime.",
+   "avoid": "The more dies hang on a channel, the more the signal degrades, which sometimes forces a lower speed. Conversely, a small-capacity SSD has too few dies to keep all its channels busy: it writes more slowly than the same model at 2 TB.",
+   "inside": [
+    "8 data wires per channel",
+    "DQS timing signal, as a differential pair",
+    "Control and die-select wires",
+    "One command sequencer per channel",
+    "Transmit and receive circuits, calibrated at start-up",
+    "Delay lines adjustable wire by wire"
+   ],
+   "numbers": [
+    {
+     "k": "Number of channels",
+     "v": "4 or 8 on a consumer SSD, often 16 on servers"
+    },
+    {
+     "k": "Speed per channel",
+     "v": "≈ 1 to 3.6 GB/s (ONFI 5.1: 3,600 MT/s)"
+    },
+    {
+     "k": "Transfer of a 16 KiB page",
+     "v": "≈ 5 µs at 3.6 GB/s, ≈ 14 µs at 1.2 GB/s"
+    },
+    {
+     "k": "Signal voltage",
+     "v": "≈ 1.2 V"
+    }
+   ],
+   "links": [
+    "controller",
+    "nand-package",
+    "nand-die",
+    "page-register",
+    "ecc-engine"
+   ],
+   "xref": [
+    "hardware/ram:data-bus",
+    "hardware/ram:strobe",
+    "hardware/ram:training"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Phison E26: 8 channels, PCIe 5.0 SSDs",
+    "Silicon Motion SM2508: 8 channels at 3,600 MT/s",
+    "Phison E31T: 4 channels, PCIe 5.0 SSDs without DRAM",
+    "Micron flash with ONFI, Samsung and Kioxia flash with Toggle"
+   ],
+   "myth": "\"An SSD is fast because flash is fast\" → a single die writes ≈ 150 to 300 MB/s in TLC; the gigabytes per second come from channels and dies working together.",
+   "further": [
+    "\"Open NAND Flash Interface\" specification (ONFI 5.1)",
+    "JEDEC JESD230, \"NAND Flash Interface Interoperability\"",
+    "Agrawal et al., \"Design Tradeoffs for SSD Performance\" (USENIX ATC, 2008)"
+   ]
   },
   {
    "id": "ftl",
    "family": "ftl",
    "name": "Translation layer (FTL)",
-   "line": "This card is being written.",
+   "line": "The SSD software that lets the PC believe it is talking to a plain disk, when flash can neither rewrite in place nor erase a small piece.",
    "what": [
-    "This card is being written."
+    "The operating system sees a row of numbered sectors that it can rewrite at will. Flash has other rules: it is written in pages, in order, inside an erased block, and it is erased in whole blocks. The FTL translates between the two. On each write it picks a free page and records that this logical address now lives there.",
+    "It keeps a few blocks \"open\", one per die and per plane, often joined into a superblock that spans all the dies. Data is appended one piece after another, as in a log, and so benefits from the parallelism. When a superblock is full, the FTL closes it and opens another. It can keep several open to separate data: what comes from the PC, what garbage collection moves, and its own table.",
+    "Everything else follows from that choice. Old versions stay where they were, so garbage collection is needed. Some blocks would be used more than others, so wear has to be spread. The table lives in DRAM, so it must be saved to flash regularly. After a power cut, the FTL reloads the last copy of the table, then reads the pages written since: each one carries, in its spare area, the logical address of its data."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The FTL receives \"write at this address\" and decides where our 4 KiB will really go: the next free page of a block opened in SLC mode. The old version of the document stays in the flash, marked stale.",
+   "avoid": "This hidden work can come at a bad moment: a read may wait behind an erase, and latency becomes uneven. An FTL bug can make the whole drive unreadable even though the flash is intact. And the host knows nothing of these moves, so it cannot help.",
+   "inside": [
+    "Translation of logical addresses to physical ones",
+    "Page allocation in the open blocks",
+    "Garbage collection and wear leveling",
+    "Bad block management",
+    "Table backup and recovery after a power cut"
+   ],
+   "numbers": [
+    {
+     "k": "Translation unit",
+     "v": "usually 4 KiB, 16 KiB or more on some very large SSDs"
+    },
+    {
+     "k": "Entries for 1 TB",
+     "v": "≈ 244 million"
+    },
+    {
+     "k": "Recovery after a power cut",
+     "v": "under a second to a few seconds, sometimes more"
+    }
+   ],
+   "links": [
+    "mapping-table",
+    "garbage-collection",
+    "wear-leveling",
+    "firmware",
+    "block",
+    "trim"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "The FTL in Samsung, Phison or Silicon Motion firmware: all proprietary",
+    "NVMe ZNS: the host writes in large zones and the FTL becomes much simpler",
+    "NVMe FDP: the host says which data to keep together",
+    "UBI and UBIFS on Linux: the same job, done by the system on bare flash"
+   ],
+   "myth": "\"Overwriting a file erases the old version\" → on an SSD the new version goes elsewhere; the old one stays in the flash until its block is erased, invisible to the PC.",
+   "further": [
+    "Arpaci-Dusseau, \"Operating Systems: Three Easy Pieces\", chapter \"Flash-based SSDs\"",
+    "Gupta, Kim and Urgaonkar, \"DFTL: A Flash Translation Layer Employing Demand-based Selective Caching of Page-level Address Mappings\" (ASPLOS, 2009)",
+    "Emmanuel Goossaert, \"Coding for SSDs\" (2014)"
+   ]
   },
   {
    "id": "mapping-table",
    "family": "ftl",
    "name": "Mapping table",
-   "line": "This card is being written.",
+   "line": "The big directory that says, for every 4 KiB piece of the drive, which flash page it really sits in.",
    "what": [
-    "This card is being written."
+    "The most common form is a plain array. The number of the 4 KiB piece is the index, and the entry holds a physical address: channel, die, plane, block, page, position in the page. There is nothing to search for: one memory read is enough. With 4 bytes per entry and one entry per 4 KiB, the table weighs a thousandth of the capacity.",
+    "A write replaces the content of an entry; a TRIM empties it. The parts of the table that changed are copied to flash piece by piece, along with a small journal of the latest changes. In the other direction, each flash page keeps the logical address of what it holds. Garbage collection uses it to check whether a page is still valid: does the table entry still point to it?",
+    "Without DRAM, the full table stays in flash and the controller keeps only part of it, in SRAM and in memory borrowed from the PC. A missing entry then costs one extra flash read. Since a PC's accesses often concentrate on a few tens of gigabytes, this usually goes unnoticed. The idea is the same as a processor's TLB, which keeps recent translations at hand."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Writing our 4 KiB changes a single 4-byte entry: it pointed to the old page, now it points to the new one. That change is what makes the new document visible.",
+   "avoid": "The table grows with capacity: 16 TB need ≈ 16 GB of DRAM. Some very large SSDs therefore track units of 16 KiB, and a 4 KiB write forces them to read and rewrite all 16 KiB. Losing the table with no way to rebuild it amounts to losing the drive.",
+   "inside": [
+    "Array indexed by logical address",
+    "4-byte physical address per entry",
+    "Copy in flash, updated piece by piece",
+    "Journal of recent changes",
+    "Logical address recorded in each flash page",
+    "Count of valid pages per block"
+   ],
+   "numbers": [
+    {
+     "k": "Entry size",
+     "v": "≈ 4 bytes per 4 KiB"
+    },
+    {
+     "k": "Full table for 1 TB",
+     "v": "≈ 1 GB"
+    },
+    {
+     "k": "Reach of 64 MiB of table",
+     "v": "≈ 64 GiB of data"
+    },
+    {
+     "k": "Lookup",
+     "v": "≈ 0.1 µs in DRAM, ≈ 40 to 100 µs if flash must be read"
+    }
+   ],
+   "links": [
+    "ftl",
+    "dram-cache",
+    "host-memory-buffer",
+    "trim",
+    "garbage-collection",
+    "page"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "Samsung 990 Pro 1 TB: 1 GB of LPDDR4",
+    "WD Black SN7100: no DRAM, part of the table kept in the PC's RAM",
+    "Solidigm D5-P5336: units of 16 KiB or more to limit the DRAM"
+   ],
+   "myth": "\"A sector address matches a fixed place in the SSD\" → the same address moves to another page on every write, and can move again later without the PC asking for anything.",
+   "further": [
+    "Gupta, Kim and Urgaonkar, \"DFTL\" (ASPLOS, 2009)",
+    "Tavakkol et al., \"MQSim: A Framework for Enabling Realistic Studies of Modern Multi-Queue SSD Devices\" (USENIX FAST, 2018)",
+    "\"NVM Express Base\" specification, Host Memory Buffer"
+   ]
   },
   {
    "id": "garbage-collection",
    "family": "ftl",
    "name": "Garbage collection",
-   "line": "This card is being written.",
+   "line": "The SSD's background housekeeping: copy out what is still useful in a block, then erase the whole block so it can be used again.",
    "what": [
-    "This card is being written."
+    "Every rewrite leaves a stale page behind. After a while, full blocks hold a mix of valid and dead pages, and almost no erased blocks remain. A dead page cannot be recovered on its own, because an erase applies to the whole block.",
+    "The firmware keeps a count of valid pages per block. When the stock of free blocks falls below a threshold, it picks a victim, usually the one with the fewest valid pages, sometimes also weighing the age of the data. It reads the pages still in use, fixes them with the error-correcting code, rewrites them in an open block, updates the table, then erases the victim. If the chosen block was three-quarters valid, three pages had to be copied to gain one.",
+    "The best time is when the PC asks for nothing: the SSD then prepares free blocks in advance, and empties its SLC area as well. If it is written without pause and nearly full, it has to clean while it answers, and the PC waits for part of that work."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The old version of the document, stale since our write, still occupies its page. One day garbage collection will pick its block, move out the pages still valid and erase it. Our new 4 KiB may be moved the same way, without the PC knowing.",
+   "avoid": "These copies wear the flash and keep the dies busy: on a nearly full drive with random writes, speed can fall to a fraction of what it was when new. An erase in progress delays a read by several milliseconds, unless the die can suspend it.",
+   "inside": [
+    "Count of valid pages per block",
+    "Free-block thresholds that trigger cleaning",
+    "Choice of the victim block",
+    "Copy of valid pages into an open block",
+    "Table update, then erase",
+    "Erase suspend, to let a read through"
+   ],
+   "numbers": [
+    {
+     "k": "Block to reclaim",
+     "v": "≈ 10 to 50 MiB in TLC, times 32 for a superblock over 8 dies of 4 planes"
+    },
+    {
+     "k": "Erasing a block",
+     "v": "a few ms"
+    },
+    {
+     "k": "Cost by share of pages still valid",
+     "v": "50%: 2 bytes written per useful byte; 75%: 4"
+    },
+    {
+     "k": "Effect of a nearly full drive",
+     "v": "sustained random write speed often several times lower"
+    }
+   ],
+   "links": [
+    "block",
+    "write-amplification",
+    "over-provisioning",
+    "trim",
+    "ftl",
+    "slc-cache"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "`fstrim` on Linux, \"Optimize Drives\" on Windows: report useless pages ahead of cleaning",
+    "SNIA steady-state test: measures an SSD once garbage collection is active",
+    "RocksDB and ZenFS on ZNS SSDs: the host does the cleaning instead of the SSD"
+   ],
+   "myth": "\"TRIM erases the data right away\" → it only says the pages are no longer needed; garbage collection will erase their block later.",
+   "further": [
+    "Desnoyers, \"Analytic Modeling of SSD Write Performance\" (SYSTOR, 2012)",
+    "SNIA, \"Solid State Storage Performance Test Specification\"",
+    "Emmanuel Goossaert, \"Coding for SSDs\" (2014)"
+   ]
   },
   {
    "id": "wear-leveling",
    "family": "ftl",
    "name": "Wear leveling",
-   "line": "This card is being written.",
+   "line": "The rule that rotates writes among all the blocks, so the flash ages at the same pace everywhere.",
    "what": [
-    "This card is being written."
+    "A TLC flash block survives on the order of one to three thousand erases. A block erased once a second, to update the same file over and over, would be worn out in under an hour. So the firmware keeps an erase counter per block and uses it to choose.",
+    "Dynamic wear leveling acts at write time: among the free blocks, the firmware takes one of the least worn. That is not enough. A block full of data that never changes, such as system files, is never erased and stays fresh while the others wear out. Static wear leveling deals with this: when the gap between counters grows too large, the firmware moves the idle data to an already tired block and puts the fresh one back into circulation.",
+    "Blocks are not all equal to begin with: some are defective when they leave the factory, others make more errors. Many firmwares therefore also look at the measured error rate, along with the counter. A block that fails an erase or a program operation is retired and replaced by one from the reserve."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB go into a block chosen partly for its low erase count. Save the same document a thousand times, and the thousand versions will pass through different places in the flash.",
+   "avoid": "Moving idle data adds writes, hence a little wear, so the firmware steps in only when the gap justifies it. Leveling makes the drive last longer; it does not raise the total number of erases available.",
+   "inside": [
+    "Erase counter per block",
+    "Choice of the least worn free block",
+    "Relocation of data that never changes",
+    "Error rate tracking per block",
+    "Bad block table"
+   ],
+   "numbers": [
+    {
+     "k": "Erases per block",
+     "v": "≈ 1,000 to 3,000 in TLC, fewer in QLC"
+    },
+    {
+     "k": "Guaranteed writes for 1 TB",
+     "v": "≈ 600 TB, or ≈ 600 times the capacity"
+    },
+    {
+     "k": "Equivalent pace over 5 years",
+     "v": "≈ 330 GB per day"
+    }
+   ],
+   "links": [
+    "endurance",
+    "erase",
+    "block",
+    "ftl",
+    "over-provisioning",
+    "garbage-collection"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware:emmc-sd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "\"Percentage Used\" in the NVMe SMART log: average wear as estimated by the SSD",
+    "`smartctl -a` and `nvme smart-log`: tools to read that value",
+    "UBI on Linux: wear leveling for the bare flash of embedded devices"
+   ],
+   "myth": "\"Temporary files should live elsewhere so they don't wear out one corner of the SSD\" → there is no corner: the firmware already spreads every write over the whole flash.",
+   "further": [
+    "Chang, \"On Efficient Wear Leveling for Large-Scale Flash-Memory Storage Systems\" (ACM SAC, 2007)",
+    "Micheloni, Marelli and Eshghi, \"Inside Solid State Drives (SSDs)\" (Springer)",
+    "Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (2017)"
+   ]
   },
   {
    "id": "over-provisioning",
    "family": "ftl",
    "name": "Over-provisioning",
-   "line": "This card is being written.",
+   "line": "The share of flash that the SSD keeps for itself and the PC never sees, so that it always has room to work.",
    "what": [
-    "This card is being written."
+    "An SSD contains more flash than it advertises. Part of the gap comes from units. Eight 1 Tbit dies make 1,024 GiB, or about 1,100 GB, while the label says 1,000 GB: nearly 10% is left over. Makers of server SSDs often set aside more.",
+    "This space has several uses: erased blocks ready to take writes, replacements for bad blocks, room for the table, the firmware and sometimes parity across dies. Yet no particular block is reserved for good. The reserve is an amount, and the blocks that make it up keep changing as garbage collection runs.",
+    "Its main effect is to make cleaning cheaper. With more room, blocks have time to lose their valid pages before being picked, so there is less to copy. Space the user leaves free plays the same part, provided TRIM has reported the useless pages."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When our 4 KiB arrive, an erased page is needed at once. The reserve guarantees that one exists, even if the PC believes the drive is full.",
+   "avoid": "Every percent set aside is flash that is paid for and invisible. Beyond about 30%, the gain shrinks quickly. For desktop use, leaving some free space and keeping TRIM on is enough.",
+   "inside": [
+    "Gap between raw and advertised capacity",
+    "Erased blocks, ready to write",
+    "Replacement blocks",
+    "Firmware and table areas",
+    "Free space reported by TRIM, which adds to it"
+   ],
+   "numbers": [
+    {
+     "k": "Reserve on a consumer SSD",
+     "v": "≈ 7 to 10% of the advertised capacity"
+    },
+    {
+     "k": "Server SSD for heavy writes",
+     "v": "≈ 28 to 37%"
+    },
+    {
+     "k": "8 dies of 1 Tbit",
+     "v": "≈ 1,100 GB raw for 1,000 GB advertised"
+    },
+    {
+     "k": "Theoretical amplification on a full drive, random writes",
+     "v": "≈ 7 to 8 with 7% reserve, ≈ 2 to 3 with 28%"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "write-amplification",
+    "wear-leveling",
+    "trim",
+    "slc-cache",
+    "endurance"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "Micron 7450 PRO 960 GB and 7450 MAX 800 GB: two reserves for two uses",
+    "Samsung Magician: an \"Over Provisioning\" feature that leaves part of the drive unpartitioned",
+    "1,000 GB instead of 1,024 GB on the label: often a little more reserve for the same flash"
+   ],
+   "myth": "\"The gigabytes missing in Windows are the SSD's reserve\" → Windows counts in GiB but writes \"GB\": 1,000 GB shows up as ≈ 931. The reserve itself appears nowhere.",
+   "further": [
+    "Hu et al., \"Write Amplification Analysis in Flash-Based Solid State Drives\" (SYSTOR, 2009)",
+    "Desnoyers, \"Analytic Modeling of SSD Write Performance\" (SYSTOR, 2012)",
+    "JEDEC JESD218, SSD endurance requirements"
+   ]
   },
   {
    "id": "write-amplification",
    "family": "ftl",
    "name": "Write amplification",
-   "line": "This card is being written.",
+   "line": "The ratio between what the flash really writes and what the PC asked to write.",
    "what": [
-    "This card is being written."
+    "Divide the bytes programmed in the flash by the bytes received from the PC. A result of 1 would be ideal: each byte written once. In practice the SSD writes more, because it moves data on its own initiative.",
+    "Garbage collection copies are often the main cause. If reclaimed blocks are still valid at a fraction v, each useful byte costs 1 / (1 − v): 2 for half-valid blocks, 4 for blocks that are three-quarters valid. On top of that come the trip through the SLC area, where data is written once quickly and a second time in TLC, saving the table, wear leveling, and padding incomplete pages when a `Flush` will not wait.",
+    "The way data is written matters a lot. Large files written in one go and deleted together leave blocks that are entirely stale, so free to reclaim. Small writes scattered over a full drive leave a bit of everything in each block, and the factor climbs. Separating short-lived from long-lived data also helps."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB will probably be written at least twice: once in SLC, then once in TLC. If a `Flush` came right away, the 16 KiB page might even be padded with filler, four times the useful amount.",
+   "avoid": "The factor wears the flash in proportion: at 3, a block rated for 1,800 erases takes only 600 times its capacity in PC data. It also eats into speed, since the copies use the same dies and the same channels.",
+   "inside": [
+    "Writes requested by the PC",
+    "Garbage collection copies",
+    "Move from SLC to TLC",
+    "Saves of the table and journals",
+    "Pages padded with filler",
+    "Relocations for wear leveling"
+   ],
+   "numbers": [
+    {
+     "k": "Ordinary desktop PC",
+     "v": "≈ 1 to 4"
+    },
+    {
+     "k": "Sequential writes of large files",
+     "v": "close to 1, leaving aside the SLC pass"
+    },
+    {
+     "k": "Small random writes on a full drive",
+     "v": "≈ 5 or more with a small reserve"
+    },
+    {
+     "k": "A 4 KiB write followed by a `Flush`",
+     "v": "≈ 4 at least if the 16 KiB page is padded"
+    }
+   ],
+   "links": [
+    "garbage-collection",
+    "over-provisioning",
+    "slc-cache",
+    "endurance",
+    "trim",
+    "write-buffer"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "\"Data Units Written\" in the NVMe SMART log: what the PC asked for",
+    "\"Physical Media Units Written\" in the OCP SMART log: what the flash wrote, on server SSDs",
+    "RocksDB and its compactions: a database can amplify writes before the SSD even sees them",
+    "SandForce: 2010s controllers that compressed data and sometimes went below 1"
+   ],
+   "myth": "\"600 TB guaranteed is what the flash can take\" → it is what the PC may write; the flash takes more, because the maker already allowed for some amplification.",
+   "further": [
+    "Hu et al., \"Write Amplification Analysis in Flash-Based Solid State Drives\" (SYSTOR, 2009)",
+    "Maneas et al., \"Operational Characteristics of SSDs in Enterprise Storage Systems: A Large-Scale Field Study\" (USENIX FAST, 2022)",
+    "JEDEC JESD219, SSD endurance workloads"
+   ]
   },
   {
    "id": "nand-package",
    "family": "package",
    "name": "Flash package",
-   "line": "This card is being written.",
+   "line": "The black rectangle soldered to the card: it protects several stacked flash dies and connects them to the circuit board.",
    "what": [
-    "This card is being written."
+    "Inside the package, dies thinned to a few tens of micrometres are glued on top of one another with an adhesive film. Each is shifted by a little under a millimetre from the one below, which leaves its edge exposed. Along that edge, a row of metal pads receives the wires.",
+    "Gold wires, thinner than a hair, run down from die to die to the substrate, a small multilayer circuit board. Dies on the same channel share the data wires; a select signal or an internal address picks the one that must answer. Under the substrate, a grid of solder balls connects everything to the card. A black moulded resin seals the whole.",
+    "Stacking puts several terabytes on an area of about 1.5 cm². Height is limited: to add dies, they must be made thinner still without breaking. Each die added to the same wires also loads the signal. The tallest stacks therefore spread their dies over several channels, or add a small chip that regenerates the signals."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 1 TB SSD carries two packages of four 1 Tbit dies. Our 4 KiB enter through the balls of one of them, go up through the substrate and a gold wire, and reach just one of the four dies.",
+   "avoid": "One bad die condemns the whole package, so dies are tested before stacking and again after. Heat from the middle of the stack escapes poorly. Desoldering a package to recover data often yields nothing: the data is scrambled, spread over several dies and sometimes encrypted.",
+   "inside": [
+    "Thinned silicon dies, offset like steps",
+    "Adhesive film between dies",
+    "Gold wires bonded to the pads",
+    "Multilayer substrate",
+    "Grid of solder balls",
+    "Moulded resin"
+   ],
+   "numbers": [
+    {
+     "k": "Dies per package",
+     "v": "usually 1 to 16, 32 at the announced maximum (Kioxia, 2025)"
+    },
+    {
+     "k": "Common size",
+     "v": "≈ 11.5 × 13.5 mm or ≈ 12 × 18 mm"
+    },
+    {
+     "k": "Height",
+     "v": "≈ 1 to 2 mm depending on the stack"
+    },
+    {
+     "k": "Thickness of one die",
+     "v": "a few tens of µm"
+    }
+   ],
+   "links": [
+    "nand-die",
+    "flash-interface",
+    "m2-module",
+    "controller",
+    "thermal"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware/cpu:package",
+    "hardware/ram:dram-chip"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Micron 232-layer: up to 16 dies of 1 Tbit, 2 TB per package",
+    "Kioxia BiCS8 QLC: 32 dies of 2 Tbit, 8 TB in under 2 mm",
+    "BGA132, BGA152, BGA154: common names, after the number of balls"
+   ],
+   "myth": "\"An SSD with a single flash package must be slow\" → what counts is the number of dies and channels inside; a single package can connect four channels.",
+   "further": [
+    "Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016), chapters on assembly",
+    "JEDEC JESD230, NAND package ballouts",
+    "Kioxia, technical article on assembling 32 dies in under 2 mm (2025)"
+   ]
   },
   {
    "id": "nand-die",
    "family": "package",
    "name": "NAND die",
-   "line": "This card is being written.",
+   "line": "A piece of silicon the size of a fingernail that holds a terabit of cells and carries out read, program and erase orders on its own.",
    "what": [
-    "This card is being written."
+    "Most of the area is taken by the cell array, divided into planes, themselves divided into blocks. The rest is logic: decoders that pick a layer, page registers, charge pumps, input-output circuits along one edge. Makers now place almost all of these circuits under the cells, or build them on a separate wafer bonded to the first.",
+    "A small internal state machine runs the commands. The controller only says \"program this page\". The state machine then goes through the pulses, the checks and the voltage changes unaided, and raises a \"ready\" flag with a pass or fail bit. Meanwhile the die is busy, and in general can neither read nor write elsewhere in the same planes.",
+    "The die is therefore the SSD's unit of parallelism: each one moves at its own pace. A 1 TB drive with eight 1 Tbit dies can run eight operations at once. The same capacity made of four 2 Tbit dies costs less, but runs only four."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB, grouped with others, are handed to just one of the eight dies. It reports itself busy for about 0.1 ms in SLC mode. Later, rewriting them in TLC will take ≈ 0.5 to 1.5 ms.",
+   "avoid": "A read that lands on a die in the middle of a write has to wait, or the die must suspend its work. That accounts for much of an SSD's uneven latency. As dies get denser, fewer are needed per drive, and small models lose speed.",
+   "inside": [
+    "4 planes or more, with their blocks",
+    "Layer and block decoders",
+    "Page registers",
+    "Command state machine",
+    "Charge pumps and voltage references",
+    "Input-output circuits and pads"
+   ],
+   "numbers": [
+    {
+     "k": "Capacity",
+     "v": "≈ 1 Tbit in TLC, up to 2 Tbit in QLC (2022 to 2025 generations)"
+    },
+    {
+     "k": "Area",
+     "v": "≈ 50 to 75 mm² for 1 Tbit beyond 200 layers"
+    },
+    {
+     "k": "Reading a TLC page",
+     "v": "≈ 40 to 100 µs"
+    },
+    {
+     "k": "TLC write speed per die",
+     "v": "≈ 150 to 300 MB/s"
+    }
+   ],
+   "links": [
+    "nand-package",
+    "plane",
+    "peripheral-circuits",
+    "block",
+    "flash-interface",
+    "page-register"
+   ],
+   "xref": [
+    "hardware:nand-flash",
+    "hardware/ram:dram-chip",
+    "hardware/cpu:die"
+   ],
+   "layers": [
+    "devices",
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "Micron 232-layer: 1 Tbit, 6 planes, ≈ 14.6 Gbit/mm²",
+    "Kioxia and Sandisk BiCS8: 218 layers, circuits on a bonded wafer",
+    "SK hynix 321-layer: 1 Tbit in TLC",
+    "Samsung V-NAND"
+   ],
+   "myth": "\"At equal capacity, all SSDs of one model are the same\" → a maker can switch dies along the way; denser and fewer dies sometimes mean slower writes.",
+   "further": [
+    "Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)",
+    "IEEE ISSCC proceedings, sessions on NAND flash",
+    "TechInsights, teardowns of 3D NAND dies"
+   ]
   },
   {
    "id": "plane",
    "family": "package",
    "name": "Plane",
-   "line": "This card is being written.",
+   "line": "A large portion of the die, with its own blocks and its own register, able to work at the same time as its neighbours.",
    "what": [
-    "This card is being written."
+    "A plane is a complete cell array: hundreds to a few thousand blocks laid side by side, crossed by the same bit lines. At the end of those lines sits a page register. Since all the blocks of a plane share these lines and this register, a plane reads or writes only one page at a time.",
+    "Going faster means adding planes. A so-called multi-plane command loads each plane's register in turn over the channel, then starts programming everywhere at the same instant. While writing, planes share the state machine and the charge pumps: they follow the same sequence of voltages, and so must usually target a page of the same rank.",
+    "For reads, recent generations are more flexible: each plane, or pair of planes, can read any page independently. Splitting the array also shortens the lines, so signals settle faster. The price is area, because every plane needs its own decoders and registers."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB take up a quarter of one plane's page. The die's three other planes receive other data at the same moment, and the 64 KiB are programmed together.",
+   "avoid": "The parallelism exists only if the firmware has enough data to fill every plane. A lone write followed by a `Flush` uses just one and leaves the others idle. A bad block in one plane also complicates grouped operations: a replacement has to be found.",
+   "inside": [
+    "Hundreds to thousands of blocks",
+    "Bit lines common to all its blocks",
+    "One page register",
+    "Block and layer decoders",
+    "Spare blocks"
+   ],
+   "numbers": [
+    {
+     "k": "Planes per die",
+     "v": "4 most often, 6 or 8 on some fast dies"
+    },
+    {
+     "k": "Size of a plane",
+     "v": "≈ 32 GiB for a 1 Tbit die with 4 planes"
+    },
+    {
+     "k": "Bit lines per plane",
+     "v": "≈ 150,000 (16 KiB plus the spare area)"
+    },
+    {
+     "k": "Data per program operation, 4 planes",
+     "v": "64 KiB in SLC, 192 KiB in TLC"
+    }
+   ],
+   "links": [
+    "nand-die",
+    "page-register",
+    "block",
+    "page",
+    "peripheral-circuits"
+   ],
+   "xref": [
+    "hardware/ram:bank"
+   ],
+   "layers": [
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "Micron 232-layer: 6 planes",
+    "Kioxia and Western Digital: 1 Tbit die with 8 planes presented at the 2023 VLSI Symposium",
+    "Multi-plane commands in the ONFI and Toggle standards",
+    "Independent plane reads on recent dies"
+   ],
+   "myth": "\"Four planes are the same as four dies\" → planes share the state machine, the pumps and the channel; when writing they move in lockstep, whereas four dies are truly independent.",
+   "further": [
+    "ONFI specification, chapter on multi-plane operations",
+    "Hu et al., \"Performance Impact and Interplay of SSD Parallelism through Advanced Commands, Allocation Strategy and Data Granularity\" (ICS, 2011)",
+    "2023 VLSI Symposium proceedings, session on 3D flash"
+   ]
   },
   {
    "id": "page-register",
    "family": "package",
    "name": "Page register",
-   "line": "This card is being written.",
+   "line": "A row of tiny memories at the end of the cell columns, which holds a whole page while it is being written or read.",
    "what": [
-    "This card is being written."
+    "Each bit line of the array ends at a small circuit: a sense amplifier and several one-bit latches. Side by side, these 150,000 or so circuits form the page register. On one side it exchanges the whole page with the cells in one go. On the other it exchanges one byte at a time with the channel, very quickly.",
+    "On a write, the data first fills the latches. During programming, each circuit drives its own line: at 0 volts, the cell receives electrons; at a higher voltage, it is protected and does not change. After each pulse, the amplifier checks the cell. If it has reached its level, the latch flips and takes it out of play. In TLC, the three bits of each cell must be kept until the end, so at least three latches per line are needed.",
+    "On a read, the line is precharged, then connected to the column of cells. If the cell conducts, the voltage or current changes and the amplifier records a 1. An extra latch, called the cache latch, can receive the next page while the previous one is still being programmed, or send out one page while the next is being read."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB wait here, in a quarter of one plane's latches. A few microseconds are enough to fill the 16 KiB over the channel. They stay until the last cell has been checked.",
+   "avoid": "This register is SRAM: a power cut during programming loses the page. It also takes a lot of room, since every bit line needs a complete circuit within a very narrow pitch. That is one reason to put it under the cells.",
+   "inside": [
+    "One sense amplifier per bit line",
+    "Data latches, at least three in TLC",
+    "Cache latch to chain pages",
+    "Circuit that protects or programs each line",
+    "Switching to the channel's 8 wires"
+   ],
+   "numbers": [
+    {
+     "k": "Size per plane",
+     "v": "16 KiB, plus ≈ 2 KiB for the error-correcting code"
+    },
+    {
+     "k": "Circuits per plane",
+     "v": "≈ 150,000"
+    },
+    {
+     "k": "Filling over the channel",
+     "v": "≈ 5 to 15 µs for 16 KiB, from 3.6 down to 1.2 GB/s"
+    },
+    {
+     "k": "Reading from cells into the register",
+     "v": "≈ 40 to 100 µs in TLC"
+    }
+   ],
+   "links": [
+    "plane",
+    "page",
+    "flash-interface",
+    "programming",
+    "peripheral-circuits",
+    "threshold-voltage"
+   ],
+   "xref": [
+    "hardware/ram:row-buffer",
+    "hardware/ram:sense-amplifier"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "\"Cache program\" and \"cache read\" commands in the ONFI and Toggle standards",
+    "Kioxia BiCS8: registers on the circuit wafer, bonded to the cell wafer",
+    "Samsung and Micron: registers placed under the array"
+   ],
+   "myth": "\"Reading 4 KiB reads only 4 KiB\" → the die usually brings a 16 KiB page into the register, then sends only the requested part over the channel. Some dies can read half or a quarter of a page.",
+   "further": [
+    "Micheloni, Crippa and Marelli, \"Inside NAND Flash Memories\" (Springer, 2010), chapters on sensing circuits",
+    "ONFI specification, cache operations",
+    "Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (2017)"
+   ]
   },
   {
    "id": "charge-pump",
    "family": "package",
    "name": "Charge pump",
-   "line": "This card is being written.",
+   "line": "A circuit on the flash die that makes about twenty volts out of three, by filling capacitors and then stacking them.",
    "what": [
-    "This card is being written."
+    "A capacitor charged to 3 volts keeps that difference between its two terminals. Raise its lower terminal from 0 to 3 volts and its upper one climbs to almost 6. Pass that charge to a second capacitor and repeat, and each stage gains roughly one supply voltage. Switches made of transistors keep the charge from flowing back.",
+    "Two opposite clock signals move the charge from stage to stage, at a few tens of megahertz. Starting from 2.5 volts, seven perfect stages would be needed to reach 20 volts; losses require more. A regulator compares the output with a reference and stops the pump when the voltage is right, which also lets it rise in small steps.",
+    "A die has several pumps, because a single write needs several voltages: up to about 20 volts on the selected layer, 6 to 10 on the other layers of the column. Erasing calls for some twenty volts in turn. Special transistors with a thick oxide route these voltages without breaking down. An inductor would be more efficient, but takes too much room on silicon."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "To push electrons into the cells of our 4 KiB, the pump raises the selected layer to about fifteen volts, then a little higher with each pulse, up to nearly 20.",
+   "avoid": "Efficiency is poor and drops as stages are added. The available current is small, which limits how many planes can be programmed together. When many dies write at once, their current peaks add up: the firmware, or the dies themselves, stagger them.",
+   "inside": [
+    "Chain of stages: one capacitor and one switch each",
+    "Two clocks in opposition",
+    "Regulator and reference voltage",
+    "High-voltage transistors with thick oxide",
+    "Several pumps, one per voltage range"
+   ],
+   "numbers": [
+    {
+     "k": "Input",
+     "v": "≈ 2.5 to 3.3 V"
+    },
+    {
+     "k": "Output for programming",
+     "v": "≈ 15 to 20 V, in steps"
+    },
+    {
+     "k": "Output for erasing",
+     "v": "≈ 20 V"
+    },
+    {
+     "k": "Unselected layers during a write",
+     "v": "≈ 6 to 10 V"
+    }
+   ],
+   "links": [
+    "programming",
+    "erase",
+    "peripheral-circuits",
+    "power-supply",
+    "tunnel-oxide",
+    "nand-die"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Dickson pump: the 1976 design from which most others derive",
+    "Optional 12 V input (Vpp) in the ONFI standard: relieves the pumps on some SSDs",
+    "Charge pumps in EEPROM memories and microcontrollers, for the same reason"
+   ],
+   "myth": "\"An SSD gets 20 V from the power supply\" → the M.2 connector brings only 3.3 V; the high voltages are created inside each flash die and never leave it.",
+   "further": [
+    "John F. Dickson, \"On-Chip High-Voltage Generation in MNOS Integrated Circuits Using an Improved Voltage Multiplier Technique\" (IEEE JSSC, 1976)",
+    "Micheloni, Crippa and Marelli, \"Inside NAND Flash Memories\" (Springer, 2010), chapter on high-voltage circuits",
+    "Pan and Samaddar, \"Charge Pump Circuit Design\" (McGraw-Hill, 2006)"
+   ]
   },
   {
    "id": "peripheral-circuits",
    "family": "package",
    "name": "Circuits under the array",
-   "line": "This card is being written.",
+   "line": "All the electronics that drive the flash cells, tucked underneath them so as not to take up room beside them.",
    "what": [
-    "This card is being written."
+    "A cell array can do nothing on its own. It needs decoders to select a block and a layer, transistors able to pass 20 V, page registers, charge pumps, a sequencer that runs through the steps of a write, and input/output circuits for the channel. These are ordinary CMOS transistors, etched into the silicon of the die, whereas the cells are made in the layers deposited on top.",
+    "For a long time these circuits sat around the edges of the die. In 3D flash the array rises above the silicon and leaves the ground floor free, so makers put the logic there and build the cells over it. Vertical contacts join the two levels: at the edge of the layers for the gates, and through the array for the bit lines and power.",
+    "Another method makes the two parts on separate wafers, then bonds them face to face, copper on copper. The logic is spared the long high-temperature steps the array requires, and its transistors can be faster. This is one of the reasons recent channels exceed 3 GB/s."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When our 4 KiB reach the die, these circuits receive them, store them in the page register, open the right block and apply the pulses. The cells, just above, simply take what they are given.",
+   "avoid": "Logic placed under the array has to survive the heat of every manufacturing step that follows, which limits its performance. Bonding two wafers avoids the problem, but takes an extra wafer and an alignment far finer than a micrometre.",
+   "inside": [
+    "Block and layer decoders",
+    "High-voltage transistors with a thick gate oxide",
+    "Page registers and sense amplifiers",
+    "Charge pumps and regulators",
+    "Internal sequencer for writes, reads and erases",
+    "Input/output circuits for the channel"
+   ],
+   "numbers": [
+    {
+     "k": "Share of the die covered by cells",
+     "v": "≈ 60 to 75% with the logic alongside, ≈ 85% or more with the logic underneath"
+    },
+    {
+     "k": "Voltages to switch",
+     "v": "≈ 0 to 20 V and slightly above"
+    },
+    {
+     "k": "Bits held by the page registers",
+     "v": "≈ 600,000 for four 16 KiB planes, spare area included"
+    },
+    {
+     "k": "Input/output rate",
+     "v": "≈ 2.4 to 3.6 GB/s per channel on dies from 2022 to 2025"
+    }
+   ],
+   "links": [
+    "charge-pump",
+    "page-register",
+    "wordline",
+    "staircase",
+    "nand-die",
+    "plane"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:row-decoder"
+   ],
+   "layers": [
+    "circuits",
+    "fabrication",
+    "chip-design"
+   ],
+   "examples": [
+    "Micron: \"CMOS under Array\", since its first 32-layer 3D flash",
+    "Samsung: \"Cell over Periphery\", since the 176-layer generation",
+    "SK hynix: \"Periphery under Cell\"",
+    "Kioxia and Sandisk: two bonded wafers on the 218-layer generation",
+    "YMTC Xtacking: array and logic made separately, then joined"
+   ],
+   "myth": "\"A flash die contains nothing but memory\" → it also holds a sequencer, voltage generators and hundreds of thousands of read circuits; the controller sends it one order, and it carries out the whole write by itself.",
+   "further": [
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)",
+    "TechInsights, comparative analyses of 3D NAND dies",
+    "Kioxia and Sandisk presentations on CMOS bonded to the array (ISSCC 2025)"
+   ]
   },
   {
    "id": "block",
    "family": "array",
    "name": "Block",
-   "line": "This card is being written.",
+   "line": "A group of a few thousand pages that flash can only erase all together.",
    "what": [
-    "This card is being written."
+    "A block is a portion of the array bounded by two long vertical trenches. Inside it, every column of cells passes through the same layers and stands on the same base. It is itself divided into a few slices, often four to six, which select transistors can activate one at a time.",
+    "Counting its pages is a multiplication: number of layers × number of slices × bits per cell. With 232 layers, four slices and three bits, that gives 2,784 pages of 16 KiB, or about 43 MiB. A plane lines up several hundred blocks like this, and each has its own decoder, which connects its layers to the voltages only when it is selected.",
+    "Why erase so much at once? Erasing puts a high voltage on the channel of the columns, which all the stacked cells share. Doing it cell by cell would take the very isolation and wiring that were removed to gain density. The pages of a block are filled in a set order, then the block stays frozen until its next erase."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The page that receives our 4 KiB belongs to an open block, one still being filled. The data will stay there until garbage collection copies it elsewhere and erases the whole block.",
+   "avoid": "The more layers there are, the bigger the block, and the more valid data has to be moved to free it. A block can also be bad from the factory or go bad later: the firmware keeps a list of bad blocks and replaces them from its reserve.",
+   "inside": [
+    "Two trenches isolating it from neighbouring blocks",
+    "A few slices that can be activated separately",
+    "Hundreds of gate layers",
+    "Several hundred thousand columns of cells",
+    "A high-voltage block decoder",
+    "A shared base, the source line"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 10 to 50 MiB in TLC, on dies with 100 to over 200 layers"
+    },
+    {
+     "k": "Pages per block",
+     "v": "≈ 1,000 to 3,000 in TLC"
+    },
+    {
+     "k": "Blocks per plane",
+     "v": "≈ 700 to 2,000 on a four-plane 1 Tbit die"
+    },
+    {
+     "k": "Bad blocks tolerated from the factory",
+     "v": "≈ 1 to 2%, sometimes more depending on the die"
+    }
+   ],
+   "links": [
+    "page",
+    "erase",
+    "string",
+    "garbage-collection",
+    "plane",
+    "wear-leveling"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Micron 232-layer die: blocks of several tens of mebibytes",
+    "Planar flash of the 2010s: blocks of ≈ 1 to 8 MiB",
+    "\"Superblock\": one block from every plane of every die, managed as one by many firmwares",
+    "Zoned SSDs (NVMe ZNS): the system itself writes in large zones that match the blocks"
+   ],
+   "myth": "\"Deleting a file erases its blocks\" → the system marks the space as free and sends a TRIM; the physical erase comes later, when the firmware decides to recycle the block.",
+   "further": [
+    "Rino Micheloni, Luca Crippa, Alessia Marelli, \"Inside NAND Flash Memories\" (Springer, 2010)",
+    "Emmanuel Goossaert, \"Coding for SSDs\" (2014)",
+    "ONFI specification, memory organisation"
+   ]
   },
   {
    "id": "page",
    "family": "array",
    "name": "Page",
-   "line": "This card is being written.",
+   "line": "The smallest amount of data flash writes at once: 16 KiB, in a single go.",
    "what": [
-    "This card is being written."
+    "Physically, a page is a row of cells: all those on one layer, within one slice of a block. Each belongs to a different column, connected to its own bit line, which in turn leads to one position in the page register. That wire per cell is what allows the whole row to be written or read together.",
+    "The page holds 16 KiB of data and an extra area of roughly 10 to 15% for the error-correcting code and some firmware information. In SLC, a row carries one page. In TLC, the same row carries three: each cell gives one bit to the lower page, one to the middle page and one to the upper page. Recent dies generally wait until they have received all three before programming the row.",
+    "The operating system, for its part, counts in logical blocks of 4 KiB. The controller therefore fits four to a page, and the mapping table remembers both the page and the position. On a read, the die brings the whole page into its register, but only the useful piece has to cross the channel; some dies can even read a quarter of a page faster."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB make up a quarter of the page. With three other pieces and their error-correcting code, they are written into a row of more than 131,000 cells at the same instant.",
+   "avoid": "A written page cannot be modified in place: changing one byte means writing a new page and marking the old one stale. If the system asks for a `Flush` before the page is full, the firmware has to pad it, and that space is lost until the next erase.",
+   "inside": [
+    "16 KiB of data, or four 4 KiB logical blocks",
+    "Spare area: error-correcting code and firmware information",
+    "A row of cells on a single layer",
+    "One bit line per cell",
+    "In TLC: lower, middle and upper pages on the same row"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 16 KiB, plus ≈ 2 KiB of spare area"
+    },
+    {
+     "k": "Cells in a row",
+     "v": "≈ 131,000 for the data, ≈ 150,000 with the spare area"
+    },
+    {
+     "k": "Read into the register",
+     "v": "≈ 40 to 60 µs in TLC (dies from 2019 to 2021), less in SLC"
+    },
+    {
+     "k": "Write",
+     "v": "≈ 0.1 ms in SLC, ≈ 0.5 to 1.5 ms in TLC for the row's three pages"
+    }
+   ],
+   "links": [
+    "block",
+    "page-register",
+    "wordline",
+    "bits-per-cell",
+    "slc-cache",
+    "ecc-engine"
+   ],
+   "xref": [
+    "hardware/ram:row-buffer",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "3D TLC flash from Micron, Samsung, SK hynix and Kioxia: 16 KiB pages per plane",
+    "Small SLC flash for embedded devices: 2 or 4 KiB pages",
+    "Multi-plane write: four 16 KiB pages, one per plane, under a single command",
+    "PostgreSQL and InnoDB: their 8 and 16 KiB \"pages\" are software units, with no direct link to those of the flash"
+   ],
+   "myth": "\"Writing one byte costs one byte\" → the system rewrites at least a 4 KiB block, and the flash a 16 KiB page; the firmware groups small writes to limit the waste.",
+   "further": [
+    "ONFI specification, page addressing and multi-plane operations",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)",
+    "Emmanuel Goossaert, \"Coding for SSDs\", part on pages and blocks"
+   ]
   },
   {
    "id": "string",
    "family": "array",
    "name": "String of cells",
-   "line": "This card is being written.",
+   "line": "A vertical stack of cells wired in series, inside one deep hole that goes through every layer.",
    "what": [
-    "This card is being written."
+    "To make a column, a hole about 100 nm wide is drilled through all the deposited layers. Its wall is then lined, from the outside in: blocking insulator, nitride, tunnel oxide, and a thin film of polycrystalline silicon that becomes the channel. The core is filled with oxide. At each gate layer the hole crosses, the wall forms a cell.",
+    "All these cells share the same channel, one above another. At the top, a select transistor connects the column to its bit line; at the bottom, another connects it to the source line. To read a cell, its layer gets a read voltage and all the others get a higher one, so they conduct whatever they contain. If a current flows from end to end, the target cell conducts too: its charge is low.",
+    "This series arrangement gives NAND its name, by analogy with the logic gate whose transistors sit in series. The benefit is density: one contact at the top serves hundreds of cells. The price is slowness, since the current has to cross the whole stack and stays very small."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Every bit of our 4 KiB lands in a different column, at the same height. During the write, the other cells in those columns act only as a passage.",
+   "avoid": "Drilling a straight hole more than ten micrometres deep is one of the hardest steps: it narrows towards the bottom, and the lowest cells do not behave like the top ones. Beyond roughly 100 to 150 layers, makers therefore stack two or three decks drilled separately, which must be aligned.",
+   "inside": [
+    "Select transistor at the top, on the bit line side",
+    "Hundreds of cells in series",
+    "Tube-shaped channel of polycrystalline silicon",
+    "Oxide core in the middle of the tube",
+    "A few dummy layers, at the ends and the joints",
+    "Select transistor at the bottom, on the source side"
+   ],
+   "numbers": [
+    {
+     "k": "Cells per column",
+     "v": "≈ 200 to 320 on dies from 2022 to 2025"
+    },
+    {
+     "k": "Hole diameter",
+     "v": "≈ 100 nm"
+    },
+    {
+     "k": "Depth",
+     "v": "≈ 10 to 15 µm above 200 layers"
+    },
+    {
+     "k": "Read current",
+     "v": "well under 1 µA per column"
+    }
+   ],
+   "links": [
+    "wordline",
+    "charge-trap-cell",
+    "block",
+    "staircase",
+    "threshold-voltage",
+    "page-register"
+   ],
+   "xref": [
+    "hardware/ram:bitline",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "fabrication",
+    "circuits"
+   ],
+   "examples": [
+    "Micron and SK hynix, 232 and 238 layers: two stacked decks",
+    "SK hynix, 321 layers: three decks drilled separately, then joined",
+    "Samsung V-NAND, 2013: first mass-produced 3D flash, 24 layers",
+    "Planar flash: columns lying flat, with roughly 32 to 128 cells"
+   ],
+   "myth": "\"Every flash cell has its own wire\" → it shares its bit line with thousands of others and its channel with the whole column; choosing the layer voltages is what singles it out.",
+   "further": [
+    "Fujio Masuoka et al., \"New ultra high density EPROM and flash EEPROM with NAND structure cell\" (IEDM, 1987)",
+    "H. Tanaka et al., \"Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory\" (VLSI, 2007)",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)"
+   ]
   },
   {
    "id": "wordline",
    "family": "array",
    "name": "Wordline layer",
-   "line": "This card is being written.",
+   "line": "A thin sheet of metal, pierced with holes, that controls every cell on its floor at once.",
    "what": [
-    "This card is being written."
+    "Each floor of 3D flash is a sheet of metal, usually tungsten, sandwiched between two sheets of oxide. Wherever a hole goes through it, the sheet surrounds the column and acts as the gate of the cell there. A single voltage applied to the sheet therefore acts on hundreds of thousands of cells.",
+    "The metal is not deposited directly. The wafer first receives alternating layers of oxide and nitride, which are easy to drill together. Once the columns are made, long trenches are cut, the nitride is dissolved from the sides, and the gaps are filled with metal. The trenches then serve as borders between blocks.",
+    "During a write, the selected layer is pulsed up to 15 to 20 V, while the others get a pass voltage of about 6 to 10 V. During a read, the selected layer gets a few volts, to be compared with the threshold of the cells. The sheet is long, thin and loaded by its neighbours: the voltage takes several microseconds to settle all the way to the end."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Only one of these layers, in one slice of the block, goes to high voltage to write the page holding our 4 KiB. The other layers simply let the current through.",
+   "avoid": "Thinner layers mean more of them in the stack, but also more resistive metal, closer neighbouring cells and shorter gates. Every read also puts a medium voltage on the other floors: repeated tens or hundreds of thousands of times, it ends up shifting their cells, and the firmware has to rewrite the block.",
+   "inside": [
+    "Sheet of metal, usually tungsten",
+    "Thin barrier and insulator around the metal",
+    "Separating oxide above and below",
+    "Column holes, in a staggered pattern",
+    "A contact step at its end"
+   ],
+   "numbers": [
+    {
+     "k": "Number of layers",
+     "v": "≈ 200 to 320 on dies sold from 2022 to 2025"
+    },
+    {
+     "k": "Vertical pitch, metal plus oxide",
+     "v": "≈ 40 to 60 nm"
+    },
+    {
+     "k": "Write voltage",
+     "v": "≈ 15 to 20 V, in pulses"
+    },
+    {
+     "k": "Pass voltage",
+     "v": "≈ 6 to 10 V on the unselected layers"
+    }
+   ],
+   "links": [
+    "string",
+    "staircase",
+    "page",
+    "programming",
+    "charge-trap-cell",
+    "charge-pump"
+   ],
+   "xref": [
+    "hardware/ram:wordline"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Samsung V-NAND with 236 and 286 layers",
+    "Micron with 232 and 276 layers",
+    "SK hynix with 238 and 321 layers",
+    "Kioxia and Sandisk BiCS with 218 layers"
+   ],
+   "myth": "\"More layers make a faster SSD\" → layers mostly raise the capacity per wafer; speed comes from the number of planes, the channel rate and the programming time.",
+   "further": [
+    "J. Jang et al., \"Vertical cell array using TCAT technology for ultra high density NAND flash memory\" (VLSI, 2009)",
+    "imec, \"Unlocking z-pitch scaling for next-generation 3D NAND flash\"",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)"
+   ]
   },
   {
    "id": "staircase",
    "family": "array",
    "name": "Contact staircase",
-   "line": "This card is being written.",
+   "line": "The edge of the layers, cut into steps so that each floor offers a place to attach a wire.",
    "what": [
-    "This card is being written."
+    "Hundreds of sheets of metal are stacked a few tens of nanometres apart. Driving them separately takes a contact on each one, without touching those above. So the edge of the stack is cut into tiers: each layer sticks out slightly beyond the one covering it. A vertical shaft filled with metal then comes down onto each step.",
+    "Etching every step with its own mask would cost far too much. Makers lay down a thick resist, etch one or a few layers, trim the resist sideways, etch again, and repeat. A single lithography pass thus yields a series of steps. Deeper cuts then reproduce that series at other heights, often spreading the steps in two directions.",
+    "The shafts have very different depths: a few hundred nanometres for the top layer, more than ten micrometres for the bottom one. Yet they are often etched together, and each must stop exactly on its own step. From there, tracks lead to the decoder's high-voltage transistors, underneath or on the bonded wafer."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The pulses of nearly 20 V that write our page enter the array through a single step of this staircase: the one belonging to the selected layer.",
+   "avoid": "The staircase stores nothing: it is lost area, and it grows with the number of layers. A contact that punches through its step shorts two floors together and can condemn the block. Designers therefore try to shorten the steps, fold them, or run contacts through the stack.",
+   "inside": [
+    "One step per gate layer",
+    "One contact shaft per step",
+    "Thick oxide filling the space above",
+    "Support pillars that hold the stack up while the nitride is replaced",
+    "Tracks to the block decoder"
+   ],
+   "numbers": [
+    {
+     "k": "Steps",
+     "v": "one per layer, so 200 to over 300, plus the select layers"
+    },
+    {
+     "k": "Height of a step",
+     "v": "≈ 40 to 60 nm, the pitch of one layer"
+    },
+    {
+     "k": "Contact depth",
+     "v": "from under 1 µm to over 10 µm on the same die"
+    }
+   ],
+   "links": [
+    "wordline",
+    "peripheral-circuits",
+    "string",
+    "block",
+    "nand-die"
+   ],
+   "xref": [
+    "hardware/cpu:process-node"
+   ],
+   "layers": [
+    "fabrication",
+    "devices"
+   ],
+   "examples": [
+    "Toshiba, 2007: the staircase is described in the very first presentation of BiCS technology",
+    "3D flash from Samsung, Micron, SK hynix and Kioxia: all have a staircase area",
+    "Lam Research, Tokyo Electron, Applied Materials: makers of etch and deposition machines for 3D flash"
+   ],
+   "myth": "\"Each layer needs its own lithography pass\" → one resist, trimmed in stages, serves several steps; without this trick, stacking would cost more than flat flash.",
+   "further": [
+    "H. Tanaka et al., \"Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory\" (VLSI, 2007)",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)",
+    "Semiconductor Engineering, articles on 3D flash etching"
+   ]
   },
   {
    "id": "slc-cache",
    "family": "array",
    "name": "SLC cache",
-   "line": "This card is being written.",
+   "line": "Part of the flash used with a single bit per cell, to take in writes quickly before packing them tightly.",
    "what": [
-    "This card is being written."
+    "Any TLC block can be used as if it were SLC: the die accepts a command that writes only two levels instead of eight. A few coarse pulses are then enough, and reading takes a single comparison. The price is space: the block holds three times less data.",
+    "Consumer SSDs often combine two areas. The first, static, is a few gigabytes that are always set aside. The second, dynamic, borrows free TLC blocks and gives them back as the drive fills up. Every maker has its own settings: some use all the free space, others a small part, to keep the speed steadier.",
+    "When the SSD is idle, the firmware empties the cache: it reads three SLC pages back, rewrites them in one go on a TLC row, updates the mapping table and erases the old blocks. Some dies do this copy internally, through their page register. If writes arrive faster than this tidying, the cache fills and the speed falls to that of TLC, sometimes lower still because emptying has to happen at the same time."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The page holding our 4 KiB is written here first, in ≈ 0.1 ms. Later, without the PC knowing, it will be read back and rewritten in TLC along with two other pages.",
+   "avoid": "Data that goes through the cache is written to flash twice, which raises write amplification. On a nearly full SSD the dynamic area shrinks and the slowdown comes much sooner. Server SSDs often do without it, for predictable speed.",
+   "inside": [
+    "Static area of a few gigabytes",
+    "Dynamic area taken from free TLC blocks",
+    "Two-level programming mode",
+    "Copying to TLC during idle time",
+    "Separate tracking of block wear"
+   ],
+   "numbers": [
+    {
+     "k": "Time to write a page",
+     "v": "≈ 0.1 ms in SLC, against ≈ 0.5 to 1.5 ms for a TLC row"
+    },
+    {
+     "k": "Size on a 1 TB TLC SSD",
+     "v": "≈ 10 to 300 GB depending on the model and free space"
+    },
+    {
+     "k": "Speed once full",
+     "v": "≈ 1 to 2 GB/s on a good PCIe 4.0 TLC SSD; a few hundred MB/s or less in QLC"
+    },
+    {
+     "k": "Space used",
+     "v": "≈ 3 times more than in TLC, 4 times more than in QLC"
+    }
+   ],
+   "links": [
+    "bits-per-cell",
+    "page",
+    "write-buffer",
+    "garbage-collection",
+    "write-amplification",
+    "endurance"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung TurboWrite: ≈ 6 to 114 GB on the 1 TB 990 Pro, depending on how full it is",
+    "WD and Sandisk: nCache",
+    "Crucial and Micron: \"Dynamic Write Acceleration\"",
+    "Entry-level QLC SSDs: a large dynamic cache, then a very steep drop"
+   ],
+   "myth": "\"The speed on the box is the speed of the flash\" → it is the speed of the SLC cache; a test that writes hundreds of gigabytes in a row shows the real pace of the TLC or QLC.",
+   "further": [
+    "Samsung, 990 PRO SSD datasheet (Intelligent TurboWrite)",
+    "Tom's Hardware and TechPowerUp, sustained write tests",
+    "Micron, \"Dynamic Write Acceleration\" documentation"
+   ]
   },
   {
    "id": "charge-trap-cell",
    "family": "cell",
    "name": "Charge-trap cell",
-   "line": "This card is being written.",
+   "line": "A ring-shaped transistor with an insulating layer that holds on to electrons even without power.",
    "what": [
-    "This card is being written."
+    "This is a transistor with a memory layer added. Starting from the centre of the hole, there is an oxide core, a tube-shaped silicon channel, the tunnel oxide, a layer of silicon nitride, a blocking insulator, then the metal gate. The gate goes all the way round, so it acts on the channel from every side at once.",
+    "Silicon nitride is an insulator full of small defects that can capture an electron and keep it. Once trapped there, the electrons repel those in the channel, and the gate has to go higher before the transistor conducts. That shift is what a read measures. The tunnel oxide is the door on the channel side; the blocking insulator stops electrons from escaping to the gate.",
+    "Older flat flash stored its charge in a floating gate, a piece of conducting silicon surrounded by insulator. A single defect in the oxide could then drain it completely. In nitride each electron is held where it is, so a defect loses only the charge nearby. Above all, this layer is deposited in one piece on the wall of the hole, without being cut cell by cell, which is what makes stacking simple to manufacture."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Each bit of our 4 KiB ends up in one of these cells: a few electrons more or less in a ring of nitride a few nanometres thick.",
+   "avoid": "The nitride is continuous from one cell to the next along the column, so some of the electrons can drift towards the neighbours. Others, trapped too close to the oxide, leave shortly after the write. The firmware and the error-correcting code have to make up for both.",
+   "inside": [
+    "Oxide core filling the tube",
+    "Channel of polycrystalline silicon",
+    "Tunnel oxide",
+    "Silicon nitride trapping layer",
+    "Blocking insulator, often silicon oxide and alumina",
+    "Metal gate surrounding it all"
+   ],
+   "numbers": [
+    {
+     "k": "Hole diameter",
+     "v": "≈ 100 nm"
+    },
+    {
+     "k": "Nitride layer",
+     "v": "≈ 5 to 8 nm thick"
+    },
+    {
+     "k": "Blocking insulator",
+     "v": "≈ 6 to 10 nm"
+    },
+    {
+     "k": "Height taken up",
+     "v": "≈ 40 to 60 nm per floor, separating oxide included"
+    }
+   ],
+   "links": [
+    "tunnel-oxide",
+    "string",
+    "wordline",
+    "threshold-voltage",
+    "programming",
+    "retention"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:cell"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Samsung V-NAND, SK hynix, Kioxia and Sandisk BiCS: charge trap",
+    "Micron: floating gate in its first 3D flash, charge trap since the 128-layer generation",
+    "Solidigm, formerly part of Intel: floating gate kept in its 144- and 192-layer QLC dies",
+    "Spansion MirrorBit: charge trap in NOR flash, as early as the 2000s"
+   ],
+   "myth": "\"A charged cell means 1\" → by convention it is the other way round: an erased cell, without electrons, reads as 1, and programming it turns it into 0.",
+   "further": [
+    "H. Tanaka et al., \"Bit Cost Scalable Technology with Punch and Plug Process for Ultra High Density Flash Memory\" (VLSI, 2007)",
+    "K.-T. Park et al., \"Three-dimensional 128Gb MLC vertical NAND flash memory with 24-WL stacked layers\" (ISSCC, 2014)",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)"
+   ]
   },
   {
    "id": "tunnel-oxide",
    "family": "cell",
    "name": "Tunnel oxide",
-   "line": "This card is being written.",
+   "line": "An insulating barrier a few nanometres thick, which electrons cross only under a very strong voltage.",
    "what": [
-    "This card is being written."
+    "Between the channel and the trapping layer lies an insulating film based on silicon oxide. At rest it blocks electrons almost perfectly, which is why the data stays without power. Yet it has to let them through during a write or an erase.",
+    "The answer is quantum tunnelling. An electron has no perfectly defined position: there is a small probability of finding it on the far side of a very thin barrier. A strong electric field tilts the barrier and reduces the thickness to be crossed. The current then grows almost exponentially with the field. Around 10 million volts per centimetre it becomes useful; at read voltages it stays negligible.",
+    "Its thickness is a compromise. Too thin, and the oxide lets charge leak away over the months. Too thick, and it demands voltages the die can no longer supply or insulate. Many 3D flash designs use a composite film of oxide, oxynitride and oxide: it behaves like a thick barrier at rest and a thinner one under a strong field, which mostly helps erasing."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "This is the last border our 4 KiB cross. During each pulse, electrons from the channel go through this film and stop in the nitride, where they stand for our bits.",
+   "avoid": "Each crossing leaves defects in the film. They capture charge themselves, which skews the threshold, and they act as stepping stones for escaping electrons: by working, the cell wears out its own barrier.",
+   "inside": [
+    "Interface with the silicon channel",
+    "Silicon oxide",
+    "Oxynitride in the middle, in composite films",
+    "Interface with the trapping layer",
+    "Defects, more and more of them with wear"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness",
+     "v": "≈ 4 to 8 nm, or a few tens of atoms"
+    },
+    {
+     "k": "Field during a write",
+     "v": "≈ 10 MV/cm"
+    },
+    {
+     "k": "Voltage applied to the gate",
+     "v": "≈ 15 to 20 V, shared between the three insulating layers"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "programming",
+    "erase",
+    "endurance",
+    "retention",
+    "charge-pump"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Charge-trap flash: composite film of oxide, oxynitride and oxide",
+    "Floating-gate flash: plain oxide, slightly thicker, ≈ 6 to 8 nm",
+    "EEPROM: the same principle of writing by tunnelling",
+    "NOR flash: written with hot electrons, erased by tunnelling"
+   ],
+   "myth": "\"Electrons punch a hole in the insulator\" → they cross it without opening it, by a quantum effect; the damage comes from the energy they lose and the bonds they gradually break.",
+   "further": [
+    "R. H. Fowler and L. Nordheim, \"Electron Emission in Intense Electric Fields\" (Proceedings of the Royal Society A, 1928)",
+    "S. M. Sze, \"Physics of Semiconductor Devices\", chapter on non-volatile memories",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)"
+   ]
   },
   {
    "id": "programming",
    "family": "cell",
    "name": "Programming by pulses",
-   "line": "This card is being written.",
+   "line": "How a cell is written: small pulses, each slightly stronger than the last, with a check after every one.",
    "what": [
-    "This card is being written."
+    "The method is called ISPP. The die applies a first pulse of around 15 V to the selected layer, then reads the cells back to see where they stand. Those that have not reached their level get a slightly higher pulse, and so on. The loop exists because cells are not identical: under the same voltage, some charge much faster than others.",
+    "All the cells in the row see the same gate, but not all of them should receive charge. The channel makes the difference. For a cell to be programmed, the bit line sits at 0 V: the field is at its strongest and electrons get through. For a cell to be spared, the bit line sits at a positive voltage and the column ends up isolated; its channel then rises with the neighbouring gates, to several volts. The field becomes too weak, and nothing passes.",
+    "The page register keeps score. It remembers the level each cell is aiming for and moves the cell into the spared group as soon as it gets there. In TLC, one series of pulses places the cells on seven programmed levels, with several checks between pulses. That is why the operation takes roughly five times longer than in SLC."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "In SLC mode, a handful of pulses is enough for our 4 KiB. When the firmware rewrites them in TLC, the die runs through many more, with checks after each one.",
+   "avoid": "Bigger steps speed up the write but spread the levels out, and so cause more errors. The pulses also slightly disturb neighbouring cells and the ones being spared. A power cut halfway leaves the row unreadable, including pages written earlier if the die programs in several passes.",
+   "inside": [
+    "Programming pulse on the selected layer",
+    "Pass voltage on the other layers",
+    "Check by a read after the pulse",
+    "Cells that have reached their level taken out of play",
+    "Small voltage step before the next one",
+    "Pulse counter, with a failure reported past a limit"
+   ],
+   "numbers": [
+    {
+     "k": "Pulse voltage",
+     "v": "≈ 15 to 20 V, slightly more at the end of the sequence"
+    },
+    {
+     "k": "Step between two pulses",
+     "v": "≈ 0.2 to 0.6 V in TLC, larger in SLC"
+    },
+    {
+     "k": "Length of a pulse",
+     "v": "≈ 10 µs, checks excluded"
+    },
+    {
+     "k": "Total time",
+     "v": "≈ 0.1 ms in SLC, ≈ 0.5 to 1.5 ms in TLC, ≈ 2 ms in QLC (dies presented around 2020)"
+    }
+   ],
+   "links": [
+    "tunnel-oxide",
+    "threshold-voltage",
+    "charge-pump",
+    "wordline",
+    "page-register",
+    "bits-per-cell"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Samsung, 1995: the stepped method is presented on a 32 Mbit NAND chip",
+    "TLC programming in one sequence: the row's three pages are written together",
+    "QLC in two passes: a coarse placement, then fine tuning",
+    "Program suspend: the die interrupts a write to serve an urgent read"
+   ],
+   "myth": "\"Writing means applying 20 V once\" → a single jolt would leave charges too scattered to tell eight levels apart; the precision comes from the loop of pulse, check, pulse.",
+   "further": [
+    "K.-D. Suh et al., \"A 3.3 V 32 Mb NAND flash memory with incremental step pulse programming scheme\" (ISSCC, 1995)",
+    "Rino Micheloni, Luca Crippa, Alessia Marelli, \"Inside NAND Flash Memories\" (Springer, 2010)",
+    "Y. Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (Proceedings of the IEEE, 2017)"
+   ]
   },
   {
    "id": "threshold-voltage",
    "family": "cell",
    "name": "Threshold voltage",
-   "line": "This card is being written.",
+   "line": "The voltage at which a cell starts letting current through: this is what carries the information.",
    "what": [
-    "This card is being written."
+    "A transistor conducts when its gate rises above a certain voltage, the threshold. In a flash cell, the electrons trapped in the nitride work against the gate: the more there are, the higher the threshold. Writing therefore means setting a threshold, and reading means locating it.",
+    "The die does not measure this threshold directly. It applies a reference voltage to the selected layer, opens all the other cells in the column, and looks for a current. The bit line is charged beforehand; if the cell conducts, its voltage drops, and the amplifier in the page register records a 1 or a 0. In SLC, one comparison is enough. In TLC, seven references separate the eight levels.",
+    "A TLC page does not need all seven. The levels are numbered so that two neighbours differ by only one bit: each page is read with one to four comparisons, and mistaking a level for its neighbour corrupts a single bit. Across a whole page, each level forms a hump, because cells are never exactly equal. When the humps touch, errors appear."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Reading our 4 KiB back means comparing the threshold of a few tens of thousands of cells with one or more voltages, all at the same time.",
+   "avoid": "Thresholds move with time, temperature, wear and nearby writes. Fixed references would soon give too many errors, so the firmware shifts them, and rereads the page with other values when the error-correcting code fails. Each new attempt adds several tens of microseconds.",
+   "inside": [
+    "Trapped charge, which shifts the threshold",
+    "Eight distributions in TLC, one of them for the erased state",
+    "Seven reference voltages between them",
+    "Margins between neighbouring distributions",
+    "Level numbering with one bit of difference",
+    "Table of offsets for rereads"
+   ],
+   "numbers": [
+    {
+     "k": "Range used",
+     "v": "≈ −3 to +6 V, erased state included"
+    },
+    {
+     "k": "Gap between neighbouring levels",
+     "v": "≈ 0.5 to 1 V in TLC, about half that in QLC"
+    },
+    {
+     "k": "References",
+     "v": "≈ 1 in SLC, 7 in TLC, 15 in QLC"
+    },
+    {
+     "k": "Comparisons per TLC page",
+     "v": "≈ 1 to 4, often 2 or 3"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "bits-per-cell",
+    "programming",
+    "ecc-engine",
+    "retention",
+    "page-register"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:sense-amplifier"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "\"Read retry\" command: rereading with shifted references",
+    "Soft read: several closely spaced reads to give the LDPC decoder a degree of confidence",
+    "2-3-2 coding: the three pages of a TLC row take 2, 3 and 2 comparisons",
+    "Automatic calibration of the references, found in several recent dies"
+   ],
+   "myth": "\"A cell contains a 0 or a 1\" → it contains a continuous amount of charge; bits appear only when it is compared with references.",
+   "further": [
+    "Y. Cai et al., \"Threshold Voltage Distribution in MLC NAND Flash Memory: Characterization, Analysis, and Modeling\" (DATE, 2013)",
+    "Y. Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (Proceedings of the IEEE, 2017)",
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)"
+   ]
   },
   {
    "id": "bits-per-cell",
    "family": "cell",
    "name": "Bits per cell",
-   "line": "This card is being written.",
+   "line": "How many bits are stored in one cell, by telling its charge apart more or less finely.",
    "what": [
-    "This card is being written."
+    "A cell holds an amount of charge, and nothing says it must be seen as just empty or full. Divide the range into four levels and it encodes two bits; into eight, three bits; into sixteen, four bits. The names are SLC for one bit, MLC for two, TLC for three and QLC for four. The physical structure is the same: the difference lies in how precisely it is written and read.",
+    "The gain shrinks at every step. Going from one bit to two doubles the capacity; from two to three adds 50%; from three to four, 33%. The difficulty, however, doubles each time, since twice as many levels must fit in the same voltage range. Pulses become finer and more numerous, reads need more comparisons, and the slightest drift moves a cell to another level.",
+    "This trade-off decides where each type is used. TLC goes into most PC and server SSDs. QLC targets large volumes that are mostly read. SLC survives in specialised chips and, in simulated form, in the cache of TLC and QLC SSDs."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 4 KiB change density along the way: one bit per cell in the SLC cache, then three in their final place. There, their bits share each cell with those of two other pages.",
+   "avoid": "Each added bit cuts endurance and write speed, and calls for a stronger error-correcting code. A QLC SSD feels fast as long as its SLC cache absorbs the writes, then can fall to the level of a hard disk.",
+   "inside": [
+    "SLC: 2 levels, 1 bit",
+    "MLC: 4 levels, 2 bits",
+    "TLC: 8 levels, 3 bits",
+    "QLC: 16 levels, 4 bits",
+    "PLC: 32 levels, 5 bits, still at the demonstration stage"
+   ],
+   "numbers": [
+    {
+     "k": "Levels",
+     "v": "2, 4, 8, 16 for 1, 2, 3, 4 bits"
+    },
+    {
+     "k": "Writing a row",
+     "v": "≈ 0.1 ms in SLC, ≈ 0.5 to 1.5 ms in TLC, ≈ 2 ms in QLC (dies presented around 2020)"
+    },
+    {
+     "k": "Erase cycles",
+     "v": "≈ 50,000 to 100,000 in SLC, ≈ 1,000 to 3,000 in TLC, ≈ 500 to 1,500 in QLC"
+    }
+   ],
+   "links": [
+    "threshold-voltage",
+    "slc-cache",
+    "programming",
+    "endurance",
+    "ecc-engine",
+    "page"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "TLC: Samsung 990 Pro, WD Black SN850X, Crucial T700",
+    "QLC: Crucial P3, Solidigm D5-P5336 for servers, up to 61 TB and more",
+    "SLC: Kioxia XL-FLASH, chips for embedded and industrial use",
+    "PLC: Solidigm demonstration die with 5 bits per cell"
+   ],
+   "myth": "\"MLC means two bits\" → that is common usage, but the word only means \"multiple levels\"; Samsung sells TLC under the name \"3-bit MLC\".",
+   "further": [
+    "Y. Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (Proceedings of the IEEE, 2017)",
+    "L. M. Grupp, J. D. Davis, S. Swanson, \"The Bleak Future of NAND Flash Memory\" (FAST, 2012)",
+    "Wikipedia: \"Multi-level cell\""
+   ]
   },
   {
    "id": "erase",
    "family": "cell",
    "name": "Erase",
-   "line": "This card is being written.",
+   "line": "The operation that resets a whole block by reversing the electric field in all its cells.",
    "what": [
-    "This card is being written."
+    "To erase, the die holds all the gate layers of the block near 0 V and raises the channel of the columns to about 20 V. The field changes direction. Positive charges, called holes, pass from the channel into the nitride and neutralise the electrons there; some of the electrons also leave through the oxide. The threshold of the cells comes back down, often below zero volts, and they all read as 1.",
+    "Getting 20 V into the channel takes some doing, since the column is a long thin tube standing above the logic. Depending on the die, the voltage comes from the silicon of the base, or the holes are created on the spot, at the ends of the column, by a very strong field near the select transistors. Either way, filling the whole tube takes time.",
+    "As with writing, the die works in stages: one long pulse, a check, then another slightly higher one if some cells hold out. A worn block needs more pulses. When the limit is reached without success, the die reports a failure and the firmware takes the block out of service."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Before receiving our 4 KiB, these cells were erased along with their whole block. The old version of the document is still sitting in another block, waiting for its turn.",
+   "avoid": "Erasing is the slowest flash operation, and it ties up the plane or the die for several milliseconds. A read arriving at that moment would wait a long time, so recent dies can suspend an erase and resume it. Along with writing, it is also what wears out the oxide.",
+   "inside": [
+    "All the gates of the block near 0 V",
+    "Column channel raised to high voltage",
+    "Holes injected into the trapping layer",
+    "Check of the whole block",
+    "Another, higher pulse if needed",
+    "Failure reported and block retired"
+   ],
+   "numbers": [
+    {
+     "k": "Time",
+     "v": "≈ 3 to 10 ms per block, more on a worn block"
+    },
+    {
+     "k": "Channel voltage",
+     "v": "≈ 20 V"
+    },
+    {
+     "k": "Size erased",
+     "v": "≈ 10 to 50 MiB in one operation"
+    },
+    {
+     "k": "Equivalent rate",
+     "v": "several GB/s per plane: erasing is long, but covers a lot of data"
+    }
+   ],
+   "links": [
+    "block",
+    "tunnel-oxide",
+    "endurance",
+    "garbage-collection",
+    "trim",
+    "charge-trap-cell"
+   ],
+   "xref": [
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Multi-plane erase: one block per plane, at the same time",
+    "Erase suspend, to let a read through",
+    "NVMe Sanitize command: erases the whole SSD, reserve blocks included",
+    "Cryptographic erase: destroying the key is enough to make the data unreadable"
+   ],
+   "myth": "\"Writing zeros over the whole drive erases it\" → the firmware puts those zeros elsewhere and old copies can remain in the reserve; it takes the SSD's own erase command or destruction of the key.",
+   "further": [
+    "Rino Micheloni (ed.), \"3D Flash Memories\" (Springer, 2016)",
+    "Michael Wei et al., \"Reliably Erasing Data From Flash-Based Solid State Drives\" (FAST, 2011)",
+    "NVM Express specification, Sanitize command"
+   ]
   },
   {
    "id": "endurance",
    "family": "cell",
    "name": "Wear",
-   "line": "This card is being written.",
+   "line": "The limited number of writes and erases a cell can take before it no longer keeps its data.",
    "what": [
-    "This card is being written."
+    "Every cycle pushes charge through the tunnel oxide under an enormous field. Some of it loses its energy inside the film and breaks bonds there. Defects pile up: they trap charge permanently, which shifts the threshold, and they make leaks easier. The levels widen and move closer together, and the number of wrong bits on reading goes up.",
+    "End of life is a matter of statistics. The maker quotes a number of cycles for which the error rate stays correctable, with a given retention time. Beyond it the cell still works, but the margin gradually disappears. A stronger error-correcting code therefore pushes this limit back directly.",
+    "At the scale of the SSD, the measure is terabytes written, or TBW. The basic sum is simple: capacity × cycles ÷ write amplification. For 1 TB, a guaranteed 600 TB means 600 complete fills; with an amplification of 2, the cells will have seen about 1,200 cycles. The warranty ends at that figure or after a few years, whichever comes first."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Writing our 4 KiB uses up a tiny share of this reserve: part of one cycle, on one block among thousands. What counts is repetition, over years.",
+   "avoid": "Small random writes on a nearly full drive cause far more wear than the requested volume suggests. And wear is not the only cause of failure: the controller, power supply or firmware can give out much earlier, without warning.",
+   "inside": [
+    "Defects created in the tunnel oxide",
+    "Permanently trapped charge",
+    "Widening of the levels",
+    "Erase counter for each block",
+    "Wear percentage reported by the SSD",
+    "Blocks retired and replaced from the reserve"
+   ],
+   "numbers": [
+    {
+     "k": "Erase cycles",
+     "v": "≈ 50,000 to 100,000 in SLC, ≈ 1,000 to 3,000 in TLC, ≈ 500 to 1,500 in QLC"
+    },
+    {
+     "k": "Warranty of a 1 TB TLC SSD",
+     "v": "≈ 600 TB written over 5 years, or ≈ 330 GB per day"
+    },
+    {
+     "k": "Server SSD",
+     "v": "≈ 1 to 3 times its capacity per day, for 5 years"
+    },
+    {
+     "k": "Everyday PC use",
+     "v": "≈ 10 to 50 GB written per day"
+    }
+   ],
+   "links": [
+    "erase",
+    "tunnel-oxide",
+    "wear-leveling",
+    "write-amplification",
+    "bits-per-cell",
+    "retention"
+   ],
+   "xref": [
+    "hardware:ssd"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 990 Pro and WD Black SN850X, 1 TB: 600 TB guaranteed",
+    "Crucial P3 (QLC), 1 TB: 220 TB guaranteed",
+    "\"Percentage Used\" attribute in the NVMe health log, readable with `smartctl` or `nvme smart-log`",
+    "Micron XTR (SLC): a server SSD designed for intensive writes"
+   ],
+   "myth": "\"You should avoid writing to an SSD to preserve it\" → at 30 GB per day, 600 TB lasts more than fifty years; a PC is replaced long before its flash is worn out.",
+   "further": [
+    "JEDEC JESD218 and JESD219, SSD endurance requirements and test workloads",
+    "B. Schroeder, R. Lagisetty, A. Merchant, \"Flash Reliability in Production: The Expected and the Unexpected\" (FAST, 2016)",
+    "Y. Cai et al., \"Error Characterization, Mitigation, and Recovery in Flash-Memory-Based Solid-State Drives\" (Proceedings of the IEEE, 2017)"
+   ]
   },
   {
    "id": "retention",
    "family": "cell",
    "name": "Retention",
-   "line": "This card is being written.",
+   "line": "How long a cell keeps its charge, and so its data, without being rewritten.",
    "what": [
-    "This card is being written."
+    "Nothing powers a cell at rest, and nothing tops it up. Its electrons are held by insulating barriers, but a few always escape: through the tunnel oxide, often hopping from one defect to the next, or along the nitride towards neighbouring cells. The threshold slowly drops, and the most heavily charged levels slide the most.",
+    "In 3D flash, the loss is fast at first. Poorly trapped electrons leave within minutes and hours of the write, then the movement slows sharply. Heat speeds everything up: a difference of a few tens of degrees changes the lifetime by a factor of ten or more. Wear matters too, since every defect in the oxide offers one more path.",
+    "An SSD with power defends itself. When reading, it shifts its reference voltages to follow the drift, and the error-correcting code catches the rest. In the background, the firmware scans the flash and rewrites pages that gather too many errors. Unplugged, it can do none of this."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The document is saved, and the charge in its cells is already starting to drop a little. As long as the PC is used regularly, the firmware keeps watch and rewrites these pages before they become unreadable.",
+   "avoid": "An SSD makes a poor archive to forget in a drawer, especially if it is worn or stored somewhere warm. Keeping data for a long time takes several copies, on different media, read back from time to time.",
+   "inside": [
+    "Leakage through the tunnel oxide",
+    "Electrons drifting along the nitride",
+    "Fast loss just after the write",
+    "Reference voltages adjusted when reading",
+    "Background rewriting of degraded pages"
+   ],
+   "numbers": [
+    {
+     "k": "JEDEC requirement, PC SSD at the end of its endurance",
+     "v": "≈ 1 year without power at 30 °C"
+    },
+    {
+     "k": "JEDEC requirement, server SSD at the end of its endurance",
+     "v": "≈ 3 months without power at 40 °C"
+    },
+    {
+     "k": "Lightly worn TLC flash",
+     "v": "several years at room temperature"
+    },
+    {
+     "k": "First hours (3D flash, 2018 study)",
+     "v": "error rate ≈ 10 times higher after ≈ 3 hours, then a much slower rise"
+    }
+   ],
+   "links": [
+    "charge-trap-cell",
+    "tunnel-oxide",
+    "ecc-engine",
+    "threshold-voltage",
+    "endurance",
+    "firmware"
+   ],
+   "xref": [
+    "hardware/ram:refresh",
+    "hardware/ram:leakage"
+   ],
+   "layers": [
+    "physics",
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Samsung 840 EVO, 2014: old files became slow to read, fixed by firmware that rewrites the data",
+    "USB stick forgotten for years: the same physics, with a simpler controller",
+    "DRAM: its charge leaks away within tens of milliseconds, hence constant refreshing",
+    "LTO magnetic tape: a medium meant for archiving, rated for ≈ 30 years"
+   ],
+   "myth": "\"An unplugged SSD loses its data in a week\" → that figure comes from a misread JEDEC table describing end-of-life flash kept in extreme heat; a lightly worn SSD lasts for years at room temperature.",
+   "further": [
+    "JEDEC JESD218, \"Solid-State Drive Requirements and Endurance Test Method\"",
+    "Y. Luo et al., \"Improving 3D NAND Flash Memory Lifetime by Tolerating Early Retention Loss and Process Variation\" (SIGMETRICS, 2018)",
+    "AnandTech, \"The Truth About SSD Data Retention\" (2015)"
+   ]
   }
  ],
  "journey": {
-  "scenario": "You save a document. The file system ends up asking the SSD for something simple: write 4 KiB at a given address. We follow these 4,096 bytes on a 1 TB M.2 NVMe SSD with TLC flash, connected over PCIe 4.0 ×4. The PC is told the write is done after some ten microseconds, long before the data is in the flash. The rest of the trip, down to the electrons trapped in a cell, happens without it.",
+  "scenario": "You save a document. The file system ends up asking the SSD for something simple: write 4 KiB at a given address. We follow these 4,096 bytes on a 1 TB M.2 NVMe SSD with TLC flash, connected over PCIe 4.0 ×4. The PC is told the write is done after ten microseconds or so, long before the data is in the flash. The rest of the trip, down to the electrons trapped in a cell, happens without it.",
   "phases": [
    {
     "id": "module",
@@ -845,7 +3092,7 @@
     "phase": "controller",
     "title": "It reports success a little early",
     "tag": "≈ 10 to 20 µs seen from the PC",
-    "body": "As soon as the data is in the buffer, the controller writes a 16-byte answer into the completion queue and alerts the processor. Nothing is in the flash yet. For data that must not be lost, such as a bank transaction, the system then sends a `Flush` command, which forces the SSD to write everything for good.",
+    "body": "As soon as the data is in the buffer, the controller writes a 16-byte answer into the completion queue and alerts the processor. Nothing is in the flash yet. For data that must not be lost, such as a bank transaction, the system then sends a `Flush` command, which forces the SSD to write everything for good. A server SSD can answer it at once: its capacitors give it time to finish.",
     "cards": [
      "write-buffer",
      "queues",
@@ -953,7 +3200,7 @@
     "id": "s14",
     "phase": "package",
     "title": "The die works alone while the others carry on",
-    "tag": "≈ 0.1 ms in SLC, ≈ 0.4 to 0.8 ms in TLC",
+    "tag": "≈ 0.1 ms in SLC, ≈ 0.5 to 1.5 ms in TLC",
     "body": "Once it has its orders, the die reports itself busy and programs its cells. By chip standards, this is an eternity. The channel, however, is free: the controller uses it to fill the register of the next die. With eight dies of four planes, thirty-two pages can be written in parallel.",
     "cards": [
      "nand-die",
@@ -969,7 +3216,7 @@
     "phase": "block",
     "title": "A building with more than 200 floors",
     "tag": "≈ 200 to 300 layers",
-    "body": "In 3D flash, the cells are stacked. Hundreds of conducting and insulating layers alternate, and billions of vertical holes go through them. In each hole, a column of cells shares the same channel. At the edge, the layers are cut into a staircase: it is the only way to land a contact on each one.",
+    "body": "In 3D flash, the cells are stacked. Hundreds of conducting and insulating layers alternate, and billions of vertical holes go through them. In each hole, a column of cells shares the same channel. At the edge, the layers are cut into a staircase: each one gets its own step, where a contact can land.",
     "cards": [
      "block",
      "string",
@@ -1001,7 +3248,7 @@
     "id": "s17",
     "phase": "block",
     "title": "First fast, with a single bit per cell",
-    "tag": "≈ 3 to 6 times faster, 3 times less dense",
+    "tag": "operation 4 to 8 times shorter, 3 times less dense",
     "body": "Our page first lands in an area used in SLC mode: one bit per cell instead of three. This is faster and safer. Later, when the SSD is idle, it reads these pages back and rewrites them in TLC, three times denser. If you copy a very large file, this area fills up and the speed suddenly drops.",
     "cards": [
      "slc-cache",
@@ -1128,7 +3375,7 @@
   "takeaways": [
    "An SSD says it is done when the data is in its buffer, not in the flash. Only a flush command guarantees that it is there.",
    "Flash is written in pages and erased in whole blocks: all the firmware, from the mapping table to garbage collection, exists because of that.",
-   "A flash die is slow; an SSD is fast because it keeps dozens of parts of them working at once.",
+   "A flash die is slow; an SSD is fast because it keeps dozens of planes working at once.",
    "The more bits per cell, the cheaper the space, the slower the write and the faster the wear. The SLC cache hides that slowness, until it is full.",
    "A bit is a small charge trapped in an insulator: it lasts for years without power, but not for ever."
   ]

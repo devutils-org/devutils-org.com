@@ -4,689 +4,2831 @@
    "id": "dimm",
    "family": "module",
    "name": "Barrette (DIMM)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite carte longue et fine que l'on enfiche dans l'ordinateur pour lui donner de la mémoire vive.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une barrette est un circuit imprimé de 133 mm de long sur lequel on a soudé des puces de DRAM. Le modèle courant sur PC de bureau, l'UDIMM, relie directement ces puces au processeur. Notre barrette de 16 Go en porte huit, de 16 gigabits chacune, plus quelques éléments de service : un régulateur d'alimentation, une puce d'identité, et une série de petits condensateurs qui amortissent les appels de courant.",
+    "Chaque puce n'a que 8 fils de données. Quatre puces côte à côte en donnent 32, la largeur d'un sous-canal ; les quatre autres forment le second sous-canal, à l'autre bout de la carte. Les puces d'un même sous-canal reçoivent la même commande et ouvrent la même ligne au même moment. Un groupe de puces qui répond ainsi à l'unisson s'appelle un rang. Une barrette de 32 Go peut en avoir deux, un par face : ils partagent les mêmes fils et parlent à tour de rôle.",
+    "Le circuit imprimé empile environ 8 à 10 couches de cuivre. Les pistes de données sont courtes et presque droites, de la puce au contact le plus proche. Les pistes de commandes passent au contraire de puce en puce, le long de la carte. Regrouper le tout sur une carte amovible permet de choisir la capacité, de la changer, et de vendre la mémoire séparément du processeur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La lecture n'utilise que la moitié de la barrette : quatre puces sur huit ouvrent une ligne et fournissent chacune 16 des 64 octets demandés.",
+   "avoid": "Le connecteur et la longueur des pistes limitent la vitesse : les mémoires les plus rapides ou les plus économes sont soudées près du processeur. Ajouter des barrettes augmente la capacité, mais chaque barrette de plus sur un canal charge les fils et oblige souvent à baisser la fréquence.",
+   "inside": [
+    "Huit puces de DRAM de 8 fils de données (un rang)",
+    "Un circuit imprimé multicouche",
+    "288 contacts dorés sur le bord",
+    "Un régulateur d'alimentation et ses bobines",
+    "Une puce d'identité, lue au démarrage",
+    "Des condensateurs de découplage et des résistances"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur d'une barrette de PC de bureau",
+     "v": "≈ 133 mm (DDR4 et DDR5)"
+    },
+    {
+     "k": "Capacité par barrette",
+     "v": "≈ 8 à 64 Go en UDIMM DDR5 ; 128 Go sur les premières CUDIMM à quatre rangs (2026)"
+    },
+    {
+     "k": "Débit théorique d'une barrette DDR5-5600",
+     "v": "≈ 44,8 Go/s"
+    },
+    {
+     "k": "Puces de données",
+     "v": "≈ 4 à 16 en UDIMM DDR5"
+    }
+   ],
+   "links": [
+    "dram-chip",
+    "slot",
+    "contacts",
+    "module-pmic",
+    "spd",
+    "channel"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/motherboard:dimm-slots"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Crucial CT16G56C46U5 : UDIMM DDR5-5600 de 16 Go, CL46",
+    "Kingston Fury Beast DDR5",
+    "Corsair Vengeance DDR5",
+    "G.Skill Trident Z5"
+   ],
+   "myth": "« Une barrette avec des puces des deux côtés est forcément à deux rangs » → le rang est un groupement électrique, pas une face. Une barrette DDR4 à puces de 4 fils peut occuper ses deux faces avec un seul rang.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Norme JEDEC JESD79-5 (DDR5)",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »"
+   ]
   },
   {
    "id": "slot",
    "family": "module",
    "name": "Emplacement mémoire",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le connecteur de la carte mère dans lequel on enfonce une barrette de mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "L'emplacement est une longue glissière en plastique bordée de 288 ressorts métalliques. Quand la barrette descend, chaque ressort s'écarte puis appuie sur un contact doré. Un ou deux loquets se referment aux extrémités et retiennent la carte. Un détrompeur, petite cloison décalée du centre, tombe en face d'une encoche de la barrette : sa position change avec chaque génération, ce qui empêche d'enfoncer une DDR4 dans un emplacement DDR5.",
+    "Sous le plastique, chaque ressort est soudé à la carte mère, et une piste le relie au processeur. Un PC courant a deux canaux et souvent quatre emplacements, donc deux par canal, branchés sur les mêmes fils. La plupart des cartes les relient en chaîne : le signal passe devant le premier emplacement avant d'atteindre le second. S'il n'y a qu'une barrette par canal, elle doit occuper le bout de la chaîne. Placée avant, elle laisserait derrière elle un morceau de fil sans rien au bout, où le signal rebondirait.",
+    "L'emplacement donne aussi son numéro à la barrette. Une broche y est reliée à une résistance dont la valeur diffère d'un emplacement à l'autre ; la puce d'identité la mesure et en déduit son adresse sur le petit bus de gestion. Le firmware sait ainsi quelle barrette se trouve où."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La demande quitte le processeur, parcourt quelques centimètres de carte mère et monte dans la barrette par les ressorts de l'emplacement. Les 64 octets repartent par le même connecteur.",
+   "avoid": "Remplir quatre emplacements fait baisser la vitesse garantie : AMD annonce DDR5-5600 avec deux barrettes sur les Ryzen 9000, mais DDR5-3600 avec quatre. Une barrette mal enfoncée reste une cause classique de PC qui ne démarre plus.",
+   "inside": [
+    "288 ressorts de contact, répartis sur deux rangées",
+    "Un corps en plastique isolant",
+    "Un détrompeur propre à chaque génération",
+    "Un ou deux loquets",
+    "Des soudures vers les pistes de la carte mère"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "288 en DDR4 et DDR5, 240 en DDR3 (barrettes de PC de bureau)"
+    },
+    {
+     "k": "Pas entre deux contacts",
+     "v": "≈ 0,85 mm (DDR5)"
+    },
+    {
+     "k": "Insertions garanties",
+     "v": "≈ 25 pour un emplacement DDR5 courant"
+    },
+    {
+     "k": "Emplacements",
+     "v": "≈ 2 à 4 sur un PC, 12 à 24 par processeur sur un serveur récent"
+    }
+   ],
+   "links": [
+    "dimm",
+    "contacts",
+    "channel",
+    "training",
+    "memory-controller"
+   ],
+   "xref": [
+    "hardware/motherboard:dimm-slots",
+    "hardware/motherboard:trace",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Emplacements DDR5 de TE Connectivity, Molex, Amphenol et Foxconn",
+    "Emplacements A2 et B2, à remplir en premier sur la plupart des cartes à quatre emplacements",
+    "SO-DIMM DDR5 à 262 contacts sur les portables",
+    "CAMM2 : un module vissé à plat, sans glissière"
+   ],
+   "myth": "« N'importe quel emplacement convient » → avec deux barrettes, il en faut une par canal, à la place indiquée par le manuel. Sur le même canal, elles offrent moitié moins de débit.",
+   "further": [
+    "Fiches techniques des connecteurs DDR5 de TE Connectivity et de Molex",
+    "Manuel de la carte mère, section sur l'installation de la mémoire",
+    "Howard Johnson, Martin Graham, « High-Speed Digital Design »"
+   ]
   },
   {
    "id": "contacts",
    "family": "module",
    "name": "Contacts dorés",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les languettes dorées au bord de la barrette, par lesquelles passent le courant, les ordres et les données.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le bord inférieur de la barrette porte 288 languettes de cuivre, 144 sur chaque face, chacune indépendante de celle qui lui fait dos. Le cuivre s'oxyde et l'oxyde conduit mal. On le recouvre donc de nickel, qui sert de barrière, puis d'une couche d'or durci de moins d'un micromètre. L'or ne s'oxyde pas, et sa version durcie supporte le frottement des ressorts.",
+    "Les contacts ont des rôles différents. Une partie amène le 5 V et une masse. Une autre transporte les données et leurs signaux de cadence, une autre les commandes et l'horloge des deux sous-canaux, et quelques-uns servent au bus de gestion. Un très grand nombre sont des masses, réparties entre les signaux.",
+    "Ces masses ont un rôle électrique précis. Le courant d'un signal rapide revient toujours vers sa source, par le chemin le plus proche. Une masse voisine lui offre un retour court et réduit l'influence d'un fil sur l'autre. Le contact reste malgré tout un accident sur la ligne : sa forme diffère de celle d'une piste, et une petite partie du signal y est réfléchie. Plus le débit monte, plus ce défaut compte."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Trente-deux de ces contacts font passer les 64 octets, 16 bits l'un derrière l'autre sur chacun. Les commandes étaient entrées par d'autres contacts : `ACTIVATE` environ 32 ns avant le premier bit, `READ` environ 16 ns avant.",
+   "avoid": "Poussière, graisse de doigt ou or usé suffisent à créer un mauvais contact et des erreurs intermittentes. On tient la barrette par les bords, et on coupe l'alimentation avant de la retirer.",
+   "inside": [
+    "Une base de cuivre, gravée avec les pistes",
+    "Une barrière de nickel",
+    "Une couche d'or durci",
+    "Des contacts de données et de cadence",
+    "Des contacts de commandes et d'horloge",
+    "De nombreuses masses intercalées"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "288, soit 144 par face (DDR4 et DDR5)"
+    },
+    {
+     "k": "Épaisseur d'or",
+     "v": "≈ 0,4 à 0,8 µm côté emplacement, selon la version"
+    },
+    {
+     "k": "Contacts de données utilisés par une lecture",
+     "v": "32 (DDR5 sans ECC)"
+    },
+    {
+     "k": "Durée d'un bit sur un contact",
+     "v": "≈ 0,18 ns en DDR5-5600"
+    }
+   ],
+   "links": [
+    "slot",
+    "dimm",
+    "data-bus",
+    "command-bus",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:dimm-slots"
+   ],
+   "layers": [
+    "materials",
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "UDIMM DDR5 : 288 contacts",
+    "SO-DIMM DDR5 : 262 contacts",
+    "SO-DIMM DDR4 : 260 contacts",
+    "UDIMM DDR3 : 240 contacts"
+   ],
+   "myth": "« DDR4 et DDR5 ont 288 contacts, donc elles sont compatibles » → l'encoche n'est pas au même endroit, les contacts n'ont pas le même rôle et l'alimentation diffère : 1,2 V en DDR4, 5 V en DDR5.",
+   "further": [
+    "Fiches techniques des connecteurs DDR5 de Molex, d'Amphenol et de TE Connectivity",
+    "Howard Johnson, Martin Graham, « High-Speed Digital Design »",
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »"
+   ]
   },
   {
    "id": "module-pmic",
    "family": "module",
    "name": "Régulateur d'alimentation (PMIC)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La petite puce au centre de la barrette qui transforme le courant de la carte mère en tensions adaptées aux puces de mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Les puces de DRAM demandent des tensions basses et très régulières. En DDR5, la barrette les fabrique elle-même. Elle reçoit 5 V et son PMIC en tire trois alimentations principales : 1,1 V pour le cœur des puces, 1,1 V pour leurs sorties, et 1,8 V, la réserve dont elles ont besoin pour commander les lignes de mot. Deux petits régulateurs linéaires alimentent en plus la puce d'identité et le bus de gestion.",
+    "Chaque alimentation principale est un convertisseur à découpage. Deux transistors relient tour à tour une bobine au 5 V puis à la masse, plusieurs centaines de milliers de fois par seconde ou davantage. La bobine lisse le courant, des condensateurs lissent la tension, et la proportion de temps passée côté 5 V fixe le résultat : environ 22 % pour obtenir 1,1 V. Une boucle compare sans cesse la sortie à une référence et corrige cette proportion.",
+    "Amener 5 V puis convertir sur place réduit le courant dans les contacts : pour une même puissance, il est plus de quatre fois plus faible qu'à 1,1 V, et les pertes en chemin baissent avec lui. La régulation se fait aussi tout près des puces. Le firmware dialogue avec le PMIC à travers la puce d'identité : il peut lire ses mesures et ses alarmes, et ajuster les tensions."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand quatre puces ouvrent ensemble une ligne de 1 Ko chacune, elles appellent brusquement du courant. Les condensateurs de la barrette répondent les premiers, puis le PMIC ramène la tension à 1,1 V.",
+   "avoid": "Il ajoute un coût, un point de panne et de la chaleur sur la barrette. Beaucoup de PMIC sont verrouillés autour de 1,43 V au maximum ; les barrettes de surcadençage utilisent des versions qui acceptent davantage.",
+   "inside": [
+    "Trois convertisseurs à découpage",
+    "Des bobines, posées à côté de la puce",
+    "Deux petits régulateurs linéaires",
+    "Une boucle de régulation et sa référence de tension",
+    "Des protections contre les surtensions, les surintensités et la surchauffe",
+    "Des registres accessibles par le bus de gestion"
+   ],
+   "numbers": [
+    {
+     "k": "Tension d'entrée",
+     "v": "≈ 5 V sur une UDIMM DDR5, 12 V sur une RDIMM DDR5"
+    },
+    {
+     "k": "Tensions de sortie",
+     "v": "≈ 1,1 V, 1,1 V et 1,8 V (DDR5 standard)"
+    },
+    {
+     "k": "Courant par sortie à 1,1 V",
+     "v": "≈ 4 à 6 A au maximum sur un PMIC DDR5 de PC"
+    },
+    {
+     "k": "Fréquence de découpage",
+     "v": "≈ 0,75 à 1,5 MHz, réglable"
+    }
+   ],
+   "links": [
+    "dimm",
+    "dram-chip",
+    "spd",
+    "wordline",
+    "memory-profiles",
+    "ddr-generations"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware/motherboard:inductor",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Rambus PMIC5100, pour les barrettes de PC",
+    "Samsung S2FPC01",
+    "Renesas P8900, pour les RDIMM de serveur",
+    "Texas Instruments TPS53830A, pour les serveurs"
+   ],
+   "myth": "« La carte mère règle directement la tension des puces DDR5 » → elle fournit 5 V et transmet une consigne ; la tension est produite sur la barrette.",
+   "further": [
+    "Norme JEDEC JESD301-2 (PMIC5100)",
+    "Fiches techniques des PMIC DDR5 de Renesas et de Texas Instruments",
+    "Robert Erickson, Dragan Maksimović, « Fundamentals of Power Electronics »"
+   ]
   },
   {
    "id": "spd",
    "family": "module",
    "name": "Puce d'identité (SPD)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une minuscule mémoire permanente sur la barrette, où le fabricant a écrit ce qu'elle est et à quelle vitesse elle peut tourner.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Au démarrage, la RAM n'est pas encore utilisable et le firmware ne sait rien d'elle. La puce SPD le renseigne. C'est une petite EEPROM de 1 024 octets en DDR5, qui garde son contenu sans courant. On y trouve la génération, la capacité, le nombre de rangs, de banques, de lignes et de colonnes, les délais minimaux, le fabricant et le numéro de série, avec un code de contrôle pour détecter une lecture fausse.",
+    "Le firmware la lit par un bus de gestion à deux fils, une horloge et une donnée, partagé par toutes les barrettes et très lent à côté du bus mémoire. Chacune y répond à sa propre adresse, fixée par l'emplacement. Les délais sont écrits en unités de temps, et non en cycles : le firmware les divise par la période d'horloge choisie et arrondit pour obtenir les timings. Une zone libre accueille les profils plus rapides, XMP ou EXPO.",
+    "En DDR5, cette puce est aussi un concentrateur. Le PMIC de la barrette et d'éventuels capteurs sont branchés derrière elle ; elle relaie les échanges et isole leurs fils du bus principal, qui reste ainsi peu chargé. Elle contient souvent un capteur de température, que le système d'exploitation peut lire."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Pendant la lecture, la puce SPD ne fait rien. Son travail est déjà fait : c'est elle qui a indiqué au firmware les 16 ns à respecter entre `ACTIVATE` et `READ`, et l'organisation des puces en 32 banques.",
+   "avoid": "Son contenu est déclaratif : un profil faux ou trop optimiste donne une machine instable. Les blocs peuvent être protégés en écriture, mais un logiciel qui écrit dans une puce non protégée peut rendre la barrette méconnaissable au démarrage.",
+   "inside": [
+    "Une EEPROM découpée en blocs protégeables",
+    "Une interface de gestion à deux fils (I²C ou I3C)",
+    "Un relais vers le PMIC et les capteurs",
+    "Un capteur de température, selon le modèle",
+    "Les caractéristiques et délais standard",
+    "Une zone pour les profils XMP ou EXPO"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité",
+     "v": "1 024 octets en DDR5, 512 en DDR4"
+    },
+    {
+     "k": "Découpage",
+     "v": "16 blocs de 64 octets (DDR5)"
+    },
+    {
+     "k": "Vitesse du bus de gestion",
+     "v": "jusqu'à ≈ 12,5 MHz en I3C"
+    },
+    {
+     "k": "Résolution du capteur de température",
+     "v": "≈ 0,25 °C (DDR5)"
+    }
+   ],
+   "links": [
+    "dimm",
+    "training",
+    "memory-profiles",
+    "timings",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/motherboard:post",
+    "hardware/motherboard:uefi",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "Renesas SPD5118",
+    "ABLIC S-34HTS08AB",
+    "CPU-Z, onglet SPD, pour en lire le contenu sous Windows",
+    "Pilote spd5118 du noyau Linux, qui expose la température"
+   ],
+   "myth": "« La RAM tourne d'elle-même à la vitesse écrite sur la boîte » → cette vitesse est souvent un profil XMP ou EXPO. Tant qu'on ne l'active pas, le firmware applique en général les réglages standard de la puce SPD.",
+   "further": [
+    "Norme JEDEC JESD400-5 (contenu de la SPD DDR5)",
+    "Norme JEDEC JESD300-5 (SPD5118)",
+    "Documentation du noyau Linux, « Kernel driver spd5118 »"
+   ]
   },
   {
    "id": "memory-controller",
    "family": "controller",
    "name": "Contrôleur mémoire",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le bloc du processeur qui reçoit les demandes de mémoire et les traduit en ordres compris par les puces de RAM.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce de DRAM ne décide de presque rien. Elle attend des commandes simples (ouvrir une ligne, lire une colonne, refermer, rafraîchir) et suppose que l'on respecte ses délais. Le contrôleur mémoire porte toute cette connaissance. Il reçoit des demandes de lignes de 64 octets venant des cœurs, du processeur graphique intégré ou des périphériques, et en fait une suite de commandes valide.",
+    "Une demande traverse plusieurs étages. Son adresse est d'abord découpée en coordonnées. Elle entre ensuite dans une file, de lecture ou d'écriture, où un ordonnanceur choisit la prochaine commande à émettre. À côté, une table retient l'état de chaque banque (fermée, ou ouverte sur telle ligne) et des compteurs disent quand une commande redevient permise. L'interface physique envoie enfin les signaux et recueille la réponse. Les écritures attendent dans leur file : si une lecture vise une ligne qui s'y trouve encore, le contrôleur répond directement avec cette copie.",
+    "Il déclenche aussi les rafraîchissements, vérifie les codes d'erreur des barrettes ECC et peut chiffrer les données au passage. Autrefois dans une puce séparée de la carte mère, il a rejoint le processeur dans les années 2000 sur les PC, ce qui a supprimé un aller-retour coûteux."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Il reçoit l'adresse que L1, L2 et L3 n'avaient pas, émet `ACTIVATE` puis `READ`, récupère la rafale de 64 octets et la renvoie vers le cœur. La DRAM répond en environ 35 ns ; vu du cœur, avec les caches, l'interconnexion et l'attente, l'accès prend plutôt 70 à 110 ns.",
+   "avoid": "C'est souvent lui qui limite la fréquence, avant les barrettes. Au-delà d'un certain débit, il doit tourner à une fraction de l'horloge mémoire, ce qui ajoute quelques nanosecondes et peut annuler le gain de latence.",
+   "inside": [
+    "Des files de lecture et d'écriture",
+    "Le découpage d'adresse",
+    "Une table de l'état des banques",
+    "L'ordonnanceur et ses compteurs de délais",
+    "Le gestionnaire de rafraîchissement",
+    "Les moteurs ECC et de chiffrement, selon la plateforme"
+   ],
+   "numbers": [
+    {
+     "k": "Latence vue du cœur",
+     "v": "≈ 70 à 110 ns (PC en DDR5)"
+    },
+    {
+     "k": "Canaux",
+     "v": "≈ 2 sur un PC, 8 à 16 sur un serveur récent"
+    },
+    {
+     "k": "Débit de deux canaux DDR5-5600",
+     "v": "≈ 90 Go/s en théorie"
+    },
+    {
+     "k": "Demandes en attente",
+     "v": "≈ des dizaines par canal"
+    }
+   ],
+   "links": [
+    "address-mapping",
+    "command-scheduler",
+    "memory-phy",
+    "channel",
+    "refresh",
+    "timings"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware:memory-controller",
+    "hardware/cpu:l3"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 : contrôleur dans la puce d'entrées-sorties",
+    "AMD EPYC 9005 : 12 canaux DDR5",
+    "Intel Core Ultra 200S : deux canaux DDR5",
+    "AMD Athlon 64 (2003) : contrôleur intégré sur un x86 grand public"
+   ],
+   "myth": "« Le contrôleur mémoire est sur la carte mère » → ce fut le cas sur la plupart des anciens PC. Aujourd'hui il est dans le processeur, et la carte mère n'apporte que les pistes et les emplacements.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »",
+    "Onur Mutlu, cours d'architecture des ordinateurs (ETH Zurich)"
+   ]
   },
   {
    "id": "address-mapping",
    "family": "controller",
    "name": "Découpage de l'adresse",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La règle qui transforme une adresse mémoire en un emplacement précis : quel canal, quelle banque, quelle ligne, quelle colonne.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le programme manipule des adresses virtuelles, que le processeur a déjà traduites en adresses physiques. Pour le contrôleur, une adresse physique est un simple nombre binaire, dont il répartit les bits entre les coordonnées de la DRAM. Avec notre seule barrette de 16 Go, soit 34 bits d'adresse, le compte tombe juste : 6 bits pour l'octet dans la ligne de cache, 1 pour le sous-canal, 3 pour le groupe de banques, 2 pour la banque, 16 pour la ligne et 6 pour le morceau de ligne à lire.",
+    "Le choix des bits change tout. Si les bits les plus bas désignaient la colonne, un parcours en ordre resterait longtemps dans la même banque, limité par le rythme de celle-ci. Les contrôleurs font donc varier en premier le canal et le groupe de banques : deux lignes de cache voisines partent à deux endroits capables de travailler en même temps. Les numéros de ligne viennent plutôt des bits hauts, pour que des données proches partagent une ligne ouverte.",
+    "Reste le cas des programmes qui avancent par grands pas réguliers et retombent toujours dans la même banque. Pour l'éviter, le contrôleur calcule chaque bit de banque par un OU exclusif entre plusieurs bits de l'adresse, dont certains bits de ligne. Le circuit se réduit à quelques portes logiques et brise la plupart des alignements malheureux."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'adresse de la ligne de 64 octets devient un sous-canal, un groupe, une banque, un numéro de ligne sur 16 bits et une colonne. `ACTIVATE` emportera le groupe, la banque et la ligne, `READ` la colonne.",
+   "avoid": "Aucune répartition ne convient à tous les programmes : deux flux peuvent encore se disputer une banque. Les fabricants documentent rarement leur formule complète ; des chercheurs la retrouvent en mesurant les temps d'accès, notamment pour étudier Rowhammer.",
+   "inside": [
+    "Les bits de position dans la ligne de cache",
+    "Les bits de canal et de sous-canal",
+    "Les bits de rang, de groupe et de banque",
+    "Les bits de ligne",
+    "Les bits de colonne",
+    "Les portes OU exclusif qui mélangent les bits"
+   ],
+   "numbers": [
+    {
+     "k": "Bits pour 16 Go",
+     "v": "34"
+    },
+    {
+     "k": "Bits de ligne",
+     "v": "16 (puce DDR5 de 16 Gbit à 8 fils)"
+    },
+    {
+     "k": "Banques visées",
+     "v": "32 par sous-canal et par rang (DDR5 16 Gbit)"
+    },
+    {
+     "k": "Lignes de cache dans une ligne de DRAM ouverte",
+     "v": "64 (4 Ko par sous-canal, puces DDR5 à 8 fils)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "channel",
+    "bank-group",
+    "bank",
+    "row-buffer",
+    "rowhammer"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "Option « BankGroupSwap » ou équivalent dans le firmware de cartes mères AMD",
+    "Entrelacement NPS sur AMD EPYC",
+    "DRAMA, un outil de recherche qui retrouve la répartition par mesure"
+   ],
+   "myth": "« Deux adresses qui se suivent sont voisines dans la puce » → deux lignes de cache consécutives sont souvent placées dans des groupes de banques, voire des canaux différents.",
+   "further": [
+    "Peter Pessl et al., « DRAMA: Exploiting DRAM Addressing for Cross-CPU Attacks » (USENIX Security, 2016)",
+    "Zhao Zhang, Zhichun Zhu, Xiaodong Zhang, « A Permutation-based Page Interleaving Scheme to Reduce Row-buffer Conflicts and Exploit Data Locality » (MICRO, 2000)",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "command-scheduler",
    "family": "controller",
    "name": "Ordonnanceur de commandes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'aiguilleur du contrôleur mémoire : il choisit, parmi les demandes en attente, laquelle avancer maintenant.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Servir les demandes dans leur ordre d'arrivée gaspillerait beaucoup de temps. Une lecture dans une ligne déjà ouverte coûte environ 19 ns, rafale comprise ; s'il faut changer de ligne, environ 51 ns. L'ordonnanceur garde donc des dizaines de demandes sous les yeux et les réordonne. Une politique classique tient en deux règles : d'abord les demandes dont la ligne est ouverte, puis, à égalité, la plus ancienne.",
+    "À chaque cycle, il regarde quelles commandes sont permises. Pour chaque banque, des compteurs suivent les délais : temps d'ouverture, durée minimale d'une ligne ouverte, temps de fermeture. D'autres règles portent sur la puce entière, comme le nombre maximal d'ouvertures dans une courte fenêtre, qui limite les pics de courant. Pendant qu'une banque ouvre sa ligne, l'ordonnanceur lance des lectures dans d'autres. Il alterne aussi les groupes de banques : deux rafales de groupes différents peuvent se suivre sans trou, alors que deux rafales du même groupe doivent être plus espacées.",
+    "Le bus de données est partagé entre les deux sens, et changer de sens coûte du temps mort. Les écritures sont donc accumulées, puis vidées en lot. L'ordonnanceur décide aussi s'il laisse une ligne ouverte ou la referme par avance, et il place les rafraîchissements, qu'il peut retarder un peu en cas d'affluence."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La demande attend quelques nanosecondes sur une machine calme, des centaines sous forte charge. Sa banque est fermée : l'ordonnanceur émet `ACTIVATE`, sert d'autres demandes pendant environ 16 ns, puis émet `READ`.",
+   "avoid": "Favoriser les lignes ouvertes peut affamer un programme aux accès dispersés face à un autre qui lit en ordre. Les ordonnanceurs ajoutent donc une limite d'âge ou des priorités. Quand le bus approche de la saturation, l'attente s'envole, quel que soit l'algorithme.",
+   "inside": [
+    "Une file de lectures et une file d'écritures",
+    "L'état de chaque banque",
+    "Des compteurs pour les délais",
+    "Un arbitre qui choisit la commande",
+    "Des seuils pour vider les écritures en lot",
+    "Une limite d'âge contre la famine"
+   ],
+   "numbers": [
+    {
+     "k": "Demandes examinées",
+     "v": "≈ des dizaines par canal"
+    },
+    {
+     "k": "Ligne déjà ouverte",
+     "v": "≈ 19 ns, rafale comprise (DDR5-5600 CL46)"
+    },
+    {
+     "k": "Changement de ligne",
+     "v": "≈ 51 ns, rafale comprise (DDR5-5600 CL46)"
+    },
+    {
+     "k": "Écart entre deux lectures",
+     "v": "≈ 2,9 ns entre groupes différents, ≈ 5 ns dans le même groupe (DDR5-5600)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "row-buffer",
+    "timings",
+    "bank-group",
+    "refresh",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware/cpu:prefetcher"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "Contrôleurs mémoire des AMD Ryzen et des Intel Core",
+    "Ramulator et DRAMSim3 : simulateurs où l'on compare des ordonnanceurs",
+    "LiteDRAM : un contrôleur libre pour FPGA"
+   ],
+   "myth": "« Les accès mémoire se font dans l'ordre du programme » → le contrôleur les réordonne librement tant que le résultat reste correct, et ceux de plusieurs cœurs se mélangent.",
+   "further": [
+    "Scott Rixner et al., « Memory Access Scheduling » (ISCA, 2000)",
+    "Onur Mutlu, Thomas Moscibroda, « Parallelism-Aware Batch Scheduling » (ISCA, 2008)",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "memory-phy",
    "family": "controller",
    "name": "Interface physique (PHY)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La partie du contrôleur qui touche vraiment les fils : elle transforme des bits en tensions, et des tensions en bits.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le contrôleur raisonne en commandes et en nombres. L'interface physique, ou PHY, s'occupe de l'électricité. Elle occupe une bande au bord de la puce, au plus près des billes qui mènent à la carte mère, et compte un petit bloc par fil. Ces blocs mêlent circuits analogiques et logiques, et leur surface diminue peu d'un procédé de gravure à l'autre.",
+    "À l'émission, un sérialiseur prend des bits lents et larges et les sort un par un. Une ligne à retard règlable décale le départ de quelques picosecondes, puis des transistors calibrés tirent le fil vers le haut ou vers le bas avec une résistance proche de celle de la piste, pour éviter les échos. À la réception, un comparateur confronte la tension du fil à une référence. L'instant de cette comparaison vient du signal de cadence envoyé par la puce de mémoire, retardé pour tomber au milieu du bit. Les bits passent ensuite dans une petite file, qui les remet au rythme de l'horloge du contrôleur.",
+    "À ces vitesses, chaque bit déborde sur les suivants : la piste n'a pas le temps de revenir au repos. Un égaliseur soustrait une part des bits déjà reçus avant de décider du nouveau. Tous ces réglages, fil par fil, sont trouvés au démarrage par l'entraînement du lien."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Elle met en forme `ACTIVATE` puis `READ` sur les fils de commandes. Environ 16 ns après `READ`, elle échantillonne 32 fils, 16 fois chacun, et rend 512 bits propres au contrôleur.",
+   "avoid": "La PHY consomme même quand le bus travaille peu, et sa qualité fixe une bonne part de la fréquence maximale. Deux processeurs du même modèle n'atteignent pas toujours la même vitesse mémoire.",
+   "inside": [
+    "Un sérialiseur et un désérialiseur par fil",
+    "Des lignes à retard réglables",
+    "Des étages de sortie calibrés",
+    "Des comparateurs et leur tension de référence",
+    "Un égaliseur",
+    "Une file de resynchronisation"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un bit",
+     "v": "≈ 179 ps en DDR5-5600"
+    },
+    {
+     "k": "Pas de réglage des retards",
+     "v": "≈ de l'ordre de la picoseconde"
+    },
+    {
+     "k": "Résistance de sortie",
+     "v": "≈ 30 à 50 Ω (DDR5)"
+    },
+    {
+     "k": "Tension des signaux de données",
+     "v": "≈ 1,1 V (DDR5)"
+    }
+   ],
+   "links": [
+    "memory-controller",
+    "training",
+    "data-bus",
+    "strobe",
+    "command-bus",
+    "termination"
+   ],
+   "xref": [
+    "hardware/motherboard:equalization",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:impedance"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "PHY DDR5 vendues comme blocs prêts à intégrer par Synopsys et Cadence",
+    "PHY de la puce d'entrées-sorties des AMD Ryzen 7000 et 9000",
+    "PHY LPDDR5X des puces de téléphone et des Apple M4"
+   ],
+   "myth": "« Un signal numérique est soit 0 soit 1, donc simple à lire » → sur le fil, c'est une tension déformée par les pertes et les échos ; la PHY doit choisir le bon instant et le bon seuil pour y retrouver un bit.",
+   "further": [
+    "Spécification DFI, interface entre contrôleur et PHY",
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »",
+    "William Dally, John Poulton, « Digital Systems Engineering »"
+   ]
   },
   {
    "id": "training",
    "family": "controller",
    "name": "Entraînement du lien",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le réglage automatique, au démarrage, qui apprend au processeur et à la mémoire à se comprendre sur chaque fil.",
    "what": [
-    "Fiche en cours d'écriture."
+    "En DDR5-5600, un bit ne dure que 179 picosecondes, le temps pour un signal de parcourir moins de 3 cm de piste. Une différence de quelques millimètres entre deux fils, une variation de fabrication ou de température suffisent à décaler la bonne fenêtre de lecture. Ces écarts ne peuvent pas être connus d'avance pour chaque assemblage de processeur, de carte et de barrette. La machine les mesure donc elle-même.",
+    "Le firmware procède par étapes. Il calibre les résistances de sortie, puis cale les commandes par rapport à l'horloge, puis les signaux de cadence, puis chaque fil de données, en lecture et en écriture. La méthode reste la même : envoyer un motif connu, comparer, décaler d'un cran, recommencer. On obtient une plage de retards où tout est juste, bordée de deux zones d'erreur, et l'on se place au milieu. La tension de référence se balaye de la même façon. Dessinées ensemble, la plage de temps et la plage de tension forment une figure en forme d'œil. Pour la lecture, la puce sait produire elle-même des motifs, sans passer par ses cellules.",
+    "Le résultat, des centaines de réglages, est souvent gardé dans la mémoire flash de la carte mère. Les démarrages suivants le reprennent et sont bien plus courts. En marche, certains contrôleurs refont de petites corrections, car les retards dérivent avec la température."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "L'entraînement a eu lieu bien avant la lecture. Grâce à lui, la PHY sait à quel instant échantillonner chacun des 32 fils quand la rafale arrive.",
+   "avoid": "Le premier démarrage avec une nouvelle mémoire peut laisser l'écran noir pendant plusieurs minutes, sans que rien soit en panne. Réutiliser d'anciens réglages gagne du temps, mais peut rendre instable une configuration déjà à la limite.",
+   "inside": [
+    "La calibration des résistances",
+    "Le calage des commandes et de l'horloge",
+    "Le calage des signaux de cadence",
+    "Le réglage de chaque fil, en lecture et en écriture",
+    "Le choix des tensions de référence",
+    "La sauvegarde des résultats"
+   ],
+   "numbers": [
+    {
+     "k": "Premier démarrage",
+     "v": "≈ quelques secondes à quelques minutes (DDR5)"
+    },
+    {
+     "k": "Durée d'un bit à viser",
+     "v": "≈ 179 ps en DDR5-5600"
+    },
+    {
+     "k": "Pas des retards",
+     "v": "≈ de l'ordre de la picoseconde"
+    },
+    {
+     "k": "Pas de la tension de référence dans la puce",
+     "v": "≈ 5 mV (DDR5)"
+    }
+   ],
+   "links": [
+    "memory-phy",
+    "strobe",
+    "spd",
+    "termination",
+    "mode-registers",
+    "memory-profiles"
+   ],
+   "xref": [
+    "hardware/motherboard:memory-training",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "AMD AGESA : le code qui entraîne la mémoire sur les Ryzen",
+    "Intel Memory Reference Code",
+    "Option « Memory Context Restore » des cartes mères AMD",
+    "Voyant « DRAM » allumé sur la carte mère pendant l'opération"
+   ],
+   "myth": "« Écran noir au premier démarrage : la RAM est morte » → c'est souvent l'entraînement en cours. Mieux vaut patienter plusieurs minutes avant de couper le courant.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5), sections sur l'entraînement",
+    "Micron, notes techniques sur la DDR5",
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »"
+   ]
   },
   {
    "id": "channel",
    "family": "bus",
    "name": "Canal et sous-canal",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une voie indépendante entre le processeur et la mémoire, avec ses propres fils et ses propres ordres.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un canal réunit des fils de données, des fils de commandes et une horloge. Tout ce qui y est branché partage ces fils : une seule rafale peut y circuler à la fois. Pour servir plus de demandes en même temps, on ajoute des canaux. Un PC courant en a deux, un serveur récent de huit à seize par processeur, et le contrôleur répartit les adresses entre eux.",
+    "La DDR5 coupe chaque barrette en deux sous-canaux de 32 bits. Chacun a ses commandes, ses quatre puces de données et ses 32 banques par rang, et travaille sans attendre l'autre. En DDR4, la barrette formait un seul canal de 64 bits. Ce découpage vient de la taille des lignes de cache. Pour monter en débit, la DDR5 a doublé la longueur des rafales, de 8 à 16 transferts. Sur 64 bits, une rafale aurait livré 128 octets, le double de ce que demande un processeur x86. Sur 32 bits, elle en livre exactement 64.",
+    "Une rafale occupe donc un sous-canal deux fois plus longtemps que s'il avait 64 fils, mais deux demandes avancent en parallèle. Avec beaucoup de cœurs et des accès dispersés, cette organisation remplit mieux le bus. Les logiciels affichent parfois « 4 × 32 bits » pour un PC à deux barrettes : ce sont les quatre sous-canaux."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La lecture emprunte un seul sous-canal pendant 2,9 ns. L'autre moitié de la barrette reste libre pour une autre demande.",
+   "avoid": "Chaque canal coûte des contacts sous le processeur et des pistes sur la carte mère, ce qui réserve les grands nombres de canaux aux serveurs. Une seule barrette sur un PC à deux canaux divise le débit maximal par deux.",
+   "inside": [
+    "32 fils de données par sous-canal",
+    "Un bus de commandes par sous-canal",
+    "Des signaux de cadence, un par groupe de 8 fils",
+    "Une horloge",
+    "4 ou 8 fils de plus par sous-canal sur les barrettes ECC"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "2 × 32 bits par barrette DDR5, 64 bits en DDR4 (hors ECC)"
+    },
+    {
+     "k": "Débit d'un sous-canal",
+     "v": "≈ 22,4 Go/s en DDR5-5600"
+    },
+    {
+     "k": "Débit d'un PC à deux barrettes DDR5-5600",
+     "v": "≈ 89,6 Go/s en théorie"
+    },
+    {
+     "k": "Canaux par processeur",
+     "v": "≈ 2 sur un PC, 12 sur AMD EPYC 9005, 16 sur les EPYC 9006 annoncés en 2026"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "command-bus",
+    "burst",
+    "dimm",
+    "address-mapping",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:imc",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "AMD Ryzen 9000 et Intel Core Ultra 200S : deux canaux DDR5",
+    "AMD EPYC 9005 : 12 canaux DDR5",
+    "AMD Threadripper PRO 9000 : 8 canaux DDR5",
+    "Apple M4 Max : bus LPDDR5X de 512 bits"
+   ],
+   "myth": "« Une barrette DDR5 fait à elle seule du double canal » → ses deux sous-canaux totalisent 64 bits, comme une barrette DDR4. Il faut toujours deux barrettes pour utiliser les deux canaux d'un PC.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5)",
+    "Micron, livre blanc sur les nouveautés de la DDR5",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "command-bus",
    "family": "bus",
    "name": "Bus de commandes et adresses",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les fils qui portent les ordres du processeur vers les puces de mémoire : quoi faire, et à quel endroit.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Les données et les ordres ne voyagent pas sur les mêmes fils. Le bus de commandes va dans un seul sens, du contrôleur vers les puces, et porte à la fois l'ordre et l'adresse. Chaque sous-canal DDR5 a le sien, fait de 13 ou 14 fils. Un fil de sélection par rang indique à qui la commande s'adresse, et une horloge donne le rythme.",
+    "Une adresse de ligne ne tient pas sur si peu de fils. Les commandes longues, comme `ACTIVATE` et `READ`, sont donc envoyées en deux temps. Les premiers bits disent de quelle commande il s'agit, les suivants donnent le groupe, la banque, puis la ligne ou la colonne. Ces fils changent au plus une fois par cycle d'horloge, soit deux fois moins vite que les données. Un mode plus prudent laisse deux cycles à chaque moitié. La DDR4 utilisait près du double de fils et envoyait tout en une fois ; la DDR5 a préféré économiser des contacts.",
+    "Sur la barrette, le bus passe d'une puce à la suivante, avec des résistances au bout. Les puces reçoivent donc la commande à des instants un peu différents, et l'entraînement compense ce décalage. Sur les barrettes de serveur RDIMM, une puce intermédiaire reçoit les commandes et les réémet : le processeur n'a qu'une charge à piloter au lieu de dizaines."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Deux ordres suffisent pour notre lecture : `ACTIVATE` avec le numéro de la banque et de la ligne, puis `READ` avec la colonne, environ 16 ns plus tard. Les quatre puces du sous-canal les entendent ensemble.",
+   "avoid": "Comme toutes les puces d'un sous-canal partagent ces fils, ils sont plus chargés que les fils de données et limitent souvent la fréquence quand on ajoute des barrettes. Le mode à deux cycles gagne en stabilité, mais laisse passer moins de commandes.",
+   "inside": [
+    "13 ou 14 fils de commandes et d'adresses",
+    "Un fil de sélection par rang",
+    "Des paires de fils d'horloge",
+    "Des résistances en bout de ligne",
+    "Un décodeur de commandes dans chaque puce"
+   ],
+   "numbers": [
+    {
+     "k": "Fils par sous-canal",
+     "v": "≈ 13 ou 14 (DDR5)"
+    },
+    {
+     "k": "Fréquence d'horloge",
+     "v": "≈ 2,8 GHz en DDR5-5600"
+    },
+    {
+     "k": "Durée d'une commande ACTIVATE sur le bus",
+     "v": "≈ 0,7 à 1,4 ns selon le mode (DDR5-5600)"
+    },
+    {
+     "k": "Attente avant READ",
+     "v": "≈ 16 ns (DDR5-5600 CL46)"
+    }
+   ],
+   "links": [
+    "memory-phy",
+    "command-scheduler",
+    "dram-chip",
+    "row-decoder",
+    "mode-registers",
+    "channel"
+   ],
+   "xref": [
+    "hardware/motherboard:trace",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "circuits",
+    "logic",
+    "memory"
+   ],
+   "examples": [
+    "UDIMM : le processeur pilote directement les puces",
+    "RDIMM : une puce registre réémet les commandes, par exemple chez Rambus, Renesas ou Montage Technology",
+    "CUDIMM : une puce régénère l'horloge sur la barrette, apparue avec la DDR5-6400",
+    "Réglage « Command Rate » 1T ou 2T du firmware"
+   ],
+   "myth": "« L'adresse arrive à la mémoire en une fois » → elle arrive en deux morceaux séparés d'environ 16 ns : la ligne avec `ACTIVATE`, la colonne avec `READ`.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5), table des commandes",
+    "Micron, fiches techniques de puces DDR5",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "data-bus",
    "family": "bus",
    "name": "Bus de données",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les fils par lesquels les octets voyagent entre la mémoire et le processeur, dans un sens ou dans l'autre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le bus de données d'un sous-canal DDR5 compte 32 fils. Chacun relie une broche d'une puce à une broche du processeur, à travers la barrette, l'emplacement et la carte mère. Une puce en possède 8, et chaque groupe de 8 a son propre signal de cadence. Les mêmes fils servent à lire et à écrire : à un instant donné, un seul côté parle.",
+    "Un fil transporte un bit à la fois, sous forme de tension. À 5 600 millions de transferts par seconde, chaque bit dure 179 ps et occupe moins de 3 cm de piste : sur une ligne un peu longue, plusieurs bits sont en route à la fois. Le fil se comporte alors comme une ligne de transmission, où toute irrégularité renvoie un écho. Les pistes ont donc une largeur calculée, une masse juste en dessous et presque la même longueur au sein d'un groupe ; certaines font des zigzags pour y parvenir.",
+    "La ligne est terminée par une résistance reliée au 1,1 V. Au repos ou pour un 1, elle reste en haut et presque aucun courant ne circule. Pour un 0, l'émetteur la tire vers le bas et un courant traverse la résistance. Le récepteur compare la tension reçue à une référence réglée pendant l'entraînement."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Trente-deux fils transmettent chacun 16 bits, soit les 64 octets de la ligne en 2,9 ns. Chaque puce en fournit 16 octets sur ses 8 fils.",
+   "avoid": "Des fils en parallèle doivent rester alignés entre eux, ce qui devient difficile quand le débit monte. Changer de sens impose un temps mort. Une UDIMM ordinaire n'a rien pour corriger un bit abîmé en route : la correction interne des puces ne couvre pas ce trajet.",
+   "inside": [
+    "32 fils de données par sous-canal",
+    "Un groupe de 8 fils par puce",
+    "Une paire de fils de cadence par groupe",
+    "Des masses de référence autour des pistes",
+    "Un émetteur et un récepteur à chaque bout"
+   ],
+   "numbers": [
+    {
+     "k": "Débit par fil",
+     "v": "≈ 5,6 Gbit/s en DDR5-5600"
+    },
+    {
+     "k": "Débit de 32 fils",
+     "v": "≈ 22,4 Go/s en DDR5-5600"
+    },
+    {
+     "k": "Durée d'un bit",
+     "v": "≈ 179 ps en DDR5-5600"
+    },
+    {
+     "k": "Tension",
+     "v": "≈ 1,1 V en DDR5, 1,2 V en DDR4"
+    }
+   ],
+   "links": [
+    "burst",
+    "strobe",
+    "termination",
+    "io-circuits",
+    "channel",
+    "contacts"
+   ],
+   "xref": [
+    "hardware/motherboard:length-matching",
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "DDR5-5600 : 32 fils par sous-canal",
+    "LPDDR5X soudée près du processeur : des pistes plus courtes et un débit par fil plus élevé",
+    "GDDR7 des cartes graphiques : trois niveaux de tension par fil",
+    "HBM3E : 1 024 fils par pile, sur un support de silicium"
+   ],
+   "myth": "« Les données vont plus vite dans une RAM plus rapide » → les signaux se propagent à la même vitesse, environ la moitié de celle de la lumière. Ce sont les bits qui sont plus courts et plus serrés.",
+   "further": [
+    "Eric Bogatin, « Signal and Power Integrity: Simplified »",
+    "Howard Johnson, Martin Graham, « High-Speed Digital Design »",
+    "Norme JEDEC JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "strobe",
    "family": "bus",
    "name": "Signal de cadence (strobe)",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un signal qui bat la mesure à côté des données, pour dire au récepteur à quel instant lire chaque bit.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Pour lire un fil, il faut savoir quand le regarder. L'horloge générale ne convient pas : elle part du processeur, met du temps à atteindre la puce, et la réponse met du temps à revenir. À 179 ps par bit, cette incertitude dépasse la durée d'un bit. Celui qui envoie les données envoie donc aussi un battement, sur des fils voisins. Les deux font le même trajet et subissent à peu près les mêmes retards.",
+    "Ce signal de cadence, noté DQS, utilise deux fils de sens opposé : quand l'un monte, l'autre descend. Le croisement des deux donne un instant net, peu sensible au bruit commun. Il y a une paire pour 8 fils de données. Chaque croisement marque un bit, à la montée comme à la descente : c'est le « double débit » qui donne son nom à la DDR. Un battement à 2,8 GHz suffit ainsi pour 5 600 millions de transferts par seconde.",
+    "En lecture, la puce fait basculer le signal en même temps que les données. Le contrôleur doit donc le retarder d'un demi-bit, environ 90 ps, pour échantillonner au milieu. En écriture, c'est lui qui envoie la cadence, avec un décalage trouvé pendant l'entraînement. Le signal n'existe que pendant les transferts : quelques battements d'annonce, le préambule, préviennent le récepteur, qui n'ouvre son écoute qu'à ce moment."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avec les 64 octets, les quatre puces envoient chacune leur propre cadence : 8 périodes, donc 16 fronts, un par transfert. La PHY s'en sert pour capter les 8 fils de chaque puce.",
+   "avoid": "Si le récepteur commence à écouter trop tôt ou trop tard, toute la rafale est décalée. La température fait aussi dériver l'écart entre cadence et données, ce que certains contrôleurs corrigent en marche.",
+   "inside": [
+    "Une paire de fils opposés pour 8 fils de données",
+    "Un préambule avant la rafale",
+    "Un front par bit, montant ou descendant",
+    "Une ligne à retard d'un demi-bit côté contrôleur",
+    "Une fenêtre d'écoute réglée à l'entraînement"
+   ],
+   "numbers": [
+    {
+     "k": "Fréquence",
+     "v": "≈ 2,8 GHz en DDR5-5600"
+    },
+    {
+     "k": "Paires par sous-canal",
+     "v": "4 avec des puces à 8 fils (DDR5 sans ECC)"
+    },
+    {
+     "k": "Retard d'un demi-bit",
+     "v": "≈ 90 ps en DDR5-5600"
+    },
+    {
+     "k": "Fronts utiles par lecture",
+     "v": "16 (DDR5)"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "burst",
+    "training",
+    "memory-phy",
+    "io-circuits"
+   ],
+   "xref": [
+    "hardware/motherboard:differential-pair",
+    "hardware/motherboard:clock-generator",
+    "hardware/motherboard:length-matching"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "DQS des DDR, de la première génération à la DDR5",
+    "Cadences séparées pour lire et écrire en LPDDR5 (RDQS et WCK)",
+    "Interface ONFI de la mémoire flash NAND, qui reprend le même principe"
+   ],
+   "myth": "« DDR5-5600 veut dire 5 600 MHz » → l'horloge et la cadence battent à 2 800 MHz ; il y a deux transferts par battement, d'où l'unité MT/s.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5)",
+    "William Dally, John Poulton, « Digital Systems Engineering »",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "burst",
    "family": "bus",
    "name": "Rafale",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'envoi d'une seule traite de plusieurs paquets de bits qui se suivent, en réponse à une seule commande.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Ouvrir une ligne de DRAM et y choisir une colonne prend une trentaine de nanosecondes. Ne transmettre ensuite que 4 octets serait un gâchis. Une commande `READ` déclenche donc toujours une rafale : en DDR5, 16 transferts de suite sur les mêmes fils. Quatre puces de 8 fils donnent 4 octets par transfert, soit 64 octets, la taille d'une ligne de cache sur x86.",
+    "La puce lit d'un coup 128 bits dans la ligne ouverte, les range dans une file près des plots de données, puis les sort 8 par 8. La longueur de la rafale suit donc la largeur de la lecture interne. Elle a grandi avec les générations, 8 transferts en DDR3 et DDR4, 16 en DDR5, parce que la matrice n'accélère presque pas : pour alimenter un bus plus rapide, il faut en extraire plus de bits à chaque fois.",
+    "Le contrôleur peut enchaîner les rafales sans trou, à condition que la suivante vienne d'un autre groupe de banques. Il envoie alors un `READ` toutes les 8 périodes d'horloge, et le bus reste plein. En lecture, la rafale peut aussi commencer par le quart de ligne qui contient l'octet demandé, ce qui permet de livrer un peu plus tôt la donnée que le cœur attend."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 64 octets passent en 16 transferts et 2,9 ns. C'est la partie la plus courte du trajet : `ACTIVATE` et `READ` ont demandé chacun environ 16 ns avant elle.",
+   "avoid": "Un programme qui n'utilise qu'un octet par ligne gaspille les 63 autres, alors que le bus a été occupé pour tous. Les données utiles gagnent donc à être rangées côte à côte. La DDR5 garde un mode raccourci à 8 transferts, peu utile avec des lignes de cache de 64 octets.",
+   "inside": [
+    "Une commande `READ` ou `WRITE` qui la déclenche",
+    "Un délai fixe avant le premier bit",
+    "16 transferts sur les deux fronts de la cadence",
+    "Une file de sortie dans chaque puce",
+    "Un point de départ choisi par la colonne"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur",
+     "v": "16 transferts en DDR5, 8 en DDR4"
+    },
+    {
+     "k": "Durée",
+     "v": "≈ 2,9 ns en DDR5-5600, ≈ 2,5 ns en DDR4-3200"
+    },
+    {
+     "k": "Quantité livrée",
+     "v": "64 octets par sous-canal (DDR5)"
+    },
+    {
+     "k": "Délai entre READ et le premier bit",
+     "v": "≈ 16 ns (DDR5-5600 CL46)"
+    }
+   ],
+   "links": [
+    "prefetch",
+    "data-bus",
+    "strobe",
+    "channel",
+    "bank-group",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:l1",
+    "hardware/cpu:l3",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "DDR5 : 16 transferts sur 32 fils",
+    "DDR4 : 8 transferts sur 64 fils",
+    "LPDDR5 : rafales de 16 ou 32 transferts",
+    "Apple M : lignes de cache de 128 octets, soit deux fois 64 octets"
+   ],
+   "myth": "« Lire un octet en RAM est plus rapide que lire 64 octets » → sur un PC, la mémoire ordinaire se lit par lignes de cache entières : l'octet seul coûte la même rafale.",
+   "further": [
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »",
+    "Norme JEDEC JESD79-5 (DDR5)",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach »"
+   ]
   },
   {
    "id": "termination",
    "family": "bus",
    "name": "Terminaison sur la puce",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Des résistances intégrées aux puces, au bout des fils, qui absorbent le signal pour qu'il ne revienne pas en arrière comme un écho.",
    "what": [
-    "Fiche en cours d'écriture."
+    "À plusieurs milliards de bits par seconde, une piste de cuivre se comporte comme une ligne de transmission. Le signal est une onde qui avance d'environ 15 cm par nanoseconde et qui voit une impédance d'environ 40 à 50 ohms. Si le bout du fil présente une impédance différente, une partie de l'onde rebondit, repart en arrière et se superpose aux bits suivants. Une résistance de valeur proche de celle de la ligne absorbe l'onde à l'arrivée.",
+    "Dans la puce, cette résistance est faite de plusieurs branches de transistors et de résistances en parallèle, reliées à l'alimentation VDDQ. En allumer plus ou moins donne la valeur voulue, de 240 à 34 ohms. Comme le silicium varie avec la température et la fabrication, la puce compare régulièrement ses branches à une résistance de précision de 240 ohms, soudée sur la barrette et reliée à sa broche ZQ : c'est la calibration ZQ.",
+    "La bonne valeur dépend du moment. Pendant une écriture, la puce reçoit et doit terminer les fils ; pendant une lecture, c'est le contrôleur qui reçoit, et ses propres résistances travaillent. Quand deux rangs partagent les mêmes fils, celui qui n'est pas concerné active aussi une terminaison pour ne pas laisser un bout de ligne ouvert. La DDR5 étend le principe aux commandes et à l'horloge, qui passent d'une puce à la suivante et ne sont terminées qu'à la dernière."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre ligne de 64 octets va des puces vers le processeur : pour les données, ce sont donc les résistances de l'interface physique du contrôleur qui absorbent les 16 transferts. Celles des puces ont servi juste avant, au bout du bus de commandes, pour que `ACTIVATE` et `READ` arrivent nets.",
+   "avoid": "Une terminaison consomme : tant qu'un fil est à 0, un courant la traverse. Trop forte ou trop faible, elle laisse un écho ou réduit l'amplitude du signal, et le lien devient instable à haute vitesse. Les bonnes valeurs dépendent de la carte, du nombre de barrettes et de rangs, ce qui explique en partie pourquoi quatre barrettes tiennent des débits plus bas que deux.",
+   "inside": [
+    "Branches de résistances commutées par des transistors",
+    "Liaison à la tension VDDQ",
+    "Calibration sur une résistance externe de 240 ohms (broche ZQ)",
+    "Valeurs séparées pour l'écriture, la lecture d'un autre rang et le repos",
+    "Terminaison des commandes et de l'horloge en DDR5"
+   ],
+   "numbers": [
+    {
+     "k": "Valeurs réglables (données, DDR5)",
+     "v": "240, 120, 80, 60, 48, 40 ou 34 ohms"
+    },
+    {
+     "k": "Impédance d'une piste de données",
+     "v": "≈ 40 à 50 ohms"
+    },
+    {
+     "k": "Durée d'un bit en DDR5-5600",
+     "v": "≈ 0,18 ns, soit moins de 3 cm de piste"
+    },
+    {
+     "k": "Apparition en mémoire de PC",
+     "v": "DDR2, vers 2003"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "command-bus",
+    "io-circuits",
+    "mode-registers",
+    "memory-phy",
+    "training"
+   ],
+   "xref": [
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "DDR2 : premières terminaisons de données dans les puces de mémoire principale",
+    "DDR5 : terminaison des commandes intégrée aux puces, alors que la DDR4 la plaçait sur la barrette",
+    "Réglages « ODT » dans le menu mémoire d'un BIOS de carte mère pour joueurs",
+    "Première génération de DDR : résistances de terminaison soudées sur la carte mère"
+   ],
+   "myth": "« Un fil relie deux points, sa longueur n'a pas d'importance » → à 5 600 millions de transferts par seconde, un bit n'occupe que quelques centimètres de piste : plusieurs bits se suivent sur le même fil, et un écho tombe sur ceux qui arrivent derrière.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5), chapitre sur la terminaison",
+    "Eric Bogatin, « Signal and Power Integrity – Simplified »",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "dram-chip",
    "family": "chip",
    "name": "Puce de DRAM",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un boîtier noir de la taille d'un ongle qui garde ici 16 milliards de bits et n'en échange que 8 à la fois avec l'extérieur.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Sous le boîtier se trouve une seule plaque de silicium d'environ 50 à 75 mm² pour 16 gigabits, un peu moins sur les générations les plus récentes. Les cellules y sont regroupées en banques, 32 dans notre exemple. Entre les banques passent des bandes de circuits : décodeurs, amplificateurs, fils de données internes, générateurs de tension. Les plots qui relient la puce à son boîtier sont le plus souvent alignés au milieu, pour que le chemin soit aussi court vers toutes les banques.",
+    "Une puce ne prend aucune initiative. Elle reçoit une horloge et des commandes, les décode, puis enclenche une suite d'actions électriques : ouvrir une ligne, sortir une colonne, refermer, rafraîchir. Elle ne prévient pas quand elle a fini. Les délais sont garantis par la norme et la fiche technique, et le contrôleur doit les compter lui-même.",
+    "Une même conception est vendue avec 4, 8 ou 16 fils de données, notés ×4, ×8 et ×16. Les PC emploient surtout des ×8, comme ici, et des ×16 sur les barrettes d'entrée de gamme ; les serveurs apprécient les ×4, qui facilitent la correction d'erreurs. Les fabricants comptent en gigabits : 16 gigabits font 2 gigaoctets, d'où huit puces pour une barrette de 16 Go."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quatre puces du sous-canal répondent à notre lecture. Chacune reçoit les mêmes commandes, ouvre la même ligne dans la même banque et fournit 16 des 64 octets : 128 bits, envoyés par 8 fils en 16 transferts.",
+   "avoid": "Le silicium de la DRAM est réglé pour des cellules denses et peu fuyantes, avec des transistors logiques lents : une puce ne peut presque rien calculer. Les cellules n'occupent qu'environ la moitié de la surface, le reste sert à les lire. Au-dessus de 85 °C, les fuites obligent à rafraîchir deux fois plus souvent.",
+   "inside": [
+    "32 banques, réparties en 8 groupes (×4 et ×8)",
+    "Décodage des commandes et registres de mode",
+    "Fils de données internes, larges et lents",
+    "Correction d'erreurs interne",
+    "Entrées-sorties : 8 fils de données et leur cadence",
+    "Générateurs et pompes de tension internes"
+   ],
+   "numbers": [
+    {
+     "k": "Surface pour 16 Gbit (DDR5)",
+     "v": "≈ 75 mm² en génération 1y, ≈ 66 en 1z, ≈ 53 en 1a"
+    },
+    {
+     "k": "Boîtier",
+     "v": "≈ 7,5 à 9 mm × 11 mm, ≈ 80 billes en ×8"
+    },
+    {
+     "k": "Alimentation",
+     "v": "1,1 V, plus 1,8 V pour les lignes de mot"
+    },
+    {
+     "k": "Capacités vendues en DDR5",
+     "v": "16, 24 et 32 Gbit, surtout"
+    }
+   ],
+   "links": [
+    "dimm",
+    "bank",
+    "bank-group",
+    "io-circuits",
+    "mode-registers",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/gpu:gddr7",
+    "hardware/ssd:nand-die"
+   ],
+   "layers": [
+    "chip-design",
+    "memory",
+    "devices"
+   ],
+   "examples": [
+    "SK hynix H5CG48 : DDR5 de 16 Gbit en ×8",
+    "Micron MT60B2G8 : DDR5 de 16 Gbit en ×8",
+    "Samsung : première DDR5 de 32 Gbit sur une seule puce, annoncée en 2023",
+    "CXMT : DDR5 de 16 Gbit fabriquée en Chine"
+   ],
+   "myth": "« Une puce de 16 Gbit contient 16 Go » → un octet fait 8 bits : elle contient 2 Go. Les puces se vendent en gigabits, les barrettes en gigaoctets.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5)",
+    "TechInsights, comparaison des puces DDR5 de Micron, Samsung et SK hynix",
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »"
+   ]
   },
   {
    "id": "bank-group",
    "family": "chip",
    "name": "Groupe de banques",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Quatre banques voisines qui partagent les mêmes circuits de sortie ; en alternant entre les groupes, le bus de données reste occupé sans trou.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Lire une colonne occupe pendant quelques nanosecondes les fils internes et les amplificateurs qui mènent des banques vers les plots de la puce. À mesure que le bus externe accélérait, ce chemin interne est devenu trop lent pour enchaîner deux lectures. Plutôt que de lire encore plus de bits à la fois, les concepteurs de la DDR4 l'ont dupliqué : chaque groupe de banques a le sien, et les groupes se relaient.",
+    "Il en résulte deux délais entre deux `READ`. Vers un autre groupe, il suffit d'attendre la durée d'une rafale : 8 cycles d'horloge. Vers le même groupe, il faut que son chemin interne se libère : environ 5 ns, soit 14 cycles en DDR5-5600. Les suffixes « S » (court) et « L » (long) des délais tCCD et tRRD désignent ces deux cas.",
+    "Une puce DDR5 de 16 gigabits en ×4 ou ×8 compte 8 groupes de 4 banques ; en ×16, 4 groupes de 4. Le contrôleur en tient compte dès le découpage de l'adresse : il prend le numéro de groupe dans des bits de poids faible, souvent mélangés à d'autres, pour que deux lignes de cache voisines tombent dans deux groupes différents."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre lecture ne vise qu'un groupe sur huit. Le numéro du groupe, 3 bits, voyage avec `ACTIVATE` puis de nouveau avec `READ`. Pendant que ce groupe sort ses 128 bits, le contrôleur peut déjà demander une autre ligne à un groupe voisin, dont les données suivront sur le bus sans interruption.",
+   "avoid": "Si toutes les demandes tombent dans le même groupe, le débit chute : une rafale de 8 cycles tous les 14 cycles, soit environ 57 % du maximum en DDR5-5600. Seul un bon mélange des adresses et une file d'attente assez longue évitent ce cas.",
+   "inside": [
+    "Quatre banques",
+    "Un chemin de données interne propre au groupe",
+    "Amplificateurs secondaires qui relaient les bits vers la sortie",
+    "Décodage du numéro de groupe (3 bits en ×8)"
+   ],
+   "numbers": [
+    {
+     "k": "Groupes par puce (DDR5 16 Gbit)",
+     "v": "8 en ×4 et ×8, 4 en ×16"
+    },
+    {
+     "k": "Entre deux lectures, groupes différents",
+     "v": "8 cycles, ≈ 2,9 ns en DDR5-5600"
+    },
+    {
+     "k": "Entre deux lectures, même groupe",
+     "v": "≈ 5 ns, 14 cycles en DDR5-5600"
+    },
+    {
+     "k": "En DDR4",
+     "v": "4 groupes de 4 banques en ×8"
+    }
+   ],
+   "links": [
+    "bank",
+    "dram-chip",
+    "prefetch",
+    "address-mapping",
+    "command-scheduler",
+    "timings"
+   ],
+   "xref": [
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "chip-design",
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "DDR4 : première mémoire principale de PC avec des groupes de banques",
+    "DDR5 : le nombre de groupes double en ×8",
+    "GDDR5 et GDDR6 : même principe sur les cartes graphiques",
+    "LPDDR5 : groupes de banques activés aux débits élevés"
+   ],
+   "myth": "« Plus il y a de banques, plus la puce est rapide » → les banques seules ne suffisent pas : si elles partagent le même chemin de sortie, elles attendent leur tour. C'est l'alternance entre groupes qui remplit le bus.",
+   "further": [
+    "Norme JEDEC JESD79-4 (DDR4) et JESD79-5 (DDR5)",
+    "Micron, livre blanc sur les nouveautés de la DDR5",
+    "Rixner et al., « Memory Access Scheduling », ISCA 2000"
+   ]
   },
   {
    "id": "bank",
    "family": "chip",
    "name": "Banque",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une grande grille de cellules qui travaille seule : elle peut ouvrir une ligne pendant que les autres banques font autre chose.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Dans notre puce, une banque contient 65 536 lignes de 8 192 bits, soit 512 mégabits ou 64 Mo. Sur un côté se trouve le décodeur de lignes, sur un autre le décodeur de colonnes. L'intérieur est un pavage de carreaux, les mats, d'environ mille lignes sur mille colonnes, séparés par des bandes d'amplificateurs et de petits circuits qui relancent le signal des lignes.",
+    "Une banque se comporte comme une machine à états. Au repos, elle est fermée et ses colonnes sont à mi-tension. `ACTIVATE` ouvre une ligne, dont le contenu remplit le tampon. Viennent ensuite autant de `READ` et de `WRITE` que l'on veut dans cette ligne, puis `PRECHARGE` la referme. Une seule ligne peut être ouverte à la fois, car toutes partagent le même décodeur et les mêmes sorties.",
+    "Le cycle complet, ouvrir puis refermer, dure environ 48 ns : une banque isolée ne fournit donc qu'une vingtaine de millions de lignes différentes par seconde. Le parallélisme compense cette lenteur. Avec 32 banques, le contrôleur en garde plusieurs à des étapes différentes, et le bus reçoit des données presque sans arrêt."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le contrôleur a choisi une banque parmi 32, la même dans les quatre puces du sous-canal. Elle ouvre sa ligne en environ 16 ns, sort 128 bits par puce, puis garde la ligne ouverte au cas où. Les 31 autres banques restent disponibles pour d'autres demandes.",
+   "avoid": "Deux demandes pour deux lignes différentes de la même banque forment un conflit : la seconde attend la fermeture de la première. Ouvrir une ligne tire aussi un fort courant, si bien que la norme limite le nombre d'ouvertures : pas plus de quatre par fenêtre d'environ 11 ns en DDR5-5600 (tFAW).",
+   "inside": [
+    "Pavage de mats et bandes d'amplificateurs",
+    "Décodeur de lignes sur un bord",
+    "Décodeur de colonnes sur un autre",
+    "Fils de données globaux qui traversent la banque",
+    "Lignes et colonnes de réserve pour les défauts"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'une banque (16 Gbit, ×8)",
+     "v": "512 Mbit : 65 536 lignes × 8 192 bits"
+    },
+    {
+     "k": "Cycle ouvrir-refermer (tRC)",
+     "v": "≈ 48 ns en DDR5"
+    },
+    {
+     "k": "Ouvertures permises",
+     "v": "4 par fenêtre de ≈ 11,4 ns (DDR5-5600, ×8)"
+    },
+    {
+     "k": "Banques par puce ×8",
+     "v": "8 en DDR3, 16 en DDR4, 32 en DDR5"
+    }
+   ],
+   "links": [
+    "bank-group",
+    "row-decoder",
+    "column-decoder",
+    "mat",
+    "row-buffer",
+    "timings"
+   ],
+   "xref": [
+    "hardware/ssd:plane"
+   ],
+   "layers": [
+    "chip-design",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 de 16 Gbit en ×8 : 32 banques",
+    "DDR4 de 8 Gbit en ×8 : 16 banques",
+    "DDR3 : 8 banques, sans groupes",
+    "DDR5 : rafraîchissement d'une seule banque par groupe, pendant que les autres travaillent"
+   ],
+   "myth": "« La mémoire sert une demande à la fois » → chaque banque avance à son rythme : pendant que l'une ouvre une ligne, une autre envoie ses données. Seul le bus est partagé.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Kim et al., « A Case for Exploiting Subarray-Level Parallelism (SALP) in DRAM », ISCA 2012",
+    "Norme JEDEC JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "row-decoder",
    "family": "chip",
    "name": "Décodeur de lignes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui transforme un numéro de ligne en un seul fil actif parmi des dizaines de milliers.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un décodeur naïf aurait une porte à 16 entrées pour chacune des 65 536 lignes. Pour gagner de la place, le travail se fait en étages. Un prédécodage traduit d'abord l'adresse par petits paquets de 2 ou 3 bits, et chaque paquet active un fil parmi 4 ou 8. Le long de la banque, des portes combinent ensuite ces fils pour désigner une ligne principale, qui couvre un petit groupe de lignes voisines, souvent 4 ou 8.",
+    "La ligne principale traverse toute la banque en métal. Dans chaque intervalle entre deux sous-matrices, un petit pilote la combine avec les derniers bits de l'adresse et tire la bonne ligne de mot locale. Ces pilotes fonctionnent à une tension plus élevée que la logique : un décaleur de niveau fait passer le signal de l'une à l'autre.",
+    "Le décodeur s'occupe aussi des défauts. Aucune puce ne sort parfaite de l'usine : les lignes ratées sont remplacées par des lignes de réserve, et leurs adresses sont gravées dans des fusibles. À chaque `ACTIVATE`, l'adresse est comparée à cette liste, et une correspondance détourne l'ouverture vers la ligne de réserve. Certains fabricants permutent en plus l'ordre interne des lignes, si bien que deux numéros qui se suivent ne sont pas toujours voisins sur le silicium."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avec `ACTIVATE`, notre lecture a envoyé un numéro de ligne sur 16 bits. Dans chacune des quatre puces, le décodeur en tire un seul fil actif sur 65 536. Il réveille en même temps les deux bandes d'amplificateurs qui bordent la sous-matrice visée, et laisse les autres au repos.",
+   "avoid": "Le décodage et la montée de la ligne prennent une bonne part des 16 ns du délai tRCD. Le numéro logique ne dit pas où la ligne se trouve physiquement : les défenses contre Rowhammer placées dans le contrôleur ne savent donc pas toujours quelles lignes sont voisines, ce qui pousse à les mettre dans la puce.",
+   "inside": [
+    "Registre qui retient l'adresse de ligne",
+    "Prédécodeurs par paquets de 2 ou 3 bits",
+    "Lignes principales en métal",
+    "Décaleurs de niveau vers la tension des lignes",
+    "Comparateurs d'adresses réparées et fusibles"
+   ],
+   "numbers": [
+    {
+     "k": "Adresse de ligne (DDR5 16 Gbit)",
+     "v": "16 bits, 65 536 lignes par banque"
+    },
+    {
+     "k": "Pour une puce de 32 Gbit",
+     "v": "17 bits, 131 072 lignes par banque"
+    },
+    {
+     "k": "Lignes locales par ligne principale",
+     "v": "≈ 4 à 8"
+    },
+    {
+     "k": "Délai avant de pouvoir lire (tRCD)",
+     "v": "≈ 16 ns en DDR5"
+    }
+   ],
+   "links": [
+    "bank",
+    "wordline",
+    "mat",
+    "address-mapping",
+    "column-decoder",
+    "rowhammer"
+   ],
+   "xref": [
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 de 16 Gbit : adresses de ligne R0 à R15",
+    "Réparation après montage prévue par les normes DDR4 et DDR5 : une ligne défaillante est remplacée sur place",
+    "Firmware de serveur qui déclenche cette réparation au démarrage",
+    "SRAM d'un cache : même principe, avec quelques centaines de lignes par bloc"
+   ],
+   "myth": "« Les lignes 1000 et 1001 sont côte à côte » → pas forcément : le remplacement des lignes défectueuses et les permutations internes peuvent les éloigner, et la puce ne le dit pas au contrôleur.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »",
+    "Nam et al., « DRAMScope: Uncovering DRAM Microarchitecture and Characteristics by Issuing Memory Commands », ISCA 2024",
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les mémoires"
+   ]
   },
   {
    "id": "column-decoder",
    "family": "chip",
    "name": "Décodeur de colonnes",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le circuit qui choisit, dans la ligne déjà ouverte, le petit morceau à envoyer.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une fois la ligne ouverte, ses 8 192 bits attendent dans les amplificateurs. La commande `READ` apporte un numéro de colonne. Sur une puce ×8, une ligne compte 1 024 colonnes de 8 bits, soit 10 bits d'adresse. Une rafale en prend 16 d'un coup : seuls les 6 bits de poids fort choisissent vraiment un bloc de 128 bits parmi 64. Les 4 autres désignent une place à l'intérieur de la rafale.",
+    "Le décodeur active des fils de sélection qui courent dans le sens des lignes de bit, au-dessus des sous-matrices. Chaque fil allume quelques transistors dans la bande d'amplificateurs, et ces transistors relient les amplificateurs choisis à des fils de données locaux. Les bits passent ensuite sur des fils globaux, plus longs, jusqu'à une seconde série d'amplificateurs au bord de la banque. Les images de puces récentes montrent des groupes de 4 lignes de bit voisines sélectionnées ensemble.",
+    "Les bits de contrôle de la correction interne sortent en même temps que les données : 136 bits quittent la banque pour 128 bits utiles. Comme pour les lignes, des colonnes de réserve remplacent celles qui sont défectueuses. Une écriture emprunte le même chemin en sens inverse, avec des pilotes assez forts pour faire basculer les amplificateurs."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Environ 16 ns après `ACTIVATE`, `READ` arrive avec notre colonne. Dans chaque puce, le décodeur choisit 128 bits parmi les 8 192 de la ligne ouverte : 1/64 de ce qu'on a ouvert. Les quatre puces font le même choix, et cela donne nos 64 octets.",
+   "avoid": "Ouvrir 4 Ko pour n'en lire que 64 octets gaspille de l'énergie, sauf si d'autres lectures suivent dans la même ligne. Le chemin des colonnes est aussi l'un des plus lents à accélérer, car il traverse toute la banque : il fixe l'attente d'environ 5 ns entre deux lectures d'un même groupe.",
+   "inside": [
+    "Registre et prédécodage de l'adresse de colonne",
+    "Fils de sélection de colonnes",
+    "Transistors de sélection dans la bande d'amplificateurs",
+    "Fils de données locaux puis globaux",
+    "Amplificateurs secondaires au bord de la banque",
+    "Colonnes de réserve"
+   ],
+   "numbers": [
+    {
+     "k": "Colonnes par ligne (DDR5 ×8)",
+     "v": "1 024 colonnes de 8 bits, 10 bits d'adresse"
+    },
+    {
+     "k": "Choix réel par lecture",
+     "v": "1 bloc de 128 bits sur 64"
+    },
+    {
+     "k": "De READ à la première donnée",
+     "v": "46 cycles, ≈ 16 ns en DDR5-5600 CL46"
+    },
+    {
+     "k": "Bits sortis de la banque",
+     "v": "136, dont 8 de contrôle"
+    }
+   ],
+   "links": [
+    "row-buffer",
+    "prefetch",
+    "sense-amplifier",
+    "bank",
+    "on-die-ecc",
+    "burst"
+   ],
+   "xref": [
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 ×4 : 11 bits de colonne, pour la même ligne de 1 Ko",
+    "DDR5 ×16 : 10 bits de colonne, pour une ligne de 2 Ko",
+    "Le « CL » d'une barrette : le délai entre cette commande et les premières données",
+    "Parcours d'un tableau en mémoire : une suite de `READ` dans la même ligne"
+   ],
+   "myth": "« La mémoire lit exactement l'octet demandé » → la plus petite lecture courante d'un sous-canal DDR5 rapporte 64 octets ; le processeur y prend ensuite les octets qu'il lui faut.",
+   "further": [
+    "Marazzi et al., « HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging », ISCA 2024",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Norme JEDEC JESD79-5 (DDR5), adressage des colonnes"
+   ]
   },
   {
    "id": "prefetch",
    "family": "chip",
    "name": "Lecture anticipée interne",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'astuce qui rend la DDR rapide : sortir beaucoup de bits à la fois d'une mémoire lente, puis les envoyer à la file.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La matrice de cellules n'accélère presque pas d'une génération à l'autre : déplacer de minuscules charges sur de longs fils prend du temps. Pour augmenter quand même le débit, chaque lecture sort en parallèle plusieurs fois la largeur du bus. En DDR5, le facteur est 16 : une puce à 8 fils lit 128 bits d'un coup, ce que les fiches techniques notent « 16n ».",
+    "Ces 128 bits arrivent par un bus interne large et se rangent dans des registres près des plots. Un sérialiseur les fait ensuite sortir 16 fois 8 bits. Côté interne, tout tourne donc 16 fois moins vite que le bus : à 5 600 millions de transferts par seconde, les blocs de 128 bits partent au rythme de 350 millions par seconde.",
+    "Le facteur a doublé presque à chaque génération : 2 pour la première DDR, 4 en DDR2, 8 en DDR3. La DDR4 est restée à 8, parce qu'un canal de 64 fils aurait alors livré 128 octets par lecture, deux lignes de cache au lieu d'une. Elle a ajouté les groupes de banques à la place. La DDR5 est passée à 16 en coupant la barrette en deux sous-canaux de 32 fils : 16 × 4 octets font toujours 64 octets."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand `READ` désigne notre colonne, chaque puce prépare 128 bits en une seule fois. Les quatre ensemble tiennent alors la ligne de cache complète, avant même que le premier bit ne parte sur le bus.",
+   "avoid": "Les bits sortis sont imposés : si le programme n'a besoin que de 4 octets, les 60 autres voyagent quand même. Un facteur plus grand améliore le débit et ne change rien à l'attente du premier bit. Il élargit aussi les bus internes, qui prennent de la surface et de l'énergie.",
+   "inside": [
+    "Bus de données interne large (128 bits en ×8)",
+    "Registres près des plots de données",
+    "Sérialiseur en lecture, désérialiseur en écriture",
+    "Correction d'erreurs interne sur chaque bloc"
+   ],
+   "numbers": [
+    {
+     "k": "Facteur par génération",
+     "v": "DDR : 2, DDR2 : 4, DDR3 et DDR4 : 8, DDR5 : 16"
+    },
+    {
+     "k": "Bloc lu par puce (DDR5)",
+     "v": "64 bits en ×4, 128 en ×8, 256 en ×16"
+    },
+    {
+     "k": "Rythme interne à 5 600 MT/s",
+     "v": "≈ 350 millions de blocs par seconde"
+    },
+    {
+     "k": "Rythme interne à 3 200 MT/s (DDR4)",
+     "v": "≈ 400 millions de blocs par seconde"
+    }
+   ],
+   "links": [
+    "burst",
+    "column-decoder",
+    "io-circuits",
+    "bank-group",
+    "ddr-generations",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/cpu:prefetcher",
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "architecture",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "DDR3-1600 : 200 millions de blocs par seconde à l'intérieur, 1 600 millions de transferts dehors",
+    "DDR5-5600 : 16 bits par fil et par lecture",
+    "GDDR6 : même facteur 16, sur des canaux de 16 fils",
+    "HBM : bus très large, facteur plus petit"
+   ],
+   "myth": "« C'est la même chose que la lecture anticipée du processeur » → les deux portent le nom de « prefetch », mais le processeur devine quelles lignes demander ensuite ; la puce de DRAM, elle, sort toujours le même nombre de bits voisins, sans rien deviner.",
+   "further": [
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »",
+    "Norme JEDEC JESD79-5 (DDR5)"
+   ]
   },
   {
    "id": "mode-registers",
    "family": "chip",
    "name": "Registres de mode",
-   "line": "Fiche en cours d'écriture.",
+   "line": "De petites cases de réglage dans chaque puce, remplies au démarrage, qui fixent sa façon de répondre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce de DRAM est faite pour servir à plusieurs vitesses et sur des cartes très différentes. Ses réglages se trouvent dans des registres de 8 bits, numérotés sur 8 bits aussi, donc 256 au maximum. Chacun commande quelque chose de précis : le nombre de cycles entre `READ` et les données, la longueur de rafale, la force des pilotes de sortie, la valeur des terminaisons, la tension de référence, les coefficients de l'égaliseur.",
+    "Le firmware les écrit avec une commande spéciale, qui passe par le bus de commandes comme les autres. En DDR5, il peut aussi les relire : la valeur revient par les fils de données. Certains registres ne se lisent que pour s'informer, comme celui qui indique si la puce est chaude et doit être rafraîchie plus souvent. Comme toutes les puces d'un sous-canal entendent les mêmes commandes, un mode particulier attribue un numéro à chacune et permet d'en régler une seule.",
+    "Une grande partie de ces valeurs sort de l'entraînement du lien : le firmware essaie un réglage, mesure la marge, recommence, puis garde le meilleur. Rien n'est conservé dans la puce sans courant. À chaque démarrage, le firmware doit tout réécrire, souvent à partir d'une copie des résultats précédents, ce qui évite de refaire tout l'entraînement."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Au moment de notre lecture, ces registres sont réglés depuis longtemps. L'un d'eux contient la latence 46 : c'est lui qui fait partir le premier bit 46 cycles après `READ`, soit environ 16 ns. Le contrôleur connaît la même valeur et sait donc exactement quand écouter.",
+   "avoid": "Un réglage trop optimiste donne une machine qui démarre puis se trompe de temps en temps, ce qui est pire qu'un refus de démarrer. Changer un registre bloque la puce une dizaine de nanosecondes, et beaucoup de réglages exigent que toutes les banques soient fermées : on ne les modifie presque jamais en plein travail.",
+   "inside": [
+    "Latence de lecture et longueur de rafale",
+    "Force des pilotes et valeurs de terminaison",
+    "Tensions de référence internes",
+    "Coefficients de l'égaliseur, fil par fil",
+    "Réglages et état du rafraîchissement",
+    "Compteurs d'erreurs corrigées"
+   ],
+   "numbers": [
+    {
+     "k": "Registres adressables (DDR5)",
+     "v": "256 au plus, de 8 bits chacun"
+    },
+    {
+     "k": "Attente après une écriture",
+     "v": "≈ 14 ns ou plus"
+    },
+    {
+     "k": "Latence réglée dans l'exemple",
+     "v": "46 cycles, ≈ 16 ns à 5 600 MT/s"
+    },
+    {
+     "k": "En DDR4",
+     "v": "7 registres principaux, MR0 à MR6"
+    }
+   ],
+   "links": [
+    "training",
+    "timings",
+    "io-circuits",
+    "termination",
+    "command-bus",
+    "spd"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/motherboard:memory-training"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "logic"
+   ],
+   "examples": [
+    "MR0 en DDR5 : longueur de rafale et latence de lecture",
+    "MR4 en DDR5 : indication de température pour le rafraîchissement",
+    "MR34 et MR35 en DDR5 : valeurs de terminaison des données",
+    "Changement du « CL » dans le BIOS : au redémarrage, le firmware écrit la nouvelle valeur dans MR0"
+   ],
+   "myth": "« Le CL est gravé dans la barrette » → la barrette annonce ce que ses puces garantissent ; la valeur utilisée est un réglage, écrit dans la puce à chaque démarrage. D'où la possibilité de la resserrer, à ses risques.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5), chapitre sur les registres de mode",
+    "SK hynix, fiche technique de la DDR5 SDRAM de 16 Gbit",
+    "Micron, fiche technique générale de la DDR5 SDRAM"
+   ]
   },
   {
    "id": "io-circuits",
    "family": "chip",
    "name": "Circuits d'entrée-sortie",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La partie de la puce qui parle au monde extérieur : elle met les bits en file et les envoie à toute vitesse sur huit fils.",
    "what": [
-    "Fiche en cours d'écriture."
+    "En sortie, les 128 bits venus d'une banque attendent dans des registres. Un sérialiseur les distribue sur 8 fils, un bit à chaque front de l'horloge, montant puis descendant. Chaque fil a son pilote : des transistors qui le tirent vers le haut ou vers le bas, avec une résistance réglable d'environ 34 à 48 ohms. La puce émet en même temps un signal de cadence, aligné sur ses données.",
+    "Un circuit à retard, la DLL, décale l'horloge interne pour que les données sortent au bon moment par rapport à l'horloge reçue. Sans lui, le temps de traversée de la puce, qui dépend de la température et de la tension, ferait dériver l'instant de sortie de bien plus qu'un bit.",
+    "En entrée, lors d'une écriture, chaque fil arrive sur un comparateur qui le confronte à une tension de référence produite dans la puce. À ces vitesses, un bit déborde sur les suivants. La DDR5 ajoute donc un égaliseur, le DFE : il soustrait du signal présent une fraction des quatre bits qu'il vient de décider. Un désérialiseur regroupe enfin les bits pour les confier à la matrice."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 128 bits de notre morceau de ligne quittent la banque ensemble. 46 cycles après `READ`, le sérialiseur commence à les pousser sur 8 fils : 16 transferts, 2,9 ns, et le quart de la ligne fourni par cette puce est parti.",
+   "avoid": "Ces circuits doivent être rapides alors que le procédé de fabrication de la DRAM donne des transistors logiques assez lents : c'est l'un des freins à la hausse du débit. Ils consomment à chaque transfert, même quand la matrice travaille peu. Une petite dérive de tension ou de température suffit à rétrécir la marge, d'où des recalibrations régulières.",
+   "inside": [
+    "Sérialiseur et désérialiseur 16 vers 1",
+    "Pilotes de sortie à résistance réglable",
+    "Récepteurs avec tension de référence interne",
+    "DFE, égaliseur à quatre coefficients par fil",
+    "DLL, qui cale la sortie sur l'horloge",
+    "Émetteur du signal de cadence"
+   ],
+   "numbers": [
+    {
+     "k": "Fils de données par puce",
+     "v": "4, 8 ou 16 ; ici 8"
+    },
+    {
+     "k": "Durée d'un bit en DDR5-5600",
+     "v": "≈ 0,18 ns"
+    },
+    {
+     "k": "Résistance des pilotes (DDR5)",
+     "v": "≈ 34, 40 ou 48 ohms"
+    },
+    {
+     "k": "Tension des entrées-sorties",
+     "v": "1,1 V en DDR5, 1,2 V en DDR4"
+    }
+   ],
+   "links": [
+    "data-bus",
+    "strobe",
+    "burst",
+    "prefetch",
+    "mode-registers",
+    "termination"
+   ],
+   "xref": [
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:equalization",
+    "hardware/nic:equalizer"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 : première mémoire principale de PC avec un égaliseur DFE dans la puce",
+    "DDR4 : récepteurs à référence interne, sans DFE dans la norme",
+    "GDDR7 : signal à trois niveaux au lieu de deux sur les cartes graphiques",
+    "Diagramme de l'œil : la mesure qui dit si ces circuits ont assez de marge"
+   ],
+   "myth": "« Une mémoire plus rapide a des cellules plus rapides » → d'une génération à l'autre, ce sont surtout ces circuits d'interface qui accélèrent, avec davantage de bits préparés à l'avance. Les cellules répondent à peu près au même rythme.",
+   "further": [
+    "Norme JEDEC JESD79-5 (DDR5), chapitre sur l'égaliseur DFE",
+    "Micron, livre blanc sur les nouveautés de la DDR5",
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »"
+   ]
   },
   {
    "id": "mat",
    "family": "array",
-   "name": "Sous-matrice (mat)",
-   "line": "Fiche en cours d'écriture.",
+   "name": "Carreau de la matrice (mat)",
+   "line": "Le carreau de base de la mémoire : un carré d'environ un million de cellules, répété des milliers de fois dans la puce.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une ligne de 8 192 bits d'un seul tenant serait trop longue à charger, et une colonne de 65 536 cellules noierait le signal. La banque est donc découpée en petits carreaux, les mats, larges de 512 ou 1 024 colonnes et hauts de quelques centaines à un millier de lignes. Le mot sous-matrice désigne tantôt un seul mat, tantôt toute une rangée de mats côte à côte : c'est cette rangée qui s'ouvre d'un bloc quand on active une ligne.",
+    "Chaque carreau est bordé sur deux côtés par des bandes d'amplificateurs de lecture, et sur les deux autres par les pilotes des lignes de mot. Dans l'organisation actuelle, dite à lignes de bit ouvertes, une ligne de bit sur deux part vers la bande du haut et l'autre vers celle du bas. Chaque bande est partagée entre deux carreaux voisins, et la ligne de comparaison vient du carreau d'en face, resté au repos.",
+    "La taille est un compromis. Des carreaux plus grands demandent moins d'amplificateurs, donc moins de surface par bit, mais des fils plus longs, un signal plus faible et une ouverture plus lente. Les fabricants ont eu tendance à les allonger au fil des générations pour gagner de la place. Leur hauteur n'est pas forcément une puissance de deux, et elle peut varier au sein d'une même puce."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre ligne traverse une rangée de mats dans chacune des quatre puces. Tous s'ouvrent ensemble, et les 128 bits demandés viennent d'un petit nombre de colonnes dans ces carreaux. Les dizaines d'autres sous-matrices de la banque ne bougent pas.",
+   "avoid": "Entre les carreaux, les amplificateurs et les pilotes prennent une place importante et ne stockent rien. Les mémoires à faible latence utilisent des carreaux plus courts : elles répondent plus vite, mais coûtent plus cher par bit, ce qui les réserve à quelques usages.",
+   "inside": [
+    "≈ 1 000 lignes × ≈ 1 000 colonnes de cellules",
+    "Deux bandes d'amplificateurs, en haut et en bas",
+    "Deux colonnes de pilotes de lignes de mot, à gauche et à droite",
+    "Lignes et colonnes de bord inutilisées, qui protègent la régularité du motif"
+   ],
+   "numbers": [
+    {
+     "k": "Hauteur d'un carreau",
+     "v": "≈ 600 à 1 000 lignes (mesures sur DDR4)"
+    },
+    {
+     "k": "Largeur",
+     "v": "≈ 512 ou 1 024 colonnes"
+    },
+    {
+     "k": "Côté sur le silicium",
+     "v": "≈ quelques dizaines de µm"
+    },
+    {
+     "k": "Nombre dans une puce de 16 Gbit",
+     "v": "≈ 15 000 à 60 000 selon leur taille"
+    }
+   ],
+   "links": [
+    "bank",
+    "wordline",
+    "bitline",
+    "sense-amplifier",
+    "cell",
+    "row-decoder"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "chip-design",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "DDR4 étudiées par DRAMScope : hauteurs de 576 à 832 lignes selon le fabricant",
+    "RLDRAM de Micron : mémoire à faible latence pour équipements réseau",
+    "DDR4 et DDR5 des trois grands fabricants : lignes de bit ouvertes, vues au microscope"
+   ],
+   "myth": "« Une banque est une seule grande grille » → pour le contrôleur, oui ; sur le silicium, c'est un pavage de centaines de carreaux, et une ligne traverse toute une rangée d'entre eux.",
+   "further": [
+    "Nam et al., « DRAMScope: Uncovering DRAM Microarchitecture and Characteristics by Issuing Memory Commands », ISCA 2024",
+    "Marazzi et al., « HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging », ISCA 2024",
+    "Lee et al., « Tiered-Latency DRAM: A Low Latency and Low Cost DRAM Architecture », HPCA 2013"
+   ]
   },
   {
    "id": "wordline",
    "family": "array",
    "name": "Ligne de mot",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le fil horizontal qui ouvre d'un seul coup toutes les cellules d'une rangée.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une ligne de mot est à la fois un fil et une grille. Sur sa longueur, elle traverse chaque transistor d'accès de la rangée et lui sert d'électrode de commande. Dans les puces modernes, elle est enterrée dans une tranchée creusée dans le silicium et remplie de métal, souvent du tungstène : le transistor gagne en longueur sans prendre plus de place en surface, et fuit moins.",
+    "Ce fil est si fin que sa résistance compte. Pour ne pas attendre qu'une seule extrémité charge toute la rangée, la ligne est coupée en segments, un ou deux par mat, chacun avec son petit pilote. Une ligne principale en métal, moins résistante, passe au-dessus et les commande tous ensemble.",
+    "Pour qu'un condensateur se charge jusqu'à la tension maximale à travers le transistor, la grille doit monter plus haut que cette tension, sinon le transistor se bloque avant la fin. La barrette fournit pour cela une alimentation à part de 1,8 V, appelée VPP, dont la puce tire le niveau exact. Au repos, la ligne descend souvent un peu sous 0 V, afin de fermer les transistors plus fermement et de réduire les fuites."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Le fil choisi par le décodeur monte dans les quatre puces. Dans chacune, 8 192 transistors s'ouvrent, et les cellules se vident ou se remplissent vers leurs lignes de bit. Il reste levé au moins 32 ns, le temps que les amplificateurs réécrivent tout.",
+   "avoid": "Lever et baisser ce fil à répétition perturbe les lignes voisines : c'est l'effet Rowhammer. Le garder levé très longtemps les perturbe aussi, effet connu sous le nom de RowPress. Plus la gravure est fine, plus la ligne est résistante, et plus il est difficile de l'ouvrir vite.",
+   "inside": [
+    "Grille métallique enterrée dans une tranchée",
+    "Fine couche isolante qui la sépare du silicium",
+    "Segments locaux, avec un pilote chacun",
+    "Ligne principale en métal, au-dessus"
+   ],
+   "numbers": [
+    {
+     "k": "Cellules commandées dans une puce ×8",
+     "v": "8 192 bits utiles, plus ≈ 500 de contrôle"
+    },
+    {
+     "k": "Alimentation dédiée (VPP)",
+     "v": "1,8 V en DDR5, 2,5 V en DDR4"
+    },
+    {
+     "k": "Écart entre deux lignes voisines",
+     "v": "≈ quelques dizaines de nm"
+    },
+    {
+     "k": "Durée levée au minimum (tRAS)",
+     "v": "≈ 32 ns en DDR5"
+    }
+   ],
+   "links": [
+    "row-decoder",
+    "access-transistor",
+    "mat",
+    "bitline",
+    "rowhammer",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware/ssd:wordline"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 : tension VPP produite sur la barrette par le PMIC",
+    "DDR4 : VPP de 2,5 V fournie par la carte mère",
+    "Transistor à canal enterré : la structure observée chez les trois grands fabricants",
+    "NAND d'un SSD : même nom, mais une plaque qui commande toute une couche"
+   ],
+   "myth": "« On peut ouvrir seulement les cellules utiles » → le fil est commun à toute la rangée : pour lire 128 bits, la puce en ouvre 8 192 et doit tous les réécrire.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »",
+    "Luo et al., « RowPress: Amplifying Read Disturbance in Modern DRAM Chips », ISCA 2023",
+    "Marazzi et al., « HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging », ISCA 2024"
+   ]
   },
   {
    "id": "bitline",
    "family": "array",
    "name": "Ligne de bit",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le fil vertical qui relie les cellules d'une colonne à leur amplificateur ; il transporte un signal très faible.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Des centaines de cellules sont raccordées à la même ligne de bit, chacune derrière son transistor fermé. Une seule s'ouvre à la fois, celle dont la ligne de mot est levée. La lecture se fait par partage de charge : le condensateur et le fil, qui étaient à des tensions différentes, s'équilibrent à une valeur intermédiaire.",
+    "Or le fil est lui-même un condensateur. Sa longueur, ses voisins très proches et les transistors qui y sont accrochés lui donnent une capacité plusieurs fois supérieure à celle d'une cellule. Prenons un rapport de 4 et des cellules à 1,1 V : le fil part de 0,55 V, et l'équilibre ne le déplace que de 0,55 / 5, soit environ 110 mV. Vers le haut pour un 1, vers le bas pour un 0.",
+    "La longueur du fil fixe donc deux choses : la taille du signal et la vitesse. Un fil court donne un écart plus net et bascule plus vite, mais exige davantage d'amplificateurs. Les fabricants l'arrêtent en général entre 500 et 1 000 cellules. Autour du fil, ils utilisent des isolants peu capacitifs, parfois de simples poches d'air, pour l'alléger."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Dans notre rangée, chaque ligne de bit était à mi-tension. Quand la ligne de mot monte, celles de nos 128 bits, comme les 8 064 autres, se décalent d'une centaine de millivolts. Une fois l'amplificateur activé, elles vont jusqu'à 0 ou jusqu'au maximum, et rechargent la cellule au passage.",
+   "avoid": "Les fils voisins s'influencent : quand l'un monte et l'autre descend, le couplage grignote un signal déjà faible. L'écart diminue aussi si la cellule a perdu de la charge depuis son dernier rafraîchissement. En dessous d'un certain seuil, l'amplificateur peut trancher du mauvais côté.",
+   "inside": [
+    "Fil métallique fin, commun à une colonne de cellules",
+    "Contact partagé par deux transistors d'accès voisins",
+    "Isolants peu capacitifs sur les côtés",
+    "Raccord à l'amplificateur, en haut ou en bas du carreau"
+   ],
+   "numbers": [
+    {
+     "k": "Cellules par ligne de bit",
+     "v": "≈ 500 à 1 000"
+    },
+    {
+     "k": "Capacité comparée à une cellule",
+     "v": "≈ 3 à 8 fois plus grande"
+    },
+    {
+     "k": "Écart à la lecture",
+     "v": "≈ 50 à 150 mV"
+    },
+    {
+     "k": "Tension de départ (DDR5)",
+     "v": "≈ 0,5 V, la moitié de celle des cellules"
+    }
+   ],
+   "links": [
+    "sense-amplifier",
+    "capacitor",
+    "precharge",
+    "mat",
+    "wordline",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "DDR4 et DDR5 : une ligne de bit sur deux va vers l'amplificateur du haut, l'autre vers celui du bas",
+    "Générations anciennes : lignes de bit « repliées », où la paire comparée est dans le même carreau",
+    "Tiered-Latency DRAM : proposition de recherche qui coupe le fil en une partie courte et rapide et une partie longue",
+    "SRAM d'un cache : deux fils complémentaires par colonne, tirés activement par la cellule"
+   ],
+   "myth": "« La cellule envoie un 0 ou un 1 sur le fil » → elle ne fait que le décaler un peu. Le 0 ou le 1 net naît dans l'amplificateur.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »",
+    "Lee et al., « Tiered-Latency DRAM: A Low Latency and Low Cost DRAM Architecture », HPCA 2013",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "sense-amplifier",
    "family": "array",
    "name": "Amplificateur de lecture",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un minuscule circuit au bout de chaque colonne, qui voit un écart d'une centaine de millivolts et en fait un vrai 0 ou un vrai 1.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le cœur du circuit tient en quatre transistors : deux inverseurs, chacun branché sur la sortie de l'autre. Un côté est relié à la ligne de bit à lire, l'autre à une ligne de référence restée à mi-tension, dans le carreau voisin. Tant que les inverseurs ne sont pas alimentés, il ne se passe rien. La puce attend que le partage de charge soit établi, puis les met sous tension.",
+    "La boucle est instable au milieu. Si un côté est un peu plus haut, il tire l'autre vers le bas, ce qui le fait monter davantage, et l'écart s'emballe jusqu'à ce qu'un fil soit à la tension maximale et l'autre à 0. Le circuit a alors fait trois choses : il a lu le bit, il le garde en mémoire, et il l'a réécrit dans la cellule, dont le transistor est encore ouvert.",
+    "Deux transistors censés être identiques ne le sont jamais tout à fait. Ce déséquilibre peut fausser la décision quand le signal est faible. Certaines puces récentes ajoutent donc quatre transistors qui mesurent et compensent le défaut avant chaque lecture. Des images au microscope en ont montré dans trois des six puces DDR4 et DDR5 étudiées."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Dans chacune des quatre puces, 8 192 amplificateurs basculent ensemble pour notre ligne. Après environ 16 ns, leur état est assez sûr pour que `READ` vienne y prendre 128 bits. Ils continuent ensuite à recharger les cellules, jusqu'à 32 ns après l'ouverture.",
+   "avoid": "Il en faut un par colonne et par carreau, coincé dans une largeur de quelques fils seulement. Ces bandes occupent donc une part notable de la puce sans rien stocker à long terme. Les transistors rétrécissent, leurs défauts d'appariement pèsent plus lourd, et le signal ne grandit pas : c'est l'un des points durs de chaque nouvelle génération.",
+   "inside": [
+    "Deux inverseurs bouclés (quatre transistors)",
+    "Lignes d'alimentation activées au bon moment",
+    "Circuit de précharge et d'égalisation",
+    "Transistors de sélection de colonne",
+    "Compensation du déséquilibre, sur certaines puces"
+   ],
+   "numbers": [
+    {
+     "k": "Écart à détecter",
+     "v": "≈ 50 à 150 mV"
+    },
+    {
+     "k": "Amplificateurs actifs pour une ligne",
+     "v": "≈ 8 192 par puce ×8, plus ceux du contrôle"
+    },
+    {
+     "k": "Avant de pouvoir lire (tRCD)",
+     "v": "≈ 16 ns en DDR5"
+    },
+    {
+     "k": "Jusqu'à la réécriture complète (tRAS)",
+     "v": "≈ 32 ns en DDR5"
+    }
+   ],
+   "links": [
+    "bitline",
+    "row-buffer",
+    "precharge",
+    "capacitor",
+    "column-decoder",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell",
+    "hardware/cpu:flip-flop"
+   ],
+   "layers": [
+    "circuits",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "Circuit classique à inverseurs bouclés : trois des six puces étudiées par HiFi-DRAM",
+    "Circuit à compensation de déséquilibre : les trois autres, dont deux DDR5",
+    "SRAM d'un cache : amplificateur de même famille, pour un signal que la cellule renforce elle-même",
+    "RowClone : idée de recherche qui copie une ligne entière à travers ces amplificateurs"
+   ],
+   "myth": "« Lire la RAM ne change rien à son contenu » → la lecture vide ou perturbe la cellule. Elle paraît sans effet parce que l'amplificateur réécrit aussitôt la valeur.",
+   "further": [
+    "Marazzi et al., « HiFi-DRAM: Enabling High-fidelity DRAM Research by Uncovering Sense Amplifiers with IC Imaging », ISCA 2024",
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »",
+    "Seshadri et al., « RowClone: Fast and Energy-Efficient In-DRAM Bulk Data Copy and Initialization », MICRO 2013"
+   ]
   },
   {
    "id": "row-buffer",
    "family": "array",
    "name": "Tampon de ligne",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La ligne ouverte, retenue par les amplificateurs : tant qu'elle y reste, la relire est bien plus rapide.",
    "what": [
-    "Fiche en cours d'écriture."
+    "On appelle tampon de ligne l'ensemble des amplificateurs qui bordent la sous-matrice ouverte, une fois qu'ils ont basculé. Chaque puce ×8 y garde 8 192 bits, soit 1 Ko, et les quatre puces d'un sous-canal en gardent 4 Ko ensemble. Ce contenu porte aussi le nom de « page », sans rapport avec les pages de mémoire du système d'exploitation, même si la taille est souvent la même.",
+    "Trois cas se présentent pour une demande. Si la bonne ligne est ouverte, un `READ` suffit. Si la banque est fermée, il faut ouvrir puis lire. Si une autre ligne est ouverte, il faut refermer, ouvrir et lire : c'est le cas le plus lent, près de trois fois le premier.",
+    "Le contrôleur doit donc parier. Laisser la ligne ouverte est gagnant quand le programme parcourt ses données dans l'ordre ; la refermer tout de suite l'est quand les accès sautent partout, comme sur un serveur très partagé. Beaucoup de contrôleurs mélangent les deux : ils ferment la ligne après un temps d'inactivité, ou selon ce qui a marché récemment."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre ligne de 64 octets occupe 1/64 du tampon formé par les quatre puces. Une fois la réponse partie, les 4 Ko restent disponibles : une demande suivante dans la même ligne prendrait environ 19 ns au lieu de 35.",
+   "avoid": "Une ligne ne peut pas rester ouverte indéfiniment : le rafraîchissement de la banque impose de la fermer. L'écart entre ligne ouverte et ligne fermée se mesure aussi de l'extérieur, et des chercheurs s'en sont servis pour espionner un autre programme qui partage la même banque (attaque DRAMA).",
+   "inside": [
+    "Amplificateurs de la bande du haut et de celle du bas",
+    "1 Ko par puce ×8, 2 Ko par puce ×16",
+    "Accès par blocs de 128 bits (×8)",
+    "État suivi par le contrôleur : fermée, ou ouverte sur telle ligne"
+   ],
+   "numbers": [
+    {
+     "k": "Taille pour un sous-canal (4 puces ×8)",
+     "v": "4 Ko, soit 64 lignes de cache"
+    },
+    {
+     "k": "Ligne déjà ouverte",
+     "v": "≈ 19 ns en DDR5-5600, rafale comprise"
+    },
+    {
+     "k": "Banque fermée",
+     "v": "≈ 35 ns"
+    },
+    {
+     "k": "Autre ligne ouverte",
+     "v": "≈ 51 ns"
+    }
+   ],
+   "links": [
+    "sense-amplifier",
+    "column-decoder",
+    "precharge",
+    "command-scheduler",
+    "timings",
+    "latency-bandwidth"
+   ],
+   "xref": [
+    "hardware/ssd:page-register",
+    "hardware/cpu:l1"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "Copie d'un gros fichier en mémoire : presque toujours la ligne ouverte",
+    "Parcours d'une liste chaînée dispersée : beaucoup de lignes à changer",
+    "Attaque DRAMA (2016) : mesure des lignes ouvertes pour faire fuir de l'information",
+    "`READ` avec fermeture automatique : la commande choisie quand on ne parie pas sur la suite"
+   ],
+   "myth": "« RAM veut dire accès aléatoire, donc toutes les adresses coûtent pareil » → on peut bien lire n'importe quelle adresse à tout moment, mais le délai varie de 1 à près de 3 selon la ligne qui se trouve ouverte.",
+   "further": [
+    "Rixner et al., « Memory Access Scheduling », ISCA 2000",
+    "Pessl et al., « DRAMA: Exploiting DRAM Addressing for Cross-CPU Attacks », USENIX Security 2016",
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory »"
+   ]
   },
   {
    "id": "precharge",
    "family": "array",
    "name": "Précharge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La remise à zéro entre deux lignes : on referme l'ancienne et on ramène toutes les colonnes à un point d'équilibre.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Le mot désigne à la fois une commande et un circuit. La commande `PRECHARGE` vise une banque, la même banque dans tous les groupes, ou toutes à la fois. La puce baisse d'abord la ligne de mot, ce qui enferme les charges fraîchement réécrites dans les cellules. Elle coupe ensuite les amplificateurs, puis lance l'égalisation des colonnes. L'ordre compte : égaliser avant d'avoir fermé les transistors effacerait la rangée.",
+    "L'égalisation est élégante. À la fin d'une lecture, chaque amplificateur tient deux fils, l'un à la tension maximale, l'autre à 0. Il suffit de les relier par un transistor pour qu'ils se rejoignent exactement au milieu, presque sans courant fourni par l'alimentation. Deux autres transistors les raccordent à une source de mi-tension, qui corrige les petites pertes et maintient l'équilibre au repos.",
+    "Pourquoi le milieu ? Parce qu'un 1 et un 0 s'en écartent alors d'autant l'un que l'autre, dans des sens opposés, et que la ligne de bit du carreau voisin, à la même tension, sert de référence toute prête. Partir de la moitié réduit aussi de moitié la course des fils à chaque lecture, donc l'énergie dépensée."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Avant notre lecture, la banque était fermée et ses colonnes à mi-tension : `ACTIVATE` a pu partir tout de suite, et la DRAM répond en environ 35 ns. Si une autre ligne avait été ouverte, il aurait fallu commencer par `PRECHARGE`, et la réponse aurait pris environ 51 ns.",
+   "avoid": "Impossible de refermer trop tôt : la ligne doit être restée ouverte environ 32 ns, et après une écriture il faut encore attendre environ 30 ns que les cellules soient bien remplies. Une égalisation incomplète laisse une trace de l'ancienne valeur, qui fausse la lecture suivante.",
+   "inside": [
+    "Transistor d'égalisation entre les deux fils d'une paire",
+    "Deux transistors vers la source de mi-tension",
+    "Générateur de mi-tension",
+    "Séquence : baisser la ligne, couper l'amplificateur, égaliser"
+   ],
+   "numbers": [
+    {
+     "k": "Durée (tRP)",
+     "v": "≈ 16 ns en DDR5, 45 cycles à 5 600 MT/s"
+    },
+    {
+     "k": "Tension visée (DDR5)",
+     "v": "≈ 0,5 V, la moitié de celle des cellules"
+    },
+    {
+     "k": "Ouverture minimale avant de fermer (tRAS)",
+     "v": "≈ 32 ns"
+    },
+    {
+     "k": "Attente après une écriture (tWR)",
+     "v": "≈ 30 ns"
+    }
+   ],
+   "links": [
+    "bitline",
+    "sense-amplifier",
+    "row-buffer",
+    "timings",
+    "command-scheduler",
+    "bank"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell"
+   ],
+   "layers": [
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Troisième nombre d'une barrette « 46-45-45 » : le tRP",
+    "`READ` avec précharge automatique : la ligne se referme seule après la lecture",
+    "DDR5 : commande qui ferme la même banque dans tous les groupes, avant de la rafraîchir",
+    "SRAM : ses lignes de bit sont aussi préchargées, en général à la tension maximale"
+   ],
+   "myth": "« Précharger, c'est préparer les données de la prochaine lecture » → aucune donnée ne bouge : on efface l'état des fils pour qu'ils soient neutres. Les données viendront avec `ACTIVATE`.",
+   "further": [
+    "Keeth, Baker, Johnson, Lin, « DRAM Circuit Design: Fundamental and High-Speed Topics »",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »",
+    "Norme JEDEC JESD79-5 (DDR5), commandes de précharge"
+   ]
   },
   {
    "id": "cell",
    "family": "cell",
    "name": "Cellule 1T1C",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La plus petite pièce de la mémoire : un réservoir de charge qui garde un bit, et un interrupteur qui le relie au reste.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une cellule tient en deux composants. Le condensateur garde le bit : chargé, il vaut 1 ; vidé, il vaut 0. Le transistor d'accès le sépare de la ligne de bit, le fil par lequel on lit et on écrit. Sa grille est un morceau de la ligne de mot, partagée avec toute la rangée. Une cellule n'a donc ni sortie propre ni adresse propre : elle existe au croisement d'une ligne de mot et d'une ligne de bit.",
+    "Pour écrire, on ouvre le transistor et on force la ligne de bit à 0 ou à la tension haute ; le condensateur suit, puis on referme. Pour lire, on ouvre le transistor alors que la ligne de bit flotte à mi-tension : la charge se répartit entre les deux, et la tension de la ligne se décale un peu. La cellule n'amplifie rien. Elle livre son bit en le perdant, et compte sur l'amplificateur de lecture pour le détecter et le remettre en place.",
+    "Une cellule de SRAM, celle des caches, utilise six transistors qui se maintiennent l'un l'autre et n'ont pas besoin d'être rafraîchis. Avec un seul transistor et un condensateur dressé au-dessus de lui, la DRAM occupe à finesse comparable plus de dix fois moins de surface par bit. C'est cette densité qui rend abordables des dizaines de gigaoctets, au prix du rafraîchissement et d'une lecture plus lente."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les 64 octets de notre lecture sont 512 bits, donc 512 cellules, 128 dans chacune des quatre puces. Mais `ACTIVATE` en a ouvert 8 192 par puce : toutes ont perdu leur charge, et toutes sont réécrites.",
+   "avoid": "La cellule est de moins en moins facile à réduire : le condensateur doit garder assez de charge sur une empreinte plus petite, et le transistor doit fuir toujours aussi peu. Les générations récentes ne gagnent que quelques dizaines de pour cent de densité chacune.",
+   "inside": [
+    "Condensateur de stockage",
+    "Transistor d'accès",
+    "Contact entre le transistor et le condensateur",
+    "Contact de ligne de bit, partagé par deux cellules",
+    "Plaque commune, tenue à mi-tension"
+   ],
+   "numbers": [
+    {
+     "k": "Surface d'une cellule",
+     "v": "≈ 0,0015 µm² en génération 1a, soit un carré d'environ 40 nm de côté"
+    },
+    {
+     "k": "Capacité électrique",
+     "v": "≈ 5 à 10 fF"
+    },
+    {
+     "k": "Transistors par bit",
+     "v": "1 en DRAM, 6 en SRAM"
+    },
+    {
+     "k": "Cellules de données d'une puce de 16 Gbit",
+     "v": "17 179 869 184, plus les cellules de contrôle et de secours"
+    }
+   ],
+   "links": [
+    "access-transistor",
+    "capacitor",
+    "bitline",
+    "wordline",
+    "sense-amplifier",
+    "leakage"
+   ],
+   "xref": [
+    "hardware/cpu:sram-cell",
+    "hardware:ram"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "Toutes les DDR4 et DDR5 du commerce utilisent cette cellule",
+    "LPDDR5, GDDR7 et HBM3 : même cellule, seuls l'organisation et le bus changent",
+    "Intel 1103 (1970) : une DRAM plus ancienne, à trois transistors par bit"
+   ],
+   "myth": "« Un 0 est une cellule vide, donc un 0 ne risque rien » → la plaque du condensateur est à mi-tension, et une cellule à 0 peut aussi dériver vers le haut. De plus, certaines puces rangent une partie des bits inversés : un 0 logique y est une cellule chargée.",
+   "further": [
+    "Robert Dennard, brevet américain 3 387 286, « Field-Effect Transistor Memory » (1968)",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "access-transistor",
    "family": "cell",
    "name": "Transistor d'accès",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'interrupteur minuscule de chaque cellule : ouvert, il laisse passer la charge ; fermé, il doit la retenir presque parfaitement.",
    "what": [
-    "Fiche en cours d'écriture."
+    "C'est un transistor NMOS. Sa grille est la ligne de mot, une de ses bornes touche la ligne de bit, l'autre le condensateur. Quand la ligne de mot monte, un canal conducteur se forme sous la grille et relie le condensateur à la ligne de bit, dans les deux sens : la même porte sert à lire, à réécrire et à écrire.",
+    "Un NMOS s'éteint tout seul quand sa source approche de la tension de grille moins un seuil. Commandé à 1,1 V, il ne pourrait pas charger la cellule jusqu'à 1,1 V. La ligne de mot est donc poussée nettement au-dessus de cette tension, grâce à une alimentation séparée de 1,8 V en DDR5, que la puce peut encore élever en interne. Au repos, beaucoup de puces font l'inverse et tirent la ligne de mot un peu sous 0 V, pour fermer le canal plus fermement.",
+    "Un transistor aussi court fuirait trop s'il était plat. La grille est donc enterrée dans une tranchée creusée dans le silicium : le courant doit descendre, passer dessous et remonter, ce qui allonge le canal sans prendre de surface. Le fond de la tranchée est souvent taillé en petite arête que la grille enveloppe sur trois côtés, pour mieux conduire. Deux cellules voisines partagent la même zone de silicium et le même contact de ligne de bit."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Quand la ligne de mot de notre rangée monte, 8 192 de ces transistors s'ouvrent dans chacune des quatre puces. Ils restent ouverts au moins 32 ns, le temps que l'amplificateur recharge les condensateurs à travers eux.",
+   "avoid": "Tout est compromis : un seuil élevé réduit les fuites mais ralentit la charge et demande une tension de ligne plus haute, qui fatigue l'isolant de grille. Sa résistance grandit quand il rétrécit, et ralentit surtout la réécriture après une lecture ou une écriture.",
+   "inside": [
+    "Grille enterrée (la ligne de mot)",
+    "Isolant de grille",
+    "Canal replié autour de la tranchée",
+    "Borne côté ligne de bit, partagée",
+    "Borne côté condensateur"
+   ],
+   "numbers": [
+    {
+     "k": "Alimentation dédiée aux lignes de mot",
+     "v": "1,8 V en DDR5, 2,5 V en DDR4"
+    },
+    {
+     "k": "Transistors ouverts par `ACTIVATE`",
+     "v": "8 192 par puce ×8 de 16 Gbit, hors bits de contrôle"
+    },
+    {
+     "k": "Courant de fuite d'une cellule typique",
+     "v": "≈ 1 fA ou moins, soit quelques milliers d'électrons par seconde"
+    }
+   ],
+   "links": [
+    "cell",
+    "wordline",
+    "bitline",
+    "leakage",
+    "capacitor",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Grille enterrée : généralisée en DRAM vers 2010, aux générations de 40 à 30 nm",
+    "Samsung, SK hynix et Micron : même principe sur leurs générations 1a et 1b",
+    "Transistor vertical, posé debout sous le condensateur : à l'étude pour les générations suivantes"
+   ],
+   "myth": "« C'est le même transistor que dans un processeur » → celui du processeur est fait pour basculer vite, quitte à fuir ; celui de la DRAM est fait pour fuir des millions de fois moins, quitte à être lent et à demander une tension plus haute.",
+   "further": [
+    "Weste & Harris, « CMOS VLSI Design », chapitre sur les mémoires",
+    "Jeongdong Choe (TechInsights), « DRAM Scaling Trend and Beyond »"
+   ]
   },
   {
    "id": "capacitor",
    "family": "cell",
    "name": "Condensateur",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Le réservoir de charge de la cellule, un cylindre très haut et très fin dont la charge électrique est le bit lui-même.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Un condensateur, ce sont deux conducteurs séparés par un isolant. Ici, le premier est propre à chaque cellule et touche le transistor ; le second est une plaque commune à des milliers de cellules, tenue à mi-tension. Le bit est donc un écart de + ou − 0,55 V de part et d'autre de l'isolant. Tenir la plaque au milieu divise par deux la tension que l'isolant doit supporter, ce qui permet de l'amincir.",
+    "Sa capacité dépend de trois choses : la surface en regard, l'épaisseur de l'isolant et la nature de celui-ci. Au sol, il n'a qu'un carré d'environ 40 nm de côté. La surface est donc gagnée en hauteur : un cylindre ou un pilier de l'ordre du micromètre, des dizaines de fois plus haut que large. L'isolant est un empilement de quelques nanomètres d'oxydes à forte permittivité, à base de zirconium et d'aluminium, pris entre deux électrodes de nitrure de titane.",
+    "La capacité ne peut pas descendre librement, car c'est elle qui fabrique le signal de lecture. Reliée à une ligne de bit plusieurs fois plus capacitive, une cellule de 8 fF ne la déplace que d'une centaine de millivolts. Moins de charge donnerait un écart trop proche des défauts de l'amplificateur et du bruit, et une cellule qui s'oublie plus vite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "À l'ouverture de la ligne, chaque condensateur partage sa charge avec sa ligne de bit et la décale d'environ 50 à 150 mV. L'amplificateur tranche, puis le recharge ou le vide à fond par le même chemin.",
+   "avoid": "Creuser des trous aussi profonds sans qu'ils penchent ni se touchent est une des étapes les plus difficiles de la fabrication. Amincir l'isolant laisse passer un courant par effet tunnel : il existe donc une épaisseur minimale, et c'est l'un des principaux freins à la réduction de la DRAM.",
+   "inside": [
+    "Électrode propre à la cellule (nitrure de titane)",
+    "Isolant à forte permittivité, quelques nanomètres",
+    "Plaque commune à mi-tension",
+    "Treillis isolant qui empêche les cylindres de tomber",
+    "Contact vers le transistor"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité électrique",
+     "v": "≈ 5 à 10 fF sur les générations récentes, ≈ 25 à 30 fF dans les années 2000"
+    },
+    {
+     "k": "Charge d'un bit",
+     "v": "≈ 15 000 à 35 000 électrons d'écart avec l'équilibre, pour 0,55 V"
+    },
+    {
+     "k": "Hauteur sur largeur",
+     "v": "≈ plusieurs dizaines"
+    },
+    {
+     "k": "Signal sur la ligne de bit",
+     "v": "≈ 50 à 150 mV"
+    }
+   ],
+   "links": [
+    "cell",
+    "access-transistor",
+    "bitline",
+    "sense-amplifier",
+    "leakage",
+    "dram-process"
+   ],
+   "xref": [
+    "hardware:ram"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Samsung, génération 18 nm : ≈ 7,4 fF par cellule, mesurés par TechInsights",
+    "Condensateur empilé au-dessus du transistor : la forme de toute la DRAM actuelle",
+    "Condensateur en tranchée, creusé sous le transistor : utilisé par IBM et Infineon jusqu'aux années 2000 et 2010"
+   ],
+   "further": [
+    "Jeongdong Choe (TechInsights), « DRAM Scaling Trend and Beyond »",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "leakage",
    "family": "cell",
    "name": "Fuite de charge",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La lente disparition de la charge d'une cellule, même quand personne n'y touche : sans relecture régulière, le bit s'efface.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La charge s'échappe par plusieurs chemins à la fois. Un peu passe sous la grille du transistor fermé. Un peu part dans le silicium, à la jonction du côté du condensateur, aidé par les défauts du cristal et par le champ électrique au bord de la grille : c'est la fuite GIDL. Un peu traverse l'isolant du condensateur par effet tunnel. Chaque courant est infime, mais le réservoir ne contient que quelques dizaines de milliers d'électrons.",
+    "Le bit est perdu bien avant que la cellule soit vide : il suffit que l'écart produit sur la ligne de bit devienne trop petit pour que l'amplificateur tranche du bon côté. Le temps qu'une cellule tient s'appelle son temps de rétention. Il varie énormément : à température ordinaire, la plupart des cellules tiennent des secondes ou plus, et une toute petite minorité, moins d'une seconde. Ce sont ces dernières qui fixent la règle pour toute la puce.",
+    "La chaleur accélère tout : la rétention est à peu près divisée par deux tous les 10 °C. En usine, chaque puce est testée à chaud, et les lignes ou colonnes trop faibles sont remplacées par des lignes ou colonnes de secours. Certaines cellules restent difficiles à attraper, car leur fuite saute d'un niveau à l'autre au hasard dans le temps : c'est une des raisons d'être de la correction d'erreurs sur la puce."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les cellules de notre ligne fuyaient déjà avant la demande, depuis leur dernier rafraîchissement, au plus 32 ms plus tôt. L'ouverture les remet à neuf : lire une ligne compte comme la rafraîchir.",
+   "avoid": "La fuite impose le rafraîchissement, donc une consommation permanente même au repos. Elle rend aussi la mémoire sensible à la chaleur : une barrette mal ventilée fait plus d'erreurs et doit être rafraîchie plus souvent.",
+   "inside": [
+    "Fuite sous la grille du transistor fermé",
+    "Fuite de jonction vers le silicium",
+    "GIDL : fuite due au champ au bord de la grille",
+    "Effet tunnel à travers l'isolant du condensateur",
+    "Cellules faibles, à rétention courte ou changeante"
+   ],
+   "numbers": [
+    {
+     "k": "Rétention garantie",
+     "v": "32 ms jusqu'à 85 °C en DDR5, 64 ms en DDR4"
+    },
+    {
+     "k": "Rétention de la plupart des cellules",
+     "v": "≈ des secondes à des minutes, à température ambiante"
+    },
+    {
+     "k": "Effet de la température",
+     "v": "≈ rétention divisée par 2 tous les 10 °C"
+    }
+   ],
+   "links": [
+    "refresh",
+    "capacitor",
+    "access-transistor",
+    "cell",
+    "on-die-ecc",
+    "rowhammer"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "memory"
+   ],
+   "examples": [
+    "DDR5 au-delà de 85 °C : rafraîchissement deux fois plus fréquent",
+    "Capteur de température dans chaque puce DDR5, lisible par le contrôleur",
+    "Attaque par démarrage à froid (2008) : des barrettes refroidies gardent leurs données après l'arrêt, le temps de les copier"
+   ],
+   "myth": "« La RAM se vide à l'instant où l'on coupe le courant » → les bits s'effacent en quelques secondes, et bien plus lentement si la barrette est froide ; des chercheurs y ont ainsi retrouvé des clés de chiffrement.",
+   "further": [
+    "Liu et al., « An Experimental Study of Data Retention Behavior in Modern DRAM Devices » (ISCA 2013)",
+    "Halderman et al., « Lest We Remember: Cold Boot Attacks on Encryption Keys » (USENIX Security 2008)"
+   ]
   },
   {
    "id": "refresh",
    "family": "cell",
    "name": "Rafraîchissement",
-   "line": "Fiche en cours d'écriture.",
+   "line": "L'entretien permanent de la mémoire : chaque ligne est relue et réécrite toutes les 32 ms, avant que sa charge ait trop fui.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Rafraîchir une ligne, c'est l'ouvrir puis la refermer sans rien envoyer sur le bus. L'ouverture suffit : les amplificateurs lisent les cellules et les rechargent à fond. Le contrôleur mémoire décide du moment, mais ne donne pas de numéro de ligne. Il envoie la commande `REFRESH`, et un compteur dans la puce sait quelles lignes viennent ensuite.",
+    "Le tour complet est découpé en 8 192 commandes réparties sur 32 ms, soit une toutes les 3,9 µs. Avec 65 536 lignes par banque, chaque commande doit donc traiter 8 lignes dans chacune des 32 banques. La puce en ouvre beaucoup à la fois, en décalant les départs pour limiter l'appel de courant, ce qui prend environ 300 ns pendant lesquelles aucune banque ne répond.",
+    "La DDR5 propose une autre façon : rafraîchir une seule banque dans chaque groupe, plus souvent et pendant moins longtemps. Les autres banques continuent de servir des lectures. Le contrôleur peut aussi retarder quelques rafraîchissements quand le trafic est dense, puis les rattraper. En veille, il s'arrête complètement : la puce passe en autorafraîchissement et s'entretient seule avec sa propre horloge."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Si la lecture tombe pendant un rafraîchissement, elle attend jusqu'à 300 ns, plus de huit fois le temps normal de la DRAM. C'est une des causes de ces accès isolés bien plus lents que la moyenne.",
+   "avoid": "Le coût grandit avec la capacité : plus de lignes à traiter dans le même délai. Sur une puce DDR5 de 16 Gbit, un rafraîchissement classique occupe environ 7 à 8 % du temps. Il consomme aussi de l'énergie sur une machine au repos. Allonger l'intervalle dans le firmware gagne un peu de débit, au risque de perdre des bits quand la barrette chauffe.",
+   "inside": [
+    "Commande `REFRESH` du contrôleur",
+    "Compteur de lignes dans la puce",
+    "Rafraîchissement de toutes les banques",
+    "Rafraîchissement d'une banque par groupe",
+    "Autorafraîchissement en veille",
+    "Lignes supplémentaires rafraîchies contre Rowhammer"
+   ],
+   "numbers": [
+    {
+     "k": "Tour complet",
+     "v": "32 ms en DDR5, 64 ms en DDR4, jusqu'à 85 °C"
+    },
+    {
+     "k": "tREFI, l'intervalle moyen",
+     "v": "3,9 µs en DDR5, 7,8 µs en DDR4"
+    },
+    {
+     "k": "tRFC, la durée pour toutes les banques",
+     "v": "≈ 295 ns pour une puce DDR5 de 16 Gbit"
+    },
+    {
+     "k": "Durée pour une banque par groupe",
+     "v": "≈ 130 ns pour la même puce"
+    }
+   ],
+   "links": [
+    "leakage",
+    "row-buffer",
+    "sense-amplifier",
+    "command-scheduler",
+    "rowhammer",
+    "timings"
+   ],
+   "xref": [
+    "hardware:memory-controller",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "DDR5 : rafraîchissement par banque, pendant que les autres banques travaillent",
+    "LPDDR5 : autorafraîchissement partiel, limité à une partie de la mémoire",
+    "PC en veille : seule la RAM reste alimentée, en autorafraîchissement",
+    "Réglage tREFI dans le firmware des cartes mères pour joueurs"
+   ],
+   "myth": "« Le rafraîchissement ralentit beaucoup la mémoire » → il prend moins d'un dixième du temps, et les contrôleurs récents en cachent une partie ; il se voit surtout sur les accès les plus lents, rarement sur la moyenne.",
+   "further": [
+    "JEDEC, norme JESD79-5 (DDR5 SDRAM), chapitre sur le rafraîchissement",
+    "Micron, livre blanc sur les nouveautés de la DDR5",
+    "Liu et al., « RAIDR: Retention-Aware Intelligent DRAM Refresh » (ISCA 2012)"
+   ]
   },
   {
    "id": "dram-process",
    "family": "cell",
    "name": "Fabrication de la DRAM",
-   "line": "Fiche en cours d'écriture.",
+   "line": "La façon de graver des milliards de cellules sur une puce, dans des usines spécialisées qui ne fabriquent presque que de la mémoire.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La fabrication monte du bas vers le haut. On creuse d'abord les tranchées des lignes de mot dans le silicium et on y enterre les grilles. On dépose ensuite les lignes de bit par-dessus, puis des contacts passent entre elles pour rejoindre chaque transistor. Vient l'étape la plus délicate : percer dans une couche épaisse des trous de l'ordre du micromètre, un par cellule, et les tapisser couche atomique par couche atomique d'une électrode, d'un isolant et d'une seconde électrode. Quelques niveaux de métal ferment le tout.",
+    "Les lignes sont plus serrées que ce qu'une exposition classique sait dessiner. Les fabricants multiplient donc les motifs : une ligne sert de gabarit pour en former deux, puis quatre. Depuis la génération 1a, la lithographie EUV remplace peu à peu certaines de ces suites d'étapes par une seule exposition. Les noms 1a, 1b et 1c désignent des générations successives dites « de classe 10 nm », et aucune dimension précise.",
+    "Un procédé de processeur vise des transistors rapides et une quinzaine de couches de métal. Un procédé de DRAM vise des transistors qui fuient très peu, des condensateurs très hauts, et seulement quelques couches de métal pour réduire le coût. Réunir les deux sur une même tranche donnerait une puce chère et moyenne partout, d'où des puces séparées. À la fin, le test remplace les lignes et colonnes défectueuses par des réserves prévues dans chaque banque."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Les huit puces de 16 Gbit de notre barrette sortent de ce procédé. C'est à cause de lui que la lecture doit quitter le processeur et traverser la carte mère.",
+   "avoid": "Peu d'entreprises savent le faire, et une usine coûte des milliards : trois fabricants produisent l'essentiel de la DRAM mondiale, et les prix varient fortement avec l'offre. La réduction ralentit aussi, ce qui pousse vers l'empilement de puces et vers des transistors verticaux.",
+   "inside": [
+    "Lignes de mot enterrées",
+    "Lignes de bit et contacts",
+    "Gravure profonde des condensateurs",
+    "Dépôt couche atomique par couche atomique",
+    "Transistors de périphérie et couches de métal",
+    "Test et réparation par lignes de secours"
+   ],
+   "numbers": [
+    {
+     "k": "Génération en production",
+     "v": "1a, 1b et 1c, dites « de classe 10 nm »"
+    },
+    {
+     "k": "Densité",
+     "v": "≈ 0,21 à 0,24 Gbit/mm² en 1y et 1z, ≈ 0,3 en 1a (DDR5 de 16 Gbit)"
+    },
+    {
+     "k": "Couches exposées en EUV",
+     "v": "≈ 1 à 6 selon le fabricant et la génération"
+    }
+   ],
+   "links": [
+    "dram-chip",
+    "cell",
+    "capacitor",
+    "access-transistor",
+    "ddr-generations",
+    "on-die-ecc"
+   ],
+   "xref": [
+    "hardware/cpu:process-node",
+    "hardware:hbm"
+   ],
+   "layers": [
+    "fabrication",
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Samsung et SK hynix : EUV utilisée dès la génération 1a",
+    "Micron 1γ (2025) : sa première génération avec EUV, sur de la DDR5 de 16 Gbit",
+    "SK hynix 1c : DDR5 de 16 Gbit annoncée en 2024",
+    "HBM : les mêmes cellules, sur des puces amincies et empilées"
+   ],
+   "myth": "« On pourrait mettre toute la RAM dans le processeur » → les deux demandent des procédés différents. Quand la mémoire est dans le même boîtier, comme chez Apple, elle reste faite de puces de DRAM séparées.",
+   "further": [
+    "Jeongdong Choe (TechInsights), « DRAM Scaling Trend and Beyond »",
+    "TechInsights, « Quick Look at SK hynix D1c DRAM Node »"
+   ]
   },
   {
    "id": "timings",
    "family": "ideas",
    "name": "Timings",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les temps d'attente que le contrôleur doit respecter entre deux commandes, résumés sur l'étiquette par une suite comme 46-45-45.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une puce de DRAM ne dit pas quand elle est prête. Le contrôleur doit savoir combien de temps chaque opération prend et compter les cycles lui-même. Chaque délai correspond à un phénomène réel : tRCD laisse la ligne de bit bouger et l'amplificateur trancher ; tCL laisse les données aller des amplificateurs aux broches ; tRP laisse les lignes de bit revenir à mi-tension ; tRAS laisse les cellules se recharger avant qu'on ferme la ligne.",
+    "Ces durées sont physiques, en nanosecondes, mais elles sont comptées en cycles d'horloge. L'horloge bat à la moitié du débit : 2 800 MHz en DDR5-5600, soit 0,357 ns par cycle. Un tCL de 46 fait donc 16,4 ns. Pour comparer deux barrettes, on calcule 2 000 × CL ÷ débit : une DDR4-3200 CL22 donne 13,75 ns, une DDR5-6000 CL30 donne 10 ns.",
+    "Des dizaines d'autres délais encadrent le trafic. tRRD et tFAW limitent le nombre d'ouvertures rapprochées, pour que l'appel de courant ne fasse pas chuter la tension. tCCD fixe l'écart entre deux rafales, plus long dans un même groupe de banques. tWR protège la fin d'une écriture. Le firmware lit les valeurs garanties dans la puce SPD et les programme dans le contrôleur."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre lecture additionne tRCD (16 ns), tCL (16 ns) et la rafale (2,9 ns) : environ 35 ns. Si une autre ligne était ouverte dans la même banque, il faudrait ajouter tRP, et on arriverait à environ 51 ns.",
+   "avoid": "Resserrer les délais au-delà des valeurs garanties peut fonctionner sur une bonne puce, souvent avec plus de tension. Trop serrés, ils ne donnent pas toujours un plantage net : quelques bits faux de temps en temps, et des données abîmées en silence. Il faut tester longtemps.",
+   "inside": [
+    "tCL : de `READ` à la première donnée",
+    "tRCD : de l'ouverture à la première lecture",
+    "tRP : refermer la ligne",
+    "tRAS : durée minimale d'ouverture",
+    "tRRD, tFAW, tCCD : espacement des commandes",
+    "tRFC, tREFI : rafraîchissement"
+   ],
+   "numbers": [
+    {
+     "k": "DDR5-5600 standard",
+     "v": "46-45-45, soit ≈ 16 ns chacun"
+    },
+    {
+     "k": "Un cycle en DDR5-5600",
+     "v": "≈ 0,357 ns"
+    },
+    {
+     "k": "tRAS, la durée minimale d'ouverture",
+     "v": "32 ns en DDR4-3200 et en DDR5"
+    },
+    {
+     "k": "tCL de barrettes courantes",
+     "v": "≈ 10 à 17 ns en DDR4 comme en DDR5"
+    }
+   ],
+   "links": [
+    "latency-bandwidth",
+    "command-scheduler",
+    "precharge",
+    "row-buffer",
+    "memory-profiles",
+    "spd"
+   ],
+   "xref": [
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "DDR4-3200 CL22 : délais standard, ≈ 13,75 ns",
+    "DDR5-5600 CL46 : délais standard, ≈ 16,4 ns",
+    "DDR5-6000 CL30 : profil courant sur AMD Ryzen, 10 ns",
+    "`decode-dimms` sous Linux : affiche les délais lus dans la puce SPD"
+   ],
+   "myth": "« CL46 est bien plus lent que CL22 » → ce sont des cycles, et ceux de la DDR5 sont plus courts : 16,4 ns contre 13,75 ns, un écart réel mais modeste, sans rapport avec le double affiché.",
+   "further": [
+    "JEDEC, norme JESD79-5 (DDR5 SDRAM), tableaux des délais par vitesse",
+    "Bruce Jacob, Spencer Ng, David Wang, « Memory Systems: Cache, DRAM, Disk »"
+   ]
   },
   {
    "id": "latency-bandwidth",
    "family": "ideas",
    "name": "Latence et débit",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Deux mesures différentes de la vitesse : le temps avant que la première donnée arrive, et la quantité qui passe ensuite chaque seconde.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La latence est le délai entre la demande et la réponse. Du point de vue d'un programme, elle additionne la recherche dans les caches, le trajet sur la puce, l'attente dans le contrôleur, l'ouverture de la ligne, la lecture et la rafale. La DRAM n'en représente qu'une partie : environ 35 ns sur les 70 à 110 ns mesurés depuis un cœur de PC. Le débit est la quantité transférée par seconde : largeur du bus multipliée par nombre de transferts.",
+    "Les deux évoluent séparément. Le débit s'achète avec du parallélisme : plus de canaux, plus de banques, plus de bits lus à la fois, un bus plus rapide. La latence dépend de la charge de longs fils et de la bascule d'un amplificateur, que la finesse de gravure améliore peu. Entre la DDR et la DDR5, le débit d'une barrette a été multiplié par plus de dix, alors que la latence de la DRAM a peu changé.",
+    "Ils sont liés par le nombre de demandes en vol. À 80 ns par ligne de 64 octets, un programme qui attend chaque réponse avant de poser la question suivante, comme le parcours d'une liste chaînée, plafonne à 0,8 Go/s. Pour remplir les 89,6 Go/s de deux barrettes DDR5-5600, il faut environ 110 lignes en route en même temps. L'exécution dans le désordre, le préchargement et la présence de plusieurs cœurs servent à cela. Près de la saturation, les files s'allongent et la latence grimpe vite."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "La première donnée de notre ligne arrive environ 32 ns après `ACTIVATE`, et la rafale entière ne dure que 2,9 ns. Un bus deux fois plus rapide ne ferait gagner qu'environ 1,5 ns sur cette lecture seule.",
+   "avoid": "Le débit annoncé est un maximum : rafraîchissement, retournements du bus et changements de ligne en retirent une part, souvent 10 à 30 %. Une moyenne de latence cache aussi les accès lents, tombés sur un rafraîchissement ou une file pleine.",
+   "inside": [
+    "Latence à vide : une seule demande à la fois",
+    "Latence sous charge : avec les files",
+    "Débit maximal du bus",
+    "Débit réellement obtenu",
+    "Nombre de demandes en vol"
+   ],
+   "numbers": [
+    {
+     "k": "Débit d'une barrette DDR5-5600",
+     "v": "44,8 Go/s, 89,6 Go/s à deux"
+    },
+    {
+     "k": "Latence vue d'un cœur de PC",
+     "v": "≈ 70 à 110 ns en DDR5"
+    },
+    {
+     "k": "Part de la DRAM elle-même",
+     "v": "≈ 35 ns ligne fermée, ≈ 19 ns ligne ouverte (DDR5-5600)"
+    },
+    {
+     "k": "Latence vue d'un cœur de serveur",
+     "v": "≈ 100 à 150 ns, davantage vers l'autre socket"
+    }
+   ],
+   "links": [
+    "timings",
+    "burst",
+    "channel",
+    "command-scheduler",
+    "row-buffer",
+    "ddr-generations"
+   ],
+   "xref": [
+    "hardware/cpu:out-of-order",
+    "hardware/cpu:prefetcher",
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "STREAM : mesure le débit obtenu",
+    "Intel Memory Latency Checker : trace la latence selon la charge",
+    "HBM3 : ≈ 800 Go/s par pile, pour une latence proche de celle de la DDR",
+    "AMD EPYC 9004 : 12 canaux DDR5-4800, ≈ 460 Go/s"
+   ],
+   "myth": "« Une mémoire au débit doublé répond deux fois plus vite » → elle livre plus de lignes par seconde, mais chacune arrive presque aussi tard. Un jeu ou une base de données qui saute d'adresse en adresse gagne peu.",
+   "further": [
+    "Ulrich Drepper, « What Every Programmer Should Know About Memory » (2007)",
+    "John McCalpin, STREAM benchmark",
+    "David Patterson, « Latency Lags Bandwidth » (Communications of the ACM, 2004)"
+   ]
   },
   {
    "id": "memory-profiles",
    "family": "ideas",
    "name": "Profils de surcadençage",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Des réglages plus rapides que la norme, enregistrés dans la barrette par son fabricant et activés d'un clic au démarrage.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Une barrette vendue « DDR5-6000 » démarre en général à une vitesse plus basse, celle que la norme JEDEC garantit à 1,1 V. La vitesse de la boîte est un surcadençage testé par le fabricant. Il en inscrit la recette dans la puce SPD : débit, délais principaux et secondaires, tensions. Intel a défini un format, XMP ; AMD un autre, EXPO. Beaucoup de barrettes portent les deux.",
+    "Quand on active le profil dans le firmware, celui-ci lit ces valeurs, demande au régulateur de la barrette une tension plus haute, souvent 1,25 à 1,4 V, change l'horloge du contrôleur mémoire, puis relance l'entraînement du lien. Si celui-ci échoue plusieurs fois, la carte mère revient d'elle-même aux réglages sûrs. Les profils XMP 3.0 réservent aussi deux emplacements que l'utilisateur peut écrire.",
+    "Le profil engage trois pièces qu'il ne maîtrise pas toutes : les puces de DRAM, triées par le fabricant ; les pistes de la carte mère ; et le contrôleur mémoire du processeur, dont la qualité varie d'un exemplaire à l'autre. C'est pourquoi un même kit peut être stable sur une machine et pas sur une autre, surtout avec quatre barrettes, qui chargent davantage le bus."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre barrette tourne à sa vitesse standard, DDR5-5600 CL46. Avec un profil DDR5-6000 CL30 et un tRCD de 12 ns, la même lecture passerait d'environ 35 à environ 25 ns côté DRAM.",
+   "avoid": "C'est hors des spécifications du processeur dès que la vitesse dépasse celle qu'il garantit, et la garantie peut en dépendre. Une instabilité se manifeste par des plantages rares ou des fichiers corrompus : un test mémoire après activation est prudent.",
+   "inside": [
+    "Débit visé",
+    "Délais principaux et secondaires",
+    "Tensions demandées au régulateur",
+    "Profils du fabricant",
+    "Profils modifiables par l'utilisateur (XMP 3.0)"
+   ],
+   "numbers": [
+    {
+     "k": "Vitesse de départ sans profil",
+     "v": "≈ DDR5-4800 à 5600 selon la barrette"
+    },
+    {
+     "k": "Vitesse des profils courants",
+     "v": "≈ DDR5-6000 à 8000, davantage sur CUDIMM"
+    },
+    {
+     "k": "Tension des puces",
+     "v": "≈ 1,25 à 1,45 V, contre 1,1 V en standard"
+    },
+    {
+     "k": "Emplacements XMP 3.0",
+     "v": "3 pour le fabricant, 2 pour l'utilisateur"
+    }
+   ],
+   "links": [
+    "spd",
+    "timings",
+    "training",
+    "module-pmic",
+    "memory-controller",
+    "dimm"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/motherboard:memory-training"
+   ],
+   "layers": [
+    "firmware",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "Intel XMP 3.0 (2021) : profils pour la DDR5",
+    "AMD EXPO (2022) : profils pour les Ryzen sur socket AM5",
+    "G.Skill Trident Z5 Neo : barrettes DDR5 avec profil EXPO",
+    "Corsair Vengeance DDR5 : versions XMP et EXPO"
+   ],
+   "myth": "« Ma mémoire tourne à la vitesse écrite sur la boîte » → seulement si le profil est activé. Sans lui, un kit DDR5-6000 fonctionne souvent à 4 800 ou 5 600 MT/s pendant des années.",
+   "further": [
+    "Intel, documentation sur les profils XMP",
+    "AMD, page « EXPO Technology »",
+    "MemTest86, pour vérifier la stabilité"
+   ]
   },
   {
    "id": "on-die-ecc",
    "family": "ideas",
    "name": "Correction sur la puce",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un petit circuit caché dans chaque puce DDR5, qui répare un bit faux avant que la donnée ne sorte.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Chaque bloc de 128 bits est rangé avec 8 bits de contrôle, dans des colonnes supplémentaires de la matrice. À l'écriture, la puce calcule ces 8 bits : chacun est la parité d'un sous-ensemble choisi des données. À la lecture, elle refait le calcul et compare. Si tout concorde, le résultat est nul. Sinon, le motif des différences, le syndrome, désigne la position du bit faux, et une porte XOR l'inverse.",
+    "Huit bits donnent 256 motifs, assez pour désigner 136 positions et le cas sans erreur : c'est un code de Hamming, qui corrige un bit par bloc. Avec deux bits faux, il peut se tromper et en inverser un troisième. La correction s'applique aux données qui sortent ; la cellule garde sa valeur fausse. La DDR5 prévoit donc un nettoyage : la puce relit ses blocs un à un, réécrit la version corrigée et compte les erreurs.",
+    "Son but premier est industriel. Parmi des milliards de cellules très petites, quelques-unes fuient trop ou changent de comportement avec le temps. Les corriger une par une coûte moins cher que jeter la puce ou consommer des lignes de secours. Le contrôleur mémoire ne voit rien de ce travail pendant une lecture normale."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Chacune des quatre puces vérifie ses 128 bits entre la matrice et les sorties, pendant les 16 ns qui suivent `READ`. Le contrôleur reçoit 64 octets, sans savoir si un bit a été réparé.",
+   "avoid": "Rien n'est protégé une fois sorti de la puce : ni le bus, ni les contacts, ni une puce entière en panne. L'utilisateur n'est pas prévenu à chaque correction. Et une écriture plus courte que le bloc oblige la puce à le relire en entier avant d'en recalculer le contrôle, ce qui allonge certaines écritures.",
+   "inside": [
+    "Colonnes supplémentaires pour les bits de contrôle",
+    "Générateur de contrôle à l'écriture",
+    "Calcul du syndrome à la lecture",
+    "Inverseur du bit désigné",
+    "Nettoyage périodique et compteur d'erreurs"
+   ],
+   "numbers": [
+    {
+     "k": "Protection",
+     "v": "8 bits de contrôle pour 128 bits, soit 6,25 % de cellules en plus"
+    },
+    {
+     "k": "Correction",
+     "v": "1 bit par bloc de 136"
+    },
+    {
+     "k": "Nettoyage complet d'une puce DDR5",
+     "v": "≈ une fois par 24 h"
+    }
+   ],
+   "links": [
+    "ecc-dimm",
+    "dram-chip",
+    "leakage",
+    "dram-process",
+    "column-decoder",
+    "prefetch"
+   ],
+   "xref": [
+    "hardware/ssd:ecc-engine",
+    "hardware/cpu:logic-gate"
+   ],
+   "layers": [
+    "logic",
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "Toutes les puces DDR5 : correction interne exigée par la norme",
+    "LPDDR4 et LPDDR4X : déjà présente sur beaucoup de puces, sans être annoncée",
+    "HBM3 : correction interne sur chaque puce de la pile"
+   ],
+   "myth": "« La DDR5 est de la mémoire ECC » → une barrette ordinaire corrige des bits à l'intérieur de ses puces, mais ne protège pas le trajet et ne signale rien au système. Une vraie barrette ECC a des puces et des fils en plus.",
+   "further": [
+    "JEDEC, norme JESD79-5 (DDR5 SDRAM), sections sur l'ECC interne et le nettoyage",
+    "Synopsys, article technique sur l'ECC dans les mémoires DDR",
+    "Patel et al., « Bit-Exact ECC Recovery » (MICRO 2020)"
+   ]
   },
   {
    "id": "ecc-dimm",
    "family": "ideas",
    "name": "Barrette ECC",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Une barrette avec des puces en plus, qui permettent au processeur de détecter et de corriger les erreurs, trajet compris.",
    "what": [
-    "Fiche en cours d'écriture."
+    "La barrette ECC ajoute de la largeur au bus. En DDR5, chaque sous-canal passe de 32 bits à 36 ou 40 : les 4 ou 8 fils de plus portent des bits de contrôle. Les puces supplémentaires n'ont rien de spécial, elles gardent ces bits comme n'importe quelle donnée. C'est le contrôleur mémoire, dans le processeur, qui les calcule à l'écriture et les vérifie à la lecture. Le processeur, la carte mère et le firmware doivent donc tous le permettre.",
+    "Comme le calcul se fait aux deux bouts du trajet, il couvre tout ce qu'il y a entre eux : cellules, sorties de la puce, contacts, pistes. Le code le plus simple corrige un bit et en détecte deux. Les serveurs font mieux : avec 8 bits de contrôle pour 32 et des puces à 4 fils de données, un code qui raisonne par groupes de bits peut reconstituer tout ce qu'une puce en panne aurait dû envoyer.",
+    "Chaque erreur est aussi signalée. Une erreur corrigée incrémente un compteur que le système lit, ce qui permet de remplacer une barrette avant qu'elle ne lâche. Une erreur détectée mais impossible à corriger déclenche une alerte matérielle : mieux vaut arrêter le programme ou la machine que continuer avec une donnée fausse. Le contrôleur relit aussi lentement toute la mémoire en arrière-plan, pour réparer les erreurs isolées avant qu'une seconde ne s'y ajoute."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre barrette de PC n'en a pas : un bit faussé sur le bus arriverait tel quel dans le cache. Sa version ECC aurait dix puces au lieu de huit, et la rafale transporterait 72 octets par sous-canal au lieu de 64.",
+   "avoid": "Elle coûte plus cher, consomme un peu plus et n'est pas acceptée partout. Une barrette à registre pour serveur n'entre pas dans une carte mère de PC. Et l'ECC ne corrige pas tout : des erreurs nombreuses dans un même mot peuvent passer pour une donnée correcte.",
+   "inside": [
+    "Puces supplémentaires pour les bits de contrôle",
+    "Fils de données supplémentaires",
+    "Calcul et vérification dans le contrôleur",
+    "Compteurs et journal d'erreurs",
+    "Relecture périodique de toute la mémoire"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur en DDR5",
+     "v": "2 × 36 bits (UDIMM ECC) ou 2 × 40 bits (RDIMM courantes), contre 2 × 32"
+    },
+    {
+     "k": "Puces d'une barrette de 16 Go en puces ×8",
+     "v": "10 au lieu de 8"
+    },
+    {
+     "k": "Barrettes touchées par une erreur corrigée",
+     "v": "≈ 8 % par an chez Google (étude de 2009, DDR et DDR2)"
+    }
+   ],
+   "links": [
+    "on-die-ecc",
+    "dimm",
+    "memory-controller",
+    "data-bus",
+    "rowhammer",
+    "dram-chip"
+   ],
+   "xref": [
+    "hardware:server",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "logic",
+    "architecture"
+   ],
+   "examples": [
+    "Serveurs AMD EPYC et Intel Xeon : RDIMM ECC",
+    "AMD Ryzen : ECC possible sur UDIMM si la carte mère la prend en charge",
+    "Intel : ECC sur PC réservée à certains processeurs avec un chipset de station de travail",
+    "Linux EDAC et `rasdaemon` : lisent les erreurs corrigées"
+   ],
+   "myth": "« L'ECC ralentit nettement la mémoire » → la vérification coûte au plus quelques pour cent. L'écart vient surtout de ce que les barrettes ECC suivent les vitesses standard, sans profil de surcadençage.",
+   "further": [
+    "Schroeder, Pinheiro, Weber, « DRAM Errors in the Wild: A Large-Scale Field Study » (SIGMETRICS 2009)",
+    "Synopsys, article technique sur l'ECC dans les mémoires DDR"
+   ]
   },
   {
    "id": "rowhammer",
    "family": "ideas",
    "name": "Rowhammer",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Un défaut physique devenu une attaque : ouvrir sans arrêt une ligne de mémoire peut changer des bits dans les lignes d'à côté.",
    "what": [
-    "Fiche en cours d'écriture."
+    "Les lignes de mot sont enterrées à quelques dizaines de nanomètres les unes des autres. Chaque fois que l'une monte puis redescend, elle perturbe un peu ses voisines : leur transistor fermé laisse passer un peu plus de charge, et des électrons libérés dans le silicium peuvent rejoindre leurs condensateurs. Une ouverture ne change rien. Des milliers, entre deux rafraîchissements, peuvent vider assez une cellule faible pour que son bit bascule.",
+    "Un programme ordinaire peut provoquer cela. Il lit deux adresses situées dans deux lignes de la même banque, autour de la victime, et les retire du cache après chaque lecture, pour que chacune rouvre sa ligne dans la DRAM. Si le bit touché se trouve dans une table des pages, le programme peut obtenir l'accès à une mémoire qui ne lui appartient pas, puis au système entier. Rester longtemps sur une ligne ouverte produit un effet voisin, appelé RowPress.",
+    "Les puces DDR4 et DDR5 surveillent les lignes les plus ouvertes et rafraîchissent leurs voisines, mais elles n'en suivent que quelques-unes, et des motifs d'accès bien choisis les trompent. La DDR5 permet aussi au contrôleur de leur laisser du temps pour ce travail après un certain nombre d'ouvertures. Une mise à jour de la norme, en 2024, ajoute un compteur exact par ligne, rangé dans la ligne elle-même : quand il dépasse un seuil, la puce demande au contrôleur de s'arrêter, le temps de rafraîchir les victimes."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre lecture ouvre sa ligne une seule fois, ce qui est sans danger. Le problème commence quand la même ligne est rouverte des milliers de fois en 32 ms ; une banque pourrait en théorie le faire plus de 600 000 fois.",
+   "avoid": "Plus les cellules rétrécissent, moins il faut d'ouvertures. Rafraîchir plus souvent aide, mais coûte du débit. L'ECC corrige les bits isolés et complique l'attaque sans la rendre impossible. Les compteurs par ligne allongent un peu certains délais, et les barrettes déjà vendues n'en ont pas toutes.",
+   "inside": [
+    "Ligne agresseur, ouverte sans arrêt",
+    "Lignes victimes, juste à côté",
+    "TRR : suivi des lignes les plus ouvertes, dans la puce",
+    "RFM : temps accordé par le contrôleur",
+    "PRAC : compteur exact par ligne"
+   ],
+   "numbers": [
+    {
+     "k": "Ouvertures avant un premier bit faux",
+     "v": "≈ 139 000 sur DDR3 (2014), ≈ 10 000 sur DDR4 et ≈ 5 000 sur LPDDR4 (2020), sur les puces les plus sensibles testées"
+    },
+    {
+     "k": "Ouvertures possibles en 32 ms",
+     "v": "≈ 650 000 par banque, à ≈ 48 ns chacune"
+    },
+    {
+     "k": "Barrettes DDR5 touchées par Phoenix",
+     "v": "15 sur 15, toutes SK hynix de 2021 à 2024 (étude de 2025)"
+    }
+   ],
+   "links": [
+    "refresh",
+    "wordline",
+    "leakage",
+    "row-buffer",
+    "ecc-dimm",
+    "cell"
+   ],
+   "xref": [
+    "hardware/cpu:tlb",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "security",
+    "physics",
+    "memory"
+   ],
+   "examples": [
+    "Google Project Zero (2015) : prise de contrôle du noyau Linux à partir d'un programme ordinaire",
+    "TRRespass (2020) et Blacksmith (2021) : contournent les protections de la DDR4",
+    "Phoenix (CVE-2025-6202) : contourne celles de puces DDR5 de SK hynix",
+    "RAMBleed (2019) : se sert du même effet pour lire des données au lieu de les modifier"
+   ],
+   "myth": "« La DDR5 a réglé le problème » → ses protections ont rendu l'attaque plus difficile, mais des chercheurs les ont contournées en 2025. Seul un comptage exact des ouvertures traite la cause de façon systématique.",
+   "further": [
+    "Kim et al., « Flipping Bits in Memory Without Accessing Them » (ISCA 2014)",
+    "Kim et al., « Revisiting RowHammer » (ISCA 2020)",
+    "ETH Zurich COMSEC et Google, « Phoenix: Rowhammer Attacks on DDR5 with Self-Correcting Synchronization »"
+   ]
   },
   {
    "id": "ddr-generations",
    "family": "ideas",
    "name": "Générations de DDR",
-   "line": "Fiche en cours d'écriture.",
+   "line": "Les versions successives de la mémoire des PC, chacune environ deux fois plus rapide que la précédente et incompatible avec elle.",
    "what": [
-    "Fiche en cours d'écriture."
+    "DDR veut dire que deux transferts ont lieu par cycle d'horloge, un sur chaque front. Le reste du progrès repose sur une astuce répétée : la matrice garde à peu près le même rythme, mais elle fournit plus de bits à chaque accès, et le bus les sort plus vite. La DDR lisait 2 bits par fil de données à chaque accès, la DDR2 4, la DDR3 et la DDR4 8, la DDR5 16. À 5 600 MT/s, la partie interne d'une DDR5 ne travaille ainsi qu'à 350 MHz.",
+    "Lire 16 bits par fil oblige à faire des rafales de 16. Sur un bus de 64 bits, cela donnerait 128 octets, le double d'une ligne de cache. La DDR5 coupe donc la barrette en deux sous-canaux de 32 bits. La DDR4 avait trouvé une autre voie : garder 8 bits, et alterner entre des groupes de banques pour enchaîner les rafales. La DDR5 combine les deux.",
+    "Chaque génération baisse aussi la tension, pour que la consommation ne suive pas le débit, et ajoute ce qu'il faut pour garder un signal lisible : terminaison sur la puce avec la DDR2, commandes en chaîne le long de la barrette avec la DDR3, égalisation des données, régulateur sur la barrette et correction interne avec la DDR5. Comme les tensions et le brochage changent, l'encoche du connecteur est déplacée pour empêcher une erreur de montage."
    ],
-   "focus": "Fiche en cours d'écriture.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Notre lecture montre la DDR5 au travail : une rafale de 16 sur 32 fils donne 64 octets en 2,9 ns. En DDR4-3200, une rafale de 8 sur 64 fils prendrait 2,5 ns, mais occuperait la barrette entière.",
+   "avoid": "La latence ne suit pas : elle reste proche de 14 à 16 ns pour lire une ligne ouverte aux délais standard. Une nouvelle génération coûte plus cher à ses débuts et demande une autre carte mère, souvent un autre processeur.",
+   "inside": [
+    "Bits lus par fil à chaque accès",
+    "Longueur de rafale",
+    "Tension d'alimentation",
+    "Nombre de banques et de groupes",
+    "Brochage et encoche du connecteur"
+   ],
+   "numbers": [
+    {
+     "k": "Débits standard, en MT/s",
+     "v": "DDR 200 à 400, DDR2 400 à 1 066, DDR3 800 à 2 133, DDR4 1 600 à 3 200, DDR5 4 800 à 9 200"
+    },
+    {
+     "k": "Tension",
+     "v": "2,5 V, puis 1,8, 1,5, 1,2 et 1,1 V"
+    },
+    {
+     "k": "Contacts d'une barrette de PC de bureau",
+     "v": "184, 240, 240, 288 et 288"
+    },
+    {
+     "k": "Normes publiées",
+     "v": "2000, 2003, 2007, 2012 et 2020"
+    }
+   ],
+   "links": [
+    "prefetch",
+    "burst",
+    "channel",
+    "latency-bandwidth",
+    "bank-group",
+    "module-pmic"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware:hbm",
+    "hardware/gpu:gddr7"
+   ],
+   "layers": [
+    "memory",
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "DDR4 : Intel Core de 6e à 14e génération (selon la carte mère), AMD Ryzen sur socket AM4",
+    "DDR5 : Intel Core depuis la 12e génération (2021), AMD Ryzen sur socket AM5",
+    "LPDDR5X : téléphones et portables fins, une famille distincte",
+    "GDDR7 : cartes graphiques, une autre famille encore"
+   ],
+   "myth": "« Une barrette DDR5 est rétrocompatible avec un emplacement DDR4 » → les deux ont 288 contacts, mais l'encoche, les tensions et les signaux diffèrent : la barrette n'entre pas.",
+   "further": [
+    "JEDEC, normes JESD79 (DDR) à JESD79-5 (DDR5)",
+    "Micron, livre blanc sur les nouveautés de la DDR5",
+    "Hennessy & Patterson, « Computer Architecture: A Quantitative Approach », chapitre sur la mémoire"
+   ]
   }
  ],
  "journey": {
@@ -907,7 +3049,7 @@
     "phase": "chip",
     "title": "La colonne extrait 128 bits d'un coup",
     "tag": "128 bits sur 8 192",
-    "body": "Quand `READ` arrive, le décodeur de colonnes sélectionne 128 bits parmi les 8 192 de la ligne ouverte. Ils partent tous ensemble sur de larges fils internes vers le bord de la puce. La matrice est lente, mais elle est large : lire beaucoup de bits à la fois compense, et c'est le secret de toutes les générations de DDR.",
+    "body": "Quand `READ` arrive, le décodeur de colonnes sélectionne 128 bits parmi les 8 192 de la ligne ouverte. Ils partent tous ensemble sur de larges fils internes vers la bande centrale de la puce, où sont les plots. La matrice est lente, mais elle est large : lire beaucoup de bits à la fois compense, et c'est le secret de toutes les générations de DDR.",
     "cards": [
      "column-decoder",
      "prefetch"
@@ -937,7 +3079,7 @@
     "phase": "chip",
     "title": "128 bits lents deviennent 16 transferts rapides",
     "tag": "16 × 8 bits, 46 cycles après READ",
-    "body": "Au bord de la puce, les 128 bits sont mis en file et sortent par 8 fils, en 16 fois. C'est là que la mémoire interne, lente et large, devient un bus étroit et rapide. Des registres de mode, réglés au démarrage, disent à la puce quand commencer : ici 46 cycles d'horloge après `READ`, soit environ 16 ns.",
+    "body": "Près des plots de données, les 128 bits sont mis en file et sortent par 8 fils, en 16 fois. C'est là que la mémoire interne, lente et large, devient un bus étroit et rapide. Des registres de mode, réglés au démarrage, disent à la puce quand commencer : ici 46 cycles d'horloge après `READ`, soit environ 16 ns.",
     "cards": [
      "io-circuits",
      "mode-registers",
@@ -953,7 +3095,7 @@
     "phase": "array",
     "title": "Avant la lecture, les colonnes sont à mi-tension",
     "tag": "la moitié de la tension des cellules",
-    "body": "Une banque est un pavage de sous-matrices d'environ mille lignes sur mille colonnes. Des fils verticaux, les lignes de bit, relient les cellules d'une même colonne. Avant toute lecture, un circuit de précharge les met par paires exactement à mi-chemin entre 0 et 1. Ce point d'équilibre va permettre de voir un écart minuscule.",
+    "body": "Une banque est un pavage de carreaux, les mats, d'environ mille lignes sur mille colonnes. Des fils verticaux, les lignes de bit, relient les cellules d'une même colonne. Avant toute lecture, un circuit de précharge les met par paires exactement à mi-chemin entre 0 et 1. Ce point d'équilibre va permettre de voir un écart minuscule.",
     "cards": [
      "mat",
      "bitline",
@@ -985,7 +3127,7 @@
     "phase": "array",
     "title": "La ligne de bit bouge à peine",
     "tag": "≈ 50 à 150 mV",
-    "body": "Le condensateur partage sa charge avec la ligne de bit, plusieurs fois plus capacitive que lui. La tension ne se déplace donc que de quelques dizaines de millivolts : un peu vers le haut si la cellule contenait un 1, un peu vers le bas pour un 0. L'amplificateur compare cette ligne à sa voisine, restée à mi-tension.",
+    "body": "Le condensateur partage sa charge avec la ligne de bit, plusieurs fois plus capacitive que lui. La tension ne se déplace donc que d'un dixième de volt environ : un peu vers le haut si la cellule contenait un 1, un peu vers le bas pour un 0. L'amplificateur compare cette ligne à une autre, prise dans le carreau voisin et restée à mi-tension.",
     "cards": [
      "bitline",
      "capacitor",
@@ -1065,7 +3207,7 @@
     "phase": "cell",
     "title": "La charge fuit, il faut la renouveler",
     "tag": "toutes les lignes en 32 ms",
-    "body": "Aucun transistor n'est parfaitement fermé : la charge s'échappe peu à peu. Chaque ligne doit donc être relue et réécrite toutes les 32 ms. Le contrôleur envoie une commande de rafraîchissement toutes les 3,9 µs en moyenne, et la puce s'occupe alors de plusieurs lignes pendant environ 300 ns. C'est le D de DRAM : une mémoire « dynamique », qui oublie tout sans courant.",
+    "body": "Aucun transistor n'est parfaitement fermé : la charge s'échappe peu à peu. Chaque ligne doit donc être relue et réécrite toutes les 32 ms. Le contrôleur envoie une commande de rafraîchissement toutes les 3,9 µs en moyenne, et la puce s'occupe alors de plusieurs lignes pendant environ 300 ns. C'est le D de DRAM : une mémoire « dynamique », qui oublierait tout, même sous tension, sans cet entretien.",
     "cards": [
      "leakage",
      "refresh"
@@ -1078,9 +3220,9 @@
    {
     "id": "r24",
     "phase": "cell",
-    "title": "Trop ouvrir une ligne abîme ses voisines",
+    "title": "Trop ouvrir une ligne perturbe ses voisines",
     "tag": "quelques milliers à dizaines de milliers d'ouvertures",
-    "body": "Les cellules sont si serrées qu'ouvrir une ligne des milliers de fois de suite fait fuir un peu de charge chez ses voisines. Si cela va plus vite que le rafraîchissement, un bit peut changer de valeur sans que personne ne l'ait écrit. L'attaque Rowhammer s'en sert pour franchir des protections. Les puces récentes comptent les ouvertures et rafraîchissent les lignes menacées.",
+    "body": "Les cellules sont si serrées qu'ouvrir une ligne des milliers de fois de suite fait fuir un peu de charge chez ses voisines. Si cela va plus vite que le rafraîchissement, un bit peut changer de valeur sans que personne ne l'ait écrit. L'attaque Rowhammer s'en sert pour franchir des protections. Les puces récentes surveillent les lignes les plus ouvertes et rafraîchissent leurs voisines, une défense que des chercheurs ont encore contournée en 2025.",
     "cards": [
      "rowhammer",
      "wordline",
@@ -1113,7 +3255,7 @@
    "Le débit monte à chaque génération, la latence presque pas : ouvrir une ligne et la lire prend toujours une trentaine de nanosecondes.",
    "Accéder à la mémoire dans l'ordre est plus rapide qu'au hasard, parce que la ligne est déjà ouverte.",
    "Un bit de RAM est une petite charge électrique qui fuit : il faut la relire et la réécrire en permanence, et tout disparaît sans courant.",
-   "Lire détruit la donnée, et l'amplificateur la réécrit aussitôt : la plupart des délais de la DRAM viennent de là."
+   "Lire détruit la donnée, et l'amplificateur la réécrit aussitôt : une bonne partie des délais de la DRAM vient de là."
   ]
  }
 }

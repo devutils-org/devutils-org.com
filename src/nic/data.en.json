@@ -4,705 +4,2883 @@
    "id": "nic-card",
    "family": "card",
    "name": "Network card",
-   "line": "This card is being written.",
+   "line": "The card plugged into the server that receives and sends network data, and does a large part of the work itself.",
    "what": [
-    "This card is being written."
+    "It is a small circuit board that joins two worlds. On one side is the network: a serial stream of bits that arrives whenever it likes and that nothing can pause. On the other is the server: shared memory and a processor busy with something else. The card absorbs the first and drops it into the second.",
+    "On the metal edge, two cages take the network modules. Thin pairs of traces link them to the central chip, the Ethernet controller, a few centimetres away under a heatsink. Sixteen more pairs run from that chip to the gold edge, towards PCI Express. Around it sits what the chip needs to live: voltage converters, a reference crystal, a flash memory. The card usually has no RAM of its own: packets only pass through the chip's internal memory.",
+    "The same controller comes in other shapes: a low-profile PCI Express card, an OCP 3.0 card that slides in from the back of the server, or a chip soldered to the motherboard. On a desktop PC, everything fits in one small chip and an RJ45 socket."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet enters through a cage, crosses the chip and leaves by the gold edge about one microsecond later. The processor has not been involved at any point.",
+   "avoid": "A fast card is not enough: a PCI Express slot that is too narrow, weak airflow or a single core handling all the traffic can hold it back. Two 25 Gbit/s ports do not give 50 Gbit/s to a single TCP connection either, since it stays on one port.",
+   "inside": [
+    "Two SFP28 cages on the metal bracket",
+    "Ethernet controller under its heatsink",
+    "PCI Express ×8 gold edge",
+    "Voltage converters and capacitors",
+    "Reference crystal",
+    "Firmware flash and link lights"
+   ],
+   "numbers": [
+    {
+     "k": "Speed",
+     "v": "2 × 25 Gbit/s here; ≈ 10 to 400 Gbit/s per port on recent servers, 1 to 2.5 on most PCs"
+    },
+    {
+     "k": "Time to cross the card",
+     "v": "≈ 1 µs"
+    },
+    {
+     "k": "Power",
+     "v": "≈ 10 to 25 W including modules, for 2 × 25 GbE"
+    },
+    {
+     "k": "Size",
+     "v": "≈ 7 × 10 to 17 cm in low profile"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "sfp-cage",
+    "edge-connector",
+    "card-power",
+    "nic-firmware",
+    "packet-rate"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:motherboard",
+    "hardware/motherboard:pcie-slot"
+   ],
+   "layers": [
+    "architecture",
+    "networks"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx: two 25 GbE ports on PCIe 4.0 ×8",
+    "Intel E810-XXVDA2: two SFP28 ports on PCIe 4.0 ×8",
+    "Broadcom BCM57414: dual-port 25 GbE controller, common in servers",
+    "Intel I226: 2.5 GbE controller soldered to desktop motherboards"
+   ],
+   "myth": "\"The network card only converts the signal\" → it checks frames, reads headers, picks the core that will handle the packet and writes to the server's memory by itself.",
+   "further": [
+    "IEEE 802.3, the Ethernet standard",
+    "NVIDIA, \"ConnectX-6 Lx Ethernet Adapter Cards User Manual\"",
+    "Intel, \"Ethernet Controller E810 Datasheet\""
+   ]
   },
   {
    "id": "sfp-cage",
    "family": "card",
    "name": "SFP28 cage",
-   "line": "This card is being written.",
+   "line": "The metal housing at the edge of the card that takes the module talking to the fibre or the cable.",
    "what": [
-    "This card is being written."
+    "From outside, it is a thin sheet-metal box, open towards the back of the server. At the far end, a 20-contact connector waits for the module's small circuit board. A latch holds the module in; a lever or a pull tab releases it.",
+    "Of the 20 contacts, two pairs carry data at 25 Gbit/s, one each way. The rest is housekeeping: 3.3 V power, grounds, an I2C bus and a few status wires such as \"module present\" or \"no light received\". Over the I2C bus, the card reads the module's identity (type, maker, reach) and often its temperature and measured light level.",
+    "Hot-plugging relies on a mechanical detail: the contacts are not all the same length. Grounds touch first, then power, then signals. The metal has an electrical job too: tied to ground, with its small spring fingers, it holds in the radio waves that a 25 Gbit/s signal would otherwise leak."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The module receiving our packet is clipped in here. Once electrical again, the signal crosses the contacts at the back, then a few centimetres of copper to the chip.",
+   "avoid": "The cage will physically accept modules the card cannot handle: a different speed, too much power draw, or a model the firmware rejects. An empty cage lets dust in and cooling air out, hence the small plugs.",
+   "inside": [
+    "Sheet-metal housing tied to ground",
+    "20-contact connector",
+    "One differential pair each way",
+    "I2C bus to the module's memory",
+    "Status wires: presence, loss of signal, fault",
+    "Spring fingers against radio leaks"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "20, of which 4 carry fast data"
+    },
+    {
+     "k": "Speed each way",
+     "v": "≈ 25 Gbit/s for SFP28, 10 for SFP+"
+    },
+    {
+     "k": "Module power",
+     "v": "3.3 V, ≈ 1 to 2 W depending on the module"
+    },
+    {
+     "k": "Module width",
+     "v": "≈ 13.4 mm"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "fiber",
+    "nic-card",
+    "serdes",
+    "equalizer",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:switch"
+   ],
+   "layers": [
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "SFP+: same shape, 10 Gbit/s",
+    "SFP28: same shape, 25 Gbit/s, often accepts SFP+ modules",
+    "QSFP28: wider, four lanes, 100 Gbit/s",
+    "`ethtool -m` on Linux: shows the module's identity and readings"
+   ],
+   "myth": "\"SFP28 means 28 Gbit/s\" → the 28 is the top speed the electrical lane was designed for; in Ethernet it carries 25 Gbit/s of data.",
+   "further": [
+    "SFF-8432, mechanical format of SFP+ modules",
+    "SFF-8402, SFP28 solution",
+    "SFF-8472, management interface for SFP modules"
+   ]
   },
   {
    "id": "edge-connector",
    "family": "card",
    "name": "PCI Express connector",
-   "line": "This card is being written.",
+   "line": "The gold edge of the card, which goes into the slot and brings both power and the link to the processor.",
    "what": [
-    "This card is being written."
+    "The circuit board itself serves as the male connector: its edge is bevelled, with gold-plated copper pads on both faces. Inside the slot, springs press against them. The gold, laid over nickel, prevents oxidation and withstands insertions.",
+    "A notch splits the edge in two. The short section, the same whatever the width, mostly carries 12 V and 3.3 V power, the reset signal and a small management bus. The long section carries the lanes. Each lane uses two pairs of contacts: one to send, one to receive. Ground contacts separate the pairs so that their signals do not mix. A 100 MHz clock, also supplied by the slot, serves as the reference for both ends.",
+    "On the card's transmit traces, tiny series capacitors block the steady voltage and let only the changes through. The card and the processor can therefore work at different voltages. Other, shorter contacts tell the server that a card is present and how many lanes it uses."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "This is where our packet leaves the card, cut into 3 to 12 PCIe packets spread over the eight lanes. The same edge brings in the current used to process it.",
+   "avoid": "A ×8 card works in a ×16 slot, but a slot shaped as ×8 may have only four lanes wired: the link still comes up, at half the width. Dirty contacts or a badly seated card give a slower link or silently corrected errors.",
+   "inside": [
+    "Gold contacts on both faces",
+    "Keying notch",
+    "Short section: 12 V, 3.3 V, reset, management",
+    "Eight lanes, or sixteen differential pairs",
+    "100 MHz reference clock",
+    "Series coupling capacitors"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts on a ×8 edge",
+     "v": "98 (49 per face)"
+    },
+    {
+     "k": "PCIe 4.0 ×8 throughput",
+     "v": "≈ 15.8 GB/s each way"
+    },
+    {
+     "k": "Speed of one lane",
+     "v": "16 GT/s in PCIe 4.0, 32 in PCIe 5.0"
+    },
+    {
+     "k": "Coupling capacitors",
+     "v": "≈ 0.2 µF each"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "card-power",
+    "nic-card",
+    "dma-engine",
+    "serdes"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/motherboard:pcie-slot",
+    "hardware/motherboard:ac-coupling"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx and Intel E810-XXVDA2: ×8 edge, PCIe 4.0",
+    "100 GbE cards: ×16 edge, PCIe 3.0 or 4.0",
+    "OCP 3.0: a different connector, the same PCI Express lanes",
+    "`lspci -vv` on Linux: shows the negotiated width and speed"
+   ],
+   "myth": "\"A ×8 card needs a ×8 slot\" → it fits any slot at least as long, and at boot the link settles on the number of lanes both sides share.",
+   "further": [
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\"",
+    "PCI-SIG, \"PCI Express Base Specification\""
+   ]
   },
   {
    "id": "card-power",
    "family": "card",
    "name": "Power and cooling",
-   "line": "This card is being written.",
+   "line": "What turns the slot's 12 V into small voltages for the chip, then removes the heat it all produces.",
    "what": [
-    "This card is being written."
+    "The chip cannot use 12 V directly: its transistors run at around one volt or less. Small switching converters do the job. A switch chops the 12 V hundreds of thousands of times per second, and an inductor and capacitors smooth the result. For the circuits most sensitive to noise, such as the SerDes, extra filtering or another regulator cleans up the voltage.",
+    "The card needs several voltages: under one volt for logic, others for analogue circuits and inputs/outputs, 3.3 V for the optical modules. They come up in a set order, then the chip is released from reset. A small standby supply stays on when the server is off: on some cards, it lets the network wake the machine.",
+    "Almost all the energy used ends up as heat. An aluminium heatsink, joined to the chip by a conductive layer, spreads it over fins. Most server cards have no fan: they count on the airflow of the chassis. A sensor in the chip watches the temperature and can raise an alert or even shut the card down."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "In the microsecond our packet takes to cross the card, the card spends around ten microjoules. It would spend almost as much without it: the SerDes and lasers run all the time.",
+   "avoid": "In a poorly ventilated desktop PC, a fanless server card can overheat, lose its link or shut down. Optical modules often suffer first: many are limited to a 70 °C case temperature. Copper 10GBASE-T modules draw more power and make it worse.",
+   "inside": [
+    "Switching converters from 12 V to under 1 V",
+    "Smoothing inductors and capacitors",
+    "Filters for the analogue circuits",
+    "3.3 V standby supply",
+    "Finned heatsink and thermal paste",
+    "Temperature sensor in the chip"
+   ],
+   "numbers": [
+    {
+     "k": "2 × 25 GbE card, no optics",
+     "v": "≈ 11 to 13 W (ConnectX-6 Lx)"
+    },
+    {
+     "k": "25GBASE-SR optical module",
+     "v": "≈ 1 W each"
+    },
+    {
+     "k": "Current drawn from 12 V",
+     "v": "≈ 1 to 2 A"
+    },
+    {
+     "k": "Airflow required",
+     "v": "≈ 1.5 to 2 m/s at 55 °C (ConnectX-6 Lx)"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "nic-card",
+    "ethernet-controller",
+    "transceiver",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware:cooling",
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx: passive heatsink, minimum airflow given per cable type",
+    "OCP 3.0 cards: cooled by the server's fans",
+    "10GBASE-T cards: larger heatsink, sometimes a fan",
+    "`sensors` on Linux: shows the temperature of some cards"
+   ],
+   "myth": "\"An idle network card uses almost nothing\" → a fast Ethernet link transmits all the time, even with no packets, so that the other end keeps its clock; power drops only a little.",
+   "further": [
+    "NVIDIA, \"ConnectX-6 Lx Ethernet Adapter Cards User Manual\", Specifications chapter",
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", card power"
+   ]
   },
   {
    "id": "nic-firmware",
    "family": "card",
    "name": "Firmware and MAC address",
-   "line": "This card is being written.",
+   "line": "The small piece of software stored on the card that gets it running, and the number that tells it apart from others on the network.",
    "what": [
-    "This card is being written."
+    "A flash memory chip next to the controller keeps what the card must not forget: its firmware, factory settings and MAC addresses. At power-on, a small program etched into the controller reads this flash, usually checks a signature, then loads the firmware into internal memory.",
+    "This firmware runs on one or more small processors built into the controller. It tunes the SerDes, identifies the optical module, negotiates the link, watches the temperature and answers the driver's requests: create a queue, add a filter, enable virtual cards. In principle it does not touch every packet: hard-wired circuits handle those, far too fast for a program.",
+    "A MAC address is 48 bits long, written in hexadecimal, for example `02:00:00:12:34:56`. In a factory address, the first 24 bits often identify the maker and the rest the individual unit. Two bits of the first byte have a special meaning: one marks a group address, the other an address chosen locally, like those given to virtual machines. The flash often also holds a small program that lets the server boot over the network."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Before the packet arrived, the firmware loaded the port's address into the chip's filters. The destination written in the first 6 bytes of the frame will be compared with it.",
+   "avoid": "Firmware and driver versions that are too far apart cause odd failures: an unstable link, a missing feature. An interrupted update can make the card unusable unless it keeps a backup copy. A MAC address proves nothing: the system can use a different one.",
+   "inside": [
+    "Serial flash memory",
+    "Boot program etched into the chip",
+    "Small internal processors",
+    "Factory settings and one MAC address per port",
+    "Network boot program (PXE, UEFI)",
+    "Signature check"
+   ],
+   "numbers": [
+    {
+     "k": "MAC address",
+     "v": "48 bits, often 24 of them for the maker"
+    },
+    {
+     "k": "Flash memory",
+     "v": "≈ a few MB to a few tens of MB"
+    },
+    {
+     "k": "Possible addresses",
+     "v": "2⁴⁸, or ≈ 281 trillion"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "mac-filter",
+    "sr-iov",
+    "driver",
+    "nic-card",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:uefi",
+    "hardware:bmc"
+   ],
+   "layers": [
+    "firmware",
+    "networks",
+    "security"
+   ],
+   "examples": [
+    "`ethtool -i` on Linux: shows the driver and firmware versions",
+    "NVIDIA `mlxfwmanager`: updates ConnectX cards",
+    "Intel `nvmupdate`: updates E810 and X710 cards",
+    "iPXE: open-source network boot program"
+   ],
+   "myth": "\"A MAC address is burned in and cannot change\" → the one in flash usually stays put, but the system can program another into the card; phones do this to avoid tracking over Wi-Fi.",
+   "further": [
+    "IEEE Registration Authority, guidelines for EUI and OUI identifiers",
+    "Linux kernel documentation, \"Devlink Flash\"",
+    "UEFI Specification, chapter on network protocols"
+   ]
   },
   {
    "id": "fiber",
    "family": "line",
    "name": "Optical fibre",
-   "line": "This card is being written.",
+   "line": "A strand of glass as thin as a hair that guides light from one machine to another.",
    "what": [
-    "This card is being written."
+    "The fibre has two layers of glass: a core in the centre and a cladding around it, with a slightly lower refractive index. A ray that meets the boundary at a grazing angle is reflected completely. The light therefore stays trapped in the core and follows the bends of the cable. A plastic coating protects the whole thing.",
+    "Ours is OM4, a multimode fibre: its 50-micrometre core is wide enough to inject light easily from a cheap laser. In return, the light follows many paths at once, and they are not all the same length. To make them arrive almost together, the glass index falls from the centre to the edge: the longest paths run through glass where light travels faster. The compensation is imperfect, and pulses spread with distance. That is the main limit on reach at 25 Gbit/s.",
+    "To go further, single-mode fibre is used: a core of about 9 micrometres, only one possible path, and kilometres of reach, with lasers that cost more and are harder to align. A standard link uses two fibres, one for each direction."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 1,518-byte frame stretches over about a hundred metres of fibre: on our 20 metres, its start arrives long before its end has left. Each bit takes up about 8 millimetres.",
+   "avoid": "A speck of dust on the end face is enough to block a good share of the light: inspect and clean before connecting. Too tight a bend lets light escape. And types do not mix: a multimode module on single-mode fibre works badly or not at all.",
+   "inside": [
+    "Glass core, 50 µm in OM4",
+    "Glass cladding, 125 µm across",
+    "Index falling from centre to edge",
+    "Protective plastic coating",
+    "LC connector with a ceramic ferrule"
+   ],
+   "numbers": [
+    {
+     "k": "Delay",
+     "v": "≈ 5 ns per metre"
+    },
+    {
+     "k": "Reach at 25 Gbit/s (25GBASE-SR)",
+     "v": "≈ 70 m on OM3, ≈ 100 m on OM4"
+    },
+    {
+     "k": "Loss at 850 nm",
+     "v": "≈ 2.3 to 3 dB per km, so negligible over 20 m"
+    },
+    {
+     "k": "Glass diameter",
+     "v": "125 µm"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "laser",
+    "photodiode",
+    "sfp-cage",
+    "copper-port",
+    "fec"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:copper-cable",
+    "hardware:switch"
+   ],
+   "layers": [
+    "physics",
+    "materials",
+    "networks"
+   ],
+   "examples": [
+    "OM3 and OM4, aqua or violet jacket: short data-centre links",
+    "OS2, yellow jacket: single-mode fibre, long distances",
+    "Duplex LC connector: one fibre each way",
+    "Corning ClearCurve: multimode fibre that tolerates bends better"
+   ],
+   "myth": "\"Fibre is faster because light travels faster than electricity\" → in glass, light moves at about 200,000 km/s, much like a signal in a good copper cable; fibre wins on throughput and distance.",
+   "further": [
+    "ISO/IEC 11801, fibre categories OM3, OM4 and OS2",
+    "IEEE 802.3by, 25 Gbit/s Ethernet",
+    "Govind Agrawal, \"Fiber-Optic Communication Systems\""
+   ]
   },
   {
    "id": "transceiver",
    "family": "line",
    "name": "Optical module",
-   "line": "This card is being written.",
+   "line": "The small swappable box that turns light into an electrical signal on the way in, and the reverse on the way out.",
    "what": [
-    "This card is being written."
+    "About the size of a finger, it holds two independent chains. On receive, a lens brings the light onto a photodiode; an amplifier draws a clean electrical signal from it and sends it to the card. On transmit, a driver circuit varies the current of a laser in step with the bits, and another lens sends the light into the second fibre.",
+    "Modules at 25 Gbit/s almost always add a clean-up stage in both directions: a small circuit recovers the clock and sends the bits on again with sharp edges, so that the flaws of the fibre and those of the copper do not add up. A microcontroller adjusts the laser current with temperature, measures the light sent and received, and maintains the data sheet that the card reads.",
+    "The module knows nothing of frames or addresses. It handles bits without knowing what they mean. That is what makes it swappable: to go from 100 metres to 10 kilometres, you change the module and the fibre, and the card stays the same. For a few metres you can even do without it, using a copper cable whose ends are shaped like modules."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our module is a 25GBASE-SR. It receives the train of 39-picosecond flashes that makes up the packet and returns an electrical signal at the same pace. Meanwhile, its laser is transmitting to the switch.",
+   "avoid": "Both ends must speak the same language: same speed, same wavelength, same fibre type, same error correction. Some network equipment makers reject modules from other brands. And a laser ages, faster when it is hot.",
+   "inside": [
+    "Laser and its driver circuit",
+    "Photodiode and its amplifier",
+    "Lenses and duplex LC connector",
+    "Clock recovery in each direction",
+    "Microcontroller and identity memory",
+    "Small circuit board with 20 contacts"
+   ],
+   "numbers": [
+    {
+     "k": "Speed on the fibre",
+     "v": "25.78 Gbit/s each way"
+    },
+    {
+     "k": "Power",
+     "v": "≈ 1 W, sometimes up to 1.5 W (25GBASE-SR)"
+    },
+    {
+     "k": "Reach",
+     "v": "≈ 100 m for 25GBASE-SR on OM4, ≈ 10 km for 25GBASE-LR on single-mode"
+    },
+    {
+     "k": "Light accepted on receive",
+     "v": "≈ 0.1 to 1.7 mW (25GBASE-SR)"
+    }
+   ],
+   "links": [
+    "laser",
+    "photodiode",
+    "amplifier",
+    "sfp-cage",
+    "fiber",
+    "clock-recovery"
+   ],
+   "xref": [
+    "hardware:fiber",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "25GBASE-SR: 850 nm, multimode fibre, within the rack or the room",
+    "25GBASE-LR: 1,310 nm, single-mode fibre",
+    "NVIDIA MMA2P00-AS: 25 Gbit/s SR module",
+    "Copper cable with SFP28 ends (25GBASE-CR): a few metres, no optics"
+   ],
+   "myth": "\"A more expensive module makes the network faster\" → at the same speed, it changes the reach and the fibre type; throughput and latency stay practically the same.",
+   "further": [
+    "IEEE 802.3by, 25GBASE-SR (clause 112)",
+    "SFF-8472, readings and identity of SFP modules",
+    "Cisco, \"25GBASE SFP28 Modules Data Sheet\""
+   ]
   },
   {
    "id": "laser",
    "family": "line",
    "name": "VCSEL laser",
-   "line": "This card is being written.",
+   "line": "A laser whose light-emitting spot is narrower than a hair, and which changes brightness 25 billion times per second to write bits into light.",
    "what": [
-    "This card is being written."
+    "Most semiconductor lasers emit from the edge of the chip. This one emits from the top, like a tiny lamp lying flat. Thousands can therefore be made on one wafer and tested before cutting, and their round beam couples into a fibre with a simple lens. Hence the low price.",
+    "In the middle is an active region of a few quantum wells, layers a few nanometres thick where electrons and holes meet and emit photons. Above and below, two mirrors made of dozens of alternating layers send the light back through this region. On each pass it triggers the emission of more, identical photons: that is lasing. The top mirror lets about one per cent out. A ring of insulating oxide forces the current through an opening a few micrometres wide.",
+    "To send bits, it is never switched off. A constant current holds it above its threshold, and the signal adds to it or subtracts from it: more light for a 1, less for a 0. Restarting it for every bit would take too long."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet left from a laser of this kind, in the switch's module: about 12,000 bits, written one by one in 0.49 microseconds. Its twin in our module will send the acknowledgement.",
+   "avoid": "Light at 850 nm is invisible: never look into a live fibre or module, even at low power. Beyond 25 to 50 gigabaud, the laser's response and the dispersion of multimode fibre become hard to compensate; long distances use other lasers, at 1,310 or 1,550 nm.",
+   "inside": [
+    "Active region with quantum wells",
+    "Bottom mirror, almost perfect",
+    "Top mirror, which lets the light out",
+    "Oxide ring that concentrates the current",
+    "Metal contacts",
+    "Current driver circuit"
+   ],
+   "numbers": [
+    {
+     "k": "Wavelength",
+     "v": "≈ 850 nm (infrared)"
+    },
+    {
+     "k": "Aperture",
+     "v": "≈ 5 to 9 µm"
+    },
+    {
+     "k": "Threshold current",
+     "v": "≈ under 1 mA"
+    },
+    {
+     "k": "Average current at 25 Gbit/s",
+     "v": "≈ 6 to 8 mA"
+    }
+   ],
+   "links": [
+    "transceiver",
+    "fiber",
+    "photodiode",
+    "amplifier",
+    "line-coding"
+   ],
+   "xref": [
+    "hardware:fiber"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "25GBASE-SR and 100GBASE-SR4 modules: one or four lasers of this kind",
+    "Broadcom and Coherent: makers of 850 nm VCSELs",
+    "Face recognition on phones: VCSEL arrays at ≈ 940 nm",
+    "Computer mice sold as \"laser\" mice"
+   ],
+   "myth": "\"The laser turns on for a 1 and off for a 0\" → it stays on all the time; only its brightness changes, because starting a laser takes longer than one bit.",
+   "further": [
+    "Rainer Michalzik (ed.), \"VCSELs: Fundamentals, Technology and Applications of Vertical-Cavity Surface-Emitting Lasers\"",
+    "Larry Coldren et al., \"Diode Lasers and Photonic Integrated Circuits\"",
+    "IEC 60825-1, safety of laser products"
+   ]
   },
   {
    "id": "photodiode",
    "family": "line",
    "name": "Photodiode",
-   "line": "This card is being written.",
+   "line": "The speck of semiconductor that turns incoming light into a tiny electric current.",
    "what": [
-    "This card is being written."
+    "A photon entering a semiconductor can be absorbed there, provided it has enough energy. It then lifts an electron into a state where it can move, leaving a hole behind. Gallium arsenide absorbs 850 nm light very well: about two micrometres are enough to catch most of it, where silicon would need far more.",
+    "The device is a stack of three layers: one p-doped, one n-doped and, between them, an almost pure layer called intrinsic. A voltage applied in reverse creates a strong electric field there. As soon as an electron-hole pair appears, the field separates the two charges and pulls them towards the edges. Their movement is the output current, proportional to the light received.",
+    "Its speed depends on two things that pull in opposite directions. A thick intrinsic layer absorbs more light, but charges take longer to cross it. A thin one is crossed quickly, but raises the electrical capacitance, which slows the circuit. The remaining lever is area: a small spot has little capacitance, but needs a well-aligned lens."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Each bit of our packet arrives here as about 17,000 photons on average at 0.1 milliwatts, ten times more at 1 milliwatt. The photodiode draws 50 to 500 microamps from them, which the neighbouring amplifier picks up at once.",
+   "avoid": "It cannot tell the signal from the rest: stray light and noise become current too. Too much light saturates it; too little, and the amplifier's noise wins. A gallium arsenide photodiode cannot see light at 1,310 nm: long-reach modules use other types, in InGaAs or germanium.",
+   "inside": [
+    "Three layers: p, intrinsic and n",
+    "Electric field created by the reverse voltage",
+    "Entrance window with anti-reflection coating",
+    "Ring-shaped metal contact",
+    "Focusing lens above"
+   ],
+   "numbers": [
+    {
+     "k": "Diameter of the sensitive area",
+     "v": "≈ 30 µm at 25 Gbit/s"
+    },
+    {
+     "k": "Efficiency at 850 nm",
+     "v": "≈ 0.5 A per watt of light"
+    },
+    {
+     "k": "Current produced",
+     "v": "≈ 50 to 500 µA for 0.1 to 1 mW"
+    },
+    {
+     "k": "Bandwidth",
+     "v": "≈ 20 GHz"
+    }
+   ],
+   "links": [
+    "amplifier",
+    "transceiver",
+    "laser",
+    "fiber",
+    "equalizer"
+   ],
+   "xref": [
+    "hardware:sensors"
+   ],
+   "layers": [
+    "physics",
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Broadcom SPD2025: 850 nm photodiode with 24 GHz bandwidth",
+    "100GBASE-SR4 modules: four photodiodes side by side",
+    "1,310 nm modules: photodiodes in InGaAs or germanium on silicon",
+    "Camera sensors: millions of silicon photodiodes, far slower"
+   ],
+   "myth": "\"A bigger photodiode would receive better\" → it would catch more light, but its capacitance would grow with its area, and it could no longer follow 25 billion bits per second.",
+   "further": [
+    "Simon Sze, \"Physics of Semiconductor Devices\", chapter on photodetectors",
+    "Govind Agrawal, \"Fiber-Optic Communication Systems\", chapter on receivers",
+    "Broadcom, \"SPD2025 Product Brief\""
+   ]
   },
   {
    "id": "amplifier",
    "family": "line",
    "name": "Current amplifier",
-   "line": "This card is being written.",
+   "line": "The circuit right against the photodiode that turns its tiny current into a voltage strong enough to travel to the chip.",
    "what": [
-    "This card is being written."
+    "A plain resistor would already turn a current into a voltage, but badly. A large one gives a strong, slow signal, because it takes too long to charge the photodiode's capacitance. A small one is fast, but the signal is lost in noise. The TIA partly escapes this trade-off by placing the resistor in feedback around an amplifier. Seen from the photodiode, the input then looks much smaller than the resistor, and the circuit stays fast with a high gain.",
+    "A second stage takes over. Depending on the fibre, the light received can vary by a factor of ten or more; the limiting stage amplifies up to a fixed swing, so that what follows always sees the same signal. A slow loop removes the steady component so that the line between 0 and 1 falls in the middle. The output uses two wires of opposite polarity, which are less sensitive to interference.",
+    "Everything is decided at the input. The first transistor's noise adds to a signal that is still minute, then gets amplified with it: no later stage can take it out. So the chip is mounted right against the photodiode, with the shortest possible connecting wires."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "When the photodiode delivers 50 microamps for a bit of our packet, the amplifier turns them into a few hundred millivolts, and keeps pace: a new bit every 39 picoseconds.",
+   "avoid": "The noise of this stage sets the faintest usable light, and so part of the reach. The limiting stage erases differences in amplitude: that suits two levels, but not the four-level signals of faster links, which need a linear amplifier.",
+   "inside": [
+    "Input stage with feedback",
+    "Feedback resistor",
+    "Loop that removes the steady component",
+    "Limiting stage with fixed swing",
+    "Differential output",
+    "Loss-of-signal detector"
+   ],
+   "numbers": [
+    {
+     "k": "Gain",
+     "v": "≈ a few kiloohms: 50 µA become ≈ 300 mV with 6 kΩ"
+    },
+    {
+     "k": "Bandwidth",
+     "v": "≈ 15 to 20 GHz for 25 Gbit/s"
+    },
+    {
+     "k": "Noise referred to the input",
+     "v": "≈ a few microamps"
+    },
+    {
+     "k": "Distance to the photodiode",
+     "v": "≈ a fraction of a millimetre"
+    }
+   ],
+   "links": [
+    "photodiode",
+    "transceiver",
+    "equalizer",
+    "clock-recovery",
+    "sfp-cage"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Semtech GN1084: 25 Gbit/s TIA with 6 kΩ differential gain",
+    "25 Gbit/s SFP28 modules: TIA and limiting stage, often followed by clock recovery",
+    "Four-level modules (50 Gbit/s per lane and up): linear TIA",
+    "TI OPA857: slower TIA, for optical measurement"
+   ],
+   "myth": "\"Just amplify more to receive from further away\" → noise is amplified along with the signal; only a quieter first stage, or more light, extends the reach.",
+   "further": [
+    "Eduard Säckinger, \"Analysis and Design of Transimpedance Amplifiers for Optical Receivers\"",
+    "Behzad Razavi, \"Design of Integrated Circuits for Optical Communications\""
+   ]
   },
   {
    "id": "copper-port",
    "family": "line",
    "name": "Copper RJ45 port",
-   "line": "This card is being written.",
+   "line": "The network socket on desktop computers, where four pairs of copper wire replace the fibre.",
    "what": [
-    "This card is being written."
+    "The cable holds eight wires, twisted two by two. Twisting makes both wires of a pair pick up almost the same interference; since the receiver reads only their difference, most of it cancels out. In the socket, or just behind it, small transformers pass the signal on without a direct electrical connection between the two machines.",
+    "From 1 Gbit/s up, all four pairs work together, each in both directions at once. The receiver therefore hears its own transmitter, much louder than the machine at the far end. It knows what it is sending, so it computes the expected echo and subtracts it. It does the same with what leaks from neighbouring pairs.",
+    "Instead of two levels, the signal uses more: 5 in 1000BASE-T, 16 in 2.5GBASE-T and 10GBASE-T. Each symbol carries more bits, and the copper does not have to follow changes that are too fast. All this takes a lot of computation. That is the job of the PHY, a chip or block that converts voltages into numbers, filters, corrects errors and hands bits to the controller."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet did not come this way: it arrived by fibre. On a desktop PC, this port would replace the cage, the optical module and part of the SerDes; from the MAC block onwards, the rest would be the same.",
+   "avoid": "At 10 Gbit/s, the signal processing uses more power and adds a few microseconds, where a short-reach optical module is almost transparent. A cable that is too old or badly crimped makes the link drop to a lower speed. No common card offers 25 Gbit/s over RJ45, although a standard exists.",
+   "inside": [
+    "Eight-contact socket",
+    "Isolation transformers",
+    "PHY: converters and digital filters",
+    "Echo and crosstalk cancellation",
+    "Automatic speed negotiation",
+    "Link and activity lights"
+   ],
+   "numbers": [
+    {
+     "k": "Reach",
+     "v": "≈ 100 m with the right cable (Cat6A for 10 Gbit/s)"
+    },
+    {
+     "k": "Symbols per pair",
+     "v": "125 million/s at 1 GbE, 200 at 2.5 GbE, 800 at 10 GbE"
+    },
+    {
+     "k": "PHY power",
+     "v": "≈ under 1 W at 1 GbE, ≈ 1.5 to 5 W at 10 GbE"
+    },
+    {
+     "k": "PHY delay in 10GBASE-T",
+     "v": "≈ 1.5 to 2.6 µs for both ends together"
+    }
+   ],
+   "links": [
+    "nic-card",
+    "ethernet-controller",
+    "sfp-cage",
+    "equalizer",
+    "fec",
+    "card-power"
+   ],
+   "xref": [
+    "hardware:ethernet-phy",
+    "hardware:copper-cable",
+    "hardware/motherboard:rear-io"
+   ],
+   "layers": [
+    "circuits",
+    "networks",
+    "physics"
+   ],
+   "examples": [
+    "Realtek RTL8125 and Intel I226: 2.5 GbE on desktop motherboards",
+    "Intel X550: server card with two 10GBASE-T ports",
+    "10GBASE-T SFP+ modules: an RJ45 socket in a cage, often limited to ≈ 30 m",
+    "PoE: the same pairs power a camera or a Wi-Fi access point"
+   ],
+   "myth": "\"A Cat8 cable speeds up a 1 Gbit/s connection\" → if the link already comes up at that speed without errors, a better cable changes nothing.",
+   "further": [
+    "IEEE 802.3ab, 1000BASE-T",
+    "IEEE 802.3an, 10GBASE-T",
+    "IEEE 802.3bz, 2.5GBASE-T and 5GBASE-T"
+   ]
   },
   {
    "id": "serdes",
    "family": "signal",
    "name": "SerDes",
-   "line": "This card is being written.",
+   "line": "The block that moves data from a few very fast wires to many slow ones, and back.",
    "what": [
-    "This card is being written."
+    "A chip computes in parallel: dozens or hundreds of wires side by side, at a few hundred megahertz. Running that many wires out to the network would be impractical: they would fill the whole card, and their signals would not arrive together. A single, very fast pair is used instead. The SerDes does the conversion at the chip's border.",
+    "On receive, the pair first enters an equaliser, then samplers that decide 0 or 1 at the pace of the clock recovered from the signal. A cascade follows: each stage puts the incoming bits on twice as many wires, running half as fast. At the end comes a word of a few dozen bits at a time. Transmit goes the other way, then an output amplifier drives the signal into the pair, distorted in advance to make up for part of the losses.",
+    "A PLL makes the fast clock from a crystal; 156.25 MHz is a common reference. Our controller holds two families of SerDes: those for the network, one per port, and those for PCI Express, one per lane. The principle is the same; speeds and settings differ."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 12,144 bits of the frame enter here in single file on one pair. They leave in groups of a few dozen, at a pace the chip's logic can follow. Further on, other SerDes will serialise them again towards the server.",
+   "avoid": "A SerDes draws power all the time, even with no traffic, and its analogue circuits gain little from finer process nodes. Its settings must match the module or cable plugged in: bad settings give a link that drops or bursts of errors. From 50 Gbit/s per lane, links move to four levels per symbol, with more noise and mandatory error correction.",
+   "inside": [
+    "Equaliser and input samplers",
+    "Clock recovery",
+    "Cascaded deserialiser",
+    "Serialiser and output amplifier",
+    "PLL and reference crystal",
+    "Test and signal-measurement circuits"
+   ],
+   "numbers": [
+    {
+     "k": "Speed of a network lane",
+     "v": "25.78 Gbit/s here; ≈ 53 and 106 Gbit/s on recent faster cards"
+    },
+    {
+     "k": "Parallel side",
+     "v": "≈ 64 wires at ≈ 400 MHz, for example"
+    },
+    {
+     "k": "Lanes on our card",
+     "v": "2 for the network, 8 for PCI Express"
+    },
+    {
+     "k": "Energy",
+     "v": "≈ a few pJ per bit"
+    }
+   ],
+   "links": [
+    "equalizer",
+    "clock-recovery",
+    "line-coding",
+    "ethernet-controller",
+    "pcie-link",
+    "sfp-cage"
+   ],
+   "xref": [
+    "hardware/motherboard:serdes",
+    "hardware/motherboard:differential-pair",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "25 GbE: one lane at 25.78 Gbit/s; 100 GbE: four identical lanes",
+    "PCI Express, SATA, USB 3 and DisplayPort: all built on SerDes",
+    "Switch chips: hundreds of SerDes on a single chip",
+    "AMD and Altera FPGAs: SerDes configurable for several standards"
+   ],
+   "myth": "\"Parallel wires are bound to be faster than a single one\" → past a certain speed, parallel wires no longer arrive together; a few serial pairs, each with its own clock, carry more.",
+   "further": [
+    "William Dally and John Poulton, \"Digital Systems Engineering\"",
+    "Behzad Razavi, \"Design of Integrated Circuits for Optical Communications\"",
+    "OIF, \"Common Electrical I/O\""
+   ]
   },
   {
    "id": "equalizer",
    "family": "signal",
    "name": "Equaliser",
-   "line": "This card is being written.",
+   "line": "The circuit that restores the shape of a signal the copper has smeared and weakened.",
    "what": [
-    "This card is being written."
+    "A copper trace does not treat all frequencies alike. The faster the signal changes, the more the current crowds to the surface of the metal, and the more energy the surrounding insulator absorbs. A long flat stretch gets through almost intact; a lone bit arrives smaller and drags a tail behind it. The tail spills onto the following bits, and a 0 after several 1s can end up looking like a 1.",
+    "The correction happens in several places. At the transmitter, a filter exaggerates the transitions in advance. At the receiver, a first analogue stage, the CTLE, amplifies high frequencies more than low ones, the opposite of what copper does. It has a flaw: it also amplifies the noise found there.",
+    "Then comes the DFE. It starts from a simple idea: bits already decided are known, so their tail is known too. It computes that tail and subtracts it before deciding the next bit, without adding noise. The hard part is timing: the first correction must be ready in under one bit, or 39 picoseconds. The coefficients set themselves at start-up, then are adjusted continuously, because losses change with temperature."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Between the module and the chip, the bits of our packet travelled a few centimetres of copper and now overlap slightly. The equaliser gives them back edges clear enough for each decision to be reliable.",
+   "avoid": "It cannot recreate information drowned in noise. The DFE also has a nasty side effect: one wrong bit spoils the correction of the next ones, so errors come in bursts, which is why an error-correcting code that works on multi-bit symbols helps. A copper cable of a few metres needs far more equalisation than an optical module.",
+   "inside": [
+    "FFE: transmit filter",
+    "CTLE: analogue input stage",
+    "DFE: feedback loop of decided bits",
+    "Automatic gain control",
+    "Loop that adapts the coefficients",
+    "Measurement of the signal opening"
+   ],
+   "numbers": [
+    {
+     "k": "Most critical frequency",
+     "v": "≈ 12.9 GHz, half of 25.78 Gbit/s"
+    },
+    {
+     "k": "Loss between module and chip",
+     "v": "≈ up to 10 dB at that frequency"
+    },
+    {
+     "k": "Loss it can make up on a long copper link",
+     "v": "≈ 30 to 35 dB, or an amplitude divided by ≈ 32 to 56"
+    },
+    {
+     "k": "Time to correct",
+     "v": "≈ 39 ps, the length of one bit"
+    }
+   ],
+   "links": [
+    "serdes",
+    "clock-recovery",
+    "amplifier",
+    "sfp-cage",
+    "fec",
+    "copper-port"
+   ],
+   "xref": [
+    "hardware/motherboard:equalization",
+    "hardware/motherboard:eye-diagram",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "25GBASE-CR: copper cable of a few metres, tuned by an exchange between both ends",
+    "PCI Express: equalisation negotiated when the link starts",
+    "USB 3 and SATA: same principle at lower speeds",
+    "Retimers: chips placed on long paths that equalise the signal, then send it on again"
+   ],
+   "myth": "\"A digital signal arrives intact or not at all\" → at these speeds it always arrives distorted; the equaliser and error correction turn it back into 0s and 1s.",
+   "further": [
+    "Howard Johnson and Martin Graham, \"High-Speed Signal Propagation\"",
+    "OIF, \"Common Electrical I/O\"",
+    "IEEE 802.3by, annexes on 25 Gbit/s electrical interfaces"
+   ]
   },
   {
    "id": "clock-recovery",
    "family": "signal",
    "name": "Clock recovery",
-   "line": "This card is being written.",
+   "line": "The circuit that works out the sender's rhythm by watching the signal, so that each bit is read at the right moment.",
    "what": [
-    "This card is being written."
+    "To read a stream of bits, you need to know when to look. Sending the clock on a separate wire would not work: at 25 Gbit/s a bit takes up only a few millimetres, and a difference of that order between the two paths would be enough to shift it by a whole bit. And the receiver's crystal never beats exactly like the sender's.",
+    "The CDR therefore uses the signal itself. Each change from 0 to 1 or from 1 to 0 marks a boundary between two bits. A detector compares the moment of these changes with its local clock: too early, too late. A filter averages these hints and nudges the clock in the right direction. Once locked, it samples in the middle of the bit, where the signal is most stable.",
+    "The filter makes a choice. It follows slow drift, such as the difference between the two crystals, but ignores fast jitter, which is noise. When no change comes along, the clock keeps coasting and slowly drifts: that is why the sender scrambles the data, so that long identical runs stay extremely rare. Further on, a small queue absorbs the gap between the recovered clock and the chip's own."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "During the 0.49 microseconds of our frame, this circuit decides about 12,500 times whether a bit is 0 or 1, coding included. It was already locked before the frame arrived, because the switch transmits non-stop, even between packets.",
+   "avoid": "If the light disappears, the clock loses its bearings and the link drops; it has to lock again before receiving anything. A signal with too much jitter moves the boundaries until errors appear. Each circuit of this kind along the way also adds a little jitter.",
+   "inside": [
+    "Phase detector, working on transitions",
+    "Loop filter",
+    "Oscillator or phase shifter",
+    "Samplers at the middle and edge of the bit",
+    "Lock detector",
+    "Queue that bridges the two clocks"
+   ],
+   "numbers": [
+    {
+     "k": "Length of one bit",
+     "v": "≈ 38.8 ps"
+    },
+    {
+     "k": "Tolerated crystal offset",
+     "v": "≈ ± 100 parts per million on each side"
+    },
+    {
+     "k": "Worst drift without correction",
+     "v": "≈ 1 bit every 5,000 bits"
+    },
+    {
+     "k": "Jitter it can follow",
+     "v": "≈ up to about 10 MHz"
+    }
+   ],
+   "links": [
+    "serdes",
+    "equalizer",
+    "line-coding",
+    "transceiver",
+    "mac"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware/cpu:clock"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "25 Gbit/s SFP28 modules: often one CDR in each direction",
+    "PCI Express: each lane recovers its own clock",
+    "USB and SATA: same principle, with no clock wire",
+    "Synchronous Ethernet: the recovered clock paces a whole carrier network"
+   ],
+   "myth": "\"The two machines are synchronised\" → their clocks always differ slightly; the receiver follows the sender's, then makes up the gap by adding or removing idle symbols between frames.",
+   "further": [
+    "J. D. H. Alexander, \"Clock Recovery from Random Binary Signals\", Electronics Letters, 1975",
+    "Behzad Razavi, \"Design of CMOS Phase-Locked Loops\""
+   ]
   },
   {
    "id": "line-coding",
    "family": "signal",
    "name": "Line coding",
-   "line": "This card is being written.",
+   "line": "The way bits are arranged before being sent, so that the receiver knows where each group starts and keeps the beat.",
    "what": [
-    "This card is being written."
+    "A raw stream of bits has two problems. Nothing shows where a byte starts. And a long run of 0s contains no change at all, so nothing is left to keep the clock in step. Line coding solves both, at the cost of a few extra bits.",
+    "At 25 GbE, data is grouped by 64 bits with 2 bits placed in front. Those two bits always differ: 01 announces 64 bits of data, 10 announces a block that also holds commands, such as the start or end of a frame, or idle. 00 and 11 are forbidden. To find the boundaries, the receiver tries one way of cutting the stream. If the two leading bits are valid many times in a row, it is locked; if not, it shifts by one bit and tries again.",
+    "The other 64 bits are scrambled: each is combined by exclusive OR with two bits sent earlier. The result looks random, with about as many 0s as 1s and frequent changes. The receiver does the reverse with the bits it has received, with no key and no prior synchronisation. With the error-correcting code, one more step comes in: four 66-bit blocks are squeezed into a single 257-bit one, and the space saved holds the correction symbols. Regular markers then give the boundaries. The rate on the fibre does not change."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our frame and its preamble take up about 191 blocks. The first announces the start of the frame, the last says where it stops: that is how the MAC block knows its limits.",
+   "avoid": "Scrambling is not encryption: its rule is public, and anyone can reverse it. It also spreads errors: one wrong bit on receive becomes three after descrambling. The frame checksum and error correction are there for that.",
+   "inside": [
+    "Cutting into 64-bit blocks",
+    "Two header bits per block",
+    "Scrambler and descrambler",
+    "Search for block boundaries",
+    "Command codes: start, end, idle",
+    "Squeezing into 257-bit blocks with the error-correcting code"
+   ],
+   "numbers": [
+    {
+     "k": "Bits added by 64b/66b",
+     "v": "2 for every 64, or ≈ 3%"
+    },
+    {
+     "k": "Actual rate on the fibre",
+     "v": "25 × 66/64 = 25.78 Gbit/s"
+    },
+    {
+     "k": "Length of a 66-bit block",
+     "v": "≈ 2.56 ns"
+    },
+    {
+     "k": "Valid headers needed to lock",
+     "v": "64 in a row"
+    }
+   ],
+   "links": [
+    "clock-recovery",
+    "fec",
+    "serdes",
+    "mac",
+    "frame"
+   ],
+   "xref": [
+    "hardware:ethernet-phy",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "64b/66b: Ethernet at 10, 25, 40 and 100 Gbit/s",
+    "8b/10b: 1000BASE-X and PCI Express 1 and 2, with 25% extra bits",
+    "128b/130b: PCI Express 3, 4 and 5",
+    "256b/257b: Ethernet with a Reed-Solomon error-correcting code"
+   ],
+   "myth": "\"A 25 Gbit/s link sends 25 billion bits per second\" → it sends 25.78 billion; the difference pays for the header bits, and the advertised 25 is what the MAC block receives.",
+   "further": [
+    "IEEE 802.3, clause 49: 64b/66b coding",
+    "IEEE 802.3by, clauses 107 and 108: 25 Gbit/s Ethernet and its error-correcting code"
+   ]
   },
   {
    "id": "fec",
    "family": "signal",
    "name": "Forward error correction",
-   "line": "This card is being written.",
+   "line": "A code added by the sender that lets the chip recover bits damaged on the way, without asking for the packet again.",
    "what": [
-    "This card is being written."
+    "At 25 Gbit/s an optical receiver gets a bit wrong now and then: a little noise at the wrong moment and a 1 is read as a 0. Rather than demand a perfect link, the standard accepts these errors and repairs them. On 25 GbE multimode fibre the code is RS-FEC, a Reed-Solomon code written RS(528,514): the sender takes 514 ten-bit symbols of data and appends 14 check symbols computed from them.",
+    "On the receiving side, a first circuit finds where blocks begin, thanks to regular markers. A second computes the syndromes, values that are all zero when the block is intact. If they are not, a third solves a small system of equations that gives the position and value of the wrong symbols, up to 7 per block. A symbol with 10 wrong bits counts the same as a symbol with one, which makes the code good at handling errors that come in bursts.",
+    "Those 14 symbols use no extra line rate. Before the computation, the 66-bit blocks are repacked four at a time into 257-bit blocks, and the room saved on their leading bits holds exactly the check symbols. A simpler code, FC-FEC, corrects less but delays less. Both ends of the link have to use the same one."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 1,518-byte frame spreads over three or four code blocks. The chip has to wait for a whole block to arrive before it can vouch for it, and that wait is most of the delay error correction adds to the packet.",
+   "avoid": "The delay is fixed, even on an error-free link. Past 7 wrong symbols the block is lost, along with every frame it touches. If the card and the switch are set differently the link does not come up, a common fault with 25 GbE.",
+   "inside": [
+    "Search for the alignment markers",
+    "Syndrome computation",
+    "Position and value of the wrong symbols",
+    "Memory that holds the block meanwhile",
+    "Counters of corrected and lost blocks"
+   ],
+   "numbers": [
+    {
+     "k": "RS(528,514) block",
+     "v": "5,280 bits, 140 of them check bits, or ≈ 205 ns at 25.78 Gbit/s"
+    },
+    {
+     "k": "Correction",
+     "v": "up to 7 ten-bit symbols per block"
+    },
+    {
+     "k": "Added delay at 25 GbE",
+     "v": "≈ 250 ns with RS-FEC, ≈ 80 ns with FC-FEC"
+    },
+    {
+     "k": "Errors tolerated before correction (25GBASE-SR)",
+     "v": "≈ 5 bits in 100,000"
+    }
+   ],
+   "links": [
+    "line-coding",
+    "serdes",
+    "transceiver",
+    "mac",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware/ssd:ecc-engine",
+    "hardware/ram:ecc-dimm",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "RS-FEC on 25GBASE-SR (IEEE 802.3by, clause 108)",
+    "FC-FEC, also called BASE-R FEC (clause 74), on short copper cables",
+    "RS(544,514) on PAM4 links at 50, 100 and 400 Gbit/s",
+    "`ethtool --show-fec` on Linux to read the mode in use"
+   ],
+   "myth": "\"A link that makes errors is a broken link\" → at 25 Gbit/s and above, a steady trickle of corrected errors is normal. The ones to watch are the blocks the code could not repair.",
+   "further": [
+    "IEEE 802.3by, clause 108 (RS-FEC at 25 Gbit/s)",
+    "Lin & Costello, \"Error Control Coding\"",
+    "Reed & Solomon, \"Polynomial Codes over Certain Finite Fields\" (1960)"
+   ]
   },
   {
    "id": "ethernet-controller",
    "family": "controller",
    "name": "Ethernet controller",
-   "line": "This card is being written.",
+   "line": "The big chip on the network card: it takes in bits on one side and delivers checked, sorted packets into memory on the other.",
    "what": [
-    "This card is being written."
+    "The Ethernet controller is a specialised chip, an ASIC. Its receive blocks follow one another like stations on a line: serial input and equaliser, decoding and error correction, MAC block, address filters, header parser, hash unit, on-chip buffer, DMA engine, PCI Express interface. Transmission runs the opposite way through circuits of its own, since both directions work at once.",
+    "Data moves along this line on a wide bus, 64 bits or more per cycle, at a few hundred megahertz. While the end of a frame is still going through the MAC block, its beginning is already in the parser. Each station has only a few cycles per packet, which is why this path is hardwired, or microcoded in dedicated engines, instead of being given to an ordinary processor.",
+    "Beside it, one or more small processors run the firmware: they bring the link up, talk to the optical module, watch the temperature and answer the driver's commands. Ordinary traffic does not go through them. On a desktop PC, a chip a few millimetres wide holds the same functions at a lower speed, often with the copper transceiver included."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "This is where our packet spends nearly all of its microsecond in the card: it enters as bits at 25.78 Gbit/s and leaves as writes to RAM, sorted and checked.",
+   "avoid": "Hardwired functions are frozen: a protocol newer than the chip falls back to the processor, unless the parser is programmable. Design bugs are worked around in the driver or the firmware, which is why updates matter.",
+   "inside": [
+    "Serial inputs and outputs, one pair per lane",
+    "Line decoding and MAC block, per port",
+    "Filters, parser and hash unit",
+    "Receive and transmit SRAM",
+    "DMA engines and queues",
+    "PCI Express interface and management processors"
+   ],
+   "numbers": [
+    {
+     "k": "Clock of a 64-bit path at 25 GbE",
+     "v": "≈ 390 MHz"
+    },
+    {
+     "k": "Package",
+     "v": "≈ 7 to 9 mm a side at 1 to 2.5 GbE, ≈ 2 to 3 cm at 25 to 100 GbE"
+    },
+    {
+     "k": "Intel E810 process",
+     "v": "16 nm (2020)"
+    },
+    {
+     "k": "1,518-byte frames to handle",
+     "v": "≈ 2 million per second per port at 25 Gbit/s"
+    }
+   ],
+   "links": [
+    "mac",
+    "parser",
+    "rss",
+    "rx-fifo",
+    "dma-engine",
+    "nic-card"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "chip-design",
+    "networks",
+    "architecture"
+   ],
+   "examples": [
+    "Intel E810: 25 to 100 GbE on PCIe 4.0",
+    "NVIDIA ConnectX-6 Lx: two 25 GbE ports on PCIe 4.0 ×8",
+    "Broadcom BCM57414: two 25 GbE ports on PCIe 3.0 ×8",
+    "Intel I226 and Realtek RTL8125: 2.5 GbE on motherboards"
+   ],
+   "myth": "\"The network card just hands bytes to the processor\" → it checks, filters, sorts and stores every packet before the processor hears about it.",
+   "further": [
+    "Intel, \"Ethernet Controller E810 Datasheet\"",
+    "Linux kernel documentation, \"Ethernet Device Drivers\"",
+    "IEEE 802.3, the Ethernet standard"
+   ]
   },
   {
    "id": "mac",
    "family": "controller",
    "name": "MAC block",
-   "line": "This card is being written.",
+   "line": "The block that works out where each frame starts and ends, and throws away the ones that arrive damaged.",
    "what": [
-    "This card is being written."
+    "The MAC block sits between line decoding, which delivers 64-bit blocks, and the rest of the chip, which wants frames. It waits for the start marker, skips the preamble, then passes on the useful bytes, flagging the first and the last. Meanwhile it counts the length, to discard frames that are too short or too long.",
+    "Its check relies on a 32-bit CRC. The sender treated the frame as one very long binary number and divided it by a constant set by the standard; the 32-bit remainder fills the last 4 bytes. The receiver does the same division again. In hardware this is a 32-bit register and a network of XOR gates that swallows 8 bytes or more per cycle, so the answer is ready almost as soon as the last byte.",
+    "When sending, the same block does the reverse: it adds the preamble, pads short frames, computes the CRC and leaves the mandatory silence before the next one. It also handles pause frames, which an overloaded machine uses to ask its direct neighbour to stay quiet for a moment."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 1,518 bytes of our frame go past in 0.49 µs. The CRC computed on the fly matches the last 4 bytes, so the frame moves on without them, as 1,514 bytes.",
+   "avoid": "The CRC detects, it does not repair. It covers a single hop: each switch checks it and a router recomputes it, so an error born in the memory of one of those boxes slips through. A frame dropped here leaves nothing behind but a counter going up.",
+   "inside": [
+    "Start and end of frame detection",
+    "32-bit CRC computed as bytes go by",
+    "Length checks",
+    "Pause frame handling",
+    "Counters of frames, bytes and errors"
+   ],
+   "numbers": [
+    {
+     "k": "Time for a 1,518-byte frame at 25 GbE",
+     "v": "≈ 0.49 µs"
+    },
+    {
+     "k": "Errors always caught at this size",
+     "v": "up to 3 wrong bits, or a burst of 32 bits at most"
+    },
+    {
+     "k": "Badly damaged frame slipping through",
+     "v": "≈ 1 chance in 4 billion"
+    },
+    {
+     "k": "Longest pause asked for in one go at 25 GbE",
+     "v": "≈ 1.3 ms"
+    }
+   ],
+   "links": [
+    "frame",
+    "line-coding",
+    "mac-filter",
+    "rx-fifo",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:ethernet-phy"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "`rx_crc_errors` in `ethtool -S`: the frames dropped here",
+    "IEEE 802.3x pause frames, and PFC, their per-priority version",
+    "MAC blocks inside Intel E810 and NVIDIA ConnectX controllers",
+    "MAC blocks for FPGAs from AMD and Altera"
+   ],
+   "myth": "\"MAC means the card's address\" → the address is named after this level of Ethernet, but the MAC block is mainly the circuit that delimits and checks frames.",
+   "further": [
+    "IEEE 802.3, clauses 3 and 4 (frame and access control)",
+    "Philip Koopman, \"32-Bit Cyclic Redundancy Codes for Internet Applications\" (2002)",
+    "Tanenbaum & Wetherall, \"Computer Networks\", chapter on the MAC sublayer"
+   ]
   },
   {
    "id": "frame",
    "family": "controller",
    "name": "Ethernet frame",
-   "line": "This card is being written.",
+   "line": "The envelope a packet travels in on a local network: a destination address, a source address, some content and a check value.",
    "what": [
-    "This card is being written."
+    "An Ethernet frame opens with a 14-byte header: 6 bytes for the destination MAC address, 6 for the source, 2 for the type of content, for example 0x0800 for IPv4. Then comes the content, 46 to 1,500 bytes, and finally 4 check bytes. The destination comes first on purpose: a switch knows where to send the frame from its very first bytes.",
+    "The wire needs a little more. Eight bytes of preamble announce the frame, and a silence averaging at least 12 bytes separates it from the next. A 1,518-byte frame therefore occupies the line for 1,538 bytes. A network split into VLANs also inserts a 4-byte tag after the addresses, carrying a 12-bit network number.",
+    "The content is an envelope too: an IP packet, holding a TCP segment, holding a piece of the file. The 1,500-byte limit goes back to the early days of Ethernet, when memory was expensive and the cable was shared. Jumbo frames of about 9,000 bytes exist, but every machine on the local network has to accept them."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our frame is 1,518 bytes long: 14 of Ethernet header, 20 of IP, 32 of TCP (12 of them for timestamps), 1,448 of file and 4 of check.",
+   "avoid": "A small frame costs the rest of the chain as much work as a large one: 64-byte frames overwhelm a machine long before they fill the line with useful data. Mixing 1,500 and 9,000-byte frames on one network causes losses that are hard to make sense of.",
+   "inside": [
+    "Destination address (6 bytes)",
+    "Source address (6 bytes)",
+    "VLAN tag, optional (4 bytes)",
+    "Content type (2 bytes)",
+    "Content (46 to 1,500 bytes)",
+    "Checksum (4 bytes)"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a normal frame",
+     "v": "64 to 1,518 bytes, 1,522 with a VLAN tag"
+    },
+    {
+     "k": "Extra room taken on the wire",
+     "v": "20 bytes: preamble and silence"
+    },
+    {
+     "k": "Useful share of the line with our packet",
+     "v": "≈ 94%, or ≈ 23.5 Gbit/s at 25 GbE"
+    },
+    {
+     "k": "Frames per second at 25 GbE",
+     "v": "≈ 2 million at 1,518 bytes, ≈ 37 million at 64 bytes"
+    }
+   ],
+   "links": [
+    "mac",
+    "mac-filter",
+    "parser",
+    "packet-rate",
+    "tcp-ip"
+   ],
+   "xref": [
+    "hardware:switch",
+    "hardware:nic"
+   ],
+   "layers": [
+    "networks"
+   ],
+   "examples": [
+    "Ethernet II (type 0x0800 for IPv4, 0x86DD for IPv6, 0x0806 for ARP)",
+    "IEEE 802.1Q VLAN tag",
+    "Jumbo frames of about 9,000 bytes in storage networks",
+    "Wireshark and `tcpdump`, to see the fields one by one"
+   ],
+   "myth": "\"A frame and a packet are the same thing\" → the frame is the Ethernet envelope, made afresh at every router; the IP packet inside makes the whole journey.",
+   "further": [
+    "IEEE 802.3, clause 3 (frame format)",
+    "Kurose & Ross, \"Computer Networking: A Top-Down Approach\"",
+    "RFC 894, carrying IP over Ethernet"
+   ]
   },
   {
    "id": "parser",
    "family": "controller",
    "name": "Header parser",
-   "line": "This card is being written.",
+   "line": "The circuit that reads a packet's headers to find out what it carries and where each useful piece of information sits.",
    "what": [
-    "This card is being written."
+    "To begin with, the chip only sees a run of bytes. The parser walks through it like a decision tree. Bytes 12 and 13 say 0x0800, so this is IPv4. The IP header gives its own length, and its protocol field is 6, so TCP comes next, starting at byte 34. The ports are in bytes 34 to 37, and the data begins at byte 66.",
+    "In hardware this is a state machine. At each step it compares a few bytes with a table of patterns, often a TCAM, a memory that searches all its rows at once. The matching row says which field to extract, how far to move forward and which state comes next. The first bytes are enough, so parsing goes on while the end of the frame is still arriving.",
+    "Out comes a small summary that travels with the packet: a type number (\"IPv4, TCP, not fragmented\"), the position of each header and the key fields. The following blocks work from this summary without reading the packet again. On recent cards the table can be loaded: a new protocol or tunnel can be added without a new chip."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "For our packet, the parser follows the path Ethernet, IPv4, TCP, and keeps two addresses and two ports: the raw material of the hash that will pick the queue.",
+   "avoid": "An unknown protocol, unusual options or a tunnel nested too deep make the parser give up: the packet still arrives, but without the card's help, sometimes with every flow of a tunnel in the same queue. A fragmented IP packet carries its ports in the first piece only.",
+   "inside": [
+    "Window over the packet's first bytes",
+    "State machine, one step per header",
+    "Pattern table (TCAM or similar)",
+    "Key field extraction",
+    "Summary: packet type and positions"
+   ],
+   "numbers": [
+    {
+     "k": "Headers of our packet",
+     "v": "66 bytes: 14 + 20 + 32"
+    },
+    {
+     "k": "Headers added by a VXLAN tunnel over IPv4",
+     "v": "50 bytes"
+    },
+    {
+     "k": "Time available per packet at 25 GbE",
+     "v": "≈ 27 ns with 64-byte frames, ≈ 490 ns with 1,518-byte ones"
+    }
+   ],
+   "links": [
+    "frame",
+    "mac-filter",
+    "checksum-offload",
+    "rss",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:smartnic",
+    "hardware:switch"
+   ],
+   "layers": [
+    "logic",
+    "networks",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel E810: parser extended by a DDP package loaded by the driver",
+    "NVIDIA ConnectX: extensible parser (\"flex parser\")",
+    "AMD Pensando: processing pipeline programmable in P4",
+    "P4-programmable switches, same principle on a larger scale"
+   ],
+   "further": [
+    "Gibb, Varghese, Horowitz & McKeown, \"Design Principles for Packet Parsers\" (2013)",
+    "Bosshart et al., \"P4: Programming Protocol-Independent Packet Processors\" (2014)",
+    "Intel, \"Ethernet Controller E810 Datasheet\", chapter on packet parsing"
+   ]
   },
   {
    "id": "mac-filter",
    "family": "controller",
    "name": "MAC and VLAN filters",
-   "line": "This card is being written.",
+   "line": "The card's doorkeeper: it compares each frame's address with a list and turns away those not meant for this machine.",
    "what": [
-    "This card is being written."
+    "A card also receives frames that are none of its business: frames for groups it has not joined, frames meant for other machines that a switch sends everywhere because it does not know where the recipient is. The filter discards them at once, before they cost any memory or processor time.",
+    "It runs several checks in parallel. The 48-bit destination address is compared with every row of a small table of exact addresses at the same time. Groups are too numerous for that, so many chips use a hash of a few bits that points to one cell of a bit array: if the cell is 1, the frame goes through, with an occasional false positive for the kernel to reject. The broadcast address, 48 bits all set to 1, has a setting of its own.",
+    "The VLAN number goes through another array, one bit per possible network, 4,096 bits in all. With virtual cards the filter becomes a sorting point: the matching address says which virtual machine should get the frame. A mode called promiscuous lets everything in, for traffic analysis or for a software bridge."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our frame's destination is the port's own address, read from flash at boot: the first comparison settles it and the packet moves on to the parser.",
+   "avoid": "The exact table is short. Beyond it, the driver has to open the filter and let the kernel sort things out. It offers no protection against an attacker: a MAC address can be changed with a single command.",
+   "inside": [
+    "Table of exact addresses, compared in parallel",
+    "Hashed array for groups",
+    "Broadcast setting",
+    "VLAN array, 1 bit per network",
+    "Steering to the right virtual card"
+   ],
+   "numbers": [
+    {
+     "k": "Exact addresses",
+     "v": "16 on an Intel I226 (2.5 GbE), 128 on an Intel 82599 (10 GbE)"
+    },
+    {
+     "k": "VLAN array",
+     "v": "4,096 bits, or 512 bytes"
+    },
+    {
+     "k": "Usable VLANs",
+     "v": "4,094"
+    }
+   ],
+   "links": [
+    "mac",
+    "frame",
+    "nic-firmware",
+    "sr-iov",
+    "parser"
+   ],
+   "xref": [
+    "hardware:switch",
+    "hardware:nic"
+   ],
+   "layers": [
+    "logic",
+    "networks"
+   ],
+   "examples": [
+    "Intel 82599 and X540: 128 exact addresses",
+    "`ip link set dev eth0 promisc on` to open the filter",
+    "`tcpdump`, which asks for that mode by default",
+    "`ip maddr` to see which groups the card has joined"
+   ],
+   "myth": "\"My card receives all the traffic on the network\" → the switch sends it little beyond what concerns it, and the filter discards the rest. Opening the filter therefore does not reveal the neighbours' conversations.",
+   "further": [
+    "Intel, \"82599 10 GbE Controller Datasheet\", chapter on packet filtering",
+    "IEEE 802.1Q, bridges and VLANs",
+    "Linux kernel documentation, \"Switchdev\""
+   ]
   },
   {
    "id": "checksum-offload",
    "family": "controller",
    "name": "Hardware offloads",
-   "line": "This card is being written.",
+   "line": "Repetitive work the card does in the processor's place: checking checksums, cutting up large sends, gluing small received packets together.",
    "what": [
-    "This card is being written."
+    "The oldest of these jobs is the checksum. IP protects its header, TCP protects its data and a few IP fields, by adding up 16-bit words. In the chip, an adder handles the bytes as they go by, with no noticeable delay. The result goes into the packet's report: the kernel reads \"already checked\" and no longer has to walk through the 1,448 bytes.",
+    "Sending gains even more, thanks to TSO. The kernel gives the card a single block of about 64 KiB and a template of the headers. The chip cuts it into 45 segments, copies the headers in front of each, moves the sequence number forward, computes the checksums and sends. The kernel has gone through its layers once instead of 45 times.",
+    "On receive, the reverse operation is called LRO, or hardware GRO in its stricter form: the card gathers successive packets of one connection and delivers them as one. Linux usually does this in software, in the kernel. Recent cards also take on TLS or IPsec encryption, and add or strip VLAN tags."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The card adds up the words of our packet, finds the IP and TCP checksums correct and writes that verdict in the descriptor. The kernel will take its word for it.",
+   "avoid": "LRO erases the boundaries between packets, so a machine that forwards them, as a router or bridge, has to do without. A fault in these circuits corrupts data silently, and turning offloads off is a classic troubleshooting step. A protocol the card does not recognise gets no help.",
+   "inside": [
+    "Checksum adders, for receive and transmit",
+    "TSO: cutting up large sends",
+    "Merging on receive (LRO, hardware GRO)",
+    "Adding and stripping VLAN tags",
+    "Encryption, on some cards"
+   ],
+   "numbers": [
+    {
+     "k": "Block given to the card with TSO",
+     "v": "≈ 64 KiB, or 45 segments of 1,448 bytes"
+    },
+    {
+     "k": "TCP checksum",
+     "v": "16 bits, against 32 for the Ethernet frame"
+    },
+    {
+     "k": "Segments per second at 25 Gbit/s",
+     "v": "≈ 2 million, from ≈ 45,000 blocks"
+    }
+   ],
+   "links": [
+    "parser",
+    "descriptor",
+    "gro",
+    "tcp-ip",
+    "packet-rate"
+   ],
+   "xref": [
+    "hardware:nic",
+    "hardware:smartnic"
+   ],
+   "layers": [
+    "logic",
+    "networks",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -k eth0`: the list of active offloads",
+    "TSO and checksums: present even on desktop chips such as the Intel I226",
+    "NVIDIA ConnectX-6 Dx: TLS and IPsec encryption in the card",
+    "Linux GSO: the same cutting in software, at the last moment, when the card cannot do it"
+   ],
+   "myth": "\"Wireshark shows bad checksums, so the network is damaged\" → for packets being sent, the capture happens before the card, which fills the checksum in afterwards. The warning is normal.",
+   "further": [
+    "Linux kernel documentation, \"Segmentation Offloads\" and \"Checksum Offloads\"",
+    "RFC 1071, \"Computing the Internet Checksum\"",
+    "Jeffrey Mogul, \"TCP offload is a dumb idea whose time has come\" (2003)"
+   ]
   },
   {
    "id": "rss",
    "family": "controller",
    "name": "Spreading across queues",
-   "line": "This card is being written.",
+   "line": "The sorting step that sends each connection to one queue, and so to one processor core, letting several cores share the traffic.",
    "what": [
-    "This card is being written."
+    "A single core cannot keep up with a fast card. So the card has several receive queues, each with its own ring and interrupt, tied to different cores. The packets still have to be spread without mixing up those of one connection: TCP does much better when they stay in order.",
+    "The card computes a 32-bit hash from the two addresses and the two ports, 12 bytes in IPv4. The usual function, named after Toeplitz, is easy to wire: for each input bit equal to 1, a 32-bit window of a secret key is combined in by XOR, shifted by one place for each bit. The same addresses and ports always give the same hash.",
+    "The low bits of that hash point to a cell in an indirection table, and the cell holds a queue number. This step makes the spread adjustable: to take a core out or load another more heavily, the driver rewrites the table and leaves the calculation alone. The hash itself is passed to the kernel, which reuses it."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The addresses and ports of our download always give the same queue. All its packets therefore reach the same core, in order, and that core's caches keep the state of the connection.",
+   "avoid": "A single connection stays on one core however many queues there are: one heavy flow can saturate it while the others sit idle. Two heavy flows can also land in the same queue by chance. Beyond the number of cores, extra queues bring almost nothing.",
+   "inside": [
+    "Chosen fields: addresses and ports",
+    "Secret key of 40 bytes or more",
+    "32-bit hash computation",
+    "Indirection table, from hash to queue",
+    "Exact rules that take priority for some flows"
+   ],
+   "numbers": [
+    {
+     "k": "Indirection table",
+     "v": "128 cells (Intel 82599, I226) to 2,048 (Intel E810)"
+    },
+    {
+     "k": "Key",
+     "v": "40 bytes, 52 on the Intel E810"
+    },
+    {
+     "k": "Queues",
+     "v": "4 on an Intel I226, 128 on an 82599, more on cards at 25 GbE and above"
+    },
+    {
+     "k": "Packets per queue, traffic spread evenly",
+     "v": "≈ 250,000 per second with 8 queues, at 25 Gbit/s in 1,518-byte frames"
+    }
+   ],
+   "links": [
+    "parser",
+    "rx-ring",
+    "msi-x",
+    "napi",
+    "packet-rate",
+    "descriptor"
+   ],
+   "xref": [
+    "hardware/cpu:core",
+    "hardware/cpu:l2"
+   ],
+   "layers": [
+    "architecture",
+    "networks",
+    "logic"
+   ],
+   "examples": [
+    "`ethtool -x eth0`: the key and the table",
+    "`ethtool -L eth0 combined 8`: the number of queues",
+    "Intel Flow Director and Linux aRFS: put a flow on the core of the program that reads it",
+    "Linux RPS: the same spreading in software, for cards with a single queue"
+   ],
+   "myth": "\"With 32 queues, a download goes 32 times faster\" → a connection uses only one queue. Spreading helps when there are many connections.",
+   "further": [
+    "Microsoft, \"Receive Side Scaling\" documentation",
+    "Linux kernel documentation, \"Scaling in the Linux Networking Stack\"",
+    "Hugo Krawczyk, \"LFSR-based Hashing and Authentication\" (1994), on Toeplitz matrices"
+   ]
   },
   {
    "id": "rx-fifo",
    "family": "controller",
    "name": "On-chip buffer",
-   "line": "This card is being written.",
+   "line": "The small waiting room inside the chip, where packets pause briefly before leaving for the server's memory.",
    "what": [
-    "This card is being written."
+    "The line does not wait: at 25 Gbit/s more than 3 bytes arrive every nanosecond, whether the server is ready or not. The PCI Express link, on the other hand, runs in fits and starts: memory is busy, a descriptor has not been read yet, the other port has just gone first. The on-chip buffer absorbs the difference.",
+    "It is a block of SRAM on the chip, the same technology as processor caches, split into banks so it can be written and read at once. Packets enter in order, each with its summary, and leave when the DMA engine has room to write them. The memory is often divided into areas, per port or per traffic class, so that one delayed kind of traffic does not block the others.",
+    "Thresholds watch how full it gets. With flow control on, crossing the high mark sends a pause frame to the switch, and dropping below the low mark lets it resume. Without flow control, which is common on an ordinary server network, a full buffer simply means that the next packets are dropped."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet stays only as long as it takes to find a free descriptor and a slot on PCI Express. Had the ring in RAM been full, this is where it would have waited, and where those behind it would have been lost.",
+   "avoid": "This buffer covers delays of a fraction of a millisecond, no more. Enlarging it costs a lot of chip area and makes packets wait longer when it fills. A core that stays stuck too long will always overflow the ring, then this buffer.",
+   "inside": [
+    "SRAM banks",
+    "Write and read pointers",
+    "Areas per port or traffic class",
+    "High and low thresholds",
+    "Dropped-packet counter"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 384 to 512 KB for receive per port at 10 GbE (Intel X540, 82599), up to a few MB on faster cards"
+    },
+    {
+     "k": "Time to fill 1 MB",
+     "v": "≈ 0.3 ms at 25 Gbit/s, ≈ 0.08 ms at 100 Gbit/s"
+    },
+    {
+     "k": "1,518-byte frames in 1 MB",
+     "v": "≈ 650 to 700"
+    },
+    {
+     "k": "Transistors for 1 MB of SRAM",
+     "v": "≈ 50 million, at 6 per bit"
+    }
+   ],
+   "links": [
+    "mac",
+    "dma-engine",
+    "rx-ring",
+    "packet-rate",
+    "ethernet-controller"
+   ],
+   "xref": [
+    "hardware:sram",
+    "hardware/cpu:sram-cell",
+    "system-architecture:backpressure"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Intel 82599: 512 KB for receive, 160 KB for transmit, per port",
+    "`rx_missed_errors` on Linux: on many cards, the packets lost here",
+    "IEEE 802.3x pause frames, sent when the high mark is crossed",
+    "PFC in RoCE networks, where losing packets is avoided"
+   ],
+   "myth": "\"Lost packets are the cable's fault\" → a damaged cable gives checksum errors. \"Missed\" packets arrived intact, but the machine had no room to take them.",
+   "further": [
+    "Intel, \"82599 10 GbE Controller Datasheet\", chapter on the receive packet buffer",
+    "Linux kernel documentation, \"Interface statistics\"",
+    "Gettys & Nichols, \"Bufferbloat: Dark Buffers in the Internet\" (2011)"
+   ]
   },
   {
    "id": "sr-iov",
    "family": "controller",
    "name": "Virtual cards",
-   "line": "This card is being written.",
+   "line": "One network card that presents itself as several, so each virtual machine has its own and receives its packets with no go-between.",
    "what": [
-    "This card is being written."
+    "Normally a virtual machine never sees the real card. The hypervisor shows it a fake one, receives packets on its behalf and passes them on, which costs processor time for every packet. SR-IOV, an extension of PCI Express, removes that detour: the card itself declares several copies of itself.",
+    "The main copy, called the PF, stays with the host system and is in charge of everything. The others, the VFs, are stripped down: each has its own address on PCI Express, a few queues, its interrupts and its register area, but cannot configure the port. A small switch inside the chip hands out frames by MAC address and VLAN, even between two virtual machines on the same server, without going out on the cable.",
+    "The virtual machine drives its VF directly, and the card writes straight into its memory. The processor's IOMMU makes this safe: it translates every address a VF uses and refuses any access outside its machine's memory. The host keeps control of each one's MAC address, VLAN and rate."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our server receives the packet through the PF. If a virtual machine were doing the download, the filter would have picked its VF, and the card would have placed the packet in that machine's memory.",
+   "avoid": "A virtual machine tied to a real card is hard to move to another server. Its packets bypass the host's software firewall and switch. VFs, queues and interrupts are limited in number and shared among all.",
+   "inside": [
+    "PF: the main copy, run by the host",
+    "VFs: the stripped-down copies, one per virtual machine",
+    "Switch inside the chip",
+    "Queues, registers and interrupts of each VF",
+    "Processor IOMMU, which keeps memory separate"
+   ],
+   "numbers": [
+    {
+     "k": "VFs per card or per port",
+     "v": "64 per port on an Intel 82599, 256 per card on an E810"
+    },
+    {
+     "k": "Queues per VF",
+     "v": "often ≈ 1 to 16"
+    },
+    {
+     "k": "Year of the standard",
+     "v": "2007 (PCI-SIG, version 1.0)"
+    }
+   ],
+   "links": [
+    "mac-filter",
+    "pcie-link",
+    "dma-engine",
+    "msi-x",
+    "driver",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:mmu-tlb",
+    "hardware:nic"
+   ],
+   "layers": [
+    "architecture",
+    "os",
+    "security"
+   ],
+   "examples": [
+    "Linux `sriov_numvfs` file: how many VFs to create",
+    "KVM and VFIO, to give a VF to a virtual machine",
+    "AWS \"Enhanced Networking\", built on SR-IOV",
+    "Azure \"Accelerated Networking\", built on SR-IOV"
+   ],
+   "myth": "\"A virtual card is always simulated by software\" → a VF is a real slice of the chip, with its own queues and registers. The virtual machine talks to it without going through the hypervisor.",
+   "further": [
+    "PCI-SIG, \"Single Root I/O Virtualization and Sharing Specification\"",
+    "Dong et al., \"High Performance Network Virtualization with SR-IOV\" (2010)",
+    "Linux kernel documentation, \"PCI Express I/O Virtualization Howto\""
+   ]
   },
   {
    "id": "pcie-link",
    "family": "host",
    "name": "PCI Express link",
-   "line": "This card is being written.",
+   "line": "The fast link between the card and the processor: eight copper lanes, each open in both directions, on which everything travels as packets too.",
    "what": [
-    "This card is being written."
+    "PCI Express connects the card directly to the processor, or to a switch, and shares its wires with no other device. Each lane has two pairs of wires, one per direction. In PCIe 4.0 a lane carries 16 billion bits per second; eight lanes give about 15.8 GB/s each way, at the same time. At start-up the two ends negotiate the speed and the number of lanes.",
+    "Exchanges are made of small packets, TLPs. A memory write holds the address then the data, up to a maximum size set at start-up, often 256 or 512 bytes. It is said to be posted: the card sends it and waits for no answer. A read takes a round trip, a question then an answer holding the data. Receiving is therefore mostly a matter of writes.",
+    "Beneath the TLPs, a link layer gives each one a number and a 32-bit CRC. A damaged packet is sent again automatically, without the driver having to step in. Credits prevent overflow: the sender only sends what the receiver has said it can store. Finally, an ordering rule guarantees that two ordinary posted writes arrive in the order they were sent."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The 1,514 bytes of our packet leave as 3 to 12 TLPs depending on the maximum size, in ≈ 0.1 µs. The report follows and cannot overtake them.",
+   "avoid": "A ×8 card in a slot wired ×4, or one that has fallen back to generation 3 after a bad contact, silently runs at half speed. Headers eat ≈ 5 to 15% of the bandwidth, more with small packets. A read started by the card costs several hundred nanoseconds of waiting.",
+   "inside": [
+    "Eight lanes, two wire pairs each",
+    "Physical layer: serial, equalisation, 128b/130b coding",
+    "Link layer: numbers, CRC, resending",
+    "Transaction layer: TLPs and credits",
+    "Card registers, visible as memory addresses"
+   ],
+   "numbers": [
+    {
+     "k": "×8 bandwidth each way",
+     "v": "≈ 7.9 GB/s (3.0), ≈ 15.8 (4.0), ≈ 31.5 (5.0)"
+    },
+    {
+     "k": "Needed by two 25 GbE ports",
+     "v": "≈ 6.25 GB/s each way"
+    },
+    {
+     "k": "Wrapping of a write TLP",
+     "v": "≈ 24 bytes, or ≈ 9% of the link for 256 bytes of data"
+    },
+    {
+     "k": "Read from RAM by a card",
+     "v": "≈ 0.5 to 1 µs round trip"
+    }
+   ],
+   "links": [
+    "edge-connector",
+    "dma-engine",
+    "doorbell",
+    "msi-x",
+    "serdes"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/ssd:pcie-link",
+    "hardware/motherboard:tlp",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 Lx and Intel E810-XXVDA2: two 25 GbE ports on PCIe 4.0 ×8",
+    "Cards with two 100 GbE ports on PCIe 3.0 ×16: ≈ 15.8 GB/s for a need of 25, so both ports cannot be full together",
+    "`lspci -vv`: the \"LnkCap\" and \"LnkSta\" lines, possible and obtained",
+    "`MaxPayload` in the same output: the maximum size of a TLP"
+   ],
+   "myth": "\"PCI Express carries the bytes as they are\" → it has packets of its own, with addresses, numbers, CRCs and resending. It is a small network inside the server.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\"",
+    "Neugebauer et al., \"Understanding PCIe performance for end host networking\" (2018)",
+    "MindShare, \"PCI Express Technology\""
+   ]
   },
   {
    "id": "dma-engine",
    "family": "host",
    "name": "DMA engine",
-   "line": "This card is being written.",
+   "line": "The circuit that writes packets into the server's memory by itself, while the processor gets on with something else.",
    "what": [
-    "This card is being written."
+    "Without DMA, a core would have to read every byte from the card and then write it to RAM. The DMA engine turns the roles around: the driver says once where packets should go, and the card writes to those addresses by itself. There is one for each direction, shared among all the queues.",
+    "To receive, it works in three stages. First it reads descriptors ahead of time, in batches, and keeps them in a small store on the chip: fetching them at the last moment would cost a round trip of several hundred nanoseconds. Next it takes the packet at the head of the on-chip buffer, cuts it to the maximum PCI Express packet size and sends it as a series of writes. Last, it writes the report into the descriptor.",
+    "These writes go through the processor's PCI Express controller, which informs the caches, so no core will read a stale version. On Intel, a feature called DDIO places them directly in part of the L3 cache; recent AMD EPYC processors have a comparable mechanism, which the card and driver must support. When the IOMMU is on, it translates and checks every address."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The engine takes the next descriptor, reads the address of a 2 KiB buffer and writes our 1,514 bytes there in ≈ 0.1 µs. No core has yet run a single instruction for this packet.",
+   "avoid": "A card that writes to memory is powerful, and so dangerous: misconfigured or malicious, it can touch any page if the IOMMU is off. When on, the IOMMU adds a cost whenever its translations are not cached. And if the card hangs off the other processor of a two-socket server, every access takes a detour.",
+   "inside": [
+    "Store of descriptors read ahead",
+    "Arbiter between queues and ports",
+    "Cutting into PCI Express writes",
+    "Tracking of reads awaiting an answer",
+    "Writing of the report"
+   ],
+   "numbers": [
+    {
+     "k": "Writing 1,514 bytes over PCIe 4.0 ×8",
+     "v": "≈ 0.1 µs"
+    },
+    {
+     "k": "Round trip of a read from RAM",
+     "v": "≈ 0.5 to 1 µs"
+    },
+    {
+     "k": "Detour through the other processor",
+     "v": "≈ 0.1 µs more per access"
+    },
+    {
+     "k": "Translation missing from the IOMMU cache",
+     "v": "≈ 0.3 µs more (2018 measurements)"
+    }
+   ],
+   "links": [
+    "descriptor",
+    "rx-ring",
+    "packet-buffers",
+    "pcie-link",
+    "rx-fifo",
+    "rdma"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware/ssd:dma",
+    "hardware/cpu:l3"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Intel DDIO, on Xeon since 2012: writes straight into the L3",
+    "AMD SDCI, on EPYC 9005",
+    "Linux DMA API: `dma_map_page`, `dma_alloc_coherent`",
+    "Intel VT-d and AMD-Vi: the IOMMUs that check these accesses"
+   ],
+   "myth": "\"The processor copies packets from the card\" → the card writes to RAM. The first core to touch those bytes finds them already in memory, or in cache.",
+   "further": [
+    "Linux kernel documentation, \"Dynamic DMA mapping Guide\"",
+    "Neugebauer et al., \"Understanding PCIe performance for end host networking\" (2018)",
+    "Farshin et al., \"Reexamining Direct Cache Access to Optimize I/O Intensive Applications for Multi-hundred-gigabit Networks\" (2020)"
+   ]
   },
   {
    "id": "rx-ring",
    "family": "host",
    "name": "Receive ring",
-   "line": "This card is being written.",
+   "line": "An array in memory, walked in a loop, where the kernel offers empty places and the card hands back packets.",
    "what": [
-    "This card is being written."
+    "The ring is a plain array of descriptors, contiguous in RAM. After the last place you go back to the first, hence the name. Each receive queue has its own, set up by the driver when the card is switched on, and only one core looks after it at a time, which avoids locks.",
+    "Two positions are enough to run it. The card moves its own forward each time it fills a place. The kernel moves the other each time it adds empty buffers, and tells the card by writing to a register. Between the two lie the places the card may still use. One place is often left unused, to tell an empty ring from a full one.",
+    "To find out what has arrived, the kernel does not question the card: a read across PCI Express would take close to a microsecond. It looks at the next descriptor in RAM, and if the done bit is set, the packet is there. Some cards split the two roles: one ring for empty buffers, another for reports."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet takes one of the 1,024 places. The kernel finds it without searching: it is the one after the last it dealt with.",
+   "avoid": "Too short, and the ring overflows as soon as the core is busy elsewhere. Too long, and it scatters packets over megabytes that fall out of cache, and lets a backlog build up. One ring per queue multiplies the memory: 32 queues of 2 MiB take 64.",
+   "inside": [
+    "Array of descriptors, contiguous in RAM",
+    "The card's position",
+    "The kernel's position, announced through a register",
+    "Driver table: the buffer behind each place",
+    "Second ring for reports, on some cards"
+   ],
+   "numbers": [
+    {
+     "k": "Default places on Linux",
+     "v": "≈ 256 to 2,048 depending on the driver (512 for `ixgbe`, 2,048 for `ice`)"
+    },
+    {
+     "k": "Maximum",
+     "v": "≈ 4,096 to 8,192 places on many cards"
+    },
+    {
+     "k": "Time covered by 1,024 places at 25 Gbit/s",
+     "v": "≈ 0.5 ms with 1,518-byte frames, ≈ 28 µs with 64-byte ones"
+    },
+    {
+     "k": "Memory for the descriptors",
+     "v": "16 to 32 KiB for 1,024 places"
+    }
+   ],
+   "links": [
+    "descriptor",
+    "packet-buffers",
+    "doorbell",
+    "dma-engine",
+    "driver",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:queues",
+    "hardware:ram",
+    "system-architecture:backpressure"
+   ],
+   "layers": [
+    "memory",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -g eth0`: current and maximum sizes",
+    "`ethtool -G eth0 rx 4096`: enlarge the ring",
+    "NVIDIA `mlx5`: separate queues for buffers and for reports",
+    "AF_XDP: rings of the same kind, shared with a program"
+   ],
+   "myth": "\"A bigger ring makes the network faster\" → it copes better with bursts, and that is all. If the kernel empties more slowly than the card fills, a large ring just overflows later.",
+   "further": [
+    "Corbet, Rubini & Kroah-Hartman, \"Linux Device Drivers\", chapters on DMA and network drivers",
+    "Intel, \"82599 10 GbE Controller Datasheet\", chapter on the receive queue",
+    "Linux kernel documentation, \"AF_XDP\""
+   ]
   },
   {
    "id": "descriptor",
    "family": "host",
    "name": "Descriptor",
-   "line": "This card is being written.",
+   "line": "A record of a few bytes in memory: the kernel writes where to put a packet, and the card answers with what it put there.",
    "what": [
-    "This card is being written."
+    "A descriptor is used twice. On the way out, the driver writes in it the 64-bit address of an empty buffer, in the form the card must use. On the way back, many cards write a report in the same spot: packet length, type recognised, 32-bit hash, checksum results, VLAN tag, sometimes the time of arrival. That overwrites the address, so the driver keeps a copy in a table of its own.",
+    "A done bit, written DD at Intel, signals that the report is valid. The kernel reads this bit first, then places a memory barrier so that the processor does not read the other fields early. For its part, the card writes the report only after the data, and PCI Express keeps that order.",
+    "The small size matters. A 64-byte cache line holds two to four descriptors, so the card can write several at once and the core can read several for one memory access. Other cards, such as ConnectX, write 64-byte reports in a separate ring and flip an ownership bit on each lap, which saves having to clear them."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Before the packet, the descriptor held the address of a 2 KiB buffer. Afterwards it says: 1,514 bytes, IPv4 and TCP, checksums correct, this hash, done.",
+   "avoid": "Reading the fields without a memory barrier causes a rare bug that is almost impossible to reproduce on some processors. The format changes from one maker to the next, sometimes from one generation to the next, and handling it is a good part of a driver's job. At high packet counts, these small writes weigh on the PCI Express link.",
+   "inside": [
+    "Buffer address (way out)",
+    "Packet length and type (way back)",
+    "32-bit hash",
+    "Checksum verdict and errors",
+    "VLAN tag, timestamp",
+    "Done bit"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "16 bytes (Intel 82599), 32 (Intel E810), 64 for a ConnectX report"
+    },
+    {
+     "k": "Descriptors per cache line",
+     "v": "2 to 4, at 16 or 32 bytes"
+    },
+    {
+     "k": "Weight next to our packet",
+     "v": "≈ 1 to 2% of the bytes written, at 16 or 32 bytes"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "packet-buffers",
+    "dma-engine",
+    "checksum-offload",
+    "rss",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:queues",
+    "hardware/cpu:coherence"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "`ixgbe` driver: `union ixgbe_adv_rx_desc`, 16 bytes, one format out, another back",
+    "`ice` driver: `union ice_32b_rx_flex_desc`, 32 bytes, adjustable content",
+    "NVIDIA `mlx5`: `struct mlx5_cqe64`, 64 bytes",
+    "virtio-net: descriptors of the same kind between a virtual machine and its host"
+   ],
+   "myth": "\"The descriptor contains the packet\" → it only holds the packet's address, then its description. The packet is elsewhere, in its buffer.",
+   "further": [
+    "Linux kernel source, `drivers/net/ethernet/intel/ice/ice_lan_tx_rx.h`",
+    "Linux kernel documentation, \"Linux kernel memory barriers\"",
+    "OASIS, VIRTIO specification"
+   ]
   },
   {
    "id": "packet-buffers",
    "family": "host",
    "name": "Packet buffers",
-   "line": "This card is being written.",
+   "line": "The slots of RAM set aside in advance where the card drops packets, and which the kernel then recycles.",
    "what": [
-    "This card is being written."
+    "A packet needs a place before it arrives. So the driver reserves memory pages, often 4 KiB, and splits each into two 2 KiB buffers: enough for a normal frame and some margins. In front, 64 to 256 free bytes will allow a header to be added without moving anything. Behind, about 300 bytes will hold a small kernel structure.",
+    "Each page has to be opened to the card: the kernel gets an address for it that the card can use and, if the IOMMU is on, records the permission there. Asking for a page, opening it to the card, closing it and giving it back would cost too much at two million packets per second. Linux's `page_pool` therefore keeps a reserve of pages already opened, per queue, and puts them back to work as soon as their last user is done.",
+    "The buffer outlives its time in the ring. The kernel puts another in its place straight away and keeps this one until the program has read the data. Many drivers copy only the headers into a small separate area and leave the content where the card put it. A 9,000-byte frame spreads over several buffers or needs larger pages."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 1,514 bytes fit in one 2 KiB buffer and will not move again until the program's `recv`. The headers will be set aside by moving pointers.",
+   "avoid": "A program that reads slowly holds on to its buffers, and the reserve has to ask for new pages. A 64-byte packet takes up 2 KiB just like a large one, so real memory use goes well beyond the useful data. Reserved on the wrong processor of a two-socket server, buffers slow down every access.",
+   "inside": [
+    "Front margin, for adding headers",
+    "Area where the card writes the frame",
+    "Rear margin, for a kernel structure",
+    "Address the card can use",
+    "Count of the page's users",
+    "Reserve of pages per queue (`page_pool`)"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a buffer",
+     "v": "≈ 2 KiB for a normal frame, 4 KiB with some drivers"
+    },
+    {
+     "k": "Total for 1,024 places",
+     "v": "2 MiB per queue"
+    },
+    {
+     "k": "Front margin",
+     "v": "64 bytes, 256 with XDP, which then needs a larger buffer"
+    },
+    {
+     "k": "Share filled by our frame",
+     "v": "≈ 74% of the 2 KiB"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "descriptor",
+    "dma-engine",
+    "sk-buff",
+    "driver",
+    "socket-buffer"
+   ],
+   "xref": [
+    "hardware:ram",
+    "hardware/cpu:l3",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "memory",
+    "os"
+   ],
+   "examples": [
+    "Linux `page_pool`, used by `mlx5` and `bnxt`",
+    "`ixgbe` driver: a 4 KiB page split into two 2 KiB buffers",
+    "`r8169` driver (Realtek): 256 buffers of 16 KiB",
+    "DPDK `mbuf` pools, in huge pages"
+   ],
+   "myth": "\"The kernel allocates memory when a packet arrives\" → the place already exists. A packet that finds no free buffer waits a moment in the chip, then is lost.",
+   "further": [
+    "Linux kernel documentation, \"Page Pool API\"",
+    "Linux kernel documentation, \"Dynamic DMA mapping Guide\"",
+    "DPDK documentation, \"Mbuf Library\""
+   ]
   },
   {
    "id": "doorbell",
    "family": "host",
    "name": "Tail register",
-   "line": "This card is being written.",
+   "line": "A slot on the card where the kernel writes a number to say \"you may go this far in the ring\".",
    "what": [
-    "This card is being written."
+    "The receive ring has two markers. The head moves when the card uses up a descriptor; the tail moves when the driver supplies fresh empty buffers. The tail register, often called a doorbell, holds that second number. Between the two, descriptors belong to the card; beyond them, they belong to the kernel.",
+    "The register sits in the chip, but it has an address like any RAM location: at boot the card was given a range of addresses, and the driver writes there with an ordinary store instruction. The write crosses PCI Express without waiting for a reply, so the core moves on quickly. A memory barrier comes first and guarantees that the descriptors are already visible in RAM: without it, the card could read a stale buffer address.",
+    "Each write still costs a PCIe packet and an uncached access. Drivers therefore batch: they fill a group of descriptors, then ring once. Some cards go further: the driver keeps the receive counter in RAM and the card fetches it by DMA. Transmission uses the same mechanism the other way round: there, the doorbell announces packets to send."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Long before our packet arrived, the driver filled descriptors and wrote the new tail number. That write is what gave the card the right to use the buffer where the 1,514 bytes will land.",
+   "avoid": "If the kernel falls behind and stops moving the tail, the head catches up with it: the card has no buffer left, its on-chip buffer fills, then it drops packets. Reading a card register is much slower than writing one, because the core waits for the round trip; drivers avoid doing it while receiving.",
+   "inside": [
+    "One tail register per queue",
+    "A range of card addresses visible to the processor",
+    "The head, moved by the card",
+    "The memory barrier placed before the write",
+    "The batch of descriptors announced in one go"
+   ],
+   "numbers": [
+    {
+     "k": "Register size",
+     "v": "32 bits"
+    },
+    {
+     "k": "Batch announced at once",
+     "v": "≈ 16 to 64 descriptors, depending on the driver"
+    },
+    {
+     "k": "Reading a register over PCIe",
+     "v": "≈ 0.5 to 1 µs of waiting for the core"
+    },
+    {
+     "k": "Ring drained without a refill",
+     "v": "≈ 0.5 ms: 1,024 frames of 1,518 bytes at 25 Gbit/s"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "descriptor",
+    "driver",
+    "pcie-link",
+    "dma-engine",
+    "napi"
+   ],
+   "xref": [
+    "hardware/ssd:doorbell",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Linux `ice` driver (Intel E810): refills in batches of at least 16 descriptors",
+    "`igb` driver (Intel, 1 Gbit/s): one tail register per receive queue",
+    "NVIDIA ConnectX (`mlx5`): receive counter kept in RAM, on-card doorbell for sending",
+    "NVMe: the same principle for the queues of an SSD"
+   ],
+   "further": [
+    "Linux kernel documentation, \"Linux kernel memory barriers\"",
+    "Intel Ethernet Controller E810 datasheet, receive queue chapter",
+    "Corbet, Rubini and Kroah-Hartman, \"Linux Device Drivers\", 3rd edition"
+   ]
   },
   {
    "id": "msi-x",
    "family": "host",
    "name": "MSI-X interrupt",
-   "line": "This card is being written.",
+   "line": "A signal the card sends to one chosen processor core by writing a value to a special address.",
    "what": [
-    "This card is being written."
+    "Older cards alerted the processor over an electrical wire, often shared between several devices: at each alert, the kernel had to ask every one of them whether it was the source. With MSI-X the wire is gone. The interrupt is a small 32-bit PCI Express write to a reserved address, which the hardware turns into an interrupt for a core.",
+    "The card holds a table. Each entry takes 16 bytes: a 64-bit address, a 32-bit value and a control word with one bit that masks the entry. On an x86 processor, the address designates the target core and the value carries the interrupt number. The kernel fills in the table when the driver loads, usually with one entry per receive queue, plus one or two for card events such as a lost link.",
+    "This split spreads the work: queue 5 wakes core 5, queue 6 wakes core 6, with no common register to consult. And because the interrupt is a PCIe write of the same kind as the data, it cannot overtake the data either: by the time the core wakes, the packet and its report are already in place."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "With the packet and its report in memory, the card reads the entry tied to the queue and writes the value to the given address. The core bound to that queue suspends what it was doing and enters the driver's handler.",
+   "avoid": "Interrupting a core costs it on the order of a microsecond, between saving its state and disturbing its caches. On a machine with several processors, an interrupt sent to the wrong side makes every access to the packet cross the link between chips. The irqbalance service may move interrupts around, sometimes undoing a manual setting.",
+   "inside": [
+    "The vector table, in the chip",
+    "The address, which designates a core",
+    "The value, which carries the interrupt number",
+    "The mask bit of each entry",
+    "The interrupt controller of the target core"
+   ],
+   "numbers": [
+    {
+     "k": "Vectors per PCIe function",
+     "v": "up to 2,048 in the standard, against 32 for MSI"
+    },
+    {
+     "k": "One table entry",
+     "v": "16 bytes"
+    },
+    {
+     "k": "From the write to the handler",
+     "v": "≈ 1 to a few µs, more if the core is in deep sleep"
+    }
+   ],
+   "links": [
+    "interrupt-moderation",
+    "napi",
+    "rss",
+    "pcie-link",
+    "driver",
+    "sr-iov"
+   ],
+   "xref": [
+    "hardware:interrupt-controller",
+    "hardware/cpu:core"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`/proc/interrupts` on Linux: one row per vector, one column per core",
+    "`/proc/irq/<n>/smp_affinity_list`: choosing the target core",
+    "Intel E810 and NVIDIA ConnectX: one vector per queue",
+    "NVMe SSDs: one interrupt per queue, on the same principle"
+   ],
+   "further": [
+    "Linux kernel documentation, \"The MSI Driver Guide HOWTO\"",
+    "PCI Express Base Specification, chapter on MSI and MSI-X interrupts",
+    "Linux kernel documentation, \"Scaling in the Linux Networking Stack\""
+   ]
   },
   {
    "id": "interrupt-moderation",
    "family": "host",
    "name": "Interrupt moderation",
-   "line": "This card is being written.",
+   "line": "The setting that makes the card wait a brief moment so that one interrupt announces several packets.",
    "what": [
-    "This card is being written."
+    "At full speed, a 25 GbE port receives about two million 1,518-byte frames per second. One interrupt for each would keep a core almost fully busy just stopping and resuming. So the card spaces out its alerts: each queue has a timer, and until it expires, packets dropped into RAM wait quietly.",
+    "Two thresholds usually work together: a delay and a packet count. Whichever is reached first fires the interrupt. The delay can be set by hand or adapt by itself: the driver looks at how many packets and bytes came in on the last pass, then shortens the wait for sparse traffic and lengthens it for a heavy stream. Linux provides a shared library for this calculation, and some drivers have their own.",
+    "Moderation mostly affects the first alert of a burst. Once NAPI is busy emptying the ring, interrupts for that queue are off and the timer plays no further part."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet is already in RAM, but the card says nothing yet. At two million packets per second, a 50 µs wait lets about a hundred of them in: a single interrupt announces them all.",
+   "avoid": "The delay adds to latency: for a lone request, waiting 50 µs can cost more than the whole trip through the card. For very short exchanges it is reduced or removed, at the price of more processor time. Set too long, it can let the ring fill up: 1,024 slots go in half a millisecond at 25 Gbit/s with large frames, and much faster with small ones.",
+   "inside": [
+    "One timer per queue",
+    "A packet-count threshold, on some cards",
+    "The adaptive mode, computed by the driver or the card",
+    "The `rx-usecs` and `rx-frames` settings",
+    "The link with NAPI, which turns the alert off and on"
+   ],
+   "numbers": [
+    {
+     "k": "Usual delay",
+     "v": "≈ 0 to 100 µs, depending on traffic and driver"
+    },
+    {
+     "k": "Resulting rate",
+     "v": "≈ 10,000 to 100,000 interrupts per second per queue"
+    },
+    {
+     "k": "Packets announced at once at 25 Gbit/s",
+     "v": "≈ 40 to 100 for a 20 to 50 µs wait"
+    },
+    {
+     "k": "Without moderation, large frames",
+     "v": "≈ 2 million alerts per second"
+    }
+   ],
+   "links": [
+    "msi-x",
+    "napi",
+    "packet-rate",
+    "rx-ring",
+    "driver"
+   ],
+   "xref": [
+    "hardware:interrupt-controller",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`ethtool -c eth0` shows the settings, `ethtool -C eth0 rx-usecs 20` changes them",
+    "Intel E810 (`ice`): adaptive mode on by default",
+    "NVIDIA ConnectX (`mlx5`): uses the kernel's shared adaptive library",
+    "`sar -I` or `/proc/interrupts` to count interrupts"
+   ],
+   "myth": "\"Less waiting always makes the network faster\" → the latency of a lone packet drops, but at high rates the core spends its time being interrupted and total throughput can fall.",
+   "further": [
+    "Linux kernel documentation, \"Net DIM - Generic Network Dynamic Interrupt Moderation\"",
+    "`ethtool(8)` manual page, coalescing options",
+    "Mogul and Ramakrishnan, \"Eliminating Receive Livelock in an Interrupt-Driven Kernel\""
+   ]
   },
   {
    "id": "driver",
    "family": "kernel",
    "name": "Driver",
-   "line": "This card is being written.",
+   "line": "The part of the kernel that knows this exact model of card and how to talk to it.",
    "what": [
-    "This card is being written."
+    "Each family of cards has its own registers, descriptor format and commands. The driver translates all of that into one interface shared by every network card in Linux, `net_device`. Thanks to it, the TCP/IP stack has no idea whether the packet came from a 1 or a 400 Gbit/s card.",
+    "At boot, the kernel reads the card's PCI identifier and loads the module that claims it. The driver then gains access to the registers, talks to the firmware, allocates the rings and buffers, asks for MSI-X vectors, and creates an interface such as `eth0`. When the interface is brought up, it fills the rings and lets the card receive.",
+    "From then on, most of its work sits in two functions. The interrupt handler, kept very short, schedules a NAPI round. The poll function reads the completed descriptors, builds an `sk_buff` for each packet, hands it to the kernel and refills the ring. A pool of reusable pages avoids requesting memory and declaring a new address to the card for every packet."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The driver prepared the buffer our packet landed in. During the round, it reads the card's report (length, hash, checksums verified), copies those facts into the packet's record, then puts an empty buffer back into the ring.",
+   "avoid": "It runs with full kernel privileges: one bug can hang the whole machine. A driver and a firmware from distant versions produce failures that are hard to read. Default settings (ring size, number of queues) suit average use, not necessarily a saturated server.",
+   "inside": [
+    "The list of PCI identifiers it recognises",
+    "Register and firmware initialisation",
+    "The rings and the page pool",
+    "The interrupt handler",
+    "The NAPI poll function",
+    "The settings exposed to `ethtool`"
+   ],
+   "numbers": [
+    {
+     "k": "Queues created",
+     "v": "≈ one per core, within the card's limit"
+    },
+    {
+     "k": "Slots per ring",
+     "v": "≈ 256 to 2,048 by default, often up to 4,096 or 8,192"
+    },
+    {
+     "k": "Buffer per packet (1,518-byte frame)",
+     "v": "≈ 2 KiB"
+    }
+   ],
+   "links": [
+    "napi",
+    "rx-ring",
+    "packet-buffers",
+    "doorbell",
+    "msi-x",
+    "nic-firmware"
+   ],
+   "xref": [
+    "hardware:nic",
+    "architecture:abstraction"
+   ],
+   "layers": [
+    "os",
+    "firmware"
+   ],
+   "examples": [
+    "`ice`: Intel E800 series, 10 to 200 Gbit/s",
+    "`mlx5_core`: recent NVIDIA ConnectX cards",
+    "`bnxt_en`: Broadcom NetXtreme-C and NetXtreme-E",
+    "`r8169`: Realtek chips in desktop PCs",
+    "`ethtool -i eth0`: driver name and firmware version"
+   ],
+   "further": [
+    "Corbet, Rubini and Kroah-Hartman, \"Linux Device Drivers\", 3rd edition, network drivers chapter",
+    "Linux kernel documentation, \"Page Pool API\"",
+    "Linux source code, `drivers/net/ethernet` directory"
+   ]
   },
   {
    "id": "napi",
    "family": "kernel",
    "name": "NAPI",
-   "line": "This card is being written.",
+   "line": "Linux's way of receiving: an interrupt raises the alarm, then the kernel empties the ring in rounds.",
    "what": [
-    "This card is being written."
+    "Two simple ways of receiving each fail at one end. One interrupt per packet reacts fast but smothers the processor under load. Checking the card constantly handles the load but wastes a core when nothing is coming in. NAPI switches between the two depending on traffic.",
+    "At rest, the queue's interrupt is on. When it fires, the handler turns it off and puts the queue on the core's list. Right after, in a context called a softirq, the kernel calls the driver's poll function with a budget, usually 64 packets. If the driver handles fewer, the ring is empty: it leaves the list and turns the interrupt back on. If it used up its budget, the queue stays listed and another pass follows.",
+    "A second budget covers all the queues of the core, in packets and in time. Once it is exceeded, the rest goes to a kernel process, `ksoftirqd`, which the scheduler runs in competition with programs. That way, a flood of packets cannot take over the core without limit."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The interrupt announces our packet among a hundred or so others. A first pass takes 64 of them, a second the rest. Ours gets its record during one of the two, then moves on to merging.",
+   "avoid": "When `ksoftirqd` takes over on a busy core, latency becomes uneven. If a single connection fills one queue, a single core does the rounds, even with the others idle. The `time_squeeze` counter reports rounds stopped for lack of budget; on its own it does not mean packets were lost.",
+   "inside": [
+    "The list of queues to visit, one per core",
+    "The driver's poll function",
+    "The per-queue budget and the overall budget",
+    "The receive softirq",
+    "The `ksoftirqd` process",
+    "Turning the interrupt back on"
+   ],
+   "numbers": [
+    {
+     "k": "Budget per queue",
+     "v": "≈ 64 packets per pass"
+    },
+    {
+     "k": "Overall budget",
+     "v": "≈ 300 packets or a few ms, Linux defaults"
+    },
+    {
+     "k": "64 large frames at 25 Gbit/s",
+     "v": "≈ 31 µs of traffic"
+    }
+   ],
+   "links": [
+    "msi-x",
+    "interrupt-moderation",
+    "driver",
+    "rx-ring",
+    "gro",
+    "sk-buff"
+   ],
+   "xref": [
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "`/proc/net/softnet_stat`: packets processed, dropped and rounds cut short, per core",
+    "The `net.core.netdev_budget` setting",
+    "NAPI in a dedicated thread (Linux 5.12 and later), to place it on a chosen core",
+    "Active polling from the program with the `SO_BUSY_POLL` socket option"
+   ],
+   "myth": "\"NAPI gets rid of interrupts\" → it only turns them off while the ring is being emptied; on a quiet network, every packet may still trigger one.",
+   "further": [
+    "Linux kernel documentation, \"NAPI\"",
+    "Salim, Olsson and Kuznetsov, \"Beyond Softnet\", 2001",
+    "Mogul and Ramakrishnan, \"Eliminating Receive Livelock in an Interrupt-Driven Kernel\""
+   ]
   },
   {
    "id": "sk-buff",
    "family": "kernel",
    "name": "sk_buff",
-   "line": "This card is being written.",
+   "line": "The record Linux attaches to each packet: where its bytes are, where it came from, where each header begins.",
    "what": [
-    "This card is being written."
+    "A packet passes through dozens of kernel functions. Rather than copying its bytes at every level, Linux passes around a structure, the `sk_buff`, that points to them. It records the incoming card, the length, the protocol, the hash computed by the card, the checksum status and the position of each header.",
+    "Four pointers mark out the main area: `head` and `end` are the edges of the buffer, `data` and `tail` the edges of the useful bytes. Removing a header means moving `data` forward; adding one, when sending, means moving it back into space left free in front. Large contents can also stay in other memory pages: a small table at the end of the buffer, `skb_shared_info`, lists them.",
+    "A reference count lets several parts of the kernel hold on to the same content. A clone, made for a `tcpdump` capture for instance, duplicates the record but shares the bytes. Records come from a specialised allocator and a small per-core reserve, since millions may be needed each second."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet's record first points to the 1,514 bytes dropped off by the card. `data` moves forward 14 bytes to pass Ethernet, 20 for IP, then 32 for TCP: that leaves 1,448 bytes of file, which have not moved.",
+   "avoid": "At very high rates, allocating, filling and freeing this record weighs as much as reading the header; it is one of the reasons for XDP, which acts before the record exists. And \"no copy\" has exceptions: many drivers copy headers or very small packets into a short buffer, which costs less than managing a whole page.",
+   "inside": [
+    "The `head`, `data`, `tail` and `end` pointers",
+    "The positions of the Ethernet, IP and TCP headers",
+    "The incoming card and the hash",
+    "The checksum status",
+    "The fragment table, `skb_shared_info`",
+    "The reference count"
+   ],
+   "numbers": [
+    {
+     "k": "Size of the record",
+     "v": "≈ 230 to 256 bytes on 64-bit, or 4 cache lines"
+    },
+    {
+     "k": "Fragment table",
+     "v": "≈ 320 bytes at the end of the buffer"
+    },
+    {
+     "k": "Fragments per record",
+     "v": "≈ 17 by default; beyond that, another record is chained on"
+    }
+   ],
+   "links": [
+    "packet-buffers",
+    "driver",
+    "gro",
+    "tcp-ip",
+    "socket-buffer",
+    "descriptor"
+   ],
+   "xref": [
+    "hardware/cpu:l1",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "memory"
+   ],
+   "examples": [
+    "`struct sk_buff`, in `include/linux/skbuff.h`",
+    "`pahole -C sk_buff`: prints the structure of the installed kernel",
+    "`dropwatch` and the `kfree_skb` tracepoint: where packets are dropped",
+    "`mbuf`: FreeBSD's equivalent structure"
+   ],
+   "further": [
+    "Linux kernel documentation, \"struct sk_buff\"",
+    "Christian Benvenuti, \"Understanding Linux Network Internals\"",
+    "Linux source code, `net/core/skbuff.c`"
+   ]
   },
   {
    "id": "gro",
    "family": "kernel",
    "name": "Packet merging",
-   "line": "This card is being written.",
+   "line": "The kernel glues neighbouring packets of one connection together so the rest of the path is paid for only once.",
    "what": [
-    "This card is being written."
+    "Going through IP, the firewall and TCP takes about as long for 1,448 bytes as for 64 KiB: headers are examined, contents are not. GRO, which runs during the NAPI round, takes advantage of this. It holds a few packets back and compares each newcomer with those of the same connection.",
+    "To be merged, a packet must follow the previous one exactly: same addresses and ports, the expected sequence number, identical TCP options, timestamp included. The hash supplied by the card speeds up the search. The kernel then strips the newcomer's headers and hooks its bytes onto the first record as one more fragment, without copying them. The length in the IP header is corrected to describe the whole.",
+    "The big packet moves up as soon as something breaks the run: a gap, a shorter packet, a particular TCP flag, the maximum size or the end of the round. Some cards can do this work in the chip, in the format GRO expects. Sending has the reverse operation: the kernel prepares one big packet and the card slices it."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 1,448-byte packet follows the one before it in the download: its bytes are hooked onto the same record. Up to 45 packets fit in 64 KiB, and TCP will see only one.",
+   "avoid": "The gain depends on the mix: if hundreds of connections are interleaved in one queue, every run is short. Small isolated messages gain nothing either. A machine that routes packets must be able to slice them back exactly as they were, which GRO allows; the older LRO method lost header information and is a poor fit for that.",
+   "inside": [
+    "The runs on hold, sorted by hash",
+    "The header comparison",
+    "Hooking fragments onto a single record",
+    "The rules that end a run",
+    "The variant carried out by the card"
+   ],
+   "numbers": [
+    {
+     "k": "Classic maximum size",
+     "v": "≈ 64 KiB, or 45 packets of 1,448 bytes"
+    },
+    {
+     "k": "Time for 45 frames to arrive at 25 Gbit/s",
+     "v": "≈ 22 µs"
+    },
+    {
+     "k": "Trips through TCP/IP at 25 Gbit/s",
+     "v": "≈ 2 million per second without GRO, ≈ 45,000 at best with it"
+    }
+   ],
+   "links": [
+    "napi",
+    "sk-buff",
+    "packet-rate",
+    "tcp-ip",
+    "checksum-offload",
+    "driver"
+   ],
+   "xref": [
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "`ethtool -k eth0`: the `generic-receive-offload` line",
+    "The `rx-gro-hw` setting: merging done by the card, where supported",
+    "BIG TCP (Linux 5.19 for IPv6, 6.3 for IPv4): internal packets beyond 64 KiB",
+    "`tcpdump` on the server: shows packets of tens of KiB that never existed on the wire"
+   ],
+   "myth": "\"A capture showing 60 KiB packets proves the network accepts very large frames\" → the capture happens after merging; on the fibre, each frame was at most 1,518 bytes.",
+   "further": [
+    "Jonathan Corbet, \"JLS2009: Generic receive offload\", LWN",
+    "Linux kernel documentation, \"Segmentation Offloads\"",
+    "Linux source code, `net/core/gro.c`"
+   ]
   },
   {
    "id": "tcp-ip",
    "family": "kernel",
    "name": "TCP/IP stack",
-   "line": "This card is being written.",
+   "line": "The kernel code that checks the packet's address, finds its connection and puts the bytes back in order.",
    "what": [
-    "This card is being written."
+    "A network can lose, delay, duplicate or shuffle packets. IP deals with the address: is this packet for this machine, or should it be relayed? TCP deals with the rest, so that the program sees a complete, ordered stream of bytes.",
+    "IP checks the header, goes through the hooks where the firewall places its rules, then hands the packet to TCP. TCP looks up the connection in a hash table using four values: the two addresses and the two ports. It finds a structure that sums up the state of the connection, including the number of the next byte expected. When the packet carries that number, a short path is enough: the bytes join the socket's queue.",
+    "If a number is missing, later packets wait in a separate queue sorted by sequence number, and the acknowledgements tell the sender about the gap. Those acknowledgements also act as a metronome: the sender sets its pace from their return and from the losses or delays it observes. All this usually runs on the core doing the NAPI round. If the program holds the socket's lock at that moment, the packet goes through a temporary queue."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "IP recognises the server's address. TCP finds the download's connection, sees that our 1,448 bytes are the next ones expected, adds them to the socket's queue and prepares an acknowledgement.",
+   "avoid": "A single lost packet holds up delivery of everything behind it in the connection, even what has already arrived. Long lists of firewall rules, walked one by one, add to the cost of every packet. A connection is handled mostly by one core at a time: a single stream does not benefit from all the cores.",
+   "inside": [
+    "IP header checks and routing",
+    "The firewall hooks",
+    "The connection table",
+    "The connection state: numbers, window, timers",
+    "The queue of packets that arrived early",
+    "Congestion control, on the sending side"
+   ],
+   "numbers": [
+    {
+     "k": "Headers of our packet",
+     "v": "52 bytes: 20 for IP, 32 for TCP with timestamps"
+    },
+    {
+     "k": "Crossing IP and TCP",
+     "v": "≈ 1 to a few µs per packet, even a merged one"
+    },
+    {
+     "k": "Throughput of one connection on one core",
+     "v": "≈ 20 to 60 Gbit/s with card offloads, recent servers"
+    },
+    {
+     "k": "Acknowledgements",
+     "v": "≈ 1 for every 2 packets without merging, far fewer with it"
+    }
+   ],
+   "links": [
+    "sk-buff",
+    "gro",
+    "socket-buffer",
+    "checksum-offload",
+    "frame",
+    "kernel-bypass"
+   ],
+   "xref": [
+    "hardware:router",
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "`ss -ti`: state, rate and retransmissions of each connection",
+    "`nftables` and `iptables`: rules placed on the hooks",
+    "CUBIC: Linux's default congestion control; BBR as an option",
+    "`nstat`: the kernel's IP and TCP counters"
+   ],
+   "myth": "\"One TCP packet sent matches one `recv` call\" → TCP delivers a stream of bytes without boundaries; one call may return part of a packet or forty packets at once.",
+   "further": [
+    "RFC 9293, \"Transmission Control Protocol (TCP)\"",
+    "Stevens and Fall, \"TCP/IP Illustrated, Volume 1\"",
+    "Cai et al., \"Understanding Host Network Stack Overheads\", SIGCOMM 2021"
+   ]
   },
   {
    "id": "socket-buffer",
    "family": "kernel",
    "name": "Socket buffer",
-   "line": "This card is being written.",
+   "line": "The queue where received bytes wait, inside the kernel, for the program to come and read them.",
    "what": [
-    "This card is being written."
+    "The network and the program do not move at the same pace. The socket buffer absorbs the difference: TCP lines up bytes in order, the program takes them out when it can. Each connection has its own, plus another for sending.",
+    "No area is set aside in advance. It is a list of `sk_buff` records with a memory counter and a limit. The counter includes the records themselves and the space wasted at the end of buffers, so the limit in bytes of file is lower than the figure shown. The kernel raises the limit by itself when a connection carries a lot of data and the program keeps up.",
+    "The free space is used to inform the sender. Every acknowledgement carries a window: how many more bytes this side can accept. As the queue fills, the window shrinks, down to zero if need be; the sender stops, then probes from time to time to find out whether it can resume."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our 1,448 bytes join the download's queue, behind the earlier ones. The kernel wakes the program if it was sleeping in `recv` or `epoll`. If it is slow to react, the window announced to the remote server shrinks.",
+   "avoid": "Too small a buffer throttles long distances: the sender waits for acknowledgements without being able to fill the link. A very large one uses kernel memory, multiplied by the number of connections. Setting the size by hand with `SO_RCVBUF` turns off automatic tuning, often at the expense of throughput.",
+   "inside": [
+    "The list of `sk_buff` records in order",
+    "The separate queue of early packets",
+    "The memory counter and its limit",
+    "The window announced to the sender",
+    "The list of programs to wake"
+   ],
+   "numbers": [
+    {
+     "k": "Starting limit (TCP, Linux)",
+     "v": "≈ 128 KiB"
+    },
+    {
+     "k": "Default automatic ceiling",
+     "v": "≈ 6 MiB for years, 32 MiB in recent kernels"
+    },
+    {
+     "k": "128 KiB at 25 Gbit/s",
+     "v": "≈ 40 µs of traffic"
+    },
+    {
+     "k": "Needed for 1 Gbit/s with a 50 ms round trip",
+     "v": "≈ 6 MB in flight"
+    }
+   ],
+   "links": [
+    "tcp-ip",
+    "system-call",
+    "sk-buff",
+    "packet-buffers",
+    "rx-fifo"
+   ],
+   "xref": [
+    "system-architecture:backpressure",
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "networks"
+   ],
+   "examples": [
+    "The `net.ipv4.tcp_rmem` setting: minimum, start and ceiling",
+    "`ss -tm`: memory used by each socket",
+    "The `Recv-Q` column of `ss`: bytes the program has not read yet",
+    "UDP: no window, so excess packets are dropped"
+   ],
+   "myth": "\"A full receive queue shows that the network is slow\" → it shows the opposite: the bytes have arrived and the program is slow to read them.",
+   "further": [
+    "`tcp(7)` manual page, section on `tcp_rmem`",
+    "Linux kernel documentation, \"IP Sysctl\"",
+    "RFC 7323, \"TCP Extensions for High Performance\""
+   ]
   },
   {
    "id": "system-call",
    "family": "kernel",
    "name": "recv system call",
-   "line": "This card is being written.",
+   "line": "The request through which the program finally gets the bytes: the kernel copies them into its memory.",
    "what": [
-    "This card is being written."
+    "A program can read neither the kernel's memory nor the card. It calls `recv` with a socket, the address of a buffer of its own and a size. A special instruction switches the core to kernel mode, at an entry point fixed in advance; on the way back, another returns it to user mode.",
+    "The kernel locks the socket and walks its queue of `sk_buff` records. It copies bytes to the program's buffer, up to the requested size or the end of what is available, and returns the number copied. Records that have been fully read are freed, and their pages can go back to the driver's pool. The space gained may trigger the announcement of a larger window to the sender.",
+    "If the queue is empty, an ordinary socket puts the program to sleep until the next packet. A server watching thousands of connections uses non-blocking sockets and `epoll` instead, which returns the list of those with something to read. With `io_uring`, the program places its requests in a ring shared with the kernel and can cut down the number of calls."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "The program asks for, say, 64 KiB. The kernel copies our 1,448 bytes along with their neighbours, then frees the buffers. Our packet no longer exists; what remains is a piece of file in the program's memory.",
+   "avoid": "Reading in very small sizes multiplies calls and their fixed cost. At high rates the copy dominates: it keeps the core busy and fills its caches. Linux offers zero-copy receive paths, but they bring alignment, page or hardware constraints that confine them to a few uses.",
+   "inside": [
+    "The switch to kernel mode and back",
+    "The socket lock",
+    "The copy into the program's memory",
+    "Freeing the buffers",
+    "Going to sleep and waking up"
+   ],
+   "numbers": [
+    {
+     "k": "Round trip into the kernel, no work done",
+     "v": "≈ 0.1 to 1 µs depending on the processor and its protections"
+    },
+    {
+     "k": "Copy speed of one core",
+     "v": "≈ 5 to 20 GB/s depending on the cache"
+    },
+    {
+     "k": "Copying 1,448 bytes",
+     "v": "≈ 0.1 to 0.3 µs"
+    },
+    {
+     "k": "Waking a sleeping program",
+     "v": "≈ a few µs to a few tens of µs"
+    }
+   ],
+   "links": [
+    "socket-buffer",
+    "tcp-ip",
+    "packet-buffers",
+    "kernel-bypass",
+    "sk-buff"
+   ],
+   "xref": [
+    "hardware/cpu:core",
+    "hardware/cpu:l3",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "os",
+    "applications"
+   ],
+   "examples": [
+    "`recv`, `read` and `recvmsg`: three ways into the same queue",
+    "`epoll`: used by NGINX, Redis and Node.js",
+    "`io_uring`: request and completion rings, Linux 5.1 and later",
+    "`strace -c`: counts a program's system calls",
+    "`perf top`: shows the share taken by the copy"
+   ],
+   "myth": "\"`recv` fetches the data from the network card\" → it is usually already in RAM or cache; the call copies it from the socket's queue, and waits only if that queue is empty.",
+   "further": [
+    "`recv(2)` manual page",
+    "Michael Kerrisk, \"The Linux Programming Interface\", sockets chapters",
+    "Cai et al., \"Understanding Host Network Stack Overheads\", SIGCOMM 2021"
+   ]
   },
   {
    "id": "packet-rate",
    "family": "ideas",
    "name": "Packets per second",
-   "line": "This card is being written.",
+   "line": "How many packets arrive each second, which tires the processor far more than the number of bytes.",
    "what": [
-    "This card is being written."
+    "A rate in Gbit/s tells how many bytes go by, not how many times there is work to do. And nearly all the work is per packet: reading a descriptor, creating a record, looking up a connection, picking a firewall rule. At the same bit rate, packets twenty times smaller demand close to twenty times the work.",
+    "The sum starts from the real space taken on the fibre. Every frame carries 20 extra bytes: 8 of preamble and 12 of mandatory silence. A 1,518-byte frame therefore takes up 1,538, which is 0.49 µs at 25 Gbit/s, or about 2 million per second. The smallest frame allowed, 64 bytes, takes up 84: 37.2 million per second, one every 27 nanoseconds.",
+    "For a 3 GHz core, 27 nanoseconds is about 80 cycles, less than a single round trip to RAM. No general-purpose network stack keeps that pace on one core. The packets have to be spread over cores, handled in batches, merged, or discarded as much as possible before the stack sees them."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our packet belongs to a stream of large frames: 2 million per second if the port is full. A core on its own then has about 1,500 cycles per packet, and merging further divides the trips through TCP/IP.",
+   "avoid": "Denial-of-service attacks exploit this gap: very small packets saturate the server while the link looks nearly empty. Cards also have their own packets-per-second ceiling, sometimes below the theoretical maximum with the smallest frames. A test run only with large frames does not reveal it.",
+   "inside": [
+    "The frame size",
+    "The 20 bytes added on the wire",
+    "The cycle budget per packet",
+    "The number of queues and cores",
+    "The dropped-packet counters"
+   ],
+   "numbers": [
+    {
+     "k": "25 GbE, 1,518-byte frames",
+     "v": "≈ 2.03 million packets per second"
+    },
+    {
+     "k": "25 GbE, 64-byte frames",
+     "v": "≈ 37.2 million packets per second"
+    },
+    {
+     "k": "100 GbE, 64-byte frames",
+     "v": "≈ 148.8 million, one every 6.7 ns"
+    },
+    {
+     "k": "Full Linux stack, per core",
+     "v": "≈ 1 to a few million small packets per second"
+    }
+   ],
+   "links": [
+    "gro",
+    "rss",
+    "rx-fifo",
+    "interrupt-moderation",
+    "kernel-bypass",
+    "frame"
+   ],
+   "xref": [
+    "system-architecture:back-of-envelope",
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "networks",
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "`pktgen` (Linux) and TRex: packet generators for testing",
+    "`sar -n DEV 1`: packets and bytes per second for each interface",
+    "`ethtool -S eth0`: the card's counters, including dropped packets",
+    "RFC 2544: a measuring method with several frame sizes"
+   ],
+   "myth": "\"A 25 Gbit/s card always receives 25 Gbit/s\" → with small packets, the server may drop frames long before the byte rate gets near that figure.",
+   "further": [
+    "RFC 2544, \"Benchmarking Methodology for Network Interconnect Devices\"",
+    "Linux kernel documentation, \"Scaling in the Linux Networking Stack\"",
+    "DPDK performance reports for Intel cards"
+   ]
   },
   {
    "id": "kernel-bypass",
    "family": "ideas",
    "name": "Bypassing the kernel",
-   "line": "This card is being written.",
+   "line": "Reading the card's ring from a program, or right at the driver's exit, to avoid the cost of the network stack.",
    "what": [
-    "This card is being written."
+    "The Linux stack can do everything, and that generality is paid for on each packet. A firewall, a load balancer or a software router often needs only to read a few fields and decide. There are two routes: leave the kernel, or decide earlier inside it.",
+    "DPDK takes the first. Its driver runs inside the program itself: the card's registers and rings are made accessible to that process. Dedicated cores poll the ring in a loop, with no interrupts or system calls, and handle packets in batches, often of 32. The buffers live in large memory pages, to go easy on address translation, and packets are never copied between them.",
+    "XDP takes the second. A small eBPF program, checked by the kernel before loading, runs in the driver for each packet, before the `sk_buff` is created. It returns a verdict: drop, let through, send back out of the same card or redirect. A variant, AF_XDP, redirects chosen packets to a ring read by a program. The rest of the traffic carries on to the normal stack."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "Our download does not need it: at 25 Gbit/s with large frames, the kernel is enough. With DPDK, the packet would have stayed in the ring until a program read it there, with no `sk_buff`, socket or `recv`.",
+   "avoid": "A DPDK core runs at 100% even with no traffic. The card is then out of the kernel's hands: the usual TCP, firewall and `tcpdump` are gone and have to be replaced. XDP keeps those tools, but its programs are limited by the verifier and depend on what the driver supports.",
+   "inside": [
+    "A driver that polls the ring in a loop (DPDK)",
+    "Reserved cores",
+    "A buffer pool in large pages",
+    "An eBPF program attached to the driver (XDP)",
+    "One verdict per packet",
+    "A ring shared with a program (AF_XDP)"
+   ],
+   "numbers": [
+    {
+     "k": "DPDK, plain forwarding of 64-byte frames",
+     "v": "≈ tens of millions to over 100 million per second per core, 100 GbE cards"
+    },
+    {
+     "k": "XDP, dropped packets",
+     "v": "≈ 24 million per second per core, measurement published in 2018"
+    },
+    {
+     "k": "Large pages used",
+     "v": "2 MiB or 1 GiB, instead of 4 KiB (x86)"
+    },
+    {
+     "k": "Usual DPDK batch",
+     "v": "≈ 32 packets"
+    }
+   ],
+   "links": [
+    "packet-rate",
+    "rx-ring",
+    "driver",
+    "sk-buff",
+    "tcp-ip",
+    "rdma"
+   ],
+   "xref": [
+    "hardware:nic",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "networks",
+    "applications"
+   ],
+   "examples": [
+    "DPDK: used by Open vSwitch (optionally) and VPP",
+    "Katran (Meta): a load balancer built on XDP",
+    "Cilium: container networking in eBPF, with optional XDP",
+    "Cloudflare: attack filtering with XDP",
+    "Seastar, the base of ScyllaDB: an optional user-space TCP stack on DPDK"
+   ],
+   "myth": "\"XDP bypasses the kernel like DPDK\" → an XDP program runs inside the kernel; it only bypasses the network stack, and the card stays under its usual driver.",
+   "further": [
+    "Høiland-Jørgensen et al., \"The eXpress Data Path\", CoNEXT 2018",
+    "DPDK Programmer's Guide",
+    "Linux kernel documentation, \"AF_XDP\""
+   ]
   },
   {
    "id": "rdma",
    "family": "ideas",
    "name": "RDMA",
-   "line": "This card is being written.",
+   "line": "One card writes to or reads from another server's memory directly, without putting its cores to work.",
    "what": [
-    "This card is being written."
+    "In an ordinary receive, the packet goes through the kernel, then a core copies the bytes to the program. With RDMA, the card knows the program's memory in advance and places the data there itself. Transport, reordering, acknowledgements and retransmissions are all handled by the chip.",
+    "Before any exchange, the program registers a region of memory. The kernel pins it in RAM so that it cannot be moved, and gives the card the mapping between the program's addresses and physical ones. The card returns a key, to be passed to the machine allowed in. The program also creates a pair of queues, one for sending and one for receiving, then a completion queue. It places its requests there and rings the card directly, with no system call.",
+    "Some operations involve both sides, like a classic send. Others occupy only one: for a remote write, the request carries the address and the key, and the card at the far end stores the bytes without telling its processor. RDMA grew up with InfiniBand networks; RoCEv2 carries the same operations in UDP packets over Ethernet."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "With RDMA, our piece of file would go from the fibre to the program's memory in a single DMA write. The kernel steps, from the `sk_buff` to the `recv` copy, would vanish; in return, both machines would need to have prepared their regions and keys.",
+   "avoid": "RoCE copes badly with loss: many cards then resend a whole run of packets. Networks are therefore tuned to avoid it, with pause and congestion signals that are tricky to get right. Registered memory stays locked in RAM. A leaked key exposes the region it protects, and use remains mostly confined to the inside of a data centre.",
+   "inside": [
+    "The registered memory region and its key",
+    "The queue pair, send and receive",
+    "The completion queue",
+    "Reliable transport, run by the chip",
+    "Remote operations: read, write, atomics"
+   ],
+   "numbers": [
+    {
+     "k": "Small message between two nearby servers",
+     "v": "≈ 1 to 3 µs, against ≈ 10 to 50 µs through TCP and the kernel"
+    },
+    {
+     "k": "Port speed",
+     "v": "≈ 25 to 400 Gbit/s, 800 on the newest cards"
+    },
+    {
+     "k": "Work for the remote processor",
+     "v": "≈ none for a remote read or write"
+    }
+   ],
+   "links": [
+    "dma-engine",
+    "kernel-bypass",
+    "pcie-link",
+    "doorbell",
+    "system-call",
+    "smartnic"
+   ],
+   "xref": [
+    "hardware:dma",
+    "hardware:datacenter",
+    "hardware:gpu"
+   ],
+   "layers": [
+    "networks",
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "NVIDIA ConnectX-6 and ConnectX-7: InfiniBand or RoCE depending on the model",
+    "Intel E810: RoCEv2 and iWARP",
+    "NVMe-oF: remote NVMe drives, with RDMA among the possible transports",
+    "GPUDirect RDMA: the card writes straight into a GPU's memory",
+    "Azure storage: RDMA deployed at large scale (NSDI 2023 paper)"
+   ],
+   "further": [
+    "Guo et al., \"RDMA over Commodity Ethernet at Scale\", SIGCOMM 2016",
+    "Bai et al., \"Empowering Azure Storage with RDMA\", NSDI 2023",
+    "Kalia, Kaminsky and Andersen, \"Design Guidelines for High Performance RDMA Systems\", USENIX ATC 2016"
+   ]
   },
   {
    "id": "smartnic",
    "family": "ideas",
    "name": "Programmable network card",
-   "line": "This card is being written.",
+   "line": "A network card with a small computer of its own, able to take over part of the server's work.",
    "what": [
-    "This card is being written."
+    "A classic card applies a fixed list of operations. In a data centre, each packet often needs more: wrapping it in a virtual network, encrypting it, applying per-customer rules, counting it. Done by the server, that work takes cores that could have been rented out or used by programs. The programmable card takes it over.",
+    "There are three ways to build one, sometimes combined. An FPGA is rewired to run a custom pipeline. A programmable packet pipeline, described for example in the P4 language, applies rule tables at the pace of the link. Finally, Arm cores with their own RAM and their own Linux deal with the complex cases; a card of this type is often called a DPU. Around them, dedicated blocks handle encryption, compression or storage.",
+    "The split between circuits and software follows a simple rule. The first packet of a connection, unknown to the tables, goes up to the Arm cores, which decide and install a rule. The following ones find it in the chip and pass without touching a core. The separation also helps security: the network is managed from the card, out of reach of the system installed on the server."
    ],
-   "focus": "This card is being written.",
-   "inside": [],
-   "numbers": [],
-   "links": [],
-   "layers": [],
-   "examples": [],
-   "further": []
+   "focus": "On such a card, our packet could be decrypted, taken out of its virtual-network wrapping and filtered before touching the server's RAM. After that, the ring, NAPI and the socket would stay the same.",
+   "avoid": "It costs far more and runs much hotter than a plain card, and adds a second computer to update and monitor. Its cores are slower than the server's: traffic the tables cannot handle creates a bottleneck there. The tools depend heavily on the maker.",
+   "inside": [
+    "The ports and the Ethernet controller",
+    "The packet pipeline and its rule tables",
+    "The Arm cores and their RAM",
+    "The encryption and compression blocks",
+    "Local storage for the card's own system",
+    "The PCIe interface to the server"
+   ],
+   "numbers": [
+    {
+     "k": "Total throughput",
+     "v": "≈ 50 to 400 Gbit/s, 800 on the BlueField-4 announced in late 2025"
+    },
+    {
+     "k": "Cores on board",
+     "v": "≈ 8 to 16 Arm cores on models from 2020 to 2024, 64 on the BlueField-4"
+    },
+    {
+     "k": "RAM on board",
+     "v": "≈ 16 to 48 GB"
+    },
+    {
+     "k": "Power",
+     "v": "≈ 30 to 150 W, against ≈ 10 to 25 W for our card"
+    }
+   ],
+   "links": [
+    "ethernet-controller",
+    "sr-iov",
+    "parser",
+    "rdma",
+    "kernel-bypass",
+    "card-power"
+   ],
+   "xref": [
+    "hardware:smartnic",
+    "hardware:fpga",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "networks",
+    "security"
+   ],
+   "examples": [
+    "NVIDIA BlueField-3: up to 16 Arm cores and 400 Gbit/s",
+    "Intel IPU E2100: 16 Arm Neoverse N1 cores, 200 Gbit/s",
+    "AMD Pensando: a pipeline programmable in P4",
+    "AWS Nitro: in-house cards that carry the network and storage of virtual machines",
+    "Microsoft Azure: FPGA-based cards described in 2018"
+   ],
+   "myth": "\"A programmable card speeds up any server\" → it helps when network processing takes up many cores; for a simple download, an ordinary card and its offloads are enough.",
+   "further": [
+    "Firestone et al., \"Azure Accelerated Networking: SmartNICs in the Public Cloud\", NSDI 2018",
+    "Bosshart et al., \"P4: Programming Protocol-Independent Packet Processors\", 2014",
+    "NVIDIA BlueField-3 Networking Platform User Guide"
+   ]
   }
  ],
  "journey": {
@@ -875,7 +3053,7 @@
     "phase": "controller",
     "title": "The bits find their boundaries again",
     "tag": "64 useful bits out of 66",
-    "body": "The stream is cut into 66-bit blocks: 64 of data and 2 that mark the start. Those two bits let the receiver line itself up, and scrambling guarantees enough changes to keep the clock. On a 25 GbE fibre, an error-correcting code also repairs transmission errors, at the cost of a delay on the order of 100 to 250 nanoseconds.",
+    "body": "On our 25 GbE fibre, an error-correcting code first repairs transmission errors, at the cost of a delay of about 250 nanoseconds. The stream then becomes a series of 66-bit blocks again: 64 of data and 2 that mark the start and let the receiver line itself up. The sender also scrambled the data, to guarantee enough changes to keep the clock; the chip undoes that scrambling.",
     "cards": [
      "line-coding",
      "fec",
@@ -1002,7 +3180,7 @@
     "phase": "ring",
     "title": "The card wakes a core, but not every time",
     "tag": "1 interrupt for dozens of packets",
-    "body": "To raise the alarm, the card writes a value to a special address: this is an MSI-X interrupt, aimed precisely at the core tied to this queue. At two million packets per second, one interrupt per packet would wear it out. So the card waits a little, a few tens of microseconds at most, to announce several at once.",
+    "body": "To raise the alarm, the card writes a value to a special address: this is an MSI-X interrupt, aimed precisely at the core tied to this queue. At two million packets per second, one interrupt per packet would wear it out. So the card waits a little, often a few tens of microseconds, to announce several at once.",
     "cards": [
      "msi-x",
      "interrupt-moderation"
