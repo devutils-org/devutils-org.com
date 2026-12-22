@@ -50,6 +50,11 @@ import { infraHtml } from './infra/render.ts'
 import { architectureHtml } from './architecture/render.ts'
 import { sysarchHtml } from './sysarch/render.ts'
 import { cpuHtml } from './cpu/render.ts'
+import { ramHtml } from './ram/render.ts'
+import { ssdHtml } from './ssd/render.ts'
+import { nicHtml } from './nic/render.ts'
+import { gpuHtml } from './gpu/render.ts'
+import { motherboardHtml } from './motherboard/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
@@ -123,6 +128,16 @@ const content: Record<string, Record<string, string>> = {
   'library-hardware-fr': hardwareHtml('fr'),
   'library-hardware-cpu': cpuHtml('en'),
   'library-hardware-cpu-fr': cpuHtml('fr'),
+  'library-hardware-ram': ramHtml('en'),
+  'library-hardware-ram-fr': ramHtml('fr'),
+  'library-hardware-ssd': ssdHtml('en'),
+  'library-hardware-ssd-fr': ssdHtml('fr'),
+  'library-hardware-nic': nicHtml('en'),
+  'library-hardware-nic-fr': nicHtml('fr'),
+  'library-hardware-gpu': gpuHtml('en'),
+  'library-hardware-gpu-fr': gpuHtml('fr'),
+  'library-hardware-motherboard': motherboardHtml('en'),
+  'library-hardware-motherboard-fr': motherboardHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {

@@ -16,6 +16,16 @@ import { sysarchConfig } from '../sysarch/config.ts'
 import { sysarchData, sysarchHtml } from '../sysarch/render.ts'
 import { cpuConfig } from '../cpu/config.ts'
 import { cpuData, cpuHtml } from '../cpu/render.ts'
+import { ramConfig } from '../ram/config.ts'
+import { ramData, ramHtml } from '../ram/render.ts'
+import { ssdConfig } from '../ssd/config.ts'
+import { ssdData, ssdHtml } from '../ssd/render.ts'
+import { nicConfig } from '../nic/config.ts'
+import { nicData, nicHtml } from '../nic/render.ts'
+import { gpuConfig } from '../gpu/config.ts'
+import { gpuData, gpuHtml } from '../gpu/render.ts'
+import { motherboardConfig } from '../motherboard/config.ts'
+import { motherboardData, motherboardHtml } from '../motherboard/render.ts'
 
 const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, string>][] = [
   [hardwareConfig, hardwareData, hardwareHtml],
@@ -23,6 +33,11 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [testingConfig, testingData, testingHtml],
   [sysarchConfig, sysarchData, sysarchHtml],
   [cpuConfig, cpuData, cpuHtml],
+  [ramConfig, ramData, ramHtml],
+  [ssdConfig, ssdData, ssdHtml],
+  [nicConfig, nicData, nicHtml],
+  [gpuConfig, gpuData, gpuHtml],
+  [motherboardConfig, motherboardData, motherboardHtml],
 ]
 const dataOf = Object.fromEntries(pages.map(([c, d]) => [c.page, d])) as Record<DocPage, (l: Lang) => DocData>
 
@@ -89,6 +104,7 @@ test('every library page that shows a journey or cards loads the doc page styles
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
     'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-ai': aiHtml,
     'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
+    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml,
   }
   for (const [key, render] of Object.entries(renders)) {
     const main = Object.values(render('en')).join('')

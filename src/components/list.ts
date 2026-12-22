@@ -17,9 +17,42 @@ export const COMPONENTS: Component[] = [
     name: { en: 'CPU', fr: 'CPU' },
     line: { en: 'One instruction followed from the socket to the transistor.', fr: 'Une instruction suivie du socket jusqu’au transistor.' },
   },
+  {
+    key: 'library-hardware-ram', url: 'hardware/ram',
+    name: { en: 'RAM', fr: 'RAM' },
+    line: { en: 'One read followed from the module down to the cell.', fr: 'Une lecture suivie de la barrette jusqu’à la cellule.' },
+  },
+  {
+    key: 'library-hardware-ssd', url: 'hardware/ssd',
+    name: { en: 'SSD', fr: 'SSD' },
+    line: { en: 'One 4 KiB write followed from the connector down to the cell.', fr: 'Une écriture de 4 Kio suivie du connecteur jusqu’à la cellule.' },
+  },
+  {
+    key: 'library-hardware-nic', url: 'hardware/nic',
+    name: { en: 'Network card', fr: 'Carte réseau' },
+    line: { en: 'One packet followed from the fibre to the socket buffer.', fr: 'Un paquet suivi de la fibre jusqu’au tampon du socket.' },
+  },
+  {
+    key: 'library-hardware-gpu', url: 'hardware/gpu',
+    name: { en: 'GPU', fr: 'GPU' },
+    line: { en: 'One draw call followed from the card down to the transistor.', fr: 'Un appel de dessin suivi de la carte jusqu’au transistor.' },
+  },
+  {
+    key: 'library-hardware-motherboard', url: 'hardware/motherboard',
+    name: { en: 'Motherboard', fr: 'Carte mère' },
+    line: { en: 'One start-up followed from the button to the signal of a PCI Express lane.', fr: 'Un démarrage suivi du bouton jusqu’au signal d’une voie PCI Express.' },
+  },
 ]
 
 const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')
+
+// an entry by its page key
+export const componentOf = (key: string) => {
+  const c = COMPONENTS.find((c) => c.key === key)
+  if (!c) throw new Error(`no component ${key}`)
+  return c
+}
+
 export const componentHref = (c: Component, lang: Lang) => `${root(lang)}/library/${c.url}/`
 
 // the band at the top of the Hardware page: one card per drawn component
@@ -38,8 +71,6 @@ export function componentTrail(c: Component, lang: Lang) {
 export function componentsFoot(current: string, lang: Lang) {
   const fr = lang === 'fr'
   const others = COMPONENTS.filter((c) => c.key !== current)
-  const list = others.length
-    ? `<ul>${others.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span></a></li>`).join('')}</ul>`
-    : `<p>${fr ? 'La RAM, le SSD et les autres composants suivront.' : 'RAM, the SSD and the other components will follow.'}</p>`
+  const list = `<ul>${others.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span></a></li>`).join('')}</ul>`
   return `<section class="cmp-foot" aria-labelledby="cmp-foot-h"><h2 id="cmp-foot-h">${fr ? 'Autres composants' : 'Other components'}</h2>${list}<p><a class="sec-btn small" href="${root(lang)}/library/hardware/">${fr ? '← Retour à la page Matériel' : '← Back to the Hardware page'}</a></p></section>`
 }

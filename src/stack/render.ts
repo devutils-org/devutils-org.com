@@ -14,10 +14,10 @@ import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.t
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu'
+export type View = 'map' | 'history' | 'figures' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard'
 // the views that bring their own title, lede and main
-type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu' }
+type Lens = 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu', ram: 'library-hardware-ram', ssd: 'library-hardware-ssd', nic: 'library-hardware-nic', gpu: 'library-hardware-gpu', motherboard: 'library-hardware-motherboard' }
 
 const html = String.raw
 
@@ -47,7 +47,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), sysarch: t('System architecture', 'Architecture système'), cpu: t('Anatomy of a CPU', 'Anatomie d’un CPU') } satisfies Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), sysarch: t('System architecture', 'Architecture système'), cpu: t('Anatomy of a CPU', 'Anatomie d’un CPU'), ram: t('Anatomy of RAM', 'Anatomie de la RAM'), ssd: t('Anatomy of an SSD', 'Anatomie d’un SSD'), nic: t('Anatomy of a network card', 'Anatomie d’une carte réseau'), gpu: t('Anatomy of a GPU', 'Anatomie d’un GPU'), motherboard: t('Anatomy of a motherboard', 'Anatomie d’une carte mère') } satisfies Record<View, string>,
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),

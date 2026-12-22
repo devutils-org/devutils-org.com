@@ -44,6 +44,26 @@ export function initStack() {
     void import('../cpu/client.ts').then((m) => m.initCpu(lang))
     return
   }
+  if (view === 'ram') {
+    void import('../ram/client.ts').then((m) => m.initRam(lang))
+    return
+  }
+  if (view === 'ssd') {
+    void import('../ssd/client.ts').then((m) => m.initSsd(lang))
+    return
+  }
+  if (view === 'nic') {
+    void import('../nic/client.ts').then((m) => m.initNic(lang))
+    return
+  }
+  if (view === 'gpu') {
+    void import('../gpu/client.ts').then((m) => m.initGpu(lang))
+    return
+  }
+  if (view === 'motherboard') {
+    void import('../motherboard/client.ts').then((m) => m.initMotherboard(lang))
+    return
+  }
   if (view === 'sysarch') {
     void import('../sysarch/client.ts').then((m) => m.initSysarch(lang))
     return
