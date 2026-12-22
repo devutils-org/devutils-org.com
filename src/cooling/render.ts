@@ -1,6 +1,5 @@
-// The AI accelerator anatomy page at build time: one matrix multiplication followed from the board to a single multiplier,
-// the map of its parts and one card per part, through the doc page renderer,
-// with an isometric figure under each zoom level.
+// The cooler anatomy page at build time: one joule of heat followed from the transistor to the air of the room,
+// and one card per part, through the doc page renderer, with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
