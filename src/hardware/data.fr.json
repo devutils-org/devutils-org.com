@@ -6,7 +6,7 @@
    "name": "Processeur (CPU)",
    "line": "La puce qui exécute, une par une et très vite, les instructions de tous les programmes : système d'exploitation, navigateur, serveur web.",
    "what": [
-    "Le CPU (Central Processing Unit) lit des instructions en mémoire (additionner, comparer, charger une valeur, sauter ailleurs dans le code) et les exécute. Tout logiciel, du noyau Linux à un script Python, finit traduit en ces instructions élémentaires, définies par un jeu d'instructions (ISA) comme x86-64, ARM64 ou RISC-V.",
+    "Le CPU lit des instructions en mémoire (additionner, comparer, charger une valeur, sauter ailleurs dans le code) et les exécute. Tout logiciel, du noyau Linux à un script Python, finit traduit en ces instructions élémentaires, définies par un jeu d'instructions (ISA) comme x86-64, ARM64 ou RISC-V.",
     "Un processeur moderne contient plusieurs cœurs, chacun capable d'exécuter son propre flux d'instructions, plus des caches pour éviter d'attendre la RAM, un contrôleur mémoire qui parle à la DRAM via le bus DDR, et des lignes PCI Express qui le relient directement au GPU, aux SSD NVMe ou à la carte réseau. Le reste (USB, SATA, audio) passe souvent par le chipset.",
     "Le rythme est donné par une horloge de quelques gigahertz : quelques milliards de cycles par seconde, avec plusieurs instructions traitées par cycle. Mais la vitesse réelle dépend surtout de la capacité à garder les cœurs alimentés en données : un accès à la RAM coûte des centaines de cycles, d'où toute la hiérarchie de caches."
    ],
@@ -195,8 +195,8 @@
    "name": "MMU & TLB",
    "line": "Le circuit du processeur qui traduit les adresses mémoire « virtuelles » vues par chaque programme en adresses physiques réelles dans la RAM, et le petit cache (TLB) qui accélère cette traduction.",
    "what": [
-    "Chaque processus croit disposer de tout un espace mémoire pour lui seul. En réalité, la MMU (Memory Management Unit) traduit à chaque accès l'adresse virtuelle en adresse physique, page par page (souvent 4 Kio), en consultant des tables des pages préparées par le noyau. C'est ce qui isole les programmes entre eux : un processus ne peut pas lire la mémoire d'un autre, et une page peut être marquée lecture seule ou non exécutable.",
-    "Parcourir ces tables (4 niveaux en x86-64 classique) à chaque accès serait ruineux. Le TLB (Translation Lookaside Buffer) mémorise les traductions récentes ; un succès TLB rend la traduction quasi gratuite, un échec déclenche un parcours de table en mémoire. Les grandes pages (2 Mio, 1 Gio) réduisent la pression sur le TLB pour les bases de données ou les machines virtuelles.",
+    "Chaque processus croit disposer de tout un espace mémoire pour lui seul. En réalité, la MMU traduit à chaque accès l'adresse virtuelle en adresse physique, page par page (souvent 4 Kio), en consultant des tables des pages préparées par le noyau. C'est ce qui isole les programmes entre eux : un processus ne peut pas lire la mémoire d'un autre, et une page peut être marquée lecture seule ou non exécutable.",
+    "Parcourir ces tables (4 niveaux en x86-64 classique) à chaque accès serait ruineux. Le TLB mémorise les traductions récentes ; un succès TLB rend la traduction quasi gratuite, un échec déclenche un parcours de table en mémoire. Les grandes pages (2 Mio, 1 Gio) réduisent la pression sur le TLB pour les bases de données ou les machines virtuelles.",
     "Si la page n'est pas présente, la MMU lève une faute de page et le noyau prend la main : il peut charger la page depuis le disque, allouer de la mémoire à la demande ou tuer le processus fautif (le fameux « segmentation fault »). Un cousin, l'IOMMU, fait la même chose pour les périphériques qui accèdent à la RAM par DMA."
    ],
    "focus": "Chaque lecture ou écriture mémoire du navigateur, de chacun de ses onglets isolés et du serveur web passe par la traduction MMU ; c'est elle qui empêche un onglet malveillant ou un processus compromis d'aller lire la mémoire des autres.",
@@ -320,7 +320,7 @@
    "name": "Accélérateur IA (NPU, TPU)",
    "line": "Une puce ou un bloc de puce spécialisé dans les calculs des réseaux de neurones, surtout les multiplications de matrices, en consommant bien moins qu'un CPU ou un GPU pour la même tâche.",
    "what": [
-    "Un réseau de neurones passe l'essentiel de son temps à multiplier des matrices et à additionner les résultats. Un NPU (Neural Processing Unit) consacre presque tout son silicium à cette opération, souvent avec une précision réduite (8 ou 16 bits au lieu de 32) qui suffit pour l'inférence et économise énergie et bande passante.",
+    "Un réseau de neurones passe l'essentiel de son temps à multiplier des matrices et à additionner les résultats. Un NPU consacre presque tout son silicium à cette opération, souvent avec une précision réduite (8 ou 16 bits au lieu de 32) qui suffit pour l'inférence et économise énergie et bande passante.",
     "Beaucoup utilisent une matrice systolique : une grille de petites unités de multiplication-addition où les données circulent de voisin en voisin, ce qui évite de relire la mémoire à chaque opération. C'est l'architecture des TPU de Google, utilisés dans ses datacenters depuis 2015.",
     "On en trouve à deux échelles : intégrés dans les SoC de téléphones et les processeurs de PC récents pour faire tourner localement la reconnaissance vocale, le flou d'arrière-plan en visio ou la photo computationnelle ; et sous forme de puces datacenter reliées en grappes pour entraîner et servir de grands modèles."
    ],
@@ -335,7 +335,7 @@
    "numbers": [
     {
      "k": "NPU de PC ou téléphone",
-     "v": "≈ une dizaine à quelques dizaines de TOPS (milliers de milliards d'opérations par seconde, en INT8)"
+     "v": "≈ une dizaine à quelques dizaines de TOPS (en INT8)"
     },
     {
      "k": "Précision typique",
@@ -378,7 +378,7 @@
    "name": "FPGA",
    "line": "Une puce dont on peut reprogrammer le câblage interne : au lieu d'exécuter un programme, elle devient le circuit numérique qu'on lui décrit.",
    "what": [
-    "Un FPGA (Field-Programmable Gate Array) est une grande grille de petits blocs logiques configurables, des tables de correspondance (LUT) et des bascules, reliés par un réseau d'interconnexions lui aussi programmable. On décrit un circuit dans un langage de description matérielle (Verilog, VHDL), un outil le traduit en configuration (bitstream), et la puce se câble en conséquence.",
+    "Un FPGA est une grande grille de petits blocs logiques configurables, des tables de correspondance (LUT) et des bascules, reliés par un réseau d'interconnexions lui aussi programmable. On décrit un circuit dans un langage de description matérielle (Verilog, VHDL), un outil le traduit en configuration (bitstream), et la puce se câble en conséquence.",
     "On obtient ainsi du vrai parallélisme matériel et une latence très prévisible, sans le coût et les délais de fabrication d'une puce sur mesure (ASIC). En contrepartie, à fonction égale, un FPGA est plus lent et plus gourmand qu'un ASIC, et plus difficile à programmer qu'un CPU.",
     "La configuration est volatile : à chaque mise sous tension, le FPGA recharge son bitstream depuis une petite mémoire flash SPI. On les trouve dans le prototypage de puces, les équipements réseau et télécoms, le traitement du signal, la finance à basse latence, et certaines cartes réseau intelligentes de datacenter."
    ],
@@ -437,7 +437,7 @@
    "name": "Système sur puce (SoC)",
    "line": "Une seule puce qui réunit presque tout un ordinateur : CPU, GPU, accélérateur IA, contrôleurs mémoire, de stockage et souvent radios.",
    "what": [
-    "Dans un PC classique, processeur, carte graphique, chipset et contrôleurs sont des composants séparés reliés par des bus sur la carte mère. Un SoC (System on Chip) les intègre sur une même puce, ou dans un même boîtier de plusieurs puces : les données parcourent quelques millimètres au lieu de centimètres, ce qui économise énergie et place.",
+    "Dans un PC classique, processeur, carte graphique, chipset et contrôleurs sont des composants séparés reliés par des bus sur la carte mère. Un SoC les intègre sur une même puce, ou dans un même boîtier de plusieurs puces : les données parcourent quelques millimètres au lieu de centimètres, ce qui économise énergie et place.",
     "C'est l'architecture de tous les smartphones, tablettes, montres, box internet, et désormais de nombreux ordinateurs (Apple Silicon, PC sous Snapdragon). La RAM est souvent soudée juste à côté ou empilée sur le SoC et partagée entre CPU, GPU et NPU (mémoire unifiée), ce qui évite des copies entre mémoires séparées.",
     "Un SoC regroupe typiquement des cœurs CPU de tailles différentes (performants et économes), un GPU, un NPU, un processeur d'image pour la caméra, des codecs vidéo, un contrôleur de stockage (UFS, NVMe), une enclave de sécurité, et dans les téléphones le modem cellulaire, parfois sur une puce voisine."
    ],
@@ -621,7 +621,7 @@
    "name": "SRAM",
    "line": "Une mémoire très rapide mais chère et encombrante, utilisée pour les caches des processeurs et la mémoire des microcontrôleurs.",
    "what": [
-    "La SRAM (Static RAM) stocke chaque bit dans une petite bascule de transistors, en général six (cellule « 6T »). Tant qu'elle est alimentée, la bascule garde son état sans rafraîchissement, d'où le mot « statique ». Elle est beaucoup plus rapide que la DRAM, mais une cellule occupe bien plus de place.",
+    "La SRAM stocke chaque bit dans une petite bascule de transistors, en général six (cellule « 6T »). Tant qu'elle est alimentée, la bascule garde son état sans rafraîchissement, d'où le mot « statique ». Elle est beaucoup plus rapide que la DRAM, mais une cellule occupe bien plus de place.",
     "Comme elle est fabriquée avec le même procédé que la logique, on la grave directement sur la puce du processeur : registres, caches L1/L2/L3, tampons des cartes réseau et des SSD, mémoires internes des GPU et NPU. C'est la raison pour laquelle les caches restent petits : chaque Mo de SRAM coûte une surface de silicium importante.",
     "Dans un microcontrôleur, la SRAM est souvent la seule mémoire vive disponible : quelques Ko à quelques centaines de Ko, où tiennent la pile, les variables et les tampons du programme."
    ],
@@ -680,7 +680,7 @@
    "name": "Mémoire HBM",
    "line": "De la DRAM empilée en tours collées juste à côté d'un GPU ou d'un accélérateur IA, pour fournir un débit énorme.",
    "what": [
-    "La HBM (High Bandwidth Memory) empile plusieurs puces de DRAM les unes sur les autres et les relie par des milliers de conducteurs verticaux traversant le silicium (TSV, Through-Silicon Vias). Chaque pile est posée à quelques millimètres de la puce de calcul, sur un interposeur en silicium.",
+    "La HBM empile plusieurs puces de DRAM les unes sur les autres et les relie par des milliers de conducteurs verticaux traversant le silicium (TSV, Through-Silicon Vias). Chaque pile est posée à quelques millimètres de la puce de calcul, sur un interposeur en silicium.",
     "Au lieu d'aller vite sur un bus étroit comme la DDR ou la GDDR, la HBM utilise un bus extrêmement large (1024 bits par pile) à une fréquence plus modérée. Résultat : un débit très élevé avec une consommation par bit transféré plus faible.",
     "Elle est chère et complexe à assembler (packaging avancé de type CoWoS chez TSMC), donc réservée aux accélérateurs où la bande passante mémoire limite tout : entraînement et inférence de grands modèles d'IA, calcul scientifique."
    ],
@@ -804,7 +804,7 @@
    "name": "SSD NVMe",
    "line": "Le disque moderne sans pièce mobile : des puces de flash NAND pilotées par un contrôleur et branchées en PCI Express.",
    "what": [
-    "Un SSD assemble plusieurs puces de flash NAND et un contrôleur qui est un vrai petit ordinateur : il exécute un firmware, la FTL (Flash Translation Layer), qui fait correspondre les adresses logiques demandées par le système aux pages physiques, répartit l'usure, corrige les erreurs et récupère les blocs invalides (garbage collection).",
+    "Un SSD assemble plusieurs puces de flash NAND et un contrôleur qui est un vrai petit ordinateur : il exécute un firmware, la FTL, qui fait correspondre les adresses logiques demandées par le système aux pages physiques, répartit l'usure, corrige les erreurs et récupère les blocs invalides (garbage collection).",
     "NVMe est le protocole conçu pour la flash : le SSD est branché directement sur des lignes PCIe (souvent 4 lignes, au format M.2), et le système dépose ses commandes dans de nombreuses files parallèles en mémoire. Le SSD lit ces files et transfère les données en RAM par DMA, sans passer par le processeur. Les anciens SSD utilisaient l'interface SATA et le protocole AHCI, pensés pour les disques durs et limités à ≈ 550 Mo/s.",
     "Le SSD exploite le parallélisme : il lit et écrit sur plusieurs puces et plusieurs plans en même temps, ce qui donne des débits de plusieurs Go/s et des centaines de milliers d'opérations par seconde."
    ],
@@ -1113,7 +1113,7 @@
    "name": "Chipset (PCH)",
    "line": "Une puce de la carte mère qui ajoute au processeur des ports supplémentaires : USB, SATA, lignes PCIe, audio, réseau.",
    "what": [
-    "Historiquement, le chipset se composait de deux puces : le northbridge, qui reliait le CPU à la RAM et à la carte graphique, et le southbridge, qui gérait les entrées-sorties lentes. Quand le contrôleur mémoire puis les lignes PCIe graphiques sont entrés dans le processeur (AMD Athlon 64 en 2003, Intel Nehalem en 2008), le northbridge a disparu. Il ne reste qu'une puce, qu'Intel appelle PCH (Platform Controller Hub).",
+    "Historiquement, le chipset se composait de deux puces : le northbridge, qui reliait le CPU à la RAM et à la carte graphique, et le southbridge, qui gérait les entrées-sorties lentes. Quand le contrôleur mémoire puis les lignes PCIe graphiques sont entrés dans le processeur (AMD Athlon 64 en 2003, Intel Nehalem en 2008), le northbridge a disparu. Il ne reste qu'une puce, qu'Intel appelle PCH.",
     "Le chipset joue le rôle d'un concentrateur. Il est relié au CPU par un seul lien rapide (DMI chez Intel, une liaison PCIe x4 chez AMD) et répartit cette bande passante entre de nombreux périphériques : ports USB et SATA, lignes PCIe supplémentaires pour un deuxième SSD ou une carte réseau, codec audio, bus SPI ou eSPI vers la flash du firmware et l'EC. C'est comme une multiprise : pratique, mais tout ce qui y est branché se partage le même câble d'arrivée.",
     "Chez Intel, il héberge aussi le moteur de gestion (Intel ME / CSME), un petit processeur autonome qui tourne dès que la carte est alimentée. Sur les SoC (smartphones, Apple M, Raspberry Pi), il n'y a plus de chipset séparé : ses fonctions sont intégrées dans la puce principale."
    ],
@@ -1232,7 +1232,7 @@
    "name": "DMA",
    "line": "Le mécanisme qui permet à un périphérique de lire et d'écrire directement dans la RAM sans que le processeur copie chaque octet.",
    "what": [
-    "Sans DMA (Direct Memory Access), le CPU devrait lire chaque octet reçu par la carte réseau ou le disque, puis l'écrire en mémoire : c'est le mode PIO, qui saturait les processeurs des années 1990. Avec le DMA, le pilote prépare en RAM une liste de descripteurs (« écris le prochain paquet à cette adresse »), puis le périphérique devient maître du bus et transfère les données lui-même. Le CPU n'est prévenu qu'à la fin, en général par une interruption.",
+    "Sans DMA, le CPU devrait lire chaque octet reçu par la carte réseau ou le disque, puis l'écrire en mémoire : c'est le mode PIO, qui saturait les processeurs des années 1990. Avec le DMA, le pilote prépare en RAM une liste de descripteurs (« écris le prochain paquet à cette adresse »), puis le périphérique devient maître du bus et transfère les données lui-même. Le CPU n'est prévenu qu'à la fin, en général par une interruption.",
     "Sur PCIe, c'est le périphérique qui émet des TLP d'écriture ou de lecture mémoire : on parle de bus mastering. Les cartes réseau utilisent des anneaux circulaires (ring buffers) de descripteurs ; les SSD NVMe utilisent des files de soumission et de complétion. Sur les microcontrôleurs, un contrôleur DMA intégré déplace les données entre UART, SPI, ADC et SRAM pendant que le cœur dort ou calcule.",
     "Le revers : un appareil capable d'écrire n'importe où en mémoire est dangereux. L'IOMMU (Intel VT-d, AMD-Vi, SMMU chez ARM) traduit et filtre les adresses utilisées par chaque périphérique, comme la MMU le fait pour les processus. Elle protège contre les attaques DMA par Thunderbolt ou PCIe et sert à attribuer un périphérique à une machine virtuelle."
    ],
@@ -1291,7 +1291,7 @@
    "line": "Le circuit qui permet à un périphérique de dire au processeur « j'ai besoin de toi » au lieu que le processeur vienne vérifier sans cesse.",
    "what": [
     "Une interruption est un signal qui force un cœur à suspendre ce qu'il fait, à sauvegarder son contexte et à exécuter une routine du noyau (le gestionnaire d'interruption). C'est la différence entre une sonnette et aller voir à la porte toutes les cinq secondes (le polling). Le contrôleur d'interruptions reçoit les demandes des périphériques, les priorise et choisit quel cœur prévenir.",
-    "Sur PC, le PIC 8259 des années 1980 a laissé la place à l'APIC : un APIC local dans chaque cœur et un ou plusieurs I/O APIC. Aujourd'hui, les périphériques PCIe signalent surtout leurs interruptions par MSI et MSI-X : ils écrivent simplement un message à une adresse spéciale, sans fil dédié. Une carte réseau peut ainsi avoir une interruption par file, chacune envoyée à un cœur différent. Sur ARM, le GIC (Generic Interrupt Controller) joue ce rôle ; sur les microcontrôleurs Cortex-M, c'est le NVIC.",
+    "Sur PC, le PIC 8259 des années 1980 a laissé la place à l'APIC : un APIC local dans chaque cœur et un ou plusieurs I/O APIC. Aujourd'hui, les périphériques PCIe signalent surtout leurs interruptions par MSI et MSI-X : ils écrivent simplement un message à une adresse spéciale, sans fil dédié. Une carte réseau peut ainsi avoir une interruption par file, chacune envoyée à un cœur différent. Sur ARM, le GIC joue ce rôle ; sur les microcontrôleurs Cortex-M, c'est le NVIC.",
     "Une interruption a un coût : changement de contexte, caches et pipeline perturbés. À très haut débit, les noyaux regroupent les événements (interrupt coalescing) ou passent temporairement en polling ; c'est le principe de NAPI sous Linux. Le timer local qui déclenche l'ordonnanceur du système est lui-même une interruption."
    ],
    "focus": "Quand un paquet de la réponse arrive, la carte réseau lève une interruption MSI-X ; le noyau traite alors les paquets reçus et réveille le navigateur. Une frappe au clavier pour taper l'URL suit le même chemin.",
@@ -1409,7 +1409,7 @@
    "name": "USB",
    "line": "Le bus universel qui relie clavier, souris, clés, téléphones, écrans et chargeurs à un ordinateur.",
    "what": [
-    "L'USB (Universal Serial Bus, 1996) est un bus série piloté par l'hôte : le contrôleur de l'ordinateur (xHCI aujourd'hui) organise tous les échanges et interroge régulièrement les périphériques. Un appareil branché est énuméré : l'hôte lui donne une adresse, lit ses descripteurs (classe, vitesse, points de terminaison) et charge le pilote adapté. Grâce aux classes standard (HID pour clavier et souris, Mass Storage, Audio, CDC), beaucoup d'appareils fonctionnent sans pilote spécifique.",
+    "L'USB (1996) est un bus série piloté par l'hôte : le contrôleur de l'ordinateur (xHCI aujourd'hui) organise tous les échanges et interroge régulièrement les périphériques. Un appareil branché est énuméré : l'hôte lui donne une adresse, lit ses descripteurs (classe, vitesse, points de terminaison) et charge le pilote adapté. Grâce aux classes standard (HID pour clavier et souris, Mass Storage, Audio, CDC), beaucoup d'appareils fonctionnent sans pilote spécifique.",
     "Il faut distinguer le connecteur (USB-A, Micro-B, USB-C) et le protocole (USB 2.0, 3.x, USB4). L'USB-C est réversible et peut transporter USB, DisplayPort, Thunderbolt et de la puissance via USB Power Delivery. USB4 est fondé sur Thunderbolt 3 et peut tunnelliser PCIe et DisplayPort.",
     "Le contrôleur USB est lui-même un périphérique PCIe, intégré au chipset ou au SoC, qui écrit en RAM par DMA. Dans l'embarqué, beaucoup de microcontrôleurs ont un contrôleur USB intégré, et l'USB sert aussi de port série virtuel pour programmer les cartes de développement."
    ],
@@ -2138,7 +2138,7 @@
    "line": "Une carte réseau de serveur dotée de son propre processeur ou de logique programmable, qui prend en charge le traitement réseau, sécurité et stockage à la place du CPU principal.",
    "what": [
     "Dans un datacenter, le serveur ne fait pas que traiter des requêtes : il doit aussi gérer les réseaux virtuels des machines virtuelles, chiffrer le trafic, accéder à du stockage distant. Ces tâches peuvent consommer une part notable des cœurs du CPU. Une SmartNIC les déplace sur la carte réseau, équipée d'accélérateurs, de cœurs ARM ou d'un FPGA.",
-    "Le DPU (Data Processing Unit) pousse l'idée plus loin : c'est un petit ordinateur complet sur la carte, avec ses cœurs, sa mémoire et son OS, branché en PCIe sur le serveur. Il peut présenter au serveur des cartes réseau et des disques NVMe virtuels tout en les réalisant lui-même via le réseau.",
+    "Le DPU pousse l'idée plus loin : c'est un petit ordinateur complet sur la carte, avec ses cœurs, sa mémoire et son OS, branché en PCIe sur le serveur. Il peut présenter au serveur des cartes réseau et des disques NVMe virtuels tout en les réalisant lui-même via le réseau.",
     "Les clouds s'en servent aussi pour l'isolation : l'infrastructure du fournisseur (réseau, stockage, sécurité) tourne sur la carte, séparée du serveur loué au client. Le système Nitro d'AWS est l'exemple le plus connu de cette approche."
    ],
    "focus": "Si le site est hébergé dans un grand cloud, votre requête arrive souvent d'abord sur une SmartNIC ou un DPU qui déchiffre l'encapsulation du réseau virtuel, applique les règles de pare-feu et la remet à la bonne machine virtuelle.",
@@ -2326,7 +2326,7 @@
    "line": "La batterie stocke l'énergie des appareils mobiles, et le PMIC est la puce qui la charge, la surveille et distribue une dizaine de tensions différentes au reste du système.",
    "what": [
     "Presque tous les appareils mobiles utilisent des batteries lithium-ion (ou lithium-polymère) : chaque cellule fournit environ 3,6 à 3,7 V en moyenne et monte à environ 4,2 V pleine charge. Elles sont sensibles : trop chargées, trop déchargées ou trop chaudes, elles s'abîment ou peuvent prendre feu. Un circuit de protection et un « fuel gauge » (jauge) suivent donc tension, courant et température.",
-    "Le PMIC (Power Management Integrated Circuit) est un concentré de régulateurs : il produit sur une seule puce les nombreuses tensions d'un téléphone ou d'une carte embarquée (cœurs du SoC, mémoire, radio, capteurs), gère la charge, le bouton marche et souvent l'horloge temps réel. Le SoC lui parle par un bus série (I2C, SPMI) pour allumer, éteindre ou ajuster chaque rail selon les besoins.",
+    "Le PMIC est un concentré de régulateurs : il produit sur une seule puce les nombreuses tensions d'un téléphone ou d'une carte embarquée (cœurs du SoC, mémoire, radio, capteurs), gère la charge, le bouton marche et souvent l'horloge temps réel. Le SoC lui parle par un bus série (I2C, SPMI) pour allumer, éteindre ou ajuster chaque rail selon les besoins.",
     "C'est grâce à ce découpage fin que l'autonomie est possible : un téléphone écran éteint coupe l'alimentation de la plupart de ses blocs et ne garde que le strict minimum. Sur un portable, la batterie dite « smart battery » dialogue en SMBus avec le contrôleur embarqué."
    ],
    "focus": "Sur un téléphone ou un portable, le PMIC réveille la radio Wi-Fi ou cellulaire et les cœurs du SoC le temps de la requête, puis les rendort ; sans lui, la batterie serait vide en quelques heures.",
@@ -2512,7 +2512,7 @@
    "name": "TPM & puces de sécurité",
    "line": "Une petite puce (ou zone protégée du processeur) qui garde des clés secrètes à l'abri et enregistre ce qui a été démarré, pour prouver que la machine n'a pas été trafiquée.",
    "what": [
-    "Le TPM (Trusted Platform Module), standardisé par le Trusted Computing Group, est un coffre-fort minuscule : il génère et stocke des clés qui ne sortent jamais en clair, et ne les utilise que si certaines conditions sont réunies. Il peut être une puce discrète reliée au chipset (bus SPI, LPC ou I2C) ou un « firmware TPM » intégré au processeur (Intel PTT, AMD fTPM).",
+    "Le TPM, standardisé par le Trusted Computing Group, est un coffre-fort minuscule : il génère et stocke des clés qui ne sortent jamais en clair, et ne les utilise que si certaines conditions sont réunies. Il peut être une puce discrète reliée au chipset (bus SPI, LPC ou I2C) ou un « firmware TPM » intégré au processeur (Intel PTT, AMD fTPM).",
     "Au démarrage, chaque étape (firmware, bootloader, noyau) est mesurée — on calcule son empreinte — et ajoutée dans des registres spéciaux, les PCR, qu'on ne peut qu'étendre, jamais réécrire. Une clé peut être « scellée » à ces valeurs : BitLocker ou systemd-cryptenroll ne libèrent la clé du disque que si la chaîne de démarrage est identique à celle attendue. Le TPM peut aussi signer ces mesures pour prouver à distance l'état de la machine (attestation).",
     "D'autres puces jouent un rôle voisin : Secure Enclave d'Apple, Titan chez Google, Microsoft Pluton intégré aux processeurs, ou secure elements des cartes bancaires et téléphones. Leur point commun : un domaine isolé du processeur principal, conçu pour résister même à un OS compromis."
    ],
@@ -2574,7 +2574,7 @@
    "name": "BMC (gestion à distance)",
    "line": "Un petit ordinateur indépendant soudé sur la carte mère des serveurs, qui permet de les surveiller, de les allumer et d'en prendre le contrôle à distance, même éteints ou plantés.",
    "what": [
-    "Dans un datacenter, personne ne se déplace pour appuyer sur le bouton d'un serveur. Le BMC (Baseboard Management Controller) est un SoC ARM à part, avec sa propre mémoire, son propre firmware (souvent Linux) et son propre accès réseau, alimenté dès que le serveur est branché, même éteint.",
+    "Dans un datacenter, personne ne se déplace pour appuyer sur le bouton d'un serveur. Le BMC est un SoC ARM à part, avec sa propre mémoire, son propre firmware (souvent Linux) et son propre accès réseau, alimenté dès que le serveur est branché, même éteint.",
     "Il lit en permanence les capteurs (températures, tensions, vitesse des ventilateurs, état des alimentations), pilote les ventilateurs, journalise les pannes matérielles et permet d'allumer, éteindre ou redémarrer la machine. Il offre aussi un écran et un clavier à distance (KVM sur IP) et peut monter une image ISO comme si c'était un DVD, pour réinstaller un système sans être sur place.",
     "On lui parle via IPMI (ancien protocole) ou Redfish (API REST moderne du DMTF). Il est relié au serveur par des bus internes (PCIe, LPC/eSPI, I2C) et au réseau par un port dédié ou partagé avec la carte réseau principale (NC-SI). C'est un composant très sensible : qui contrôle le BMC contrôle le serveur, d'où la règle de ne jamais l'exposer sur Internet."
    ],
@@ -2688,7 +2688,7 @@
    "what": [
     "Sous les touches se trouve une matrice de lignes et de colonnes : chaque touche ferme un contact (ou fait varier une capacité) à un croisement. Un petit microcontrôleur balaie cette matrice des centaines ou des milliers de fois par seconde pour savoir quelles touches sont enfoncées, puis filtre les rebonds mécaniques du contact (debounce).",
     "Le clavier n'envoie pas des lettres mais des scancodes, c'est-à-dire des numéros de position physique. C'est le système d'exploitation qui applique la disposition (AZERTY, QWERTY…) pour en faire des caractères. C'est pour cela qu'on peut changer de disposition sans changer de clavier.",
-    "Un clavier externe parle généralement le protocole USB HID (Human Interface Device), standardisé et reconnu sans pilote spécifique. Sur un portable, le clavier interne est souvent lu par le contrôleur embarqué (EC) de la carte mère, ou relié en I2C/SPI ; en Bluetooth, il utilise HID au-dessus du lien radio."
+    "Un clavier externe parle généralement le protocole USB HID, standardisé et reconnu sans pilote spécifique. Sur un portable, le clavier interne est souvent lu par le contrôleur embarqué (EC) de la carte mère, ou relié en I2C/SPI ; en Bluetooth, il utilise HID au-dessus du lien radio."
    ],
    "focus": "C'est le point de départ : taper l'URL puis Entrée génère des scancodes, une interruption côté machine, et le navigateur reçoit l'événement clavier qui déclenche la navigation.",
    "inside": [
@@ -3277,7 +3277,7 @@
    "what": [
     "Un capteur ne « mesure » jamais directement : il exploite un phénomène physique qui fait varier une grandeur électrique. Une thermistance change de résistance avec la température, une photodiode produit un courant proportionnel à la lumière, un accéléromètre MEMS voit une minuscule masse mobile déplacer des électrodes et donc changer une capacité.",
     "Les capteurs analogiques fournissent une tension qu'il faut numériser avec un ADC. Les capteurs dits numériques intègrent déjà cet ADC, un peu de calibration et une interface I2C ou SPI : le microcontrôleur leur demande simplement la valeur dans un registre.",
-    "Les MEMS (microsystèmes électromécaniques) sont des structures mécaniques gravées dans le silicium avec les mêmes techniques que les puces ; ils ont rendu accéléromètres, gyroscopes, baromètres et microphones assez petits et bon marché pour équiper chaque téléphone."
+    "Les MEMS sont des structures mécaniques gravées dans le silicium avec les mêmes techniques que les puces ; ils ont rendu accéléromètres, gyroscopes, baromètres et microphones assez petits et bon marché pour équiper chaque téléphone."
    ],
    "focus": "Pas de rôle direct dans la requête, mais les capteurs de température intégrés au CPU et à la carte mère pilotent les ventilateurs et la fréquence du processeur pendant qu'il travaille ; côté serveur, le BMC lit en continu températures, tensions et vitesses de ventilateurs.",
    "inside": [
@@ -3335,7 +3335,7 @@
    "what": [
     "Un actionneur agit sur le monde : moteur, servomoteur, moteur pas-à-pas, relais, électrovanne, buzzer piézoélectrique, élément chauffant. Le microcontrôleur ne fait que décider ; il ne fournit pas lui-même l'énergie nécessaire.",
     "Une broche de microcontrôleur délivre au mieux quelques dizaines de milliampères, alors qu'un moteur peut demander des ampères. On intercale donc un étage de puissance : transistor MOSFET, pont en H pour inverser le sens d'un moteur, ou circuit pilote dédié. Les charges inductives (moteurs, relais) exigent aussi une diode de roue libre pour absorber la surtension à la coupure.",
-    "La vitesse ou la puissance se règle presque toujours par PWM (modulation de largeur d'impulsion) : on allume et éteint très vite le courant, et c'est le rapport cyclique qui fixe la puissance moyenne. Les moteurs pas-à-pas avancent par incréments précis, les servomoteurs de modélisme suivent une position codée par la durée d'une impulsion."
+    "La vitesse ou la puissance se règle presque toujours par PWM : on allume et éteint très vite le courant, et c'est le rapport cyclique qui fixe la puissance moyenne. Les moteurs pas-à-pas avancent par incréments précis, les servomoteurs de modélisme suivent une position codée par la durée d'une impulsion."
    ],
    "focus": "Les ventilateurs du PC et du serveur, pilotés en PWM, évacuent la chaleur produite pendant le traitement ; si les données sont lues sur un disque dur, un moteur fait tourner les plateaux et un actionneur à bobine mobile positionne les têtes.",
    "inside": [
@@ -3393,7 +3393,7 @@
    "name": "Convertisseurs ADC/DAC",
    "line": "Les traducteurs entre le monde analogique (tensions continues) et le monde numérique (nombres) : l'ADC mesure une tension et en fait un nombre, le DAC fait l'inverse.",
    "what": [
-    "Un ADC (convertisseur analogique-numérique) prend une tension à intervalles réguliers (l'échantillonnage) et la range dans l'une de 2^N cases (la quantification, N étant la résolution en bits). Un ADC 12 bits sur 3,3 V distingue ainsi 4096 niveaux, soit un pas d'environ 0,8 mV. Selon le théorème de Nyquist-Shannon, il faut échantillonner à plus du double de la fréquence la plus haute du signal.",
+    "Un ADC prend une tension à intervalles réguliers (l'échantillonnage) et la range dans l'une de 2^N cases (la quantification, N étant la résolution en bits). Un ADC 12 bits sur 3,3 V distingue ainsi 4096 niveaux, soit un pas d'environ 0,8 mV. Selon le théorème de Nyquist-Shannon, il faut échantillonner à plus du double de la fréquence la plus haute du signal.",
     "Il existe plusieurs architectures : à approximations successives (SAR, le cas courant dans les microcontrôleurs), sigma-delta (très précis, utilisé en audio et en mesure), flash (extrêmement rapide, pour les oscilloscopes ou la radio). Le DAC fait le chemin inverse, par exemple avec un réseau de résistances R-2R ou une architecture sigma-delta.",
     "Ces convertisseurs sont partout où le numérique touche le réel : capteurs, sortie audio, mais aussi au cœur des communications. Les PHY Ethernet gigabit et les puces Wi-Fi ou cellulaires numérisent le signal reçu avec des ADC rapides, puis le traitent par calcul (DSP)."
    ],

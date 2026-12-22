@@ -233,7 +233,7 @@
    "name": "SLA, SLO et budget d’erreur",
    "line": "Une façon chiffrée de dire « assez fiable » : un objectif de qualité mesuré, et la marge d'échec qu'on s'autorise.",
    "what": [
-    "Un SLI (Service Level Indicator) est une mesure : la proportion de requêtes réussies, la proportion servies en moins de 300 ms. Un SLO (Service Level Objective) est l'objectif interne sur cette mesure : « 99,9 % de requêtes réussies sur 30 jours glissants ». Un SLA (Service Level Agreement) est un engagement contractuel envers un client, avec des pénalités ; il est volontairement moins exigeant que le SLO.",
+    "Un SLI est une mesure : la proportion de requêtes réussies, la proportion servies en moins de 300 ms. Un SLO est l'objectif interne sur cette mesure : « 99,9 % de requêtes réussies sur 30 jours glissants ». Un SLA est un engagement contractuel envers un client, avec des pénalités ; il est volontairement moins exigeant que le SLO.",
     "L'idée clé est le budget d'erreur : si l'objectif est 99,9 %, on a le droit d'échouer sur 0,1 % des requêtes. Tant qu'il reste du budget, l'équipe peut livrer vite et prendre des risques ; quand il est épuisé, elle ralentit les mises en production et investit dans la fiabilité. Cela transforme un conflit entre développeurs et exploitants en une règle partagée.",
     "Viser 100 % est une erreur : c'est impossible (le réseau de l'utilisateur lui-même n'est pas fiable à 100 %), et chaque « neuf » supplémentaire coûte beaucoup plus cher que le précédent — redondance, multi-zone, multi-région, astreintes.",
     "Ces notions ont été formalisées par l'équipe Site Reliability Engineering de Google, décrites dans le livre « Site Reliability Engineering » (2016)."
@@ -1877,7 +1877,7 @@
    "name": "API REST",
    "line": "Une façon d'exposer un service sur le web où chaque chose a une adresse (une URL) et où l'on agit dessus avec les verbes standard de HTTP.",
    "what": [
-    "REST (Representational State Transfer) est un style d'architecture décrit par Roy Fielding dans sa thèse de 2000. L'idée : le serveur expose des ressources (une commande, un utilisateur), chacune identifiée par une URL, et le client les manipule avec les verbes HTTP — GET pour lire, POST pour créer, PUT/PATCH pour modifier, DELETE pour supprimer.",
+    "REST est un style d'architecture décrit par Roy Fielding dans sa thèse de 2000. L'idée : le serveur expose des ressources (une commande, un utilisateur), chacune identifiée par une URL, et le client les manipule avec les verbes HTTP — GET pour lire, POST pour créer, PUT/PATCH pour modifier, DELETE pour supprimer.",
     "La force de REST, c'est de s'appuyer sur ce que HTTP sait déjà faire : codes de statut (200, 201, 404, 409, 503…), cache (Cache-Control, ETag), négociation de format, authentification par en-tête. Un proxy, un CDN ou un navigateur comprennent tout cela sans rien connaître de votre application.",
     "Une contrainte centrale est l'absence d'état côté serveur entre deux requêtes : chaque requête porte tout ce qu'il faut pour être traitée. C'est exactement ce qui permet de mettre dix serveurs identiques derrière un load balancer.",
     "Dans la pratique, la plupart des API dites REST sont du « JSON sur HTTP » avec des URL orientées ressources ; la contrainte HATEOAS (liens hypermédia pour découvrir les actions) est rarement appliquée. Ce n'est pas grave : l'essentiel est la prévisibilité."
@@ -2996,7 +2996,7 @@
    "line": "Prévoir comment récupérer ses données et relancer le service après une catastrophe, et décider combien de données et de temps on accepte de perdre.",
    "what": [
     "La redondance protège contre les pannes matérielles, pas contre tout : un DELETE sans WHERE, un bug qui corrompt les données, un ransomware, un incendie. Les réplicas copient fidèlement l’erreur. Il faut des sauvegardes, c’est-à-dire des copies figées dans le temps, isolées de la production.",
-    "Deux chiffres structurent le plan. Le RPO (Recovery Point Objective) : combien de données on accepte de perdre, mesuré en temps (« au plus 5 minutes d’écritures »). Le RTO (Recovery Time Objective) : combien de temps on accepte d’être arrêté (« service rétabli en moins d’une heure »). Plus on les veut petits, plus c’est cher.",
+    "Deux chiffres structurent le plan. Le RPO : combien de données on accepte de perdre, mesuré en temps (« au plus 5 minutes d’écritures »). Le RTO : combien de temps on accepte d’être arrêté (« service rétabli en moins d’une heure »). Plus on les veut petits, plus c’est cher.",
     "Pour une base relationnelle, la technique standard combine une sauvegarde complète périodique et l’archivage continu du journal de transactions (le WAL de PostgreSQL) : on peut alors restaurer à n’importe quel instant (PITR), par exemple juste avant l’erreur humaine. La règle 3-2-1 résume la prudence : 3 copies, sur 2 supports différents, dont 1 hors site.",
     "Et surtout : une sauvegarde qu’on n’a jamais restaurée n’existe pas. Il faut tester la restauration régulièrement et chronométrer, c’est ce qui donne le vrai RTO."
    ],
@@ -3061,7 +3061,7 @@
    "what": [
     "Sur un serveur unique, on lit les logs et on fait un top. Avec trente services et des centaines d’instances, une requête lente peut traverser dix composants : il faut des signaux collectés, agrégés et reliés entre eux. On parle des trois piliers.",
     "Les métriques sont des séries numériques agrégées (requêtes par seconde, taux d’erreurs, latence par percentile, CPU) : peu coûteuses, idéales pour les tableaux de bord et les alertes. Les logs sont des événements détaillés ; structurés en JSON, ils se filtrent et se cherchent. Les traces distribuées suivent une requête de service en service grâce à un identifiant propagé dans les en-têtes, et montrent où le temps a été passé.",
-    "Quoi mesurer : les quatre « signaux d’or » du SRE de Google (latence, trafic, erreurs, saturation), ou la méthode RED (Rate, Errors, Duration) pour les services et USE (Utilization, Saturation, Errors) de Brendan Gregg pour les ressources. Toujours des percentiles (p50, p99) plutôt que des moyennes, qui masquent la queue de distribution.",
+    "Quoi mesurer : les quatre « signaux d’or » du SRE de Google (latence, trafic, erreurs, saturation), ou la méthode RED pour les services et USE de Brendan Gregg pour les ressources. Toujours des percentiles (p50, p99) plutôt que des moyennes, qui masquent la queue de distribution.",
     "OpenTelemetry s’est imposé comme standard ouvert pour instrumenter une fois et envoyer les signaux vers Prometheus, Grafana, Jaeger ou un fournisseur commercial."
    ],
    "focus": "Les utilisateurs se plaignent que « c’est lent », mais tous les serveurs semblent en bonne santé. Sans traces, on ne sait pas quel service sur dix ajoute 2 s ; sans métriques, on ne sait pas depuis quand ; sans logs corrélés, on ne retrouve pas la requête fautive.",
@@ -3532,7 +3532,7 @@
    "name": "CQRS et event sourcing entre services",
    "line": "Séparer le modèle qui écrit les données de ceux qui les lisent, et faire circuler entre services le journal des changements pour que chacun construise sa propre vue.",
    "what": [
-    "CQRS (Command Query Responsibility Segregation) sépare le chemin d'écriture (les commandes, qui valident les règles métier) du chemin de lecture (les requêtes, servies par des modèles optimisés pour l'affichage). L'event sourcing va plus loin : l'état n'est pas stocké, il est reconstruit à partir de la suite des événements qui l'ont produit.",
+    "CQRS sépare le chemin d'écriture (les commandes, qui valident les règles métier) du chemin de lecture (les requêtes, servies par des modèles optimisés pour l'affichage). L'event sourcing va plus loin : l'état n'est pas stocké, il est reconstruit à partir de la suite des événements qui l'ont produit.",
     "À l'échelle d'un système, cela devient un patron de communication : le service propriétaire écrit, publie ses événements dans un journal durable (Kafka, EventStoreDB), et d'autres services construisent des projections, c'est-à-dire leurs propres tables de lecture (un index Elasticsearch, une vue dénormalisée dans Redis, un entrepôt analytique).",
     "Chaque projection peut être jetée et reconstruite en rejouant le journal depuis le début. On peut ainsi ajouter une nouvelle vue des données six mois plus tard, ou corriger un bug de projection en la recalculant.",
     "Le prix est la cohérence à terme : entre l'écriture et la mise à jour de la projection, il y a un délai. L'interface doit en tenir compte (afficher le résultat de la commande localement, ou attendre que la projection ait atteint une version donnée)."

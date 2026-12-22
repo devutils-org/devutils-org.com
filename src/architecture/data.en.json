@@ -1783,9 +1783,9 @@
    "name": "MVC and its cousins",
    "line": "Separate, in a user interface, the data (Model), its display (View) and the handling of user actions (Controller).",
    "what": [
-    "MVC (Model-View-Controller) splits a user interface into three roles. The Model holds state and rules; the View renders it on screen; the Controller receives input (click, keypress, request) and turns it into actions on the model. The model does not know how it is displayed, which allows several views of the same data.",
+    "MVC splits a user interface into three roles. The Model holds state and rules; the View renders it on screen; the Controller receives input (click, keypress, request) and turns it into actions on the model. The model does not know how it is displayed, which allows several views of the same data.",
     "The pattern was formulated by Trygve Reenskaug at Xerox PARC in 1978-1979 for Smalltalk. In its original form, the view observes the model and redraws itself when it changes (the Observer pattern is at the heart of MVC).",
-    "The web later reinterpreted it: in Rails, Django or ASP.NET MVC, the \"controller\" handles an HTTP request and the \"view\" is an HTML template, which looks more like a layered architecture than Smalltalk MVC. Hence a family of cousins: MVP (Model-View-Presenter, where a presenter drives a passive view), MVVM (Model-View-ViewModel, described by John Gossman at Microsoft in 2005, where the view binds to a ViewModel through data binding), then unidirectional data flow architectures (Flux, Redux, The Elm Architecture).",
+    "The web later reinterpreted it: in Rails, Django or ASP.NET MVC, the \"controller\" handles an HTTP request and the \"view\" is an HTML template, which looks more like a layered architecture than Smalltalk MVC. Hence a family of cousins: MVP (where a presenter drives a passive view), MVVM (Model-View-ViewModel, described by John Gossman at Microsoft in 2005, where the view binds to a ViewModel through data binding), then unidirectional data flow architectures (Flux, Redux, The Elm Architecture).",
     "They all share the same idea: keep presentation logic and rules out of the code that draws pixels, so they can be tested and evolved separately."
    ],
    "focus": "Without this separation, application state lives in widgets or the DOM, and logic is scattered across click handlers: a rule cannot be tested without simulating the screen, and two screens showing the same data end up out of sync.",
@@ -2358,7 +2358,7 @@
    "name": "CQRS",
    "line": "Use one model to change data (commands) and a different one to read it (queries).",
    "what": [
-    "CQRS (Command Query Responsibility Segregation) was formulated by Greg Young around 2010. It extends Bertrand Meyer's CQS principle (Object-Oriented Software Construction, 1988): a method should either change state (command) or return information (query), but not both. CQRS applies this separation at the scale of models.",
+    "CQRS was formulated by Greg Young around 2010. It extends Bertrand Meyer's CQS principle (Object-Oriented Software Construction, 1988): a method should either change state (command) or return information (query), but not both. CQRS applies this separation at the scale of models.",
     "The write side receives commands (“restock product 42”), applies business rules and guarantees invariants. The read side exposes views tailored to each screen, denormalized, with no rules. Both can share the same database (two code models), or use different stores synchronized by events.",
     "The motivation: in most systems, reads and writes have opposite needs. Writes want a rich, consistent model; reads want flat, fast, often aggregated data. A single model is a compromise that serves both poorly.",
     "CQRS is often associated with event sourcing, but does not depend on it: you can do CQRS with a plain relational database and SQL views."
@@ -3160,10 +3160,10 @@
    "name": "Architecture Decision Records",
    "line": "A short document, versioned with the code, that records an architecture decision, its context, and its consequences.",
    "what": [
-    "An ADR (Architecture Decision Record) is a text file, usually Markdown, stored in the repository (for example docs/adr/0007-use-postgresql.md). It answers the question every newcomer asks: \"why is it done this way?\". Michael Nygard proposed the format in 2011 in the blog post \"Documenting Architecture Decisions\".",
+    "An ADR is a text file, usually Markdown, stored in the repository (for example docs/adr/0007-use-postgresql.md). It answers the question every newcomer asks: \"why is it done this way?\". Michael Nygard proposed the format in 2011 in the blog post \"Documenting Architecture Decisions\".",
     "The format is deliberately minimal: a title, a status (proposed, accepted, deprecated, superseded by ADR n), the context (the forces at play, the constraints), the decision (stated in the active voice: \"we will use…\"), and the consequences (positive and negative). One page, not a design dossier.",
     "ADRs are immutable: when a decision changes, you write a new ADR that supersedes the old one, and the old one moves to the \"superseded\" status. The result is a chronological log of the team's reasoning, versioned and reviewed like code, in a pull request.",
-    "Variants exist, such as MADR (Markdown Any Decision Records), along with command-line tools (Nat Pryce's adr-tools) to create and link the files."
+    "Variants exist, such as MADR, along with command-line tools (Nat Pryce's adr-tools) to create and link the files."
    ],
    "focus": "Without a record of decisions, the same debates come back with every newcomer, people \"fix\" choices that had a good reason (a regulatory constraint, a past incident), and mistakes get repeated. Knowledge leaves with the people who leave the team.",
    "avoid": "Writing an ADR for every minor choice (a variable name, a utility library) drowns the important decisions. An ADR is only valuable if it is written when the decision is made and people know where to find it; a folder of ADRs nobody reads is noise.",

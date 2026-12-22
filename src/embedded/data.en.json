@@ -1049,7 +1049,7 @@
    "label": "PDK (SkyWater 130 nm)",
    "layer": "fabrication",
    "type": "composant",
-   "desc": "The PDK (process design kit) is the toolkit supplied by the foundry: SPICE transistor models, design rules and standard cell libraries. It is normally under NDA, but SkyWater and Google released an open source 130 nm PDK in 2020, followed by others such as GlobalFoundries' GF180MCU.",
+   "desc": "The PDK is the toolkit supplied by the foundry: SPICE transistor models, design rules and standard cell libraries. It is normally under NDA, but SkyWater and Google released an open source 130 nm PDK in 2020, followed by others such as GlobalFoundries' GF180MCU.",
    "disc": [
     "physical-design",
     "analog",
@@ -1134,7 +1134,7 @@
    "label": "PVT variation",
    "layer": "fabrication",
    "type": "probleme",
-   "desc": "Two chips from the same wafer are never identical, and the same chip changes speed with its supply voltage and temperature. A circuit that works in the typical case can therefore fail on a slow chip, at low voltage and high temperature: these are PVT (process, voltage, temperature) variations.",
+   "desc": "Two chips from the same wafer are never identical, and the same chip changes speed with its supply voltage and temperature. A circuit that works in the typical case can therefore fail on a slow chip, at low voltage and high temperature: these are PVT variations.",
    "disc": [
     "physical-design",
     "analog",
@@ -2556,7 +2556,7 @@
    "label": "RTL",
    "layer": "chip-design",
    "type": "concept",
-   "desc": "RTL (register transfer level) describes a circuit as registers plus the logic that computes, on each cycle, what moves from one to the next. It is the abstraction level chip designers work at: high enough to be readable, precise enough to be synthesized. Writing RTL means deciding what happens on every clock edge.",
+   "desc": "RTL describes a circuit as registers plus the logic that computes, on each cycle, what moves from one to the next. It is the abstraction level chip designers work at: high enough to be readable, precise enough to be synthesized. Writing RTL means deciding what happens on every clock edge.",
    "disc": [
     "asic-design",
     "fpga",
@@ -3045,7 +3045,7 @@
    "label": "DFT & scan chains",
    "layer": "chip-design",
    "type": "technique",
-   "desc": "Every manufactured chip must be tested at the factory to catch manufacturing defects. DFT (design for test) links flip-flops into long scan chains that can be loaded and read back serially, and an ATPG tool generates the test patterns. BIST is added to test memories, and JTAG (IEEE 1149.1) for access from the board.",
+   "desc": "Every manufactured chip must be tested at the factory to catch manufacturing defects. DFT links flip-flops into long scan chains that can be loaded and read back serially, and an ATPG tool generates the test patterns. BIST is added to test memories, and JTAG (IEEE 1149.1) for access from the board.",
    "disc": [
     "asic-design",
     "physical-design",
@@ -4534,7 +4534,7 @@
    "label": "RTOS: tasks and scheduler",
    "layer": "firmware",
    "type": "concept",
-   "desc": "An RTOS (real-time operating system) is a small kernel that lets you write the program as several tasks, each with its own stack, and decides at every moment which one runs. Unlike Linux, it aims mainly at predictable timing rather than throughput, and often fits in a few kilobytes.",
+   "desc": "An RTOS is a small kernel that lets you write the program as several tasks, each with its own stack, and decides at every moment which one runs. Unlike Linux, it aims mainly at predictable timing rather than throughput, and often fits in a few kilobytes.",
    "disc": [
     "rtos",
     "mcu-firmware"
@@ -4921,7 +4921,7 @@
    "label": "WCET analysis",
    "layer": "firmware",
    "type": "pratique",
-   "desc": "The WCET (worst-case execution time) is the maximum time a piece of code can take: it, not the average, tells you whether a hard real-time deadline is guaranteed. It is estimated by measurement (GPIO + oscilloscope, DWT cycle counter) or by static analysis of the binary, which is required in avionics.",
+   "desc": "The WCET is the maximum time a piece of code can take: it, not the average, tells you whether a hard real-time deadline is guaranteed. It is estimated by measurement (GPIO + oscilloscope, DWT cycle counter) or by static analysis of the binary, which is required in avionics.",
    "disc": [
     "rtos",
     "safety-critical"
@@ -6054,7 +6054,7 @@
    ],
    "tools": [
     "arm-none-eabi-g++",
-    "ETL (Embedded Template Library)"
+    "ETL"
    ],
    "train": "Rewrite a GPIO driver in C++ with templates on a Nucleo and compare binary size; 42 C++ projects (CPP modules).",
    "level": 2
@@ -7430,7 +7430,7 @@
    "label": "Over-the-air update (OTA)",
    "layer": "distributed",
    "type": "concept",
-   "desc": "An OTA (over-the-air) update downloads new firmware over the network, verifies it, then has the bootloader install it at the next boot. It makes it possible to fix a bug or a vulnerability on devices already sold.",
+   "desc": "An OTA update downloads new firmware over the network, verifies it, then has the bootloader install it at the next boot. It makes it possible to fix a bug or a vulnerability on devices already sold.",
    "disc": [
     "iot",
     "mcu-firmware",
@@ -8263,7 +8263,7 @@
    "label": "HIL test bench",
    "layer": "applications",
    "type": "pratique",
-   "desc": "On a HIL (hardware-in-the-loop) bench, the real controller is connected to a real-time simulator that mimics its environment: engine, vehicle, sensors. You can then test thousands of scenarios, including dangerous failures, without the real system.",
+   "desc": "On a HIL bench, the real controller is connected to a real-time simulator that mimics its environment: engine, vehicle, sensors. You can then test thousands of scenarios, including dangerous failures, without the real system.",
    "disc": [
     "test-validation",
     "safety-critical",
@@ -10034,7 +10034,7 @@
    "label": "Threat analysis (TARA)",
    "layer": "security",
    "type": "pratique",
-   "desc": "You list the assets to protect, the attack scenarios and their feasibility, then derive the product's security requirements. ISO/SAE 21434 calls it TARA (Threat Analysis and Risk Assessment); it is the starting point of any compliance effort.",
+   "desc": "You list the assets to protect, the attack scenarios and their feasibility, then derive the product's security requirements. ISO/SAE 21434 calls it TARA; it is the starting point of any compliance effort.",
    "disc": [
     "embedded-security",
     "safety-critical",
@@ -10348,7 +10348,7 @@
    "id": "embedded-linux",
    "label": "Embedded Linux, BSP, drivers",
    "pitch": "Get Linux booting and running on a custom board: bootloader, kernel, drivers, filesystem, and updates.",
-   "day": "You port U-Boot and the Linux kernel to a new board, write or adapt the device tree and drivers (I2C, SPI, camera, display), then build a minimal distribution with Yocto or Buildroot. Much of the work happens in a serial terminal, reading boot logs, building images, and debugging kernel drivers. Deliverables are a BSP (Board Support Package), reproducible images, update mechanisms, and sometimes patches sent upstream to the kernel.",
+   "day": "You port U-Boot and the Linux kernel to a new board, write or adapt the device tree and drivers (I2C, SPI, camera, display), then build a minimal distribution with Yocto or Buildroot. Much of the work happens in a serial terminal, reading boot logs, building images, and debugging kernel drivers. Deliverables are a BSP, reproducible images, update mechanisms, and sometimes patches sent upstream to the kernel.",
    "mindset": "Someone who loves systems work, long build chains, logs, and root causes, and feels at home in a shell and in the code of a huge open source project.",
    "base": [
     "C and Linux systems programming: processes, virtual memory, system calls",

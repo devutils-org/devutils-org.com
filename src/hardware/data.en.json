@@ -6,7 +6,7 @@
    "name": "Processor (CPU)",
    "line": "The chip that executes the instructions of every program, one after another and very fast: the operating system, the browser, the web server.",
    "what": [
-    "The CPU (central processing unit) reads instructions from memory (add, compare, load a value, jump elsewhere in the code) and executes them. All software, from the Linux kernel to a Python script, ends up translated into these basic instructions, defined by an instruction set architecture (ISA) such as x86-64, ARM64, or RISC-V.",
+    "The CPU reads instructions from memory (add, compare, load a value, jump elsewhere in the code) and executes them. All software, from the Linux kernel to a Python script, ends up translated into these basic instructions, defined by an instruction set architecture (ISA) such as x86-64, ARM64, or RISC-V.",
     "A modern processor contains several cores, each able to run its own instruction stream, plus caches to avoid waiting on RAM, a memory controller that talks to the DRAM over the DDR bus, and PCI Express lanes that connect it directly to the GPU, NVMe SSDs, or the network card. The rest (USB, SATA, audio) often goes through the chipset.",
     "The pace is set by a clock running at a few gigahertz: a few billion cycles per second, with several instructions processed per cycle. But real-world speed depends mostly on keeping the cores fed with data: a RAM access costs hundreds of cycles, hence the whole cache hierarchy."
    ],
@@ -195,8 +195,8 @@
    "name": "MMU & TLB",
    "line": "The processor circuit that translates the “virtual” memory addresses each program sees into real physical addresses in RAM, and the small cache (TLB) that speeds up this translation.",
    "what": [
-    "Each process believes it has an entire address space to itself. In reality, the MMU (memory management unit) translates the virtual address into a physical address on every access, page by page (often 4 KiB), by consulting page tables prepared by the kernel. This is what isolates programs from each other: a process cannot read another's memory, and a page can be marked read-only or non-executable.",
-    "Walking these tables (4 levels on classic x86-64) on every access would be ruinous. The TLB (translation lookaside buffer) remembers recent translations; a TLB hit makes translation nearly free, a miss triggers a page table walk in memory. Huge pages (2 MiB, 1 GiB) reduce TLB pressure for databases and virtual machines.",
+    "Each process believes it has an entire address space to itself. In reality, the MMU translates the virtual address into a physical address on every access, page by page (often 4 KiB), by consulting page tables prepared by the kernel. This is what isolates programs from each other: a process cannot read another's memory, and a page can be marked read-only or non-executable.",
+    "Walking these tables (4 levels on classic x86-64) on every access would be ruinous. The TLB remembers recent translations; a TLB hit makes translation nearly free, a miss triggers a page table walk in memory. Huge pages (2 MiB, 1 GiB) reduce TLB pressure for databases and virtual machines.",
     "If the page is not present, the MMU raises a page fault and the kernel takes over: it can load the page from disk, allocate memory on demand, or kill the faulting process (the famous “segmentation fault”). A cousin, the IOMMU, does the same for devices that access RAM through DMA."
    ],
    "focus": "Every memory read or write by the browser, by each of its isolated tabs, and by the web server goes through MMU translation; it is what prevents a malicious tab or a compromised process from reading the memory of others.",
@@ -320,7 +320,7 @@
    "name": "AI accelerator (NPU, TPU)",
    "line": "A chip or block of a chip specialized in neural network computations, mainly matrix multiplications, using far less power than a CPU or GPU for the same task.",
    "what": [
-    "A neural network spends most of its time multiplying matrices and summing the results. An NPU (neural processing unit) devotes almost all of its silicon to this operation, often at reduced precision (8 or 16 bits instead of 32), which is enough for inference and saves energy and bandwidth.",
+    "A neural network spends most of its time multiplying matrices and summing the results. An NPU devotes almost all of its silicon to this operation, often at reduced precision (8 or 16 bits instead of 32), which is enough for inference and saves energy and bandwidth.",
     "Many use a systolic array: a grid of small multiply-accumulate units where data flows from neighbor to neighbor, avoiding a memory read for every operation. This is the architecture of Google's TPUs, used in its datacenters since 2015.",
     "They come at two scales: integrated into phone SoCs and recent PC processors to run speech recognition, video call background blur, or computational photography locally; and as datacenter chips linked in clusters to train and serve large models."
    ],
@@ -335,7 +335,7 @@
    "numbers": [
     {
      "k": "PC or phone NPU",
-     "v": "≈ ten to a few dozen TOPS (trillions of operations per second, in INT8)"
+     "v": "≈ ten to a few dozen TOPS (in INT8)"
     },
     {
      "k": "Typical precision",
@@ -378,7 +378,7 @@
    "name": "FPGA",
    "line": "A chip whose internal wiring can be reprogrammed: instead of running a program, it becomes the digital circuit you describe to it.",
    "what": [
-    "An FPGA (field-programmable gate array) is a large grid of small configurable logic blocks, lookup tables (LUTs) and flip-flops, connected by an interconnect network that is also programmable. You describe a circuit in a hardware description language (Verilog, VHDL), a tool translates it into a configuration (bitstream), and the chip wires itself accordingly.",
+    "An FPGA is a large grid of small configurable logic blocks, lookup tables (LUTs) and flip-flops, connected by an interconnect network that is also programmable. You describe a circuit in a hardware description language (Verilog, VHDL), a tool translates it into a configuration (bitstream), and the chip wires itself accordingly.",
     "This gives true hardware parallelism and very predictable latency, without the cost and lead time of manufacturing a custom chip (ASIC). In exchange, for the same function, an FPGA is slower and more power-hungry than an ASIC, and harder to program than a CPU.",
     "The configuration is volatile: at every power-up, the FPGA reloads its bitstream from a small SPI flash memory. FPGAs are found in chip prototyping, networking and telecom equipment, signal processing, low-latency finance, and some datacenter smart network cards."
    ],
@@ -437,7 +437,7 @@
    "name": "System on a chip (SoC)",
    "line": "A single chip that combines almost an entire computer: CPU, GPU, AI accelerator, memory and storage controllers, and often radios.",
    "what": [
-    "In a classic PC, the processor, graphics card, chipset, and controllers are separate components connected by buses on the motherboard. An SoC (system on a chip) integrates them on a single die, or in a single package of several dies: data travels a few millimeters instead of centimeters, which saves power and space.",
+    "In a classic PC, the processor, graphics card, chipset, and controllers are separate components connected by buses on the motherboard. An SoC integrates them on a single die, or in a single package of several dies: data travels a few millimeters instead of centimeters, which saves power and space.",
     "It is the architecture of every smartphone, tablet, watch, and home router, and now of many computers (Apple silicon, Snapdragon PCs). The RAM is often soldered right next to or stacked on the SoC and shared between CPU, GPU, and NPU (unified memory), which avoids copies between separate memories.",
     "An SoC typically combines CPU cores of different sizes (performance and efficiency), a GPU, an NPU, an image signal processor for the camera, video codecs, a storage controller (UFS, NVMe), a secure enclave, and in phones the cellular modem, sometimes on a neighboring chip."
    ],
@@ -621,7 +621,7 @@
    "name": "SRAM",
    "line": "A very fast but expensive and bulky memory, used for processor caches and microcontroller memory.",
    "what": [
-    "SRAM (static RAM) stores each bit in a small transistor latch, usually six transistors (a “6T” cell). As long as it is powered, the latch holds its state without refresh, hence the word “static”. It is much faster than DRAM, but each cell takes up far more space.",
+    "SRAM stores each bit in a small transistor latch, usually six transistors (a “6T” cell). As long as it is powered, the latch holds its state without refresh, hence the word “static”. It is much faster than DRAM, but each cell takes up far more space.",
     "Because it is made with the same process as logic, it is built directly on the processor die: registers, L1/L2/L3 caches, network card and SSD buffers, internal memories of GPUs and NPUs. This is why caches stay small: every MB of SRAM costs significant silicon area.",
     "In a microcontroller, SRAM is often the only RAM available: a few KB to a few hundred KB, holding the program's stack, variables, and buffers."
    ],
@@ -680,7 +680,7 @@
    "name": "HBM memory",
    "line": "DRAM stacked in towers placed right next to a GPU or AI accelerator, to deliver enormous bandwidth.",
    "what": [
-    "HBM (high bandwidth memory) stacks several DRAM dies on top of each other and connects them with thousands of vertical conductors running through the silicon (TSVs, through-silicon vias). Each stack sits a few millimeters from the compute die, on a silicon interposer.",
+    "HBM stacks several DRAM dies on top of each other and connects them with thousands of vertical conductors running through the silicon (TSVs, through-silicon vias). Each stack sits a few millimeters from the compute die, on a silicon interposer.",
     "Instead of running fast on a narrow bus like DDR or GDDR, HBM uses an extremely wide bus (1024 bits per stack) at a more moderate frequency. The result: very high bandwidth with lower energy per bit transferred.",
     "It is expensive and complex to assemble (advanced packaging such as TSMC's CoWoS), so it is reserved for accelerators where memory bandwidth is the main bottleneck: training and inference of large AI models, scientific computing."
    ],
@@ -804,7 +804,7 @@
    "name": "NVMe SSD",
    "line": "The modern drive with no moving parts: NAND flash chips driven by a controller and connected over PCI Express.",
    "what": [
-    "An SSD combines several NAND flash chips and a controller that is a small computer in its own right: it runs firmware, the FTL (flash translation layer), which maps the logical addresses requested by the system to physical pages, spreads wear, corrects errors, and reclaims invalid blocks (garbage collection).",
+    "An SSD combines several NAND flash chips and a controller that is a small computer in its own right: it runs firmware, the FTL, which maps the logical addresses requested by the system to physical pages, spreads wear, corrects errors, and reclaims invalid blocks (garbage collection).",
     "NVMe is the protocol designed for flash: the SSD connects directly to PCIe lanes (often 4 lanes, in the M.2 form factor), and the system places its commands in many parallel queues in memory. The SSD reads these queues and transfers data to RAM via DMA, without going through the processor. Older SSDs used the SATA interface and the AHCI protocol, designed for hard drives and limited to ≈ 550 MB/s.",
     "The SSD exploits parallelism: it reads and writes across several chips and planes at once, which yields throughput of several GB/s and hundreds of thousands of operations per second."
    ],
@@ -1113,7 +1113,7 @@
    "name": "Chipset (PCH)",
    "line": "A motherboard chip that gives the processor extra ports: USB, SATA, PCIe lanes, audio, networking.",
    "what": [
-    "Historically, the chipset consisted of two chips: the northbridge, which connected the CPU to RAM and the graphics card, and the southbridge, which handled slower I/O. When the memory controller and then the graphics PCIe lanes moved into the processor (AMD Athlon 64 in 2003, Intel Nehalem in 2008), the northbridge disappeared. Only one chip remains, which Intel calls the PCH (Platform Controller Hub).",
+    "Historically, the chipset consisted of two chips: the northbridge, which connected the CPU to RAM and the graphics card, and the southbridge, which handled slower I/O. When the memory controller and then the graphics PCIe lanes moved into the processor (AMD Athlon 64 in 2003, Intel Nehalem in 2008), the northbridge disappeared. Only one chip remains, which Intel calls the PCH.",
     "The chipset acts as a hub. It connects to the CPU through a single fast link (DMI on Intel, a PCIe x4 link on AMD) and shares that bandwidth among many devices: USB and SATA ports, extra PCIe lanes for a second SSD or a network card, the audio codec, and the SPI or eSPI bus to the firmware flash and the EC. It is like a power strip: convenient, but everything plugged into it shares the same supply cable.",
     "On Intel, it also hosts the management engine (Intel ME / CSME), a small autonomous processor that runs as soon as the board has power. On SoCs (smartphones, Apple M, Raspberry Pi), there is no separate chipset: its functions are integrated into the main chip."
    ],
@@ -1232,7 +1232,7 @@
    "name": "DMA",
    "line": "The mechanism that lets a device read and write RAM directly, without the processor copying every byte.",
    "what": [
-    "Without DMA (Direct Memory Access), the CPU would have to read every byte received by the network card or disk and then write it to memory: this is PIO mode, which overwhelmed 1990s processors. With DMA, the driver prepares a list of descriptors in RAM (“write the next packet to this address”), then the device becomes bus master and transfers the data itself. The CPU is notified only at the end, usually by an interrupt.",
+    "Without DMA, the CPU would have to read every byte received by the network card or disk and then write it to memory: this is PIO mode, which overwhelmed 1990s processors. With DMA, the driver prepares a list of descriptors in RAM (“write the next packet to this address”), then the device becomes bus master and transfers the data itself. The CPU is notified only at the end, usually by an interrupt.",
     "On PCIe, the device itself issues memory write or read TLPs: this is called bus mastering. Network cards use circular ring buffers of descriptors; NVMe SSDs use submission and completion queues. On microcontrollers, a built-in DMA controller moves data between UART, SPI, ADC and SRAM while the core sleeps or computes.",
     "The downside: a device that can write anywhere in memory is dangerous. The IOMMU (Intel VT-d, AMD-Vi, SMMU on ARM) translates and filters the addresses each device uses, just as the MMU does for processes. It protects against DMA attacks over Thunderbolt or PCIe and is used to assign a device to a virtual machine."
    ],
@@ -1291,7 +1291,7 @@
    "line": "The circuit that lets a device tell the processor “I need you” instead of the processor checking constantly.",
    "what": [
     "An interrupt is a signal that forces a core to suspend what it is doing, save its context and run a kernel routine (the interrupt handler). It is the difference between a doorbell and going to check the door every five seconds (polling). The interrupt controller receives requests from devices, prioritizes them and chooses which core to notify.",
-    "On PCs, the 1980s 8259 PIC gave way to the APIC: a local APIC in each core and one or more I/O APICs. Today, PCIe devices mostly signal interrupts with MSI and MSI-X: they simply write a message to a special address, with no dedicated wire. A network card can thus have one interrupt per queue, each sent to a different core. On ARM, the GIC (Generic Interrupt Controller) fills this role; on Cortex-M microcontrollers, it is the NVIC.",
+    "On PCs, the 1980s 8259 PIC gave way to the APIC: a local APIC in each core and one or more I/O APICs. Today, PCIe devices mostly signal interrupts with MSI and MSI-X: they simply write a message to a special address, with no dedicated wire. A network card can thus have one interrupt per queue, each sent to a different core. On ARM, the GIC fills this role; on Cortex-M microcontrollers, it is the NVIC.",
     "An interrupt has a cost: a context switch, disturbed caches and pipeline. At very high throughput, kernels batch events (interrupt coalescing) or temporarily switch to polling; this is the principle behind NAPI on Linux. The local timer that triggers the system scheduler is itself an interrupt."
    ],
    "focus": "When a response packet arrives, the network card raises an MSI-X interrupt; the kernel then processes the received packets and wakes up the browser. A keystroke while typing the URL follows the same path.",
@@ -1348,7 +1348,7 @@
    "line": "The oscillators that set the pace for every circuit in a machine and let it keep track of time.",
    "what": [
     "A synchronous digital circuit advances to the beat of a clock signal, like rowers following a drum. The reference is almost always a quartz crystal: when voltage is applied, it vibrates mechanically at a very stable frequency (the piezoelectric effect). An oscillator sustains this vibration and produces a signal of a few tens of MHz.",
-    "These reference frequencies are then multiplied by PLLs (phase-locked loops) to reach several GHz in the CPU, or to produce the 100 MHz PCIe clock, the DDR clock, and the USB and Ethernet clocks. A second crystal, at 32,768 Hz (2^15, easy to divide down to 1 Hz), drives the real-time clock (RTC), which keeps running on battery when the machine is off.",
+    "These reference frequencies are then multiplied by PLLs to reach several GHz in the CPU, or to produce the 100 MHz PCIe clock, the DDR clock, and the USB and Ethernet clocks. A second crystal, at 32,768 Hz (2^15, easy to divide down to 1 Hz), drives the real-time clock (RTC), which keeps running on battery when the machine is off.",
     "No crystal is perfect: it drifts by a few tens of ppm depending on temperature, on the order of one to a few seconds per day. This is why systems resynchronize with NTP or PTP. A machine with the wrong time cannot validate TLS certificates correctly."
    ],
    "focus": "Every chip involved clocks its work on these signals. The system time, derived from the RTC and then corrected by NTP, is also used to check that the site's HTTPS certificate has not expired.",
@@ -1409,7 +1409,7 @@
    "name": "USB",
    "line": "The universal bus that connects keyboards, mice, flash drives, phones, displays and chargers to a computer.",
    "what": [
-    "USB (Universal Serial Bus, 1996) is a host-driven serial bus: the computer's controller (xHCI today) schedules all exchanges and polls devices regularly. A plugged-in device is enumerated: the host assigns it an address, reads its descriptors (class, speed, endpoints) and loads the appropriate driver. Thanks to standard classes (HID for keyboards and mice, Mass Storage, Audio, CDC), many devices work without a specific driver.",
+    "USB (1996) is a host-driven serial bus: the computer's controller (xHCI today) schedules all exchanges and polls devices regularly. A plugged-in device is enumerated: the host assigns it an address, reads its descriptors (class, speed, endpoints) and loads the appropriate driver. Thanks to standard classes (HID for keyboards and mice, Mass Storage, Audio, CDC), many devices work without a specific driver.",
     "The connector (USB-A, Micro-B, USB-C) is distinct from the protocol (USB 2.0, 3.x, USB4). USB-C is reversible and can carry USB, DisplayPort, Thunderbolt and power via USB Power Delivery. USB4 is based on Thunderbolt 3 and can tunnel PCIe and DisplayPort.",
     "The USB controller is itself a PCIe device, integrated into the chipset or SoC, that writes to RAM via DMA. In embedded systems, many microcontrollers have a built-in USB controller, and USB also serves as a virtual serial port for programming dev boards."
    ],
@@ -1587,7 +1587,7 @@
    "name": "Ethernet PHY",
    "line": "The small chip that translates the network card's digital bits into electrical signals that can travel over a cable, and does the reverse on receive.",
    "what": [
-    "The PHY (physical layer) sits between the MAC controller and the RJ45 connector. The MAC feeds it bits over a standard interface (MII, RGMII, SGMII…); the PHY encodes them into voltage levels suited to the cable, and on receive it recovers the clock, equalizes the signal distorted by the cable and corrects errors.",
+    "The PHY sits between the MAC controller and the RJ45 connector. The MAC feeds it bits over a standard interface (MII, RGMII, SGMII…); the PHY encodes them into voltage levels suited to the cable, and on receive it recovers the clock, equalizes the signal distorted by the cable and corrects errors.",
     "In 1000BASE-T (Gigabit over copper), it uses all four pairs of the cable simultaneously in both directions, with five-level coding (PAM-5) and echo and crosstalk cancellation through digital signal processing. It also runs autonegotiation with the device at the other end to choose speed and duplex mode.",
     "Between the PHY and the jack are isolation transformers (the “magnetics”), often built into the RJ45 connector: they electrically isolate the two machines. The system configures and queries the PHY over a small management bus (MDIO), for example to find out whether the link is up."
    ],
@@ -2011,7 +2011,7 @@
    "name": "ISP router, ONT & modem",
    "line": "The device supplied by the ISP that connects a home to the internet by combining a modem (or fiber terminal), router, switch, and Wi-Fi access point.",
    "what": [
-    "An ISP router bundles several devices into one enclosure. The modem (ADSL, VDSL2, cable) or the ONT (optical network terminal for fiber) converts the signal from the provider's line into Ethernet. Behind it, a router performs NAT between your private addresses and the public address, hands out addresses over DHCP, and relays DNS; a small switch and a Wi-Fi access point connect your devices.",
+    "An ISP router bundles several devices into one enclosure. The modem (ADSL, VDSL2, cable) or the ONT (for fiber) converts the signal from the provider's line into Ethernet. Behind it, a router performs NAT between your private addresses and the public address, hands out addresses over DHCP, and relays DNS; a small switch and a Wi-Fi access point connect your devices.",
     "For FTTH fiber, the most common technology is PON: a single fiber from the provider is split by passive splitters among several subscribers, and the ONT keeps only what is addressed to it. The ONT can be a separate box or an SFP module plugged into the router.",
     "All these functions run on a network SoC, usually running Linux, with hardware accelerators for routing and NAT, RAM, and flash memory for firmware that the provider updates remotely."
    ],
@@ -2138,7 +2138,7 @@
    "line": "A server network interface card with its own processor or programmable logic, which handles networking, security, and storage processing in place of the main CPU.",
    "what": [
     "In a data center, a server does more than process requests: it also has to manage virtual networks for virtual machines, encrypt traffic, and access remote storage. These tasks can consume a significant share of CPU cores. A SmartNIC moves them onto the network card, which is equipped with accelerators, ARM cores, or an FPGA.",
-    "The DPU (data processing unit) takes the idea further: it is a complete small computer on the card, with its own cores, memory, and OS, connected to the server over PCIe. It can present virtual network cards and NVMe drives to the server while implementing them itself over the network.",
+    "The DPU takes the idea further: it is a complete small computer on the card, with its own cores, memory, and OS, connected to the server over PCIe. It can present virtual network cards and NVMe drives to the server while implementing them itself over the network.",
     "Clouds also use them for isolation: the provider's infrastructure (networking, storage, security) runs on the card, separate from the server rented to the customer. The AWS Nitro system is the best-known example of this approach."
    ],
    "focus": "If the site is hosted in a major cloud, your request often lands first on a SmartNIC or DPU, which strips the virtual network encapsulation, applies firewall rules, and delivers it to the right virtual machine.",
@@ -2326,7 +2326,7 @@
    "line": "The battery stores energy in mobile devices, and the PMIC is the chip that charges it, monitors it, and distributes a dozen different voltages to the rest of the system.",
    "what": [
     "Almost all mobile devices use lithium-ion (or lithium-polymer) batteries: each cell provides about 3.6 to 3.7 V on average and reaches about 4.2 V when fully charged. They are sensitive: overcharged, over-discharged, or too hot, they degrade or can catch fire. A protection circuit and a fuel gauge therefore track voltage, current, and temperature.",
-    "The PMIC (power management integrated circuit) packs many regulators together: on a single chip it produces the many voltages of a phone or embedded board (SoC cores, memory, radio, sensors), manages charging and the power button, and often the real-time clock. The SoC talks to it over a serial bus (I2C, SPMI) to turn each rail on, off, or adjust it as needed.",
+    "The PMIC packs many regulators together: on a single chip it produces the many voltages of a phone or embedded board (SoC cores, memory, radio, sensors), manages charging and the power button, and often the real-time clock. The SoC talks to it over a serial bus (I2C, SPMI) to turn each rail on, off, or adjust it as needed.",
     "This fine-grained control is what makes battery life possible: a phone with its screen off cuts power to most of its blocks and keeps only the bare minimum. On a laptop, the so-called smart battery communicates over SMBus with the embedded controller."
    ],
    "focus": "On a phone or laptop, the PMIC wakes the Wi-Fi or cellular radio and the SoC cores for the duration of the request, then puts them back to sleep; without it, the battery would be empty in a few hours.",
@@ -2512,7 +2512,7 @@
    "name": "TPM & security chips",
    "line": "A small chip (or protected area of the processor) that keeps secret keys safe and records what was booted, to prove the machine has not been tampered with.",
    "what": [
-    "The TPM (Trusted Platform Module), standardized by the Trusted Computing Group, is a tiny safe: it generates and stores keys that never leave it in the clear, and uses them only when certain conditions are met. It can be a discrete chip connected to the chipset (SPI, LPC, or I2C bus) or a \"firmware TPM\" built into the processor (Intel PTT, AMD fTPM).",
+    "The TPM, standardized by the Trusted Computing Group, is a tiny safe: it generates and stores keys that never leave it in the clear, and uses them only when certain conditions are met. It can be a discrete chip connected to the chipset (SPI, LPC, or I2C bus) or a \"firmware TPM\" built into the processor (Intel PTT, AMD fTPM).",
     "At boot, each stage (firmware, boot loader, kernel) is measured (its hash is computed) and recorded in special registers, the PCRs, which can only be extended, never overwritten. A key can be \"sealed\" to these values: BitLocker or systemd-cryptenroll release the disk key only if the boot chain matches the expected one. The TPM can also sign these measurements to prove the machine's state remotely (attestation).",
     "Other chips play a similar role: Apple's Secure Enclave, Google's Titan, Microsoft Pluton built into processors, or the secure elements in bank cards and phones. What they have in common: a domain isolated from the main processor, designed to hold up even against a compromised OS."
    ],
@@ -2558,7 +2558,7 @@
    ],
    "examples": [
     "Discrete TPM chips from Infineon OPTIGA, STMicroelectronics, Nuvoton",
-    "Intel PTT and AMD fTPM (firmware TPM)",
+    "Intel PTT and AMD fTPM",
     "Microsoft Pluton, Apple Secure Enclave, Google Titan"
    ],
    "myth": "\"The TPM encrypts my disk\" → it only stores and releases the key; data encryption happens on the CPU (AES instructions) or in the SSD, because the TPM is far too slow for that.",
@@ -2574,7 +2574,7 @@
    "name": "BMC (remote management)",
    "line": "A small independent computer soldered onto server motherboards that lets you monitor, power on, and take control of them remotely, even when they are off or hung.",
    "what": [
-    "In a data center, nobody walks over to press a server's power button. The BMC (baseboard management controller) is a separate ARM SoC with its own memory, its own firmware (often Linux), and its own network access, powered as soon as the server is plugged in, even when it is off.",
+    "In a data center, nobody walks over to press a server's power button. The BMC is a separate ARM SoC with its own memory, its own firmware (often Linux), and its own network access, powered as soon as the server is plugged in, even when it is off.",
     "It continuously reads sensors (temperatures, voltages, fan speeds, power supply status), controls the fans, logs hardware faults, and lets you power the machine on, off, or reboot it. It also provides a remote screen and keyboard (KVM over IP) and can mount an ISO image as if it were a DVD, to reinstall a system without being on site.",
     "You talk to it over IPMI (older protocol) or Redfish (the DMTF's modern REST API). It connects to the server through internal buses (PCIe, LPC/eSPI, I2C) and to the network through a dedicated port or one shared with the main network card (NC-SI). It is a very sensitive component: whoever controls the BMC controls the server, hence the rule to never expose it to the internet."
    ],
@@ -2688,7 +2688,7 @@
    "what": [
     "Under the keys is a matrix of rows and columns: each key closes a contact (or changes a capacitance) at an intersection. A small microcontroller scans this matrix hundreds or thousands of times per second to determine which keys are pressed, then filters out the contact's mechanical bounce (debouncing).",
     "The keyboard does not send letters but scancodes, that is, numbers for physical positions. The operating system applies the layout (AZERTY, QWERTY, etc.) to turn them into characters. That is why you can change layouts without changing keyboards.",
-    "An external keyboard usually speaks the USB HID (human interface device) protocol, which is standardized and recognized without a specific driver. On a laptop, the internal keyboard is often read by the motherboard's embedded controller (EC), or connected over I2C/SPI; over Bluetooth, it uses HID on top of the radio link."
+    "An external keyboard usually speaks the USB HID protocol, which is standardized and recognized without a specific driver. On a laptop, the internal keyboard is often read by the motherboard's embedded controller (EC), or connected over I2C/SPI; over Bluetooth, it uses HID on top of the radio link."
    ],
    "focus": "It is the starting point: typing the URL and pressing Enter generates scancodes and an interrupt on the machine, and the browser receives the keyboard event that triggers navigation.",
    "inside": [
@@ -2756,7 +2756,7 @@
    "numbers": [
     {
      "k": "Mouse sensor resolution",
-     "v": "from ≈ 800 to several tens of thousands of DPI (dots per inch)"
+     "v": "from ≈ 800 to several tens of thousands of DPI"
     },
     {
      "k": "Report rate",
@@ -2975,7 +2975,7 @@
    "line": "A computer designed to run continuously in a rack and answer requests from other machines, with no screen or keyboard.",
    "what": [
     "A server contains the same building blocks as a PC (CPU, RAM, storage, network card), but sized and hardened to run 24/7: often two processors (dual-socket), ECC memory that corrects bit errors, NVMe SSDs or hot-swappable drives, and network cards at 10, 25, 100 Gbit/s or more.",
-    "It is designed to be managed without being touched: a BMC (baseboard management controller) lets you power it on, power it off, view its console, or reinstall its system remotely, even if the OS has crashed. Power supplies and fans are usually redundant and replaceable without downtime.",
+    "It is designed to be managed without being touched: a BMC lets you power it on, power it off, view its console, or reinstall its system remotely, even if the OS has crashed. Power supplies and fans are usually redundant and replaceable without downtime.",
     "The form factor is standardized for the 19-inch rack: 1U, 2U, or 4U tall. A physical server often hosts many virtual machines or containers, so a single machine can serve thousands of sites."
    ],
    "focus": "It is the machine on the other end: its network card receives the packets, its CPU runs the web server and the application, reads from RAM or the SSD, and sends back the response.",
@@ -3153,7 +3153,7 @@
    "name": "UPS and backup power",
    "line": "A battery-backed device that keeps power flowing when the grid fails, until the situation recovers or a generator takes over.",
    "what": [
-    "A UPS (uninterruptible power supply) sits between the power grid and the equipment. It filters out disturbances (surges, brief outages, voltage sags) and, during an outage, switches to its batteries without the servers noticing.",
+    "A UPS sits between the power grid and the equipment. It filters out disturbances (surges, brief outages, voltage sags) and, during an outage, switches to its batteries without the servers noticing.",
     "There are three main types (classified by the IEC 62040-3 standard): offline (switches to battery only during an outage), line-interactive (also corrects voltage variations), and online double-conversion, which continuously rectifies the AC power and then converts it back: the equipment is always powered by the UPS, which eliminates any transfer time.",
     "In a datacenter, the batteries (lead-acid or, increasingly, lithium-ion) last only a few minutes: their job is to bridge the gap until the diesel generators start, which can run for hours or days as long as they are refueled. At home, a small UPS is mostly used to shut down a PC cleanly or keep the home router running."
    ],
@@ -3277,7 +3277,7 @@
    "what": [
     "A sensor never \"measures\" directly: it relies on a physical phenomenon that changes an electrical quantity. A thermistor changes resistance with temperature, a photodiode produces a current proportional to light, and a MEMS accelerometer has a tiny moving mass that shifts electrodes and therefore changes a capacitance.",
     "Analog sensors output a voltage that must be digitized with an ADC. So-called digital sensors already include that ADC, some calibration, and an I2C or SPI interface: the microcontroller simply reads the value from a register.",
-    "MEMS (microelectromechanical systems) are mechanical structures etched into silicon using the same techniques as chips; they made accelerometers, gyroscopes, barometers, and microphones small and cheap enough to fit in every phone."
+    "MEMS are mechanical structures etched into silicon using the same techniques as chips; they made accelerometers, gyroscopes, barometers, and microphones small and cheap enough to fit in every phone."
    ],
    "focus": "No direct role in the request, but the temperature sensors built into the CPU and motherboard control the fans and the processor's clock speed while it works; on the server side, the BMC continuously reads temperatures, voltages, and fan speeds.",
    "inside": [
@@ -3335,7 +3335,7 @@
    "what": [
     "An actuator acts on the world: motor, servo, stepper motor, relay, solenoid valve, piezo buzzer, heating element. The microcontroller only makes decisions; it does not supply the required energy itself.",
     "A microcontroller pin delivers a few tens of milliamps at most, while a motor can draw amps. So a power stage is added in between: a MOSFET transistor, an H-bridge to reverse a motor's direction, or a dedicated driver chip. Inductive loads (motors, relays) also need a flyback diode to absorb the voltage spike when switched off.",
-    "Speed or power is almost always set with PWM (pulse-width modulation): the current is switched on and off very quickly, and the duty cycle sets the average power. Stepper motors move in precise increments, and hobby servos follow a position encoded by the length of a pulse."
+    "Speed or power is almost always set with PWM: the current is switched on and off very quickly, and the duty cycle sets the average power. Stepper motors move in precise increments, and hobby servos follow a position encoded by the length of a pulse."
    ],
    "focus": "The PC and server fans, driven by PWM, remove the heat produced during processing; if the data is read from a hard drive, a motor spins the platters and a voice coil actuator positions the heads.",
    "inside": [
@@ -3393,7 +3393,7 @@
    "name": "ADC/DAC converters",
    "line": "The translators between the analog world (continuous voltages) and the digital world (numbers): an ADC measures a voltage and turns it into a number, and a DAC does the reverse.",
    "what": [
-    "An ADC (analog-to-digital converter) takes a voltage at regular intervals (sampling) and places it into one of 2^N bins (quantization, where N is the resolution in bits). A 12-bit ADC over 3.3 V thus distinguishes 4096 levels, a step of about 0.8 mV. According to the Nyquist-Shannon theorem, you must sample at more than twice the highest frequency in the signal.",
+    "An ADC takes a voltage at regular intervals (sampling) and places it into one of 2^N bins (quantization, where N is the resolution in bits). A 12-bit ADC over 3.3 V thus distinguishes 4096 levels, a step of about 0.8 mV. According to the Nyquist-Shannon theorem, you must sample at more than twice the highest frequency in the signal.",
     "There are several architectures: successive approximation (SAR, the common case in microcontrollers), sigma-delta (very accurate, used in audio and measurement), and flash (extremely fast, for oscilloscopes or radio). The DAC goes the other way, for example with an R-2R resistor ladder or a sigma-delta architecture.",
     "These converters are everywhere digital meets the real world: sensors, audio output, but also at the core of communications. Gigabit Ethernet PHYs and Wi-Fi or cellular chips digitize the received signal with fast ADCs, then process it computationally (DSP)."
    ],

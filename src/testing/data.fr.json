@@ -911,7 +911,7 @@
    "what": [
     "Le test d’acceptation ne demande pas « le code est-il correct ? » mais « a-t-on construit la bonne chose ? ». Il traduit un critère d’acceptation (« un client qui retire plus que son solde voit un refus ») en vérification automatique, idéalement lisible par une personne non technique.",
     "Ward Cunningham a lancé FIT (Framework for Integrated Test) au début des années 2000 : des tableaux dans des documents, remplis par le métier et exécutés contre le code. Cucumber et le langage Gherkin (Given/When/Then) ont ensuite popularisé les scénarios en langage naturel, liés à du code par des définitions d’étapes.",
-    "L’ATDD (Acceptance Test-Driven Development) et la Specification by Example (Gojko Adzic) en font une pratique collaborative : métier, développement et test écrivent ensemble des exemples concrets avant le développement. Le livre de Freeman et Pryce décrit une double boucle : un test d’acceptation qui échoue guide une série de tests unitaires.",
+    "L’ATDD et la Specification by Example (Gojko Adzic) en font une pratique collaborative : métier, développement et test écrivent ensemble des exemples concrets avant le développement. Le livre de Freeman et Pryce décrit une double boucle : un test d’acceptation qui échoue guide une série de tests unitaires.",
     "Un test d’acceptation n’est pas lié à une échelle technique. Il peut passer par l’interface (E2E), par l’API, ou directement par la couche applicative, ce qui le rend plus rapide et plus stable."
    ],
    "focus": "Ils attrapent les écarts entre le besoin et ce qui a été construit, ainsi que les régressions sur des règles métier importantes. Ils ne remplacent pas les tests de détail : un scénario métier couvre rarement les cas limites techniques.",
@@ -1956,8 +1956,8 @@
    "name": "Tests de sécurité : SAST, DAST",
    "line": "Chercher les failles de sécurité, soit en lisant le code (SAST), soit en attaquant l’application qui tourne (DAST).",
    "what": [
-    "Le SAST (Static Application Security Testing) analyse le code source sans l’exécuter : il suit le trajet des données depuis une entrée utilisateur jusqu’à un point sensible (requête SQL, commande shell, HTML) et signale les chemins dangereux. Il tourne tôt, dans l’éditeur ou la CI.",
-    "Le DAST (Dynamic Application Security Testing) attaque l’application déployée de l’extérieur, comme un attaquant : il explore les pages et envoie des charges malveillantes (injections, en-têtes manquants, cookies mal configurés). Il voit ce qui est réellement exposé, mais pas le code.",
+    "Le SAST analyse le code source sans l’exécuter : il suit le trajet des données depuis une entrée utilisateur jusqu’à un point sensible (requête SQL, commande shell, HTML) et signale les chemins dangereux. Il tourne tôt, dans l’éditeur ou la CI.",
+    "Le DAST attaque l’application déployée de l’extérieur, comme un attaquant : il explore les pages et envoie des charges malveillantes (injections, en-têtes manquants, cookies mal configurés). Il voit ce qui est réellement exposé, mais pas le code.",
     "Autour gravitent l’analyse des dépendances (SCA : bibliothèques avec des vulnérabilités connues), la recherche de secrets dans le dépôt et, surtout, des tests écrits à la main pour les règles métier de sécurité : un utilisateur ne doit jamais lire la facture d’un autre. Aucun scanner ne connaît vos règles d’autorisation."
    ],
    "focus": "Le SAST attrape les injections, les usages d’API dangereuses et les secrets en dur ; le DAST attrape les mauvaises configurations visibles et les injections exploitables ; les tests manuels d’autorisation attrapent les failles de contrôle d’accès (IDOR). Les failles de logique métier et de conception passent largement à travers les outils automatiques.",
@@ -1980,11 +1980,11 @@
     },
     {
      "k": "Outils DAST",
-     "v": "ZAP (Zed Attack Proxy), créé en 2010 dans le cadre de l’OWASP ; Burp Suite (PortSwigger)."
+     "v": "ZAP, créé en 2010 dans le cadre de l’OWASP ; Burp Suite (PortSwigger)."
     },
     {
      "k": "Référentiels",
-     "v": "OWASP Top 10 et OWASP ASVS (Application Security Verification Standard)."
+     "v": "OWASP Top 10 et OWASP ASVS."
     }
    ],
    "links": [
@@ -2017,7 +2017,7 @@
    "name": "Tests d’accessibilité",
    "line": "Vérifier qu’une interface est utilisable par tout le monde, y compris au clavier, avec un lecteur d’écran ou une vue réduite.",
    "what": [
-    "L’accessibilité numérique, c’est le fait qu’une personne aveugle, malvoyante, sourde, ayant un handicap moteur ou cognitif puisse utiliser votre interface. La référence internationale est WCAG (Web Content Accessibility Guidelines) du W3C, organisée en critères de niveau A, AA et AAA.",
+    "L’accessibilité numérique, c’est le fait qu’une personne aveugle, malvoyante, sourde, ayant un handicap moteur ou cognitif puisse utiliser votre interface. La référence internationale est WCAG du W3C, organisée en critères de niveau A, AA et AAA.",
     "Une partie se teste automatiquement : contraste des couleurs, images sans texte alternatif, champs de formulaire sans libellé, attributs ARIA invalides. Des moteurs comme axe-core s’intègrent dans Playwright ou dans les tests de composants.",
     "Le reste demande un humain : l’ordre de lecture a-t-il un sens, le focus clavier est-il visible et logique, un lecteur d’écran annonce-t-il correctement une modale ou un message d’erreur ? On complète donc avec des tests de navigation au clavier scriptés, et des vérifications manuelles avec NVDA, VoiceOver ou TalkBack."
    ],

@@ -911,7 +911,7 @@
    "what": [
     "An acceptance test does not ask “is the code correct?” but “did we build the right thing?” It turns an acceptance criterion (“a customer who withdraws more than their balance is refused”) into an automated check, ideally readable by a non-technical person.",
     "Ward Cunningham launched FIT (Framework for Integrated Test) in the early 2000s: tables in documents, filled in by the business and run against the code. Cucumber and the Gherkin language (Given/When/Then) then popularized natural-language scenarios, bound to code through step definitions.",
-    "ATDD (Acceptance Test-Driven Development) and Specification by Example (Gojko Adzic) make it a collaborative practice: business, development and testing write concrete examples together before development starts. Freeman and Pryce’s book describes a double loop: a failing acceptance test drives a series of unit tests.",
+    "ATDD and Specification by Example (Gojko Adzic) make it a collaborative practice: business, development and testing write concrete examples together before development starts. Freeman and Pryce’s book describes a double loop: a failing acceptance test drives a series of unit tests.",
     "An acceptance test is not tied to a technical scope. It can go through the UI (E2E), through the API, or directly through the application layer, which makes it faster and more stable."
    ],
    "focus": "They catch gaps between the need and what was built, as well as regressions in important business rules. They do not replace detailed tests: a business scenario rarely covers technical edge cases.",
@@ -1956,8 +1956,8 @@
    "name": "Security testing: SAST, DAST",
    "line": "Look for security flaws, either by reading the code (SAST) or by attacking the running application (DAST).",
    "what": [
-    "SAST (Static Application Security Testing) analyzes source code without running it: it follows data from user input to a sensitive sink (SQL query, shell command, HTML) and flags dangerous paths. It runs early, in the editor or in CI.",
-    "DAST (Dynamic Application Security Testing) attacks the deployed application from the outside, like an attacker: it crawls the pages and sends malicious payloads (injections, missing headers, misconfigured cookies). It sees what is actually exposed, but not the code.",
+    "SAST analyzes source code without running it: it follows data from user input to a sensitive sink (SQL query, shell command, HTML) and flags dangerous paths. It runs early, in the editor or in CI.",
+    "DAST attacks the deployed application from the outside, like an attacker: it crawls the pages and sends malicious payloads (injections, missing headers, misconfigured cookies). It sees what is actually exposed, but not the code.",
     "Around them sit dependency analysis (SCA: libraries with known vulnerabilities), secret scanning in the repository and, above all, hand-written tests for security business rules: a user must never read another user's invoice. No scanner knows your authorization rules."
    ],
    "focus": "SAST catches injections, dangerous API usage and hard-coded secrets; DAST catches visible misconfigurations and exploitable injections; hand-written authorization tests catch access control flaws (IDOR). Business logic and design flaws largely slip past automated tools.",
@@ -1980,11 +1980,11 @@
     },
     {
      "k": "DAST tools",
-     "v": "ZAP (Zed Attack Proxy), created in 2010 as an OWASP project; Burp Suite (PortSwigger)."
+     "v": "ZAP, created in 2010 as an OWASP project; Burp Suite (PortSwigger)."
     },
     {
      "k": "Standards",
-     "v": "OWASP Top 10 and OWASP ASVS (Application Security Verification Standard)."
+     "v": "OWASP Top 10 and OWASP ASVS."
     }
    ],
    "links": [
@@ -2017,7 +2017,7 @@
    "name": "Accessibility testing",
    "line": "Check that an interface is usable by everyone, including with a keyboard, a screen reader or low vision.",
    "what": [
-    "Digital accessibility means that a person who is blind, has low vision, is deaf, or has a motor or cognitive disability can use your interface. The international reference is the W3C's WCAG (Web Content Accessibility Guidelines), organized into success criteria at levels A, AA and AAA.",
+    "Digital accessibility means that a person who is blind, has low vision, is deaf, or has a motor or cognitive disability can use your interface. The international reference is the W3C's WCAG, organized into success criteria at levels A, AA and AAA.",
     "Part of it can be tested automatically: color contrast, images without alt text, form fields without labels, invalid ARIA attributes. Engines such as axe-core plug into Playwright or into component tests.",
     "The rest needs a human: does the reading order make sense, is the keyboard focus visible and logical, does a screen reader announce a modal or an error message correctly? So you add scripted keyboard navigation tests, and manual checks with NVDA, VoiceOver or TalkBack."
    ],

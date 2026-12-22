@@ -1785,7 +1785,7 @@
    "what": [
     "MVC (Modèle-Vue-Contrôleur) découpe une interface en trois rôles. Le Modèle contient l'état et les règles ; la Vue le représente à l'écran ; le Contrôleur reçoit les entrées (clic, touche, requête) et les transforme en actions sur le modèle. Le modèle ignore comment il est affiché, ce qui permet plusieurs vues sur les mêmes données.",
     "Le pattern a été formulé par Trygve Reenskaug à Xerox PARC en 1978-1979 pour Smalltalk. Dans sa forme d'origine, la vue observe le modèle et se redessine quand il change (le pattern Observer est au cœur de MVC).",
-    "Le web l'a ensuite réinterprété : dans Rails, Django ou ASP.NET MVC, le « contrôleur » gère une requête HTTP et la « vue » est un gabarit HTML, ce qui ressemble davantage à une architecture en couches qu'au MVC de Smalltalk. D'où une famille de cousins : MVP (Model-View-Presenter, où un presenter pilote une vue passive), MVVM (Model-View-ViewModel, décrit par John Gossman chez Microsoft en 2005, où la vue se lie à un ViewModel par data-binding), puis les architectures à flux unidirectionnel (Flux, Redux, The Elm Architecture).",
+    "Le web l'a ensuite réinterprété : dans Rails, Django ou ASP.NET MVC, le « contrôleur » gère une requête HTTP et la « vue » est un gabarit HTML, ce qui ressemble davantage à une architecture en couches qu'au MVC de Smalltalk. D'où une famille de cousins : MVP (où un presenter pilote une vue passive), MVVM (décrit par John Gossman chez Microsoft en 2005, où la vue se lie à un ViewModel par data-binding), puis les architectures à flux unidirectionnel (Flux, Redux, The Elm Architecture).",
     "Tous partagent la même idée : garder la logique de présentation et les règles hors du code qui dessine les pixels, pour pouvoir les tester et les faire évoluer séparément."
    ],
    "focus": "Sans cette séparation, l'état de l'application vit dans les widgets ou le DOM, et la logique est dispersée dans les gestionnaires de clic : on ne peut pas tester une règle sans simuler l'écran, et deux écrans qui montrent la même donnée finissent désynchronisés.",
@@ -2358,7 +2358,7 @@
    "name": "CQRS",
    "line": "Utiliser un modèle pour modifier les données (commandes) et un autre, différent, pour les lire (requêtes).",
    "what": [
-    "CQRS (Command Query Responsibility Segregation) a été formulé par Greg Young vers 2010. Il étend le principe CQS de Bertrand Meyer (Object-Oriented Software Construction, 1988) : une méthode doit soit changer l'état (commande), soit renvoyer une information (requête), mais pas les deux. CQRS applique cette séparation à l'échelle des modèles.",
+    "CQRS a été formulé par Greg Young vers 2010. Il étend le principe CQS de Bertrand Meyer (Object-Oriented Software Construction, 1988) : une méthode doit soit changer l'état (commande), soit renvoyer une information (requête), mais pas les deux. CQRS applique cette séparation à l'échelle des modèles.",
     "Le côté écriture reçoit des commandes (« réapprovisionner le produit 42 »), applique les règles métier et garantit les invariants. Le côté lecture expose des vues taillées pour chaque écran, dénormalisées, sans règle. Les deux peuvent partager la même base (deux modèles de code), ou utiliser des stockages différents synchronisés par des événements.",
     "La motivation : dans la plupart des systèmes, lectures et écritures ont des besoins opposés. Les écritures veulent un modèle riche et cohérent ; les lectures veulent des données à plat, rapides, souvent agrégées. Un modèle unique est un compromis qui sert mal les deux.",
     "CQRS est souvent associé à l'event sourcing, mais il n'en dépend pas : on peut faire du CQRS avec une simple base relationnelle et des vues SQL."
@@ -3160,10 +3160,10 @@
    "name": "Architecture Decision Records",
    "line": "Un court document versionné avec le code qui note une décision d'architecture, son contexte et ses conséquences.",
    "what": [
-    "Un ADR (Architecture Decision Record) est un fichier texte, généralement en Markdown, stocké dans le dépôt (par exemple docs/adr/0007-utiliser-postgresql.md). Il répond à une question que tout nouvel arrivant se pose : « pourquoi est-ce fait comme ça ? ». Michael Nygard a proposé le format en 2011 dans le billet « Documenting Architecture Decisions ».",
+    "Un ADR est un fichier texte, généralement en Markdown, stocké dans le dépôt (par exemple docs/adr/0007-utiliser-postgresql.md). Il répond à une question que tout nouvel arrivant se pose : « pourquoi est-ce fait comme ça ? ». Michael Nygard a proposé le format en 2011 dans le billet « Documenting Architecture Decisions ».",
     "Son format est volontairement minimal : un titre, un statut (proposé, accepté, déprécié, remplacé par l'ADR n), le contexte (les forces en présence, les contraintes), la décision (formulée à l'actif : « nous utiliserons… ») et les conséquences (positives et négatives). Une page, pas un dossier de conception.",
     "Les ADR sont immuables : quand une décision change, on écrit un nouvel ADR qui remplace l'ancien, et l'ancien passe au statut « remplacé ». On obtient un journal chronologique du raisonnement de l'équipe, versionné et revu comme le code, en pull request.",
-    "Des variantes existent, comme MADR (Markdown Any Decision Records), et des outils en ligne de commande (adr-tools de Nat Pryce) pour créer et lier les fichiers."
+    "Des variantes existent, comme MADR, et des outils en ligne de commande (adr-tools de Nat Pryce) pour créer et lier les fichiers."
    ],
    "focus": "Sans trace des décisions, les mêmes débats reviennent à chaque nouvel arrivant, on « corrige » des choix qui avaient une bonne raison (une contrainte réglementaire, un incident passé) et on reproduit les erreurs. La connaissance part avec les personnes qui quittent l'équipe.",
    "avoid": "Écrire un ADR pour chaque choix mineur (un nom de variable, une bibliothèque utilitaire) noie les décisions importantes. Un ADR n'a de valeur que s'il est écrit au moment de la décision et qu'on sait où le trouver ; un répertoire d'ADR jamais relus est du bruit.",

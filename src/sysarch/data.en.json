@@ -233,7 +233,7 @@
    "name": "SLA, SLO and error budget",
    "line": "A quantified way to say \"reliable enough\": a measured quality target, and the margin of failure you allow yourself.",
    "what": [
-    "An SLI (Service Level Indicator) is a measurement: the proportion of successful requests, the proportion served in under 300 ms. An SLO (Service Level Objective) is the internal target for that measurement: \"99.9% successful requests over a rolling 30 days\". An SLA (Service Level Agreement) is a contractual commitment to a customer, with penalties; it is deliberately less demanding than the SLO.",
+    "An SLI is a measurement: the proportion of successful requests, the proportion served in under 300 ms. An SLO is the internal target for that measurement: \"99.9% successful requests over a rolling 30 days\". An SLA is a contractual commitment to a customer, with penalties; it is deliberately less demanding than the SLO.",
     "The key idea is the error budget: if the target is 99.9%, you are allowed to fail 0.1% of requests. As long as budget remains, the team can ship fast and take risks; when it is exhausted, the team slows down releases and invests in reliability. This turns a conflict between developers and operators into a shared rule.",
     "Aiming for 100% is a mistake: it is impossible (the user's own network is not 100% reliable), and each additional \"nine\" costs much more than the previous one: redundancy, multi-zone, multi-region, on-call.",
     "These concepts were formalized by Google's Site Reliability Engineering team and described in the book \"Site Reliability Engineering\" (2016)."
@@ -1877,7 +1877,7 @@
    "name": "REST APIs",
    "line": "A way to expose a service on the web where each thing has an address (a URL) and you act on it with the standard HTTP verbs.",
    "what": [
-    "REST (Representational State Transfer) is an architectural style described by Roy Fielding in his 2000 dissertation. The idea: the server exposes resources (an order, a user), each identified by a URL, and the client manipulates them with HTTP verbs: GET to read, POST to create, PUT/PATCH to modify, DELETE to remove.",
+    "REST is an architectural style described by Roy Fielding in his 2000 dissertation. The idea: the server exposes resources (an order, a user), each identified by a URL, and the client manipulates them with HTTP verbs: GET to read, POST to create, PUT/PATCH to modify, DELETE to remove.",
     "REST's strength is that it builds on what HTTP already does: status codes (200, 201, 404, 409, 503…), caching (Cache-Control, ETag), content negotiation, header-based authentication. A proxy, a CDN, or a browser understands all of this without knowing anything about your application.",
     "A central constraint is that the server keeps no state between two requests: each request carries everything needed to process it. That is exactly what makes it possible to put ten identical servers behind a load balancer.",
     "In practice, most so-called REST APIs are \"JSON over HTTP\" with resource-oriented URLs; the HATEOAS constraint (hypermedia links to discover actions) is rarely applied. That is fine: what matters is predictability."
@@ -2996,7 +2996,7 @@
    "line": "Planning how to recover your data and restart the service after a disaster, and deciding how much data and time you're willing to lose.",
    "what": [
     "Redundancy protects against hardware failures, not against everything: a DELETE without a WHERE, a bug that corrupts data, ransomware, a fire. Replicas faithfully copy the mistake. You need backups, meaning point-in-time copies isolated from production.",
-    "Two numbers structure the plan. RPO (Recovery Point Objective): how much data you accept losing, measured in time (\"at most 5 minutes of writes\"). RTO (Recovery Time Objective): how long you accept being down (\"service restored in under an hour\"). The smaller you want them, the more expensive it gets.",
+    "Two numbers structure the plan. RPO: how much data you accept losing, measured in time (\"at most 5 minutes of writes\"). RTO: how long you accept being down (\"service restored in under an hour\"). The smaller you want them, the more expensive it gets.",
     "For a relational database, the standard technique combines a periodic full backup with continuous archiving of the transaction log (PostgreSQL's WAL): you can then restore to any point in time (PITR), for example just before the human error. The 3-2-1 rule sums up the caution: 3 copies, on 2 different media, 1 of them off-site.",
     "And above all: a backup you've never restored doesn't exist. You have to test restoration regularly and time it; that's what gives you the real RTO."
    ],
@@ -3532,7 +3532,7 @@
    "name": "CQRS and event sourcing across services",
    "line": "Separate the model that writes data from the ones that read it, and stream the change log between services so each one builds its own view.",
    "what": [
-    "CQRS (Command Query Responsibility Segregation) separates the write path (commands, which enforce business rules) from the read path (queries, served by models optimized for display). Event sourcing goes further: state is not stored, it is rebuilt from the sequence of events that produced it.",
+    "CQRS separates the write path (commands, which enforce business rules) from the read path (queries, served by models optimized for display). Event sourcing goes further: state is not stored, it is rebuilt from the sequence of events that produced it.",
     "At system scale this becomes a communication pattern: the owning service writes, publishes its events to a durable log (Kafka, EventStoreDB), and other services build projections, meaning their own read tables (an Elasticsearch index, a denormalized view in Redis, an analytics warehouse).",
     "Each projection can be thrown away and rebuilt by replaying the log from the beginning. This lets you add a new view of the data six months later, or fix a projection bug by recomputing it.",
     "The cost is eventual consistency: there is a delay between the write and the projection update. The UI has to account for it (show the command's result locally, or wait until the projection reaches a given version)."
