@@ -168,4 +168,4 @@ export const figureOf = (id: string) => {
   return f
 }
 export const yearLabel = (year: number, circa = false, lang: 'en' | 'fr' = 'en') =>
-  `${circa ? 'c. ' : ''}${Math.abs(year)}${year < 0 ? (lang === 'fr' ? ' av. J.-C.' : ' BCE') : ''}`
+  `${circa ? (lang === 'fr' ? 'vers ' : 'c. ') : ''}${Math.abs(year)}${year < 0 ? (lang === 'fr' ? ' av. J.-C.' : ' BCE') : ''}`

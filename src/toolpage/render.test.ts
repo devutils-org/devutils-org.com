@@ -54,7 +54,7 @@ const minimal = (sections: Page['sections'], more: Partial<Page> = {}): Page => 
 test('a page without a tool links its own repository, and has no stories', () => {
   const html = toolPageHtml(minimal([{ type: 'table', id: 'results', scene: 'results', eyebrow: 'E', title: ['a', 'b'], text: 't', head: ['Target', 'Run'], rows: [['x', '<b>y</b>']] }]))
   assert.match(html.nav, /<a class="github" href="https:\/\/github.com\/devutils-org">/)
-  assert.match(html.nav, /<a href="\/together\/">Together<\/a>/)
+  assert.match(html.nav, /<a href="\/together\/" aria-current="page">/)
   assert.doesNotMatch(html.main, /in-practice/)
   assert.match(html.main, /<th><code>x<\/code><\/th><td data-label="Run"><b>y<\/b><\/td>/)
   assert.match(html.footer, /How the tools check each other\./)

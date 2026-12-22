@@ -202,7 +202,7 @@ export function initExplorers(lang: Lang) {
 
   // the map of the stack: its drawing is the list
   const atlas = document.querySelector<HTMLElement>('.atlas')?.parentElement
-  if (atlas) explore({ root: atlas, groups: all(atlas, '.atlas-body'), items: all(atlas, '.layer'), link: (i) => atlas.querySelector<HTMLAnchorElement>(`.diagram a[href="#${i.id}"]`), views: [['ideas', t('The ideas', 'Les idées')], ['links', t('Milestones and people', 'Jalons et personnes')]] }, lang)
+  if (atlas) explore({ root: atlas, groups: all(atlas, '.atlas-body'), items: all(atlas, '.layer'), link: (i) => atlas.querySelector<HTMLAnchorElement>(`.diagram a[href="#${i.id}"]`) }, lang)
 
   const layers = document.getElementById('layers')
   if (layers) {

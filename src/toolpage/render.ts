@@ -302,8 +302,6 @@ export function toolPageHtml(page: Page) {
     nav: html`
     <div class="logo">
       <a class="crumb-home" href="${homeOf(tool)}" aria-label="${w.home}"><img class="logo-icon" src="/mark.svg" alt="" /><span>devutils</span></a>
-      ${siteSection(tool.id) === 'tools' ? html`<span class="crumb-sep">/</span>
-      <a href="${route(here)}">${tool.name}</a>${tool.status ? `<span class="alpha">${tool.status}</span>` : ''}` : ''}
     </div>
     ${globalNavigation(tool.lang,siteSection(tool.id),tool.id)}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${w.other.title}">${w.other.label}</a>
@@ -315,7 +313,6 @@ export function toolPageHtml(page: Page) {
     <a class="logo" href="${homeOf(tool)}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${tool.name} · ${page.footer ?? tool.line}</span>
     ${LIBRARY_PUBLISHED ? `<a href="${tool.lang === 'fr' ? '/fr' : ''}/library/">${tool.lang === 'fr' ? 'Bibliothèque' : 'Library'}</a>` : ''}
-    <a href="${route(pageOf('contributions', tool.lang))}">Contributions</a>
     ${tool.repoPrivate ? `<span class="repo-private">${w.card.repoPrivate}</span>` : repoLink(tool, page.licensePath ?? '', `${page.repoLabel ?? (tool.license || w.repository)} ${icon('arrow-up-right')}`)}
     ${legalLinks(tool.lang)}`,
   }

@@ -85,8 +85,6 @@ function diagram(lang: Lang, w: ReturnType<typeof words2>) {
 }
 
 function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
-  const people = figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year)
-  const milestones = events.filter((e) => e.layer === l.id)
   const num = indexOf(l.id)
   // acronyms spelled out once per layer (src/glossary/expand.ts)
   const x = expander(lang, 'stack')
@@ -98,12 +96,8 @@ function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
       <div><dt><span class="up">${icon('arrow-down')}</span> ${w.gives}</dt><dd>${x(tx(l.gives, lang))}</dd></div>
     </dl>
     <h3 class="sr">${w.ideas}</h3>
-    <dl class="ideas" data-v="ideas">${l.concepts.map(([term, line]) => `<div><dt>${x(tx(term, lang))}</dt><dd>${x(tx(line, lang))}</dd></div>`).join('')}</dl>
-    ${l.id === 'security' ? html`<p class="to-security" data-v="ideas"><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')} ${icon('arrow-right')}</a></p>` : ''}
-    ${milestones.length || people.length ? html`<div class="links" data-v="links">
-      ${milestones.length ? html`<div><h3>${w.milestones}</h3><ul class="milestones">${milestones.map((e) => `<li><a href="${href('history', lang, e.id)}"><b>${yearLabel(e.year, e.circa, lang)}</b> ${tx(e.title, lang)}</a></li>`).join('')}</ul></div>` : ''}
-      ${people.length ? html`<div><h3>${w.people}</h3><p class="people">${people.map((f) => `<a href="${href('figures', lang, f.id)}">${esc(f.name)}</a>`).join('')}</p></div>` : ''}
-    </div>` : ''}
+    <dl class="ideas">${l.concepts.map(([term, line]) => `<div><dt>${x(tx(term, lang))}</dt><dd>${x(tx(line, lang))}</dd></div>`).join('')}</dl>
+    ${l.id === 'security' ? html`<p class="to-security"><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')} ${icon('arrow-right')}</a></p>` : ''}
   </section>`
 }
 
@@ -130,7 +124,7 @@ function filters(lang: Lang, w: ReturnType<typeof words2>, used: Set<string>) {
 
 function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
   const x = expander(lang, 'history')
-  return html`<li class="event" id="${e.id}" data-layer="${e.layer}" style="--lc:${colorOf(e.layer)}">
+  return html`<li class="event" id="${e.id}" data-layer="${e.layer}" data-year="${String(e.year).replace('-', '−')}" style="--lc:${colorOf(e.layer)}">
     <p class="year">${yearLabel(e.year, e.circa, lang)}</p>
     <div class="event-body">
       <h3>${x(tx(e.title, lang))}</h3>
@@ -161,7 +155,7 @@ function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
 function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
   const seen = events.filter((e) => e.figures.includes(f.id))
   const x = expander(lang, 'figures')
-  return html`<li class="figure" id="${f.id}" style="--lc:${colorOf(f.layer)}">
+  return html`<li class="figure" id="${f.id}" data-year="${String(f.year).replace('-', '−')}" style="--lc:${colorOf(f.layer)}">
     <h3>${esc(f.name)} <small>${yearLabel(f.year, f.circa, lang)}</small></h3>
     <p>${x(tx(f.gave, lang))}</p>
     ${story([w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
@@ -217,7 +211,6 @@ export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string;
     footer: html`
     <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${w.library} · ${w.views[view]}</span>
-    <a href="${route(pageOf('contributions', lang))}">Contributions</a>
     <a href="https://github.com/devutils-org/devutils-org.com">MIT / Apache-2.0 ${icon('arrow-up-right')}</a>
     ${legalLinks(lang)}`,
   }

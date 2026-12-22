@@ -122,7 +122,7 @@ function readHistory(lang: Lang) {
   if (!root || !pick) return
   const keep = explore({
     root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.period')], items: [...root.querySelectorAll<HTMLElement>('.event')], after: ':scope > h2',
-    name: (i) => `<i>${i.querySelector('.year')!.innerHTML}</i><span>${i.querySelector('h3')!.textContent}</span>`,
+    name: (i) => `<span>${i.querySelector('h3')!.textContent}</span><small>${i.dataset.year}</small>`,
     reset: () => { pick.value = ''; filter() },
   }, lang)
   const filter = () => { keep?.((i) => !pick.value || i.dataset.layer === pick.value) }
@@ -137,7 +137,7 @@ function readFigures(lang: Lang) {
   const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const keep = explore({
     root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.figure-group')], items: [...root.querySelectorAll<HTMLElement>('.figure')], after: ':scope > h2',
-    name: (i) => { const h = i.querySelector('h3')!; return `<span>${h.firstChild!.textContent}</span>${h.querySelector('small')!.outerHTML}` },
+    name: (i) => { const h = i.querySelector('h3')!; return `<span>${h.firstChild!.textContent}</span><small>${i.dataset.year}</small>` },
     reset: () => { input.value = ''; filter() },
   }, lang)
   const texts = new Map([...root.querySelectorAll<HTMLElement>('.figure')].map((i) => [i, fold(i.textContent ?? '')]))
