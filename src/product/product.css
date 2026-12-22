@@ -1,4 +1,4 @@
-/* the Product Owner page: its two tables, its figures and its exercises */
+/* the Product Owner page: its two tables, its figures and its six moments */
 .po-table { overflow-x: auto; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-fill); }
 .po-table table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; line-height: 1.6; }
 .po-table :is(th, td) { padding: 15px 22px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; }
@@ -26,30 +26,20 @@
   .po-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12.5px; }
 }
 
-/* the figures: pay as bars to scale, then one line per finding */
-.po-pay { margin-bottom: 56px; }
-:is(.po-pay, .po-facts, .po-certs) h3 { margin: 0 0 18px; font-size: 18px; font-weight: 500; }
-.po-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 26px 48px; }
-.po-bars h4 { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
-.po-bar { display: grid; grid-template-columns: 124px minmax(0, 1fr) 52px; align-items: center; gap: 12px; padding: 3px 0; font-size: 14px; color: var(--muted); }
-.po-bar i { width: var(--w); height: 12px; border-radius: 3px; background: #ffffff2e; }
-.po-bar b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.po-bar.is-po, .po-bar.is-po b { color: var(--fg); }
-.po-bar.is-po i { background: var(--violet, #a9abff); }
-:is(.po-pay > p, .po-note) { max-width: 78ch; margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+/* the figures: one line per finding, with its source */
+:is(.po-facts, .po-limit) h3 { margin: 0 0 18px; font-size: 18px; font-weight: 500; }
+.po-note { max-width: 78ch; margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
 .po-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 44px 48px; }
 .po-facts dl { margin: 0; }
 .po-facts dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
 .po-facts dt { color: var(--fg); font-size: 22px; line-height: 1.25; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .po-facts dd { margin: 0; color: var(--fg); font-size: 15px; line-height: 1.6; }
 .po-facts small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
-.po-pay small { font-size: inherit; }
-:is(.po-pay, .po-facts, .po-note, .po-certs) a { color: inherit; text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 3px; }
-:is(.po-pay, .po-facts, .po-note, .po-certs) a:hover { text-decoration-color: currentColor; }
-.po-certs { margin-top: 52px; }
-.po-certs > p { max-width: 72ch; margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+:is(.po-facts, .po-note, .po-limit) a { color: inherit; text-decoration: underline; text-decoration-color: #ffffff59; text-underline-offset: 3px; }
+:is(.po-facts, .po-note, .po-limit) a:hover { text-decoration-color: currentColor; }
+.po-limit { margin-top: 52px; }
+.po-limit > p { max-width: 72ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
 @media (max-width: 720px) {
-  .po-bars, .po-facts { grid-template-columns: minmax(0, 1fr); }
+  .po-facts { grid-template-columns: minmax(0, 1fr); }
   .po-facts dl > div { grid-template-columns: 70px minmax(0, 1fr); gap: 12px; }
-  .po-bar { grid-template-columns: 116px minmax(0, 1fr) 48px; gap: 8px; }
 }

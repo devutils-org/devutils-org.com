@@ -18,11 +18,11 @@ export function productWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     title: t('Product Owner, seen from development.', 'Product Owner, vu depuis le dev.'),
-    lede: t('Someone decides what a team builds, in which order, and what it will never build. Here is what that job consists of, what the figures say about it, and how to add it to your skills when you already write code.', 'Quelqu’un décide de ce qu’une équipe construit, dans quel ordre, et de ce qu’elle ne construira jamais. Voici en quoi ce métier consiste, ce qu’en disent les chiffres, et comment l’ajouter à son arc quand on code déjà.'),
+    lede: t('More and more is expected from developers: the code, the infrastructure, and now the product. Here is what the Product Owner’s job really consists of, so you know what you are being asked for, and what it takes.', 'On attend de plus en plus d’un dev : le code, l’infra, et maintenant le produit. Voici en quoi consiste vraiment le métier de Product Owner, pour savoir ce qu’on te demande et ce que ça implique.'),
     journeyTitle: t('One request, up to the measured result', 'Une demande, jusqu’au résultat mesuré'),
     catalogTitle: t('The tools of the job', 'Les outils du métier'),
-    catalogIntro: t('One card per notion: what it is, what it changes for someone who comes from development, its limits, and often an example to copy.', 'Une fiche par notion : ce que c’est, ce que ça change pour quelqu’un qui vient du dev, ses limites, et souvent un exemple à reprendre.'),
-    focus: t('Coming from development', 'Quand on vient du dev'),
+    catalogIntro: t('One card per notion: what it is, what it means for a developer, its limits, and often an example to copy.', 'Une fiche par notion : ce que c’est, ce que ça veut dire pour un dev, ses limites, et souvent un exemple à reprendre.'),
+    focus: t('For a developer', 'Pour un dev'),
     avoid: t('Limits', 'Limites'),
     code: t('Example', 'Exemple'),
     inside: t('In practice', 'Concrètement'),
