@@ -64,6 +64,26 @@ export function initStack() {
     void import('../motherboard/client.ts').then((m) => m.initMotherboard(lang))
     return
   }
+  if (view === 'display') {
+    void import('../display/client.ts').then((m) => m.initDisplay(lang))
+    return
+  }
+  if (view === 'psu') {
+    void import('../psu/client.ts').then((m) => m.initPsu(lang))
+    return
+  }
+  if (view === 'wifi') {
+    void import('../wifi/client.ts').then((m) => m.initWifi(lang))
+    return
+  }
+  if (view === 'keyboard') {
+    void import('../keyboard/client.ts').then((m) => m.initKeyboard(lang))
+    return
+  }
+  if (view === 'npu') {
+    void import('../npu/client.ts').then((m) => m.initNpu(lang))
+    return
+  }
   if (view === 'sysarch') {
     void import('../sysarch/client.ts').then((m) => m.initSysarch(lang))
     return

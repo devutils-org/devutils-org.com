@@ -49,6 +49,36 @@ export const COMPONENTS: Component[] = [
     name: { en: 'Motherboard', fr: 'Carte mère' },
     line: { en: 'One start-up followed from the button to the signal of a PCI Express lane.', fr: 'Un démarrage suivi du bouton jusqu’au signal d’une voie PCI Express.' },
   },
+  {
+    key: 'library-hardware-display', url: 'hardware/display',
+    icon: 'M3 4h18v12H3zM9 20h6M12 16v4M6 13V9M9 13V7M12 13v-3',
+    name: { en: 'Display', fr: 'Écran' },
+    line: { en: 'One pixel followed from the cable to the light that leaves the screen.', fr: 'Un pixel suivi du câble jusqu’à la lumière qui sort de l’écran.' },
+  },
+  {
+    key: 'library-hardware-psu', url: 'hardware/psu',
+    icon: 'M3 6h18v12H3zM9 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.5 9.5h3M15.5 12h3M15.5 14.5h3',
+    name: { en: 'Power supply', fr: 'Alimentation' },
+    line: { en: 'One mains cycle followed from the wall socket to a steady 12 V.', fr: 'Une période du secteur suivie de la prise jusqu’à un 12 V stable.' },
+  },
+  {
+    key: 'library-hardware-wifi', url: 'hardware/wifi',
+    icon: 'M3.5 9.5a12 12 0 0 1 17 0M6.5 12.75a7.75 7.75 0 0 1 11 0M9.5 16a3.5 3.5 0 0 1 5 0M12 19.5v.01',
+    name: { en: 'Wi-Fi chip', fr: 'Puce Wi-Fi' },
+    line: { en: 'One frame followed from the antenna to the memory.', fr: 'Une trame suivie de l’antenne jusqu’à la mémoire.' },
+  },
+  {
+    key: 'library-hardware-keyboard', url: 'hardware/keyboard',
+    icon: 'M2.5 6.5h19v11h-19zM6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 14h.01M9 14h6M18 14h.01',
+    name: { en: 'Keyboard', fr: 'Clavier' },
+    line: { en: 'One key press followed from the finger to the character.', fr: 'Un appui suivi du doigt jusqu’au caractère.' },
+  },
+  {
+    key: 'library-hardware-npu', url: 'hardware/npu',
+    icon: 'M4 4h16v16H4zM8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16',
+    name: { en: 'AI accelerator', fr: 'Accélérateur IA' },
+    line: { en: 'One matrix multiplication followed from the card to a single multiplier.', fr: 'Une multiplication de matrices suivie de la carte jusqu’à un seul multiplieur.' },
+  },
 ]
 
 const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')

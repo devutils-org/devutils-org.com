@@ -1,0 +1,3301 @@
+{
+ "cards": [
+  {
+   "id": "atx-board",
+   "family": "board",
+   "name": "ATX board",
+   "line": "The large board everything plugs into: it holds the parts of the PC in place and carries power and signals between them.",
+   "what": [
+    "Seen up close, it is a rigid circuit board 1.6 mm thick, covered with connectors, a few large chips and hundreds of tiny components. The processor, the memory, the graphics card and the drives arrive separately and plug into it. Copper traces, spread over several layers, connect them; solid copper planes bring them power and ground.",
+    "ATX is the name of a format. It fixes the maximum size, the position of the screw holes, the opening for the rear panel and the position of the expansion slots, 20.32 mm apart. Thanks to it, a board from one brand fits a case from another. Micro-ATX and Mini-ITX keep the same reference points with fewer slots, and so less area.",
+    "Within that frame, placement follows the signals. The fastest links are the shortest: memory close against the socket, the first PCI Express slot just below. The voltage regulator surrounds the socket, because moving more than 100 A at 1 V over ten centimetres would waste too much energy. The chipset is less demanding and sits lower down, and the slow sockets take the edges. The screw holes, ringed with metal, also tie the board's ground to the case."
+   ],
+   "focus": "The whole story takes place here. Before the button is pressed, only a small part of this board has power; a few seconds later, currents, clocks and packets are crossing it from edge to edge.",
+   "avoid": "Almost everything is soldered: one cut trace or one burnt chip often condemns the whole board. A standoff left in the wrong place can cause a short on the back, and a heavy graphics card bends the board if nothing supports it.",
+   "inside": [
+    "Circuit board with several copper layers",
+    "Processor socket and memory slots, at the top",
+    "Voltage regulator around the socket",
+    "PCI Express and M.2 slots",
+    "Chipset, firmware chip and board controller",
+    "Rear panel sockets, front panel and fan headers along the edges"
+   ],
+   "numbers": [
+    {
+     "k": "ATX",
+     "v": "305 × 244 mm"
+    },
+    {
+     "k": "Micro-ATX · Mini-ITX",
+     "v": "≈ 244 × 244 mm · 170 × 170 mm"
+    },
+    {
+     "k": "Board thickness",
+     "v": "≈ 1.6 mm"
+    },
+    {
+     "k": "Copper layers",
+     "v": "≈ 6 to 10 on a recent DDR5 ATX board, 4 on the simplest ones"
+    }
+   ],
+   "links": [
+    "socket",
+    "dimm-slots",
+    "pcie-slot",
+    "rear-io",
+    "pcb-layers",
+    "chipset"
+   ],
+   "xref": [
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "devices",
+    "architecture",
+    "fabrication"
+   ],
+   "examples": [
+    "ASUS ROG Maximus Z890 Hero: ATX, LGA1851 socket",
+    "MSI MAG Z890 Tomahawk WiFi: ATX, LGA1851 socket",
+    "Gigabyte Z890 AORUS Master: high-end Intel board",
+    "ASRock Z890 Taichi: 24-phase regulator for the cores"
+   ],
+   "myth": "\"A more expensive motherboard makes the PC faster\" → with the same processor, memory and settings, the gap is usually a few per cent at most. The price mainly pays for ports, a sturdier regulator and settings.",
+   "further": [
+    "Intel, \"ATX Specification\", version 2.2",
+    "Scott Mueller, \"Upgrading and Repairing PCs\", chapter on motherboards",
+    "The manual of a recent ATX board, \"Motherboard layout\" page"
+   ]
+  },
+  {
+   "id": "socket",
+   "family": "board",
+   "name": "Processor socket",
+   "line": "The holder soldered to the board where the processor sits: nearly two thousand small springs connect it to everything else.",
+   "what": [
+    "On the board side, the socket is a plastic frame with metal contacts running through it. Each contact ends at the top in a springy finger, and at the bottom in a solder ball attached to a pad on the circuit board. The processor itself carries only flat pads. A metal frame and a lever press it down with a force equal to several tens of kilograms, and each finger bends by a few tenths of a millimetre to guarantee contact.",
+    "A large share of these contacts brings current in and takes it back through ground. Hundreds are needed in parallel, because a single one can only carry about an amp. The others are grouped by function, on the side their link leaves from: memory towards the modules, PCI Express lanes towards the slots, the link to the chipset, the clock, the reset and the link that sets the voltage.",
+    "Under the socket, the circuit board is at its densest. Every contact has to find a way out, along a surface trace or through a via that drops to another layer. This escape routing largely decides how many layers the board needs. On the back, and often in the opening at the centre, dozens of ceramic capacitors sit as close to the chip as possible."
+   ],
+   "focus": "The regulator's current enters here, followed by the clock and the end of reset. The processor's first request, to address `0xFFFFFFF0`, leaves through the contacts of the chipset link, and the question to the graphics card through those of the PCI Express lanes.",
+   "avoid": "The fingers are very fragile: a fingertip or a screwdriver bends them, and the fault may show up only as a silent memory channel or missing PCI Express lanes. The pinout also ties the board to a family of processors, and even the same socket does not guarantee compatibility, which depends on the chipset and the firmware.",
+   "inside": [
+    "Plastic body, soldered by one ball under each contact",
+    "Gold-plated spring fingers",
+    "Clamping frame and lever",
+    "Keys that allow only one orientation",
+    "Capacitors on the back, and often in the central opening"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "1,851 (Intel LGA1851) · 1,718 (AMD AM5)"
+    },
+    {
+     "k": "Spacing between contacts",
+     "v": "≈ 0.8 to 1 mm"
+    },
+    {
+     "k": "Peak current for the cores",
+     "v": "≈ 350 A at most for a Core Ultra 9 285K"
+    },
+    {
+     "k": "PCI Express lanes brought out",
+     "v": "≈ 24 usable, chipset link not included (Core Ultra 200S, Ryzen 9000)"
+    }
+   ],
+   "links": [
+    "vrm",
+    "dimm-slots",
+    "pcie-slot",
+    "dmi-link",
+    "eps-connector",
+    "reset-vector"
+   ],
+   "xref": [
+    "hardware/cpu:socket",
+    "hardware/cpu:package",
+    "hardware:cpu"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Intel LGA1851: Core Ultra 200S",
+    "Intel LGA1700: 12th to 14th generation Core",
+    "AMD AM5: Ryzen 7000 to 9000",
+    "AMD AM4: the older approach, with the pins under the processor"
+   ],
+   "myth": "\"If the processor fits the socket, it will work\" → 8th generation Core chips had the same LGA1151 format as the ones before, but needed a different chipset: the electrical pinout and the firmware count as much as the shape.",
+   "further": [
+    "Intel, \"Core Ultra 200S Series Processors Datasheet\", volume 1",
+    "WikiChip, pages on the LGA and AM5 sockets",
+    "The \"Socket\" card of the processor anatomy, on this site"
+   ]
+  },
+  {
+   "id": "dimm-slots",
+   "family": "board",
+   "name": "Memory slots",
+   "line": "The long slots beside the processor that hold the memory modules.",
+   "what": [
+    "Each slot is a groove lined with two rows of spring contacts, with a latch at one or both ends. A DDR5 module brings 288 gold contacts to it, 144 per side. An offset notch keeps out DDR4 modules, whose pinout and power supply are different.",
+    "A consumer board has two memory channels and, most often, four slots: two per channel. Each channel carries 64 bits of data, which DDR5 splits into two independent halves of 32 bits. The traces run straight from the socket to the slots, tightly packed and matched in length. In the usual wiring, called a daisy chain, they pass the first slot and end at the second, the one farther from the processor.",
+    "Hence the advice in the manuals: with two modules, fill the second and fourth slots. Sitting at the end of the trace, the module leaves no empty stub of wire behind it, which would send back an echo. The board mostly supplies 5 V; a regulator on the module turns it into the voltages near 1.1 V. Two slow wires are used to read the small memory where the module describes itself."
+   ],
+   "focus": "At the time of the first instruction, these slots are not yet of any use. The firmware first reads each module's record over the two slow wires, then tunes the fast wires one by one. Only after that does it copy itself into RAM.",
+   "avoid": "Filling all four slots puts more load on the traces and lowers the guaranteed speed, sometimes by more than a third. A module pushed in on one side only is a classic reason for a PC that refuses to start.",
+   "inside": [
+    "Two rows of spring contacts",
+    "A key specific to each DDR generation",
+    "Latch at one or both ends",
+    "Data, command and clock contacts",
+    "5 V supply for the module's regulator",
+    "Two slow wires for identification"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts per DDR5 slot",
+     "v": "288, ≈ 0.85 mm apart"
+    },
+    {
+     "k": "Theoretical throughput, two channels",
+     "v": "≈ 90 GB/s with DDR5-5600"
+    },
+    {
+     "k": "Official speed, 2 then 4 modules",
+     "v": "≈ 5,600 then ≈ 3,600 MT/s (Ryzen 9000)"
+    },
+    {
+     "k": "Maximum capacity",
+     "v": "≈ 192 to 256 GB on a recent DDR5 board with four slots"
+    }
+   ],
+   "links": [
+    "socket",
+    "memory-training",
+    "length-matching",
+    "trace",
+    "standby-power"
+   ],
+   "xref": [
+    "hardware/ram:slot",
+    "hardware/ram:dimm",
+    "hardware/ram:contacts",
+    "hardware/ram:channel"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "memory"
+   ],
+   "examples": [
+    "Four DDR5 slots on most Z890 and X870E ATX boards",
+    "Only two slots on Mini-ITX boards and some overclocking boards",
+    "Eight slots or more on workstation and server boards",
+    "LPCAMM2 on some laptops: a flat module, screwed down, with no slot"
+   ],
+   "myth": "\"Four modules are faster than two\" → a consumer board has two channels, and two modules are enough to keep them busy. Four add capacity, and often lower the frequency.",
+   "further": [
+    "JEDEC, standard JESD79-5 (DDR5 SDRAM)",
+    "AMD and Intel, tables of memory speed by number of modules, in the processor specifications",
+    "Anatomy of a RAM module, on this site"
+   ]
+  },
+  {
+   "id": "pcie-slot",
+   "family": "board",
+   "name": "PCI Express slot",
+   "line": "The slot that takes an expansion card, most often the graphics card: it brings it both data and power.",
+   "what": [
+    "The slot is a plastic connector whose springs grip the gold edge of the card. A key divides it into two zones. The small zone, 22 contacts, is the same for every size: 12 V, 3.3 V, two slow management wires and the PERST# reset signal. The large one carries the reference clock and the data lanes, in pairs separated by ground contacts that limit interference between neighbours.",
+    "Its length depends on the number of lanes planned: ×1, ×4, ×8 or ×16. A short card works in a long slot. Conversely, a slot of ×16 length is sometimes wired for only ×4, so the manual is worth reading. Presence contacts, placed differently for each size, signal that a card is there.",
+    "The large slot at the top connects directly to the processor. Some boards can split its sixteen lanes into two groups of eight, to feed another slot or an M.2. At PCI Express 5.0 speeds the connector becomes a delicate spot: every spring is a small irregularity that reflects part of the wave. Recent slots are therefore soldered to the surface, with no pin going through the board, and often get a metal shell to bear the weight of graphics cards."
+   ],
+   "focus": "This is where the graphics card being questioned lives. Through the slot it received power, the clock and then the end of reset; the contacts now let the question, who are you, go one way and the number `0x10DE` come back the other.",
+   "avoid": "The slot supplies 75 W at most: a hungrier graphics card needs a cable from the power supply. A poor flexible riser is enough to drop a 5.0 link to a lower speed or cause errors.",
+   "inside": [
+    "Power and service zone, 22 contacts",
+    "Key",
+    "Lane zone: 142 contacts on a ×16",
+    "Ground contacts between pairs",
+    "Presence detection contacts",
+    "Retention latch at the end of a ×16 slot"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "164 for ×16 · 98 for ×8 · 64 for ×4 · 36 for ×1"
+    },
+    {
+     "k": "Spacing between contacts",
+     "v": "1 mm"
+    },
+    {
+     "k": "Power supplied",
+     "v": "≤ 75 W, of which ≈ 66 W at 12 V"
+    },
+    {
+     "k": "Throughput of a 5.0 ×16",
+     "v": "≈ 63 GB/s in each direction"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "link-training",
+    "reset-signal",
+    "clock-generator",
+    "differential-pair",
+    "atx-connector"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/gpu:graphics-card",
+    "hardware/nic:edge-connector"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "5.0 ×16 slot wired to the processor, on Z890 and X870E boards",
+    "NVIDIA GeForce RTX 5090: ×16 card in PCI Express 5.0",
+    "10 Gb/s network cards: often ×4",
+    "Second large slot on many ATX boards: ×16 in length, wired as ×4"
+   ],
+   "myth": "\"A graphics card running at ×8 loses half its performance\" → in most games the gap is a few per cent, as long as the card has enough memory: it mostly works on data it has already loaded.",
+   "further": [
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\"",
+    "Mike Jackson and Ravi Budruk, \"PCI Express Technology\", MindShare",
+    "The motherboard manual, lane allocation table"
+   ]
+  },
+  {
+   "id": "m2-slot",
+   "family": "board",
+   "name": "M.2 slot",
+   "line": "A small flat connector for an SSD the size of a stick of gum, with no cable.",
+   "what": [
+    "The connector, about 22 mm wide, takes the module at an angle; you then lower it flat, and a screw or a latch holds the other end. The notch, called a key, shows the purpose: key M is for SSDs, with up to four PCI Express lanes, and key E for Wi-Fi cards. Numbers like 2280 give the size of the module: 22 mm wide, 80 mm long.",
+    "Electrically, it is a small PCI Express slot. It has four lanes, or sixteen data wires, the reference clock, the PERST# reset and a power supply, limited here to 3.3 V. The SSD placed in it usually speaks NVMe, a protocol built on PCI Express. Some slots also accept SATA, older and far slower, over the same connector.",
+    "The slots of a board are not all equal. As a rule, one or two connect directly to the processor and the others to the chipset, which means going through the shared link. The spec sheet also says which ones disable a SATA port or borrow lanes from the big slot when they are in use."
+   ],
+   "focus": "During start-up, the firmware discovers the SSD the same way as the graphics card: the link is trained, then its vendor number is read. This is where it will then load the operating system from.",
+   "avoid": "A PCI Express 5.0 SSD can give off more than 10 W in a space squeezed under the graphics card: without a heatsink, it slows down to protect itself. The longest modules do not fit everywhere.",
+   "inside": [
+    "Connector with 75 positions, 67 contacts with key M",
+    "Keying notch (M, E, B)",
+    "Four PCI Express lanes",
+    "3.3 V power contacts",
+    "Holding screw or latch",
+    "Heatsink and thermal pad on many boards"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "67, 0.5 mm apart"
+    },
+    {
+     "k": "Throughput of a ×4",
+     "v": "≈ 8 GB/s in 4.0 · ≈ 16 GB/s in 5.0, each way"
+    },
+    {
+     "k": "SATA, for comparison",
+     "v": "≈ 0.55 GB/s"
+    },
+    {
+     "k": "Slots",
+     "v": "≈ 3 to 6 on a recent ATX board"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "chipset",
+    "dmi-link",
+    "pcie-slot",
+    "enumeration"
+   ],
+   "xref": [
+    "hardware/ssd:m2-module",
+    "hardware/ssd:edge-connector",
+    "hardware/ssd:nvme",
+    "hardware:ssd"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Samsung 990 PRO: 2280 SSD in PCI Express 4.0 ×4",
+    "Crucial T705: 2280 SSD in PCI Express 5.0 ×4",
+    "2230 Wi-Fi modules with key E",
+    "M.2 slots of the Z890 chipset, in 4.0"
+   ],
+   "myth": "\"M.2 means NVMe\" → M.2 is a connector shape. There are M.2 SSDs that use SATA, no faster than a SATA SSD on a cable, and Wi-Fi cards in the same format.",
+   "further": [
+    "PCI-SIG, \"PCI Express M.2 Specification\"",
+    "NVM Express, \"NVMe Base Specification\"",
+    "Anatomy of an SSD, on this site"
+   ]
+  },
+  {
+   "id": "rear-io",
+   "family": "board",
+   "name": "Rear panel",
+   "line": "The row of sockets at the back of the PC: USB, network, sound, display, Wi-Fi antennas.",
+   "what": [
+    "The ATX format reserves an opening of fixed size at the edge of the board. Makers line up whichever sockets they want there, soldered to the board, behind a metal plate that closes the case and shields against radio interference. The layout changes from one model to the next; the opening never does.",
+    "A socket is only the visible end of a chain. USB comes from the chipset, the processor or a separate controller; the fastest ports also go through a small chip that cleans up the signal before it leaves. The network has its own controller, attached to the chipset by one PCI Express lane, then a transformer inside or next to the socket, which isolates the board from the cable. Sound comes from a codec, which turns numbers into a voltage. The display sockets start from the graphics part of the processor.",
+    "Since these sockets touch the outside world, each one is protected. Tiny diodes divert static discharges to ground, and electronic switches cut the 5 V of a shorted USB port. These links are built to drive cables a metre long or more, which is why they can sit at the edge, far from the socket."
+   ],
+   "focus": "For the first few seconds, almost all of these sockets do nothing. The firmware brings them up when it sets up the chipset, once memory is ready: the USB keyboard then responds, and the screen lights up after the graphics card is initialised.",
+   "avoid": "Ports that look identical can run anywhere from 480 Mb/s to 40 Gb/s: only the marking and the manual tell you. The board's display outputs stay dead if the processor has no graphics part.",
+   "inside": [
+    "USB-A and USB-C sockets",
+    "RJ45 network socket, with its transformer",
+    "HDMI or DisplayPort outputs",
+    "Analogue audio jacks, sometimes optical",
+    "Wi-Fi antenna connectors",
+    "Protection against static and short circuits"
+   ],
+   "numbers": [
+    {
+     "k": "ATX opening",
+     "v": "≈ 159 × 44.5 mm"
+    },
+    {
+     "k": "USB",
+     "v": "from 480 Mb/s (2.0) to 40 Gb/s (USB4), 80 Gb/s on Thunderbolt 5 ports"
+    },
+    {
+     "k": "Wired network",
+     "v": "2.5 or 5 Gb/s on most recent boards, 10 Gb/s on high-end ones"
+    },
+    {
+     "k": "Isolation of the network socket",
+     "v": "≈ 1,500 V"
+    }
+   ],
+   "links": [
+    "atx-board",
+    "chipset",
+    "dmi-link",
+    "super-io",
+    "standby-power"
+   ],
+   "xref": [
+    "hardware:usb",
+    "hardware/nic:copper-port",
+    "hardware:audio"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Realtek RTL8125: very common 2.5 Gb/s network controller",
+    "Realtek ALC4080: audio codec attached over USB",
+    "ASMedia ASM4242: USB4 controller on AMD X870E boards",
+    "Button to update the firmware without a processor, on many boards"
+   ],
+   "myth": "\"The monitor plugs into the motherboard\" → if there is a graphics card, it plugs into that. The motherboard's outputs show the picture made by the graphics part of the processor.",
+   "further": [
+    "USB Implementers Forum, \"USB4 Specification\"",
+    "IEEE 802.3, section on twisted-pair Ethernet",
+    "Intel, \"ATX Specification\", rear opening dimensions"
+   ]
+  },
+  {
+   "id": "front-panel",
+   "family": "board",
+   "name": "Button and front panel",
+   "line": "The power button, the lights and their thin wires: they pass a request to the board, which decides.",
+   "what": [
+    "Behind the button on the case there is only a spring contact and two wires. They end on a small group of pins in a corner of the board, next to those of the reset button and the two lights, power and drive activity. The button can be connected either way round; the lights cannot.",
+    "The board constantly holds one of these pins at a low voltage taken from the standby supply. Pressing the button connects it to ground, and the voltage drops to zero. A mechanical contact bounces for a few milliseconds and produces a burst of false presses. A circuit therefore waits for the level to settle before believing it. On many boards the board controller sees the signal first, then passes it to the chipset.",
+    "What a press means depends on the state of the PC. When it is off, it asks for a start. When it is on, a short press is only a message to the operating system, which chooses: shut down, sleep or do nothing. Held for about four seconds, it makes the hardware cut the power without consulting the software: the way out when everything is frozen."
+   ],
+   "focus": "Everything starts here: two wires touch for a fraction of a second. The controller filters out the bounce, the chipset leaves standby, then has the power supply asked for current.",
+   "avoid": "One wire shifted by one pin and the PC looks dead when nothing is wrong. A forced shutdown cuts the power without warning: files being written can be lost.",
+   "inside": [
+    "Spring contact of the button",
+    "Front panel pins: power, reset, lights",
+    "Resistor that holds the level at rest",
+    "Debounce filter",
+    "Front USB and audio sockets, on other headers"
+   ],
+   "numbers": [
+    {
+     "k": "Pins on the main header",
+     "v": "9, 2.54 mm apart (common Intel layout)"
+    },
+    {
+     "k": "Voltage on the button",
+     "v": "≈ 3 to 5 V, with a tiny current"
+    },
+    {
+     "k": "Bounce filtering",
+     "v": "≈ 10 to 50 ms"
+    },
+    {
+     "k": "Forced shutdown",
+     "v": "≈ 4 s of pressing, sometimes longer depending on the setting"
+    }
+   ],
+   "links": [
+    "super-io",
+    "chipset",
+    "standby-power",
+    "power-sequence",
+    "reset-signal"
+   ],
+   "xref": [
+    "hardware:embedded-controller"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "\"Start\" button soldered on some high-end boards, for testing outside a case",
+    "\"F_PANEL\" or \"JFP1\" header in Gigabyte and MSI manuals",
+    "Wake by keyboard, network or set time: the same request without the button",
+    "Laptop power button: same principle, read by the embedded controller"
+   ],
+   "myth": "\"The button cuts the power\" → only the switch at the back of the power supply does that. After a normal shutdown, the board still has its standby supply.",
+   "further": [
+    "Intel, \"Front Panel I/O Connectivity Design Guide\"",
+    "UEFI Forum, \"ACPI Specification\", section on the power button",
+    "The motherboard manual, front panel header page"
+   ]
+  },
+  {
+   "id": "atx-connector",
+   "family": "power",
+   "name": "24-pin connector",
+   "line": "The biggest power plug on the board: twenty-four wires coming from the PC's power supply.",
+   "what": [
+    "This connector, two rows of twelve pins, brings several circuits together. Three main voltages arrive side by side: 12 V on two pins, 5 V on five and 3.3 V on four. Eight ground pins carry the current back. Add to these the 5 V standby, an old −12 V supply that is almost unused, and two signalling wires: PS_ON# to ask for power, PWR_OK to announce that it is good.",
+    "The split tells the history of the PC. In the 1990s most of the power went through at 5 V and 3.3 V, hence their many pins. Today the big consumers take 12 V: for the same power, a smaller current heats the wires less. The 12 V on this connector mostly serves the PCI Express slots and the fans.",
+    "From here, the voltages join copper planes within the thickness of the board. Small regulators near each chip derive the ones that are missing, 1.8 V or 1 V for example. The ATX12VO standard goes further: a 10-pin connector delivers only 12 V, and the motherboard makes the rest itself."
+   ],
+   "focus": "Before start-up, only one of its supply pins is live: the 5 V standby. When the board pulls PS_ON# to 0 V, the other voltages rise within a few milliseconds, then PWR_OK announces that they are good.",
+   "avoid": "This connector is stiff and sometimes stays half inserted: the PC starts badly or not at all, and the contacts can heat up. Cables from different brands of modular power supply cannot be swapped, because the pinout on the supply side varies and can destroy the board.",
+   "inside": [
+    "2 pins of 12 V",
+    "5 pins of 5 V",
+    "4 pins of 3.3 V, one of them with a sensing wire",
+    "8 ground pins",
+    "1 standby pin, 5VSB",
+    "PS_ON# and PWR_OK, the signalling wires"
+   ],
+   "numbers": [
+    {
+     "k": "Pins",
+     "v": "24, 4.2 mm apart"
+    },
+    {
+     "k": "Current allowed per pin",
+     "v": "≈ 6 to 9 A depending on the contacts"
+    },
+    {
+     "k": "12 V power available here",
+     "v": "≈ 150 to 200 W over two pins"
+    },
+    {
+     "k": "Tolerance of the 5 V and 3.3 V",
+     "v": "± 5%"
+    }
+   ],
+   "links": [
+    "eps-connector",
+    "standby-power",
+    "power-sequence",
+    "pcie-slot",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:psu"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Molex Mini-Fit Jr.: the original connector family",
+    "Older 20-pin ATX connector, extended by 4 pins",
+    "10-pin ATX12VO: mostly in brand-name PCs",
+    "Extra 12 V plugs near the slots, on some high-end boards"
+   ],
+   "myth": "\"The 24-pin connector powers the processor\" → its cores draw their energy from the separate 12 V connector near the socket. This one feeds the rest of the board.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\"",
+    "Intel, \"ATX12VO Desktop Power Supply Design Guide\"",
+    "Molex, datasheet of the Mini-Fit Jr. series"
+   ]
+  },
+  {
+   "id": "eps-connector",
+   "family": "power",
+   "name": "Processor power connector",
+   "line": "The eight-pin plug next to the processor, reserved for its current.",
+   "what": [
+    "It has four 12 V pins and four ground pins, with no signal and no other voltage. It sits at the top left of the board, a few centimetres from the processor's regulator, so that this heavy current does not have to cross the whole board. Many boards have a second one, with 8 or 4 pins.",
+    "The choice of 12 V comes from a simple rule: the heat lost in a wire grows with the square of the current. Bringing in 250 W at 12 V takes about 21 A, shared over four pins. Bringing it in directly at 1.1 V would take nearly 230 A, and copper bars in place of cables. So the conversion happens at the last moment, right against the socket.",
+    "Where the 12 V enters the board, capacitors smooth out the jolts the regulator sends back towards the cable. An input inductor often completes this filter. The 12 V then spreads over wide copper areas to the power stages lined up around the processor."
+   ],
+   "focus": "While the power supply is in standby, these pins carry no voltage. As soon as PS_ON# is pulled to 0 V, they receive the 12 V from which the regulator will make the processor's one volt.",
+   "avoid": "If you forget to plug it in, the fans spin but nothing starts. The eight-pin plug for graphics cards looks similar, with its polarity reversed: the keys prevent the mistake, and forcing it can cause a short circuit.",
+   "inside": [
+    "4 pins of 12 V",
+    "4 ground pins",
+    "Keys and latch",
+    "Cable that often splits into two sets of 4 pins",
+    "Filter capacitors and inductor at the input"
+   ],
+   "numbers": [
+    {
+     "k": "Power per 8-pin connector",
+     "v": "≈ 300 W depending on wires and contacts"
+    },
+    {
+     "k": "Current at 250 W",
+     "v": "≈ 21 A, or ≈ 5 A per pin"
+    },
+    {
+     "k": "Maximum power of a desktop processor",
+     "v": "≈ 90 to 250 W (Core Ultra 200S, Ryzen 9000), more with aggressive settings"
+    },
+    {
+     "k": "Pins",
+     "v": "8, 4.2 mm apart"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "vrm",
+    "power-stage",
+    "socket",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/gpu:power-connector",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "One 8-pin plug on most entry-level and mid-range boards",
+    "Two 8-pin plugs on high-end Z890 and X870E boards",
+    "4-pin plug, known as ATX12V or P4, introduced with the Pentium 4",
+    "NVIDIA compute cards for servers: some use this same connector"
+   ],
+   "myth": "\"Both plugs must be connected\" → one is enough for most desktop processors. The second shares the current and mainly helps the hungriest models or overclocking; the board manual has the final word.",
+   "further": [
+    "SSI Forum, \"EPS12V Power Supply Design Guide\"",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\"",
+    "Molex, datasheet of the Mini-Fit Jr. series"
+   ]
+  },
+  {
+   "id": "standby-power",
+   "family": "power",
+   "name": "Standby voltage",
+   "line": "The small voltage that stays on when the PC is off but plugged in, so that it can hear the button.",
+   "what": [
+    "Two converters live side by side in the power supply. The big one, which provides the 12 V, stops with the PC. A second, much smaller one runs as soon as the wall socket is live and delivers 5 V on one pin of the large connector, called 5VSB. No command from the board can turn it off: only the rear switch or the wall plug does.",
+    "On the board, small regulators turn it into 3.3 V and lower voltages. They keep alive whatever must stay awake: part of the chipset, the board controller and, depending on settings, the network, the USB keyboard or the charging of a phone. This always-on area watches for a reason to start.",
+    "The same voltage is used for sleep with memory kept alive. Everything goes off except the modules, which keep refreshing their data from the 5 V standby. On waking, once memory is active again, the system picks up where it left off. As little energy is available, the board cuts everything it does not need."
+   ],
+   "focus": "It is the only supply running when the story begins. It keeps the controller and the chipset on watch, ready to see the button contact and pull PS_ON# to 0 V.",
+   "avoid": "So a PC that is off is not without voltage: unplug it before adding a module or a card. The firmware's \"ErP\" option lowers this consumption, but often disables waking by network or keyboard.",
+   "inside": [
+    "Small independent converter in the power supply",
+    "5VSB pin of the large connector",
+    "Standby regulators at 3.3 V and below",
+    "Always-powered area of the chipset",
+    "Board controller",
+    "Switches that move memory and USB over to standby"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage",
+     "v": "5 V ± 5%"
+    },
+    {
+     "k": "Current available",
+     "v": "≈ 2 to 3 A, or ≈ 10 to 15 W"
+    },
+    {
+     "k": "Desktop PC switched off",
+     "v": "≈ 0.5 to 2 W at the wall"
+    },
+    {
+     "k": "With the ErP option",
+     "v": "under 0.5 W"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "super-io",
+    "chipset",
+    "cmos-battery",
+    "front-panel",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:psu"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "The board light that stays on with the PC off",
+    "Waking over the network (Wake-on-LAN)",
+    "USB ports that charge a phone with the PC off",
+    "S3 sleep: only the memory keeps its power"
+   ],
+   "myth": "\"The battery on the board keeps standby alive\" → while plugged in, the PC uses the 5 V from the power supply. The coin cell takes over when it is unplugged, for the clock and a few settings.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on +5VSB",
+    "UEFI Forum, \"ACPI Specification\", states S0 to S5",
+    "European ecodesign regulation on equipment in standby"
+   ]
+  },
+  {
+   "id": "power-sequence",
+   "family": "power",
+   "name": "Power sequence",
+   "line": "The exact order in which the board's voltages come on, each waiting for the previous one to be good.",
+   "what": [
+    "A chip like the chipset or the processor takes several voltages: a low one for its logic, others for inputs and outputs, another for its analogue circuits. If one arrives well before another, current can flow along unplanned paths, through the protection circuits of the pins, or a circuit can wake up in a random state. Makers therefore specify an order and delays.",
+    "The board carries it out as a chain. Each regulator has a \"start\" input and a \"my voltage is good\" output; the output of one enables the next. Standby comes first, with the chipset's permanent voltages. When it leaves the off state, the chipset releases sleep signals, including SLP_S3#, and the board pulls PS_ON# to 0 V. The main voltages rise, followed by those of the memory and the processor, depending on the platform.",
+    "Two signals frame all this on the power supply side: PS_ON#, the request, and PWR_OK, the reply. PWR_OK comes only after a deliberate delay, to let the voltages settle. The chipset combines that reply with those of the board's regulators before releasing the resets. At shutdown the order is roughly reversed, and PWR_OK drops slightly before the voltages, leaving time to stop everything cleanly."
+   ],
+   "focus": "Everything between the press and the end of reset is this sequence. PS_ON# drops to 0 V, the voltages rise one after another, PWR_OK confirms, and the processor is released ≈ 100 to 500 ms after the request.",
+   "avoid": "A single missing link stops the whole chain: the PC comes on for a second then goes off, or freezes with nothing on screen. To repair one, you measure the voltages in order and look for the first that is absent.",
+   "inside": [
+    "Sleep signals from the chipset (SLP_S3#, SLP_S4#…)",
+    "PS_ON#, the request to the power supply",
+    "Chained regulators, with their \"voltage good\" outputs",
+    "PWR_OK, the confirmation",
+    "Logic in the chipset and the board controller",
+    "Release of the resets, at the end"
+   ],
+   "numbers": [
+    {
+     "k": "Rise of the power supply's voltages",
+     "v": "≈ 0.2 to 20 ms"
+    },
+    {
+     "k": "Delay before PWR_OK",
+     "v": "≈ 100 to 500 ms, ≈ 100 to 150 ms advised for recent ATX 3 units"
+    },
+    {
+     "k": "Slot reset",
+     "v": "held for at least 100 ms after voltages are stable"
+    },
+    {
+     "k": "Hold-up after a mains cut",
+     "v": "≈ 12 to 17 ms depending on load and ATX version"
+    }
+   ],
+   "links": [
+    "atx-connector",
+    "standby-power",
+    "reset-signal",
+    "clock-generator",
+    "chipset",
+    "super-io"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "PS_ON# and PWR_OK, defined by the ATX standard",
+    "SLP_S3#, SLP_S4# and SLP_S5# on Intel chipsets",
+    "The paper clip between PS_ON# and ground, to test a power supply on its own",
+    "Dedicated sequencers on server boards, often a small programmable chip"
+   ],
+   "myth": "\"Everything comes on at once\" → to the eye, yes. An oscilloscope shows voltages rising one after another over a few tens of milliseconds or more.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", timing diagrams",
+    "Intel, 800 series chipset datasheet, section on power management",
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", PERST# timing"
+   ]
+  },
+  {
+   "id": "vrm",
+   "family": "power",
+   "name": "Processor voltage regulator",
+   "line": "The converter around the socket that turns 12 V into about 1 V, at an enormous current.",
+   "what": [
+    "It works like a tap opened and closed very fast. Transistors connect the output to 12 V for ≈ 9% of the time and to ground for the rest. The average comes to 1.1 V. An inductor and capacitors remove the jolts. Since no resistance is used to hold the current back, little energy is lost, unlike in a simple regulator, which would burn off the whole voltage difference as heat.",
+    "One such circuit could not handle 200 A. So several are placed in parallel, the phases, each with its own power stage and inductor. They share the output capacitors and a single controller, which triggers them in turn. Their ripples partly cancel out: the result is smoother and reacts faster than one large phase would.",
+    "The voltage is not fixed. The processor requests it according to its frequency and load, and the regulator deliberately lets it sag a little as the current grows. This slope, the load line, avoids a dangerous overshoot when the load stops dead. Other, smaller regulators feed the graphics part and the processor's side circuits: that is what figures like 16+1+2 on the box mean."
+   ],
+   "focus": "Once 12 V is present on the processor's connector, the VRM makes the voltage requested, then signals that it is good. Without that signal, reset is never released and the first instruction is never read.",
+   "avoid": "At 90% efficiency and 250 W, ≈ 28 W of heat still has to leave the area around the socket. A small VRM with no heatsink reaches its limit and forces the processor to slow down. The advertised phase count says nothing about the quality of each one.",
+   "inside": [
+    "Input capacitors, on the 12 V side",
+    "Phase controller",
+    "Power stages, one per phase",
+    "Inductors, one per stage",
+    "Output capacitors, on the processor side",
+    "Heatsinks on top of the power stages"
+   ],
+   "numbers": [
+    {
+     "k": "Conversion",
+     "v": "12 V → ≈ 0.7 to 1.4 V depending on load"
+    },
+    {
+     "k": "Phases for the cores",
+     "v": "≈ 6 to 24 stages depending on the range"
+    },
+    {
+     "k": "Efficiency",
+     "v": "≈ 85 to 92% under load"
+    },
+    {
+     "k": "Switching frequency",
+     "v": "≈ 300 kHz to 1 MHz per phase"
+    }
+   ],
+   "links": [
+    "pwm-controller",
+    "power-stage",
+    "inductor",
+    "capacitors",
+    "eps-connector",
+    "socket"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-delivery",
+    "hardware/gpu:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "ASUS ROG Maximus Z890 Hero: 22 stages of 110 A for the cores",
+    "ASRock Z890 Taichi: 24+2+1, 110 A stages",
+    "Entry-level boards: often 6 to 8 stages, sometimes without a heatsink",
+    "Graphics cards: the same principle, with other voltages"
+   ],
+   "myth": "\"More phases, better processor\" → beyond what the processor asks for, extra phases mostly lower the temperature of the VRM. A 65 W class processor gains almost nothing.",
+   "further": [
+    "Texas Instruments, \"Multiphase Buck Design From Start to Finish\"",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\"",
+    "Actually Hardcore Overclocking, motherboard VRM analyses"
+   ]
+  },
+  {
+   "id": "pwm-controller",
+   "family": "power",
+   "name": "Phase controller",
+   "line": "The small chip in charge of the processor's regulator: it decides when each switch opens and closes.",
+   "what": [
+    "The processor sends it a voltage code over a dedicated serial link: SVID on Intel, SVI3 on AMD. The controller turns that code into a target, measures the real voltage through two thin wires that run right up to the processor, and compares. If the voltage is too low, it lengthens the time the 12 V is connected; if too high, it shortens it. This adjustable duration within a regular cycle gives the method its name, PWM: the width of the pulse carries the command.",
+    "It also shares out the work. With ten phases, each one starts a tenth of a cycle after the last. Every stage reports its current and temperature, and the controller rebalances phases that carry too much. When the processor is idle, it turns most of them off, because switching transistors for almost nothing wastes energy. When the load jumps, it can fire several at once.",
+    "Finally, it protects. If the current is too high, the voltage abnormal or the temperature excessive, it cuts everything within microseconds. The firmware can set its thresholds, its frequency and its voltage slope over another, slower link; this is what the overclocking menus change."
+   ],
+   "focus": "At start-up, it gets the go-ahead from the power sequence, ramps the voltage up gently, then announces that it is good. From then on it follows the processor's requests in steps of 5 to 10 mV, without a break.",
+   "avoid": "It cannot correct everything: in the first microsecond of a heavy demand, only the capacitors respond. Settings pushed too far in the firmware make the voltage oscillate or climb too high, which wears out the processor.",
+   "inside": [
+    "SVID or SVI3 interface to the processor",
+    "Voltage sensing as close to the cores as possible",
+    "Control loop, digital on recent boards",
+    "Generator of staggered pulses, one output per phase",
+    "Current balancing between phases",
+    "Protections and settings link"
+   ],
+   "numbers": [
+    {
+     "k": "Adjustment step",
+     "v": "≈ 5 to 10 mV"
+    },
+    {
+     "k": "Control outputs",
+     "v": "≈ 6 to 20 per chip"
+    },
+    {
+     "k": "12 V on-time in each cycle",
+     "v": "≈ 180 ns at 500 kHz, for 1.1 V"
+    },
+    {
+     "k": "Offset between 10 phases",
+     "v": "36°, or ≈ 200 ns at 500 kHz"
+    }
+   ],
+   "links": [
+    "vrm",
+    "power-stage",
+    "inductor",
+    "capacitors",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-management"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Renesas RAA229130: ASRock Z890 Taichi",
+    "Renesas RAA229131: 20-phase controller, ASUS ROG Maximus Z790 Hero",
+    "Infineon, XDPE series: digital multiphase controllers",
+    "MPS and Richtek: common on mid-range boards"
+   ],
+   "myth": "\"20 stages, so 20 phases\" → many boards drive the stages in pairs with the same signal. The controller then sees only ten phases, each of them sturdier.",
+   "further": [
+    "Renesas, documentation of its digital multiphase controllers",
+    "Texas Instruments, \"Multiphase Buck Design From Start to Finish\"",
+    "Igor's Lab, analyses of motherboards and their regulators"
+   ]
+  },
+  {
+   "id": "power-stage",
+   "family": "power",
+   "name": "Power stage",
+   "line": "The regulator's big electronic switches: they chop the 12 V hundreds of thousands of times per second.",
+   "what": [
+    "A power stage combines two MOSFET transistors, one stacked above the other in the circuit, and the driver that controls them. The upper one connects the inductor to 12 V; the lower one connects it to ground. They must never conduct together, or the 12 V would empty straight into ground. Between the two, the driver leaves a dead time of a few nanoseconds to a few tens of nanoseconds.",
+    "The two transistors do different jobs. The upper one conducts little, ≈ 9% of the time, but switches under 12 V, so it is built to switch fast. The lower one conducts for the other 91%: it is large, to make its resistance as low as possible. During that time, the inductor's current keeps circulating through ground.",
+    "On recent boards everything fits in a flat package a few millimetres across. These so-called smart stages also measure their current and temperature and report them to the controller. Putting the transistors and their driver together shortens the connections: at these speeds, every millimetre of copper adds a small voltage spike at each switch. Heat leaves through the bottom, into the copper planes, and through the top, into the heatsink."
+   ],
+   "focus": "When the controller starts the conversion, these switches begin chopping the 12 V. At 500 kHz they connect it for ≈ 180 ns, then tie the inductor to ground for ≈ 1.8 µs: on average, 1.1 V.",
+   "avoid": "Every switch loses a little energy: a higher frequency smooths the output better but makes more heat. The current printed on the datasheet is a laboratory limit with ideal cooling; in continuous use, a 90 A stage tends to work at 10 to 40 A. If one fails as a short, the 12 V can reach the processor.",
+   "inside": [
+    "Upper MOSFET, on the 12 V side",
+    "Lower MOSFET, on the ground side",
+    "Gate driver circuit",
+    "Small capacitor that helps turn on the upper MOSFET",
+    "Current and temperature sensors",
+    "Large ground pad, which carries the heat away"
+   ],
+   "numbers": [
+    {
+     "k": "Rated current",
+     "v": "≈ 50 to 110 A per stage"
+    },
+    {
+     "k": "Real current under load",
+     "v": "≈ 10 to 40 A per stage"
+    },
+    {
+     "k": "Heat per stage",
+     "v": "≈ 1 to 4 W under heavy load"
+    },
+    {
+     "k": "Package size",
+     "v": "≈ 5 × 6 mm"
+    }
+   ],
+   "links": [
+    "pwm-controller",
+    "inductor",
+    "vrm",
+    "capacitors",
+    "eps-connector"
+   ],
+   "xref": [
+    "hardware/gpu:vrm",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Infineon TDA21490: 90 A stage",
+    "Renesas ISL99390: 90 A stage, ASUS ROG Maximus Z790 Hero",
+    "Renesas R2209004: 110 A stage, ASRock Z890 Taichi",
+    "Two separate MOSFETs and a driver chip: the layout of budget boards"
+   ],
+   "myth": "\"Twenty 90 A stages deliver 1,800 A\" → that total means nothing in practice. The processor asks for a few hundred amps at most; the margin keeps each stage cool and in its efficient range.",
+   "further": [
+    "Infineon, TDA21490 datasheet",
+    "Texas Instruments, application notes on losses in a synchronous buck converter",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "inductor",
+   "family": "power",
+   "name": "Inductor",
+   "line": "The small grey cube near the socket: a piece of copper inside a magnetic block, which smooths the chopped current.",
+   "what": [
+    "Any current creates a magnetic field around its wire. The core of the inductor concentrates that field and stores energy in it. Changing the current means changing the field, which takes time, so the inductor resists fast variations. The higher the voltage across it, the faster the current changes.",
+    "In the regulator it receives 12 V or 0 V on one side, in bursts, and gives ≈ 1.1 V on the other. While the upper switch conducts, it sees nearly 11 V and its current climbs. While the lower switch conducts, it sees −1.1 V and its current falls, ten times more slowly, still feeding the processor with the energy of the field. The current therefore traces a sawtooth around its average instead of jumping from everything to nothing.",
+    "There is rarely a long coiled wire inside the cube. For a few tens of amps a single turn is enough, or even a thick copper bar, set in ferrite or pressed metal powder. Less copper means less resistance, and so less heat. The value is a compromise: a large inductor smooths better, a small one lets the current rise faster when the processor calls for more."
+   ],
+   "focus": "The chopped 12 V leaves the power stage and goes through this part. What comes out is an almost steady current, which the capacitors finish smoothing to within about ten millivolts before the processor.",
+   "avoid": "If the current is too high, the core saturates: it can store no more, the inductor behaves almost like a plain wire and the current runs away. When the processor stops dead, the energy still stored has to go somewhere, and the voltage rises for a moment. Some inductors vibrate and give off a whine, which is harmless.",
+   "inside": [
+    "Thick copper conductor: one turn, or a bar",
+    "Core of ferrite or metal powder",
+    "Thin air gap in ferrite cores, against saturation",
+    "Two solder pads",
+    "Moulded body, often marked with its value (R20: 0.20 µH)"
+   ],
+   "numbers": [
+    {
+     "k": "Value",
+     "v": "≈ 100 to 300 nH per phase"
+    },
+    {
+     "k": "Current ripple",
+     "v": "≈ 10 A peak to peak for 200 nH at 500 kHz"
+    },
+    {
+     "k": "Resistance of the copper",
+     "v": "on the order of a few tenths of a milliohm"
+    },
+    {
+     "k": "Size",
+     "v": "≈ 6 to 12 mm across"
+    }
+   ],
+   "links": [
+    "power-stage",
+    "capacitors",
+    "vrm",
+    "pwm-controller"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/gpu:vrm"
+   ],
+   "layers": [
+    "physics",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "The cubes marked R15, R20 or R22 around the socket",
+    "One cube per power stage: 22 for the cores on the ROG Maximus Z890 Hero",
+    "Input inductor, near the 12 V connector, on many boards",
+    "The same parts around the chip of a graphics card"
+   ],
+   "myth": "\"An inductor that whines is about to fail\" → the changing magnetic field makes its parts vibrate very slightly, at an audible frequency when the load varies. It is annoying but has no effect on how it works.",
+   "further": [
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\", part on magnetic components",
+    "Coilcraft, selection guides for power inductors",
+    "Texas Instruments, \"Basic Calculation of a Buck Converter's Power Stage\""
+   ]
+  },
+  {
+   "id": "capacitors",
+   "family": "power",
+   "name": "Capacitors",
+   "line": "Small reserves of electric charge that supply current at once, while the regulator is still catching up.",
+   "what": [
+    "A capacitor is two conducting surfaces separated by a very thin insulator. Charge builds up on either side, and the voltage between them can only change if current flows in or out. Placed between a supply rail and ground, it therefore steadies everything: it soaks up the excess when the voltage rises and gives some back when it falls.",
+    "No single type suits every speed, because each one also has a little internal resistance and inductance that slow it down. The board mixes several. The metal cans near the socket are polymer capacitors of several hundred microfarads: a large reserve, with a response of around a microsecond. The small beige or brown blocks are multilayer ceramics, from 0.1 to a few tens of microfarads: a small reserve, but a far quicker response. Dozens are soldered in the opening of the socket and on the back of the board, where the path is shortest. The ones on the processor package take over from there, then those built into the silicon.",
+    "Distance matters as much as value. Every millimetre of copper adds inductance, which delays the current. That is why the smallest ones always sit closest to the chip they serve."
+   ],
+   "focus": "Sitting after the inductors, they bring the ripple down to about ten millivolts. When the processor asks for a hundred extra amps in under a microsecond, they supply them until the phase controller raises the output.",
+   "avoid": "The reserve runs out quickly: 100 A for 1 µs drains 100 µC, a drop of ≈ 30 mV on 3,000 µF. A ceramic capacitor under a steady voltage loses a good part of its value, sometimes more than half. Heat wears out liquid-electrolyte types, which eventually dry out or bulge; polymer ones cope better.",
+   "inside": [
+    "Two electrodes and a very thin insulator (aluminium oxide or ceramic)",
+    "Conductive polymer inside the metal cans",
+    "Hundreds of stacked layers in the ceramics",
+    "Internal resistance and inductance, which limit the speed",
+    "An input group on the 12 V side, an output group on the processor side"
+   ],
+   "numbers": [
+    {
+     "k": "Output polymer capacitor",
+     "v": "≈ 270 to 820 µF each, ≈ 5 to 10 mΩ of internal resistance"
+    },
+    {
+     "k": "Decoupling ceramic",
+     "v": "≈ 0.1 to 47 µF each"
+    },
+    {
+     "k": "Rated life of a polymer capacitor",
+     "v": "≈ 5,000 to 12,000 h at 105 °C, far longer at normal temperatures"
+    },
+    {
+     "k": "Ripple left on the processor voltage",
+     "v": "≈ 10 mV"
+    }
+   ],
+   "links": [
+    "inductor",
+    "vrm",
+    "power-stage",
+    "pwm-controller",
+    "copper-plane",
+    "socket"
+   ],
+   "xref": [
+    "hardware:vrm",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Polymer cans lined up between the inductors and the socket",
+    "Ceramics soldered in the central opening of the socket",
+    "Coupling capacitors on a PCI Express lane, with a different job: blocking direct current",
+    "Yellow or black cans in the audio section"
+   ],
+   "myth": "\"A capacitor stores energy like a battery\" → it stores vastly less, but releases it in a fraction of a microsecond. Without the regulator, the ones feeding the processor would be empty within tens of microseconds.",
+   "further": [
+    "Paul Horowitz and Winfield Hill, \"The Art of Electronics\"",
+    "Larry D. Smith and Eric Bogatin, \"Principles of Power Integrity for PDN Design\"",
+    "Henry Ott, \"Electromagnetic Compatibility Engineering\", chapter on decoupling"
+   ]
+  },
+  {
+   "id": "chipset",
+   "family": "chipset",
+   "name": "Chipset",
+   "line": "The chip that gathers most of the board's ports and ties them to the processor over a single link, while also overseeing power-up.",
+   "what": [
+    "A processor has a limited number of contacts, and many devices are too slow to deserve a direct connection. The chipset groups them together. It is a chip soldered in the lower right of the board, usually under a flat heatsink. Intel calls it the PCH.",
+    "Inside, an on-chip network links specialised controllers: USB, SATA, PCI Express bridges, audio, networking, slow buses. Each one translates the processor's requests into the language of its port and writes incoming data straight to memory. On the output side, fast transceivers are shared: the same output can serve as a PCI Express lane or a SATA port, depending on what the board maker chose. Hence the notes in manuals such as \"this SATA port is disabled when this M.2 slot is in use\".",
+    "A small part of the chip runs on standby voltage. It keeps the clock, receives the request from the button, drives the power-up order and releases the resets. On Intel boards it also holds the management engine and the path to the firmware chip. On AMD boards, the Ryzen processor does much of this work itself, and the chipset mainly adds ports."
+   ],
+   "focus": "It steps in three times: it receives the button's request and asks for power, it waits for everything to be stable before releasing reset, then it passes the processor the first bytes read from flash. Later, the firmware wakes USB, SATA and networking inside it.",
+   "avoid": "Everything behind it shares one link to the processor. Several fast SSDs plugged in there have to split that bandwidth when they read at the same time. It also adds a little latency to every exchange, and it cannot be replaced: the choice of chipset fixes the ports and available settings for the life of the board.",
+   "inside": [
+    "Bridge to the processor",
+    "USB, SATA, audio and network controllers",
+    "PCI Express bridges for M.2 and small slots",
+    "Fast transceivers with configurable roles",
+    "Power and reset management, on standby voltage",
+    "Management engine and flash controller (Intel)"
+   ],
+   "numbers": [
+    {
+     "k": "PCI Express lanes offered",
+     "v": "≈ 24 at version 4.0 (Intel Z890), ≈ 14 (B860)"
+    },
+    {
+     "k": "Link to the processor",
+     "v": "≈ 16 GB/s each way (Z890), ≈ 8 GB/s (B860, AMD X870E)"
+    },
+    {
+     "k": "SATA ports",
+     "v": "≈ 4 to 8"
+    },
+    {
+     "k": "Power",
+     "v": "≈ 5 to 10 W"
+    }
+   ],
+   "links": [
+    "dmi-link",
+    "management-engine",
+    "spi-flash",
+    "reset-signal",
+    "rear-io",
+    "m2-slot"
+   ],
+   "xref": [
+    "hardware:chipset",
+    "hardware:usb",
+    "hardware:sata",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design"
+   ],
+   "examples": [
+    "Intel Z890 and B860, for Core Ultra 200S",
+    "Intel Z790, for 12th to 14th generation Core",
+    "AMD X870E: two identical chips in a chain",
+    "AMD B850: just one of those chips"
+   ],
+   "myth": "\"The chipset runs the memory and the graphics card\" → that was true at Intel until the late 2000s. Since then, the memory controller and the lanes of the main slot have lived in the processor.",
+   "further": [
+    "Intel, \"800 Series Chipset Family Platform Controller Hub\", datasheet",
+    "WikiChip, pages on Intel and AMD chipsets",
+    "Any motherboard manual, block diagram page"
+   ]
+  },
+  {
+   "id": "dmi-link",
+   "family": "chipset",
+   "name": "Processor-chipset link",
+   "line": "The only road between the processor and the chipset: everything USB, SATA or networking does goes through it.",
+   "what": [
+    "Intel calls this link DMI. Physically, it is PCI Express under another name: the same wire pairs, the same transmitters, the same packets. On a Z890 or Z790 board it has eight lanes at 16 GT/s, which means thirty-two wires running a few centimetres between the socket and the chipset. AMD simply uses four ordinary PCI Express lanes.",
+    "Each packet carries a type and an address. A read leaves the processor, the chipset works out which controller owns that address, hands it over, then sends the answer back. In the other direction, a disk or network card sends its data to memory without bothering the cores. Packets from every device mix on the same lanes; a credit system stops a sender from flooding the receiver, and several virtual queues separate traffic that must not block other traffic.",
+    "Grouping devices this way avoids running dozens of lanes all the way to the processor. The bet is statistical: a keyboard, a sound chip and a disk rarely all run flat out at the same moment."
+   ],
+   "focus": "The processor's first read, at address `0xFFFFFFF0`, takes this link to reach the flash. The link therefore has to come up by itself, with no software at all, before the first instruction.",
+   "avoid": "A fast PCI Express 4.0 SSD, at ≈ 7 GB/s, already takes nearly half of an eight-lane link. On an entry-level board with four lanes, it fills almost all of it. A copy between two SSDs behind the chipset keeps both directions busy at once: the data goes up to memory, then back down.",
+   "inside": [
+    "Eight lanes (four on entry-level models)",
+    "One wire pair per direction and per lane",
+    "PCI Express style packets, with error checking and resend",
+    "Credits and virtual queues to prevent flooding",
+    "A 100 MHz reference clock shared by both chips"
+   ],
+   "numbers": [
+    {
+     "k": "Eight-lane DMI 4.0 (Intel, since 2021)",
+     "v": "≈ 16 GB/s each way"
+    },
+    {
+     "k": "Four 4.0 lanes (AMD AM5, Intel B760 and B860)",
+     "v": "≈ 8 GB/s each way"
+    },
+    {
+     "k": "Four-lane DMI 3.0 (2015)",
+     "v": "≈ 4 GB/s each way"
+    },
+    {
+     "k": "DMI 2.0 (2011)",
+     "v": "≈ 2 GB/s each way"
+    }
+   ],
+   "links": [
+    "chipset",
+    "socket",
+    "pcie-link",
+    "spi-flash",
+    "serdes",
+    "m2-slot"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:chipset",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "Intel Z690, Z790 and Z890: eight lanes",
+    "Intel B760 and B860: four lanes",
+    "AMD X870E and B850: four PCI Express 4.0 lanes to the Ryzen"
+   ],
+   "myth": "\"An M.2 slot on the chipset is slow\" → on an eight-lane link, a single PCI Express 4.0 SSD generally reaches its rated speed there. Trouble starts when several fast devices work at once.",
+   "further": [
+    "Intel, Core Ultra 200S processor datasheet, chapter on the DMI interface",
+    "PCI-SIG, \"PCI Express Base Specification\"",
+    "AnandTech, overview of the Intel Z690 platform (2021)"
+   ]
+  },
+  {
+   "id": "clock-generator",
+   "family": "chipset",
+   "name": "Clock generator",
+   "line": "The board's metronome: it makes a 100 MHz beat from which every chip works out its own speed.",
+   "what": [
+    "It all starts with a quartz crystal in a metal case a few millimetres across. The crystal vibrates at a frequency set by its size and cut, from 24 to 48 MHz depending on the platform, and a circuit keeps the vibration going. A phase-locked loop then multiplies it: an adjustable oscillator runs faster, its output is divided, compared with the crystal, and the difference is corrected continuously.",
+    "The result, 100 MHz, goes to each destination over its own pair of wires: processor, PCI Express slots, M.2 slots. This was long the job of a separate chip; today it is built into the chipset on Intel boards and into the processor on AMD ones. Some high-end boards keep an external generator so the processor's base frequency can be adjusted without upsetting the rest.",
+    "Nothing computes at 100 MHz. Each chip has its own loops that multiply the beat: by fifty for a core at 5 GHz, by 160 for the 16 GHz clock of a PCI Express 5.0 lane. Sending a low frequency around is much easier than sending several gigahertz across the board."
+   ],
+   "focus": "The 100 MHz beat has to be stable before reset is released: a chip let go without a proper clock would start in an unpredictable state. It then serves as the common reference for the processor and the graphics card at 32 GT/s.",
+   "avoid": "Any unevenness in the beat, called jitter, carries over into the fast signals and eats into the receiver's margin. The clock is deliberately modulated, very slowly and by a small amount, to spread out its radio noise while leaving fast variations alone. Raising the base frequency speeds up everything that depends on it at once, and often makes the links unstable.",
+   "inside": [
+    "Crystal and the circuit that keeps it vibrating",
+    "Phase-locked loop",
+    "Dividers for the various frequencies",
+    "Outputs on wire pairs, one per destination",
+    "Spread spectrum to reduce radio noise",
+    "Clock request: an output is cut when the device sleeps"
+   ],
+   "numbers": [
+    {
+     "k": "Reference clock",
+     "v": "≈ 100 MHz, a 10 ns period"
+    },
+    {
+     "k": "Jitter allowed for PCI Express 5.0",
+     "v": "≈ 0.15 ps RMS, after filtering"
+    },
+    {
+     "k": "Spread spectrum",
+     "v": "≈ 0 to −0.5%, at ≈ 30 to 33 kHz"
+    },
+    {
+     "k": "Separate crystal for the time of day",
+     "v": "32,768 Hz"
+    }
+   ],
+   "links": [
+    "reset-signal",
+    "chipset",
+    "pcie-link",
+    "serdes",
+    "cmos-battery",
+    "power-sequence"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware/cpu:clock"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Recent Intel chipsets: built-in generator, with a crystal soldered beside it",
+    "AMD Ryzen: generator built into the processor",
+    "External generators on some overclocking boards",
+    "PCI Express clock chips from Renesas or Skyworks, in servers"
+   ],
+   "myth": "\"The board's clock sets the processor's speed\" → it only provides the reference. The speed comes from the multiplier, which the processor changes by itself many times per second.",
+   "further": [
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", chapter on the reference clock",
+    "Renesas, \"PCIe Reference Clock Jitter Measurements: Gen5 and Beyond\"",
+    "Behzad Razavi, \"Design of CMOS Phase-Locked Loops\""
+   ]
+  },
+  {
+   "id": "reset-signal",
+   "family": "chipset",
+   "name": "Reset signal",
+   "line": "A wire that holds every chip still until power and clock are ready, then gives the starting signal.",
+   "what": [
+    "When power arrives, every flip-flop in a chip takes a random value. Left alone, a state machine would begin anywhere. Reset settles the matter: while the signal is active, the important registers are forced to a known value. Releasing it lets the chip move on from that point.",
+    "Almost every reset on the board is active low, which is what the # in its name means: 0 V says \"do not move\". It is a cautious choice, since an unpowered chip leaves the wire at 0 V, so reset is on by default. The chipset produces a general platform reset. Buffers copy it to the processor, the network chip, the M.2 slot and the expansion slots, where it is called PERST#.",
+    "Its release follows delays written in the standards: voltages must have been stable for a set time, and then the clock too. At that same instant, some chips read configuration pins, held at 0 or 1 by a simple resistor, which tell them for example the frequency of their crystal."
+   ],
+   "focus": "The last lock before start-up. Once PWR_OK has arrived and the 100 MHz clock is beating, the chipset releases it: the graphics card starts negotiating its link, and the processor goes to fetch its first instruction at `0xFFFFFFF0`.",
+   "avoid": "A reset released too early causes intermittent faults that are hard to reproduce, such as an SSD missing one boot in ten. A restart does not clear everything: whatever runs on standby voltage keeps its state, and sometimes the only way out of a hang is to pull the plug.",
+   "inside": [
+    "General platform reset, produced by the chipset",
+    "PERST#, its copy for each slot and each M.2",
+    "Buffers to drive several destinations",
+    "Configuration pins read at release",
+    "Separate reset for the standby section"
+   ],
+   "numbers": [
+    {
+     "k": "Voltages stable before PERST# is released",
+     "v": "≈ 100 ms at least"
+    },
+    {
+     "k": "Clock stable before release",
+     "v": "≈ 100 µs at least"
+    },
+    {
+     "k": "Start of link negotiation afterwards",
+     "v": "≈ 20 ms at most"
+    },
+    {
+     "k": "Active level",
+     "v": "≈ 0 V, against ≈ 3.3 V when idle on a slot"
+    }
+   ],
+   "links": [
+    "power-sequence",
+    "clock-generator",
+    "chipset",
+    "link-training",
+    "reset-vector",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:flip-flop"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "PERST#, on every PCI Express slot and every M.2",
+    "PLTRST#, the platform reset of Intel chipsets",
+    "RESET#, on every DDR5 module",
+    "The reset button on the case, wired to two front-panel pins"
+   ],
+   "myth": "\"Restarting is the same as switching off and on again\" → a warm restart keeps the voltages up and only repeats the resets. A full shutdown with the plug pulled also empties the standby section.",
+   "further": [
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", power-up sequence",
+    "Intel, 800 Series chipset datasheet, chapter on resets",
+    "David Harris and Sarah Harris, \"Digital Design and Computer Architecture\""
+   ]
+  },
+  {
+   "id": "super-io",
+   "family": "chipset",
+   "name": "Board controller",
+   "line": "A small chip that looks after the slow jobs: fans, temperatures, the button, old ports.",
+   "what": [
+    "On a desktop board it is called the Super I/O. It is a black component about a centimetre across, often marked Nuvoton or ITE, soldered near the edge. It gathers functions too slow or too old to deserve room in the chipset: serial port, PS/2 keyboard and mouse, general-purpose pins.",
+    "Its most visible job is monitoring. An analogue-to-digital converter measures the board's voltages in turn, scaled down by resistors when they exceed its range, along with temperature probes whose resistance changes with heat. Counters track the pulses sent by each fan, two per turn. A small state machine compares the temperature with a curve set by the firmware and adjusts the speed: it switches the fan's control signal ≈ 25,000 times per second, and the share of time it is on sets the speed.",
+    "It talks to the chipset over a bus of a few wires, eSPI on recent platforms, LPC before that. On a laptop, its counterpart is the embedded controller: a true little microcontroller with its own program, which also handles the battery, the keyboard and the backlight. Some desktop boards add one for their extra LEDs and probes."
+   ],
+   "focus": "Powered by standby voltage, it is already awake when the button is pressed. It sees the contact, filters out the bounces and passes a clean request to the chipset, which decides to start.",
+   "avoid": "Its readings are indicative: a voltage read with a few per cent of error is no substitute for a voltmeter. Its registers change from model to model and are thinly documented, so monitoring software sometimes shows nonsense, such as an imaginary fan or −60 °C on a probe that is not connected.",
+   "inside": [
+    "Analogue-to-digital converter and its input selector",
+    "Fan speed counters",
+    "Pulse generators to set fan speed",
+    "Power logic, on standby voltage",
+    "Serial port, PS/2 and general-purpose pins",
+    "eSPI or LPC interface to the chipset"
+   ],
+   "numbers": [
+    {
+     "k": "Control signal of a 4-wire fan",
+     "v": "≈ 25 kHz"
+    },
+    {
+     "k": "Voltage measurement step",
+     "v": "≈ 8 to 16 mV"
+    },
+    {
+     "k": "LPC bus throughput",
+     "v": "≈ 16 MB/s at most"
+    },
+    {
+     "k": "eSPI bus throughput",
+     "v": "up to 33 MB/s, one direction at a time, at 66 MHz on 4 wires"
+    }
+   ],
+   "links": [
+    "chipset",
+    "front-panel",
+    "standby-power",
+    "rear-io",
+    "atx-board",
+    "post"
+   ],
+   "xref": [
+    "hardware:embedded-controller",
+    "hardware:sensors",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Nuvoton NCT6798D and NCT6799D, common on ASUS and ASRock boards",
+    "ITE IT8689E, on Gigabyte boards",
+    "ITE and Nuvoton embedded controllers in laptops",
+    "The Linux `nct6775` and `it87` drivers, which read these chips"
+   ],
+   "myth": "\"Windows controls the fans\" → the loop runs in this chip, even when the system has crashed. The vendor's software only edits the curve.",
+   "further": [
+    "Linux kernel documentation, `nct6775` and `it87` drivers (hwmon)",
+    "Intel, \"4-Wire PWM Controlled Fans Specification\"",
+    "Intel, \"eSPI Interface Base Specification\""
+   ]
+  },
+  {
+   "id": "spi-flash",
+   "family": "firmware",
+   "name": "Firmware chip",
+   "line": "The eight-pin chip that holds the computer's first program, and keeps it without power.",
+   "what": [
+    "This is NOR flash memory, in a package a few millimetres wide. As in an SSD, each cell is a transistor that traps electrons, but the layout differs: every cell connects directly to its read line. Any byte can therefore be read straight away, without loading a whole page. In exchange, it takes more room and holds thousands of times less than an SSD chip.",
+    "It communicates over a handful of wires: a clock, a select line and four data wires. To read, the chipset sends a command and an address, waits a few cycles, and the bytes then stream out. The chipset presents the contents as an ordinary address range just below 4 GiB, so the processor thinks it is reading memory. Writing is far slower, because a whole 4 KB sector must be erased first.",
+    "On an Intel platform it is divided into regions. A descriptor at the start says who may read and write where. Then come the management engine's region and the UEFI firmware's, which also includes room for settings, the boot order and the results of memory training."
+   ],
+   "focus": "It serves two readers in a row: first the management engine, which takes its own code from it, then the processor, which finds its first instruction there. The whole early part of start-up depends on it.",
+   "avoid": "An update interrupted halfway can leave the board silent. Many models plan a way back: a second chip, or a button that rewrites the flash from a USB stick with no processor fitted. Malicious code written here survives a reinstall of the operating system, hence the write protection and signatures.",
+   "inside": [
+    "Array of NOR cells",
+    "4 KB sectors, 64 KB blocks for erasing",
+    "Interface with four data wires",
+    "Descriptor, management engine region, UEFI region",
+    "Settings area rewritten during use",
+    "Write-protect pin or registers"
+   ],
+   "numbers": [
+    {
+     "k": "Capacity",
+     "v": "≈ 16 to 64 MB"
+    },
+    {
+     "k": "Read throughput",
+     "v": "≈ 25 to 50 MB/s, at 50 to 100 MHz on 4 wires"
+    },
+    {
+     "k": "Erasing a 4 KB sector",
+     "v": "≈ 50 ms typically, up to a few hundred"
+    },
+    {
+     "k": "Endurance and retention",
+     "v": "≈ 100,000 cycles, ≈ 20 years"
+    }
+   ],
+   "links": [
+    "uefi",
+    "reset-vector",
+    "management-engine",
+    "chipset",
+    "dmi-link",
+    "memory-training"
+   ],
+   "xref": [
+    "hardware:firmware-flash",
+    "hardware:nand-flash",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "memory",
+    "firmware"
+   ],
+   "examples": [
+    "Winbond W25Q256: 32 MB",
+    "Macronix MX25L and MX25U",
+    "GigaDevice GD25",
+    "ASUS BIOS FlashBack and MSI Flash BIOS Button, which rewrite the chip with no processor"
+   ],
+   "myth": "\"The BIOS lives in the battery\" → the battery only keeps the time and a little memory. The program sits in this flash chip, which needs no power to hold it.",
+   "further": [
+    "Winbond, W25Q256JV datasheet",
+    "Intel, chipset \"SPI Programming Guide\"",
+    "The flashrom project, documentation on supported chips"
+   ]
+  },
+  {
+   "id": "management-engine",
+   "family": "firmware",
+   "name": "Management engine",
+   "line": "A small computer hidden in the chipset, which starts before the main processor and checks part of what it is about to run.",
+   "what": [
+    "It is a complete computer in miniature: a simple x86 core, its own memory, encryption circuits and a small operating system. Intel calls it CSME. Since the Skylake generation, that system has been derived from MINIX, a microkernel system first designed for teaching. It runs independently of Windows or Linux, which see it as just another device.",
+    "It boots as a chain of trust. A first piece of code, fixed in the silicon and impossible to change, reads the region set aside for it in the flash. It checks the signature against a key fingerprint held in the chip, then hands over to the next stage, checked in the same way. Once running, the engine helps configure the platform's clocks and power, gives the firmware the information Boot Guard needs, and can act as the TPM security module. On business models it also provides remote administration, with network access even when the PC is off but plugged in.",
+    "On Core Ultra 200S, the processor holds a second engine of the same kind, which goes through the chipset to read the same flash. AMD puts a similar role in the processor itself, using an Arm core. That security processor does more at start-up: on Ryzen, it is the one that initialises memory before the x86 cores wake."
+   ],
+   "focus": "It runs before the main processor: it reads its part of the flash, checks the signature and prepares the platform. If its code is missing or damaged, many boards refuse to start, or switch off after about thirty minutes.",
+   "avoid": "Its code is closed, powerful and impossible to remove entirely, so a flaw in it is serious. In 2017, flaws in its system and in remote administration forced firmware updates on a very large number of machines. Open-source projects can trim its code on certain generations.",
+   "inside": [
+    "Simple x86 core and internal memory",
+    "Start-up code fixed in the silicon",
+    "Encryption and signature circuits",
+    "Reserved region in the flash",
+    "Message channel with the firmware and the operating system",
+    "Remote administration, on business models"
+   ],
+   "numbers": [
+    {
+     "k": "Size of its firmware",
+     "v": "≈ 2 to 10 MB depending on features"
+    },
+    {
+     "k": "First appearance",
+     "v": "2006"
+    },
+    {
+     "k": "Power",
+     "v": "Active from standby on remotely managed models"
+    },
+    {
+     "k": "Shutdown delay without valid firmware",
+     "v": "≈ 30 min on platforms that enforce it"
+    }
+   ],
+   "links": [
+    "chipset",
+    "spi-flash",
+    "standby-power",
+    "reset-signal",
+    "uefi",
+    "reset-vector"
+   ],
+   "xref": [
+    "hardware:bmc",
+    "hardware:tpm",
+    "hardware:uefi"
+   ],
+   "layers": [
+    "firmware",
+    "security",
+    "architecture"
+   ],
+   "examples": [
+    "Intel CSME, in the chipsets of Core-based PCs",
+    "Intel vPro and AMT, for remote administration",
+    "AMD PSP, in Ryzen and EPYC",
+    "Apple T2 chip, which played a comparable role in Intel-based Macs",
+    "me_cleaner, the open-source tool that trims this firmware on older generations"
+   ],
+   "myth": "\"It is a proven backdoor\" → no public evidence shows that. The well-founded criticisms concern its closed code, its broad privileges and its past flaws.",
+   "further": [
+    "Intel, \"CSME Security White Paper\"",
+    "Mark Ermolov and Maxim Goryachy, \"How to Hack a Turned-Off Computer\" (Black Hat Europe, 2017)",
+    "Xiaoyu Ruan, \"Platform Embedded Security Technology Revealed\""
+   ]
+  },
+  {
+   "id": "reset-vector",
+   "family": "firmware",
+   "name": "Reset vector",
+   "line": "The address, fixed inside the processor, where it goes to fetch its very first instruction.",
+   "what": [
+    "A processor coming out of reset knows nothing of disks, operating systems or memory. It needs a starting point built into its design. On x86 that is `0xFFFFFFF0`, 16 bytes below the 4 GiB mark. The registers also take fixed values, and a single core sets off; the others wait for its call.",
+    "The processor starts in a mode inherited from the 8086 of 1978, in 16 bits, which should only see the first megabyte. An exception helps it: the hidden base of the code segment is set to `0xFFFF0000` and the instruction pointer to `0xFFF0`. Added together, they give the high address. No memory module answers there: the processor sends that range to the chipset, which turns it into a read from the flash.",
+    "With only 16 bytes left before the limit, what goes there is a jump to code placed a little lower. That code sets up a few tables and soon switches to 32 or 64 bits. On Intel platforms protected by Boot Guard, a small module signed by Intel runs just before, to check the start of the firmware. On Ryzen, memory is already working by then: the security processor has copied the firmware into it, and the first x86 code is read straight from there."
+   ],
+   "focus": "This is the very first instruction of the story. The address leaves the processor, crosses the link to the chipset, and a few bytes come back from the flash: a jump, and the firmware is under way.",
+   "avoid": "No error can be recovered here: if the flash is empty or misread, the processor runs garbage or stops, with no message. A black screen with no code and no beep is the typical symptom. Running from flash is also very slow until the cache is switched on.",
+   "inside": [
+    "Start address fixed by the processor",
+    "Hidden segment base and instruction pointer",
+    "Address range routed to the flash",
+    "Jump to the rest of the firmware",
+    "Switch from 16-bit mode to 32 or 64-bit mode"
+   ],
+   "numbers": [
+    {
+     "k": "Address on x86",
+     "v": "`0xFFFFFFF0`, or 4 GiB minus 16 bytes"
+    },
+    {
+     "k": "Room available",
+     "v": "16 bytes"
+    },
+    {
+     "k": "Reading a 64-byte line from flash",
+     "v": "≈ 1 to 4 µs, against ≈ 0.1 µs from RAM"
+    },
+    {
+     "k": "Address on the 8086 (1978)",
+     "v": "`0xFFFF0`, or 1 MiB minus 16 bytes"
+    }
+   ],
+   "links": [
+    "spi-flash",
+    "dmi-link",
+    "uefi",
+    "reset-signal",
+    "management-engine",
+    "socket"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware/cpu:fetch",
+    "hardware/cpu:isa"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Intel Core processors: first code read from flash, through the chipset",
+    "AMD Ryzen: first x86 code read from RAM, prepared by the security processor",
+    "Arm Cortex-M: start address read from a table at the beginning of memory",
+    "RISC-V: address left to the chip designer"
+   ],
+   "myth": "\"The processor starts by reading the disk\" → it first runs millions of firmware instructions. The disk is only read several seconds later.",
+   "further": [
+    "Intel, \"Software Developer's Manual\", volume 3, chapter on processor initialisation",
+    "AMD, \"AMD64 Architecture Programmer's Manual\", volume 2",
+    "coreboot, documentation \"AMD Family 17h in coreboot\""
+   ]
+  },
+  {
+   "id": "uefi",
+   "family": "firmware",
+   "name": "UEFI firmware",
+   "line": "The program stored on the motherboard that wakes the hardware, then finds and launches the operating system.",
+   "what": [
+    "Many people still call it the BIOS, after its ancestor. UEFI is a standard: it describes how firmware presents itself to the operating system and to expansion cards. The program itself is put together by the board maker from a commercial base, largely built on the open-source EDK II project, plus modules supplied by Intel or AMD.",
+    "It moves in stages. On an Intel platform, the first runs without RAM: part of the processor's cache is locked and used as temporary memory, just enough for a stack and a few variables. The second configures the bare minimum and brings memory into service. The third, now in RAM, loads dozens to hundreds of small drivers: PCI Express, USB, disks, display. Each publishes its services in a common catalogue where the others look them up. The last one reads the boot order, opens a small FAT partition on the disk and launches an `.efi` file from it.",
+    "With Secure Boot, that file must carry a recognised signature or it is refused. The firmware then gives the operating system a map of memory and the ACPI tables, which describe the hardware, and steps aside. A few services remain available, such as reading the time or the settings."
+   ],
+   "focus": "It runs the whole first-code phase: it starts with no memory, gets memory working, wakes the chipset's ports, then asks the graphics card \"who are you?\". After that it loads the program that will let it show a picture.",
+   "avoid": "This is a large body of code, written by several companies, with very broad privileges. A flaw in a detail, such as decoding the start-up logo (LogoFAIL, 2023), is enough to get around the protections. Updates often stop after a few years.",
+   "inside": [
+    "First stage in the locked cache",
+    "Bring-up of memory and chipset",
+    "Drivers loaded in RAM",
+    "Boot manager and settings menu",
+    "Secure Boot and its keys",
+    "ACPI tables handed to the operating system"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 16 to 64 MB of flash, contents compressed"
+    },
+    {
+     "k": "Temporary memory in the cache",
+     "v": "a few hundred KB to a few MB"
+    },
+    {
+     "k": "Duration, memory already tuned",
+     "v": "≈ 5 to 20 s on a desktop PC"
+    },
+    {
+     "k": "Standard",
+     "v": "2006 for the first UEFI version, 2.11 in late 2024"
+    }
+   ],
+   "links": [
+    "spi-flash",
+    "reset-vector",
+    "memory-training",
+    "post",
+    "enumeration",
+    "management-engine"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware:tpm",
+    "hardware/cpu:l2"
+   ],
+   "layers": [
+    "firmware",
+    "security",
+    "os"
+   ],
+   "examples": [
+    "AMI Aptio V, on most ASUS, MSI, Gigabyte and ASRock boards",
+    "Insyde InsydeH2O, on many laptops",
+    "TianoCore EDK II, the open-source base",
+    "coreboot, a different route, on Chromebooks"
+   ],
+   "myth": "\"UEFI is the menu you can use with a mouse\" → the menu is only one of its programs. Most of the work is done before any picture can appear.",
+   "further": [
+    "UEFI Forum, \"Unified Extensible Firmware Interface Specification\"",
+    "UEFI Forum, \"Platform Initialization Specification\"",
+    "Vincent Zimmer, Michael Rothman and Suresh Marisetty, \"Beyond BIOS\""
+   ]
+  },
+  {
+   "id": "post",
+   "family": "firmware",
+   "name": "Start-up tests",
+   "line": "The series of checks made at power-on, which reports a fault with a code, a light or some beeps.",
+   "what": [
+    "The firmware cannot show an error message until the display works. So it leaves a trail as it goes. At each step it writes a one-byte number to a particular input/output address, port `0x80`, a habit dating back to the PC AT of 1984. If the machine hangs, the last number written shows where.",
+    "High-end boards have a two-digit display that shows this number at all times. Others make do with four LEDs, for processor, memory, display and boot disk: the one that stays lit points to the step that is stuck. A small speaker can also play a pattern of beeps.",
+    "The tests themselves are lighter than they used to be. The firmware checks that the processor is supported, that memory answers and can be tuned, that a graphics card is present and that there is something to boot from. It no longer reads back all of memory, which would take too long with tens of gigabytes."
+   ],
+   "focus": "It runs alongside the whole start-up: its codes scroll past while the firmware works without a screen, linger on memory, then stop once the graphics card has answered and a picture appears.",
+   "avoid": "A code says where the firmware stopped, not which part has failed: a hang on memory can come from a module, the slot, a socket contact or an over-ambitious setting. What the codes mean depends on the firmware vendor and the board; only the manual can be trusted.",
+   "inside": [
+    "Port `0x80`, where the code is written",
+    "Two-digit display or four LEDs",
+    "Optional speaker or buzzer",
+    "Checks on processor, memory and display",
+    "Search for a boot device"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a code",
+     "v": "1 byte, from `00` to `FF`"
+    },
+    {
+     "k": "Usual duration",
+     "v": "≈ 5 to 20 s, memory already tuned"
+    },
+    {
+     "k": "First start or changed memory",
+     "v": "a few seconds to a few minutes"
+    },
+    {
+     "k": "Origin of port `0x80`",
+     "v": "1984, with the PC AT"
+    }
+   ],
+   "links": [
+    "uefi",
+    "memory-training",
+    "super-io",
+    "front-panel",
+    "enumeration",
+    "cmos-battery"
+   ],
+   "xref": [
+    "hardware:uefi",
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "ASUS Q-Code and Q-LED",
+    "MSI EZ Debug LED",
+    "ASRock Dr. Debug",
+    "Code `55` on AMI firmware: memory not installed",
+    "Diagnostic cards plugged into a slot, for older PCs"
+   ],
+   "myth": "\"If the screen stays black, the motherboard is dead\" → often the memory is badly seated or still being tuned. Waiting a few minutes, then reading the light or the code, saves many a needless replacement.",
+   "further": [
+    "AMI, \"Aptio V Status Codes\"",
+    "UEFI Forum, \"Platform Initialization Specification\", chapter on status codes",
+    "The motherboard manual, table of error codes"
+   ]
+  },
+  {
+   "id": "memory-training",
+   "family": "firmware",
+   "name": "Memory training",
+   "line": "The trials the firmware runs to find the right moment and the right voltage for reading each memory wire.",
+   "what": [
+    "At 6,000 million transfers per second, one DDR5 bit lasts 167 picoseconds. A trace one centimetre longer already shifts the signal by about 70 picoseconds. No factory calculation can predict the effect of this module, in this slot, with this processor. So the tuning is done on the spot.",
+    "The firmware first reads each module's identity record, a small memory listing its capacity and speeds. It sets the voltage and frequency, then proceeds by trial. The memory controller writes a known pattern, reads it back, shifts the reading moment by one notch and tries again, until it knows both edges of the zone that works. It settles in the middle. It does the same for the voltage that separates a 0 from a 1.",
+    "The process is repeated for commands, for writes, for reads, and for almost every data wire. DDR5 adds the tuning of an equaliser inside the memory chips themselves. The results, hundreds of small values, are kept in flash: at the next start, the firmware reloads and checks them."
+   ],
+   "focus": "This is often the longest step of start-up, and the screen stays black throughout. Once it succeeds, the firmware copies itself into RAM and leaves the cache it was using as temporary memory.",
+   "avoid": "Changing a module, a setting or sometimes the firmware means doing it all again. Four modules, or a very fast profile, shrink the zone that works and can make the process fail. A setting right on the edge passes the tests, then causes errors as the temperature rises.",
+   "inside": [
+    "Reading the modules' identity records",
+    "Tuning commands and addresses",
+    "Tuning write and read timing, wire by wire",
+    "Tuning the decision voltage",
+    "Equalisation, with DDR5",
+    "Saving the results in flash"
+   ],
+   "numbers": [
+    {
+     "k": "Length of one bit in DDR5-6000",
+     "v": "≈ 167 ps"
+    },
+    {
+     "k": "First tuning",
+     "v": "a few seconds to a few minutes"
+    },
+    {
+     "k": "Identity record of a DDR5 module",
+     "v": "≈ 1 KB"
+    },
+    {
+     "k": "Data wires to tune",
+     "v": "64 per pair of 32-bit channels, not counting the strobes"
+    }
+   ],
+   "links": [
+    "dimm-slots",
+    "uefi",
+    "spi-flash",
+    "post",
+    "length-matching",
+    "eye-diagram"
+   ],
+   "xref": [
+    "hardware/ram:training",
+    "hardware/ram:spd",
+    "hardware:memory-controller",
+    "hardware/cpu:imc"
+   ],
+   "layers": [
+    "memory",
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "Intel's Memory Reference Code, built into the firmware",
+    "AMD: tuning done by the security processor, before the x86 cores",
+    "Memory Context Restore, the AM5 option that reuses the results",
+    "Intel XMP and AMD EXPO profiles, which ask for higher speeds"
+   ],
+   "myth": "\"A first start that takes several minutes means something is broken\" → with new DDR5, especially in large capacities, it is common. Cutting the power midway means starting over.",
+   "further": [
+    "JEDEC, \"JESD79-5 DDR5 SDRAM\", chapters on training modes",
+    "Bruce Jacob, Spencer Ng and David Wang, \"Memory Systems: Cache, DRAM, Disk\"",
+    "Micron, technical notes on DDR5"
+   ]
+  },
+  {
+   "id": "cmos-battery",
+   "family": "firmware",
+   "name": "Battery and clock",
+   "line": "The round battery that keeps the PC's clock running when it is unplugged.",
+   "what": [
+    "It is a 3 V CR2032 lithium cell, the same as in a remote control or a set of scales. It powers a very small circuit in the chipset: a clock, its crystal and a tiny memory. When the PC is plugged in, standby voltage takes over and the battery supplies almost nothing.",
+    "The clock relies on a crystal that vibrates 32,768 times per second. That number is a power of two: halving it fifteen times gives exactly one beat per second. A counter turns this into the time and date. The circuit is designed to draw only a few microamps, which is why it lasts for years.",
+    "The memory beside it holds a few settings and flags in 128 or 256 bytes. It is called CMOS, after a low-power manufacturing technique that was remarkable in the 1980s. Current boards keep most settings in flash. The \"Clear CMOS\" contact empties this small memory, and firmware that notices goes back to factory settings."
+   ],
+   "focus": "Even before standby voltage, it feeds the only active circuit in an unplugged PC. When the firmware starts, it reads the time there and checks whether the small memory has been cleared.",
+   "avoid": "A worn battery means the wrong time after every power cut, and sometimes a message at start-up. A date too far in the past stops secure websites from opening, because their certificates look invalid. The clock also drifts by a few seconds to about twenty seconds a week: the operating system corrects it over the network.",
+   "inside": [
+    "CR2032 cell and its holder",
+    "32,768 Hz crystal",
+    "Time and date counter, with an alarm",
+    "Memory of 128 or 256 bytes",
+    "Switchover between battery and standby voltage",
+    "\"Clear CMOS\" pins or button"
+   ],
+   "numbers": [
+    {
+     "k": "CR2032 cell",
+     "v": "≈ 3 V, ≈ 220 mAh, 20 mm across"
+    },
+    {
+     "k": "Current drawn, PC unplugged",
+     "v": "a few µA"
+    },
+    {
+     "k": "Lifetime",
+     "v": "≈ 3 to 10 years"
+    },
+    {
+     "k": "Clock drift",
+     "v": "≈ 1 to 3 s per day at most, for ≈ 20 to 30 ppm"
+    }
+   ],
+   "links": [
+    "standby-power",
+    "chipset",
+    "spi-flash",
+    "uefi",
+    "clock-generator",
+    "atx-board"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware:battery-pmic"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "CR2032 cell on most ATX boards",
+    "Battery with a wire and plug, on many laptops and compact boards",
+    "Scheduled wake-up of the PC, using the clock's alarm",
+    "The Linux `hwclock` command, which reads and sets this clock"
+   ],
+   "myth": "\"Removing the battery always clears the BIOS password\" → on recent boards it is often kept in flash and survives, especially on business laptops.",
+   "further": [
+    "Intel, 700 Series chipset datasheet, \"Real Time Clock\" chapter",
+    "Motorola, MC146818 datasheet, the clock of the PC AT",
+    "Linux manual page `hwclock(8)`"
+   ]
+  },
+  {
+   "id": "pcb-layers",
+   "family": "pcb",
+   "name": "Board layers",
+   "line": "The board is a layer cake: etched sheets of copper, separated by glass fibre and resin.",
+   "what": [
+    "A motherboard has thousands of connections that would cross each other on a single side. They are spread over several copper layers instead. The insulator between them, often called FR-4, is a glass cloth soaked in epoxy resin: the glass gives stiffness, the resin bonds and insulates.",
+    "Manufacturing starts from sheets already coated with copper on both sides. A light-sensitive film goes on, is exposed to the pattern of the traces, and a bath then dissolves the unprotected copper. The etched sheets are stacked with layers of still-soft resin, aligned, then pressed hot at close to 200 °C. Holes are drilled and plated with copper to connect the layers, the outer sides are etched, and the whole is covered with a varnish, black, white or green.",
+    "The order of the layers is not arbitrary. Fast traces are placed next to a ground plane, about a tenth of a millimetre away. Other planes distribute power, sometimes in thicker copper for the processor's current. The stack is symmetrical about its middle, otherwise the board would warp as it cooled."
+   ],
+   "focus": "The \"who are you?\" packet enters this thickness as it leaves the socket. It runs along a trace layer, above a ground plane, all the way to the slot. The layer chosen decides the losses and how many vias it must cross.",
+   "avoid": "Ordinary FR-4 absorbs a lot beyond a few gigahertz: for PCI Express 5.0, makers move to low-loss resins, which cost more. Every pair of layers adds to the price. The glass cloth is not uniform: a trace lying over a glass yarn is slightly slower than its neighbour lying over resin.",
+   "inside": [
+    "Etched signal layers",
+    "Solid ground and power planes",
+    "Rigid glass and resin sheets",
+    "Resin sheets that bond the stack in the press",
+    "Protective varnish and printed markings",
+    "Copper-plated holes between layers"
+   ],
+   "numbers": [
+    {
+     "k": "Number of layers",
+     "v": "≈ 6 to 10 on a desktop board, more on a server"
+    },
+    {
+     "k": "Total thickness",
+     "v": "≈ 1.6 mm"
+    },
+    {
+     "k": "Copper thickness",
+     "v": "≈ 35 µm, ≈ 70 µm on reinforced layers"
+    },
+    {
+     "k": "Insulator between a fast trace and its plane",
+     "v": "≈ 0.07 to 0.15 mm"
+    }
+   ],
+   "links": [
+    "trace",
+    "via",
+    "copper-plane",
+    "impedance",
+    "atx-board"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:package"
+   ],
+   "layers": [
+    "materials",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "ASRock Z890 Taichi AQUA: 10 layers, 70 µm inner copper",
+    "MSI MPG Z890 EDGE TI WIFI: 8 layers",
+    "Low-loss insulators from Panasonic (Megtron) and Isola, in servers and network gear",
+    "\"2 oz copper\" on product pages: ≈ 70 µm of copper"
+   ],
+   "myth": "\"The traces you can see are all the wiring\" → only the two outer sides are visible. A good share of the connections, and nearly all the current, run in the hidden layers.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\"",
+    "Clyde Coombs and Happy Holden, \"Printed Circuits Handbook\"",
+    "IPC-2221, \"Generic Standard on Printed Board Design\""
+   ]
+  },
+  {
+   "id": "trace",
+   "family": "pcb",
+   "name": "Trace",
+   "line": "A very thin copper ribbon, etched into the board, that connects two chips in place of a wire.",
+   "what": [
+    "A trace is what is left of a copper sheet after etching: a ribbon wider than it is tall, bonded to the insulator. For a slow signal, such as a fan's, it is just a wire and its shape hardly matters. The route only has to join the right points.",
+    "At high speed, you have to think in waves. The signal is not carried by electrons travelling from one end to the other; it is an electric and magnetic field moving through the insulator, between the trace and the ground plane next to it. It advances at ≈ 15 cm per nanosecond, slowed by the glass and resin. The return current follows in the plane, directly below. Trace and plane therefore form a single object, a transmission line, whose impedance is set by the width and the distance to the plane.",
+    "Two effects weaken the signal. At 16 GHz, current flows only in the skin of the copper, about half a micrometre deep, which raises the resistance; any roughness of the surface makes it worse. The insulator, meanwhile, absorbs a little energy with every swing. That is why the fastest links are also the shortest."
+   ],
+   "focus": "The pair carrying the firmware's question runs from the socket to the slot over 10 to 15 cm. At 32 billion bits per second, a bit takes up ≈ 5 mm of it: twenty or more follow one another in the copper at the same moment.",
+   "avoid": "Two traces placed too close affect each other, so they are kept several times further apart than their distance to the plane. A gap in the ground plane under the trace forces the return current into a detour and creates echoes and noise. Losses in decibels also grow in proportion to length: past a certain distance, a chip has to regenerate the signal.",
+   "inside": [
+    "Etched copper ribbon",
+    "Insulator below the trace, and above it in inner layers",
+    "Neighbouring ground plane, which carries the return",
+    "Protective varnish on outer layers",
+    "Spacing from neighbouring traces"
+   ],
+   "numbers": [
+    {
+     "k": "Width of a fast trace",
+     "v": "≈ 0.1 mm"
+    },
+    {
+     "k": "Signal speed",
+     "v": "≈ 15 cm/ns, half the speed of light"
+    },
+    {
+     "k": "Useful depth of copper at 16 GHz",
+     "v": "≈ 0.5 µm"
+    },
+    {
+     "k": "Direct-current resistance over 10 cm",
+     "v": "≈ 0.5 Ω for 0.1 mm × 35 µm"
+    }
+   ],
+   "links": [
+    "pcb-layers",
+    "copper-plane",
+    "impedance",
+    "via",
+    "length-matching",
+    "differential-pair"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "physics",
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Traces of the first PCI Express slot, between socket and slot",
+    "DDR5 traces, also short, between the socket and the modules",
+    "PCI Express retimers, chips that regenerate the signal on server boards",
+    "Wide copper areas, instead of traces, for the processor's power"
+   ],
+   "myth": "\"The signal travels at the speed of the electrons\" → electrons creep along at millimetres per second or less. It is the wave that is fast, and it travels mostly in the insulator.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity: Simplified\"",
+    "Howard Johnson and Martin Graham, \"High-Speed Digital Design: A Handbook of Black Magic\"",
+    "Stephen Hall and Howard Heck, \"Advanced Signal Integrity for High-Speed Digital Designs\""
+   ]
+  },
+  {
+   "id": "via",
+   "family": "pcb",
+   "name": "Via",
+   "line": "A small hole drilled through the board and lined with copper, which takes a signal or a current from one layer to another.",
+   "what": [
+    "Two traces on the same layer cannot cross without touching. So one of them drops through a via, carries on lower down, then comes back up. The factory drills the whole board with a bit two or three tenths of a millimetre wide, then coats the wall of the hole with copper, first in a chemical bath, then by electroplating. The result is a tiny metal tube.",
+    "On each layer where it must connect, the tube meets a ring of copper, the pad. In the planes it must not touch, an empty disc is cut around it, the antipad. These shapes matter as much as the hole: the pad adds capacitance, the tube adds inductance, and the antipad diameter is used to balance the two.",
+    "A via usually runs through the full thickness, even when the signal leaves it halfway. The leftover part, the stub, is a dead end: the wave enters, bounces off the bottom and comes back late. Near the frequency where its length is a quarter of a wave, it almost wipes out the signal. The remedies are to change layers where the stub is short, to drill it out from the other side, or to pay for vias that cross only a few layers."
+   ],
+   "focus": "The pair carrying the firmware's question meets few vias between the socket and the slot. Each has ground vias right beside it, so that the return current can change planes along with the signal.",
+   "avoid": "Every via takes up room on all the layers it crosses and punches through the ground and power planes. A tight row of vias can cut a real slot into them. It is also a weak point: resin expands more than copper when heated, and repeated cycles can crack the tube.",
+   "inside": [
+    "Hole drilled through the stack",
+    "Copper tube plated on the wall",
+    "Pads on the connected layers",
+    "Antipads in the planes to avoid",
+    "Stub, the part the signal does not use",
+    "Neighbouring ground vias for the return current"
+   ],
+   "numbers": [
+    {
+     "k": "Drilled diameter",
+     "v": "≈ 0.2 to 0.3 mm for an ordinary signal via"
+    },
+    {
+     "k": "Copper on the wall",
+     "v": "≈ 20 to 25 µm"
+    },
+    {
+     "k": "A 1.5 mm stub",
+     "v": "resonates at ≈ 20 to 25 GHz; a 32 GT/s link has its main frequency at 16 GHz"
+    },
+    {
+     "k": "Length of the tube",
+     "v": "≈ 1.6 mm on a motherboard, its thickness"
+    }
+   ],
+   "links": [
+    "trace",
+    "pcb-layers",
+    "impedance",
+    "copper-plane",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:motherboard"
+   ],
+   "layers": [
+    "circuits",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "Through-hole via: the standard type on desktop motherboards",
+    "Blind or buried via: phones and very dense boards",
+    "Backdrilled stubs: server and network switch boards",
+    "Fields of vias under the power stages, to carry current and heat"
+   ],
+   "myth": "\"A via is just a bit of vertical wire\" → for steady current, yes. At 16 GHz it is a change of shape in the path of the wave, with its own capacitance, inductance and sometimes a stub that resonates.",
+   "further": [
+    "Howard Johnson & Martin Graham, \"High-Speed Digital Design\", chapter on vias",
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\"",
+    "IPC-6012, quality requirements for rigid printed boards"
+   ]
+  },
+  {
+   "id": "copper-plane",
+   "family": "pcb",
+   "name": "Ground plane",
+   "line": "An almost complete layer of copper, tied to zero volts, that gives every current on the board its way back.",
+   "what": [
+    "Current always flows in a loop: what leaves along a trace has to come back. Rather than draw a return wire for each signal, designers give whole layers of copper to ground. Other solid areas hand out the supply voltages. A plane has very little resistance, and it spreads the heat of the power stages.",
+    "At high frequency, the return does not take the shortest path but the one that encloses the smallest loop, and so has the least inductance. It gathers in a narrow band right under the trace and follows it round its bends. The signal's electric and magnetic fields then stay between the trace and the plane: that gap is what guides the wave.",
+    "The plane also acts as a screen between two layers of traces. Facing a nearby power plane, it forms a thin and very wide capacitor as well, fast but small in value, which adds to the parts soldered around the processor."
+   ],
+   "focus": "Under each trace that leads to the slot, a return current of the same strength runs the other way in the plane. The slot itself has many ground contacts between the pairs, so that this path carries on into the graphics card.",
+   "avoid": "A gap in the plane under a fast trace forces the return to go around: the impedance jumps, the loop radiates and neighbouring traces pick up noise. That is why designers avoid running a pair over the border between two power areas.",
+   "inside": [
+    "Nearly continuous copper sheet",
+    "Antipads around the vias that do not connect to it",
+    "Ground vias that tie the planes together",
+    "Thinned links to soldered pins, so that heat does not drain away",
+    "Separate areas for the different supplies"
+   ],
+   "numbers": [
+    {
+     "k": "Copper thickness",
+     "v": "≈ 35 µm, or ≈ 70 µm on boards sold as \"2 oz\""
+    },
+    {
+     "k": "Resistance of a square of plane",
+     "v": "≈ 0.5 mΩ at 35 µm, whatever its size"
+    },
+    {
+     "k": "Width of the return",
+     "v": "≈ 80% of the current within 3 times the trace-to-plane height, on each side"
+    },
+    {
+     "k": "Useful depth at 16 GHz",
+     "v": "≈ 0.5 µm: the current stays at the surface (skin effect)"
+    }
+   ],
+   "links": [
+    "pcb-layers",
+    "trace",
+    "via",
+    "impedance",
+    "capacitors",
+    "differential-pair"
+   ],
+   "xref": [
+    "hardware:motherboard",
+    "hardware/cpu:power-delivery"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Ground planes on the inner layers of an ATX motherboard",
+    "Thick copper areas between the regulator and the socket",
+    "Ground contacts spread along a PCI Express slot",
+    "Copper-ringed mounting holes, tied to the case"
+   ],
+   "myth": "\"Return current takes the shortest path\" → roughly true for steady current, which spreads out according to resistance. From the megahertz range up, it lines up under the trace, even when the trace takes a long detour.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\", chapters on inductance and planes",
+    "Henry Ott, \"Electromagnetic Compatibility Engineering\"",
+    "Howard Johnson & Martin Graham, \"High-Speed Digital Design\", chapter on ground planes"
+   ]
+  },
+  {
+   "id": "impedance",
+   "family": "pcb",
+   "name": "Impedance",
+   "line": "The ratio between the voltage and the current of a wave moving along a trace: as long as it stays constant, the wave passes without bouncing.",
+   "what": [
+    "When a transmitter sends an edge, that edge does not yet know what is at the far end of the trace. It charges the copper bit by bit, and sees only the stretch it is in. The current it needs per volt depends on the inductance and capacitance of that stretch: the characteristic impedance is the square root of their ratio.",
+    "Geometry is therefore what sets it. A wider trace, or one closer to its ground plane, has more capacitance and a lower impedance. The insulator matters too, as does the gap between the two wires of a pair. The board maker adjusts these dimensions to its own layer stack, then measures test traces etched at the edge of the panel.",
+    "Wherever the impedance changes, part of the wave heads back. The reflected fraction is the difference between the two impedances divided by their sum: about 8% going from 85 to 100 ohms. At both ends, resistors built into the chips have the same value as the line. They absorb the wave instead of sending it back."
+   ],
+   "focus": "The pair that leads to the slot is drawn for 85 ohms all the way from the processor to the graphics card. The deviations come from vias, pads and slot contacts, and each one adds a small echo to the firmware's packet.",
+   "avoid": "Etching and resin thickness vary from batch to batch, and a tighter tolerance costs more. Getting the impedance right does not remove losses: a perfect 85-ohm line still weakens high frequencies.",
+   "inside": [
+    "Width and thickness of the trace",
+    "Height above the ground plane",
+    "Gap between the two wires of the pair",
+    "Permittivity of the insulator",
+    "Terminations built into the chips"
+   ],
+   "numbers": [
+    {
+     "k": "PCI Express pair",
+     "v": "≈ 85 Ω between the two wires"
+    },
+    {
+     "k": "Other pairs",
+     "v": "≈ 90 Ω for USB, ≈ 100 Ω for Ethernet"
+    },
+    {
+     "k": "Common manufacturing tolerance",
+     "v": "≈ ± 10%"
+    },
+    {
+     "k": "Echo from 85 to 100 Ω",
+     "v": "≈ 8% of the swing"
+    }
+   ],
+   "links": [
+    "trace",
+    "via",
+    "copper-plane",
+    "pcb-layers",
+    "differential-pair",
+    "equalization"
+   ],
+   "xref": [
+    "hardware/ram:termination",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "85 Ω pairs between the socket and the PCI Express slot",
+    "Single traces near 50 Ω, the usual value in fast electronics",
+    "100 Ω copper network cable",
+    "TDR instrument, which locates a fault by its echo"
+   ],
+   "myth": "\"You can check 85 ohms with an ohmmeter\" → an ohmmeter would read about half an ohm on 10 cm of thin trace. The 85 ohms describe the wave while it is moving, and do not depend on length.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\", chapters on transmission lines",
+    "IPC-2141, design guide for controlled-impedance circuit boards",
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", revision 5.0"
+   ]
+  },
+  {
+   "id": "length-matching",
+   "family": "pcb",
+   "name": "Length matching",
+   "line": "The craft of making some traces longer on purpose, with small zigzags, so that signals that left together arrive together.",
+   "what": [
+    "A signal takes about 7 picoseconds to cover a millimetre of trace. Two wires of different lengths therefore deliver their edges at different moments. The longer one cannot be shortened, since the parts dictate its route, so the shorter one is lengthened with meanders.",
+    "Inside a differential pair, the rule is strict. If one wire lags, the two voltages are no longer exact opposites during the transition: part of the useful signal turns into a voltage common to both wires, which the receiver ignores and which radiates. So the gap is corrected to a tenth of a millimetre, with one or two small bumps placed near the bend that caused it.",
+    "Between PCI Express lanes, the tolerance is counted in nanoseconds. Each lane carries its own timing, and the receiver lines up the sixteen streams using markers and short queues. Memory is more demanding: a group of data wires shares one sampling signal. Their lengths are therefore kept close, and training at start-up then settles the rest, wire by wire."
+   ],
+   "focus": "Between the socket and the slot, each pair turns several times. The small ripples visible on the board make up for those bends, so that both halves of every bit of the question arrive together.",
+   "avoid": "Meanders lengthen the trace, and with it the losses, and they take up room. If they are too tight, neighbouring runs affect each other and the signal takes a short cut. Equal lengths can still leave a gap: a wire lying over a glass bundle and one lying over resin do not carry the signal at the same speed.",
+   "inside": [
+    "Correction bumps within a pair",
+    "Serpentines on the memory lines",
+    "Lengths inside the processor package, to be counted too",
+    "Queues that realign lanes, in the receiver",
+    "Length rules checked by the layout software"
+   ],
+   "numbers": [
+    {
+     "k": "Delay per millimetre",
+     "v": "≈ 7 ps"
+    },
+    {
+     "k": "Mismatch allowed within a PCI Express pair",
+     "v": "≈ 0.1 to 0.2 mm, or about 1 ps"
+    },
+    {
+     "k": "Mismatch allowed between lanes at the receiver",
+     "v": "a few nanoseconds, thousands of times more"
+    },
+    {
+     "k": "Length of a DDR5-6000 bit",
+     "v": "≈ 167 ps, against ≈ 31 ps in PCI Express 5.0"
+    }
+   ],
+   "links": [
+    "trace",
+    "differential-pair",
+    "dimm-slots",
+    "memory-training",
+    "pcie-link",
+    "link-training"
+   ],
+   "xref": [
+    "hardware/ram:strobe",
+    "hardware/ram:training"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Serpentines between the socket and the DDR5 slots",
+    "Small bumps near the bends of a PCI Express pair",
+    "Length tuning tools in Altium Designer, Cadence Allegro or KiCad",
+    "Laminates with spread glass cloth, for more even speeds"
+   ],
+   "myth": "\"All sixteen lanes of a slot must be the same length\" → only the two wires of one pair need that, to a tenth of a millimetre. Lanes can differ by several centimetres, and the receiver lines them up again.",
+   "further": [
+    "Howard Johnson & Martin Graham, \"High-Speed Digital Design\"",
+    "Stephen Hall & Howard Heck, \"Advanced Signal Integrity for High-Speed Digital Designs\"",
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", revision 5.0"
+   ]
+  },
+  {
+   "id": "pcie-link",
+   "family": "pcie",
+   "name": "PCI Express link",
+   "line": "The direct connection between two chips, made of 1 to 16 lanes that carry packets in both directions at once.",
+   "what": [
+    "A link joins exactly two ends, for example the processor and the graphics card. It is made of identical lanes, and each lane has two pairs of wires, one per direction. To connect more devices, designers add links or a switch, never a branch on the existing wires.",
+    "The work is split into three layers. The transaction layer phrases requests and answers as packets. The data link layer numbers each packet, adds a check, keeps a copy and sends it again if the other end reports an error. The physical layer deals the bytes out over the lanes, scrambles them and turns them into signals.",
+    "The receiver also announces how much room is left in its buffers, in the form of credits. The sender only sends a packet if it holds enough of them: nothing is ever dropped for lack of space. Thanks to this split, each generation has doubled the speed by changing mostly the physical layer, while software still sees the same model."
+   ],
+   "focus": "The firmware's question leaves on the sixteen lanes that lead to the slot, and the answer comes back on the sixteen pairs of the other direction. The two paths are independent: neither has to wait for the other to free the wires.",
+   "avoid": "The advertised speed is never fully reached: headers, acknowledgements and flow control take a share, a heavier one when packets are small. Physical width guarantees nothing either: a slot sixteen lanes long may have only four of them wired.",
+   "inside": [
+    "Lanes: one pair out, one pair back",
+    "Transaction layer: the packets",
+    "Data link layer: numbers, checks, resends",
+    "Physical layer: distribution, scrambling, signal",
+    "Flow control credits"
+   ],
+   "numbers": [
+    {
+     "k": "Speed of one lane, per direction",
+     "v": "≈ 2 GB/s in 4.0, ≈ 4 GB/s in 5.0"
+    },
+    {
+     "k": "×16 slot in 5.0",
+     "v": "≈ 63 GB/s per direction, before headers"
+    },
+    {
+     "k": "Cost of 128b/130b coding (3.0 to 5.0)",
+     "v": "≈ 1.5%"
+    },
+    {
+     "k": "Speed per lane",
+     "v": "2.5 GT/s in 2003, 32 GT/s in 5.0, 64 GT/s in 6.0"
+    }
+   ],
+   "links": [
+    "pcie-slot",
+    "link-training",
+    "tlp",
+    "serdes",
+    "differential-pair",
+    "dmi-link"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware/gpu:pcie-link",
+    "hardware/ssd:pcie-link",
+    "hardware/nic:pcie-link"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "×16 slot of a GeForce or Radeon graphics card",
+    "Four lanes to an M.2 NVMe SSD",
+    "Link from the processor to the chipset, a close relative of PCI Express",
+    "CXL, which reuses the PCI Express physical layer on servers"
+   ],
+   "myth": "\"PCI Express is a bus that cards share\" → that was true of the original PCI. Each PCI Express slot has its own link; sharing only appears further up, for example behind the chipset.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", revision 5.0",
+    "Mike Jackson & Ravi Budruk, \"PCI Express Technology\" (MindShare)",
+    "Manual page of lspci (pciutils)"
+   ]
+  },
+  {
+   "id": "link-training",
+   "family": "pcie",
+   "name": "Link training",
+   "line": "The automatic conversation in which two chips detect each other, count their lanes and climb to the highest speed they share.",
+   "what": [
+    "Every PCI Express port contains a state machine, the LTSSM, built into the silicon. It starts by looking for someone: the transmitter shifts the voltage of its wires slightly and watches how fast it rises. If a receiver is connected at the far end, its resistors close the circuit, the coupling capacitor has to charge, and the rise is slow. With nothing there, it is almost immediate.",
+    "The two sides then exchange agreed patterns at 2.5 GT/s. They use them to lock their clocks, spot swapped wires and number the lanes. A silent lane is left out, and the link forms with a smaller width, for example 8 instead of 16. The link is then active, at its lowest speed.",
+    "Higher speeds come afterwards. The link goes through a state called Recovery, changes pace, then each receiver asks the transmitter opposite to reshape its signal until it reads cleanly. This tuning is done at 8, then 16, then 32 GT/s. If it fails, the link falls back to a speed that works."
+   ],
+   "focus": "As soon as the slot's reset is released, the processor and the graphics card go through this negotiation on their own. By the time the firmware asks its first question, the link is ready and its sixteen lanes are numbered.",
+   "avoid": "A dirty contact or a poor riser cable does not always cause a clear failure: the link may form at a lower speed or width with no message at all. The way to find out is to compare the link's status with its capabilities, both of which the system can read.",
+   "inside": [
+    "Receiver detection by charging time",
+    "TS1 and TS2 training sequences",
+    "Lane numbering and polarity correction",
+    "Recovery state, to change speed",
+    "Equalisation tuning at each speed from 8 GT/s up"
+   ],
+   "numbers": [
+    {
+     "k": "Starting speed",
+     "v": "2.5 GT/s, whatever the generation"
+    },
+    {
+     "k": "Steps up to 5.0",
+     "v": "2.5, 5, 8, 16 and 32 GT/s"
+    },
+    {
+     "k": "Wait after reset before the first read",
+     "v": "≈ 100 ms at least, according to the standard"
+    },
+    {
+     "k": "Main states of the machine",
+     "v": "11"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "pcie-slot",
+    "reset-signal",
+    "equalization",
+    "serdes",
+    "enumeration"
+   ],
+   "xref": [
+    "hardware:pcie"
+   ],
+   "layers": [
+    "logic",
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "The lspci command on Linux: LnkCap gives the capability, LnkSta the current state",
+    "GPU-Z on Windows, which shows link speed and width",
+    "Slot generation setting in the UEFI menu",
+    "×16 slot that drops to ×8 when the board lends eight lanes to another slot"
+   ],
+   "myth": "\"My graphics card shows 2.5 GT/s, so the slot is faulty\" → when idle, many cards slow the link down to save energy. Check the speed under load.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", chapter on the physical layer and the LTSSM",
+    "Mike Jackson & Ravi Budruk, \"PCI Express Technology\" (MindShare)",
+    "Manual page of lspci (pciutils)"
+   ]
+  },
+  {
+   "id": "enumeration",
+   "family": "pcie",
+   "name": "Enumeration",
+   "line": "The census of PCI Express devices: the firmware questions every position, then gives addresses to those that answer.",
+   "what": [
+    "Every device has a position address made of three numbers: bus, device, function. It also has a small standard block of registers, the configuration space. The first four bytes hold the maker's number and the model's. Since they are always in the same place, software can identify a device it knows nothing about.",
+    "The search follows a tree. The firmware reads each possible position; if nobody answers, it gets all 1s, meaning maker `0xFFFF`, which does not exist. When it finds a bridge, it gives it a new bus number and explores what lies behind before moving on. Each slot sits behind a bridge in the processor or the chipset.",
+    "Then addresses are handed out. A device states its needs in registers called BARs: the firmware writes 1s there, reads the value back, and works out the size requested. It then picks a free range and writes it in. From that point on, an ordinary memory read or write in that range reaches the card. The operating system reads all this again, may change it, and looks for a driver from the numbers."
+   ],
+   "focus": "This is where the firmware's question makes sense. The graphics card answers `0x10DE` and its model number, then receives the address ranges through which the firmware and the driver will talk to it.",
+   "avoid": "A card whose link did not form in time is invisible, with no further explanation. Large graphics memories also need ranges above 4 GiB: an old firmware that cannot handle them cannot expose all of that memory to the processor.",
+   "inside": [
+    "Bus, device, function address",
+    "Configuration space of each function",
+    "Maker and model numbers",
+    "Bridges, which open new buses",
+    "BAR registers and address ranges",
+    "Tables passed on to the operating system"
+   ],
+   "numbers": [
+    {
+     "k": "Configuration space",
+     "v": "4 KiB per function, 256 bytes of it inherited from PCI"
+    },
+    {
+     "k": "Possible positions",
+     "v": "256 buses × 32 devices × 8 functions = 65,536 per segment"
+    },
+    {
+     "k": "Ranges per function",
+     "v": "6 BAR registers of 32 bits, or 3 of 64 bits"
+    },
+    {
+     "k": "One configuration read",
+     "v": "≈ 1 µs"
+    }
+   ],
+   "links": [
+    "tlp",
+    "pcie-link",
+    "link-training",
+    "uefi",
+    "post",
+    "chipset"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:uefi",
+    "hardware:dma"
+   ],
+   "layers": [
+    "firmware",
+    "os",
+    "architecture"
+   ],
+   "examples": [
+    "Position 01:00.0, common for the graphics card of a desktop PC",
+    "Makers 0x10DE (NVIDIA), 0x1002 (AMD), 0x8086 (Intel)",
+    "The lspci -tv command on Linux, which draws the tree",
+    "Resizable BAR, which opens all of the card's memory to the processor"
+   ],
+   "myth": "\"The driver is what discovers the card\" → the card is found and given addresses before that. The system actually picks the driver from the numbers read during enumeration.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", chapter on configuration space",
+    "Linux kernel documentation, PCI section",
+    "OSDev Wiki, \"PCI Express\" article"
+   ]
+  },
+  {
+   "id": "tlp",
+   "family": "pcie",
+   "name": "PCI Express packet",
+   "line": "The envelope that carries every request or answer on PCI Express: a header, sometimes data, and the means to check that it arrived intact.",
+   "what": [
+    "The header is 12 or 16 bytes long. It gives the type of request (read or write, to memory or configuration), the length, who is asking, a tag and the target address. Data follows, if there is any. The data link layer then adds a sequence number and a check code, 8 more bytes in PCI Express 3.0 to 5.0.",
+    "A read happens in two parts. The request leaves, the link goes on carrying other things, then an answer packet arrives with the same tag. Dozens or hundreds of reads can be pending at once this way. A memory write, by contrast, leaves without waiting for an answer, which makes it cheaper for the sender.",
+    "Each packet received is recomputed and compared with its check code. If it is good, the receiver acknowledges it; if not, it rejects it, and the sender transmits the copy it had kept. This check takes place on every link crossed. Programs therefore never see the rare transmission errors, only a small delay."
+   ],
+   "focus": "The firmware's question is a configuration read: 12 bytes of header, no data, 8 bytes of framing, 20 bytes in all. The answer has the same form with 4 bytes more, the ones that hold `0x10DE` and the model number, 24 bytes in all.",
+   "avoid": "A small transfer is expensive for its size: for 4 useful bytes, the envelope weighs 20. That is why SSDs, network cards and graphics cards move their data in large blocks. An answer that never comes ends in a timeout, which the system may report as an error.",
+   "inside": [
+    "Sequence number and start mark",
+    "Header: type, length, requester, tag, address",
+    "Data, from 0 to 4096 bytes",
+    "LCRC, the check code of the link",
+    "Copy kept by the sender until acknowledged"
+   ],
+   "numbers": [
+    {
+     "k": "Our request and its answer",
+     "v": "20 bytes, then 24 bytes"
+    },
+    {
+     "k": "Maximum data per packet",
+     "v": "4096 bytes in the standard, often 128 to 512 in practice"
+    },
+    {
+     "k": "Useful share with 256 bytes of data",
+     "v": "≈ 91 to 93%"
+    },
+    {
+     "k": "Length of the request on 16 lanes in 5.0",
+     "v": "≈ 0.3 ns"
+    }
+   ],
+   "links": [
+    "pcie-link",
+    "enumeration",
+    "serdes",
+    "link-training",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:pcie",
+    "hardware:dma",
+    "hardware/ssd:dma",
+    "hardware/nic:dma-engine"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Configuration read sent by the firmware",
+    "Memory write from an NVMe SSD placing a block in RAM",
+    "MSI-X interrupt, which is a memory write to a special address",
+    "Protocol analysers from Teledyne LeCroy or Viavi, which capture these packets"
+   ],
+   "myth": "\"Reading a register on a card is as fast as reading RAM\" → the question and the answer are two separate packets. The round trip often takes several hundred nanoseconds, or even a microsecond.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", chapters on the transaction and data link layers",
+    "Mike Jackson & Ravi Budruk, \"PCI Express Technology\" (MindShare)",
+    "Rolf Neugebauer et al., \"Understanding PCIe performance for end host networking\", SIGCOMM 2018"
+   ]
+  },
+  {
+   "id": "serdes",
+   "family": "signal",
+   "name": "Transmitter and receiver",
+   "line": "The circuit at each end of a lane that turns bytes standing side by side into one very fast line of bits, and back again.",
+   "what": [
+    "Inside a chip, data moves in groups of 32 bits or more, at a clock on the order of a gigahertz. To send it out on two wires, the transmitter lines it up: stages of multiplexers interleave the bits two by two, up to 32 billion per second. An output driver then pushes each wire up or down, with an internal resistance matched to the line.",
+    "The pace comes from a phase-locked loop, which multiplies the 100 MHz reference clock to reach several gigahertz. Before leaving, the data goes through a scrambler, which breaks up long runs of 0s or 1s. Blocks of 128 bits also get 2 header bits so that the other end can find where they start.",
+    "No wire carries the bit timing to the receiver. It works it out from the data: a circuit constantly compares the moment of the transitions with its own clock, and shifts that clock to sample in the middle of each bit. After equalisation, a comparator decides between 0 and 1, then the bits are grouped into words and unscrambled. A small queue absorbs the difference in pace between the two chips."
+   ],
+   "focus": "The bytes of the question are shared out among sixteen transmitters in the processor. At the other end of the slot, sixteen receivers in the graphics card recover them, each with its own timing.",
+   "avoid": "These circuits take up the edges of the chip and draw power even when the link carries nothing useful, unless it is put to sleep. At 32 GT/s, a clock wobble of a few picoseconds is already a sizeable part of a bit.",
+   "inside": [
+    "Phase-locked loop, which makes the fast clock",
+    "Scrambler and 128b/130b block coding",
+    "Multiplexers and output driver",
+    "Clock recovery in the receiver",
+    "Comparators and demultiplexers",
+    "Elastic queue between the two paces"
+   ],
+   "numbers": [
+    {
+     "k": "Length of a bit at 32 GT/s",
+     "v": "≈ 31 ps"
+    },
+    {
+     "k": "Clock multiplication",
+     "v": "× 160 from 100 MHz to 16 GHz"
+    },
+    {
+     "k": "Difference allowed between the two clocks",
+     "v": "≈ ± 100 ppm each in 5.0, or 0.01% (± 300 ppm up to 4.0)"
+    },
+    {
+     "k": "Energy, one published example at 32 Gbit/s",
+     "v": "≈ 11 pJ per bit (10 nm process, 2020), or ≈ 6 W for 16 lanes"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "equalization",
+    "clock-generator",
+    "pcie-link",
+    "ac-coupling",
+    "eye-diagram"
+   ],
+   "xref": [
+    "hardware/nic:serdes",
+    "hardware/nic:clock-recovery",
+    "hardware/cpu:io"
+   ],
+   "layers": [
+    "circuits",
+    "chip-design"
+   ],
+   "examples": [
+    "PCI Express 5.0 transmitters in 12th to 14th gen Intel Core and AMD Ryzen 7000",
+    "Ready-made blocks from Synopsys, Cadence or Alphawave",
+    "Network card ports at 100 Gbit/s and above, on the same principle",
+    "Astera Labs retimers, which receive then resend a link that is too long"
+   ],
+   "myth": "\"Sending bits in parallel is faster than in series\" → beyond a certain speed, parallel wires tied to one common clock no longer arrive close enough together. Serial lanes, each with its own timing, go much faster.",
+   "further": [
+    "William Dally & John Poulton, \"Digital Systems Engineering\"",
+    "Behzad Razavi, \"Design of CMOS Phase-Locked Loops\"",
+    "\"A 32Gb/s NRZ 37dB SerDes in 10nm CMOS to Support PCI Express Gen 5 Protocol\", CICC 2020"
+   ]
+  },
+  {
+   "id": "differential-pair",
+   "family": "signal",
+   "name": "Differential pair",
+   "line": "Two neighbouring wires that always carry opposite voltages: the bit is in their difference, and interference common to both cancels out.",
+   "what": [
+    "To send a 1, the transmitter raises one wire and lowers the other; for a 0, it does the opposite. The receiver subtracts the two voltages. If each wire swings by half a volt, their difference goes from +0.5 to −0.5 volts, a total swing of 1 volt. For the same voltage on each wire, the signal is doubled.",
+    "The other benefit is resistance to noise. The two wires run side by side the whole way: interference reaches them almost equally and disappears in the subtraction. Nor does the receiver need both chips to share exactly the same ground level. In the other direction, the fields of the two wires largely cancel at a distance, so the pair radiates little.",
+    "The total current drawn by the transmitter stays roughly constant, since one wire rises when the other falls. The supply is therefore shaken less than with single wires. The price is two pins and two traces per signal, drawn with care: same length, same gap, same vias."
+   ],
+   "focus": "Each lane of our slot has two pairs: one carries the question to the graphics card, the other brings the answer back. With sixteen lanes, that makes sixty-four data wires.",
+   "avoid": "Cancellation is never perfect. If one wire is longer, closer to a neighbour or runs over a gap in the ground plane, part of the noise becomes a real difference. Another fast pair placed too close also remains a source of crosstalk, because it mostly affects the nearer wire.",
+   "inside": [
+    "Positive wire (D+)",
+    "Negative wire (D−)",
+    "Constant gap between the two",
+    "Ground plane underneath",
+    "Termination of about 100 Ω or slightly less in the receiver"
+   ],
+   "numbers": [
+    {
+     "k": "Transmitted swing in PCI Express",
+     "v": "≈ 0.8 to 1.2 V, peak to peak, between the two wires"
+    },
+    {
+     "k": "Width of a trace",
+     "v": "≈ 0.1 mm"
+    },
+    {
+     "k": "Data wires in a ×16 slot",
+     "v": "64, or 32 pairs"
+    },
+    {
+     "k": "Rejection of common noise",
+     "v": "total in theory, limited by real asymmetry"
+    }
+   ],
+   "links": [
+    "serdes",
+    "trace",
+    "impedance",
+    "length-matching",
+    "ac-coupling",
+    "copper-plane"
+   ],
+   "xref": [
+    "hardware:copper-cable",
+    "hardware:usb",
+    "hardware/ram:strobe"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "USB, SATA, HDMI and DisplayPort, all built on pairs",
+    "Copper Ethernet cable: four twisted pairs",
+    "The slot's 100 MHz reference clock",
+    "Counter-example: DDR5 data wires are single, only their sampling signals come in pairs"
+   ],
+   "myth": "\"The current returns through the other wire, so the ground plane is useless\" → on a board, each wire is often coupled more strongly to the plane than to its twin. Most of its return therefore flows beneath it, in the copper of the plane.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\", chapter on differential pairs",
+    "Howard Johnson & Martin Graham, \"High-Speed Signal Propagation\"",
+    "PCI-SIG, \"PCI Express Base Specification\", chapter on the electrical layer"
+   ]
+  },
+  {
+   "id": "ac-coupling",
+   "family": "signal",
+   "name": "Coupling capacitor",
+   "line": "A tiny capacitor in series on each wire, which stops steady voltage and lets changes through, and with them the bits.",
+   "what": [
+    "A capacitor is made of two plates separated by an insulator. No steady current passes through it, but a change in voltage on one side appears on the other. Placed in series on a fast trace, it passes the edges on and blocks the average voltage. Each chip can then work around the level that suits its transistors.",
+    "This lets a processor and a card designed years apart, with different internal voltages, understand each other. It also keeps a permanent current from flowing between the chips when one of them is off. At start-up, the same part serves as a probe: the time it takes to charge reveals whether a receiver is connected.",
+    "Its value is a compromise. Together with the link's resistors, the capacitor forms a filter that slowly forgets: a long run of identical bits would make the voltage drift. At 220 nF, this memory lasts about twenty microseconds, or hundreds of thousands of bits at 32 GT/s. Scrambling makes runs of that length practically impossible."
+   ],
+   "focus": "The bits of the question cross a capacitor on each of their two wires, mounted on the motherboard. For the answer, the capacitors are on the graphics card: the rule is that they sit on the transmitter's side.",
+   "avoid": "To the wave, the part and its pads are a change of width along the trace, and so a small echo. Designers choose very small packages, placed side by side on the two wires, and often cut away the ground plane underneath to restore the impedance.",
+   "inside": [
+    "Alternating layers of metal and ceramic",
+    "Two terminals to solder",
+    "Pads on the trace, wider than it is",
+    "Cut-out in the ground plane under the part",
+    "Termination resistors, inside the chips"
+   ],
+   "numbers": [
+    {
+     "k": "Usual value",
+     "v": "≈ 220 nF; the standard has allowed ≈ 176 to 265 nF since 3.0"
+    },
+    {
+     "k": "Size",
+     "v": "≈ 0.6 × 0.3 mm or 1.0 × 0.5 mm"
+    },
+    {
+     "k": "Cut-off frequency",
+     "v": "≈ 7 kHz with 100 Ω in total on each wire"
+    },
+    {
+     "k": "Number for a ×16 link",
+     "v": "64: 32 on the motherboard, 32 on the graphics card"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "serdes",
+    "link-training",
+    "capacitors",
+    "impedance",
+    "pcie-slot"
+   ],
+   "xref": [
+    "hardware:pcie"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Row of small parts near the ×16 slot",
+    "The same row on a graphics card, just above the gold contacts",
+    "Fast USB 3 and SATA lanes, coupled in the same way",
+    "0201 ceramic capacitors from Murata, Samsung Electro-Mechanics or TDK"
+   ],
+   "myth": "\"These capacitors smooth the supply, like the others\" → these ones are in the path of the signal. Supply capacitors connect a voltage to ground, whereas these cut the wire in two.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", chapter on the electrical layer",
+    "Howard Johnson & Martin Graham, \"High-Speed Signal Propagation\"",
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\""
+   ]
+  },
+  {
+   "id": "equalization",
+   "family": "signal",
+   "name": "Equalisation",
+   "line": "The corrections made before sending and after receiving to repair a signal that the trace has distorted.",
+   "what": [
+    "A trace passes slow changes better than fast ones. A single, brief bit arrives small and smeared; a run of identical bits arrives almost whole. The energy of one bit therefore spills into its neighbours, and the receiver can no longer read a lone 0 among several 1s. Equalisation makes up for this uneven treatment, in three places.",
+    "The transmitter goes first, with a filter called FFE. It keeps its full swing for transitions and reduces it when the bit repeats, so fast changes leave stronger than slow ones. On arrival, an analogue amplifier, the CTLE, lifts the high frequencies relative to the low ones.",
+    "The last stage, the DFE, uses decisions already made. Knowing the last few bits received, the circuit works out the tail each one left behind and subtracts it before judging the next. Unlike an amplifier, it does not raise the noise. The settings of the transmitter and receiver are found by trial during link training, then refined while running."
+   ],
+   "focus": "The slot's pair weakens and smears the bits of the question. The graphics card has already asked the processor for the transmit shape that suits it, and its own circuits do the rest so that each bit can be read.",
+   "avoid": "Boosting high frequencies also boosts noise and crosstalk. The DFE can make errors in a chain: one wrong decision spoils the next correction. Beyond the loss the standard allows for, the answer is a better resin, a shorter path or a chip that regenerates the signal.",
+   "inside": [
+    "FFE: transmitter filter that weighs the bit and its neighbours",
+    "CTLE: receiver amplifier that favours high frequencies",
+    "DFE: subtraction of the tail of previous bits",
+    "Presets common to all chips",
+    "Loops that adjust the coefficients"
+   ],
+   "numbers": [
+    {
+     "k": "Maximum loss planned for in 5.0",
+     "v": "≈ 36 dB at 16 GHz, chip to chip"
+    },
+    {
+     "k": "Maximum loss planned for in 4.0",
+     "v": "≈ 28 dB at 8 GHz"
+    },
+    {
+     "k": "Transmitter presets",
+     "v": "11, from P0 to P10"
+    },
+    {
+     "k": "DFE of the reference receiver",
+     "v": "3 past bits corrected in 5.0, 2 in 4.0; real chips often do more"
+    }
+   ],
+   "links": [
+    "eye-diagram",
+    "serdes",
+    "link-training",
+    "impedance",
+    "trace",
+    "pcb-layers"
+   ],
+   "xref": [
+    "hardware/nic:equalizer",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "circuits",
+    "physics",
+    "chip-design"
+   ],
+   "examples": [
+    "Automatic tuning at 8, 16 and 32 GT/s when a link starts up",
+    "Texas Instruments redrivers, which amplify and equalise without decoding",
+    "Retimers on server boards, which read the bits and send them again",
+    "The same techniques in fast Ethernet links and USB4"
+   ],
+   "myth": "\"Just transmit louder\" → a larger swing also enlarges the tail of each bit and the disturbance to neighbouring pairs. The trouble is distortion, which more volume does not correct.",
+   "further": [
+    "PCI-SIG, \"PCI Express Base Specification\", sections on equalisation",
+    "Stephen Hall & Howard Heck, \"Advanced Signal Integrity for High-Speed Digital Designs\"",
+    "\"A 32Gb/s NRZ 37dB SerDes in 10nm CMOS to Support PCI Express Gen 5 Protocol\", CICC 2020"
+   ]
+  },
+  {
+   "id": "eye-diagram",
+   "family": "signal",
+   "name": "Eye diagram",
+   "line": "A picture made by laying thousands of bits over each other: the larger the empty space in the middle, the easier the signal is to read.",
+   "what": [
+    "The signal is cut into slices one or two bits long, and all of them are drawn in the same place. The 1s form the upper lid, the 0s the lower one, and the transitions cross at the sides. In the middle is an area that no curve goes through: the eye. The receiver must place its reading moment and its threshold inside it.",
+    "The shape tells what is wrong. Noise and echoes thicken the lids and reduce the height. Timing wobble widens the crossings and reduces the width. A trace with too much loss closes the eye completely; equalisation opens it again, so the useful eye exists only inside the receiver.",
+    "An eye has no sharp edge: the longer you watch, the closer some rare curve comes to the centre. Its size is therefore given for an error rate, for example one error in a trillion bits. Since PCI Express 4.0, the receiver can also shift its reading point in time and count the errors, which measures the margin without an oscilloscope."
+   ],
+   "focus": "At the graphics card's contacts, the bits of the question may form an almost closed eye. After correction in the receiver, it opens enough to decide between 0 and 1, every 31 picoseconds.",
+   "avoid": "A handsome eye measured over a few thousand bits does not guarantee behaviour over billions. An oscilloscope also picks up the signal at the chip's input: to see what the receiver sees, it has to simulate the chip's filters in software.",
+   "inside": [
+    "Height: the voltage margin",
+    "Width: the timing margin",
+    "Crossings, where jitter shows",
+    "Reading point, in the centre",
+    "Mask, the area the curves must not touch"
+   ],
+   "numbers": [
+    {
+     "k": "Full width of a bit at 32 GT/s",
+     "v": "≈ 31 ps"
+    },
+    {
+     "k": "Smallest eye in the 5.0 receiver test",
+     "v": "≈ 15 mV high, ≈ 9 ps wide, after equalisation"
+    },
+    {
+     "k": "Target error rate up to 5.0",
+     "v": "under 1 in 10¹², or one error every ≈ 30 s per lane at worst"
+    },
+    {
+     "k": "In PCI Express 6.0",
+     "v": "4 voltage levels, so 3 stacked eyes, each smaller"
+    }
+   ],
+   "links": [
+    "equalization",
+    "serdes",
+    "differential-pair",
+    "link-training",
+    "impedance"
+   ],
+   "xref": [
+    "hardware/nic:fec",
+    "hardware/nic:clock-recovery"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Fast oscilloscopes from Keysight, Tektronix or Teledyne LeCroy",
+    "SigTest software, used for PCI Express compliance",
+    "Margin measurement built into receivers since PCI Express 4.0",
+    "Simulation of the board before it is made, with Ansys or Cadence Sigrity"
+   ],
+   "myth": "\"A digital signal is either perfect or missing\" → on the wire, it is a battered wave. A link whose eye is too narrow still works, with errors, resent packets and sometimes a lower speed.",
+   "further": [
+    "Eric Bogatin, \"Signal and Power Integrity – Simplified\"",
+    "PCI-SIG, \"PCI Express Base Specification\", sections on the receiver and margin measurement",
+    "Keysight and Tektronix application notes on eye and jitter analysis"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "A desktop PC is off, but plugged in. You press the button. We follow what happens on an ATX motherboard with an Intel processor and chipset, from the first current to the very first instruction. Then we follow one precise exchange: the firmware asks the graphics card, in its PCI Express 5.0 slot, who it is, and the card answers with a number. An AMD motherboard does the same job, with a few roles shared out differently.",
+  "phases": [
+   {
+    "id": "board",
+    "name": "The board and its connectors"
+   },
+   {
+    "id": "power",
+    "name": "Power comes up"
+   },
+   {
+    "id": "firmware",
+    "name": "The first code"
+   },
+   {
+    "id": "slot",
+    "name": "Through the board, to the slot"
+   },
+   {
+    "id": "lane",
+    "name": "One lane, down to the signal"
+   }
+  ],
+  "steps": [
+   {
+    "id": "m01",
+    "phase": "board",
+    "title": "A board that is off is not quite asleep",
+    "tag": "5 V standby, always there",
+    "body": "As long as the PC is plugged in, the power supply provides a small 5 V standby voltage. It keeps awake part of the chipset and a small controller, which watch the button, the keyboard or the network. A coin cell keeps the time when everything is unplugged. That is why a light can glow on a motherboard that is switched off.",
+    "cards": [
+     "standby-power",
+     "cmos-battery",
+     "super-io",
+     "atx-board"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "m02",
+    "phase": "board",
+    "title": "A layout dictated by distance",
+    "tag": "305 × 244 mm",
+    "body": "The ATX format fixes the screw holes, the rear panel and the position of the slots. The rest follows a simple rule: the faster a link, the shorter it must be. So memory sits close against the socket, the first PCI Express slot comes just below, and the slow sockets, USB or audio, are pushed towards the edges.",
+    "cards": [
+     "atx-board",
+     "socket",
+     "dimm-slots",
+     "pcie-slot",
+     "rear-io"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "m03",
+    "phase": "board",
+    "title": "The button switches nothing on by itself",
+    "tag": "a contact lasting a fraction of a second",
+    "body": "The button on the front neither cuts nor makes the main current. It briefly connects two wires. The board's controller sees the contact, filters out the bounce and passes the request to the chipset. The chipset then decides to leave standby. This is why you must hold the button for several seconds to force a shutdown: you are not breaking a circuit, you are making a request.",
+    "cards": [
+     "front-panel",
+     "super-io",
+     "chipset"
+    ],
+    "layers": [
+     "circuits",
+     "firmware"
+    ]
+   },
+   {
+    "id": "m04",
+    "phase": "board",
+    "title": "Two large connectors bring in the energy",
+    "tag": "24 pins for the board, 8 or 16 for the processor",
+    "body": "The big 24-pin connector supplies the board with 12 V, 5 V and 3.3 V. The processor gets its own 12 V supply, on one or two 8-pin connectors right next to it. It alone can draw more than all the rest of the board. For now, only one of these pins is live: the standby one.",
+    "cards": [
+     "atx-connector",
+     "eps-connector",
+     "vrm"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "m05",
+    "phase": "power",
+    "title": "The chipset asks for power",
+    "tag": "one wire pulled to 0 V: PS_ON#",
+    "body": "The board pulls down one wire of the big connector, PS_ON#. The power supply starts and its voltages rise within a few milliseconds. They are not passed on to every chip at once: the board switches them on one after the other, in a precise order. A chip powered in the wrong order may start badly, or be damaged.",
+    "cards": [
+     "power-sequence",
+     "atx-connector",
+     "chipset"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "m06",
+    "phase": "power",
+    "title": "The processor orders its voltage",
+    "tag": "12 V → ≈ 1.1 V, in steps of 5 to 10 mV",
+    "body": "The processor lives on only about 1 volt. Around it, a regulator with several phases makes that from the 12 V. In charge is a small chip, the phase controller: it receives the voltage wanted from the processor over a dedicated link, measures what comes out, and corrects it constantly.",
+    "cards": [
+     "pwm-controller",
+     "vrm",
+     "eps-connector"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "m07",
+    "phase": "power",
+    "title": "Switches chop up the 12 V",
+    "tag": "≈ 300 kHz to 1 MHz · on ≈ 9% of the time",
+    "body": "Each phase holds two large transistors. One connects the output to 12 V for a brief moment, then the other connects it to ground. On for 9% of the time, 12 V averages out to 1.1 V. Ten phases or more take turns, offset in time: each only has to supply a few tens of amps, and the heat is spread out.",
+    "cards": [
+     "power-stage",
+     "pwm-controller"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "m08",
+    "phase": "power",
+    "title": "Inductors and capacitors smooth it out",
+    "tag": "ripple on the order of 10 mV",
+    "body": "The chopped current goes through an inductor, the small grey cube you can see near the socket. It resists sudden changes and makes the current almost steady. Behind it, the capacitors keep a reserve. When the processor goes from idle to full work, it asks for a hundred more amps in under a microsecond: that reserve holds the line until the regulator reacts.",
+    "cards": [
+     "inductor",
+     "capacitors",
+     "power-stage"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "m09",
+    "phase": "power",
+    "title": "Everything is stable: reset is released",
+    "tag": "≈ 100 to 500 ms after the request",
+    "body": "When its voltages are good, the power supply says so on another wire, PWR_OK. The 100 MHz reference clock starts ticking. The chipset waits a little longer for everything to settle, then releases the reset signals: those of the slots, and that of the processor. Until then, every chip was held still, on purpose.",
+    "cards": [
+     "power-sequence",
+     "clock-generator",
+     "reset-signal",
+     "chipset"
+    ],
+    "layers": [
+     "circuits",
+     "firmware"
+    ]
+   },
+   {
+    "id": "m10",
+    "phase": "firmware",
+    "title": "Another chip started before it",
+    "tag": "a small processor hidden in the chipset",
+    "body": "The main processor is not the first to run code. In the chipset, a small processor, the management engine, first reads its own part of the firmware chip. It checks the signature and prepares the platform. On AMD, a similar role is played by a security processor housed in the CPU itself.",
+    "cards": [
+     "management-engine",
+     "spi-flash",
+     "chipset"
+    ],
+    "layers": [
+     "firmware",
+     "security"
+    ]
+   },
+   {
+    "id": "m11",
+    "phase": "firmware",
+    "title": "The first instruction",
+    "tag": "address 0xFFFFFFF0, 16 bytes below 4 GiB",
+    "body": "The processor comes out of reset knowing just one thing: the address `0xFFFFFFF0`. It does not lead to RAM, which cannot be used yet, but to the firmware chip. The request crosses the link to the chipset, which reads a few bytes from the flash. There are only 16 bytes of room: so the first instruction is almost always a jump to the rest.",
+    "cards": [
+     "reset-vector",
+     "dmi-link",
+     "spi-flash",
+     "socket"
+    ],
+    "layers": [
+     "firmware",
+     "architecture"
+    ]
+   },
+   {
+    "id": "m12",
+    "phase": "firmware",
+    "title": "A program with no memory",
+    "tag": "16 to 64 MB of flash",
+    "body": "At first the UEFI firmware runs without RAM. It uses a trick: part of the processor's cache is locked and serves as temporary memory. From there, it takes stock, sets up the chipset and checks the essentials. A problem is reported by a two-digit code, a light or beeps, because the screen does not work yet.",
+    "cards": [
+     "uefi",
+     "spi-flash",
+     "post"
+    ],
+    "layers": [
+     "firmware"
+    ]
+   },
+   {
+    "id": "m13",
+    "phase": "firmware",
+    "title": "Memory learns to answer",
+    "tag": "from a few seconds to a few minutes",
+    "body": "The firmware reads the identity record of each module, sets the voltage and speed, then adjusts every wire by trial and error. This is often the longest step of a start-up. The result is kept in the flash: the next times, it only needs checking. Only then does the firmware copy itself into RAM and pick up speed.",
+    "cards": [
+     "memory-training",
+     "dimm-slots",
+     "uefi"
+    ],
+    "layers": [
+     "firmware",
+     "circuits"
+    ]
+   },
+   {
+    "id": "m14",
+    "phase": "firmware",
+    "title": "The chipset wakes the ports",
+    "tag": "1 link ≈ 16 GB/s for all of them",
+    "body": "USB, SATA, network, sound, extra M.2 slots: nearly all of that goes through the chipset. The processor mainly keeps for itself the memory, the big slot and one or two M.2 slots. So all the chipset's devices share a single link to the processor, equal to eight PCI Express 4.0 lanes. This is rarely a problem, because they rarely all work at once.",
+    "cards": [
+     "chipset",
+     "dmi-link",
+     "m2-slot",
+     "rear-io"
+    ],
+    "layers": [
+     "architecture",
+     "circuits"
+    ]
+   },
+   {
+    "id": "m15",
+    "phase": "slot",
+    "title": "The processor and the card discover each other",
+    "tag": "2.5 → 32 billion bits/s per lane",
+    "body": "As soon as reset ends, both ends of the slot check whether anyone is there. Each detects the other, counts the lanes that respond, then starts at the lowest speed, 2.5 GT/s. They then climb to the fastest one both support, here 32 GT/s, tuning their signals on the way. All this happens without software.",
+    "cards": [
+     "link-training",
+     "pcie-slot",
+     "reset-signal"
+    ],
+    "layers": [
+     "architecture",
+     "circuits"
+    ]
+   },
+   {
+    "id": "m16",
+    "phase": "slot",
+    "title": "The question fits in 20 bytes",
+    "tag": "20 bytes over 16 lanes ≈ 0.3 ns",
+    "body": "The firmware goes through the slots one by one and reads, in each, the first four bytes of the configuration space. For our slot, the processor builds a small packet: 12 bytes of header that say what to read and where, plus 8 bytes for the sequence number and the check. The bytes are dealt out across the sixteen lanes, like cards.",
+    "cards": [
+     "enumeration",
+     "tlp",
+     "pcie-link",
+     "uefi"
+    ],
+    "layers": [
+     "firmware",
+     "architecture"
+    ]
+   },
+   {
+    "id": "m17",
+    "phase": "slot",
+    "title": "The signal dives into a layer cake",
+    "tag": "6 to 10 layers · 1.6 mm thick",
+    "body": "The board is a stack of copper sheets separated by glass fibre and resin. Some layers carry the traces, others are solid planes, for ground and power. Our packet runs along traces about a tenth of a millimetre wide, always over a ground plane: that is where the current returns.",
+    "cards": [
+     "pcb-layers",
+     "trace",
+     "copper-plane"
+    ],
+    "layers": [
+     "materials",
+     "fabrication"
+    ]
+   },
+   {
+    "id": "m18",
+    "phase": "slot",
+    "title": "Changing layers makes an echo",
+    "tag": "85 Ω, from start to finish",
+    "body": "To move from one layer to another, a trace goes through a via: a hole that is drilled, then plated with copper. At this speed, any change of shape sends part of the wave back, like an echo. So the board is drawn to keep the same impedance all along the pair, 85 ohms, and the vias on the way to the slot are few and carefully made.",
+    "cards": [
+     "via",
+     "impedance",
+     "trace"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "m19",
+    "phase": "slot",
+    "title": "The zigzags are not decoration",
+    "tag": "1 mm of difference ≈ 7 ps of delay",
+    "body": "The two wires of a pair must arrive together. In a bend, the outer one travels further: so the other is lengthened with small wiggles, to within one or two tenths of a millimetre. Between different lanes the gap matters less, because the receiver lines them up again. At the end, the slot's spring contacts pass the signal into the card.",
+    "cards": [
+     "length-matching",
+     "pcie-slot",
+     "trace"
+    ],
+    "layers": [
+     "circuits",
+     "fabrication"
+    ]
+   },
+   {
+    "id": "m20",
+    "phase": "lane",
+    "title": "A bit is a difference between two wires",
+    "tag": "≈ 0.8 to 1.2 V peak to peak at the sender",
+    "body": "A lane sends its bits on two wires that always do the opposite of each other. The receiver looks only at their difference. Interference hits both wires in the same way: it vanishes in the subtraction. Another pair, next to it, goes the other way. So sixteen lanes make sixty-four wires for data.",
+    "cards": [
+     "differential-pair",
+     "serdes"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "m21",
+    "phase": "lane",
+    "title": "Several bits travel at the same time",
+    "tag": "31 ps per bit ≈ 5 mm of copper",
+    "body": "At 32 billion bits per second, a bit lasts 31 picoseconds. In the circuit board, the signal moves about 15 centimetres per nanosecond, half the speed of light. So a bit takes up barely 5 millimetres of trace. Over the 10 to 15 centimetres that lead to the slot, twenty or more follow one another, like railway wagons.",
+    "cards": [
+     "serdes",
+     "trace",
+     "differential-pair"
+    ],
+    "layers": [
+     "physics",
+     "circuits"
+    ]
+   },
+   {
+    "id": "m22",
+    "phase": "lane",
+    "title": "A capacitor lets only changes through",
+    "tag": "≈ 220 nF, on each wire",
+    "body": "On each wire, a capacitor the size of a grain of sand blocks steady current. Only changes get through. The processor and the card can therefore work around different average voltages without disturbing each other. In return, there must be as many 1s as 0s on average: the data is scrambled before sending for that reason.",
+    "cards": [
+     "ac-coupling",
+     "differential-pair"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "m23",
+    "phase": "lane",
+    "title": "On arrival, almost nothing is left",
+    "tag": "up to 36 dB of loss: ≈ 1/60 of the swing",
+    "body": "Copper and resin absorb the high frequencies. In the worst case allowed, only a sixtieth of the swing is left, and the bits spill into each other. So the sender exaggerates the changes in advance, and the receiver amplifies, then subtracts the echo of past bits. Laid over each other, the bits once again draw an open eye: the place to decide 0 or 1.",
+    "cards": [
+     "equalization",
+     "eye-diagram",
+     "impedance"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "m24",
+    "phase": "lane",
+    "title": "The card answers, and the PC knows it",
+    "tag": "0x10DE = NVIDIA · round trip on the order of 1 µs",
+    "body": "The card checks the packet, reads its register and sends back four bytes: a maker number, `0x10DE` for NVIDIA, and a model number. The firmware now knows who is in the slot. It assigns it addresses, finds the program that sets up the display, and finally shows something. The operating system can start.",
+    "cards": [
+     "tlp",
+     "pcie-link",
+     "enumeration",
+     "post"
+    ],
+    "layers": [
+     "architecture",
+     "firmware"
+    ]
+   }
+  ],
+  "takeaways": [
+   "A motherboard computes almost nothing: it carries power and signals, and it sets the order in which everything comes on.",
+   "The button is a request, not a switch. Between it and the first instruction lies a series of voltages, clocks and resets.",
+   "The first instruction does not come from RAM, which does not work yet, but from a small flash chip soldered to the board.",
+   "At 32 billion bits per second, a copper trace is no longer a simple wire: its shape, its length and every hole matter.",
+   "Every exchange with an expansion card is a small packet, an address and an answer, as on a network."
+  ]
+ }
+}

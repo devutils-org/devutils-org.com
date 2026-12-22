@@ -26,6 +26,16 @@ import { gpuConfig } from '../gpu/config.ts'
 import { gpuData, gpuHtml } from '../gpu/render.ts'
 import { motherboardConfig } from '../motherboard/config.ts'
 import { motherboardData, motherboardHtml } from '../motherboard/render.ts'
+import { displayConfig } from '../display/config.ts'
+import { displayData, displayHtml } from '../display/render.ts'
+import { psuConfig } from '../psu/config.ts'
+import { psuData, psuHtml } from '../psu/render.ts'
+import { wifiConfig } from '../wifi/config.ts'
+import { wifiData, wifiHtml } from '../wifi/render.ts'
+import { keyboardConfig } from '../keyboard/config.ts'
+import { keyboardData, keyboardHtml } from '../keyboard/render.ts'
+import { npuConfig } from '../npu/config.ts'
+import { npuData, npuHtml } from '../npu/render.ts'
 
 const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, string>][] = [
   [hardwareConfig, hardwareData, hardwareHtml],
@@ -38,6 +48,11 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [nicConfig, nicData, nicHtml],
   [gpuConfig, gpuData, gpuHtml],
   [motherboardConfig, motherboardData, motherboardHtml],
+  [displayConfig, displayData, displayHtml],
+  [psuConfig, psuData, psuHtml],
+  [wifiConfig, wifiData, wifiHtml],
+  [keyboardConfig, keyboardData, keyboardHtml],
+  [npuConfig, npuData, npuHtml],
 ]
 const dataOf = Object.fromEntries(pages.map(([c, d]) => [c.page, d])) as Record<DocPage, (l: Lang) => DocData>
 
@@ -104,7 +119,7 @@ test('every library page that shows a journey or cards loads the doc page styles
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
     'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-ai': aiHtml,
     'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
-    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml,
+    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml,
   }
   for (const [key, render] of Object.entries(renders)) {
     const main = Object.values(render('en')).join('')
