@@ -302,8 +302,8 @@ export function toolPageHtml(page: Page) {
     nav: html`
     <div class="logo">
       <a class="crumb-home" href="${homeOf(tool)}" aria-label="${w.home}"><img class="logo-icon" src="/mark.svg" alt="" /><span>devutils</span></a>
-      <span class="crumb-sep">/</span>
-      <a href="${route(here)}">${tool.name}</a>${tool.status ? `<span class="alpha">${tool.status}</span>` : ''}
+      ${siteSection(tool.id) === 'tools' ? html`<span class="crumb-sep">/</span>
+      <a href="${route(here)}">${tool.name}</a>${tool.status ? `<span class="alpha">${tool.status}</span>` : ''}` : ''}
     </div>
     ${globalNavigation(tool.lang,siteSection(tool.id),tool.id)}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${w.other.title}">${w.other.label}</a>

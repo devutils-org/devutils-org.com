@@ -654,6 +654,9 @@ footer > .repo-private { color: var(--muted); }
 .nav-group:has(> [aria-current]) { background: #ffffff12; color: var(--fg); }
 .nav-group:is(:hover, [data-open]) { background: #ffffff1a; color: #fff; }
 .nav-top { padding: 9px 2px 9px 14px; }
+.nav-plain .nav-top { padding-right: 14px; }
+/* the language and GitHub are utilities: no box around them */
+@media (min-width: 1101px) { .site-nav > :is(.lang-switch, .github) { padding: 9px 10px; border-color: transparent; background: none; backdrop-filter: none; color: var(--muted); font-size: 12.5px; } .site-nav > .github span { margin-left: 4px; } .site-nav > :is(.lang-switch, .github):hover { background: #ffffff1a; color: #fff; } .nav.site-nav { gap: 6px; } }
 .nav-more { display: inline-grid; place-items: center; width: 28px; height: 36px; padding: 0 6px 0 0; border: 0; border-radius: 999px; background: none; color: inherit; opacity: .6; cursor: pointer; }
 .nav-group:is(:hover, [data-open]) .nav-more { opacity: 1; }
 .nav-more svg { transition: transform .2s; }
@@ -668,14 +671,12 @@ footer > .repo-private { color: var(--muted); }
   .nav-group:hover:not([data-closed]) .nav-more svg { transform: rotate(180deg); }
 }
 #nav-tools { width: min(660px, calc(100vw - 48px)); }
-/* a long section makes the panel scroll: its headings stay in view, and the
-   links fade out at the bottom edge while there are more below */
-#nav-library { width: min(960px, calc(100vw - 48px)); max-height: min(560px, calc(100dvh - 104px)); padding-block: 0; }
-#nav-library .nav-h { position: sticky; top: 0; z-index: 1; margin: 0; padding: 18px 12px 8px; background: #0d0e14; }
-#nav-library::after { content: ''; display: block; position: sticky; bottom: 0; height: 24px; background: linear-gradient(transparent, #0d0e14); pointer-events: none; }
-.nav-sections { display: grid; grid-template-columns: 1.2fr 1.15fr .75fr .85fr; gap: 0 12px; }
-/* the shorter columns stay put while the longest one scrolls */
-.nav-sections > div { position: sticky; top: 0; align-self: start; }
+/* every page of the library by name, at once: two short lists, the trades, then the components on two columns */
+#nav-library { width: min(800px, calc(100vw - 48px)); padding: 14px; }
+.nav-sections { display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 0 14px; }
+.nav-stack { display: grid; gap: 12px; align-content: start; }
+.nav-components .nav-list { columns: 2; column-gap: 4px; }
+.nav-components .nav-list a { break-inside: avoid; }
 .nav-panel .nav-h { margin: 6px 12px 6px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .nav-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
 .nav-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -755,13 +756,11 @@ footer > .repo-private { color: var(--muted); }
   .site-nav .nav-group[data-open] .nav-more { background: #ffffff0d; }
   .site-nav .nav-more svg { width: 16px; height: 16px; }
   .site-nav .nav-panel, .site-nav #nav-tools, .site-nav #nav-library { grid-column: 1 / -1; position: static; translate: none; width: auto; max-height: none; overflow: visible; margin: 0 -10px; padding: 0 0 18px; border: 0; background: none; box-shadow: none; }
-  .site-nav #nav-library::after { display: none; }
   .site-nav .nav-group::after { display: none; }
   .site-nav .nav-sections { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .site-nav .nav-sections > div { position: static; align-self: auto; }
-  .site-nav .nav-sections > .nav-short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-nav .nav-short .nav-h { grid-column: 1 / -1; }
-  .site-nav .nav-panel .nav-h, .site-nav #nav-library .nav-h { position: static; margin: 8px 10px 4px; padding: 0; background: none; font-size: 13px; }
+  .site-nav .nav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-nav .nav-plain { grid-template-columns: minmax(0, 1fr); }
+  .site-nav .nav-panel .nav-h { margin: 8px 10px 4px; font-size: 13px; }
   .site-nav .nav-cols, .site-nav .nav-foot { grid-template-columns: minmax(0, 1fr); }
   .site-nav .nav-foot { gap: 2px; margin-top: 6px; padding-top: 6px; }
   .nav.site-nav .site-links .nav-panel a { padding: 11px 10px; }
@@ -789,3 +788,6 @@ abbr.acr::after { content: attr(data-x); position: absolute; left: 50%; bottom: 
 abbr.acr:hover::after, abbr.acr:focus::after { display: block; transform: translate(-50%, 0); }
 /* on a phone, the bubble sits at the bottom of the screen, where it never overflows */
 @media (max-width: 700px) { abbr.acr::after { position: fixed; left: 12px; right: 12px; bottom: 16px; transform: none; width: auto; max-width: none; font-size: 15px; padding: 12px 14px; } abbr.acr:hover::after, abbr.acr:focus::after { transform: none; } }
+
+/* no page name beside it: the logo keeps its word, in full light, at every width */
+.site-nav .crumb-home:only-child span { display: inline; color: var(--fg); }

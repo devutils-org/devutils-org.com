@@ -182,7 +182,7 @@ export function initFlowCards(root = document) {
 // on hover (with a mouse) or with its button, and closes with the same button,
 // when the pointer leaves, on Escape or on a click elsewhere. One at a time.
 function initNavGroups() {
-  const groups = $$('.nav-group')
+  const groups = $$('.nav-group:not(.nav-plain)')
   const hover = matchMedia('(hover: hover) and (min-width: 1101px)')
   const set = (g: HTMLElement, open: boolean) => {
     if (open) { g.dataset.open = ''; delete g.dataset.closed } else { delete g.dataset.open; if (hover.matches && (g.matches(':hover') || g.contains(document.activeElement))) g.dataset.closed = '' }
@@ -193,7 +193,7 @@ function initNavGroups() {
     const btn = $('.nav-more', g)
     // the arrow closes whatever is showing, whether a click or the pointer opened it
     btn.addEventListener('click', () => { const open = getComputedStyle($('.nav-panel', g)).display === 'none'; closeAll(g); set(g, open) })
-    g.addEventListener('mouseenter', () => { if (!hover.matches) return; closeAll(g); btn.setAttribute('aria-expanded', 'true') })
+    g.addEventListener('mouseenter', () => { if (!hover.matches) return; delete g.dataset.closed; closeAll(g); btn.setAttribute('aria-expanded', 'true') })
     g.addEventListener('focusout', (e) => { if (!g.contains(e.relatedTarget as Node)) { delete g.dataset.closed; if (!g.matches(':hover')) set(g, false) } })
     g.addEventListener('mouseleave', () => { if (!hover.matches) return; delete g.dataset.open; delete g.dataset.closed; btn.setAttribute('aria-expanded', 'false') })
   })

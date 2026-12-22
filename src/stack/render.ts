@@ -204,8 +204,6 @@ export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string;
     nav: html`
     <div class="logo">
       <a class="crumb-home" href="${route(pageOf('main', lang))}" aria-label="${lw.home}"><img class="logo-icon" src="/mark.svg" alt="" /><span>devutils</span></a>
-      <span class="crumb-sep">/</span>
-      <a href="${href('map', lang)}">${w.library}</a>
     </div>
     ${globalNavigation(lang, 'library', keys[view])}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${lw.other.title}">${lw.other.label}</a>
