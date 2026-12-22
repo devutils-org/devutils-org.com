@@ -1,0 +1,66 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import glossary from './acronyms.json' with { type: 'json' }
+import { expander, type Glossary } from './expand.ts'
+import { securityData } from '../security/render.ts'
+import { systemsData } from '../systems/render.ts'
+import { sysdesignData } from '../sysdesign/render.ts'
+import { uxData } from '../ux/render.ts'
+import { aiData } from '../ai/render.ts'
+import { embeddedData } from '../embedded/render.ts'
+import { infraData } from '../infra/render.ts'
+import { hardwareData } from '../hardware/render.ts'
+import { architectureData } from '../architecture/render.ts'
+import { testingData } from '../testing/render.ts'
+import type { Lang } from '../i18n.ts'
+import { stack, rails } from '../stack/layers.ts'
+import { events } from '../stack/events.ts'
+import { figures } from '../stack/figures.ts'
+
+const g = glossary as Glossary
+const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData }
+// the computing stack, its history and its figures: [en, fr] pairs, prose only
+const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
+const stackPages: Record<string, (l: Lang) => unknown> = {
+  stack: (l) => [...stack, ...rails].map((y) => [y.line, y.takes, y.gives, ...y.concepts.flat()].map(side(l))),
+  history: (l) => events.map((e) => [e.title, e.line].map(side(l))),
+  figures: (l) => figures.map((f) => side(l)(f.gave)),
+}
+// fields that hold ids, not prose
+const IDS = new Set(['id', 'deps', 'disc', 'layer', 'type', 'links', 'cards', 'family', 'phase', 'xref', 'layers', 'neighbors', 'counters', 'hw', 'see', 'points', 'tools', 'text'])
+const TOK = /(?<![\p{L}\p{N}_-])((?:[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*)|(?:[a-z][A-Z]{2,}[A-Za-z0-9]*))(?![\p{L}\p{N}_-])/gu
+
+function words(x: unknown, out: Set<string>) {
+  if (typeof x === 'string') for (const [, t] of x.matchAll(TOK)) { if (t.length <= 10) out.add(/^[A-Z0-9]+s$/.test(t) && t.length > 2 ? t.slice(0, -1) : t) }
+  else if (Array.isArray(x)) for (const i of x) words(i, out)
+  // an id field holds a string or a list of strings; the same name on a list of objects (the cards of a page, the layers of a lens) is prose
+  else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!IDS.has(k) || !(typeof v === 'string' || (Array.isArray(v) && v.every((i) => typeof i === 'string')))) words(v, out)
+}
+
+test('glossary: every word in capitals of the library is either an acronym spelled out or set aside on purpose', () => {
+  const known = new Set([...Object.keys(g.terms), ...g.skip])
+  const missing = new Set<string>()
+  for (const data of [...Object.values(pages), ...Object.values(stackPages)]) for (const lang of ['en', 'fr'] as const) { const s = new Set<string>(); words(data(lang), s); for (const t of s) if (!known.has(t)) missing.add(t) }
+  assert.deepEqual([...missing].sort(), [], 'add them to src/glossary/acronyms.json, in terms or in skip')
+})
+
+test('glossary: every entry has an expansion, and every page override names a page', () => {
+  for (const [t, e] of Object.entries(g.terms)) {
+    assert.ok(e.x, `${t}: no expansion`)
+    for (const p of Object.keys(e.by ?? {})) assert.ok(p in pages || p in stackPages, `${t}: unknown page ${p}`)
+  }
+  for (const t of g.skip) assert.ok(!(t in g.terms), `${t} is both a term and skipped`)
+})
+
+test('glossary: spelled out the first time, abbreviated after, never inside code, never twice', () => {
+  const term = Object.keys(g.terms).find((t) => /^[A-Z]{3}$/.test(t) && !g.terms[t].by && !g.terms[t].fr)!
+  const x = g.terms[term].x!
+  const once = expander('en', 'security')(`${term} first, then ${term} again, and \`${term}\` in code.`)
+  assert.equal(once.split(`(${x})`).length - 1, 1)
+  assert.match(once, new RegExp(`<abbr title="[^"]*">${term}</abbr> again`))
+  assert.match(once, new RegExp(`<code>${term}</code>`))
+  const told = expander('en', 'security')(`${term} (${x}) is already spelled out.`)
+  assert.ok(!told.includes('class="acr"'))
+  const elsewhere = expander('en', 'security', `The ${x} keeps it.`)(`${term} is short here.`)
+  assert.ok(!elsewhere.includes('class="acr"'), 'spelled out elsewhere in the card')
+})

@@ -4,6 +4,7 @@
 // portfolio. The page reads without it; only the graph needs it.
 
 import docNames from '../doc/names.json' with { type: 'json' }
+import { expand, expander } from '../glossary/expand.ts'
 import { initPage } from '../page.ts'
 import type { Lang } from '../i18n.ts'
 import { allLayers, rails, stack } from '../stack/layers.ts'
@@ -530,8 +531,9 @@ class LensView {
     const lb = el('button', { type: 'button', class: 'lnk' }, grp, `${this.layerNum.get(n.layer) && this.layerNum.get(n.layer) !== '·' ? `${this.layerNum.get(n.layer)} ` : ''}${this.layerName.get(n.layer) ?? ''}`)
     lb.addEventListener('click', () => this.selectHub(n.layer))
     if (n.level) { grp.append(` · ${[this.t('beginner', 'débutant'), this.t('intermediate', 'intermédiaire'), this.t('advanced', 'avancé')][n.level - 1]} `); this.meter(n.level, grp) }
-    el('p', {}, pn, n.desc)
-    if (n.examples) { const p = el('p', {}, pn); el('b', {}, p, this.t('Real case: ', 'Cas réel : ')); p.append(n.examples) }
+    const x = expander((this.fr ? 'fr' : 'en'), this.cfg.view)
+    el('p', {}, pn).innerHTML = x(n.desc)
+    if (n.examples) { const p = el('p', {}, pn); el('b', {}, p, this.t('Real case: ', 'Cas réel : ')); p.insertAdjacentHTML('beforeend', x(n.examples)) }
     if (n.disc?.length) { this.sub(this.tr(this.cfg.branches ?? ['Specialties', 'Spécialités'])); this.tags(n.disc) }
     const deps = n.deps ?? []
     if (deps.length) { this.sub(this.t('Direct prerequisites', 'Prérequis directs')); this.idList(deps) }
@@ -554,7 +556,7 @@ class LensView {
       const ul = el('ul', { class: 'tags' }, pn)
       for (const h of n.hw) el('a', { class: 'layer-tag', href: `${this.fr ? '/fr' : ''}/library/hardware/#hw-${h}` }, el('li', {}, ul), (docNames.hardware[this.fr ? 'fr' : 'en'] as Record<string, string>)[h] ?? h)
     }
-    if (n.train) { this.sub(this.t('Where to practise', 'S’entraîner')); el('p', {}, pn, n.train) }
+    if (n.train) { this.sub(this.t('Where to practise', 'S’entraîner')); el('p', {}, pn).innerHTML = x(n.train) }
   }
   panelLayer(id: string) {
     const L = this.d.layers.find((l) => l.id === id)
@@ -565,10 +567,11 @@ class LensView {
     const p = el('p', { class: 'grp' }, pn)
     this.meter(L.level, p)
     p.append(` ${this.tr(this.cfg.discipline)}${this.fr ? ' :' : ':'} ${[this.t('almost absent', 'quasi absente'), this.t('marginal', 'marginale'), this.t('important', 'importante'), this.t('central', 'centrale')][L.level]}`)
-    el('p', {}, pn, L.verdict)
+    const x = expander((this.fr ? 'fr' : 'en'), this.cfg.view)
+    el('p', {}, pn).innerHTML = x(L.verdict)
     const ids = this.d.nodes.filter((n) => n.layer === id)
     el('p', { class: 'grp' }, pn, this.TYPES.map((t) => [ids.filter((n) => n.type === t).length, this.typeName(t, true).toLowerCase()] as const).filter(([c]) => c).map(([c, t]) => `${c} ${t}`).join(' · '))
-    for (const s of this.cfg.sides) { this.sub(this.tr(s.label)); el('p', {}, pn, String(L[s.key] ?? '')) }
+    for (const s of this.cfg.sides) { this.sub(this.tr(s.label)); el('p', {}, pn).innerHTML = x(String(L[s.key] ?? '')) }
     if (L.disciplines.length) { this.sub(this.tr(this.cfg.branches ?? ['Specialties', 'Spécialités'])); this.tags(L.disciplines) }
     const key = ids.filter((n) => n.type !== this.concept).sort((a, b) => (a.level ?? 2) - (b.level ?? 2) || this.dependents.get(b.id)!.length - this.dependents.get(a.id)!.length)
     if (key.length) { this.sub(this.t('Where to start', 'Par où commencer')); this.idList(key.map((n) => n.id), 8) }
@@ -583,7 +586,7 @@ class LensView {
     const ids = this.d.nodes.filter((n) => n.type !== this.concept && n.disc?.includes(id)).sort((a, b) => (a.level ?? 2) - (b.level ?? 2)).map((n) => n.id)
     el('h3', {}, pn, s.label)
     el('p', { class: 'grp' }, pn, this.t(`${ids.length} techniques on the map`, `${ids.length} techniques sur la carte`))
-    el('p', {}, pn, s.pitch)
+    el('p', {}, pn).innerHTML = expand(s.pitch, (this.fr ? 'fr' : 'en'), this.cfg.view)
     this.sub(this.t('To start', 'Pour commencer')); this.idList(ids, 8)
     el('button', { type: 'button', class: 'sec-btn' }, pn, this.t('Read the full card', 'Lire la fiche complète')).addEventListener('click', () => this.showSpec(id))
   }

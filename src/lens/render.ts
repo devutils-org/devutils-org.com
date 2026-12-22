@@ -4,6 +4,7 @@
 // is the one part that needs it.
 
 import { chip, journeySection, promptLink } from '../doc/render.ts'
+import { expand, expander } from '../glossary/expand.ts'
 import type { Lang } from '../i18n.ts'
 import { esc } from '../html.ts'
 import { layerOf, rails, stack } from '../stack/layers.ts'
@@ -60,7 +61,7 @@ function nodeItem(cfg: LensConfig, n: LensNode, byId: Map<string, LensNode>, lan
   const deps = (n.deps ?? []).map((d) => byId.get(d)).filter((d): d is LensNode => !!d)
   return html`<li class="sec-node" id="n-${n.id}" style="--tc:${kind.color}">
     <h4><i aria-hidden="true"></i>${esc(n.label)} <small>${kindName(kind, lang, false)}${n.level ? ` · ${c.level[n.level]}` : ''}</small></h4>
-    <p>${esc(n.desc)}</p>
+    <p>${expand(n.desc, lang, cfg.view)}</p>
     ${deps.length ? `<p class="sec-deps"><b>${c.needs}</b> ${deps.map((d) => `<a href="#n-${d.id}">${esc(d.label)}</a>`).join(', ')}</p>` : ''}
   </li>`
 }
@@ -72,6 +73,7 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
   const rows = lensOrder(d).map((id) => {
     const l = d.layers.find((x) => x.id === id)!
     const nodes = d.nodes.filter((n) => n.layer === id)
+    const x = expander(lang, cfg.view)
     const mix = cfg.kinds.map((k) => [k, nodes.filter((n) => n.type === k.key).length] as const).filter(([, n]) => n)
     return html`<li class="sec-layer" id="layer-${id}" style="--lc:${colorOf(id)}">
       <div class="sec-row">
@@ -79,9 +81,9 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
         <h3>${layerName(id, lang)}</h3>
         <span class="sec-weight" title="${pick(cfg.discipline, lang)}">${meter(l.level)}<span>${c.weight[l.level]}</span></span>
       </div>
-      <p class="sec-verdict">${esc(l.verdict)}</p>
+      <p class="sec-verdict">${x(l.verdict)}</p>
       <span class="sec-mix" aria-hidden="true">${mix.map(([k, n]) => `<i style="flex-grow:${n};background:${k.color}"></i>`).join('')}</span>
-      <dl class="sec-sides">${cfg.sides.map((s) => `<div><dt>${pick(s.label, lang)}</dt><dd>${esc(String(l[s.key] ?? ''))}</dd></div>`).join('')}</dl>
+      <dl class="sec-sides">${cfg.sides.map((s) => `<div><dt>${pick(s.label, lang)}</dt><dd>${x(String(l[s.key] ?? ''))}</dd></div>`).join('')}</dl>
       ${l.disciplines.length ? `<p class="sec-tags">${l.disciplines.map((s) => `<a class="layer-tag" href="#spec-${s}">${esc(spec.get(s) ?? s)}</a>`).join('')}</p>` : ''}
       ${nodes.length ? html`<details class="sec-list">
         <summary>${mix.map(([k, n]) => `${n} ${kindName(k, lang, true).toLowerCase()}`).join(' · ')}</summary>
@@ -102,32 +104,32 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
 function specsSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
   const t = c.t
   const count = (id: string) => d.nodes.filter((n) => n.disc?.includes(id)).length
-  const list = (items: string[], ordered = false) => `<${ordered ? 'ol' : 'ul'}>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`
-  const cards = d.specs.map((s) => html`<article class="sp-card" id="spec-${s.id}" aria-labelledby="spec-${s.id}-t">
+  const list = (items: string[], x: (s: string) => string, ordered = false) => `<${ordered ? 'ol' : 'ul'}>${items.map((i) => `<li>${x(i)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`
+  const cards = d.specs.map((s) => { const x = expander(lang, cfg.view); return html`<article class="sp-card" id="spec-${s.id}" aria-labelledby="spec-${s.id}-t">
     <h3 id="spec-${s.id}-t">${esc(s.label)}</h3>
-    <p class="pitch">${esc(s.pitch)}</p>
+    <p class="pitch">${x(s.pitch)}</p>
     <dl class="sp-meters">
       <div><dt>${t('Open to juniors', 'Accessible en junior')}</dt><dd>${meter(s.entry)} ${s.entry}/3</dd></div>
       <div><dt>${t('Job offers', 'Offres d’emploi')}</dt><dd>${meter(s.demand)} ${s.demand}/3</dd></div>
       <div><dt>${t('Low-level depth', 'Profondeur bas niveau')}</dt><dd>${meter(s.depth)} ${s.depth}/3</dd></div>
     </dl>
     <div class="sp-grid">
-      <div class="wide"><h4>${t('Day to day', 'Au quotidien')}</h4><p>${esc(s.day)}</p></div>
-      <div><h4>${t('Who it suits', 'Pour qui')}</h4><p>${esc(s.mindset)}</p></div>
-      <div><h4>${t('Grounding to have', 'Bases à avoir')}</h4>${list(s.base)}</div>
-      <div class="wide"><h4>${t('From the 42 common core', 'Depuis le tronc commun de 42')}</h4><p>${esc(s.from42)}</p></div>
+      <div class="wide"><h4>${t('Day to day', 'Au quotidien')}</h4><p>${x(s.day)}</p></div>
+      <div><h4>${t('Who it suits', 'Pour qui')}</h4><p>${x(s.mindset)}</p></div>
+      <div><h4>${t('Grounding to have', 'Bases à avoir')}</h4>${list(s.base, x)}</div>
+      <div class="wide"><h4>${t('From the 42 common core', 'Depuis le tronc commun de 42')}</h4><p>${x(s.from42)}</p></div>
       ${s.projects42.length ? `<div><h4>${t('Related 42 projects', 'Projets 42 en rapport')}</h4><p class="sec-tags">${s.projects42.map((p) => `<span class="layer-tag">${esc(p)}</span>`).join('')}</p></div>` : ''}
       <div><h4>${t('Layers it works on', 'Couches touchées')}</h4><p class="sec-tags">${s.layers.map((l) => `<a class="layer-tag" href="#layer-${l}" style="--lc:${colorOf(l)}"><i aria-hidden="true"></i>${layerName(l, lang)}</a>`).join('')}</p></div>
-      <div class="wide"><h4>${t('First steps', 'Premières étapes')}</h4>${list(s.start, true)}</div>
-      <div><h4>${t('Where to train', 'Où s’entraîner')}</h4>${list(s.platforms)}</div>
-      <div><h4>${t('Certifications', 'Certifications')}</h4>${list(s.certs)}</div>
-      <div><h4>${t('Jobs', 'Postes')}</h4>${list(s.jobs)}</div>
-      <div><h4>${t('Market', 'Marché')}</h4><p>${esc(s.market)}</p></div>
+      <div class="wide"><h4>${t('First steps', 'Premières étapes')}</h4>${list(s.start, x, true)}</div>
+      <div><h4>${t('Where to train', 'Où s’entraîner')}</h4>${list(s.platforms, x)}</div>
+      <div><h4>${t('Certifications', 'Certifications')}</h4>${list(s.certs, x)}</div>
+      <div><h4>${t('Jobs', 'Postes')}</h4>${list(s.jobs, x)}</div>
+      <div><h4>${t('Market', 'Marché')}</h4><p>${x(s.market)}</p></div>
       ${s.neighbors.length ? `<div class="wide"><h4>${t('Bridges', 'Passerelles')}</h4><p class="sec-tags">${s.neighbors.map((x) => `<a class="layer-tag" href="#spec-${x}">${esc(d.specs.find((y) => y.id === x)?.label ?? x)}</a>`).join('')}</p></div>` : ''}
     </div>
     ${s.see ? html`<p><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}${s.see}">${t('Its own map: ', 'Sa carte à part : ')}${({ '/library/embedded/': t('Embedded & low level', 'Embarqué & bas niveau'), '/library/infra/': t('Infra & DevOps', 'Infra & DevOps') } as Record<string, string>)[s.see] ?? s.see}</a></p>` : ''}
     <p><button type="button" class="sec-btn" data-spec-map="${s.id}" hidden>${t(`See its ${count(s.id)} nodes on the graph`, `Voir ses ${count(s.id)} nœuds sur le graphe`)}</button></p>
-  </article>`).join('')
+  </article>` }).join('')
   return html`<section class="sec-chapter" id="specialties" aria-labelledby="specialties-title">
     <div class="sec-head">
       <h2 id="specialties-title">${pick(cfg.branches ?? ['Specialties', 'Spécialités'], lang)}</h2>
@@ -197,7 +199,7 @@ export function lensMain(cfg: LensConfig, d: LensData, lang: Lang) {
   ] as const
   return html`<p class="ai-note"><b>${c.t('Generated by AI', 'Généré par IA')}</b> ${w.aiNote} ${w.prompts.length ? `<a href="#how-made">${c.t('The prompt and the method', 'Le prompt et la méthode')}</a>` : `<a href="#how-made">${c.t('The method', 'La méthode')}</a> · ${promptLink(lang)}`}</p>
     <ul class="sec-figs">${figs.map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('')}</ul>
-    ${d.journey ? journeySection(d.journey, w.journeyTitle ?? '', c.t('Nodes at work', 'Nœuds en jeu'), c.t('What to remember', 'Ce qu’il faut retenir'), (id) => { const n = d.nodes.find((x) => x.id === id); const k = cfg.kinds.find((x) => x.key === n?.type); return chip(`#n-${id}`, n?.label ?? id, k?.color ?? '#c9d1e8') }) : ''}
+    ${d.journey ? journeySection(d.journey, w.journeyTitle ?? '', c.t('Nodes at work', 'Nœuds en jeu'), c.t('What to remember', 'Ce qu’il faut retenir'), (id) => { const n = d.nodes.find((x) => x.id === id); const k = cfg.kinds.find((x) => x.key === n?.type); return chip(`#n-${id}`, n?.label ?? id, k?.color ?? '#c9d1e8') }, lang, cfg.view) : ''}
     ${graphSection(cfg, lang, c)}
     ${layersSection(cfg, d, lang, c)}
     ${specsSection(cfg, d, lang, c)}
