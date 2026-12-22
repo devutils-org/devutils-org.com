@@ -9,4 +9,4 @@ import { sysdesignConfig } from './config.ts'
 
 export { START } from './config.ts'
 export const sysdesignData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const sysdesignHtml = (lang: Lang) => lensHtml(sysdesignConfig(sysdesignData(lang).nodes.length), sysdesignData(lang), lang)
+export const sysdesignHtml = (lang: Lang) => lensHtml(sysdesignConfig, sysdesignData(lang), lang)

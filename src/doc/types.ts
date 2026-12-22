@@ -1,6 +1,6 @@
 // A documentation page of the library (Hardware, Code architecture, Testing):
-// one folding card per notion, grouped by family, a map of zones that place
-// the cards, and a running story whose steps point at the cards. The data is
+// one folding card per notion, grouped by family, and a running story whose steps
+// point at the cards. The data is
 // in src/<page>/data.*.json; the words and families in src/<page>/config.ts.
 
 import type { Lang } from '../i18n.ts'
@@ -72,21 +72,10 @@ export interface Family {
   line: T
 }
 
-// a box of the map: a title, a note, and the cards it holds with a small label each
-export interface Zone {
-  zone: T
-  note: T
-  parts: [id: string, label: string][]
-  // spans the whole row
-  wide?: boolean
-}
-
 export interface DocWords {
   title: string
   lede: string
   journeyTitle: string
-  mapTitle: string
-  mapIntro: string
   catalogTitle: string
   catalogIntro: string
   focus: string
@@ -101,22 +90,16 @@ export interface DocWords {
   myth: string
   further: string
   chips: string
-  openAll: string
-  closeAll: string
   takeaways: string
-  madeIntro: string
-  why: string
-  how: string[]
-  limits: string
 }
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
-  explorer?: boolean // the map and the catalogue as one screen (src/doc/explorer.ts), on trial
   page: 'hardware' | 'architecture' | 'testing' | 'system-architecture' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string
   families: Family[]
-  zones: Zone[]
+  // the small label beside a card's name in the list, by card id
+  labels?: Record<string, string>
   words: (lang: Lang) => DocWords
 }

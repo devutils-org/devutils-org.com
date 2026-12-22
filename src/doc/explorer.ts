@@ -1,106 +1,185 @@
-// The catalogue on one screen, on the model of the journey: a family among the
-// numbered links, its parts on the left, the card of one part on the right, read in
-// three views. The markup is the plain catalogue (src/doc/render.ts): without this
-// script the cards fold and unfold down the page.
+// A long section on one screen, on the model of the illustrated journey: its groups
+// among the links above, the group's items on the left, one item on the right, read in
+// up to four views. The markup is the plain section (src/doc/render.ts and
+// src/lens/render.ts): without this script everything follows down the page.
 
 import type { Lang } from '../i18n.ts'
 
-// returns whether the page has an explorer
-export function initExplorer(lang: Lang): boolean {
-  const root = document.querySelector<HTMLElement>('#catalog[data-explorer]')
-  const nav = root?.querySelector<HTMLElement>('.hw-fams')
-  if (!root || !nav) return false
-  const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  const families = [...root.querySelectorAll<HTMLElement>('.hw-family')]
-  const cards = [...root.querySelectorAll<HTMLDetailsElement>('.hw-card')]
-  const pills = families.map((f) => nav.querySelector<HTMLAnchorElement>(`a[href="#${f.id}"]`)!)
-  const familyOf = (card: HTMLElement) => families.findIndex((f) => f.contains(card))
-  const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  const off = 'onbeforematch' in document.body ? 'until-found' : ''
-  const show = (el: HTMLElement, on: boolean) => { if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', off) }
-  const last = families.map((f) => f.querySelector<HTMLDetailsElement>('.hw-card')!) // the part left open in each family
-  let current = cards[0]
+interface Section {
+  root: HTMLElement
+  // the links to the groups, when there are several
+  nav?: HTMLElement | null
+  groups: HTMLElement[]
+  items: HTMLElement[]
+  // what the list says for an item, as HTML
+  name: (item: HTMLElement) => string
+  // the list goes after this child of its group; first without it
+  after?: string
+  // the values of data-v and their labels; an item only offers those it has
+  views?: [key: string, label: string][]
+  // links that lead elsewhere than here
+  skip?: string
+}
 
-  // the parts of each family, as links to their cards
+function explore(s: Section, lang: Lang) {
+  const { root, nav, groups, items, views = [] } = s
+  if (!items.length) return
+  const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
+  const pills = groups.map((g) => nav?.querySelector<HTMLAnchorElement>(`a[href="#${g.id}"]`) ?? null)
+  const groupOf = (item: HTMLElement) => groups.findIndex((g) => g.contains(item))
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  // what is not on show stays within reach of the browser's search where it can open it
+  const off = 'onbeforematch' in document.body ? 'until-found' : ''
+  const show = (el: Element, on: boolean) => { if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', off) }
+  const last = groups.map((g) => items.find((i) => g.contains(i))!) // the item left open in each group
+  let current = items[0], view = views[0]?.[0] ?? ''
+
   const entries = new Map<HTMLElement, HTMLAnchorElement>()
-  for (const f of families) {
+  for (const g of groups) {
     const list = document.createElement('nav')
     list.className = 'xp-list'
-    list.setAttribute('aria-label', f.querySelector('h3')!.textContent!)
-    for (const card of f.querySelectorAll<HTMLElement>('.hw-card')) {
+    list.setAttribute('aria-label', (g.querySelector('h3') ?? root.querySelector('h2'))!.textContent!)
+    for (const item of items.filter((i) => g.contains(i))) {
       const a = document.createElement('a')
-      a.href = `#${card.id}`
-      a.innerHTML = card.querySelector('summary b')!.innerHTML
-      entries.set(card, a)
+      a.href = `#${item.id}`
+      a.innerHTML = s.name(item)
+      entries.set(item, a)
       list.append(a)
     }
-    f.querySelector('.hw-famline')!.after(list)
+    const lead = s.after && g.querySelector(s.after)
+    if (lead) lead.after(list); else g.prepend(list)
+    g.classList.add('xp-group')
   }
 
-  // the views of a card and the way to the next one: one bar, carried from card to card
+  // the views of an item and the way to the next one: one bar, carried from item to item
   const bar = document.createElement('div')
   bar.className = 'xp-bar'
-  bar.innerHTML = `<div class="xp-views" role="group" aria-label="${t('What to read', 'Que lire')}">${[t('How it works', 'Fonctionnement'), t('Numbers and limits', 'Chiffres et limites'), t('Links', 'Liens')].map((x, i) => `<button type="button" data-view="${i + 1}" aria-pressed="${i === 0}">${x}</button>`).join('')}</div><div class="xp-move"><button type="button" data-way="-1" aria-label="${t('Previous part', 'Pièce précédente')}">←</button><button type="button" data-way="1" aria-label="${t('Next part', 'Pièce suivante')}">→</button></div>`
+  bar.innerHTML = `${views.length ? `<div class="xp-views" role="group" aria-label="${t('What to read', 'Que lire')}">${views.map(([k, label]) => `<button type="button" data-view="${k}">${label}</button>`).join('')}</div>` : ''}<div class="xp-move"><button type="button" data-way="-1" aria-label="${t('Previous', 'Précédent')}">←</button><button type="button" data-way="1" aria-label="${t('Next', 'Suivant')}">→</button></div>`
+  const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-view]')]
   const moves = [...bar.querySelectorAll<HTMLButtonElement>('[data-way]')]
 
-  function select(card: HTMLDetailsElement, animate = true) {
-    const from = familyOf(current), to = familyOf(card)
-    const held = bar.contains(document.activeElement) ? document.activeElement as HTMLElement : null
-    current = card
-    last[to] = card
-    cards.forEach((c) => show(c, c === card))
-    card.open = true
-    card.querySelector('summary')!.before(bar)
-    held?.focus({ preventScroll: true })
-    entries.forEach((a, c) => { if (c === card) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') })
-    families.forEach((f, i) => show(f, i === to))
-    pills.forEach((a, i) => { if (i === to) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') })
-    moves.forEach((b) => b.setAttribute('aria-disabled', String(!cards[cards.indexOf(card) + Number(b.dataset.way)])))
-    // on a narrow screen both rows of links scroll sideways
-    for (const a of [pills[to], entries.get(card)!]) a.parentElement!.scrollTo({ left: a.offsetLeft - (a.parentElement!.clientWidth - a.offsetWidth) / 2, behavior: animate && !calm.matches ? 'smooth' : 'auto' })
-    if (animate && to !== from && !calm.matches) families[to].animate([{ opacity: 0, transform: `translateX(${to > from ? 72 : -72}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' })
+  // the view asked for, or the first one the item has
+  function read() {
+    const blocks = [...current.querySelectorAll<HTMLElement>('[data-v]')]
+    const has = (k: string) => blocks.some((b) => b.dataset.v === k)
+    const on = has(view) ? view : views.find(([k]) => has(k))?.[0]
+    for (const b of tabs) { b.hidden = !has(b.dataset.view!); b.setAttribute('aria-pressed', String(b.dataset.view === on)) }
+    for (const b of blocks) show(b, b.dataset.v === on)
+    // a column with nothing left to show gives its place up
+    for (const c of new Set(blocks.map((b) => b.parentElement!))) if (c !== current) show(c, blocks.some((b) => b.parentElement === c && b.dataset.v === on))
+    root.dataset.view = on ?? ''
   }
-  const address = (card: HTMLElement) => history.replaceState(history.state, '', `#${card.id}`)
-  // the card named by an address, wherever the link was
-  const cardAt = (hash: string) => cards.find((c) => `#${c.id}` === decodeURIComponent(hash))
-  const reveal = () => { const top = nav.getBoundingClientRect().top; if (top < 72 || top > innerHeight * .4) nav.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }) }
+
+  function select(item: HTMLElement, animate = true) {
+    const from = groupOf(current), to = groupOf(item)
+    const held = bar.contains(document.activeElement) ? document.activeElement as HTMLElement : null
+    current = item
+    last[to] = item
+    items.forEach((i) => show(i, i === item))
+    if (item instanceof HTMLDetailsElement) item.open = true
+    item.prepend(bar)
+    read()
+    held?.focus({ preventScroll: true })
+    entries.forEach((a, i) => { if (i === item) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') })
+    groups.forEach((g, i) => show(g, i === to))
+    pills.forEach((a, i) => { if (i === to) a?.setAttribute('aria-current', 'true'); else a?.removeAttribute('aria-current') })
+    moves.forEach((b) => b.setAttribute('aria-disabled', String(!items[items.indexOf(item) + Number(b.dataset.way)])))
+    // the rows of links scroll sideways on a narrow screen, a long list down on a wide one
+    for (const a of [pills[to], entries.get(item)]) {
+      const box = a?.parentElement
+      if (a && box) box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - (box.clientHeight - a.offsetHeight) / 2, behavior: animate && !calm.matches ? 'smooth' : 'auto' })
+    }
+    if (animate && to !== from && !calm.matches) groups[to].animate([{ opacity: 0, transform: `translateX(${to > from ? 72 : -72}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' })
+  }
+
+  const address = (item: HTMLElement) => history.replaceState(history.state, '', `#${item.id}`)
+  // the item an address names, or holds
+  function at(hash: string) {
+    const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    if (!el || !root.contains(el)) return null
+    const g = groups.indexOf(el), item = g < 0 ? items.find((i) => i.contains(el)) : last[g]
+    return item ? { el, item } : null
+  }
+  function open({ el, item }: { el: HTMLElement; item: HTMLElement }, animate = true) {
+    const inner = el.closest<HTMLElement>('[data-v]')
+    if (inner && item.contains(inner)) view = inner.dataset.v!
+    select(item, animate)
+  }
+  const anchor = nav ?? groups[0]
+  function reveal(target: { el: HTMLElement; item: HTMLElement }, always = false) {
+    const inside = target.el !== target.item && target.item.contains(target.el)
+    const el = inside ? target.el : nav ?? groups[groupOf(target.item)] ?? anchor
+    const top = el.getBoundingClientRect().top
+    if (always || top < 72 || top > innerHeight * .4) el.scrollIntoView({ block: 'start', behavior: always || calm.matches ? 'instant' : 'smooth' })
+  }
 
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]')
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return
-    const pill = pills.indexOf(a), card = pill < 0 ? cardAt(a.hash) : last[pill]
-    if (!card) return
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || (s.skip && a.matches(s.skip))) return
+    const target = at(a.hash)
+    if (!target) return
     e.preventDefault()
-    // a link from elsewhere on the page is a step the Back button undoes
-    if (root.contains(a)) address(card); else history.pushState(null, '', a.hash)
-    select(card)
-    if (!root.contains(a)) reveal()
+    const near = a.closest('.xp-list') || a.parentElement === nav
+    // a link met while reading is a step the Back button undoes
+    if (near) address(target.item); else history.pushState(null, '', a.hash)
+    open(target)
+    if (!near) reveal(target)
   })
   bar.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button')
     if (!b) return
-    if (b.dataset.view) {
-      root.dataset.view = b.dataset.view
-      bar.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-      return
-    }
-    const to = cards[cards.indexOf(current) + Number(b.dataset.way)]
+    if (b.dataset.view) { view = b.dataset.view; read(); return }
+    const to = items[items.indexOf(current) + Number(b.dataset.way)]
     if (to) { address(to); select(to) }
   })
-  for (const c of cards) {
-    const s = c.querySelector('summary')!
-    s.tabIndex = -1
-    s.addEventListener('click', (e) => { if (!(e.target as Element).closest('a')) e.preventDefault() })
-    c.addEventListener('beforematch', () => select(c, false))
+  for (const i of items) {
+    const head = i.querySelector<HTMLElement>(':scope > summary')
+    if (head) { head.tabIndex = -1; head.addEventListener('click', (e) => { if (!(e.target as Element).closest('a')) e.preventDefault() }) }
+    i.addEventListener('beforematch', (e) => open({ el: e.target as HTMLElement, item: i }, false))
   }
-  const fromHash = () => { const card = cardAt(location.hash); if (card) { select(card, false); nav.scrollIntoView({ block: 'start', behavior: 'instant' }) } }
+  const fromHash = () => { const target = at(location.hash); if (target) { open(target, false); reveal(target, true) } }
   addEventListener('hashchange', fromHash)
   addEventListener('popstate', fromHash)
 
   root.classList.add('xp')
-  root.dataset.view = '1'
   select(current, false)
-  // the journey above folds into one screen after this script: aim once it has
+  // the sections above fold into one screen after this script: aim once they have
   requestAnimationFrame(() => requestAnimationFrame(fromHash))
-  return true
+}
+
+const all = (root: HTMLElement, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)]
+
+// every section of the page that reads this way
+export function initExplorers(lang: Lang) {
+  const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
+
+  // a running story without drawings; with drawings, src/figures/deck.ts does the same
+  const story = document.getElementById('journey')
+  if (story && !story.querySelector('.hwf')) {
+    explore({
+      root: story, nav: story.querySelector<HTMLElement>('.hw-phases'), groups: all(story, '.hw-phase'), items: all(story, '.hw-step'), after: ':scope > h3',
+      name: (i) => `<i>${i.querySelector('.hw-num')!.textContent}</i><span>${i.querySelector('h4')!.firstChild!.textContent!.trim()}</span>`,
+    }, lang)
+  }
+
+  const catalog = document.getElementById('catalog')
+  if (catalog) {
+    explore({
+      root: catalog, nav: catalog.querySelector<HTMLElement>('.hw-fams'), groups: all(catalog, '.hw-family'), items: all(catalog, '.hw-card'), after: '.hw-famline',
+      name: (i) => i.querySelector('summary b')!.innerHTML,
+      views: [['how', t('How it works', 'Fonctionnement')], ['code', t('Example', 'Exemple')], ['facts', t('Numbers and limits', 'Chiffres et limites')], ['links', t('Links', 'Liens')]],
+    }, lang)
+  }
+
+  const layers = document.getElementById('layers')
+  if (layers) {
+    for (const d of layers.querySelectorAll<HTMLDetailsElement>('.sec-list')) d.open = true
+    explore({
+      root: layers, groups: all(layers, '.sec-stack'), items: all(layers, '.sec-layer'),
+      name: (i) => `<i>${i.querySelector('.num')!.textContent}</i><span>${i.querySelector('h3')!.innerHTML}</span>${i.querySelector('.sec-meter')!.outerHTML}`,
+      views: [['how', t('Overview', 'Vue d’ensemble')], ['nodes', t('Nodes', 'Nœuds')]],
+      // a node named in the journey opens on the graph (src/lens/client.ts)
+      skip: '#journey a',
+    }, lang)
+  }
 }

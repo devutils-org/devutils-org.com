@@ -12,4 +12,4 @@ import { embeddedConfig } from './config.ts'
 export { START } from './config.ts'
 export const embeddedData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
 // each phase of the journey gets its figure, right under its title (scripts/figures/embedded)
-export const embeddedHtml = (lang: Lang) => figuresIn(lensHtml(embeddedConfig(embeddedData(lang).nodes.length), embeddedData(lang), lang), figures, 'embedded')
+export const embeddedHtml = (lang: Lang) => figuresIn(lensHtml(embeddedConfig, embeddedData(lang), lang), figures, 'embedded')

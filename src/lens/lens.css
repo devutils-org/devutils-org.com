@@ -168,25 +168,24 @@ svg.focus .km-node.near .km-label { fill: var(--fg); }
 .bars li:first-child .bt i { background: #f2d58a; }
 .bars b { text-align: right; color: var(--fg); font: 400 13px var(--mono); }
 
-/* ----- how it was made ----- */
-.made-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
-.made-grid.solo { grid-template-columns: minmax(0, 52rem); }
-.made-grid h3 { margin: 0 0 8px; color: var(--fg); font-size: 18px; font-weight: 600; }
-.made-grid h3:not(:first-child) { margin-top: 24px; }
-.made-grid p, .made-grid ol { margin: 0; color: var(--text); font-size: 15.5px; max-width: var(--measure); }
-.made-grid ol { padding-left: 1.3em; }
-.made-grid li { margin: 4px 0; }
+/* ----- how the library is made (src/making/render.ts) ----- */
+.mk-rows { margin: 0; border-top: 1px solid var(--line-strong); }
+.mk-rows div { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 44rem); gap: 6px 48px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.mk-rows dt { color: var(--fg); font-weight: 600; }
+.mk-rows dd { margin: 0; color: var(--text); max-width: var(--measure); }
+.mk-rows a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.mk-rows a:hover { text-decoration-color: currentColor; }
 .prompt { margin: 0; padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--text); font: 400 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30rem; overflow: auto; }
 .prompt-tr { margin-top: 12px; }
 .prompt-tr summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 32px; display: flex; align-items: center; }
 .prompt-tr .prompt { margin-top: 8px; }
 
 @media (width <= 1000px) {
-  .km, .sp, .qz, .made-grid { grid-template-columns: minmax(0, 1fr); }
+  .km, .sp, .qz { grid-template-columns: minmax(0, 1fr); }
   .km-panel, .qz-res { position: static; max-height: none; }
 }
 @media (width <= 760px) {
-  .sec-head { grid-template-columns: minmax(0, 1fr); }
+  .sec-head, .mk-rows div { grid-template-columns: minmax(0, 1fr); }
   .sec-sides, .sec-list ul, .sp-grid, .sp-meters { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -8,4 +8,4 @@ import { lensHtml } from '../lens/render.ts'
 import { securityConfig } from './config.ts'
 
 export const securityData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const securityHtml = (lang: Lang) => lensHtml(securityConfig(securityData(lang).nodes.length), securityData(lang), lang)
+export const securityHtml = (lang: Lang) => lensHtml(securityConfig, securityData(lang), lang)

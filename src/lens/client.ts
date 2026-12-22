@@ -6,6 +6,7 @@
 import docNames from '../doc/names.json' with { type: 'json' }
 import { expand, expander } from '../glossary/expand.ts'
 import { initPage } from '../page.ts'
+import { initExplorers } from '../doc/explorer.ts'
 import type { Lang } from '../i18n.ts'
 import { allLayers, rails, stack } from '../stack/layers.ts'
 import { colorOf } from '../stack/render.ts'
@@ -63,6 +64,7 @@ export async function initLens(cfg: LensConfig, lang: Lang, load: () => Promise<
     for (const [id, markup] of Object.entries(await fill())) document.getElementById(id)!.innerHTML = markup
   }
   initPage({ scenes: {}, three: false })
+  initExplorers(lang)
   new LensView(cfg, lang, await load())
 }
 

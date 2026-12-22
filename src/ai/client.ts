@@ -7,5 +7,5 @@ import { aiConfig } from './config.ts'
 
 export async function initAi(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(aiConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).aiHtml(lang))
+  await initLens(aiConfig, lang, async () => data, async () => (await import('./render.ts')).aiHtml(lang))
 }

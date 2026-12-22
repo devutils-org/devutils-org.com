@@ -1,9 +1,9 @@
 // A lens view as HTML: the graph's frame (drawn by src/lens/client.ts), the
-// stack seen through the lens, the specialties, the orientation questions,
-// and how the page was made. Everything reads without JavaScript: the graph
+// stack seen through the lens, the specialties and the orientation
+// questions. Everything reads without JavaScript: the graph
 // is the one part that needs it.
 
-import { chip, journeySection, promptLink } from '../doc/render.ts'
+import { chip, journeySection } from '../doc/render.ts'
 import { expand, expander } from '../glossary/expand.ts'
 import type { Lang } from '../i18n.ts'
 import { esc } from '../html.ts'
@@ -81,11 +81,11 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
         <h3>${layerName(id, lang)}</h3>
         <span class="sec-weight" title="${pick(cfg.discipline, lang)}">${meter(l.level)}<span>${c.weight[l.level]}</span></span>
       </div>
-      <p class="sec-verdict">${x(l.verdict)}</p>
-      <span class="sec-mix" aria-hidden="true">${mix.map(([k, n]) => `<i style="flex-grow:${n};background:${k.color}"></i>`).join('')}</span>
-      <dl class="sec-sides">${cfg.sides.map((s) => `<div><dt>${pick(s.label, lang)}</dt><dd>${x(String(l[s.key] ?? ''))}</dd></div>`).join('')}</dl>
-      ${l.disciplines.length ? `<p class="sec-tags">${l.disciplines.map((s) => `<a class="layer-tag" href="#spec-${s}">${esc(spec.get(s) ?? s)}</a>`).join('')}</p>` : ''}
-      ${nodes.length ? html`<details class="sec-list">
+      <p class="sec-verdict" data-v="how">${x(l.verdict)}</p>
+      <span class="sec-mix" data-v="how" aria-hidden="true">${mix.map(([k, n]) => `<i style="flex-grow:${n};background:${k.color}"></i>`).join('')}</span>
+      <dl class="sec-sides" data-v="how">${cfg.sides.map((s) => `<div><dt>${pick(s.label, lang)}</dt><dd>${x(String(l[s.key] ?? ''))}</dd></div>`).join('')}</dl>
+      ${l.disciplines.length ? `<p class="sec-tags" data-v="how">${l.disciplines.map((s) => `<a class="layer-tag" href="#spec-${s}">${esc(spec.get(s) ?? s)}</a>`).join('')}</p>` : ''}
+      ${nodes.length ? html`<details class="sec-list" data-v="nodes">
         <summary>${mix.map(([k, n]) => `${n} ${kindName(k, lang, true).toLowerCase()}`).join(' · ')}</summary>
         <ul>${nodes.map((n) => nodeItem(cfg, n, byId, lang, c)).join('')}</ul>
       </details>` : ''}
@@ -97,7 +97,7 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
       <p>${w.layersIntro}</p>
     </div>
     <ul class="sec-legend">${cfg.kinds.map((k) => `<li><i style="background:${k.color}"></i>${kindName(k, lang, true)}</li>`).join('')}</ul>
-    <ol class="sec-layers">${rows}</ol>
+    <div class="sec-stack"><ol class="sec-layers">${rows}</ol></div>
   </section>`
 }
 
@@ -164,39 +164,13 @@ function quizSection(d: LensData, c: C) {
   </section>`
 }
 
-function madeSection(cfg: LensConfig, lang: Lang, c: C) {
-  const w = cfg.words(lang), t = c.t
-  return html`<section class="sec-chapter sec-made" id="how-made" aria-labelledby="how-made-title">
-    <div class="sec-head">
-      <h2 id="how-made-title">${t('How this page was made', 'Comment cette page a été faite')}</h2>
-      <p>${w.madeIntro}</p>
-    </div>
-    <div class="made-grid${w.prompts.length ? '' : ' solo'}">
-      <div>
-        <h3>${t('Why', 'Pourquoi')}</h3>
-        <p>${w.why}</p>
-        <h3>${t('How', 'Comment')}</h3>
-        <ol>${w.how.map((s) => `<li>${s}</li>`).join('')}</ol>${w.prompts.length ? '' : `<p>${promptLink(lang)}</p>`}
-        <h3>${t('Limits', 'Limites')}</h3>
-        <p>${w.limits}</p>
-      </div>
-      ${w.prompts.length ? html`<div>${w.prompts.map((p) => html`
-        <h3>${p.title}</h3>
-        <pre class="prompt" lang="${p.lang}">${esc(p.text)}</pre>
-        ${p.translation ? html`<details class="prompt-tr"><summary>English translation</summary><pre class="prompt">${esc(p.translation)}</pre></details>` : ''}`).join('')}
-      </div>` : ''}
-    </div>
-  </section>`
-}
-
 export function lensMain(cfg: LensConfig, d: LensData, lang: Lang) {
   const c = common(lang), w = cfg.words(lang)
   return html`${d.journey ? journeySection(d.journey, w.journeyTitle ?? '', c.t('Nodes at work', 'Nœuds en jeu'), c.t('What to remember', 'Ce qu’il faut retenir'), (id) => { const n = d.nodes.find((x) => x.id === id); const k = cfg.kinds.find((x) => x.key === n?.type); return chip(`#n-${id}`, n?.label ?? id, k?.color ?? '#c9d1e8') }, lang, cfg.view) : ''}
     ${graphSection(cfg, lang, c)}
     ${layersSection(cfg, d, lang, c)}
     ${specsSection(cfg, d, lang, c)}
-    ${quizSection(d, c)}
-    ${madeSection(cfg, lang, c)}`
+    ${quizSection(d, c)}`
 }
 
 // the whole page: the library's frame around the lens

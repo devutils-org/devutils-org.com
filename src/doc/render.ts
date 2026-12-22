@@ -1,6 +1,6 @@
-// A documentation page as HTML: the running story, the map of zones and one
-// card per notion. It all reads without JavaScript; the script only opens a
-// card when a link leads to it (src/doc/client.ts).
+// A documentation page as HTML: the running story and one card per notion.
+// It all reads without JavaScript; the script shows one card at a time
+// (src/doc/explorer.ts). data-v is the view of the card a block belongs to.
 
 import type { Lang } from '../i18n.ts'
 import { esc } from '../html.ts'
@@ -13,9 +13,6 @@ import type { Card, Code, DocConfig, DocData, Journey } from './types.ts'
 const html = String.raw
 const pick = (t: readonly [string, string], lang: Lang) => t[lang === 'fr' ? 1 : 0]
 const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')
-
-// the pages without a prompt of their own point to the Security view's, as an example
-export const promptLink = (lang: Lang) => `<a href="${lang === 'fr' ? '/fr' : ''}/library/security/#how-made">${lang === 'fr' ? 'Un exemple de prompt, sur la vue Sécurité' : 'An example prompt, on the Security view'}</a>`
 
 // where each doc page lives, and the prefix of its card anchors
 export const DOC_PAGES = { hardware: 'hw', architecture: 'card', testing: 'card', 'system-architecture': 'card', 'hardware/cpu': 'cpu', 'hardware/ram': 'ram', 'hardware/ssd': 'ssd', 'hardware/nic': 'nic', 'hardware/gpu': 'gpu', 'hardware/motherboard': 'motherboard' } as const
@@ -67,42 +64,30 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
   }
   const list = (xs: string[], x: (s: string) => string) => `<ul>${xs.map((s) => `<li>${x(s)}</li>`).join('')}</ul>`
 
-  // the explorer shows the map's small labels next to the names, and needs no map
-  const labels = new Map(cfg.explorer ? cfg.zones.flatMap((z) => z.parts.map(([id, label]) => [id, label] as const)) : [])
-  const map = cfg.zones.length && !cfg.explorer ? html`<section class="sec-chapter" id="map" aria-labelledby="map-title">
-    <div class="sec-head"><h2 id="map-title">${w.mapTitle}</h2><p>${w.mapIntro}</p></div>
-    <div class="hw-anatomy">${cfg.zones.map((z) => html`<div class="hw-zone${z.wide ? ' wide' : ''}">
-      <h3>${pick(z.zone, lang)}</h3>
-      <p>${pick(z.note, lang)}</p>
-      <p class="hw-chips">${z.parts.filter(([id]) => byId.has(id)).map(([id, label]) => cardChip(id, label)).join('')}</p>
-    </div>`).join('')}</div>
-  </section>` : ''
-
   const card = (c: Card) => { const x = expander(lang, cfg.page, [c.name, ...c.what, c.line].join(' ')); return html`<details class="hw-card" id="${cfg.prefix}-${c.id}">
-    <summary><b>${esc(c.name)}${labels.get(c.id) ? ` <small>${esc(labels.get(c.id)!)}</small>` : ''}</b><span>${x(c.line)}</span></summary>
+    <summary><b>${esc(c.name)}${cfg.labels?.[c.id] ? ` <small>${esc(cfg.labels[c.id])}</small>` : ''}</b><span>${x(c.line)}</span></summary>
     <div class="hw-body">
-      <div class="hw-what">${c.anatomy ? `<p><a class="sec-btn small hw-anatomy-link" href="${root(lang)}/library/${c.anatomy}/">${t('See its anatomy, drawn level by level', 'Voir son anatomie, dessinée niveau par niveau')} <span aria-hidden="true">→</span></a></p>` : ''}${c.what.map((p) => `<p>${x(p)}</p>`).join('')}
-        <p class="hw-req"><b>${w.focus}</b> ${x(c.focus)}</p>
-        ${c.code ? codeBlock(c.code, x) : ''}
-        ${c.avoid ? `<p class="hw-avoid"><b>${w.avoid}</b> ${x(c.avoid)}</p>` : ''}
-        ${c.myth ? `<p class="hw-myth"><b>${w.myth}</b> ${x(c.myth)}</p>` : ''}
+      <div class="hw-what">${c.anatomy ? `<p data-v="how"><a class="sec-btn small hw-anatomy-link" href="${root(lang)}/library/${c.anatomy}/">${t('See its anatomy, drawn level by level', 'Voir son anatomie, dessinée niveau par niveau')} <span aria-hidden="true">→</span></a></p>` : ''}${c.what.map((p) => `<p data-v="how">${x(p)}</p>`).join('')}
+        <p class="hw-req" data-v="how"><b>${w.focus}</b> ${x(c.focus)}</p>
+        ${c.code ? `<div data-v="code">${codeBlock(c.code, x)}</div>` : ''}
+        ${c.avoid ? `<p class="hw-avoid" data-v="facts"><b>${w.avoid}</b> ${x(c.avoid)}</p>` : ''}
+        ${c.myth ? `<p class="hw-myth" data-v="facts"><b>${w.myth}</b> ${x(c.myth)}</p>` : ''}
       </div>
       <div class="hw-side">
-        ${c.numbers.length ? `<div class="hw-facts"><h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${x(n.v)}</dd></div>`).join('')}</dl></div>` : ''}
-        ${c.inside.length ? `<div><h4>${w.inside}</h4>${list(c.inside, x)}</div>` : ''}
-        ${c.links.length ? `<div><h4>${w.links}</h4><p class="hw-chips">${c.links.filter((id) => byId.has(id)).map((id) => cardChip(id)).join('')}</p></div>` : ''}
-        ${c.xref?.length ? `<div><h4>${w.xref}</h4><p class="hw-chips">${c.xref.map(xrefChip).join('')}</p></div>` : ''}
-        ${c.layers.length ? `<div><h4>${w.layers}</h4><p class="sec-tags">${layerTags(c.layers, lang)}</p></div>` : ''}
-        ${c.examples.length ? `<div><h4>${w.examples}</h4>${list(c.examples, x)}</div>` : ''}
-        ${c.further.length ? `<div><h4>${w.further}</h4>${list(c.further, x)}</div>` : ''}
+        ${c.numbers.length ? `<div data-v="facts"><h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${x(n.v)}</dd></div>`).join('')}</dl></div>` : ''}
+        ${c.inside.length ? `<div data-v="links"><h4>${w.inside}</h4>${list(c.inside, x)}</div>` : ''}
+        ${c.links.length ? `<div data-v="links"><h4>${w.links}</h4><p class="hw-chips">${c.links.filter((id) => byId.has(id)).map((id) => cardChip(id)).join('')}</p></div>` : ''}
+        ${c.xref?.length ? `<div data-v="links"><h4>${w.xref}</h4><p class="hw-chips">${c.xref.map(xrefChip).join('')}</p></div>` : ''}
+        ${c.layers.length ? `<div data-v="links"><h4>${w.layers}</h4><p class="sec-tags">${layerTags(c.layers, lang)}</p></div>` : ''}
+        ${c.examples.length ? `<div data-v="links"><h4>${w.examples}</h4>${list(c.examples, x)}</div>` : ''}
+        ${c.further.length ? `<div data-v="links"><h4>${w.further}</h4>${list(c.further, x)}</div>` : ''}
       </div>
     </div>
   </details>` }
 
-  const catalog = html`<section class="sec-chapter" id="catalog"${cfg.explorer ? ' data-explorer' : ''} aria-labelledby="catalog-title">
+  const catalog = html`<section class="sec-chapter" id="catalog" aria-labelledby="catalog-title">
     <div class="sec-head"><h2 id="catalog-title">${w.catalogTitle}</h2><p>${w.catalogIntro}</p></div>
-    <nav class="hw-fams" aria-label="${w.catalogTitle}">${cfg.families.map((f) => `<a href="#fam-${f.id}" style="--fc:${f.color}"><i aria-hidden="true"></i>${pick(f.name, lang)} <small>${d.cards.filter((c) => c.family === f.id).length}</small></a>`).join('')}
-      <button type="button" class="sec-btn small" id="hw-toggle" hidden data-open="${w.openAll}" data-close="${w.closeAll}">${w.openAll}</button></nav>
+    <nav class="hw-fams" aria-label="${w.catalogTitle}">${cfg.families.map((f) => `<a href="#fam-${f.id}" style="--fc:${f.color}"><i aria-hidden="true"></i>${pick(f.name, lang)}</a>`).join('')}</nav>
     ${cfg.families.map((f) => {
       const cards = d.cards.filter((c) => c.family === f.id)
       return cards.length ? html`<div class="hw-family" id="fam-${f.id}" style="--fc:${f.color}">
@@ -112,16 +97,5 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
     }).join('')}
   </section>`
 
-  const made = html`<section class="sec-chapter sec-made" id="how-made" aria-labelledby="how-made-title">
-    <div class="sec-head"><h2 id="how-made-title">${t('How this page was made', 'Comment cette page a été faite')}</h2><p>${w.madeIntro}</p></div>
-    <div class="made-grid solo">
-      <div>
-        <h3>${t('Why', 'Pourquoi')}</h3><p>${w.why}</p>
-        <h3>${t('How', 'Comment')}</h3><ol>${w.how.map((s) => `<li>${s}</li>`).join('')}</ol><p>${promptLink(lang)}</p>
-        <h3>${t('Limits', 'Limites')}</h3><p>${w.limits}</p>
-      </div>
-    </div>
-  </section>`
-
-  return html`${journeySection(d.journey, w.journeyTitle, w.chips, w.takeaways, (id) => cardChip(id), lang, cfg.page)}${map}${catalog}${made}`
+  return html`${journeySection(d.journey, w.journeyTitle, w.chips, w.takeaways, (id) => cardChip(id), lang, cfg.page)}${catalog}`
 }

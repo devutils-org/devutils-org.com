@@ -118,9 +118,4 @@ export interface LensWords {
   specsIntro: string
   // the title of the journey, when the data has one
   journeyTitle?: string
-  madeIntro: string
-  why: string
-  how: string[]
-  limits: string
-  prompts: { title: string; text: string; lang: Lang; translation?: string }[]
 }

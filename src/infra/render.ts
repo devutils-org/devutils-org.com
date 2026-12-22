@@ -12,4 +12,4 @@ import { infraConfig } from './config.ts'
 export { START } from './config.ts'
 export const infraData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
 // each phase of the journey gets its figure, right under its title (scripts/figures/infra)
-export const infraHtml = (lang: Lang) => figuresIn(lensHtml(infraConfig(infraData(lang).nodes.length), infraData(lang), lang), figures, 'infra')
+export const infraHtml = (lang: Lang) => figuresIn(lensHtml(infraConfig, infraData(lang), lang), figures, 'infra')

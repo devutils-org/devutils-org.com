@@ -11,6 +11,10 @@ export function initStack() {
   const view = body.dataset.view as View
   const lang = (document.documentElement.lang === 'fr' ? 'fr' : 'en') as Lang
   // the dev server serves the empty frame; the build fills it beforehand
+  if (view === 'making') {
+    void import('../making/client.ts').then((m) => m.initMaking(lang))
+    return
+  }
   if (view === 'security') {
     // its own module and data, loaded on this view only
     void import('../security/client.ts').then((m) => m.initSecurity(lang))

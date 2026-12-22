@@ -7,5 +7,5 @@ import { uxConfig } from './config.ts'
 
 export async function initUx(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(uxConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).uxHtml(lang))
+  await initLens(uxConfig, lang, async () => data, async () => (await import('./render.ts')).uxHtml(lang))
 }

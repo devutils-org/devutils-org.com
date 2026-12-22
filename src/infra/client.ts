@@ -9,6 +9,6 @@ import { infraConfig } from './config.ts'
 
 export async function initInfra(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(infraConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).infraHtml(lang))
+  await initLens(infraConfig, lang, async () => data, async () => (await import('./render.ts')).infraHtml(lang))
   initFigures(lang)
 }

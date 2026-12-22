@@ -9,4 +9,4 @@ import { aiConfig } from './config.ts'
 
 export { START } from './config.ts'
 export const aiData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const aiHtml = (lang: Lang) => lensHtml(aiConfig(aiData(lang).nodes.length), aiData(lang), lang)
+export const aiHtml = (lang: Lang) => lensHtml(aiConfig, aiData(lang), lang)

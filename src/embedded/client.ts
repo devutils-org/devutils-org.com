@@ -9,6 +9,6 @@ import { embeddedConfig } from './config.ts'
 
 export async function initEmbedded(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(embeddedConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).embeddedHtml(lang))
+  await initLens(embeddedConfig, lang, async () => data, async () => (await import('./render.ts')).embeddedHtml(lang))
   initFigures(lang)
 }

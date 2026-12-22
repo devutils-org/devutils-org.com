@@ -9,4 +9,4 @@ import { uxConfig } from './config.ts'
 
 export { START } from './config.ts'
 export const uxData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const uxHtml = (lang: Lang) => lensHtml(uxConfig(uxData(lang).nodes.length), uxData(lang), lang)
+export const uxHtml = (lang: Lang) => lensHtml(uxConfig, uxData(lang), lang)

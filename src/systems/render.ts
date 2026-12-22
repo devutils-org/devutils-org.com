@@ -9,4 +9,4 @@ import { systemsConfig } from './config.ts'
 
 export { START } from './config.ts'
 export const systemsData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as LensData
-export const systemsHtml = (lang: Lang) => lensHtml(systemsConfig(systemsData(lang).nodes.length), systemsData(lang), lang)
+export const systemsHtml = (lang: Lang) => lensHtml(systemsConfig, systemsData(lang), lang)

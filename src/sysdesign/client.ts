@@ -7,5 +7,5 @@ import { sysdesignConfig } from './config.ts'
 
 export async function initSysdesign(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(sysdesignConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).sysdesignHtml(lang))
+  await initLens(sysdesignConfig, lang, async () => data, async () => (await import('./render.ts')).sysdesignHtml(lang))
 }

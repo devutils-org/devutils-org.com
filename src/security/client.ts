@@ -7,5 +7,5 @@ import { securityConfig } from './config.ts'
 
 export async function initSecurity(lang: Lang) {
   const data = ((lang === 'fr' ? await import('./data.fr.json') : await import('./data.en.json')).default) as unknown as LensData
-  await initLens(securityConfig(data.nodes.length), lang, async () => data, async () => (await import('./render.ts')).securityHtml(lang))
+  await initLens(securityConfig, lang, async () => data, async () => (await import('./render.ts')).securityHtml(lang))
 }
