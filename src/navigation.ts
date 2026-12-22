@@ -46,9 +46,13 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
   const minishell = entry('blog-minishell', lang)
   const blogPanel = `${item(entry('blog', lang).href, t('All posts', 'Tous les articles'), t('Notes from building.', 'Carnet de développement.'))}${item(minishell.href, minishell.name, minishell.text)}`
 
-  // the whole stack first, then the fields from the lowest layers to the highest; security spans them all, so it opens them
-  const libraryViews: [string, string, string][] = [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-security', 'Security', 'Sécurité'], ['library-hardware', 'Hardware', 'Matériel'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-testing', 'Testing', 'Tests'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]
-  const libraryPanel = libraryViews.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')
+  // three columns: the whole stack, the documentation pages, then the maps of trades from the lowest layers to the highest
+  const librarySections: [string, string, [string, string, string][]][] = [
+    ['Overview', 'Vue d’ensemble', [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures']]],
+    ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-testing', 'Testing', 'Tests']]],
+    ['Maps of the trades', 'Cartes des métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]],
+  ]
+  const libraryPanel = `<div class="nav-sections">${librarySections.map(([en, french, views]) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) }).join('')}</div>`).join('')}</div>`
 
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`

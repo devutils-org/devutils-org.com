@@ -68,7 +68,7 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
 
   const map = cfg.zones.length ? html`<section class="sec-chapter" id="map" aria-labelledby="map-title">
     <div class="sec-head"><h2 id="map-title">${w.mapTitle}</h2><p>${w.mapIntro}</p></div>
-    <div class="hw-anatomy">${cfg.zones.map((z, i) => html`<div class="hw-zone${i === 0 ? ' hw-zone-0' : ''}${z.wide ? ' wide' : ''}">
+    <div class="hw-anatomy">${cfg.zones.map((z) => html`<div class="hw-zone${z.wide ? ' wide' : ''}">
       <h3>${pick(z.zone, lang)}</h3>
       <p>${pick(z.note, lang)}</p>
       <p class="hw-chips">${z.parts.filter(([id]) => byId.has(id)).map(([id, label]) => cardChip(id, label)).join('')}</p>
