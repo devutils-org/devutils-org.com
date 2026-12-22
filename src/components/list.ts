@@ -1,5 +1,5 @@
 // The anatomy pages of the components of a computer: one list read by the
-// Library menu, the band at the top of the Hardware page and the foot of each
+// Library menu, the foot of the Hardware page and the foot of each
 // anatomy page. Adding a component is one entry here plus its page.
 
 import type { Lang } from '../i18n.ts'
@@ -92,10 +92,10 @@ export const componentOf = (key: string) => {
 
 export const componentHref = (c: Component, lang: Lang) => `${root(lang)}/library/${c.url}/`
 
-// the band at the top of the Hardware page: one card per drawn component
+// the foot of the Hardware page: one card per drawn component
 export function componentsBand(lang: Lang) {
   const fr = lang === 'fr'
-  return `<section class="cmp-band" aria-labelledby="cmp-band-h"><div><h2 id="cmp-band-h">${fr ? 'Anatomies des composants' : 'Anatomy of the components'}</h2><p>${fr ? 'Chaque composant ouvert et dessiné niveau par niveau, du boîtier jusqu’au silicium.' : 'Each component opened up and drawn level by level, from the package down to the silicon.'}</p></div><ul>${COMPONENTS.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span><i>${fr ? '5 niveaux de zoom →' : '5 zoom levels →'}</i></a></li>`).join('')}</ul></section>`
+  return `<section class="cmp-foot" aria-labelledby="cmp-band-h"><h2 id="cmp-band-h">${fr ? 'Anatomies des composants' : 'Anatomy of the components'}</h2><p>${fr ? 'Chaque composant ouvert et dessiné niveau par niveau, du boîtier jusqu’au silicium.' : 'Each component opened up and drawn level by level, from the package down to the silicon.'}</p><ul>${COMPONENTS.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span><i>${fr ? '5 niveaux de zoom →' : '5 zoom levels →'}</i></a></li>`).join('')}</ul></section>`
 }
 
 // the trail above an anatomy page's title
