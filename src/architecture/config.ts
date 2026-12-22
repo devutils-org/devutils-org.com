@@ -58,7 +58,6 @@ export function architectureWords(lang: Lang): DocWords {
       t('A check made sure every link, every step and every link to the Testing page points to a card that exists; more agents translated the French into English.', 'Une vérification s’est assurée que chaque lien, chaque étape et chaque renvoi vers la page Tests pointent vers une fiche existante ; d’autres agents ont traduit le français en anglais.'),
     ],
     limits: t('Those checks are about structure, not facts. Books, authors, dates and code were not reviewed line by line by a person, and the code examples are short on purpose: they show an idea, not production code.', 'Ces vérifications portent sur la structure, pas sur les faits. Livres, auteurs, dates et code n’ont pas été relus ligne à ligne par une personne, et les exemples de code sont courts exprès : ils montrent une idée, pas du code de production.'),
-    appliedTo: t('to how code is structured inside an application', 'à la structure du code à l’intérieur d’une application'),
   }
 }
 

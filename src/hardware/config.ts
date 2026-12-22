@@ -53,7 +53,6 @@ export function hardwareWords(lang: Lang): DocWords & { t: (en: string, fr: stri
     avoid: '',
     code: '',
     xref: t('On other pages', 'Sur d’autres pages'),
-    appliedTo: t('to the hardware behind an ordinary request', 'au matériel qui se cache derrière une requête banale'),
     openAll: t('Open every card', 'Ouvrir toutes les fiches'),
     closeAll: t('Close every card', 'Fermer toutes les fiches'),
     takeaways: t('What to remember', 'Ce qu’il faut retenir'),

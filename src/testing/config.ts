@@ -59,7 +59,6 @@ export function testingWords(lang: Lang): DocWords {
       t('A check made sure every link, every step and every link to the Code architecture page points to a card that exists; more agents translated the French into English.', 'Une vérification s’est assurée que chaque lien, chaque étape et chaque renvoi vers la page Architecture du code pointent vers une fiche existante ; d’autres agents ont traduit le français en anglais.'),
     ],
     limits: t('Those checks are about structure, not facts. Tools, books, dates and code were not reviewed line by line by a person, and the code examples are short on purpose: they show an idea, not a full test suite.', 'Ces vérifications portent sur la structure, pas sur les faits. Outils, livres, dates et code n’ont pas été relus ligne à ligne par une personne, et les exemples de code sont courts exprès : ils montrent une idée, pas une suite de tests complète.'),
-    appliedTo: t('to software testing', 'aux tests logiciels'),
   }
 }
 

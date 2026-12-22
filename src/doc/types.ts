@@ -108,8 +108,6 @@ export interface DocWords {
   why: string
   how: string[]
   limits: string
-  // what this page applies the Security prompt to, for the pointer at the bottom
-  appliedTo: string
 }
 
 export interface DocConfig {
