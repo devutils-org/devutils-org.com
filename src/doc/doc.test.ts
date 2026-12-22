@@ -14,6 +14,8 @@ import { testingConfig } from '../testing/config.ts'
 import { testingData, testingHtml } from '../testing/render.ts'
 import { sysarchConfig } from '../sysarch/config.ts'
 import { sysarchData, sysarchHtml } from '../sysarch/render.ts'
+import { productConfig } from '../product/config.ts'
+import { productData, productHtml } from '../product/render.ts'
 import { cpuConfig } from '../cpu/config.ts'
 import { cpuData, cpuHtml } from '../cpu/render.ts'
 import { ramConfig } from '../ram/config.ts'
@@ -42,6 +44,7 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [architectureConfig, architectureData, architectureHtml],
   [testingConfig, testingData, testingHtml],
   [sysarchConfig, sysarchData, sysarchHtml],
+  [productConfig, productData, productHtml],
   [cpuConfig, cpuData, cpuHtml],
   [ramConfig, ramData, ramHtml],
   [ssdConfig, ssdData, ssdHtml],
@@ -126,7 +129,7 @@ test('every library page that shows a journey or cards loads the doc page styles
   const { aiHtml } = await import('../ai/render.ts')
   const renders: Record<string, (l: Lang) => Record<string, string>> = {
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
-    'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-ai': aiHtml,
+    'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-product-owner': productHtml, 'library-ai': aiHtml,
     'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
     'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml,
   }
