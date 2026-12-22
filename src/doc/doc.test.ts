@@ -71,3 +71,25 @@ for (const [cfg, data, render] of pages) {
     for (const lang of ['en', 'fr'] as const) assert.deepEqual(names[cfg.page][lang], Object.fromEntries(data(lang).cards.map((c) => [c.id, c.name])))
   })
 }
+
+test('every library page that shows a journey or cards loads the doc page styles', async () => {
+  const { pages: site } = await import('../pages.ts')
+  const { embeddedHtml } = await import('../embedded/render.ts')
+  const { infraHtml } = await import('../infra/render.ts')
+  const { securityHtml } = await import('../security/render.ts')
+  const { systemsHtml } = await import('../systems/render.ts')
+  const { sysdesignHtml } = await import('../sysdesign/render.ts')
+  const { uxHtml } = await import('../ux/render.ts')
+  const { aiHtml } = await import('../ai/render.ts')
+  const renders: Record<string, (l: Lang) => Record<string, string>> = {
+    'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
+    'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-ai': aiHtml,
+    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml,
+  }
+  for (const [key, render] of Object.entries(renders)) {
+    const main = Object.values(render('en')).join('')
+    if (!/class="hw-(steps|card)/.test(main)) continue
+    const page = site.find((p) => p.key === key)
+    assert.ok(page?.css?.includes('/src/doc/doc.css'), `${key} shows a journey or cards without /src/doc/doc.css`)
+  }
+})
