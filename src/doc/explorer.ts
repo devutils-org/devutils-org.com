@@ -1,5 +1,5 @@
 // A long section on one screen, on the model of the illustrated journey: its groups
-// among the links above, the group's items on the left, one item on the right, read in
+// in a menu above, one line however many they are, the group's items on the left, one item on the right, read in
 // up to four views. The markup is the plain section (src/doc/render.ts and
 // src/lens/render.ts): without this script everything follows down the page.
 
@@ -39,6 +39,8 @@ export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => 
   const last = groups.map((g) => items.find((i) => g.contains(i))!) // the item left open in each group
   let kept = items
   let current = items[0], view = views[0]?.[0] ?? ''
+
+  const picker = nav && groups.length > 1 ? groupPicker(nav) : null
 
   const entries = new Map<HTMLElement, HTMLAnchorElement>()
   if (s.link) for (const i of items) { const a = s.link(i); if (a) entries.set(i, a) }
@@ -91,11 +93,12 @@ export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => 
     entries.forEach((a, i) => { if (i === item) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current') })
     groups.forEach((g, i) => show(g, i === to))
     pills.forEach((a, i) => { if (i === to) a?.setAttribute('aria-current', 'true'); else a?.removeAttribute('aria-current') })
+    if (pills[to]) picker?.name(pills[to])
     moves.forEach((b) => b.setAttribute('aria-disabled', String(!kept[kept.indexOf(item) + Number(b.dataset.way)])))
     // the rows of links scroll sideways on a narrow screen, a long list down on a wide one
-    for (const a of [pills[to], entries.get(item)]) {
-      const box = a?.closest<HTMLElement>('nav, ol, ul')
-      if (a && box) box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - (box.clientHeight - a.offsetHeight) / 2, behavior: animate && !calm.matches ? 'smooth' : 'auto' })
+    const a = entries.get(item), box = a?.closest<HTMLElement>('nav, ol, ul')
+    if (a && box) {
+      box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - (box.clientHeight - a.offsetHeight) / 2, behavior: animate && !calm.matches ? 'smooth' : 'auto' })
     }
     if (animate && to !== from && !calm.matches) groups[to].animate([{ opacity: 0, transform: `translateX(${to > from ? 72 : -72}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' })
   }
@@ -114,10 +117,10 @@ export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => 
     if (inner && item.contains(inner)) view = inner.dataset.v!
     select(item, animate)
   }
-  const anchor = nav ?? groups[0]
+  const anchor = picker?.box ?? nav
   function reveal(target: { el: HTMLElement; item: HTMLElement }, always = false) {
     const inside = target.el !== target.item && target.item.contains(target.el)
-    const el = inside ? target.el : nav ?? groups[groupOf(target.item)] ?? anchor
+    const el = inside ? target.el : anchor ?? groups[groupOf(target.item)]
     const top = el.getBoundingClientRect().top
     if (always || top < 72 || top > innerHeight * .4) el.scrollIntoView({ block: 'start', behavior: always || calm.matches ? 'instant' : 'smooth' })
   }
@@ -162,6 +165,41 @@ export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => 
     if (kept.length) select(kept.includes(current) ? current : kept[0], false)
     return kept.length > 0
   }
+}
+
+// the links to the groups, folded into a menu that says which one is on show
+function groupPicker(nav: HTMLElement) {
+  const box = document.createElement('div'), button = document.createElement('button')
+  box.className = 'xp-pick'
+  button.type = 'button'
+  nav.id ||= `${nav.className.split(' ')[0]}-menu`
+  button.setAttribute('aria-controls', nav.id)
+  nav.before(box)
+  box.append(button, nav)
+  const links = () => [...nav.querySelectorAll<HTMLAnchorElement>('a:not([hidden])')]
+  const toggle = (on: boolean) => {
+    button.setAttribute('aria-expanded', String(on))
+    box.classList.toggle('open', on)
+    const a = on && nav.querySelector<HTMLElement>('[aria-current]')
+    if (a) nav.scrollTop = a.offsetTop - (nav.clientHeight - a.offsetHeight) / 2
+  }
+  toggle(false)
+  const isOpen = () => box.classList.contains('open')
+  button.addEventListener('click', () => toggle(!isOpen()))
+  nav.addEventListener('click', (e) => { if ((e.target as Element).closest('a') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { toggle(false); button.focus({ preventScroll: true }) } })
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) { toggle(false); button.focus() }
+    const way = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+    if (!way) return
+    e.preventDefault()
+    const was = isOpen(), list = links(), i = list.indexOf(document.activeElement as HTMLAnchorElement)
+    if (!was) toggle(true)
+    const to = i < 0 ? list.find((a) => a.hasAttribute('aria-current')) ?? list[0] : list[(i + way + list.length) % list.length]
+    to?.focus()
+  })
+  box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget as Node)) toggle(false) })
+  document.addEventListener('pointerdown', (e) => { if (isOpen() && !box.contains(e.target as Node)) toggle(false) })
+  return { box, name: (a: HTMLAnchorElement) => { button.innerHTML = a.innerHTML; button.style.cssText = a.style.cssText; button.setAttribute('aria-label', `${nav.getAttribute('aria-label')}: ${a.textContent!.trim()}`) } }
 }
 
 const all = (root: HTMLElement, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)]

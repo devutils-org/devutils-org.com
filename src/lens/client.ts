@@ -609,21 +609,7 @@ class LensView {
     this.world = sv('g', {}, this.svg)
     this.edgeLayer = sv('g', {}, this.world); this.nodeLayer = sv('g', {}, this.world); this.hubLayer = sv('g', {}, this.world)
 
-    // grouping, kinds of node, search, focus
-    this.modeBox = el('div', { class: 'filters', role: 'group', 'aria-label': this.t('Group by', 'Regrouper par') }, bar)
-    for (const [m, label] of [['layer', this.t('By layer', 'Par couche')], ['spec', this.tr(this.cfg.byBranch ?? ['By specialty', 'Par spécialité'])]] as const) {
-      el('button', { type: 'button', class: 'chip', 'data-m': m, 'aria-pressed': String(m === 'layer'), style: '--lc:var(--fg)' }, this.modeBox, label)
-        .addEventListener('click', () => { if (this.mode !== m) this.setMode(m) })
-    }
-    this.typeBox = el('div', { class: 'filters', role: 'group', 'aria-label': this.t('Kinds shown', 'Types affichés') }, bar)
-    for (const t of this.TYPES) {
-      const b = el('button', { type: 'button', class: 'chip', 'data-t': t, 'aria-pressed': 'true', style: `--lc:${this.COLOR[t]}` }, this.typeBox)
-      el('i', { 'aria-hidden': 'true' }, b); b.append(this.typeName(t, true))
-      b.addEventListener('click', () => {
-        if (this.typesOn.has(t)) { if (this.typesOn.size > 1) this.typesOn.delete(t) } else this.typesOn.add(t)
-        this.syncTypes(); this.build()
-      })
-    }
+    // search, focus and grouping on one row, then the kinds of node: the drawing's legend
     const row = el('div', { class: 'km-row' }, bar)
     const box = el('div', { class: 'km-search' }, row)
     const label = el('label', { class: 'search-box' }, box)
@@ -631,6 +617,20 @@ class LensView {
     const q = el('input', { type: 'search', id: 'km-q', placeholder: this.cfg.words(this.fr ? 'fr' : 'en').search, autocomplete: 'off', spellcheck: 'false' }, label)
     const hits = el('ul', { class: 'km-hits' }, box)
     this.focusSel = el('select', { id: 'km-focus', class: 'km-sel', 'aria-label': this.t('Isolate', 'Isoler') }, row)
+    this.modeBox = el('div', { class: 'km-mode', role: 'group', 'aria-label': this.t('Group by', 'Regrouper par') }, row)
+    for (const [m, label] of [['layer', this.t('By layer', 'Par couche')], ['spec', this.tr(this.cfg.byBranch ?? ['By specialty', 'Par spécialité'])]] as const) {
+      el('button', { type: 'button', 'data-m': m, 'aria-pressed': String(m === 'layer') }, this.modeBox, label)
+        .addEventListener('click', () => { if (this.mode !== m) this.setMode(m) })
+    }
+    this.typeBox = el('div', { class: 'km-kinds', role: 'group', 'aria-label': this.t('Kinds shown', 'Types affichés') }, bar)
+    for (const t of this.TYPES) {
+      const b = el('button', { type: 'button', 'data-t': t, 'aria-pressed': 'true', style: `--lc:${this.COLOR[t]}` }, this.typeBox)
+      el('i', { 'aria-hidden': 'true' }, b); b.append(this.typeName(t, true))
+      b.addEventListener('click', () => {
+        if (this.typesOn.has(t)) { if (this.typesOn.size > 1) this.typesOn.delete(t) } else this.typesOn.add(t)
+        this.syncTypes(); this.build()
+      })
+    }
     this.focusSel.addEventListener('change', () => this.setMode(this.mode, this.focusSel.value))
     q.addEventListener('input', () => {
       hits.textContent = ''

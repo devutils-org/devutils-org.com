@@ -7,11 +7,29 @@
 .xp-group { --hue: var(--fc, #82e9ff); }
 .xp [hidden] { min-height: 0; margin: 0; padding: 0; border: 0; }
 .xp [hidden=""] { display: none !important; }
-.xp .hw-fams, .xp .hw-phases { position: relative; gap: 6px; margin-bottom: 14px; padding: 2px; scroll-margin-top: 88px; }
-.xp .hw-fams a { gap: 7px; padding: 6px 10px; font-size: 13px; }
-.xp :is(.hw-fams, .hw-phases) a { transition: border-color .2s, background-color .2s, color .2s; }
-.xp :is(.hw-fams, .hw-phases) a[aria-current] { border-color: #ffffff3d; background: #ffffff14; color: var(--fg); }
-.xp .hw-phases a[aria-current] b { background: #82e9ff; color: #06131a; }
+/* the groups: a menu over the list, one line however many they are */
+.xp-tools { display: flex; gap: 12px 18px; }
+.xp-pick { position: relative; z-index: 6; width: 300px; max-width: 100%; margin-bottom: 12px; scroll-margin-top: 88px; }
+.xp-tools > * { margin-bottom: 12px; }
+.xp-pick > button, .xp-pick > nav a { display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--text); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.35; text-align: left; cursor: pointer; }
+.xp-pick > button { height: 44px; padding: 0 14px; border-color: var(--line-strong); border-radius: var(--radius-control); background: var(--raise); color: var(--fg); transition: border-color .15s; }
+.xp-pick > button:hover, .xp-pick.open > button { border-color: #ffffff4d; }
+.xp-pick > button::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 3px 0 auto; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.stack-page .xp-pick > button:focus-visible { outline-offset: -2px; border-radius: var(--radius-control); }
+.xp-pick.open > button::after { margin-top: 4px; transform: rotate(225deg); }
+.xp-pick > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xp-pick > button small { display: none; }
+.xp-pick :is(b, i) { flex: none; }
+.xp-pick b { min-width: 1em; background: none; color: var(--muted); font: 12px var(--mono); }
+.xp-pick i { width: 8px; height: 8px; border-radius: 2px; background: var(--fc, var(--lc)); }
+.xp .xp-pick > nav { position: absolute; top: calc(100% + 6px); left: 0; display: none; width: max-content; min-width: 100%; max-width: min(440px, calc(100vw - 48px)); max-height: min(440px, 60vh); margin: 0; padding: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff2e transparent; border: 1px solid var(--line-strong); border-radius: 14px; background: #0d0e14; box-shadow: 0 24px 60px #000c; }
+.xp .xp-pick.open > nav { display: block; }
+.xp-pick > nav a { padding: 8px 12px; font-size: 14.5px; }
+.xp-pick > nav a small { margin-left: auto; padding-left: 18px; color: var(--muted); font: 11.5px var(--mono); white-space: nowrap; }
+.xp-pick > nav a:hover { background: #ffffff0a; color: var(--fg); }
+.xp-pick > nav a[aria-current] { background: #ffffff14; color: var(--fg); }
+/* the menu's place, held until the script folds the links into it */
+@media (scripting: enabled) { :is(#journey:not(.xp, :has(.hwf)) .hw-phases, #catalog:not(.xp) .hw-fams, .reading:not(.xp) .jump) { visibility: hidden; flex-wrap: nowrap; overflow: hidden; width: 300px; max-width: 100%; height: 44px; margin: 0 0 12px; } }
 .xp-group { margin: 0; scroll-margin-top: 88px; }
 /* the lit link above already says it */
 .xp-group > :is(h2, h3) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -98,9 +116,8 @@
 .xp .layer .to-security { margin-block: 16px 0; }
 .xp :is(.sp-card .pitch, .sp-grid .wide p) { max-width: 76ch; }
 
-.xp .jump { position: relative; margin-bottom: 14px; scroll-margin-top: 88px; }
-.xp .jump a[aria-current] { border-color: #ffffff3d; background: #ffffff14; color: var(--fg); }
-.xp-empty :is(.xp-group, .jump) { display: none !important; }
+.xp-empty .xp-group { display: none !important; }
+.xp-empty .xp-pick { visibility: hidden; }
 .xp :is(.event, .figure) { padding: 20px 24px 22px; }
 .xp :is(.event, .figure) h3 { padding-right: 92px; margin-bottom: 8px; font-size: 24px; letter-spacing: -.02em; }
 .xp .year { padding: 0 92px 4px 0; text-align: left; }
@@ -128,13 +145,16 @@
   .sp-cards > .xp-list a { padding-block: 6px; font-size: 14px; }
 }
 @media (max-width: 1099px) {
-  .xp :is(.hw-fams, .hw-phases, .jump), .xp-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .xp :is(.hw-fams, .hw-phases, .jump) a { flex: none; }
+  .xp-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .xp-list { display: flex; gap: 6px; margin: 10px 0 12px; }
   .xp-list a { flex: none; border-color: var(--line-strong); font-size: 14px; }
 }
 @media (pointer: coarse) { .xp-bar button { height: 40px; } .xp-move button { min-width: 42px; } .xp-list a { padding-block: 10px; } }
 @media (max-width: 700px) {
+  .xp-tools { display: block; }
+  .xp-tools .finder :is(label, .km-sel) { width: 100%; max-width: none; }
+  .xp-pick { width: 100%; }
+  .xp-pick > nav a { padding-block: 11px; }
   .xp .sp-card > h3 { padding: 16px 16px 0; }
   .xp .sp-card > :not(h3, .xp-bar, [hidden]) { margin-inline: 16px; }
   .xp :is(.qz-q, .event, .figure) { padding: 16px 16px 18px; }

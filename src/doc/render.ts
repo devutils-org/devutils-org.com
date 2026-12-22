@@ -31,7 +31,7 @@ export const codeBlock = (c: Code, x: (s: string) => string) => html`<figure cla
 export function journeySection(j: Journey, title: string, chipsLabel: string, takeaways: string, toChip: (id: string) => string, lang: Lang, page: string) {
   return html`<section class="sec-chapter" id="journey" aria-labelledby="journey-title">
     <div class="sec-head"><h2 id="journey-title">${title}</h2><p>${expand(j.scenario, lang, page)}</p></div>
-    <nav class="hw-phases" aria-label="${title}">${j.phases.map((p, i) => `<a href="#phase-${p.id}"><b>${i + 1}</b>${esc(p.name)}</a>`).join('')}</nav>
+    <nav class="hw-phases" aria-label="${title}">${j.phases.map((p, i) => `<a href="#phase-${p.id}"><b>${i + 1}</b><span>${esc(p.name)}</span></a>`).join('')}</nav>
     ${j.phases.map((p, i) => {
       const steps = j.steps.filter((s) => s.phase === p.id)
       if (!steps.length) return ''
@@ -87,7 +87,7 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
 
   const catalog = html`<section class="sec-chapter" id="catalog" aria-labelledby="catalog-title">
     <div class="sec-head"><h2 id="catalog-title">${w.catalogTitle}</h2><p>${w.catalogIntro}</p></div>
-    <nav class="hw-fams" aria-label="${w.catalogTitle}">${cfg.families.map((f) => `<a href="#fam-${f.id}" style="--fc:${f.color}"><i aria-hidden="true"></i>${pick(f.name, lang)}</a>`).join('')}</nav>
+    <nav class="hw-fams" aria-label="${w.catalogTitle}">${cfg.families.map((f) => `<a href="#fam-${f.id}" style="--fc:${f.color}"><i aria-hidden="true"></i><span>${pick(f.name, lang)}</span></a>`).join('')}</nav>
     ${cfg.families.map((f) => {
       const cards = d.cards.filter((c) => c.family === f.id)
       return cards.length ? html`<div class="hw-family" id="fam-${f.id}" style="--fc:${f.color}">

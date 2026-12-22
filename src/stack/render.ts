@@ -141,8 +141,8 @@ function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
   const groups = periods.map((p, i) => ({ p, id: `period-${i + 1}`, list: events.filter((e) => e.year >= p.from && e.year <= p.to) })).filter((g) => g.list.length)
   const span = (p: (typeof periods)[number]) => Number.isFinite(p.from) ? `${p.from}–${Number.isFinite(p.to) ? p.to : ''}` : `${w.t('until', 'jusqu’à')} ${p.to + 1}`
   return html`<div class="reading">
-    ${filters(lang, w, new Set(events.map((e) => e.layer)))}
-    <nav class="jump" aria-label="${w.t('Periods', 'Périodes')}">${groups.map(({ p, id }) => `<a href="#${id}">${tx(p.name, lang)} <small>${span(p)}</small></a>`).join('')}</nav>
+    <div class="xp-tools"><nav class="jump" aria-label="${w.t('Periods', 'Périodes')}">${groups.map(({ p, id }) => `<a href="#${id}"><span>${tx(p.name, lang)}</span> <small>${span(p)}</small></a>`).join('')}</nav>
+    ${filters(lang, w, new Set(events.map((e) => e.layer)))}</div>
     ${groups.map(({ p, id, list }) => html`<section class="period" id="${id}">
       <h2>${tx(p.name, lang)} <small>${span(p)}</small></h2>
       <ol class="timeline">${list.map((e) => eventItem(e, lang, w)).join('')}</ol>
@@ -167,10 +167,10 @@ function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
 function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
   const groups = allLayers.map((l) => ({ l, list: figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year) })).filter((g) => g.list.length)
   return html`<div class="reading">
+    <div class="xp-tools"><nav class="jump" aria-label="${w.layers}">${groups.map(({ l }) => `<a href="#layer-${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i><span>${tx(l.name, lang)}</span></a>`).join('')}</nav>
     <div class="finder">
       <label class="search-box"><span class="sr">${w.search}</span>${icon('search')}<input type="search" id="figure-search" placeholder="${w.search}" autocomplete="off" spellcheck="false" /></label>
-    </div>
-    <nav class="jump" aria-label="${w.layers}">${groups.map(({ l }) => `<a href="#layer-${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i>${tx(l.name, lang)}</a>`).join('')}</nav>
+    </div></div>
     <p class="none" id="figure-none" role="status" hidden>${w.none}</p>
     ${groups.map(({ l, list }) => html`<section class="figure-group" id="layer-${l.id}" style="--lc:${colorOf(l.id)}">
       <h2>${indexOf(l.id) ? `<span class="num">${indexOf(l.id)}</span>` : ''}${tx(l.name, lang)}</h2>
