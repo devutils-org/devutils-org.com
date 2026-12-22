@@ -1,0 +1,2861 @@
+{
+ "cards": [
+  {
+   "id": "monitor",
+   "family": "monitor",
+   "name": "Moniteur",
+   "line": "L'appareil complet posé sur le bureau : une dalle, sa lumière, une carte électronique, une coque et un pied.",
+   "what": [
+    "Un moniteur est un empilement plat. De l'avant vers l'arrière : un cadre mince, la dalle de verre, les films et la plaque lumineuse, une tôle qui tient le tout, la carte électronique vissée dessus, puis la coque en plastique. La dalle et sa lumière arrivent de leur fabricant en un seul bloc fermé, le module LCD. La marque du moniteur y ajoute l'électronique, la coque, le pied et les réglages.",
+    "C'est pourquoi des écrans de marques différentes se ressemblent tant à l'image : ils utilisent souvent le même module, acheté à un petit nombre de fabricants. Ce qui les distingue vient de la carte et de son logiciel : réglage des couleurs, de l'overdrive, plage de fréquences, prises disponibles.",
+    "L'alimentation est soit un bloc extérieur qui donne environ 19 ou 20 V, soit une carte intégrée reliée au secteur. Un écran de 27 pouces consomme une trentaine de watts en usage courant, dont une grosse part pour la lumière."
+   ],
+   "focus": "C'est lui qui reçoit notre pixel sous la forme de trois nombres et qui le rend en lumière, quelques millisecondes plus tard.",
+   "avoid": "Deux exemplaires du même modèle peuvent différer : fuites de lumière sur les bords, teinte un peu inégale, pixel bloqué. La fréquence maximale annoncée suppose la bonne prise, le bon câble et le bon réglage dans le système.",
+   "inside": [
+    "Module LCD : dalle, films et lumière",
+    "Tôle de support",
+    "Carte principale et ses prises",
+    "Alimentation, intégrée ou en bloc extérieur",
+    "Coque, boutons ou manette du menu",
+    "Pied et fixation VESA de 100 × 100 mm"
+   ],
+   "numbers": [
+    {
+     "k": "Consommation, 27 pouces en usage courant",
+     "v": "≈ 20 à 40 W"
+    },
+    {
+     "k": "Masse sans le pied",
+     "v": "≈ 4 à 5 kg"
+    },
+    {
+     "k": "Luminosité du blanc",
+     "v": "≈ 300 à 400 cd/m²"
+    },
+    {
+     "k": "En veille",
+     "v": "< 0,5 W"
+    }
+   ],
+   "links": [
+    "main-board",
+    "lcd-panel",
+    "led-bar",
+    "dp-cable",
+    "oled"
+   ],
+   "xref": [
+    "hardware:display",
+    "hardware/gpu:display-outputs"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "LG 27GP850-B : IPS, 2 560 × 1 440",
+    "AOC Q27G4X : IPS, 2 560 × 1 440, 180 Hz",
+    "Dell G2724D : IPS, 2 560 × 1 440, 165 Hz",
+    "Gigabyte M27Q : IPS, 2 560 × 1 440"
+   ],
+   "myth": "« La marque du moniteur fabrique la dalle » → le plus souvent non. LG Display, AUO, BOE, Innolux ou Samsung Display fabriquent les dalles ; les marques assemblent et règlent.",
+   "further": [
+    "RTINGS, méthodes de test des moniteurs",
+    "Fiche technique de module « LM270QQ2 », LG Display"
+   ]
+  },
+  {
+   "id": "main-board",
+   "family": "monitor",
+   "name": "Carte principale",
+   "line": "La carte électronique de l'écran : elle porte les prises, la puce qui traite l'image et les convertisseurs de tension.",
+   "what": [
+    "Cette carte est petite, une quinzaine de centimètres de long, vissée sur la tôle derrière la dalle. Un bord porte les prises DisplayPort et HDMI, l'USB et l'arrivée du courant. De là partent quatre paires de pistes très courtes vers la plus grosse puce, le scaler. À côté se trouvent sa mémoire et une petite flash qui garde son programme et les réglages de l'utilisateur.",
+    "Une autre zone s'occupe de l'énergie : des bobines, des condensateurs et des transistors abaissent la tension d'entrée pour les puces et l'élèvent pour les LED. Trois câbles repartent de la carte : un vers l'électronique de la dalle, plat et large, un vers la réglette de LED, un vers les boutons ou la manette du menu.",
+    "Selon les modèles, le contrôleur de timing est sur cette carte ou, plus souvent, sur la bande de circuit imprimé fixée au bord de la dalle. Certains écrans séparent aussi l'alimentation sur une seconde carte."
+   ],
+   "focus": "Notre pixel y entre par la prise DisplayPort et en ressort par le câble de la dalle, à quelques centimètres de là, moins d'une image plus tard.",
+   "avoid": "Une panne d'écran vient souvent d'ici : condensateur usé, convertisseur des LED en défaut. L'image existe encore, mais sans lumière on ne la voit qu'en éclairant la dalle de biais.",
+   "inside": [
+    "Prises DisplayPort, HDMI et USB",
+    "Scaler et sa mémoire",
+    "Flash du programme et des réglages",
+    "Convertisseurs de tension",
+    "Pilote des LED",
+    "Connecteurs vers la dalle, les LED et les boutons"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 10 à 20 cm de long"
+    },
+    {
+     "k": "Tension d'entrée",
+     "v": "≈ 12 à 20 V"
+    },
+    {
+     "k": "Tensions fabriquées",
+     "v": "≈ 1 V pour les puces, jusqu'à ≈ 60 V pour les LED"
+    }
+   ],
+   "links": [
+    "scaler",
+    "dp-cable",
+    "panel-bias",
+    "backlight-driver",
+    "timing-controller"
+   ],
+   "xref": [
+    "hardware/motherboard:pcb-layers",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Carte à scaler MediaTek ou Realtek dans les écrans de jeu",
+    "Cartes pilotes génériques, vendues pour réemployer une dalle d'ordinateur portable",
+    "Module G-SYNC de NVIDIA : une carte à FPGA, dans les écrans de 2013 à 2024"
+   ],
+   "further": [
+    "iFixit, démontages de moniteurs",
+    "NVIDIA et MediaTek, annonce de l'intégration de G-SYNC dans les scalers (2024)"
+   ]
+  },
+  {
+   "id": "lcd-panel",
+   "family": "monitor",
+   "name": "Dalle LCD",
+   "line": "Les deux feuilles de verre qui forment l'image : des millions de volets microscopiques qui laissent passer plus ou moins de lumière.",
+   "what": [
+    "Une dalle, ce sont deux verres d'environ un demi-millimètre, collés par leur pourtour, avec quelques microns de cristal liquide entre les deux. Le verre du fond porte les fils, les transistors et les électrodes. Celui de devant porte les filtres de couleur. Un film polariseur est collé sur chaque face extérieure.",
+    "La nôtre compte 2 560 pixels sur 1 440. Chaque pixel est divisé en trois sous-pixels : cela fait 7 680 colonnes, 1 440 lignes et 11 059 200 volets, chacun avec son transistor. Avec des pixels de 0,233 mm, la densité atteint 109 pixels par pouce, un compromis courant pour un écran regardé à une soixantaine de centimètres.",
+    "On ne fabrique pas une dalle à la fois : on traite de très grandes feuilles de verre, de plusieurs mètres carrés, qu'on découpe ensuite. Une usine dite de génération 8.5 part de feuilles de 2,2 × 2,5 m, qui donnent chacune une vingtaine de dalles de 27 pouces."
+   ],
+   "focus": "Notre pixel y a une adresse fixe : colonne 1 760, ligne 540, soit 41 cm depuis le bord gauche et 12,6 cm depuis le haut.",
+   "avoid": "Tout défaut est définitif : un transistor raté donne un pixel toujours noir ou toujours allumé. Le verre est mince et casse sous une pression ponctuelle. Appuyer sur la dalle déforme aussi l'épaisseur du liquide, d'où les taches passagères.",
+   "inside": [
+    "Verre arrière avec transistors et électrodes",
+    "Cristal liquide",
+    "Verre avant avec filtres de couleur",
+    "Deux polariseurs croisés",
+    "Joint de colle sur le pourtour",
+    "Rubans de puces au bord"
+   ],
+   "numbers": [
+    {
+     "k": "Surface active, 27 pouces en 16:9",
+     "v": "≈ 597 × 336 mm"
+    },
+    {
+     "k": "Pixels",
+     "v": "3 686 400, soit 11 059 200 sous-pixels"
+    },
+    {
+     "k": "Taille d'un pixel",
+     "v": "0,233 mm (109 par pouce)"
+    },
+    {
+     "k": "Épaisseur des deux verres",
+     "v": "≈ 1 mm"
+    }
+   ],
+   "links": [
+    "tft-glass",
+    "liquid-crystal",
+    "sub-pixel",
+    "chip-on-film",
+    "lcd-modes",
+    "monitor"
+   ],
+   "xref": [
+    "hardware:display"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "LG Display : IPS et sa variante Nano IPS",
+    "AUO : AHVA, une variante d'IPS",
+    "BOE : ADS, une autre variante",
+    "Samsung Display et TCL CSOT : dalles VA et IPS"
+   ],
+   "myth": "« Plus il y a de pixels, plus l'image est belle » → passé une certaine densité, l'œil ne sépare plus les pixels. À 60 cm, la limite se situe vers 150 pixels par pouce pour une vue normale.",
+   "further": [
+    "Fiche technique « LM270WQ1 », LG Display",
+    "Ernst Lueder, « Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "led-bar",
+   "family": "backlight",
+   "name": "Réglette de LED",
+   "line": "Une rangée de petites diodes blanches, au bord de la dalle, qui fournit toute la lumière de l'écran.",
+   "what": [
+    "La source de lumière est une bande de circuit étroite, posée le long d'un bord, avec quelques dizaines de LED de quelques millimètres. Chacune envoie sa lumière dans la tranche de la plaque voisine. La bande est collée sur un profilé de métal, car les LED perdent en chaleur une bonne part de l'énergie reçue et vieillissent plus vite quand elles chauffent.",
+    "Une LED blanche n'émet pas du blanc d'elle-même. La puce, en nitrure de gallium, produit du bleu vers 450 nm. Une résine chargée de poudres luminescentes, posée dessus, en absorbe une partie et la réémet en vert et en rouge. Le mélange paraît blanc. La finesse des pics vert et rouge décide des couleurs que l'écran saura montrer.",
+    "Les LED sont montées en série, par chaînes d'une dizaine ou d'une vingtaine, pour que le même courant les traverse toutes. Une dalle LG de 27 pouces décrite publiquement en aligne 76, en quatre chaînes de 19."
+   ],
+   "focus": "Une petite part du rouge que l'on verra dans notre pixel part d'ici, sous forme de bleu converti. La réglette ne sait rien de l'image : elle éclaire autant un pixel noir qu'un pixel blanc.",
+   "avoid": "La luminosité baisse avec les années : les fabricants donnent une durée de 30 000 heures ou plus avant d'en perdre la moitié. Si une LED d'une chaîne lâche, toute la chaîne peut s'éteindre et laisser une zone sombre.",
+   "inside": [
+    "Puces bleues en nitrure de gallium",
+    "Résine et luminophores vert et rouge",
+    "Bande de circuit imprimé",
+    "Profilé métallique qui évacue la chaleur",
+    "Connecteur vers le pilote"
+   ],
+   "numbers": [
+    {
+     "k": "Nombre de LED, éclairage par le bord",
+     "v": "≈ 50 à 80 pour 27 pouces"
+    },
+    {
+     "k": "Tension d'une LED blanche",
+     "v": "≈ 3 V"
+    },
+    {
+     "k": "Puissance totale",
+     "v": "≈ 15 à 35 W au maximum"
+    },
+    {
+     "k": "Durée avant moitié de lumière",
+     "v": "≥ 30 000 h"
+    }
+   ],
+   "links": [
+    "light-guide",
+    "backlight-driver",
+    "colour-gamut",
+    "local-dimming",
+    "light-budget"
+   ],
+   "xref": [
+    "hardware/nic:laser"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Module LG LM270QQ2 : 76 LED, 58 V par chaîne, ≈ 34 W pour 540 cd/m²",
+    "Luminophore rouge au fluorure, dans les écrans à couleurs étendues",
+    "Tubes fluorescents : la source des écrans jusque vers 2010"
+   ],
+   "myth": "« Un écran LED est différent d'un écran LCD » → c'est un LCD éclairé par des LED. Seul le rétroéclairage a changé.",
+   "further": [
+    "Fiche technique « LM270QQ2 », LG Display",
+    "Académie royale des sciences de Suède, prix Nobel de physique 2014, la LED bleue"
+   ]
+  },
+  {
+   "id": "light-guide",
+   "family": "backlight",
+   "name": "Guide de lumière et réflecteur",
+   "line": "Une plaque transparente qui transforme une ligne de LED en une grande surface qui brille partout pareil.",
+   "what": [
+    "Le guide est une plaque d'acrylique ou de verre de quelques millimètres, aussi grande que l'écran. La lumière entre par la tranche. Quand un rayon frappe une face sous un angle rasant, il est renvoyé en totalité vers l'intérieur, comme dans une fibre optique. Sans rien d'autre, il traverserait la plaque d'un bout à l'autre sans en sortir.",
+    "Pour l'extraire, on imprime ou on grave au dos des milliers de petits points. Un rayon qui en touche un est dévié et peut sortir. Près des LED, où la lumière abonde, les points sont rares et petits ; à l'opposé, ils sont plus gros et serrés. Ce motif est calculé pour chaque modèle.",
+    "Derrière la plaque, une feuille blanche ou à couches minces renvoie vers l'avant ce qui s'échappe du mauvais côté. Elle sert aussi une seconde fois : toute lumière refusée par les films du dessus revient ici et repart."
+   ],
+   "focus": "Il amène sous notre pixel, à une vingtaine de centimètres des LED, à peu près autant de lumière que partout ailleurs.",
+   "avoid": "L'uniformité n'est jamais parfaite : les coins et le bord des LED peuvent paraître plus clairs sur une image noire. Et la plaque éclaire tout l'écran d'un coup, ce qui empêche d'éteindre une petite zone.",
+   "inside": [
+    "Plaque d'acrylique ou de verre",
+    "Tranche polie face aux LED",
+    "Motif de points au dos",
+    "Feuille réfléchissante",
+    "Cales qui laissent la plaque se dilater"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur du guide",
+     "v": "≈ 2 à 4 mm"
+    },
+    {
+     "k": "Angle de réflexion totale dans l'acrylique",
+     "v": "≈ 42°"
+    },
+    {
+     "k": "Part renvoyée par le réflecteur",
+     "v": "≈ 95 à 98 %"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "optical-films",
+    "light-budget",
+    "local-dimming"
+   ],
+   "xref": [
+    "hardware/nic:fiber"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "3M ESR : film réfléchissant à couches minces",
+    "Corning Iris Glass : guide de lumière en verre",
+    "Ordinateurs portables : le même principe, avec un guide de moins d'un millimètre"
+   ],
+   "further": [
+    "Karl Käläntär, travaux sur les guides de lumière, Society for Information Display",
+    "Eugene Hecht, « Optics », chapitre sur la réflexion totale"
+   ]
+  },
+  {
+   "id": "optical-films",
+   "family": "backlight",
+   "name": "Diffuseur et films à prismes",
+   "line": "Des feuilles de plastique qui mélangent la lumière, puis la redressent vers la personne assise en face.",
+   "what": [
+    "Entre la plaque lumineuse et la dalle s'empilent plusieurs feuilles minces, posées sans colle. La première est un diffuseur : des billes ou des reliefs minuscules dévient la lumière au hasard. Les points du guide disparaissent et la surface devient un blanc uni.",
+    "Mais cette lumière part dans toutes les directions, y compris vers le plafond. Le film suivant est couvert de prismes parallèles, larges de quelques dizaines de microns, avec un sommet à 90°. Un rayon oblique y est redressé vers l'avant. Un rayon qui arrive déjà tout droit est au contraire renvoyé vers le bas : il rebondit, change d'angle et retente sa chance. Deux films croisés à angle droit resserrent la lumière dans les deux sens.",
+    "Le résultat n'est pas plus de lumière, mais de la lumière mieux dirigée. L'écran paraît plus clair de face pour la même énergie."
+   ],
+   "focus": "Sans ces feuilles, notre pixel serait vu devant un fond tacheté et plus sombre. Grâce à elles, la lumière arrive dessous à peu près perpendiculaire à la dalle.",
+   "avoid": "Ce qui est gagné de face est perdu de côté : la luminosité baisse quand on se décale. Un prisme trop régulier devant une grille de pixels peut aussi créer des bandes, un moiré, que les fabricants évitent en inclinant légèrement le motif.",
+   "inside": [
+    "Diffuseur à billes ou à relief",
+    "Film à prismes horizontal",
+    "Film à prismes vertical",
+    "Parfois un second diffuseur de protection",
+    "Languettes qui calent les feuilles"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur d'un film",
+     "v": "≈ 0,1 à 0,3 mm"
+    },
+    {
+     "k": "Écart entre deux prismes",
+     "v": "≈ 24 à 50 µm"
+    },
+    {
+     "k": "Gain de face d'un film à prismes",
+     "v": "≈ × 1,5 dans l'axe"
+    }
+   ],
+   "links": [
+    "light-guide",
+    "reflective-polarizer",
+    "light-budget",
+    "lcd-panel"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "3M BEF, le film à prismes le plus connu",
+    "Films composites : prismes et diffuseur collés en une seule feuille",
+    "Feuille à boîtes quantiques, ajoutée ici dans certains écrans à couleurs étendues"
+   ],
+   "further": [
+    "3M, documentation « Vikuiti » sur les films d'affichage",
+    "Jiun-Haw Lee et al., « Introduction to Flat Panel Displays », Wiley"
+   ]
+  },
+  {
+   "id": "reflective-polarizer",
+   "family": "backlight",
+   "name": "Polariseur réfléchissant",
+   "line": "Un film qui renvoie vers le fond la lumière que la dalle aurait absorbée, pour lui donner une seconde chance.",
+   "what": [
+    "Le polariseur de la dalle n'accepte que les ondes qui vibrent dans une direction. Une lumière ordinaire vibre dans toutes : il en absorberait la moitié, transformée en chaleur. Le polariseur réfléchissant se place juste avant et fait le même tri, mais sans absorber : il transmet la bonne direction et réfléchit l'autre.",
+    "C'est un empilement de plusieurs centaines de couches de plastique, de deux sortes, étirées ensemble. Après étirage, les deux plastiques ont le même indice optique dans une direction et des indices différents dans l'autre. Dans la première, la lumière ne voit aucune frontière et passe. Dans la seconde, chaque interface en renvoie un peu, et toutes ces réflexions s'ajoutent.",
+    "La lumière refusée redescend, traverse les films, rebondit sur le réflecteur et perd en route sa direction de vibration. Quand elle remonte, une partie a la bonne. Le cycle se répète plusieurs fois."
+   ],
+   "focus": "Une partie de la lumière qui traverse notre pixel a déjà été refusée une ou deux fois avant de se présenter dans le bon sens.",
+   "avoid": "Le film ajoute un coût et une feuille de plus. Les écrans d'entrée de gamme s'en passent et compensent par plus de LED, donc plus de consommation.",
+   "inside": [
+    "Centaines de couches alternées",
+    "Deux plastiques, dont un très biréfringent",
+    "Direction de passage alignée sur le polariseur arrière",
+    "Surface mate contre les reflets internes"
+   ],
+   "numbers": [
+    {
+     "k": "Gain de lumière",
+     "v": "≈ + 30 à + 50 %, selon le reste de l'éclairage"
+    },
+    {
+     "k": "Épaisseur",
+     "v": "≈ 0,1 à 0,4 mm"
+    },
+    {
+     "k": "Sans lui, part absorbée par le premier polariseur",
+     "v": "≈ 55 %"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "optical-films",
+    "light-guide",
+    "polarization",
+    "light-budget"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "3M DBEF, le produit d'origine",
+    "Films concurrents de fabricants coréens et chinois",
+    "Ordinateurs portables : très répandu, pour gagner en autonomie"
+   ],
+   "further": [
+    "Michael F. Weber et al., « Giant Birefringent Optics in Multilayer Polymer Mirrors », Science, 2000",
+    "3M, documentation sur le film DBEF"
+   ]
+  },
+  {
+   "id": "backlight-driver",
+   "family": "backlight",
+   "name": "Pilote des LED",
+   "line": "Le circuit qui élève la tension pour allumer les LED en série et qui règle la luminosité.",
+   "what": [
+    "Une vingtaine de LED en série demandent près de 60 V, alors que la carte n'en reçoit que 12 à 20. Un convertisseur élévateur s'en charge : un transistor charge une bobine, puis coupe ; la bobine pousse alors son courant vers un condensateur à une tension plus haute. Cela se répète des centaines de milliers de fois par seconde.",
+    "La lumière d'une LED dépend du courant, pas de la tension. Le pilote mesure donc le courant de chaque chaîne et le maintient constant, à quelques pour cent près entre chaînes. Il règle la tension de sortie juste assez haut pour la chaîne la plus exigeante, afin de ne pas gaspiller.",
+    "Pour baisser la luminosité, deux méthodes. On peut diminuer le courant, ce qui donne une lumière stable. On peut aussi couper et rallumer très vite, en changeant la proportion du temps allumé : c'est la PWM. Certains écrans combinent les deux, en gardant le courant continu sauf aux réglages les plus bas."
+   ],
+   "focus": "Il fixe la quantité de lumière disponible sous notre pixel. Le réglage de luminosité de l'écran agit ici, pas sur le nombre 188.",
+   "avoid": "Une PWM lente, à quelques centaines de hertz, peut fatiguer les personnes sensibles et créer des traînées en plusieurs copies. C'est ce que garantissent d'éviter les écrans annoncés sans scintillement.",
+   "inside": [
+    "Bobine et transistor de l'élévateur",
+    "Condensateurs de sortie",
+    "Un régulateur de courant par chaîne",
+    "Entrée de réglage venant du scaler",
+    "Protection contre une LED coupée ou en court-circuit"
+   ],
+   "numbers": [
+    {
+     "k": "Tension de sortie",
+     "v": "≈ 30 à 60 V"
+    },
+    {
+     "k": "Courant par chaîne",
+     "v": "≈ 50 à 150 mA"
+    },
+    {
+     "k": "Rendement",
+     "v": "≈ 90 %"
+    },
+    {
+     "k": "PWM rapide, quand elle est utilisée",
+     "v": "≈ 10 à 25 kHz"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "panel-bias",
+    "main-board",
+    "local-dimming"
+   ],
+   "xref": [
+    "hardware/motherboard:inductor",
+    "hardware/motherboard:vrm"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Texas Instruments TPS61199 : huit chaînes, pour moniteurs",
+    "Module LG LM270QQ2 : 4 chaînes à 58 V et 145 mA",
+    "Mode à lumière pulsée des écrans de jeu, synchronisé avec l'image"
+   ],
+   "further": [
+    "Texas Instruments, fiche technique du TPS61199",
+    "IEEE 1789-2015, recommandations sur le scintillement des LED"
+   ]
+  },
+  {
+   "id": "local-dimming",
+   "family": "backlight",
+   "name": "Éclairage par zones",
+   "line": "Un rétroéclairage découpé en centaines de zones, qu'on assombrit une par une derrière les parties noires de l'image.",
+   "what": [
+    "Un LCD fuit : même fermé, un sous-pixel laisse passer environ un millième de la lumière. La solution est de moins éclairer derrière ce qui doit être noir. Au lieu d'une réglette au bord, on étale alors des LED sous toute la dalle, et on les commande par groupes. Quand les LED sont très petites et nombreuses, on parle de mini-LED.",
+    "À chaque image, le scaler ou une puce dédiée calcule la luminosité utile à chaque zone, puis corrige les pixels qui s'y trouvent : si la lumière baisse de moitié, il faut ouvrir les volets deux fois plus. Un petit objet clair sur fond noir oblige à allumer toute sa zone.",
+    "Le nombre de zones reste minuscule à côté du nombre de pixels. Avec 1 152 zones sur notre dalle, chacune couvrirait 3 200 pixels."
+   ],
+   "focus": "Notre écran n'en a pas : sa lumière est la même partout. Avec des zones, celle de notre pixel resterait allumée à cause du visage clair, et le décor sombre autour y gagnerait en noir.",
+   "avoid": "Un halo apparaît autour des objets clairs sur fond noir, puisque la zone dépasse l'objet. Le calcul ajoute parfois un retard, et l'éclairage réagit plus ou moins vite que le cristal liquide. En bureautique, beaucoup de gens le désactivent.",
+   "inside": [
+    "Tapis de LED sous toute la dalle",
+    "Zones commandées séparément",
+    "Calcul de la lumière par zone",
+    "Correction des pixels en conséquence",
+    "Films plus épais, pour mélanger les zones"
+   ],
+   "numbers": [
+    {
+     "k": "Zones, moniteurs mini-LED de 27 pouces",
+     "v": "≈ 300 à 2 300"
+    },
+    {
+     "k": "Contraste d'un IPS sans zones",
+     "v": "≈ 800 à 1 500 : 1"
+    },
+    {
+     "k": "Luminosité en pointe, mini-LED",
+     "v": "≈ 1 000 cd/m² et plus"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "light-guide",
+    "backlight-driver",
+    "lcd-modes",
+    "oled"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "AOC Q27G3XMN : 336 zones, dalle VA",
+    "Apple Pro Display XDR : 576 zones, 32 pouces",
+    "Téléviseurs mini-LED : des centaines à plusieurs milliers de zones"
+   ],
+   "myth": "« Un écran mini-LED a des pixels qui s'allument un par un » → non, il reste un LCD. Ce sont les zones de lumière qui sont petites, chacune derrière des milliers de pixels.",
+   "further": [
+    "VESA, programme de certification « DisplayHDR »",
+    "RTINGS, test des halos et de l'éclairage par zones"
+   ]
+  },
+  {
+   "id": "dp-cable",
+   "family": "link",
+   "name": "Câble et prise DisplayPort",
+   "line": "Le câble de cuivre qui relie la carte graphique à l'écran, et la prise à crochets où il s'enfiche.",
+   "what": [
+    "Un connecteur DisplayPort a vingt contacts, sur deux rangées, et deux petits crochets qui le retiennent. Dans le câble, quatre paires de fils portent l'image, une cinquième sert au dialogue lent, un fil signale la présence de l'écran. Chaque paire rapide est torsadée ou gainée avec son propre blindage, pour que les voisines ne se brouillent pas.",
+    "Les deux fils d'une paire portent le même signal, l'un à l'inverse de l'autre. Le récepteur ne regarde que leur différence : un parasite qui touche les deux s'annule. À 8,1 milliards de bits par seconde, le cuivre absorbe surtout les variations les plus rapides. L'émetteur les renforce donc au départ, et le récepteur les relève à l'arrivée.",
+    "Le même signal voyage aussi dans une prise USB-C, dont une partie des fils est alors prêtée à l'image."
+   ],
+   "focus": "Notre pixel y passe en moins de 4 nanosecondes, et met une dizaine de nanosecondes à parcourir les deux mètres.",
+   "avoid": "Un câble trop long ou mal fait donne des écrans noirs d'une seconde, des points qui scintillent ou une vitesse réduite. Au-delà de deux ou trois mètres à pleine vitesse, il faut un câble actif ou optique.",
+   "inside": [
+    "Quatre paires rapides, blindées",
+    "Une paire lente pour le dialogue",
+    "Fil de détection du branchement",
+    "Contacts de masse entre les paires",
+    "Crochets de retenue"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "20"
+    },
+    {
+     "k": "Longueur usuelle d'un câble passif",
+     "v": "≈ 1 à 3 m"
+    },
+    {
+     "k": "Vitesse du signal dans le câble",
+     "v": "≈ 5 ns par mètre"
+    },
+    {
+     "k": "Impédance d'une paire",
+     "v": "≈ 100 Ω"
+    }
+   ],
+   "links": [
+    "main-link",
+    "aux-channel",
+    "main-board",
+    "scaler"
+   ],
+   "xref": [
+    "hardware:copper-cable",
+    "hardware/gpu:display-outputs",
+    "hardware/motherboard:differential-pair"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Câble certifié DP8K : pour 8,1 Gbit/s par voie",
+    "Câbles DP40 et DP80 : pour DisplayPort 2.1",
+    "USB-C en mode DisplayPort : un seul câble pour l'image, l'USB et la charge",
+    "HDMI 2.1 : quatre paires aussi, avec un autre connecteur"
+   ],
+   "myth": "« Un câble plus cher donne de meilleures couleurs » → le signal est numérique : soit les nombres arrivent justes, soit l'image se dégrade visiblement ou disparaît.",
+   "further": [
+    "VESA, « DisplayPort Standard », version 1.4",
+    "VESA, programme de certification des câbles DP8K, DP40 et DP80"
+   ]
+  },
+  {
+   "id": "main-link",
+   "family": "link",
+   "name": "Voies DisplayPort",
+   "line": "Quatre files parallèles de bits qui se partagent les pixels de l'image.",
+   "what": [
+    "L'émetteur distribue les pixels à tour de rôle : le pixel 0 va sur la voie 0, le 1 sur la voie 1, et le 4 revient sur la voie 0. Chaque voie envoie ses octets l'un après l'autre : rouge, vert, bleu. Comme la liaison va plus vite que l'image, les pixels sont groupés en petits paquets réguliers, et le reste est rempli par des octets vides.",
+    "En DisplayPort 1.4, chaque octet devient 10 bits sur le fil. Ce codage assure assez de transitions pour que le récepteur retrouve le rythme : aucun fil ne porte d'horloge. Il coûte un cinquième du débit. DisplayPort 2.1 le remplace par un codage de 128 bits sur 132, bien plus économe.",
+    "Entre deux lignes et entre deux images, il reste des temps morts. On y glisse des repères, les dimensions de l'image, le son. La fréquence variable consiste à allonger celui qui sépare deux images."
+   ],
+   "focus": "1 760 est divisible par 4 : notre pixel prend la voie 0. Ses 24 bits y deviennent 30, et passent en 3,7 nanosecondes.",
+   "avoid": "Il n'y a pas de correction ni de renvoi pour un pixel abîmé en DisplayPort 1.4 sans compression : il s'affiche faux pendant une image. Au-delà du débit disponible, il faut comprimer avec DSC ou baisser la fréquence.",
+   "inside": [
+    "Distribution des pixels sur 1, 2 ou 4 voies",
+    "Groupage en petits paquets",
+    "Brouillage et codage 8 bits sur 10",
+    "Émetteurs réglables en force",
+    "Repères de début de ligne et d'image"
+   ],
+   "numbers": [
+    {
+     "k": "DisplayPort 1.4, quatre voies",
+     "v": "32,4 Gbit/s bruts, 25,9 utiles"
+    },
+    {
+     "k": "DisplayPort 2.1 au plus vite",
+     "v": "80 Gbit/s bruts, ≈ 77 utiles"
+    },
+    {
+     "k": "Notre image à 120 Hz, 24 bits",
+     "v": "≈ 10,6 Gbit/s sans les temps morts"
+    },
+    {
+     "k": "La même en 10 bits par couleur",
+     "v": "≈ 13,3 Gbit/s"
+    }
+   ],
+   "links": [
+    "dp-cable",
+    "scaler",
+    "aux-channel",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/motherboard:serdes",
+    "hardware/nic:line-coding",
+    "hardware/nic:clock-recovery",
+    "hardware/gpu:display-engine"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "HBR2, 5,4 Gbit/s par voie : DisplayPort 1.2",
+    "HBR3, 8,1 Gbit/s par voie : DisplayPort 1.3 et 1.4",
+    "UHBR20, 20 Gbit/s par voie : DisplayPort 2.x"
+   ],
+   "further": [
+    "VESA, « DisplayPort Standard », version 1.4",
+    "Intel, « DisplayPort IP User Guide »",
+    "TI Precision Labs, « Understanding DP Link Training »"
+   ]
+  },
+  {
+   "id": "aux-channel",
+   "family": "link",
+   "name": "Canal auxiliaire",
+   "line": "Une paire de fils lente, dans les deux sens, par laquelle la carte graphique et l'écran se mettent d'accord.",
+   "what": [
+    "Les quatre voies rapides ne vont que dans un sens, de la carte vers l'écran. Pour discuter, il faut un autre chemin : le canal auxiliaire, une seule paire, où chacun parle à son tour à environ un million de bits par seconde. La carte pose toutes les questions, l'écran répond. Un fil séparé, le signal de détection, permet à l'écran d'annoncer sa présence ou de réclamer l'attention.",
+    "La conversation commence au branchement. La carte lit la fiche de l'écran et ses capacités : combien de voies, à quelle vitesse. Puis vient l'entraînement. Elle envoie des motifs connus sur les voies rapides ; l'écran dit s'il les reçoit bien, et demande plus de force ou plus de relief dans le signal. Si une vitesse échoue, on passe à la suivante.",
+    "Une fois l'image lancée, le canal reste ouvert. Il transporte les réglages, les compteurs d'erreurs et l'autorisation de copie des films protégés."
+   ],
+   "focus": "Tout s'est joué avant le départ de notre pixel : c'est ici que les deux appareils ont choisi quatre voies à 8,1 Gbit/s.",
+   "avoid": "Quand un écran reste noir après une mise en veille, le coupable est souvent ce dialogue : une détection mal vue, un entraînement qui échoue. Débrancher puis rebrancher le relance depuis le début.",
+   "inside": [
+    "Paire bidirectionnelle à l'alternat",
+    "Signal de détection du branchement",
+    "Registres de capacités et d'état dans l'écran",
+    "Motifs d'entraînement",
+    "Transport des requêtes vers la fiche de l'écran"
+   ],
+   "numbers": [
+    {
+     "k": "Débit",
+     "v": "≈ 1 Mbit/s"
+    },
+    {
+     "k": "Un échange",
+     "v": "16 octets de données au plus"
+    },
+    {
+     "k": "Durée d'un entraînement",
+     "v": "≈ quelques millisecondes à quelques dizaines"
+    }
+   ],
+   "links": [
+    "edid",
+    "main-link",
+    "dp-cable",
+    "scaler"
+   ],
+   "xref": [
+    "hardware/motherboard:link-training",
+    "hardware/motherboard:equalization"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Réglage de la luminosité par logiciel, quand l'écran l'accepte",
+    "Linux : fichiers /dev/drm_dp_aux pour l'explorer",
+    "HDMI : un bus I2C joue ce rôle"
+   ],
+   "further": [
+    "VESA, « DisplayPort Standard », chapitre sur le canal auxiliaire",
+    "Documentation du noyau Linux, « DRM Display Port Helpers »"
+   ]
+  },
+  {
+   "id": "edid",
+   "family": "link",
+   "name": "Fiche EDID",
+   "line": "La carte d'identité de l'écran : un petit tableau d'octets qui dit ce qu'il sait afficher.",
+   "what": [
+    "Le premier bloc fait 128 octets, toujours rangés dans le même ordre. On y trouve le fabricant, le modèle, l'année, les dimensions en centimètres, la position des trois couleurs primaires et le mode préféré, ligne et image comprises. Le dernier octet est choisi pour que la somme de tous soit un multiple de 256 : une lecture abîmée se voit tout de suite.",
+    "Un bloc ne suffit plus. Les écrans récents en ajoutent un ou plusieurs, pour les hautes fréquences, le son, le HDR et la plage de fréquence variable. Un format plus souple, DisplayID, prend peu à peu la suite.",
+    "Le système lit cette fiche au branchement et construit la liste des modes proposés à l'utilisateur. Il s'en sert aussi pour retrouver un écran déjà connu et remettre ses réglages."
+   ],
+   "focus": "C'est elle qui a annoncé 2 560 × 1 440 et 144 Hz. Sans elle, le jeu n'aurait pas su quelle taille donner à l'image, et notre pixel n'aurait pas eu cette adresse.",
+   "avoid": "Une fiche fausse ou mal lue donne une image floue à la mauvaise définition, ou une fréquence absente de la liste. Certains adaptateurs et commutateurs la remplacent par la leur.",
+   "inside": [
+    "En-tête et identité du fabricant",
+    "Dimensions et couleurs primaires",
+    "Mode préféré, avec ses temps morts",
+    "Blocs d'extension : audio, HDR, fréquence variable",
+    "Somme de contrôle"
+   ],
+   "numbers": [
+    {
+     "k": "Un bloc",
+     "v": "128 octets"
+    },
+    {
+     "k": "Écran récent",
+     "v": "≈ 2 à 4 blocs, soit 256 à 512 octets"
+    },
+    {
+     "k": "Première version",
+     "v": "1994"
+    }
+   ],
+   "links": [
+    "aux-channel",
+    "scaler",
+    "colour-gamut",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:spd"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Linux : l'outil edid-decode affiche la fiche en clair",
+    "Windows : la fiche est gardée dans le registre",
+    "Faux écran sur une clé HDMI : une fiche sans dalle, pour les serveurs"
+   ],
+   "further": [
+    "VESA, « Enhanced EDID Standard », version 1.4",
+    "VESA, « DisplayID Standard »"
+   ]
+  },
+  {
+   "id": "scaler",
+   "family": "electronics",
+   "name": "Scaler",
+   "line": "La puce principale de l'écran : elle reçoit l'image, l'adapte à la dalle et la transmet.",
+   "what": [
+    "Le scaler doit son nom à la mise à l'échelle : si l'image reçue est plus petite que la dalle, il calcule les pixels manquants en mélangeant les voisins. C'est aujourd'hui une petite partie de son travail. Il contient les récepteurs DisplayPort et HDMI, un processeur pour le menu et les réglages, des circuits de traitement et la sortie vers la dalle.",
+    "Les pixels traversent ces circuits en file, sans jamais s'arrêter. Chaque étage fait une opération sur le pixel qui passe : ajuster la netteté, corriger les couleurs par une table et une petite multiplication de matrice, superposer le menu, appliquer l'overdrive. Il suffit de quelques lignes en réserve, pas de toute l'image, ce qui garde le retard très court.",
+    "Son logiciel est propre à chaque modèle. C'est lui qui fait la différence entre deux écrans à la même dalle."
+   ],
+   "focus": "Il recolle les quatre voies et retrouve notre pixel à sa place. Le menu est fermé, les couleurs sont en sRGB : le rouge vaut encore 188 quand il atteint l'étage d'overdrive.",
+   "avoid": "Certains modes d'amélioration demandent une image entière d'avance, et ajoutent alors 7 à 17 ms de retard. Le mode jeu les coupe. À la définition exacte de la dalle, la mise à l'échelle ne sert à rien.",
+   "inside": [
+    "Récepteurs DisplayPort et HDMI",
+    "Mise à l'échelle",
+    "Traitement des couleurs",
+    "Overdrive",
+    "Processeur et menu",
+    "Sortie eDP vers la dalle"
+   ],
+   "numbers": [
+    {
+     "k": "Pixels traités pendant le balayage",
+     "v": "≈ 600 millions par seconde"
+    },
+    {
+     "k": "Retard d'un écran de jeu, hors réponse de la dalle",
+     "v": "≈ 1 à 5 ms"
+    },
+    {
+     "k": "Réserve habituelle",
+     "v": "quelques lignes"
+    }
+   ],
+   "links": [
+    "frame-memory",
+    "overdrive",
+    "timing-controller",
+    "main-link",
+    "colour-gamut"
+   ],
+   "xref": [
+    "hardware/gpu:display-engine",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "logic",
+    "firmware"
+   ],
+   "examples": [
+    "MediaTek MT9810 : scaler avec G-SYNC intégré",
+    "Realtek : scalers de nombreux écrans de bureau",
+    "Module G-SYNC de NVIDIA : un FPGA à la place du scaler"
+   ],
+   "myth": "« Un écran affiche simplement ce qu'il reçoit » → chaque pixel traverse plusieurs calculs, et deux écrans donnent rarement la même couleur pour le même nombre.",
+   "further": [
+    "NVIDIA, annonce du partenariat avec MediaTek (2024)",
+    "Charles Poynton, « Digital Video and HD », Morgan Kaufmann"
+   ]
+  },
+  {
+   "id": "frame-memory",
+   "family": "electronics",
+   "name": "Mémoire d'image",
+   "line": "La mémoire de l'écran, où il garde l'image précédente pour la comparer à la nouvelle.",
+   "what": [
+    "Un écran pourrait afficher sans rien retenir : la dalle garde elle-même l'image. Mais pour savoir comment pousser un pixel, il faut connaître sa valeur d'avant. Le scaler garde donc une copie de l'image précédente dans une mémoire DRAM, soudée à côté de lui ou empilée dans le même boîtier.",
+    "À chaque pixel qui arrive, il lit l'ancien, calcule, puis écrit le nouveau à sa place. La mémoire travaille ainsi deux fois au rythme de l'image. Pour réduire ce trafic, beaucoup de puces compriment la copie avec une petite perte, sans conséquence puisqu'elle ne sert qu'à une correction.",
+    "Elle sert aussi à répéter une image quand le jeu descend sous la fréquence minimale de l'écran, à la faire pivoter, ou à afficher deux sources côte à côte."
+   ],
+   "focus": "Elle contient encore le rouge 60 du décor qui occupait notre pixel une image plus tôt. Une fois lu, il est remplacé par 188.",
+   "avoid": "Un écran sans cette mémoire ne peut pas faire d'overdrive précis. Et si la copie est comprimée trop fort, la correction devient légèrement fausse et du bruit apparaît sur les contours en mouvement.",
+   "inside": [
+    "Une ou deux puces de DRAM",
+    "Copie de l'image précédente, souvent comprimée",
+    "Place pour le menu",
+    "Contrôleur de mémoire dans le scaler"
+   ],
+   "numbers": [
+    {
+     "k": "Une image en 24 bits",
+     "v": "11 059 200 octets, ≈ 11 Mo"
+    },
+    {
+     "k": "Lecture et écriture à 120 Hz",
+     "v": "≈ 2,7 Go/s sans compression"
+    },
+    {
+     "k": "Capacité installée",
+     "v": "≈ 32 à 512 Mo selon la puce"
+    }
+   ],
+   "links": [
+    "overdrive",
+    "scaler",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:dram-chip",
+    "hardware/gpu:framebuffer"
+   ],
+   "layers": [
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "DDR3 à côté du scaler, sur beaucoup d'écrans",
+    "768 Mo de DDR3 sur le premier module G-SYNC (2013)",
+    "Mémoire intégrée au boîtier du scaler, sur les modèles simples"
+   ],
+   "further": [
+    "AnandTech, présentation du module G-SYNC (2013)",
+    "Brevet US 7764256, « Apparatus for overdrive computation »"
+   ]
+  },
+  {
+   "id": "overdrive",
+   "family": "electronics",
+   "name": "Overdrive",
+   "line": "L'astuce qui demande au cristal liquide plus que la valeur voulue, pour qu'il arrive à temps.",
+   "what": [
+    "Une molécule poussée par une tension faible tourne lentement ; poussée par une tension forte, elle part plus vite. Pour passer d'un gris moyen à un autre, l'écart de tension est petit et le trajet interminable. L'overdrive vise donc plus loin que le but pendant une seule image, puis revient à la vraie valeur, juste quand la molécule y passe.",
+    "De combien viser trop loin ? Le fabricant le mesure en laboratoire et le range dans une table. En entrée, l'ancienne valeur et la nouvelle ; en sortie, la valeur à envoyer. Une table complète aurait 256 × 256 cases. On n'en garde souvent que 17 × 17, une tous les 16 niveaux, et on calcule les autres par moyenne entre les quatre voisines.",
+    "La bonne correction dépend du temps disponible. En fréquence variable, elle devrait changer à chaque image : les meilleurs écrans ont plusieurs tables et passent de l'une à l'autre."
+   ],
+   "focus": "Ancien rouge 60, nouveau rouge 188 : la table répond 210. Cette valeur part vers la dalle pour cette image seulement.",
+   "avoid": "Trop fort, le pixel dépasse la cible et laisse une traînée inverse, claire ou colorée. Aux deux bouts, l'astuce ne marche plus : on ne peut pas demander plus que 255 ni moins que 0. Le froid ralentit le liquide et fausse la table.",
+   "inside": [
+    "Valeur précédente, lue en mémoire",
+    "Table des corrections",
+    "Calcul entre les cases de la table",
+    "Plusieurs réglages au choix dans le menu",
+    "Variante selon la durée de l'image"
+   ],
+   "numbers": [
+    {
+     "k": "Table courante",
+     "v": "17 × 17 valeurs de 8 bits, soit 289 octets par couleur"
+    },
+    {
+     "k": "Durée de la correction",
+     "v": "1 image"
+    },
+    {
+     "k": "Gain sur le temps de réponse moyen",
+     "v": "≈ 1,5 à 3 fois plus court"
+    }
+   ],
+   "links": [
+    "response-time",
+    "frame-memory",
+    "scaler",
+    "liquid-crystal",
+    "variable-refresh"
+   ],
+   "layers": [
+    "logic",
+    "physics"
+   ],
+   "examples": [
+    "Menu des écrans : « Overdrive », « Trace Free », « Response Time »",
+    "G-SYNC : overdrive ajusté à la fréquence",
+    "Notre exemple : 60 → 188 par 210, valeur choisie pour illustrer"
+   ],
+   "myth": "« Le réglage le plus rapide est le meilleur » → il permet d'annoncer 1 ms, mais laisse souvent des traînées plus visibles que le flou qu'il corrige.",
+   "further": [
+    "Brevet US 7764256, « Apparatus for overdrive computation »",
+    "Blur Busters, « LCD Overdrive Artifacts »"
+   ]
+  },
+  {
+   "id": "timing-controller",
+   "family": "electronics",
+   "name": "Contrôleur de timing",
+   "line": "La puce qui bat la mesure de la dalle : elle dit quelle valeur va dans quelle colonne et quand ouvrir chaque ligne.",
+   "what": [
+    "On l'appelle souvent par son abréviation anglaise, TCON. Il est placé sur la bande de circuit imprimé au bord de la dalle et connaît tout de celle-ci : nombre de puces, ordre des colonnes, durées exactes. Il reçoit les pixels du scaler par une liaison eDP, proche de DisplayPort, ou par LVDS sur les modèles plus anciens.",
+    "Il garde une ligne ou deux en mémoire, le temps de les réorganiser. Une ligne arrive pixel par pixel ; elle doit repartir vers huit puces en même temps, chacune par sa propre paire de fils. Puis il donne les ordres : charger, sortir les tensions, ouvrir la ligne suivante, inverser le signe.",
+    "Il ajoute parfois des nuances. Une dalle qui ne sait produire que 256 niveaux peut en imiter 1 024 en alternant deux niveaux voisins d'une image à l'autre : l'œil fait la moyenne."
+   ],
+   "focus": "La valeur 210 arrive dans la ligne 540, à la position 5 280 en comptant depuis 0. Il l'envoie à la sixième puce, qui couvre les positions 4 800 à 5 759.",
+   "avoid": "Ses réglages sont propres à une dalle : en changer une sans changer sa carte donne une image rayée ou colorée de travers. En panne, il laisse une dalle blanche ou des bandes, alors que le rétroéclairage fonctionne.",
+   "inside": [
+    "Récepteur eDP ou LVDS",
+    "Mémoire d'une ou deux lignes",
+    "Émetteurs vers les puces de colonnes",
+    "Signaux de départ et d'horloge pour les lignes",
+    "Petite mémoire avec les réglages de la dalle"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'une ligne, 1 440 lignes à 144 Hz",
+     "v": "≈ 4,6 µs"
+    },
+    {
+     "k": "Valeurs par ligne",
+     "v": "7 680"
+    },
+    {
+     "k": "Débit vers chaque puce de colonnes",
+     "v": "≈ 1,7 Gbit/s pour huit puces en 8 bits"
+    }
+   ],
+   "links": [
+    "scaler",
+    "source-driver",
+    "gate-driver",
+    "scanning",
+    "polarity-inversion"
+   ],
+   "xref": [
+    "hardware/ram:command-scheduler"
+   ],
+   "layers": [
+    "logic",
+    "circuits"
+   ],
+   "examples": [
+    "Parade Technologies, Novatek, Himax : fabricants de contrôleurs",
+    "Ordinateurs portables : le GPU parle directement au contrôleur, sans scaler",
+    "Dalles 8 bits et alternance : vendues comme « 1,07 milliard de couleurs »"
+   ],
+   "further": [
+    "VESA, « Embedded DisplayPort Standard »",
+    "David J. R. Cristaldi et al., « Liquid Crystal Display Drivers », Springer"
+   ]
+  },
+  {
+   "id": "panel-bias",
+   "family": "electronics",
+   "name": "Tensions de la dalle",
+   "line": "Le petit convertisseur qui fabrique les tensions hautes, basses et moyennes dont la dalle a besoin.",
+   "what": [
+    "Une puce logique vit avec 1 V. Une dalle LCD demande bien plus, et dans les deux sens. Il lui faut une tension haute, autour de 28 V, pour ouvrir franchement les transistors d'une ligne ; une tension négative, autour de −6 V, pour les fermer sans fuite ; une quinzaine de volts pour alimenter les puces de colonnes.",
+    "La tension des colonnes, qui demande le plus de courant, vient d'un convertisseur à bobine. Les deux autres ne fournissent que quelques milliampères : on les obtient souvent avec des pompes de charge, des condensateurs qu'on remplit puis qu'on empile à chaque battement.",
+    "Le même circuit produit la tension commune, vers 7 V, qui sert de zéro à tous les sous-pixels. Elle est réglée en usine, au centième de volt, pour chaque dalle. L'ordre d'allumage compte aussi : les tensions doivent apparaître dans une suite précise, sinon les transistors gardent une charge parasite."
+   ],
+   "focus": "C'est lui qui fournit les 28 V qui ouvriront la ligne 540, et le niveau commun de 7 V par rapport auquel notre rouge sera mesuré.",
+   "avoid": "Une tension commune mal réglée se voit : l'image papillote légèrement et peut rester marquée. Si une pompe de charge faiblit, certaines lignes ne s'ouvrent plus tout à fait, surtout à froid.",
+   "inside": [
+    "Convertisseur à bobine pour les colonnes",
+    "Pompe de charge positive, lignes ouvertes",
+    "Pompe de charge négative, lignes fermées",
+    "Amplificateur de la tension commune",
+    "Séquence d'allumage et d'extinction"
+   ],
+   "numbers": [
+    {
+     "k": "Ligne ouverte",
+     "v": "≈ 20 à 35 V"
+    },
+    {
+     "k": "Ligne fermée",
+     "v": "≈ −5 à −10 V"
+    },
+    {
+     "k": "Alimentation des colonnes",
+     "v": "≈ 12 à 18 V"
+    },
+    {
+     "k": "Puissance, hors rétroéclairage",
+     "v": "≈ 3 à 8 W pour 27 pouces"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "source-driver",
+    "gamma-reference",
+    "backlight-driver",
+    "polarity-inversion"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Texas Instruments TPS65160 : colonnes, lignes ouvertes, lignes fermées et logique dans une seule puce",
+    "Module LG LM270QQ2 : ≈ 3,9 W pour toute la dalle, sans la lumière"
+   ],
+   "further": [
+    "Texas Instruments, fiche technique du TPS65160",
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes"
+   ]
+  },
+  {
+   "id": "chip-on-film",
+   "family": "matrix",
+   "name": "Puce sur ruban souple",
+   "line": "Une puce longue et fine montée sur un film plastique, qui relie l'électronique au verre et se replie derrière la dalle.",
+   "what": [
+    "La dalle a 7 680 colonnes à alimenter, espacées de 78 microns. Aucun connecteur ne sait faire cela. On utilise des rubans de polyimide portant des pistes de cuivre très fines. La puce est soudée dessus, sans boîtier, par de minuscules plots d'or. D'un côté, quelques dizaines de fils viennent du circuit imprimé ; de l'autre, 960 partent vers le verre.",
+    "Le ruban est collé au verre par un film adhésif rempli de billes conductrices de quelques microns. En chauffant et en pressant, on écrase les billes entre chaque piste et sa plage : elles conduisent dans l'épaisseur, mais pas de côté, car elles ne se touchent pas entre elles.",
+    "Souple, l'ensemble se replie derrière la dalle. C'est ce pli qui permet des bordures de quelques millimètres."
+   ],
+   "focus": "Notre rouge passe par le sixième ruban, sur la sortie numéro 481. Avant lui, c'était un nombre ; après lui, c'est une tension.",
+   "avoid": "Ce collage ne se refait pas à la maison. Une ligne verticale colorée, présente en permanence, vient presque toujours d'un contact perdu à cet endroit.",
+   "inside": [
+    "Film de polyimide",
+    "Pistes de cuivre fines, serrées côté verre",
+    "Puce nue, longue et étroite",
+    "Adhésif à billes conductrices",
+    "Zone de pli"
+   ],
+   "numbers": [
+    {
+     "k": "Rubans côté colonnes, dalle de 2 560 pixels",
+     "v": "8 si chacun a 960 sorties"
+    },
+    {
+     "k": "Écart entre deux pistes",
+     "v": "≈ 20 à 50 µm"
+    },
+    {
+     "k": "Température du collage",
+     "v": "≈ 150 à 200 °C pendant quelques secondes"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "gate-driver",
+    "timing-controller",
+    "tft-glass"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Écrans de bureau et téléviseurs : rubans côté colonnes",
+    "Téléphones OLED : la dalle elle-même est souple et se replie",
+    "Puce collée directement sur le verre : fréquente sur les petits écrans"
+   ],
+   "further": [
+    "Dexerials, documentation sur les films conducteurs anisotropes",
+    "David J. R. Cristaldi et al., « Liquid Crystal Display Drivers », Springer"
+   ]
+  },
+  {
+   "id": "source-driver",
+   "family": "matrix",
+   "name": "Pilote de colonnes",
+   "line": "La puce qui transforme 960 nombres à la fois en 960 tensions.",
+   "what": [
+    "La puce reçoit ses valeurs en série, par une ou deux paires de fils. Elle les range au fur et à mesure dans un registre. Quand les 960 sont là, un signal les copie toutes ensemble dans un second registre, et le premier peut déjà accueillir la ligne suivante. Elle travaille donc toujours avec une ligne d'avance.",
+    "Derrière chaque valeur se trouve un convertisseur. Une échelle de résistances, partagée par toute la puce, produit les 256 tensions possibles, et ce pour chaque signe. Chaque sortie n'a qu'à en choisir une, par un réseau d'interrupteurs commandé par les 8 bits. Un amplificateur la recopie ensuite avec assez de force pour remplir une colonne longue de 34 centimètres.",
+    "Pour économiser l'énergie, les colonnes voisines sont reliées un court instant entre deux lignes : leurs charges de signes opposés s'annulent en partie, et il reste moins de chemin à faire."
+   ],
+   "focus": "Sa sortie 481 reçoit 210 et délivre environ 10,3 V sur la colonne de notre sous-pixel rouge. Ses voisines font de même pour le vert et le bleu.",
+   "avoid": "Deux amplificateurs ne sont jamais identiques : quelques millivolts d'écart donneraient des colonnes visibles, il faut donc les compenser. Et la puce chauffe quand l'image alterne pixels clairs et foncés, car chaque colonne doit tout reparcourir.",
+   "inside": [
+    "Récepteur série rapide",
+    "Deux registres de 960 valeurs",
+    "Échelle de résistances",
+    "Un sélecteur par sortie",
+    "Un amplificateur par sortie",
+    "Interrupteurs de partage de charge"
+   ],
+   "numbers": [
+    {
+     "k": "Sorties par puce",
+     "v": "≈ 720 à 1 920, 960 dans notre exemple"
+    },
+    {
+     "k": "Niveaux",
+     "v": "256 par signe en 8 bits"
+    },
+    {
+     "k": "Écart entre deux niveaux",
+     "v": "≈ 10 à 100 mV"
+    },
+    {
+     "k": "Temps pour établir la tension",
+     "v": "≈ 1 à 3 µs"
+    }
+   ],
+   "links": [
+    "chip-on-film",
+    "gamma-reference",
+    "polarity-inversion",
+    "gate-data-lines",
+    "timing-controller"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Novatek, Himax, LX Semicon, Samsung : principaux fabricants",
+    "Entrée mini-LVDS sur les dalles plus anciennes",
+    "Liaison point à point, une paire par puce, sur les dalles rapides"
+   ],
+   "further": [
+    "David J. R. Cristaldi et al., « Liquid Crystal Display Drivers », Springer",
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes"
+   ]
+  },
+  {
+   "id": "gamma-reference",
+   "family": "matrix",
+   "name": "Tensions de gamma",
+   "line": "Une poignée de tensions de référence qui décident quelle lumière correspond à quel nombre.",
+   "what": [
+    "Le nombre 188 n'est pas une quantité de lumière. L'œil distingue mieux les tons sombres que les tons clairs ; les images sont donc codées avec plus de niveaux dans l'ombre. La règle habituelle, dite gamma 2,2, donne pour 188 environ la moitié de la lumière maximale, et non les trois quarts.",
+    "Le cristal liquide a aussi sa propre courbe, en S : rien en dessous d'environ 1 V, puis une montée rapide, puis un plafond. Il faut combiner les deux. Une dizaine de tensions de référence, réglables, sont injectées à des points choisis de l'échelle de résistances de chaque pilote. Entre deux points, l'échelle fait le reste.",
+    "Ces références sont mesurées et programmées en usine. C'est pour cela qu'un même nombre donne presque la même lumière d'un bout à l'autre de la dalle."
+   ],
+   "focus": "Elles font correspondre 188 à environ 3 V d'écart, donc à la moitié de la lumière : la valeur 0,5 que le GPU avait calculée. Le 210 de l'overdrive correspond à un peu plus, environ 3,3 V.",
+   "avoid": "La courbe dépend de l'angle de vue et de la température. Réglées une fois pour toutes, les références ne corrigent pas le vieillissement : pour un travail de couleur, on remesure l'écran avec une sonde.",
+   "inside": [
+    "Puce de références programmable",
+    "Une dizaine de points sur la courbe",
+    "Une série pour chaque signe",
+    "Échelle de résistances dans les pilotes",
+    "Valeurs gardées dans une petite mémoire"
+   ],
+   "numbers": [
+    {
+     "k": "Points de référence",
+     "v": "≈ 10 à 18, les deux signes réunis"
+    },
+    {
+     "k": "188 sur 255 avec un gamma de 2,2",
+     "v": "≈ 51 % de la lumière"
+    },
+    {
+     "k": "128 sur 255 avec un gamma de 2,2",
+     "v": "≈ 22 % de la lumière"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "colour-gamut",
+    "panel-bias",
+    "liquid-crystal"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Réglage « Gamma » du menu : modifie une table dans le scaler, pas ces tensions",
+    "sRGB : une courbe proche de 2,2, normalisée en 1999",
+    "Texas Instruments BUF16821 : seize références programmables"
+   ],
+   "myth": "« 128 est le gris moyen, donc la moitié de la lumière » → 128 donne environ un cinquième de la lumière du blanc. Il paraît moyen parce que l'œil n'est pas linéaire.",
+   "further": [
+    "Charles Poynton, « Digital Video and HD », Morgan Kaufmann",
+    "IEC 61966-2-1, définition de l'espace sRGB"
+   ]
+  },
+  {
+   "id": "polarity-inversion",
+   "family": "matrix",
+   "name": "Inversion de polarité",
+   "line": "L'habitude de changer le signe de la tension à chaque image, pour ne pas abîmer le cristal liquide.",
+   "what": [
+    "Le cristal liquide contient toujours quelques impuretés chargées. Sous une tension de signe constant, elles migrent lentement vers une paroi et s'y accumulent. Elles créent alors leur propre champ, et une image fixe laisse un fantôme. On inverse donc le signe à chaque image : la moyenne reste nulle.",
+    "La molécule, elle, ne voit pas la différence. Elle s'oriente selon l'axe du champ, dans un sens ou dans l'autre. Son effet dépend du carré de la tension : + 3 V et − 3 V donnent la même lumière.",
+    "En pratique, le positif et le négatif ne sont jamais parfaitement égaux. Si toute la dalle changeait de signe en même temps, elle clignoterait un peu. On alterne donc aussi dans l'espace : une colonne positive, la voisine négative. Les petites erreurs se compensent à l'œil."
+   ],
+   "focus": "Pour cette image, notre rouge est positif : 7 + 3,3 ≈ 10,3 V. À la suivante, il sera négatif et l'overdrive terminé : 7 − 3 = 4 V, pour la même teinte.",
+   "avoid": "Certains motifs, un damier d'un pixel sur deux par exemple, tombent exactement sur l'alternance : tous les pixels allumés ont le même signe, et un scintillement devient visible. La fréquence variable complique aussi l'équilibre entre images longues et courtes.",
+   "inside": [
+    "Tension commune, prise comme zéro",
+    "Signe alterné d'une image à la suivante",
+    "Signe alterné d'une colonne à la voisine",
+    "Deux échelles de tensions dans les pilotes"
+   ],
+   "numbers": [
+    {
+     "k": "Niveau commun de notre exemple",
+     "v": "≈ 7 V"
+    },
+    {
+     "k": "Écart maximal, IPS",
+     "v": "≈ ± 5 à 6 V"
+    },
+    {
+     "k": "Fréquence du signe à 120 images par seconde",
+     "v": "60 Hz"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "liquid-crystal",
+    "panel-bias",
+    "storage-capacitor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Inversion par colonne : la plus économe, courante sur les dalles rapides",
+    "Inversion par point : chaque sous-pixel à l'opposé de ses voisins",
+    "Mires de test de Lagom : elles révèlent l'inversion d'un écran"
+   ],
+   "further": [
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes",
+    "Lagom, « LCD monitor test images », page sur l'inversion"
+   ]
+  },
+  {
+   "id": "gate-driver",
+   "family": "matrix",
+   "name": "Pilote de lignes",
+   "line": "La chaîne de circuits, sur les côtés de la dalle, qui ouvre les lignes l'une après l'autre.",
+   "what": [
+    "Ouvrir une ligne, c'est faire passer un fil de −6 à +28 V, puis le refermer. Il n'y en a qu'une à ouvrir à la fois, toujours dans le même ordre : une simple chaîne suffit. Chaque étage attend le signal du précédent, ouvre sa ligne, puis prévient le suivant. Une impulsion descend ainsi de la ligne 0 à la ligne 1 439.",
+    "Longtemps, ces étages étaient dans des puces à part, collées au bord du verre. On sait maintenant les fabriquer directement sur la dalle, avec les mêmes transistors que ceux des pixels. Chaque étage en compte une dizaine et tient sur un ou deux millimètres. Cela supprime des puces et amincit les bords.",
+    "Une ligne est longue de 60 cm et chargée par 7 680 transistors : le signal s'arrondit en route. On la pilote souvent par les deux bouts, pour que le milieu ne soit pas en retard."
+   ],
+   "focus": "L'étage 540 reçoit le relais du 539, ouvre la ligne de notre pixel pendant 4,6 microsecondes, puis passe la main.",
+   "avoid": "Des transistors en silicium amorphe, plus lents, limitent la fréquence : passer de 144 à 360 Hz réduit d'autant le temps par ligne. Leur seuil se décale aussi avec les années, d'où des circuits qui se corrigent eux-mêmes.",
+   "inside": [
+    "Un étage par ligne",
+    "Transistors en couches minces, sur le verre",
+    "Condensateur qui pousse la tension au-dessus de 28 V",
+    "Fils d'horloge le long du bord",
+    "Remise à zéro entre deux images"
+   ],
+   "numbers": [
+    {
+     "k": "Étages",
+     "v": "1 440 par côté si la ligne est pilotée des deux bouts"
+    },
+    {
+     "k": "Tensions",
+     "v": "≈ −6 V fermé, ≈ + 28 V ouvert"
+    },
+    {
+     "k": "Durée d'ouverture",
+     "v": "≈ 4,6 µs à 144 Hz, ≈ 1,8 µs à 360 Hz"
+    }
+   ],
+   "links": [
+    "gate-data-lines",
+    "scanning",
+    "panel-bias",
+    "timing-controller",
+    "thin-film-transistor"
+   ],
+   "xref": [
+    "hardware/ram:row-decoder"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Circuit intégré au verre : la plupart des dalles récentes",
+    "Puces collées sur le verre : module LG LM270QQ2",
+    "Smartphones : étages en silicium polycristallin, encore plus étroits"
+   ],
+   "further": [
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes",
+    "Society for Information Display, articles sur les « gate driver on array »"
+   ]
+  },
+  {
+   "id": "gate-data-lines",
+   "family": "matrix",
+   "name": "Lignes et colonnes",
+   "line": "La grille de fils métalliques posée sur le verre : un sous-pixel à chaque croisement.",
+   "what": [
+    "Relier 11 millions de sous-pixels un par un serait impossible. On les range en tableau : un fil horizontal par ligne, un fil vertical par colonne de sous-pixels. Il suffit alors de 1 440 + 7 680 = 9 120 fils. Le fil horizontal commande les transistors de sa ligne ; le fil vertical apporte la tension. Seul le sous-pixel au croisement des deux reçoit sa valeur.",
+    "Ces fils sont en cuivre ou en aluminium, larges de quelques microns et épais de quelques dixièmes. Un isolant sépare les deux directions là où elles se croisent. Chaque croisement forme un petit condensateur, et le fil a sa résistance : ensemble, ils arrondissent les signaux.",
+    "C'est la même idée que dans une puce de mémoire vive, avec ses lignes de mot et ses lignes de bit. L'échelle change : ici, un fil fait 60 cm de long."
+   ],
+   "focus": "La ligne 540 et la colonne rouge du pixel 1 760 se croisent en un seul endroit de la dalle. C'est là que notre valeur se dépose.",
+   "avoid": "Un fil coupé éteint toute une rangée ou une colonne. Et ils prennent de la place sur la lumière : sur une dalle très fine, fils et transistors en cachent près de la moitié.",
+   "inside": [
+    "1 440 fils de ligne",
+    "7 680 fils de colonne",
+    "Isolant aux croisements",
+    "Fil de tension commune, sur certaines dalles",
+    "Plages de contact au bord du verre"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur d'un fil",
+     "v": "≈ 3 à 8 µm"
+    },
+    {
+     "k": "Épaisseur",
+     "v": "≈ 0,3 à 0,8 µm"
+    },
+    {
+     "k": "Longueur",
+     "v": "≈ 60 cm pour une ligne, ≈ 34 cm pour une colonne"
+    },
+    {
+     "k": "Retard d'une ligne, de bout en bout",
+     "v": "≈ 1 à 2 µs"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "source-driver",
+    "thin-film-transistor",
+    "black-matrix",
+    "tft-glass"
+   ],
+   "xref": [
+    "hardware/ram:wordline",
+    "hardware/ram:bitline"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Cuivre : grandes dalles et fréquences élevées",
+    "Aluminium et molybdène : dalles plus simples",
+    "Matrice passive, sans transistor : vieux téléphones et calculatrices"
+   ],
+   "further": [
+    "Ernst Lueder, « Liquid Crystal Displays », Wiley",
+    "T. Peter Brody et al., article fondateur sur la matrice active, IEEE Transactions on Electron Devices, 1973"
+   ]
+  },
+  {
+   "id": "scanning",
+   "family": "matrix",
+   "name": "Balayage",
+   "line": "La façon dont l'image est écrite : ligne après ligne, du haut vers le bas, sans jamais s'éteindre.",
+   "what": [
+    "L'écran ne remplace pas une image d'un coup. Il réécrit la ligne 0, puis la 1, jusqu'à la 1 439, à 4,6 microsecondes l'une. Quand il écrit le bas, le haut est à jour depuis plus de 6 millisecondes. À chaque instant, une frontière invisible sépare l'image nouvelle, au-dessus, de l'ancienne, en dessous.",
+    "Entre deux passages, rien ne s'éteint. Chaque sous-pixel garde sa tension, et la lumière reste allumée. C'est très différent des anciens tubes cathodiques, où un point ne brillait qu'un instant à chaque passage. Cette image tenue explique un flou particulier : l'œil suit un objet qui avance, mais l'image, elle, reste sur place pendant toute sa durée et s'étale sur la rétine.",
+    "À la fin, il reste un temps mort, équivalent à quelques dizaines de lignes, avant de repartir du haut."
+   ],
+   "focus": "Notre ligne passe 540 × 4,6 µs ≈ 2,5 ms après la première. Le pixel gardera ensuite sa valeur jusqu'au prochain passage, 8,3 ms plus tard.",
+   "avoid": "Si le GPU change d'image au milieu du balayage, le haut et le bas ne viennent pas du même instant : c'est la déchirure. Pour réduire le flou de l'image tenue, il faut monter en fréquence ou faire clignoter la lumière, au prix de la luminosité.",
+   "inside": [
+    "Balayage actif, 1 440 lignes",
+    "Temps mort entre deux images",
+    "Maintien de la valeur entre deux passages",
+    "Frontière mobile entre ancienne et nouvelle image"
+   ],
+   "numbers": [
+    {
+     "k": "Écriture complète, au rythme de 144 Hz",
+     "v": "≈ 6,6 ms"
+    },
+    {
+     "k": "Une image tenue à 120 Hz",
+     "v": "8,3 ms"
+    },
+    {
+     "k": "Flou à 120 Hz, pour un objet à 960 pixels par seconde",
+     "v": "8 pixels"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "variable-refresh",
+    "timing-controller",
+    "response-time"
+   ],
+   "xref": [
+    "hardware/ram:refresh",
+    "hardware/gpu:framebuffer"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Film ou vidéo au ralenti d'un écran : la frontière se voit descendre",
+    "Lumière pulsée : un mode de certains écrans de jeu, contre ce flou",
+    "Tube cathodique : la lumière d'un point tombe en moins d'une milliseconde"
+   ],
+   "myth": "« L'écran rafraîchit toute l'image d'un coup » → à tout moment, il n'écrit qu'une seule ligne sur 1 440.",
+   "further": [
+    "Blur Busters, vidéos à haute vitesse de balayages d'écrans",
+    "Michael Abrash, « Down the VR rabbit hole: Fixing judder », 2013"
+   ]
+  },
+  {
+   "id": "variable-refresh",
+   "family": "matrix",
+   "name": "Fréquence variable",
+   "line": "L'écran attend que le jeu ait fini son image au lieu de suivre un rythme fixe.",
+   "what": [
+    "Un jeu ne finit pas ses images à intervalles réguliers : 7 ms, puis 9, puis 8. Avec un écran à rythme fixe, soit on attend le prochain départ et l'image arrive en retard, soit on change en plein balayage et elle se déchire. La fréquence variable renverse la relation : c'est l'écran qui attend.",
+    "Le mécanisme est simple. L'écriture des lignes garde sa vitesse maximale. Seul le temps mort entre deux images s'étire : tant que la nouvelle n'est pas prête, l'émetteur continue d'envoyer des lignes vides. Dès qu'elle l'est, le balayage repart du haut.",
+    "Il y a deux limites. En haut, la fréquence maximale de la dalle. En bas, la capacité des sous-pixels à tenir leur tension, vers 48 images par seconde. En dessous, on montre deux fois la même image, ou plus, pour rester dans la plage : c'est pourquoi les bons écrans ont un maximum au moins deux fois plus haut que leur minimum."
+   ],
+   "focus": "Le jeu fournit 120 images par seconde à un écran qui pourrait en montrer 144. Après les 6,6 ms d'écriture, celui-ci attend environ 1,7 ms.",
+   "avoid": "La luminosité peut varier légèrement avec la durée des images, ce qui donne un papillotement dans les menus et les chargements, surtout sur les dalles VA et OLED. L'overdrive doit aussi s'adapter.",
+   "inside": [
+    "Temps mort étirable entre deux images",
+    "Plage de fréquences, annoncée dans la fiche de l'écran",
+    "Répétition d'image sous le minimum",
+    "Overdrive adapté à la durée"
+   ],
+   "numbers": [
+    {
+     "k": "Plage courante",
+     "v": "≈ 48 à 144 Hz, ou plus"
+    },
+    {
+     "k": "Durée d'une image à 120 Hz",
+     "v": "8,3 ms"
+    },
+    {
+     "k": "Durée à 144 Hz",
+     "v": "6,9 ms"
+    }
+   ],
+   "links": [
+    "scanning",
+    "overdrive",
+    "main-link",
+    "edid",
+    "storage-capacitor"
+   ],
+   "xref": [
+    "hardware/gpu:display-engine"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "VESA Adaptive-Sync : la base commune, dans DisplayPort depuis 2014",
+    "AMD FreeSync et NVIDIA G-SYNC : certifications et logiciels",
+    "HDMI 2.1 : sa propre version, utilisée par les consoles"
+   ],
+   "myth": "« Il faut un écran de la même marque que la carte graphique » → la plupart des écrans récents fonctionnent avec les deux, puisqu'ils partagent la même norme.",
+   "further": [
+    "VESA, « Adaptive-Sync Display Compliance Test Specification »",
+    "AMD, présentation de FreeSync"
+   ]
+  },
+  {
+   "id": "sub-pixel",
+   "family": "pixel",
+   "name": "Sous-pixel",
+   "line": "Une des trois petites fenêtres, rouge, verte ou bleue, qui forment un pixel.",
+   "what": [
+    "Un pixel n'a pas une couleur, il en a trois, posées côte à côte. Chaque sous-pixel est une fenêtre étroite de 78 microns sur 233, avec son filtre, son électrode et son transistor. Il ne connaît qu'une chose : sa tension, donc la part de lumière qu'il laisse passer, sur 256 niveaux.",
+    "À distance normale, l'œil ne sépare pas des détails de moins de 0,15 à 0,2 millimètre. Il additionne les trois lumières. Rouge et vert ensemble donnent du jaune, les trois donnent du blanc, et 256 × 256 × 256 dosages font 16,7 millions de couleurs.",
+    "La surface utile est plus petite que la fenêtre : il faut loger les fils, le transistor et une marge pour l'alignement des deux verres. Beaucoup de dalles IPS dessinent leurs électrodes en chevron, avec deux moitiés inclinées en sens opposés, pour que la couleur reste la même vue de gauche ou de droite."
+   ],
+   "focus": "Notre pixel, c'est trois tensions : le rouge à 188, le vert à 143, le bleu à 120. L'œil n'y verra qu'un ton de peau.",
+   "avoid": "Le texte profite de l'ordre rouge, vert, bleu : le système peut lisser les lettres au tiers de pixel. Si une dalle range ses sous-pixels autrement, comme beaucoup d'OLED, les lettres prennent des franges colorées.",
+   "inside": [
+    "Zone transparente",
+    "Électrode en peigne",
+    "Transistor, dans un coin",
+    "Filtre de couleur, en face",
+    "Bordure noire"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 78 × 233 µm"
+    },
+    {
+     "k": "Part transparente",
+     "v": "≈ 50 à 65 %"
+    },
+    {
+     "k": "Niveaux",
+     "v": "256 en 8 bits, 1 024 en 10 bits"
+    },
+    {
+     "k": "Sous-pixels de la dalle",
+     "v": "11 059 200"
+    }
+   ],
+   "links": [
+    "colour-filter",
+    "black-matrix",
+    "thin-film-transistor",
+    "pixel-electrodes",
+    "lcd-panel",
+    "gate-data-lines"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Bandes verticales rouge, vert, bleu : presque tous les LCD de bureau",
+    "Ordre inversé, bleu, vert, rouge : quelques dalles, avec un texte moins net",
+    "Triangle : beaucoup de QD-OLED",
+    "Quatrième sous-pixel blanc : les WOLED"
+   ],
+   "further": [
+    "Microsoft, documentation ClearType",
+    "Ernst Lueder, « Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "polarizer",
+   "family": "pixel",
+   "name": "Polariseurs",
+   "line": "Deux films qui ne laissent passer que la lumière vibrant dans une direction, posés à angle droit l'un de l'autre.",
+   "what": [
+    "Un polariseur est un film de plastique étiré dans un sens et imprégné d'iode. L'étirement aligne les longues molécules du plastique, et l'iode s'accroche le long d'elles. Une onde qui vibre dans ce sens fait bouger des électrons sur toute la longueur : elle est absorbée. Une onde qui vibre à angle droit passe presque intacte.",
+    "Une dalle en porte deux, un sur chaque face, tournés d'un quart de tour. Sans rien entre eux, le second bloque tout ce que le premier a laissé passer : c'est noir. Le cristal liquide, placé au milieu, fait tourner la vibration et rend au second de quoi laisser passer. L'image est faite de cette rotation, dosée en onze millions d'endroits.",
+    "Le film avant porte aussi la surface qu'on touche : mate, pour disperser les reflets, ou brillante avec une couche antireflet."
+   ],
+   "focus": "Le premier fixe la direction de départ de notre lumière. Le second ne laisse sortir que la moitié du rouge, puisque la vibration est arrivée tournée de 45°.",
+   "avoid": "Chaque film absorbe de la lumière même dans le bon sens. Des lunettes de soleil polarisées peuvent rendre un écran sombre selon l'angle de la tête. Et un film de mauvaise qualité laisse passer un peu de noir bleuté.",
+   "inside": [
+    "Film d'alcool polyvinylique étiré, à l'iode",
+    "Deux films de protection",
+    "Couche de colle vers le verre",
+    "Traitement mat ou antireflet, à l'avant"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur",
+     "v": "≈ 0,1 à 0,2 mm"
+    },
+    {
+     "k": "Lumière non polarisée transmise",
+     "v": "≈ 42 à 45 %"
+    },
+    {
+     "k": "Fuite de deux films croisés",
+     "v": "≈ 1 / 10 000 ou moins"
+    }
+   ],
+   "links": [
+    "polarization",
+    "reflective-polarizer",
+    "liquid-crystal",
+    "light-budget",
+    "lcd-panel"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Nitto Denko et Sumitomo Chemical : grands fabricants",
+    "Lunettes de soleil polarisées : le même film",
+    "Expérience facile : tourner de telles lunettes devant un écran LCD"
+   ],
+   "myth": "« Le mat est une couche ajoutée à l'écran » → c'est la surface du polariseur avant. La décoller abîme la dalle.",
+   "further": [
+    "Edwin H. Land, « Some Aspects of the Development of Sheet Polarizers », 1951",
+    "Eugene Hecht, « Optics », chapitre sur la polarisation"
+   ]
+  },
+  {
+   "id": "tft-glass",
+   "family": "pixel",
+   "name": "Verre à transistors",
+   "line": "La feuille de verre du fond, sur laquelle on fabrique directement les fils, les transistors et les électrodes.",
+   "what": [
+    "Ce verre n'est pas ordinaire. Il ne contient pas de sodium, qui empoisonnerait les transistors, et sa surface est lisse à une fraction de micron. Il doit garder ses dimensions pendant qu'on le chauffe à plus de 300 °C, sans quoi les couches successives ne tomberaient plus en face.",
+    "On y dépose des films très minces, l'un après l'autre : métal, isolant, silicium, métal, isolant, conducteur transparent. Après chaque dépôt, on étale une résine sensible, on l'éclaire à travers un masque et on grave ce qui n'est pas protégé. C'est la méthode des puces, en plus grossier et en immense : des détails de 2 à 3 microns sur des feuilles de plusieurs mètres carrés.",
+    "Quatre à six masques suffisent pour du silicium amorphe, contre plusieurs dizaines pour un processeur. C'est ce qui rend une dalle abordable."
+   ],
+   "focus": "La lumière de notre pixel le traverse en premier, après le polariseur arrière. Il porte le transistor et l'électrode qui la commanderont.",
+   "avoid": "Une poussière de quelques microns suffit à tuer un sous-pixel. Certains défauts se réparent au laser en usine, en coupant ou en soudant un fil.",
+   "inside": [
+    "Verre sans sodium",
+    "Premier métal : lignes et grilles",
+    "Isolant de grille",
+    "Silicium des transistors",
+    "Second métal : colonnes",
+    "Conducteurs transparents"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur du verre",
+     "v": "≈ 0,4 à 0,7 mm"
+    },
+    {
+     "k": "Épaisseur de toutes les couches réunies",
+     "v": "≈ 1 à 4 µm"
+    },
+    {
+     "k": "Plus petit détail gravé",
+     "v": "≈ 2 à 3 µm"
+    },
+    {
+     "k": "Température maximale, silicium amorphe",
+     "v": "≈ 300 à 350 °C"
+    }
+   ],
+   "links": [
+    "thin-film-transistor",
+    "gate-data-lines",
+    "colour-filter",
+    "lcd-panel"
+   ],
+   "xref": [
+    "hardware/cpu:process-node"
+   ],
+   "layers": [
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "Corning EAGLE XG : verre sans alcalins très répandu",
+    "AGC et Nippon Electric Glass : autres fabricants",
+    "Exposition : machines Nikon et Canon conçues pour le verre"
+   ],
+   "further": [
+    "Corning, documentation du verre EAGLE XG",
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes"
+   ]
+  },
+  {
+   "id": "thin-film-transistor",
+   "family": "pixel",
+   "name": "Transistor du sous-pixel",
+   "line": "L'interrupteur posé sur le verre qui laisse entrer la tension, puis l'enferme.",
+   "what": [
+    "Il a trois bornes. La grille est un bout du fil de ligne. La source touche la colonne, le drain touche l'électrode du sous-pixel. Entre les deux, une fine couche de semi-conducteur. Quand la grille monte à 28 V, elle attire des électrons au bas de cette couche, à travers l'isolant : un chemin se forme et la tension de la colonne entre.",
+    "Le matériau fait la différence. Le silicium amorphe est désordonné : les électrons y avancent mal, environ mille fois moins bien que dans le cristal d'un processeur, mais il est simple et uniforme. L'IGZO, un oxyde d'indium, de gallium et de zinc, conduit dix fois mieux et fuit très peu. Le silicium polycristallin fait encore mieux, mais il coûte cher en grande taille.",
+    "Un transistor plus performant peut être plus petit, et laisse donc plus de place à la lumière."
+   ],
+   "focus": "Il s'ouvre une fois par image, pendant 4,6 microsecondes, pour laisser passer les 10,3 V de notre rouge. Le reste du temps, il doit tenir bon.",
+   "avoid": "En se refermant, la grille entraîne un peu la tension de l'électrode avec elle, de quelques dixièmes de volt à un volt. On compense ce décalage en réglant la tension commune. Il craint aussi la lumière, qui le fait fuir : on le cache sous du métal et du noir.",
+   "inside": [
+    "Grille, sur le fil de ligne",
+    "Isolant de grille",
+    "Couche de semi-conducteur",
+    "Contact vers la colonne",
+    "Contact vers l'électrode"
+   ],
+   "numbers": [
+    {
+     "k": "Mobilité, silicium amorphe",
+     "v": "≈ 0,5 à 1 cm²/V·s"
+    },
+    {
+     "k": "Mobilité, IGZO",
+     "v": "≈ 10 cm²/V·s et plus"
+    },
+    {
+     "k": "Mobilité, silicium polycristallin",
+     "v": "≈ 50 à 100 cm²/V·s"
+    },
+    {
+     "k": "Longueur du canal",
+     "v": "≈ 3 à 5 µm"
+    }
+   ],
+   "links": [
+    "gate-data-lines",
+    "storage-capacitor",
+    "gate-driver",
+    "tft-glass",
+    "oled"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:access-transistor"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Silicium amorphe : encore très courant sur les moniteurs",
+    "IGZO : dalles fines, rapides ou économes, chez Sharp puis d'autres",
+    "Silicium polycristallin : téléphones et portables haut de gamme"
+   ],
+   "further": [
+    "P. G. LeComber, W. E. Spear, A. Ghaith, « Amorphous-silicon field-effect device and possible application », Electronics Letters, 1979",
+    "Kenji Nomura et al., transistors transparents en oxyde amorphe, Nature, 2004"
+   ]
+  },
+  {
+   "id": "storage-capacitor",
+   "family": "pixel",
+   "name": "Condensateur du sous-pixel",
+   "line": "La petite réserve de charge qui garde la tension du sous-pixel jusqu'à l'image suivante.",
+   "what": [
+    "Une fois le transistor fermé, l'électrode est isolée de tout. La tension n'y reste que grâce aux charges posées dessus. Plus la réserve est grande, moins une fuite se remarque. Le cristal liquide forme déjà un condensateur avec ses électrodes, mais il change de valeur quand les molécules tournent : il faut lui ajouter une réserve fixe.",
+    "Dans une dalle IPS moderne, elle vient presque gratuitement. L'électrode en peigne est posée au-dessus de la plaque commune, séparée d'elle par un isolant de quelques dixièmes de micron. Ces deux conducteurs transparents superposés forment un grand condensateur qui ne cache pas la lumière.",
+    "Il faut un compromis. Trop petit, il se vide avant la fin de l'image. Trop grand, le transistor n'a pas le temps de le remplir en 4,6 microsecondes."
+   ],
+   "focus": "Il passe d'un écart négatif à + 3,3 V en une ligne, puis garde notre rouge pendant 8,3 ms, le temps d'une image à 120 Hz.",
+   "avoid": "À basse fréquence, la tension glisse un peu avant d'être rafraîchie, et la luminosité ondule. C'est une des raisons de la limite basse d'environ 48 Hz en fréquence variable.",
+   "inside": [
+    "Électrode du sous-pixel, dessus",
+    "Isolant mince",
+    "Plaque commune, dessous",
+    "Capacité propre du cristal liquide, en parallèle"
+   ],
+   "numbers": [
+    {
+     "k": "Capacité totale",
+     "v": "≈ 0,5 à 1 pF"
+    },
+    {
+     "k": "Charge déplacée à l'inversion",
+     "v": "≈ 20 à 40 millions d'électrons pour 6 V"
+    },
+    {
+     "k": "Courant de fuite supportable",
+     "v": "≈ quelques picoampères au plus"
+    },
+    {
+     "k": "Cellule de DRAM, pour comparer",
+     "v": "≈ 0,005 à 0,01 pF"
+    }
+   ],
+   "links": [
+    "thin-film-transistor",
+    "pixel-electrodes",
+    "polarity-inversion",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:capacitor",
+    "hardware/ram:leakage"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "IPS à champ de bord : condensateur transparent, sous le peigne",
+    "Dalles plus anciennes : un recouvrement de métal, qui cachait de la lumière",
+    "OLED : un condensateur aussi, mais qui garde la consigne d'un courant"
+   ],
+   "further": [
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes",
+    "Seung Hee Lee et al., travaux sur le mode à champ de bord, Applied Physics Letters, 1998"
+   ]
+  },
+  {
+   "id": "pixel-electrodes",
+   "family": "pixel",
+   "name": "Électrodes transparentes",
+   "line": "Un peigne et une plaque, conducteurs mais transparents, qui créent le champ électrique dans le liquide.",
+   "what": [
+    "Pour commander la lumière sans la cacher, il faut un métal transparent. On utilise l'ITO, un oxyde d'indium et d'étain : en couche de quelques dizaines de nanomètres, il laisse passer environ 90 % de la lumière et conduit assez pour un sous-pixel.",
+    "En IPS à champ de bord, la forme la plus répandue aujourd'hui, les deux électrodes sont sur le même verre. En bas, une plaque pleine, à la tension commune. Au-dessus d'un isolant mince, un peigne dont les doigts mesurent 2 à 3 microns, séparés d'environ 3 à 5. Le champ sort d'un doigt, s'incurve dans le liquide et redescend entre deux doigts vers la plaque.",
+    "Près du verre, ce champ est surtout horizontal. C'est lui qui fait tourner les molécules à plat. Les deux électrodes n'étant pas de part et d'autre du liquide, il n'y a rien à aligner sur le verre d'en face."
+   ],
+   "focus": "Le peigne porte environ 10,3 V, la plaque 7 V. Ces 3,3 V d'écart, sur quelques microns, donnent un champ de l'ordre d'un million de volts par mètre.",
+   "avoid": "Juste au-dessus du milieu d'un doigt, le champ est plus vertical et les molécules tournent moins : la lumière n'est pas la même partout dans la fenêtre. L'indium est rare et cher, mais aucun remplaçant n'est aussi simple.",
+   "inside": [
+    "Plaque commune pleine",
+    "Isolant mince",
+    "Peigne relié au transistor",
+    "Doigts en chevron, sur beaucoup de dalles"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur d'un doigt",
+     "v": "≈ 2 à 3 µm"
+    },
+    {
+     "k": "Espace entre deux doigts",
+     "v": "≈ 3 à 5 µm"
+    },
+    {
+     "k": "Épaisseur de l'ITO",
+     "v": "≈ 40 à 100 nm"
+    },
+    {
+     "k": "Transparence",
+     "v": "≈ 90 %"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "storage-capacitor",
+    "thin-film-transistor",
+    "lcd-modes"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "IPS d'origine, Hitachi, 1996 : deux peignes de métal face à face",
+    "Champ de bord : proposé en 1998, présent sous plusieurs noms commerciaux",
+    "VA et TN : une électrode sur chaque verre"
+   ],
+   "further": [
+    "Seung Hee Lee et al., Applied Physics Letters, 1998",
+    "Brevet US 6678027, « Fringe field switching mode LCD »"
+   ]
+  },
+  {
+   "id": "liquid-crystal",
+   "family": "pixel",
+   "name": "Cristal liquide",
+   "line": "Un liquide dont les molécules, en forme de bâtonnets, s'alignent entre elles et tournent quand on applique une tension.",
+   "what": [
+    "Certaines matières ont un état entre le solide et le liquide. Elles coulent, mais leurs molécules gardent une direction commune. Chacune mesure environ deux nanomètres de long sur un demi de large. Dans les 3,3 microns de la dalle, il s'en empile plusieurs milliers, comme des allumettes couchées dans le même sens.",
+    "Deux propriétés en font un volet. La première : un champ électrique les fait tourner, car leur charge n'est pas répartie de la même façon en long et en travers. La seconde : la lumière va un peu moins vite quand elle vibre dans leur longueur. Une onde inclinée par rapport aux bâtonnets ressort donc changée.",
+    "Aucune molécule simple ne convient de −20 à + 70 °C. Le liquide réel est un mélange d'une dizaine de composés, dosés pour rester liquide, tourner vite et bien isoler. L'épaisseur, tenue par de petits piliers, est choisie pour que l'effet sur la lumière soit maximal."
+   ],
+   "focus": "Au-dessus de notre peigne, les bâtonnets s'écartent de leur repos de 22,5° en moyenne. C'est exactement ce qu'il faut pour laisser passer la moitié de la lumière.",
+   "avoid": "Le liquide n'aime ni le froid, qui le rend épais, ni la chaleur, qui le rend désordonné et noir. Il ne ferme jamais complètement : un peu de lumière fuit toujours.",
+   "inside": [
+    "Mélange d'une dizaine de molécules",
+    "Direction commune, au repos parallèle au verre",
+    "Piliers qui fixent l'épaisseur",
+    "Joint de colle au bord de la dalle"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur, IPS",
+     "v": "≈ 3 à 3,5 µm"
+    },
+    {
+     "k": "Écart d'indice optique",
+     "v": "≈ 0,1"
+    },
+    {
+     "k": "Retard optique visé",
+     "v": "≈ 0,25 à 0,35 µm"
+    },
+    {
+     "k": "Tension pour l'ouverture maximale",
+     "v": "≈ 5 V"
+    }
+   ],
+   "links": [
+    "alignment-layer",
+    "pixel-electrodes",
+    "polarization",
+    "response-time",
+    "lcd-modes"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Merck : principal fournisseur de mélanges",
+    "JNC et DIC : fournisseurs japonais",
+    "Montre à quartz et calculatrice : le même principe, sans couleur"
+   ],
+   "myth": "« Le cristal liquide produit la couleur » → il ne fait que doser. La couleur vient du filtre, et la lumière vient de derrière.",
+   "further": [
+    "Pierre-Gilles de Gennes et Jacques Prost, « The Physics of Liquid Crystals », Oxford",
+    "Friedrich Reinitzer, observation de 1888 sur le benzoate de cholestéryle"
+   ]
+  },
+  {
+   "id": "alignment-layer",
+   "family": "pixel",
+   "name": "Couche d'alignement",
+   "line": "Un film de plastique très mince qui donne aux molécules leur direction de repos.",
+   "what": [
+    "Posées sur du verre nu, les molécules s'orienteraient au hasard, par plaques. On dépose donc sur les deux verres une couche de polyimide, épaisse de moins d'un dixième de micron. Longtemps, on l'a frottée avec un rouleau de velours : les longues chaînes du plastique s'alignent dans le sens du frottement, et les bâtonnets suivent.",
+    "Les dalles récentes remplacent souvent le velours par de la lumière. Un ultraviolet polarisé casse ou lie les chaînes orientées dans une seule direction. Rien ne touche la surface : pas de poussière, pas de rayure, et des directions plus régulières, donc un noir plus profond.",
+    "La couche agit comme une ancre. Les molécules qui la touchent ne tournent presque pas. Celles du milieu tournent le plus. Quand la tension disparaît, c'est cette ancre, transmise de proche en proche, qui ramène tout le monde au repos."
+   ],
+   "focus": "Au repos, elle maintient les bâtonnets parallèles à l'un des polariseurs : notre rouge serait à 0. Elle s'oppose au champ, et l'équilibre entre les deux donne l'angle de 22,5°.",
+   "avoid": "Une direction un peu irrégulière laisse passer de la lumière dans le noir. Une image affichée très longtemps peut aussi modifier légèrement l'ancrage : c'est la rémanence, le plus souvent passagère sur un LCD.",
+   "inside": [
+    "Polyimide sur le verre à transistors",
+    "Polyimide sur le verre des filtres",
+    "Direction gravée par frottement ou par lumière",
+    "Zone d'ancrage, de l'ordre du dixième de micron"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur",
+     "v": "≈ 50 à 100 nm"
+    },
+    {
+     "k": "Angle de relevé, IPS",
+     "v": "≈ 0 à 2°"
+    },
+    {
+     "k": "Cuisson",
+     "v": "≈ 200 à 230 °C"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "lcd-modes",
+    "response-time"
+   ],
+   "layers": [
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "Frottement au velours : la méthode historique",
+    "Alignement par lumière : IPS haut de gamme",
+    "VA : une couche qui met les molécules debout"
+   ],
+   "further": [
+    "Kohki Takatoh et al., « Alignment Technologies and Applications of Liquid Crystal Devices », Taylor & Francis",
+    "Martin Schadt et al., alignement par lumière, Japanese Journal of Applied Physics, 1992"
+   ]
+  },
+  {
+   "id": "colour-filter",
+   "family": "pixel",
+   "name": "Filtre de couleur",
+   "line": "Une petite tache de résine teintée, sous le verre avant, qui ne garde qu'une couleur de la lumière blanche.",
+   "what": [
+    "Le filtre est une résine transparente chargée de pigments, déposée en bandes sous le verre avant. Le pigment rouge absorbe le bleu et le vert et laisse passer le reste. On étale la résine rouge partout, on l'éclaire à travers un masque, on lave l'excès, puis on recommence pour le vert et le bleu.",
+    "La lumière qui arrive n'est pas un blanc uniforme : elle a trois bosses, bleue, verte et rouge, celles des LED et de leurs poudres. Le filtre n'a donc qu'à isoler la bonne. Plus ces bosses sont étroites et bien séparées, plus la couleur finale est pure, même avec un filtre ordinaire.",
+    "Le prix est lourd. Deux tiers de la lumière sont absorbés par principe, puisque chaque fenêtre refuse les deux autres couleurs. C'est la plus grosse perte d'un LCD après la polarisation."
+   ],
+   "focus": "Le nôtre est rouge. Il absorbe le bleu et le vert de la lumière qui a traversé le cristal, et rend au second polariseur un rouge d'environ 620 à 630 nm.",
+   "avoid": "Un filtre plus épais donne des couleurs plus vives mais une image plus sombre. Et il n'est jamais parfait : un peu de vert passe dans le rouge, un peu de bleu dans le vert.",
+   "inside": [
+    "Bandes rouge, verte et bleue",
+    "Résine et pigments",
+    "Couche de lissage par-dessus",
+    "Piliers d'écartement posés dessus"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur",
+     "v": "≈ 1,5 à 3 µm"
+    },
+    {
+     "k": "Part de lumière blanche transmise",
+     "v": "≈ 25 à 33 %"
+    },
+    {
+     "k": "Largeur d'une bande",
+     "v": "≈ 78 µm sur notre dalle"
+    }
+   ],
+   "links": [
+    "black-matrix",
+    "sub-pixel",
+    "colour-gamut",
+    "light-budget",
+    "led-bar"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Écran à boîtes quantiques : filtre ordinaire, mais lumière bien plus pure derrière",
+    "QD-OLED : du bleu converti en rouge et en vert, presque sans filtrage",
+    "Capteur d'appareil photo : les mêmes filtres, à l'entrée"
+   ],
+   "further": [
+    "Jiun-Haw Lee et al., « Introduction to Flat Panel Displays », Wiley",
+    "Ernst Lueder, « Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "black-matrix",
+   "family": "pixel",
+   "name": "Matrice noire",
+   "line": "Le cadre noir autour de chaque sous-pixel, qui cache les fils et empêche les couleurs de se mélanger.",
+   "what": [
+    "Près des fils, les molécules sont dérangées par des champs parasites et laissent passer la lumière n'importe comment. On masque ces zones avec une grille opaque, déposée sous le verre avant, entre les filtres de couleur. Vue au microscope, c'est elle qui donne à l'écran son aspect de vitrail.",
+    "Elle a trois rôles : cacher les fuites de lumière, éviter qu'une couleur déborde sur la fenêtre voisine, et protéger les transistors de la lumière de la pièce, qui les ferait fuir. Elle est aussi mate, pour ne pas renvoyer de reflets.",
+    "Sa largeur vient d'une contrainte de montage. Les deux verres sont fabriqués séparément puis collés, avec un décalage possible de quelques microns. Le cadre doit être assez large pour couvrir cette erreur, donc plus large que les fils eux-mêmes."
+   ],
+   "focus": "Elle entoure notre fenêtre rouge et cache son transistor. Tout ce que l'œil recevra de lui passe dans la partie laissée libre.",
+   "avoid": "Elle coûte de la lumière : sur une dalle très fine, le cadre prend une part croissante de la surface. Sur un écran peu dense regardé de près, elle devient visible, comme une fine moustiquaire.",
+   "inside": [
+    "Résine noire chargée de carbone",
+    "Traits verticaux entre les couleurs",
+    "Traits horizontaux plus larges, sur les transistors",
+    "Marge d'alignement"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur verticale",
+     "v": "≈ 5 à 10 µm"
+    },
+    {
+     "k": "Largeur horizontale, côté transistor",
+     "v": "≈ 20 à 40 µm"
+    },
+    {
+     "k": "Précision d'assemblage des verres",
+     "v": "≈ 2 à 5 µm"
+    }
+   ],
+   "links": [
+    "colour-filter",
+    "sub-pixel",
+    "gate-data-lines",
+    "light-budget"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Résine noire : la solution actuelle",
+    "Chrome : les dalles des années 1990",
+    "Casques de réalité virtuelle : l'effet de grille des premiers modèles"
+   ],
+   "further": [
+    "Willem den Boer, « Active Matrix Liquid Crystal Displays », Newnes",
+    "Jiun-Haw Lee et al., « Introduction to Flat Panel Displays », Wiley"
+   ]
+  },
+  {
+   "id": "polarization",
+   "family": "ideas",
+   "name": "Polarisation",
+   "line": "La direction dans laquelle une onde lumineuse vibre : invisible pour l'œil, elle fait tout le travail d'un LCD.",
+   "what": [
+    "La lumière est une onde qui vibre en travers de son chemin. Cette vibration a une direction, comme une corde qu'on secoue de haut en bas ou de gauche à droite. La lumière d'une lampe mélange toutes les directions. Après un polariseur, il n'en reste qu'une.",
+    "Entrons dans le cristal liquide avec une vibration inclinée d'un angle par rapport aux bâtonnets. On peut la voir comme deux vibrations, l'une le long d'eux, l'autre en travers. La première avance un peu moins vite. Après 3,3 microns, elle a pris une demi-longueur d'onde de retard. Quand les deux se recombinent, la vibration a basculé de l'autre côté du bâtonnet : elle a tourné du double de l'angle.",
+    "Reste à passer le second polariseur. La part transmise est le carré du sinus de cette rotation. Bâtonnets au repos, 0° : rien. À 22,5°, rotation de 45° : la moitié. À 45°, rotation de 90° : tout passe."
+   ],
+   "focus": "C'est le calcul de notre pixel : 188, environ la moitié de la lumière, 45° de rotation, donc 22,5° pour les molécules.",
+   "avoid": "Le raisonnement suppose des molécules toutes tournées du même angle et une seule couleur. En vrai, l'angle varie avec la hauteur, et la demi-onde n'est exacte que pour une longueur d'onde. Vue de biais, la lumière traverse aussi une autre épaisseur, et les teintes changent.",
+   "inside": [
+    "Direction de vibration",
+    "Deux composantes, l'une ralentie",
+    "Retard d'une demi-longueur d'onde",
+    "Rotation double de l'angle",
+    "Loi du carré au second polariseur"
+   ],
+   "numbers": [
+    {
+     "k": "Molécules à 0°",
+     "v": "0 % transmis"
+    },
+    {
+     "k": "Molécules à 22,5°",
+     "v": "50 % transmis"
+    },
+    {
+     "k": "Molécules à 45°",
+     "v": "100 % transmis, au mieux"
+    },
+    {
+     "k": "Demi-onde pour du vert",
+     "v": "≈ 0,275 µm de retard"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "liquid-crystal",
+    "reflective-polarizer",
+    "light-budget"
+   ],
+   "layers": [
+    "physics"
+   ],
+   "examples": [
+    "Lunettes de cinéma en relief : une polarisation par œil",
+    "Ruban adhésif entre deux polariseurs : il se colore",
+    "Reflet sur l'eau : en partie polarisé, d'où les lunettes de pêche"
+   ],
+   "further": [
+    "Eugene Hecht, « Optics », chapitre sur la polarisation",
+    "Pochi Yeh et Claire Gu, « Optics of Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "light-budget",
+   "family": "ideas",
+   "name": "Bilan de lumière",
+   "line": "Le compte de ce que la lumière perd à chaque étage, des LED jusqu'à l'œil.",
+   "what": [
+    "Un LCD fabrique son image en jetant de la lumière. Partons de 100 sous la dalle. Le premier polariseur en garde environ 45. Les fils, les transistors et le cadre noir en cachent une partie : il reste à peu près 27. Le filtre de couleur en prend les deux tiers : 8. Le cristal, le second polariseur et les verres en retirent encore : 6 à 7.",
+    "Le recyclage du polariseur réfléchissant remonte le premier chiffre et amène le total vers 8 à 10. Et cela, c'est pour du blanc, tous les volets ouverts. Pour une image sombre, presque tout le reste est absorbé dans le second polariseur, et l'écran consomme presque autant.",
+    "C'est pourquoi la luminosité d'un écran se règle sur les LED. C'est aussi pourquoi une dalle plus fine, dont les fils prennent plus de place, demande plus d'énergie pour le même éclat."
+   ],
+   "focus": "Notre rouge laisse passer la moitié de ce que son volet pourrait laisser. Rapporté à la lumière blanche arrivée sous sa fenêtre, il en sort environ 3 à 5 %.",
+   "avoid": "Ces parts varient beaucoup d'une dalle à l'autre, et leur produit encore plus. L'ordre de grandeur est solide, le chiffre exact ne l'est pas.",
+   "inside": [
+    "Polariseur arrière",
+    "Surface réellement ouverte",
+    "Filtre de couleur",
+    "Cristal liquide et second polariseur",
+    "Recyclage par le fond"
+   ],
+   "numbers": [
+    {
+     "k": "Calcul type, sans recyclage",
+     "v": "0,45 × 0,6 × 0,3 × 0,8 ≈ 6,5 %"
+    },
+    {
+     "k": "Avec polariseur réfléchissant",
+     "v": "≈ 8 à 10 %"
+    },
+    {
+     "k": "Sous la dalle, pour 350 cd/m² devant",
+     "v": "≈ 4 000 à 7 000 cd/m²"
+    },
+    {
+     "k": "Part du rétroéclairage dans la consommation",
+     "v": "≈ 50 à 70 %"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "colour-filter",
+    "black-matrix",
+    "reflective-polarizer",
+    "led-bar",
+    "oled"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Dalle 4K contre 1 440 lignes, même taille : moins d'ouverture, plus de LED",
+    "OLED : aucune de ces pertes, mais une efficacité propre plus faible en blanc",
+    "Liseuse à encre électronique : elle réfléchit la lumière de la pièce"
+   ],
+   "myth": "« Un fond d'écran noir économise l'énergie » → vrai sur OLED, presque faux sur LCD : la lumière reste allumée derrière.",
+   "further": [
+    "Jiun-Haw Lee et al., « Introduction to Flat Panel Displays », Wiley",
+    "3M, documentation sur les films d'affichage"
+   ]
+  },
+  {
+   "id": "response-time",
+   "family": "ideas",
+   "name": "Temps de réponse",
+   "line": "Le temps qu'il faut à un pixel pour passer vraiment d'une couleur à une autre.",
+   "what": [
+    "Ouvrir une ligne prend quelques microsecondes. Faire tourner un liquide en prend mille fois plus. À la montée, la tension pousse les molécules contre la viscosité : plus elle est forte, plus c'est rapide. À la descente, rien ne tire dans l'autre sens : seule l'ancre des parois les ramène, à une vitesse fixée par le liquide et par l'épaisseur.",
+    "Cette épaisseur compte au carré. Passer de 4 à 3 microns réduit la durée du retour de près de moitié. Les dalles IPS dites rapides combinent un liquide moins visqueux et une couche plus mince.",
+    "Il faut une définition pour mesurer. La plus citée, de gris à gris, donne le temps entre 10 et 90 % du trajet. Elle flatte : une bonne partie de la lenteur est dans la fin. Les bancs d'essai sérieux mesurent des dizaines de transitions et le dépassement causé par l'overdrive."
+   ],
+   "focus": "De 60 à 188, notre rouge met environ 3 à 6 ms avec l'overdrive, soit une bonne partie des 8,3 ms de l'image. Il est encore en chemin quand l'œil le regarde déjà.",
+   "avoid": "Si la réponse dépasse la durée d'une image, une traînée suit les objets. Mais une réponse nulle ne supprime pas tout le flou : tant que l'image reste affichée sans bouger, l'œil qui suit un objet l'étale.",
+   "inside": [
+    "Montée, poussée par la tension",
+    "Descente, libre",
+    "Viscosité du liquide",
+    "Épaisseur, au carré",
+    "Dépassement dû à l'overdrive"
+   ],
+   "numbers": [
+    {
+     "k": "IPS rapide, moyenne mesurée avec overdrive",
+     "v": "≈ 3 à 6 ms"
+    },
+    {
+     "k": "VA, transitions sombres",
+     "v": "≈ 10 à 30 ms"
+    },
+    {
+     "k": "OLED",
+     "v": "≈ 0,1 ms ou moins"
+    },
+    {
+     "k": "Une image à 120 Hz",
+     "v": "8,3 ms"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "overdrive",
+    "scanning",
+    "oled",
+    "alignment-layer"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "« 1 ms GtG » sur une boîte : la meilleure transition, au réglage le plus agressif",
+    "TN : longtemps le choix des joueurs, pour sa vitesse",
+    "Test « UFO » de Blur Busters : la traînée se voit à l'œil"
+   ],
+   "myth": "« 1 ms de réponse, donc 1 ms de retard » → ce sont deux choses. Le retard va du câble au début du changement ; la réponse est la durée du changement.",
+   "further": [
+    "Blur Busters, « TestUFO »",
+    "RTINGS, méthode de mesure du temps de réponse",
+    "Pochi Yeh et Claire Gu, « Optics of Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "colour-gamut",
+   "family": "ideas",
+   "name": "Couleurs et étalonnage",
+   "line": "L'ensemble des couleurs que l'écran sait montrer, et la façon de faire dire la même chose au même nombre partout.",
+   "what": [
+    "Le nombre 188 dit « un peu de rouge », sans dire quel rouge. Chaque écran a le sien, fixé par ses LED et ses filtres. Un espace de couleur règle la question : il définit trois couleurs primaires précises, un blanc et une courbe. Le plus courant, sRGB, date de 1996 et décrit les écrans de cette époque. Les écrans récents savent montrer des teintes plus vives.",
+    "Un nombre écrit pour sRGB et envoyé tel quel à un écran plus large donne donc une couleur trop vive : un visage devient rouge brique. Il faut convertir. Le scaler passe d'abord les nombres en quantités de lumière, les mélange par une petite matrice de 3 × 3, puis revient à la courbe de la dalle.",
+    "L'étalonnage mesure ce que l'écran donne vraiment et corrige l'écart. L'erreur se note Delta E : en dessous de 2 environ, un œil exercé ne la voit presque plus."
+   ],
+   "focus": "Le jeu a calculé en sRGB, et notre écran est réglé en sRGB avec des primaires proches : 188, 143, 120 traversent cet étage sans changer. Dans le mode natif d'un écran plus large, le même visage paraîtrait trop rouge.",
+   "avoid": "Un grand espace de couleur ne vaut rien sans gestion correcte : Windows a longtemps laissé chaque application se débrouiller. Et un étalonnage ne tient que quelques mois, car les LED vieillissent.",
+   "inside": [
+    "Trois primaires et un blanc",
+    "Courbe entre nombre et lumière",
+    "Matrice de conversion 3 × 3",
+    "Tables de correction",
+    "Profil lu par le système"
+   ],
+   "numbers": [
+    {
+     "k": "sRGB",
+     "v": "≈ 36 % des couleurs visibles"
+    },
+    {
+     "k": "DCI-P3",
+     "v": "≈ 25 % plus grand que sRGB"
+    },
+    {
+     "k": "Blanc de référence",
+     "v": "6 500 K"
+    },
+    {
+     "k": "Erreur visée",
+     "v": "Delta E < 2"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "colour-filter",
+    "scaler",
+    "gamma-reference",
+    "edid"
+   ],
+   "layers": [
+    "physics",
+    "os"
+   ],
+   "examples": [
+    "Mode « sRGB » du menu : il limite l'écran à cet espace",
+    "Sondes Datacolor et Calibrite, pour étalonner soi-même",
+    "macOS et ColorSync : conversion automatique depuis longtemps"
+   ],
+   "myth": "« 125 % sRGB, donc plus fidèle » → plus vif, pas plus fidèle. Sans conversion, un espace plus large déforme les images ordinaires.",
+   "further": [
+    "IEC 61966-2-1, définition de sRGB",
+    "Charles Poynton, « Digital Video and HD », Morgan Kaufmann",
+    "Bruce Lindbloom, tables de conversion d'espaces de couleur"
+   ]
+  },
+  {
+   "id": "lcd-modes",
+   "family": "ideas",
+   "name": "TN, VA et IPS",
+   "line": "Trois façons de disposer et de faire bouger les molécules, avec chacune ses qualités.",
+   "what": [
+    "En TN, la plus ancienne, les molécules forment un escalier en hélice d'un quart de tour, qui guide la lumière ; la tension les redresse et ferme le passage. C'est rapide et peu coûteux, mais les teintes s'inversent dès qu'on regarde de biais.",
+    "En VA, elles se tiennent debout au repos, perpendiculaires au verre. La lumière les traverse sans être modifiée, et les polariseurs croisés bloquent bien : le noir est profond. La tension les couche. Le contraste atteint plusieurs milliers, mais les transitions entre tons sombres sont lentes.",
+    "En IPS, elles restent couchées et tournent à plat. Vues de côté, elles présentent presque le même profil : les couleurs restent stables dans un large angle. Le noir est moins bon, car des molécules couchées laissent toujours fuir un peu de lumière. Un film ajouté au polariseur réduit cette fuite sur les modèles dits IPS Black."
+   ],
+   "focus": "Notre dalle est IPS : c'est pourquoi les molécules de notre sous-pixel tournent à plat, de 22,5°. Dans une dalle VA, elles se pencheraient.",
+   "avoid": "Aucun mode ne gagne partout. Le contraste d'un IPS se voit dans une pièce sombre, la lenteur d'un VA dans un jeu sombre, l'angle d'un TN dès qu'on bouge la tête.",
+   "inside": [
+    "TN : hélice, électrodes sur les deux verres",
+    "VA : molécules debout",
+    "IPS : rotation à plat, électrodes d'un seul côté",
+    "Films de compensation contre les fuites"
+   ],
+   "numbers": [
+    {
+     "k": "Contraste, IPS",
+     "v": "≈ 800 à 1 500 : 1"
+    },
+    {
+     "k": "Contraste, IPS Black",
+     "v": "≈ 2 000 : 1"
+    },
+    {
+     "k": "Contraste, VA",
+     "v": "≈ 3 000 à 5 000 : 1"
+    },
+    {
+     "k": "Contraste, TN",
+     "v": "≈ 800 à 1 000 : 1"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "pixel-electrodes",
+    "alignment-layer",
+    "oled",
+    "local-dimming"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "IPS : bureautique, image, jeu généraliste",
+    "VA : écrans incurvés et téléviseurs",
+    "TN : quelques écrans d'e-sport à très haute fréquence"
+   ],
+   "myth": "« IPS est une marque de LG » → c'est une famille de dalles née chez Hitachi, produite aujourd'hui par plusieurs fabricants sous des noms variés.",
+   "further": [
+    "M. Oh-e et K. Kondo, travaux sur le mode IPS, Applied Physics Letters, 1995",
+    "Ernst Lueder, « Liquid Crystal Displays », Wiley"
+   ]
+  },
+  {
+   "id": "oled",
+   "family": "ideas",
+   "name": "OLED",
+   "line": "Une dalle dont chaque sous-pixel est une petite lampe : pas de rétroéclairage, pas de cristal liquide.",
+   "what": [
+    "Entre deux électrodes se trouve un empilement de matières organiques de quelques centaines de nanomètres. D'un côté arrivent des électrons, de l'autre des trous. Ils se rencontrent au milieu et leur énergie part en lumière. La couleur dépend de la molécule. Sans courant, il n'y a rien : le noir est total.",
+    "Le transistor ne fait plus le même métier. Dans un LCD, il transmet une tension puis se ferme. Ici, un second transistor doit fournir un courant précis pendant toute l'image, et le condensateur garde sa consigne. La moindre différence entre deux transistors se voit, d'où des circuits qui la mesurent et la corrigent.",
+    "Deux familles se partagent les écrans de bureau. En WOLED, une lumière blanche passe dans des filtres, avec un quatrième sous-pixel blanc pour l'éclat. En QD-OLED, une lumière bleue est convertie en rouge et en vert par des boîtes quantiques."
+   ],
+   "focus": "Avec une dalle OLED, notre 188 commanderait un courant et non un angle. Le rouge changerait en moins d'un dixième de milliseconde, sans overdrive, mais sa lumière userait un peu la matière qui la produit.",
+   "avoid": "Une image fixe affichée des milliers d'heures laisse une marque définitive : la barre des tâches est le cas typique. L'écran limite aussi son éclat quand beaucoup de surface est claire. Un LCD reste plus lumineux en plein blanc, moins cher, et sans usure visible.",
+   "inside": [
+    "Anode et cathode",
+    "Couches qui amènent électrons et trous",
+    "Couche émettrice",
+    "Transistor qui règle le courant",
+    "Condensateur qui garde la consigne",
+    "Film qui bloque l'eau et l'oxygène"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur des couches organiques",
+     "v": "≈ 0,1 à 0,5 µm"
+    },
+    {
+     "k": "Changement de couleur",
+     "v": "≈ 0,1 ms ou moins"
+    },
+    {
+     "k": "Luminosité en plein blanc, 27 pouces",
+     "v": "≈ 250 à 400 cd/m²"
+    },
+    {
+     "k": "Pointe sur une petite surface",
+     "v": "≈ 1 000 cd/m² et plus"
+    }
+   ],
+   "links": [
+    "lcd-modes",
+    "light-budget",
+    "response-time",
+    "local-dimming",
+    "thin-film-transistor",
+    "variable-refresh"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "ASUS PG27AQDP : WOLED, 2 560 × 1 440, 480 Hz",
+    "ASUS XG27AQDMG : WOLED, 2 560 × 1 440, 240 Hz",
+    "ASUS XG27AQDPG : QD-OLED, 2 560 × 1 440, 500 Hz",
+    "Téléphones : OLED à trois émetteurs, sans filtre blanc"
+   ],
+   "myth": "« OLED est meilleur en tout » → il gagne sur le noir et la vitesse. Dans une pièce très claire, ou pour un tableur affiché toute la journée, un LCD garde des arguments.",
+   "further": [
+    "C. W. Tang et S. A. VanSlyke, « Organic electroluminescent diodes », Applied Physics Letters, 1987",
+    "RTINGS, test de longévité des téléviseurs OLED"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "Un jeu vient de terminer une image de 2 560 × 1 440 pixels. La carte graphique l'envoie, 120 fois par seconde, à un écran de bureau courant : 27 pouces, dalle LCD de type IPS éclairée par des LED, 144 Hz au plus, branché en DisplayPort. On suit un seul pixel de cette image, sur le visage du personnage : colonne 1 760, ligne 540, en comptant à partir de 0. Sa couleur est rouge 188, vert 143, bleu 120. Le 188 est la valeur 0,5 calculée par le GPU, une fois codée pour l'écran. On le suit du câble jusqu'à la lumière rouge qui sort de la dalle.",
+  "phases": [
+   {
+    "id": "monitor",
+    "name": "L'écran ouvert"
+   },
+   {
+    "id": "board",
+    "name": "La carte qui reçoit l'image"
+   },
+   {
+    "id": "matrix",
+    "name": "Le bord de la dalle"
+   },
+   {
+    "id": "pixel",
+    "name": "Un pixel en coupe"
+   },
+   {
+    "id": "cell",
+    "name": "Un sous-pixel, jusqu'aux molécules"
+   }
+  ],
+  "steps": [
+   {
+    "id": "d01",
+    "phase": "monitor",
+    "title": "Le pixel arrive par l'arrière",
+    "tag": "2 560 × 1 440 à 120 Hz ≈ 11 Gbit/s",
+    "body": "Le jeu a fini son image, la carte graphique la relit et l'envoie dans le câble. Elle entre dans l'écran par une prise à l'arrière, soudée sur la carte principale. Pour l'instant, notre pixel n'est que trois nombres : 188, 143 et 120. À raison de 24 bits par pixel et 120 images par seconde, il en passe environ 440 millions chaque seconde.",
+    "cards": [
+     "dp-cable",
+     "main-board",
+     "monitor"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "d02",
+    "phase": "monitor",
+    "title": "Surtout du vide, et une dalle à l'avant",
+    "tag": "≈ 5 kg, dont ≈ 2,5 kg pour la dalle",
+    "body": "Ouvert, un écran contient peu de choses. À l'avant, la dalle et son éclairage forment un seul bloc d'un à deux centimètres. Derrière, une tôle porte une ou deux cartes électroniques, à peine plus grandes qu'une main. Le reste est une coque de plastique et un pied. Tout le travail se partage entre la petite carte et le grand bloc.",
+    "cards": [
+     "monitor",
+     "main-board",
+     "lcd-panel"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d03",
+    "phase": "monitor",
+    "title": "La lumière vient du bord",
+    "tag": "≈ 50 à 80 LED blanches",
+    "body": "Notre dalle ne produit aucune lumière. Une réglette de LED blanches, le long du bord inférieur, éclaire la tranche d'une plaque transparente. La lumière y rebondit d'une face à l'autre, prisonnière, jusqu'à toucher un des petits points gravés au dos : là, elle s'échappe vers l'avant. Les points sont plus serrés loin des LED, pour que toute la plaque brille pareil.",
+    "cards": [
+     "led-bar",
+     "light-guide"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "d04",
+    "phase": "monitor",
+    "title": "Quelques feuilles rangent la lumière",
+    "tag": "3 à 4 films de moins de 0,5 mm",
+    "body": "La lumière qui sort de la plaque part dans tous les sens. Un premier film la mélange et efface les points. Un ou deux films couverts de prismes minuscules la redressent vers la personne assise en face. Un dernier trie les ondes : il laisse passer celles que la dalle acceptera et renvoie les autres vers le fond, où elles gagnent une seconde chance.",
+    "cards": [
+     "optical-films",
+     "reflective-polarizer",
+     "light-guide"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "d05",
+    "phase": "monitor",
+    "title": "Notre pixel, sur la vitre",
+    "tag": "0,233 mm de côté",
+    "body": "Tout devant, la dalle elle-même : deux verres collés, à peine un millimètre en tout. Elle mesure 597 × 336 mm et porte 3 686 400 pixels. Le nôtre se trouve à 41 cm du bord gauche et à 12,6 cm du haut. Il est environ trois fois plus large qu'un cheveu, et à une distance normale l'œil ne le distingue presque plus de ses voisins.",
+    "cards": [
+     "lcd-panel",
+     "sub-pixel"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d06",
+    "phase": "board",
+    "title": "L'écran se présente avant l'image",
+    "tag": "une fiche de 128 octets, ou plus",
+    "body": "Bien avant notre pixel, au branchement, l'écran a levé un fil pour dire qu'il était là. Par une paire de fils lente, le GPU a lu sa fiche d'identité : définitions, fréquences, couleurs. Puis les deux ont essayé les paires rapides, réglé la force du signal et choisi une vitesse. Ici, tout tient sans compression.",
+    "cards": [
+     "aux-channel",
+     "edid",
+     "dp-cable"
+    ],
+    "layers": [
+     "circuits",
+     "firmware"
+    ]
+   },
+   {
+    "id": "d07",
+    "phase": "board",
+    "title": "Quatre voies, un pixel sur quatre chacune",
+    "tag": "4 × 8,1 Gbit/s",
+    "body": "Le câble a quatre paires de fils rapides, et les pixels y sont distribués à tour de rôle. 1 760 est un multiple de 4 : notre pixel passe donc par la première, la voie 0. Ses 24 bits deviennent 30 sur le fil, car chaque octet est codé sur 10 bits. À 8,1 milliards de bits par seconde, il défile en moins de 4 milliardièmes de seconde.",
+    "cards": [
+     "main-link",
+     "dp-cable",
+     "scaler"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d08",
+    "phase": "board",
+    "title": "Le scaler remet tout en ordre",
+    "tag": "11 Mo pour une image",
+    "body": "Une seule grosse puce reçoit les quatre voies : le scaler. Elle retrouve le rythme, recolle les pixels dans l'ordre, ajoute le menu de l'écran s'il est ouvert et ajuste les couleurs. Sur notre écran, réglé en sRGB, elle garde le 188 tel quel. Elle a aussi une mémoire, où elle conserve l'image précédente pour la comparer à la nouvelle.",
+    "cards": [
+     "scaler",
+     "frame-memory",
+     "colour-gamut"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "d09",
+    "phase": "board",
+    "title": "Demander trop, pour arriver à l'heure",
+    "tag": "60 → 188 : on demande 210",
+    "body": "Dans l'image d'avant, le personnage n'était pas là : le rouge de notre pixel valait 60. Les cristaux liquides sont trop lents pour passer de 60 à 188 en une image. Le scaler triche donc : il lit dans une table qu'il faut demander 210 cette fois, puis 188 dès l'image suivante. C'est l'overdrive. Trop fort, il laisse une traînée claire.",
+    "cards": [
+     "overdrive",
+     "frame-memory",
+     "scaler"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   },
+   {
+    "id": "d10",
+    "phase": "board",
+    "title": "Un chef d'orchestre pour la dalle",
+    "tag": "7 680 valeurs par ligne",
+    "body": "Le scaler passe les pixels à une seconde puce, le contrôleur de timing. Elle connaît la dalle : quelle puce pilote quelle colonne, quand ouvrir une ligne, quand la refermer. Elle découpe la ligne 540 en huit morceaux de 960 valeurs. Notre rouge, valeur numéro 5 280 de la ligne, part dans le sixième. Toutes les 4,6 microsecondes, elle recommence avec la ligne suivante.",
+    "cards": [
+     "timing-controller",
+     "scaler"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   },
+   {
+    "id": "d11",
+    "phase": "board",
+    "title": "Fabriquer 28 V, −6 V et 50 V",
+    "tag": "12 V en entrée",
+    "body": "Des bits ne suffisent pas pour commander du cristal liquide. À partir de 12 V, un petit convertisseur fabrique les tensions de la dalle : environ 28 V pour ouvrir une ligne, −6 V pour la fermer, 15 V pour les colonnes. Un autre monte à une cinquantaine de volts pour allumer les LED en série. Lui seul consomme la moitié, parfois les deux tiers de l'énergie de l'écran.",
+    "cards": [
+     "panel-bias",
+     "backlight-driver"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d12",
+    "phase": "matrix",
+    "title": "Huit puces sur des rubans souples",
+    "tag": "960 fils par ruban",
+    "body": "Au bord de la vitre, la place manque pour des connecteurs. Les puces sont montées sur de fins rubans souples, collés au verre par un film conducteur, puis repliés derrière. Il y en a huit, de 960 sorties chacun : une par colonne de sous-pixels. Notre rouge sort par la sixième puce, sur le fil numéro 481, à quelques centièmes de millimètre de ses voisins.",
+    "cards": [
+     "chip-on-film",
+     "source-driver",
+     "gate-data-lines"
+    ],
+    "layers": [
+     "devices",
+     "fabrication"
+    ]
+   },
+   {
+    "id": "d13",
+    "phase": "matrix",
+    "title": "Le nombre devient une tension",
+    "tag": "210 → ≈ 10,3 V",
+    "body": "Dans la puce, chaque sortie a son petit convertisseur : il choisit, parmi 256 tensions possibles, celle qui correspond à 210. Ici, environ 3,3 V au-dessus d'un niveau commun de 7 V. À l'image suivante, ce sera à peu près autant en dessous. Le cristal ne sent que l'écart, pas son signe, et cette alternance évite qu'il s'abîme.",
+    "cards": [
+     "source-driver",
+     "gamma-reference",
+     "polarity-inversion"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d14",
+    "phase": "matrix",
+    "title": "La ligne 540 s'ouvre",
+    "tag": "4,6 µs pour 7 680 sous-pixels",
+    "body": "Sur les côtés de la dalle, une chaîne de petits circuits se passe un relais, de ligne en ligne. Quand il arrive à la ligne 540, elle monte à 28 V et ses 7 680 transistors s'ouvrent ensemble. Au même instant, les 7 680 colonnes portent leur tension. Notre sous-pixel rouge se charge. Puis la ligne retombe à −6 V et tout est enfermé.",
+    "cards": [
+     "gate-driver",
+     "gate-data-lines",
+     "sub-pixel"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "d15",
+    "phase": "matrix",
+    "title": "De haut en bas, puis attendre le jeu",
+    "tag": "≈ 6,6 ms d'écriture, ≈ 1,7 ms d'attente",
+    "body": "Écrire les 1 440 lignes prend environ 6,6 millisecondes. Notre ligne est passée 2,5 ms après la première : une partie de l'écran montre toujours l'image d'avant. Le jeu, lui, fournit une image toutes les 8,3 ms. En fréquence variable, l'écran attend donc 1,7 ms de plus avant de repartir du haut, au lieu de répéter l'ancienne image ou d'en couper une en deux.",
+    "cards": [
+     "scanning",
+     "variable-refresh",
+     "gate-driver"
+    ],
+    "layers": [
+     "circuits",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d16",
+    "phase": "pixel",
+    "title": "Un pixel, trois fenêtres",
+    "tag": "3 × 78 µm de large, 233 µm de haut",
+    "body": "De près, notre pixel n'est pas un carré de couleur. C'est trois fenêtres côte à côte : une rouge, une verte, une bleue, séparées par un cadre noir qui cache les fils. Chacune a son transistor et sa propre tension. Elles sont trop petites pour l'œil, qui les additionne et voit un seul ton de peau. Nous suivons maintenant la rouge.",
+    "cards": [
+     "sub-pixel",
+     "colour-filter",
+     "black-matrix"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "d17",
+    "phase": "pixel",
+    "title": "Un premier tri, sous le verre",
+    "tag": "une seule direction passe",
+    "body": "La lumière blanche arrive par-dessous. Le dernier film a déjà favorisé les ondes qui vibrent dans une direction. Le premier polariseur, un film étiré collé sous le verre, finit le tri : il n'accepte que cette direction et absorbe tout le reste. La lumière traverse ensuite le premier verre, épais d'un demi-millimètre, puis les zones que les fils et le transistor ne masquent pas.",
+    "cards": [
+     "polarizer",
+     "tft-glass"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d18",
+    "phase": "pixel",
+    "title": "Trois microns de cristal liquide",
+    "tag": "≈ 3,3 µm entre les deux verres",
+    "body": "Entre les deux verres, un film de liquide vingt fois plus fin qu'un cheveu. Ses molécules sont de petits bâtonnets qui s'alignent les uns sur les autres. Une couche de plastique, traitée sur chaque verre, leur donne la direction de repos. En dessous, des électrodes transparentes en forme de peigne peuvent les faire tourner. De petits piliers gardent partout la même épaisseur.",
+    "cards": [
+     "liquid-crystal",
+     "alignment-layer",
+     "pixel-electrodes"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "d19",
+    "phase": "pixel",
+    "title": "Le filtre ne garde que le rouge",
+    "tag": "≈ 5 à 10 % au total, pour du blanc",
+    "body": "De l'autre côté du liquide, une résine colorée absorbe le vert et le bleu : les deux tiers de la lumière restante s'arrêtent là. Puis vient le second polariseur, tourné d'un quart de tour par rapport au premier. C'est lui qui décide, selon le travail du cristal, de ce qui sort. Même grand ouvert, un écran LCD perd plus de neuf dixièmes de sa lumière.",
+    "cards": [
+     "colour-filter",
+     "light-budget",
+     "polarizer"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d20",
+    "phase": "pixel",
+    "title": "À côté, un pixel qui s'éclaire seul",
+    "tag": "noir = éteint",
+    "body": "Le petit bloc voisin est un pixel OLED, celui de nombreux écrans haut de gamme. Pas de rétroéclairage, pas de cristal liquide : des couches organiques de moins d'un micron brillent quand un courant les traverse. Le noir y est vraiment noir, et le changement presque instantané. En échange, ces couches s'usent, et l'écran baisse sa lumière quand l'image est toute blanche.",
+    "cards": [
+     "oled",
+     "lcd-modes"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "d21",
+    "phase": "cell",
+    "title": "Un interrupteur posé sur du verre",
+    "tag": "28 V sur la grille pendant 4,6 µs",
+    "body": "Dans un coin du sous-pixel rouge, un transistor sépare la colonne de l'électrode. Il est fait d'un film de silicium déposé sur le verre, des centaines de fois moins performant que celui d'un processeur. Il lui suffit : quand la ligne 540 monte à 28 V, un canal se forme sous l'influence de la grille, et la tension de la colonne passe.",
+    "cards": [
+     "thin-film-transistor",
+     "gate-data-lines"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "d22",
+    "phase": "cell",
+    "title": "Une charge à garder toute l'image",
+    "tag": "≈ 0,5 à 1 pF pendant 8,3 ms",
+    "body": "Les charges remplissent l'électrode du sous-pixel, qui forme avec la plaque commune un petit condensateur. Puis le transistor se ferme. Pendant les 8,3 millisecondes suivantes, plus personne ne s'occupe de notre pixel : il doit garder seul ses 3,3 V d'écart. Le principe est celui d'une cellule de mémoire vive, avec un condensateur cent fois plus gros et bien plus de nuances que 0 et 1.",
+    "cards": [
+     "storage-capacitor",
+     "thin-film-transistor",
+     "pixel-electrodes"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "d23",
+    "phase": "cell",
+    "title": "Un champ couché fait tourner les bâtonnets",
+    "tag": "≈ 22,5° à mi-lumière",
+    "body": "Le champ électrique sort des doigts de l'électrode et replonge vers la plaque commune, en arcs presque parallèles au verre. Les molécules cherchent à s'orienter selon ce champ. Elles tournent donc à plat, comme des aiguilles de boussole, tandis que celles qui touchent les parois résistent. Pour notre 188, la rotation moyenne approche 22,5°. Le maximum utile serait de 45°.",
+    "cards": [
+     "pixel-electrodes",
+     "liquid-crystal",
+     "alignment-layer"
+    ],
+    "layers": [
+     "physics"
+    ]
+   },
+   {
+    "id": "d24",
+    "phase": "cell",
+    "title": "Le plus lent de tout le trajet",
+    "tag": "≈ 3 à 6 ms",
+    "body": "Le liquide est visqueux. La tension est en place depuis longtemps que les molécules tournent encore : il leur faut plusieurs millisecondes, mille fois plus que l'écriture de la ligne. Le 210 demandé au départ les pousse plus fort que nécessaire. À la fin de l'image, elles arrivent à peu près à l'angle de 188, et le vrai 188 prend le relais pour les y garder.",
+    "cards": [
+     "response-time",
+     "liquid-crystal",
+     "overdrive"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d25",
+    "phase": "cell",
+    "title": "La lumière sort, à moitié",
+    "tag": "2 × 22,5° = 45° → la moitié passe",
+    "body": "La lumière entre en vibrant dans une direction. En traversant les molécules tournées de 22,5°, sa vibration tourne du double : 45°. Le filtre ne garde que le rouge, puis le second polariseur en laisse passer la moitié. La moitié : c'est le 0,5 que le GPU avait calculé, devenu de la lumière. En une image, dix à vingt mille photons de ce pixel entrent dans une pupille.",
+    "cards": [
+     "polarization",
+     "polarizer",
+     "colour-filter"
+    ],
+    "layers": [
+     "physics"
+    ]
+   }
+  ],
+  "takeaways": [
+   "Un écran LCD ne fabrique pas ses couleurs : il part d'une lumière blanche toujours allumée et en retire presque tout. Environ 5 à 10 % traverse une dalle toute blanche.",
+   "Le nombre 188 change de forme à chaque étage : des bits dans le câble, une tension sur une colonne, une charge dans un sous-pixel, un angle de molécules, puis une quantité de lumière.",
+   "L'image est écrite ligne par ligne, en 4,6 microsecondes chacune. Le reste du temps, chaque sous-pixel garde seul sa tension, comme une petite mémoire.",
+   "L'électronique est rapide, les molécules non : elles mettent plusieurs millisecondes à tourner. C'est cette lenteur que l'overdrive essaie de cacher.",
+   "Un écran OLED supprime le rétroéclairage, les filtres croisés et la lenteur. Il paie ce gain par une lumière plus limitée en plein écran et par l'usure de ses pixels."
+  ]
+ }
+}

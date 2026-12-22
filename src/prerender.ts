@@ -56,6 +56,11 @@ import { ssdHtml } from './ssd/render.ts'
 import { nicHtml } from './nic/render.ts'
 import { gpuHtml } from './gpu/render.ts'
 import { motherboardHtml } from './motherboard/render.ts'
+import { displayHtml } from './display/render.ts'
+import { psuHtml } from './psu/render.ts'
+import { wifiHtml } from './wifi/render.ts'
+import { keyboardHtml } from './keyboard/render.ts'
+import { npuHtml } from './npu/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
@@ -141,6 +146,16 @@ const content: Record<string, Record<string, string>> = {
   'library-hardware-gpu-fr': gpuHtml('fr'),
   'library-hardware-motherboard': motherboardHtml('en'),
   'library-hardware-motherboard-fr': motherboardHtml('fr'),
+  'library-hardware-display': displayHtml('en'),
+  'library-hardware-display-fr': displayHtml('fr'),
+  'library-hardware-psu': psuHtml('en'),
+  'library-hardware-psu-fr': psuHtml('fr'),
+  'library-hardware-wifi': wifiHtml('en'),
+  'library-hardware-wifi-fr': wifiHtml('fr'),
+  'library-hardware-keyboard': keyboardHtml('en'),
+  'library-hardware-keyboard-fr': keyboardHtml('fr'),
+  'library-hardware-npu': npuHtml('en'),
+  'library-hardware-npu-fr': npuHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {

@@ -7,8 +7,8 @@ can link to a card by name without loading the whole page's data.
 import json, os
 
 out = {}
-DIRS = {"system-architecture": "sysarch", "hardware/cpu": "cpu", "hardware/ram": "ram", "hardware/ssd": "ssd", "hardware/nic": "nic", "hardware/gpu": "gpu", "hardware/motherboard": "motherboard"}
-for page in ["hardware", "architecture", "testing", "system-architecture", "hardware/cpu", "hardware/ram", "hardware/ssd", "hardware/nic", "hardware/gpu", "hardware/motherboard"]:
+DIRS = {"system-architecture": "sysarch", "hardware/cpu": "cpu", "hardware/ram": "ram", "hardware/ssd": "ssd", "hardware/nic": "nic", "hardware/gpu": "gpu", "hardware/motherboard": "motherboard", "hardware/display": "display", "hardware/psu": "psu", "hardware/wifi": "wifi", "hardware/keyboard": "keyboard", "hardware/npu": "npu"}
+for page in ["hardware", "architecture", "testing", "system-architecture", "hardware/cpu", "hardware/ram", "hardware/ssd", "hardware/nic", "hardware/gpu", "hardware/motherboard", "hardware/display", "hardware/psu", "hardware/wifi", "hardware/keyboard", "hardware/npu"]:
     out[page] = {}
     for lang in ["en", "fr"]:
         p = f"src/{DIRS.get(page, page)}/data.{lang}.json"

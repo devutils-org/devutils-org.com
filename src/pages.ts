@@ -37,7 +37,7 @@ interface Page extends Words {
   // the brand on its social visuals
   brand?: string
   // a library view (src/stack/render.ts), instead of a content module
-  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard'
+  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu'
   fr: Words
 }
 
@@ -355,10 +355,40 @@ const written: Page[] = [
     fr: { title: 'Anatomie d’une carte mère — Du bouton au signal · devutils', description: 'Ce que fait une carte mère, niveau par niveau : connecteurs, courant, premier code, cuivre et signal, suivi à travers un démarrage, avec un dessin par niveau.' },
   },
   {
+    key: 'library-hardware-display', file: 'library/hardware/display/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'display',
+    title: 'Anatomy of a display — From the cable to the light · devutils',
+    description: 'What is inside a computer display, level by level, followed through one pixel from the video cable to the light it gives off, with a drawing at each level.',
+    fr: { title: 'Anatomie d’un écran — Du câble à la lumière · devutils', description: 'Ce qu’il y a dans un écran, niveau par niveau, suivi à travers un pixel, du câble vidéo jusqu’à la lumière qu’il émet, avec un dessin à chaque niveau.' },
+  },
+  {
+    key: 'library-hardware-psu', file: 'library/hardware/psu/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'psu',
+    title: 'Anatomy of a power supply — From mains to 12 V · devutils',
+    description: 'What is inside a PC power supply, level by level, followed through one mains cycle from the wall socket to a steady 12 V, with a drawing at each level.',
+    fr: { title: 'Anatomie d’une alimentation — Du secteur au 12 V · devutils', description: 'Ce qu’il y a dans une alimentation de PC, niveau par niveau, suivi à travers une période du secteur, de la prise au 12 V stable, avec un dessin à chaque niveau.' },
+  },
+  {
+    key: 'library-hardware-wifi', file: 'library/hardware/wifi/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'wifi',
+    title: 'Anatomy of a Wi-Fi chip — From antenna to memory · devutils',
+    description: 'What is inside a Wi-Fi card, level by level, followed through one frame from the wave on the antenna to the memory, with a drawing at each level.',
+    fr: { title: 'Anatomie d’une puce Wi-Fi — De l’antenne à la mémoire · devutils', description: 'Ce qu’il y a dans une carte Wi-Fi, niveau par niveau, suivi à travers une trame, de l’onde sur l’antenne à la mémoire, avec un dessin à chaque niveau.' },
+  },
+  {
+    key: 'library-hardware-keyboard', file: 'library/hardware/keyboard/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'keyboard',
+    title: 'Anatomy of a keyboard — From finger to character · devutils',
+    description: 'What is inside a mechanical keyboard, level by level, followed through one key press from the finger to the character the system receives, with a drawing at each level.',
+    fr: { title: 'Anatomie d’un clavier — Du doigt au caractère · devutils', description: 'Ce qu’il y a dans un clavier mécanique, niveau par niveau, suivi à travers un appui, du doigt au caractère reçu par le système, avec un dessin à chaque niveau.' },
+  },
+  {
+    key: 'library-hardware-npu', file: 'library/hardware/npu/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'npu',
+    title: 'Anatomy of an AI accelerator — Card to multiplier · devutils',
+    description: 'What is inside an AI accelerator, level by level, followed through one matrix multiplication from the card to a single multiplier, with a drawing at each level.',
+    fr: { title: 'Anatomie d’un accélérateur IA — Carte et calcul · devutils', description: 'Ce qu’il y a dans un accélérateur IA, niveau par niveau, suivi à travers une multiplication de matrices, de la carte au multiplieur, avec un dessin à chaque niveau.' },
+  },
+  {
     key: 'library-security', file: 'library/security/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'security',
     title: 'Security — Cybersecurity across the computing stack · devutils',
-    description: 'Where security acts on each layer, from physics to AI: attacks, flaws, defences, what to learn first, and the specialties. A knowledge graph generated by AI.',
-    fr: { title: 'Sécurité — La cybersécurité sur toute la pile · devutils', description: 'Où la sécurité intervient sur chaque couche, de la physique à l’IA : attaques, failles, défenses, prérequis et spécialités. Un graphe généré par IA.' },
+    description: 'Where security acts on each layer, from physics to AI: attacks, flaws, defences, what to learn first, and the specialties. A knowledge graph to explore.',
+    fr: { title: 'Sécurité — La cybersécurité sur toute la pile · devutils', description: 'Où la sécurité intervient sur chaque couche, de la physique à l’IA : attaques, failles, défenses, prérequis et spécialités. Un graphe à explorer.' },
   },
   {
     key: 'library-systems', file: 'library/systems/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css'], view: 'systems',

@@ -1,0 +1,3093 @@
+{
+ "cards": [
+  {
+   "id": "psu-box",
+   "family": "box",
+   "name": "Power supply box",
+   "line": "The metal box at the back or bottom of the case, which turns the mains into the low voltages of the PC.",
+   "what": [
+    "The ATX standard fixes its face: 150 mm wide, 86 mm high, with the same four screws from one brand to the next. Only the depth varies, ≈ 140 to 180 mm depending on power. Inside, one main circuit board covers nearly the whole floor, with a few small boards standing on it. The parts follow the path of the energy: mains socket and filter at one end, large capacitor and transformer in the middle, output capacitors and cable sockets at the other end.",
+    "The board is split in two by a line you can follow with your eyes. On one side everything is linked to the mains, up to about 400 V. On the other there is only 12 V and less. The transformer straddles that line. The steel box is connected to the earth wire of the socket: if a mains wire came loose and touched it, the current would go to earth and trip the breaker or blow the fuse instead of waiting for a hand.",
+    "The steel also acts as a screen. The currents chopped inside radiate like small antennas, and the closed box keeps most of that radiation in."
+   ],
+   "focus": "Our 20 ms period comes in at one end as a 230 V wave and leaves at the other as steady 12 V. All the steps of the journey happen within these 16 centimetres.",
+   "avoid": "The box has no part that a user can replace, not even the fan, and it stays dangerous when unplugged. A faulty supply is replaced whole.",
+   "inside": [
+    "Main circuit board",
+    "Small upright boards: control, 5 V and 3.3 V",
+    "Mains socket and switch",
+    "Fan, fixed to the lid",
+    "Board of cable sockets, on modular models",
+    "Steel box connected to earth"
+   ],
+   "numbers": [
+    {
+     "k": "ATX face",
+     "v": "150 × 86 mm"
+    },
+    {
+     "k": "Depth",
+     "v": "≈ 140 to 180 mm"
+    },
+    {
+     "k": "SFX format, for small cases",
+     "v": "125 × 63.5 × 100 mm"
+    },
+    {
+     "k": "Weight of an 850 W model",
+     "v": "≈ 1.5 to 2 kg without cables"
+    }
+   ],
+   "links": [
+    "ac-inlet",
+    "fan",
+    "modular-board",
+    "bulk-capacitor",
+    "transformer",
+    "residual-charge"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/motherboard:atx-board"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "XPG Core Reactor III Gold 850 W",
+    "Cooler Master Elite Gold 850 W",
+    "SFX models for mini PCs",
+    "CRPS modules in servers, which slide out by a handle"
+   ],
+   "myth": "\"A heavier power supply is a better one\" → weight was a clue in the days of large 50 Hz transformers and thick heatsinks. A recent, more efficient model needs less metal.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\"",
+    "Tom's Hardware and Hardware Busters, power supply reviews with the parts listed",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "ac-inlet",
+   "family": "box",
+   "name": "Mains socket",
+   "line": "The three-pin socket at the back where the power cord plugs in, often with a switch beside it.",
+   "what": [
+    "It follows an international standard, IEC 60320, and this model is called C14; the end of the cord that fits it is a C13. Its three contacts are live, neutral and earth. Live carries the wave, neutral serves as its return, and earth carries nothing in normal use: it is there for faults. The same socket fits every country; only the other end of the cord changes.",
+    "Behind it, the live wire goes through the switch, then the fuse. Many supplies solder a first small filter directly onto the socket's pins, so that interference is stopped right at the box wall, before it can run along the inside wires.",
+    "The supply adapts to the country by itself. Active power factor correction accepts anything from ≈ 100 to 240 V, at 50 or 60 Hz, with no selector to set. The old red 115/230 V switch has disappeared from current models."
+   ],
+   "focus": "Our period enters here: 230 V and about 2.4 A for the 543 W the supply is taking. At 120 V, with slightly lower efficiency, the same PC would draw about 4.6 A.",
+   "avoid": "The switch cuts off the mains, but it does not empty the capacitors behind it. A plug pushed in badly heats up, all the more so at 120 V where the current is twice as high.",
+   "inside": [
+    "Live, neutral and earth contacts",
+    "Two-position switch",
+    "Small filter soldered to the pins, on many models",
+    "Metal frame screwed to the box"
+   ],
+   "numbers": [
+    {
+     "k": "C14 rating",
+     "v": "10 A in Europe, 15 A in North America"
+    },
+    {
+     "k": "Range accepted",
+     "v": "≈ 100 to 240 V, 50 or 60 Hz"
+    },
+    {
+     "k": "Current for 543 W at 230 V",
+     "v": "≈ 2.4 A"
+    },
+    {
+     "k": "Current for 556 W at 120 V",
+     "v": "≈ 4.6 A"
+    }
+   ],
+   "links": [
+    "mains-wave",
+    "input-protection",
+    "emi-filter",
+    "psu-box"
+   ],
+   "xref": [
+    "hardware:ups"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "C13 cords of screens, PCs and printers",
+    "C19/C20, the larger version, on some supplies above ≈ 1,500 W",
+    "Uninterruptible power supplies, with C13 sockets on the back"
+   ],
+   "myth": "\"A PC must be set to the right mains voltage\" → that was true of older supplies. Today's adjust by themselves from 100 to 240 V.",
+   "further": [
+    "IEC, standard 60320 on appliance couplers",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\""
+   ]
+  },
+  {
+   "id": "fan",
+   "family": "box",
+   "name": "Fan",
+   "line": "The large, slow fan that pushes air over the parts and drives their heat out of the case.",
+   "what": [
+    "Fixed to the lid, it blows down onto the circuit board. The air spreads between the parts, picks up heat from the fins, the coils and the transformer, then leaves through the grille beside the mains socket. A clear plastic sheet often covers part of the blades: it steers the air towards the hottest zones instead of letting it escape straight through the grille.",
+    "A large diameter, 120 to 140 mm, moves enough air while turning slowly, and therefore quietly. A temperature sensor, often pressed against a heatsink or the transformer, sets the speed. On many models the fan stays still below about a third of the rated power: natural air movement is then enough.",
+    "Its bearing usually decides how long the whole supply lasts, along with the capacitors. Fluid bearings, where the shaft floats on a film of oil, last longer than plain sleeves."
+   ],
+   "focus": "With 43 W to remove, it only has to warm the air by a few degrees. During the peak at 800 W, the losses nearly double and it speeds up some seconds later.",
+   "avoid": "Dust insulates the fins and clogs the grille. The fan can be cleaned from outside with the supply unplugged, without putting anything through the grille and without opening the box.",
+   "inside": [
+    "Blades and hub",
+    "Brushless motor fed with up to 12 V",
+    "Fluid or rifle bearing",
+    "Clear plastic air guide",
+    "Temperature sensor",
+    "Grille on the lid"
+   ],
+   "numbers": [
+    {
+     "k": "Diameter",
+     "v": "≈ 120 to 140 mm"
+    },
+    {
+     "k": "Speed",
+     "v": "≈ 0 to 2,000 revolutions per minute"
+    },
+    {
+     "k": "Heat to remove at 500 W",
+     "v": "≈ 43 W"
+    },
+    {
+     "k": "Threshold below which it can stop",
+     "v": "≈ 20 to 40% of rated power"
+    }
+   ],
+   "links": [
+    "heatsink",
+    "efficiency",
+    "psu-box",
+    "supervisor"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware/gpu:cooler"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "135 mm fluid-bearing fan of the XPG Core Reactor III Gold 850 W",
+    "120 mm rifle-bearing fan of the Cooler Master Elite Gold 850 W",
+    "Modes sold as Zero RPM or semi-passive",
+    "Fanless models, up to ≈ 700 W"
+   ],
+   "myth": "\"A fan that is not turning is broken\" → on most recent models it is a choice: at low load it stops, then starts again when a sensor gets warm.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on cooling and noise",
+    "Cybenetics, noise measurements of power supplies"
+   ]
+  },
+  {
+   "id": "modular-board",
+   "family": "box",
+   "name": "Modular socket board",
+   "line": "The board standing at the back of the box, which carries the sockets where the detachable cables plug in.",
+   "what": [
+    "On a modular supply, the cables no longer come out of a hole in a bundle: each plugs into a socket, and you use only those you need. These sockets are soldered to a circuit board standing upright against the end wall. Behind it, the 12 V arrives through thick copper bars or solid wires, because tens of amps pass there in the space of a few centimetres.",
+    "The board spreads those amps over wide copper areas, often reinforced with solder, and adds a last row of capacitors as close as possible to the exits. It also carries the small wires: PS_ON#, PWR_OK, and the voltage measurement taken at the end of the 24-pin cable, which lets the regulation make up for what is lost along the way.",
+    "The end of the cable on the component side is standard. The end on the supply side is not: each maker, and sometimes each range, assigns its pins as it likes."
+   ],
+   "focus": "The energy of our period arrives here as one block of 12 V and is shared out: 25 A towards the graphics card, the rest towards the processor and the motherboard.",
+   "avoid": "Never use a cable from another supply, even of the same brand, without checking its reference: the plug can fit while 12 V arrives on a 5 V wire. Drives and motherboards have been destroyed this way.",
+   "inside": [
+    "Sockets for the 24-pin, processor, graphics card and drive cables",
+    "Wide, thick copper areas",
+    "Copper bars or solid wires from the main board",
+    "Last filter capacitors",
+    "Voltage sensing wires"
+   ],
+   "numbers": [
+    {
+     "k": "Total 12 V current at full power",
+     "v": "≈ 70 A for 850 W"
+    },
+    {
+     "k": "Sockets on an 850 W model",
+     "v": "≈ 8 to 12"
+    },
+    {
+     "k": "Pin spacing of the classic sockets",
+     "v": "4.2 mm"
+    },
+    {
+     "k": "Pin spacing of the 12V-2x6",
+     "v": "3 mm"
+    }
+   ],
+   "links": [
+    "atx-cables",
+    "connector-12v2x6",
+    "output-capacitors",
+    "psu-box"
+   ],
+   "xref": [
+    "hardware/motherboard:atx-connector"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Fully modular: even the 24-pin cable detaches",
+    "Semi-modular: the 24-pin and processor cables stay soldered",
+    "Fixed cables, on the cheapest models"
+   ],
+   "myth": "\"All modular cables are interchangeable\" → only the component side is standardised. The supply side varies, and the mistake can be destructive.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\"",
+    "Compatibility tables published by power supply makers for their cables"
+   ]
+  },
+  {
+   "id": "atx-cables",
+   "family": "box",
+   "name": "Motherboard and processor cables",
+   "line": "The 24-pin cable that feeds the motherboard, and the 8-pin one that feeds the processor.",
+   "what": [
+    "The 24-pin cable carries everything the board needs: 12 V on two pins, 5 V on five, 3.3 V on four, eight grounds, the 5 V standby and the two conversation wires, PS_ON# and PWR_OK. The processor cable, called EPS, carries only 12 V and ground, on four pins each. It exists because the processor alone can draw more than the rest of the board.",
+    "Each wire is a bundle of copper strands about 1.3 mm² in section on 16-gauge cables, or 0.8 mm² on 18-gauge ones. Copper resists a little, so some voltage is lost on the way and the wire warms up. Several wires in parallel share the current: that is why the same voltage occupies so many pins.",
+    "The colours once told you everything: yellow for 12 V, red for 5 V, orange for 3.3 V, black for ground, purple for standby. Modular cables are often entirely black, and the shape of the plug is what counts."
+   ],
+   "focus": "Before the story begins, two wires of the 24-pin cable did the work: the 5 V standby kept the board awake, and the board pulled PS_ON# to 0 V to start everything.",
+   "avoid": "A processor cable and a graphics card cable look alike, both with eight pins, but their polarity is opposite. The keys prevent the mix-up; forcing the plug can cause a short circuit.",
+   "inside": [
+    "24-pin cable: 12 V, 5 V, 3.3 V, standby and signals",
+    "8-pin EPS cable: 4 × 12 V, 4 × ground",
+    "PS_ON#, the request wire",
+    "PWR_OK, the reply wire",
+    "Sleeve and latches"
+   ],
+   "numbers": [
+    {
+     "k": "12 V drop over 60 cm at 25 A, six wires each way",
+     "v": "≈ 0.07 V, plus the contacts"
+    },
+    {
+     "k": "Tolerance at the end of the cable, 12 V",
+     "v": "+5% / −7%, or 11.20 to 12.60 V"
+    },
+    {
+     "k": "Tolerance on 5 V and 3.3 V",
+     "v": "±5%"
+    },
+    {
+     "k": "Usual length",
+     "v": "≈ 55 to 75 cm"
+    }
+   ],
+   "links": [
+    "modular-board",
+    "dc-dc",
+    "power-good",
+    "standby-converter"
+   ],
+   "xref": [
+    "hardware/motherboard:atx-connector",
+    "hardware/motherboard:eps-connector"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Main 24-pin cable",
+    "EPS 4+4-pin cable, which splits in two",
+    "ATX12VO: a 10-pin cable that carries only 12 V",
+    "SATA cable for drives"
+   ],
+   "myth": "\"The 24-pin plug feeds the processor\" → the processor's cores draw their energy from the separate 8-pin EPS plug.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", tables of connectors and wires",
+    "Molex, datasheet of the Mini-Fit Jr. series"
+   ]
+  },
+  {
+   "id": "connector-12v2x6",
+   "family": "box",
+   "name": "12V-2x6 connector",
+   "line": "The small plug with twelve large contacts and four tiny ones, able to send 600 W to a graphics card.",
+   "what": [
+    "Six contacts carry 12 V, six carry the return, and four thin ones, above, only give information. Two of them, connected to ground or left open in the cable, tell the card what power it may draw: 150, 300, 450 or 600 W. If neither is connected, the answer is zero, and a correct card does not start.",
+    "In 2023 this connector replaced the 12VHPWR, which has the same shape. The large contacts of the socket became slightly longer and the four small ones shorter. The plug therefore has to be pushed right in for the small ones to touch: a half-inserted plug no longer allows any current through.",
+    "All the difficulty is in the size. 600 W at 12 V make 50 A, so 8.3 A for each of the six contacts, in a plug less than 2 cm wide. Each contact is rated for about 9.5 A. The heat grows with the square of the current: if two contacts out of six touch badly, the four others carry 12.5 A and heat up more than twice as much."
+   ],
+   "focus": "The graphics card first draws 300 W from it, 25 A, about 4.2 A per contact. At the moment of the peak, it goes up to 600 W and 8.3 A per contact.",
+   "avoid": "The plug has to be pushed in until it clicks, with no gap, and the cable should not be bent right behind it. Neither the supply nor most cards measure the current contact by contact: an imbalance goes unnoticed.",
+   "inside": [
+    "6 contacts of 12 V",
+    "6 return contacts",
+    "4 small signal contacts",
+    "Latch",
+    "Housing with 3 mm spacing"
+   ],
+   "numbers": [
+    {
+     "k": "Maximum power",
+     "v": "600 W, or 50 A"
+    },
+    {
+     "k": "Current per contact at 600 W",
+     "v": "≈ 8.3 A"
+    },
+    {
+     "k": "Rating of a contact",
+     "v": "≈ 9.5 A"
+    },
+    {
+     "k": "Plugging cycles planned",
+     "v": "≈ 30 to 50"
+    }
+   ],
+   "links": [
+    "modular-board",
+    "load-step",
+    "power-rating",
+    "sync-rectifier"
+   ],
+   "xref": [
+    "hardware/gpu:power-connector"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Supplies sold as ATX 3.1",
+    "GeForce RTX 40 and 50 cards",
+    "Adapters from two, three or four 8-pin plugs",
+    "H++ mark on compliant sockets"
+   ],
+   "myth": "\"12VHPWR and 12V-2x6 are incompatible\" → the cable is the same and they plug into each other. Only the lengths of the socket contacts changed.",
+   "further": [
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", version 5.1",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on the 12V-2x6",
+    "Molex and Amphenol, datasheets of the connector"
+   ]
+  },
+  {
+   "id": "mains-wave",
+   "family": "primary",
+   "name": "Mains wave",
+   "line": "The voltage of the socket, which swings from plus to minus fifty times per second.",
+   "what": [
+    "Power stations use alternators, large magnets turning in front of coils: they naturally produce a voltage that rises and falls like a sine wave. Alternating current won out in the 19th century because a simple transformer can raise its voltage, to carry it far with little loss, then lower it near homes. Direct current could not do that easily at the time.",
+    "The number on the label, 230 V, is an effective value: the steady voltage that would heat a resistor just as much. The real peak is √2 times higher, 325 V. The power itself is not steady. It follows the square of the wave: zero twice per period, double the average at each peak.",
+    "That is the whole problem of a power supply. The PC consumes at a constant rate, while the socket delivers in waves. Something has to store energy between two peaks, and that is the job of the large capacitor."
+   ],
+   "focus": "Our period lasts 20 ms and carries 10.9 J: two bumps of 5.4 J each. At 60 Hz it would last 16.7 ms and carry about 9.3 J for the same PC.",
+   "avoid": "The real wave is never perfect: flattened peaks, brief dips, surges during storms. The supply has to cope with all of it without the 12 V moving.",
+   "inside": [
+    "Positive half-wave, 10 ms",
+    "Negative half-wave, 10 ms",
+    "Peak at √2 times the effective value",
+    "Zero crossings, 100 per second at 50 Hz",
+    "Live, neutral and earth"
+   ],
+   "numbers": [
+    {
+     "k": "Europe",
+     "v": "230 V, 50 Hz: 20 ms, peak ≈ 325 V"
+    },
+    {
+     "k": "North America",
+     "v": "120 V, 60 Hz: 16.7 ms, peak ≈ 170 V"
+    },
+    {
+     "k": "Permitted variation in Europe",
+     "v": "±10%"
+    },
+    {
+     "k": "Peak power at 543 W average",
+     "v": "≈ 1,086 W"
+    }
+   ],
+   "links": [
+    "ac-inlet",
+    "bridge-rectifier",
+    "power-factor",
+    "bulk-capacitor"
+   ],
+   "xref": [
+    "hardware:ups"
+   ],
+   "layers": [
+    "physics"
+   ],
+   "examples": [
+    "230 V, 50 Hz: Europe, most of Asia and Africa",
+    "120 V, 60 Hz: United States, Canada",
+    "100 V: Japan, at 50 Hz in the east and 60 Hz in the west"
+   ],
+   "myth": "\"230 V is the highest voltage of the socket\" → the peak reaches 325 V. The parts behind the socket have to be sized for that peak, not for 230 V.",
+   "further": [
+    "CENELEC, standard EN 50160 on the characteristics of the voltage supplied by networks",
+    "IEC, standard 60038 on standard voltages"
+   ]
+  },
+  {
+   "id": "input-protection",
+   "family": "primary",
+   "name": "Fuse, varistor and thermistor",
+   "line": "Three small parts at the entrance: one cuts, one absorbs surges, one softens the switch-on.",
+   "what": [
+    "The fuse is a fine wire in a tube. If a part behind it fails as a short circuit, the wire melts and isolates the supply from the mains. It is soldered in, because when it blows, something else is already broken.",
+    "The varistor, a blue or yellow disc, sits across the two mains wires. It is made of grains of zinc oxide. At normal voltage it lets almost nothing through. Beyond a threshold, it becomes conductive within billionths of a second and burns the energy of the surge as heat. Each large surge wears it out a little.",
+    "The thermistor handles switch-on. The large capacitor is empty and behaves like a short circuit. With nothing in the way, more than a hundred amps would rush in. This disc has a resistance of a few ohms when cold, which limits the rush. A relay then bypasses it, so as not to heat for nothing: that is the click you hear when the PC starts."
+   ],
+   "focus": "During our period, none of the three does anything visible: the fuse lets 2.4 A through, the varistor sleeps, and the relay bypasses the thermistor. They are there for the other days.",
+   "avoid": "A blown fuse is not repaired: it signals another fault. A varistor protects against ordinary surges, not against a direct lightning strike on the line.",
+   "inside": [
+    "Soldered fuse, in its sleeve",
+    "Zinc oxide varistor",
+    "Thermistor whose resistance falls as it heats up",
+    "Bypass relay",
+    "Resistors that empty the filter capacitors after unplugging"
+   ],
+   "numbers": [
+    {
+     "k": "Fuse of an 850 W supply",
+     "v": "≈ 10 to 15 A"
+    },
+    {
+     "k": "Cold thermistor",
+     "v": "≈ 5 to 7 Ω"
+    },
+    {
+     "k": "Peak current at switch-on, 230 V",
+     "v": "≈ 45 to 65 A at worst with 5 to 7 Ω"
+    },
+    {
+     "k": "Varistor threshold",
+     "v": "≈ 430 to 680 V, depending on the model"
+    }
+   ],
+   "links": [
+    "emi-filter",
+    "ac-inlet",
+    "bulk-capacitor",
+    "supervisor"
+   ],
+   "xref": [
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "5 Ω thermistor and relay of the Cooler Master Elite Gold 850 W",
+    "7 Ω thermistor and relay of the XPG Core Reactor III Gold 850 W",
+    "Surge-protected power strips: the same varistors, larger"
+   ],
+   "myth": "\"The fuse protects the PC\" → it mainly protects the house from a fire. It is far too slow to save an electronic part.",
+   "further": [
+    "Littelfuse, guides on fuses and varistors",
+    "TDK, documentation of inrush current limiters",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on inrush current"
+   ]
+  },
+  {
+   "id": "emi-filter",
+   "family": "primary",
+   "name": "Interference filter",
+   "line": "The coils on rings and the box-shaped capacitors that stop electrical noise in both directions.",
+   "what": [
+    "Chopping current tens of thousands of times per second produces interference up to tens of megahertz. If it went back into the mains, it would disturb radios and other devices. The law sets limits, and the filter exists to stay below them.",
+    "The main part is a ring carrying two windings, one for each mains wire. The useful current goes out by one and comes back by the other: their two magnetic fields cancel, and the ring lets it through without seeing it. Interference that travels in the same direction on both wires finds two fields that add up, and is blocked. This is a common-mode coil.",
+    "Capacitors complete it. Those marked X, in boxes, sit between the two wires and short-circuit fast noise. Those marked Y, small blue discs, lead it to earth. The 50 Hz wave, about three thousand times slower than the slowest noise in question, passes almost untouched."
+   ],
+   "focus": "Our 50 Hz wave goes through without loss worth mentioning. On the other hand, the 65 kHz of the power factor corrector and the 100 kHz of the chopper, with their harmonics, stay inside.",
+   "avoid": "The Y capacitors let a tiny current go to earth. Without an earth connection, the PC case floats at about half the mains voltage: you feel a tingle when you brush against it.",
+   "inside": [
+    "Common-mode coils, two windings on one ring",
+    "X capacitors, between the two wires",
+    "Y capacitors, to earth",
+    "Second filter stage, on most models",
+    "First stage soldered to the mains socket"
+   ],
+   "numbers": [
+    {
+     "k": "Range controlled in conducted noise",
+     "v": "150 kHz to 30 MHz"
+    },
+    {
+     "k": "X capacitors",
+     "v": "≈ 0.1 to 1 µF each"
+    },
+    {
+     "k": "Y capacitors",
+     "v": "≈ 1 to 5 nF each"
+    },
+    {
+     "k": "Leakage to earth",
+     "v": "≈ 0.1 to 1 mA, limit 3.5 mA"
+    }
+   ],
+   "links": [
+    "input-protection",
+    "bridge-rectifier",
+    "isolation-barrier",
+    "ac-inlet"
+   ],
+   "xref": [
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Cooler Master Elite Gold 850 W: 4 Y, 2 X, 2 common-mode coils",
+    "XPG Core Reactor III Gold 850 W: 6 Y, 3 X, 1 common-mode coil",
+    "The lump on some cables: a ferrite ring, the same idea"
+   ],
+   "myth": "\"The filter cleans the mains for the PC\" → it does so a little, but it is there above all to prevent the PC from polluting the mains.",
+   "further": [
+    "CISPR, publication 32 on the emissions of multimedia equipment",
+    "Henry Ott, \"Electromagnetic Compatibility Engineering\""
+   ]
+  },
+  {
+   "id": "bridge-rectifier",
+   "family": "primary",
+   "name": "Rectifier bridge",
+   "line": "The flat block of four diodes that turns the alternating wave into bumps all pointing the same way.",
+   "what": [
+    "A diode is a one-way valve made of two layers of silicon doped differently. In one direction, charges cross the junction once the voltage exceeds about 0.7 V. In the other, the junction empties of charges and nothing passes, up to several hundred volts.",
+    "Four diodes in a diamond do the job. When the live wire is positive, two of them lead the current to the output. When it turns negative, the other two take over and swap the roles of the wires. The output always sees the same direction. All four are moulded in a flat black block with four legs, screwed to a heatsink.",
+    "The current crosses two diodes at a time, so it loses about 1.8 V each time it passes. That is little compared with 230 V. Some supplies above the Gold level still replace these diodes with transistors, or do away with the bridge altogether, to save those few watts."
+   ],
+   "focus": "Our period goes in with one bump up and one bump down. It comes out as two bumps of 10 ms, both upwards, from 0 to 325 V. About 0.08 J stays here as heat.",
+   "avoid": "The bridge does not smooth anything: its output falls to zero a hundred times per second. At 120 V the current doubles, and so does the heat it has to get rid of.",
+   "inside": [
+    "Four silicon diodes",
+    "Black moulded package",
+    "Two legs for the mains, one + and one −",
+    "Hole for the heatsink screw"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage lost",
+     "v": "≈ 1.8 V, two diodes in series"
+    },
+    {
+     "k": "Heat at 543 W in 230 V",
+     "v": "≈ 4 W"
+    },
+    {
+     "k": "Voltage withstood",
+     "v": "≈ 600 to 1,000 V"
+    },
+    {
+     "k": "Rated current",
+     "v": "≈ 15 to 25 A per block"
+    }
+   ],
+   "links": [
+    "mains-wave",
+    "pfc-inductor",
+    "sync-rectifier",
+    "heatsink"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Two GBU1510 bridges in parallel: Cooler Master Elite Gold 850 W",
+    "Two GBJ1506 bridges in parallel: XPG Core Reactor III Gold 850 W",
+    "Phone chargers: the same bridge, a few millimetres across"
+   ],
+   "myth": "\"After the bridge, the current is direct\" → it always flows the same way, but it is still a string of bumps. It takes a coil, a transistor and a capacitor to make it steady.",
+   "further": [
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\"",
+    "Diodes Incorporated and Vishay, datasheets of bridge rectifiers"
+   ]
+  },
+  {
+   "id": "power-factor",
+   "family": "primary",
+   "name": "Power factor correction",
+   "line": "The stage that makes the supply draw its current gently, following the wave, instead of in gulps.",
+   "what": [
+    "Connect a capacitor straight behind the bridge and it charges only at the very top of each bump, when the mains exceeds its own voltage. The current then arrives in short peaks, several times higher than needed. The wires of the house heat up for nothing and the wave of the whole street is flattened. Beyond 75 W, European rules do not allow that for a PC.",
+    "The correction puts a converter in between: a coil, a transistor, a diode. A controller looks at the shape of the rectified voltage and the current in the coil, and adjusts the length of each pulse so that the average current draws the same curve. Seen from the socket, the supply behaves almost like a plain resistor.",
+    "The power factor measures the result: the power actually used, divided by the product of voltage and current. It reaches 1 for a resistor, ≈ 0.6 for a supply without correction, and ≈ 0.95 to 0.99 for a corrected one under load."
+   ],
+   "focus": "Over our period, the 1,300 or so pulses are never the same length: the transistor stays closed for about 19% of the time at the peak, and much longer near the zero of the wave.",
+   "avoid": "At very low load, the factor falls, because the filter's own capacitors then make up a good part of the current. The stage costs about 2 to 4% of losses.",
+   "inside": [
+    "Coil, transistor and diode, in a step-up arrangement",
+    "Control circuit, often shared with the main chopper",
+    "Resistor or transformer that measures the current",
+    "Slow loop that holds 400 V, fast loop that shapes the current"
+   ],
+   "numbers": [
+    {
+     "k": "Power factor under load",
+     "v": "≈ 0.95 to 0.99"
+    },
+    {
+     "k": "Without correction",
+     "v": "≈ 0.55 to 0.7"
+    },
+    {
+     "k": "Pulses per period",
+     "v": "≈ 1,300 at 65 kHz"
+    },
+    {
+     "k": "Threshold of the European rule",
+     "v": "75 W"
+    }
+   ],
+   "links": [
+    "pfc-inductor",
+    "pfc-switch",
+    "boost-diode",
+    "mains-wave",
+    "bulk-capacitor"
+   ],
+   "xref": [
+    "hardware:ups"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Champion CM6500UNX: correction controller of the XPG Core Reactor III Gold and Cooler Master Elite Gold 850 W",
+    "LED street lamps and electric car chargers: the same obligation",
+    "Totem-pole correction without a bridge, on some Titanium supplies"
+   ],
+   "myth": "\"A good power factor lowers the electricity bill\" → at home, the meter counts real power. The gain is for the wires and the grid; the bill depends on efficiency.",
+   "further": [
+    "onsemi, \"Power Factor Correction (PFC) Handbook\"",
+    "IEC, standard 61000-3-2 on harmonic currents",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "pfc-inductor",
+   "family": "primary",
+   "name": "PFC coil",
+   "line": "The large coil of thick wire that stores energy at each pulse and gives it back higher in voltage.",
+   "what": [
+    "A current in a wire makes a magnetic field. Winding the wire on a core concentrates this field and stores energy in it. To change the current, you first have to fill or empty the field, which takes time: under 325 V, the current of a 300 µH coil rises by only about 1 A per microsecond.",
+    "When the transistor closes, the coil receives the whole rectified mains and its current climbs. When the transistor opens, the current has to go on flowing. The coil then turns into a source: its voltage adds to that of the mains, just enough to open the diode towards the 400 V. This is how a lower voltage fills a higher tank.",
+    "The core is either a ring of pressed metal powder, or a block of ferrite with a gap. The gaps, spread out or concentrated, keep it from saturating. The wire is often made of several strands, because at 65 kHz the current flows mostly near the surface of the copper."
+   ],
+   "focus": "At the peak of our period, the coil carries about 3.3 A on average, with a sawtooth of about 3 A on top. In 20 ms it fills and empties some 1,300 times.",
+   "avoid": "If the current goes too high, the core saturates: the coil suddenly behaves like a plain wire and the transistor may not survive. The controller therefore watches the current pulse by pulse.",
+   "inside": [
+    "Copper winding, one or two layers",
+    "Core of metal powder or ferrite",
+    "Gap that prevents saturation",
+    "Insulating base",
+    "Small extra winding, for the controller, on some models"
+   ],
+   "numbers": [
+    {
+     "k": "Value",
+     "v": "≈ 200 to 600 µH"
+    },
+    {
+     "k": "Average current at the peak, 543 W in 230 V",
+     "v": "≈ 3.3 A"
+    },
+    {
+     "k": "Current ripple with 300 µH",
+     "v": "≈ 3 A"
+    },
+    {
+     "k": "Diameter of the ring",
+     "v": "≈ 35 to 50 mm"
+    }
+   ],
+   "links": [
+    "pfc-switch",
+    "boost-diode",
+    "power-factor",
+    "bulk-capacitor"
+   ],
+   "xref": [
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "Large ring with yellow or black tape, near the big capacitor",
+    "Square ferrite blocks, on compact models",
+    "Electric bikes and cars: the same step-up principle"
+   ],
+   "myth": "\"A coil raises the voltage by creating energy\" → it gives back what it received, minus the losses. Voltage goes up, current goes down.",
+   "further": [
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\"",
+    "Magnetics Inc., guides to powder cores",
+    "onsemi, \"Power Factor Correction (PFC) Handbook\""
+   ]
+  },
+  {
+   "id": "pfc-switch",
+   "family": "primary",
+   "name": "PFC transistor",
+   "line": "The switch that connects the coil to the mains, then lets go, about 65,000 times per second.",
+   "what": [
+    "It is a power transistor for 600 to 650 V, with three legs, screwed or clipped to a heatsink. Very often two work in parallel to share the current and the heat. Its inside is the subject of the last part of the journey: the two chopping transistors are cousins.",
+    "Closed, it drops only a few tenths of a volt. Open, it holds 400 V. In both states it loses little. The losses come from the passage between the two, a few tens of nanoseconds during which it carries current and voltage at once. In this stage nothing brings the voltage back to zero before it closes: each closing burns a few millionths of a joule, 65,000 times per second.",
+    "Its duty follows from a simple rule: the lower the mains at that instant, the longer the coil has to be charged to reach 400 V. At the 325 V peak, 19% of the time is enough. When the wave is at 100 V, it takes 75%."
+   ],
+   "focus": "It is what cuts our 20 ms into sips of 15 µs. Each lasts from ≈ 3 µs of charging at the peak to nearly the whole 15 µs around the zero of the wave.",
+   "avoid": "This part lives between the mains and 400 V, with its metal back often at the voltage of the drain. An insulating sheet separates it from the heatsink. It is one of the parts that fail most often in old supplies.",
+   "inside": [
+    "Silicon chip of a few square millimetres",
+    "Package with three legs",
+    "Insulating sheet and thermal paste",
+    "Screw or spring to the heatsink",
+    "Small resistor in front of the gate"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage withstood",
+     "v": "≈ 600 to 650 V"
+    },
+    {
+     "k": "Resistance when closed",
+     "v": "≈ 0.1 to 0.2 Ω each"
+    },
+    {
+     "k": "Frequency",
+     "v": "≈ 65 kHz, sometimes up to ≈ 130 kHz"
+    },
+    {
+     "k": "Time closed at the peak, 230 V",
+     "v": "≈ 19%, or ≈ 2.9 µs"
+    }
+   ],
+   "links": [
+    "pfc-inductor",
+    "boost-diode",
+    "power-factor",
+    "power-mosfet",
+    "heatsink"
+   ],
+   "xref": [
+    "hardware/motherboard:power-stage"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Two STF33N60M2, 600 V and 0.125 Ω: XPG Core Reactor III Gold 850 W",
+    "Two CRJT140N65G2F, 650 V and 0.14 Ω: Cooler Master Elite Gold 850 W",
+    "Gallium nitride versions, on compact chargers"
+   ],
+   "myth": "\"The transistor sends energy to the capacitor\" → while it is closed, nothing goes to the capacitor: it fills the coil. Energy moves on when it opens.",
+   "further": [
+    "STMicroelectronics, datasheet of the STF33N60M2",
+    "onsemi, \"Power Factor Correction (PFC) Handbook\"",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "boost-diode",
+   "family": "primary",
+   "name": "Boost diode",
+   "line": "The valve between the coil and the 400 V tank: it lets energy in and stops it coming back.",
+   "what": [
+    "When the PFC transistor opens, the coil raises its voltage until this diode conducts. The energy passes into the large capacitor. When the transistor closes again, the diode has to block at once: otherwise the 400 V of the capacitor would empty through the transistor.",
+    "An ordinary silicon diode is slow to close. While it conducts, its junction is full of charges, and they have to be removed before it blocks. During those tens of nanoseconds, current flows backwards, and it is the transistor that pays with heat, at each of its 65,000 closings per second.",
+    "A silicon carbide diode works differently: it has a metal contact in place of a junction, so there are almost no charges to remove. Its slightly higher conduction voltage, ≈ 1.3 to 1.5 V, is largely made up for by the switching losses it saves. It has become usual from the Gold level up."
+   ],
+   "focus": "It sees the energy of our period pass in about 1,300 packets, each released when the transistor opens. On average it carries 1.3 A: the 526 W delivered at 400 V.",
+   "avoid": "Silicon carbide withstands current peaks less well than silicon. A second, ordinary diode often bypasses the coil at switch-on, when the capacitor is empty.",
+   "inside": [
+    "Silicon carbide chip",
+    "Metal-semiconductor contact",
+    "Package with two legs, on the heatsink",
+    "Bypass diode for switch-on, beside it"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage withstood",
+     "v": "650 V"
+    },
+    {
+     "k": "Rated current",
+     "v": "≈ 6 to 10 A"
+    },
+    {
+     "k": "Conduction voltage",
+     "v": "≈ 1.3 to 1.5 V"
+    },
+    {
+     "k": "Average current at 500 W",
+     "v": "≈ 1.3 A"
+    }
+   ],
+   "links": [
+    "pfc-inductor",
+    "pfc-switch",
+    "bulk-capacitor",
+    "sic-gan"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "CRXI08D065G2, 650 V and 8 A: XPG Core Reactor III Gold 850 W",
+    "SDS065J006C3, 650 V: Cooler Master Elite Gold 850 W",
+    "Wolfspeed C3D10060A, 600 V and 10 A: Corsair HX850"
+   ],
+   "myth": "\"Silicon carbide is for electric cars\" → it has been in good PC power supplies, in this very place, since well before them.",
+   "further": [
+    "Wolfspeed and Infineon, application notes on silicon carbide Schottky diodes",
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\""
+   ]
+  },
+  {
+   "id": "bulk-capacitor",
+   "family": "primary",
+   "name": "Bulk capacitor",
+   "line": "The largest cylinder in the box: a tank of charge at 400 V that joins one mains wave to the next.",
+   "what": [
+    "It holds two long aluminium foils rolled together, separated by paper soaked in a conducting liquid. One foil is etched like a sponge, which multiplies its surface by several tens, then covered by a film of aluminium oxide about half a micron thick. This oxide is the insulator. Because it is so thin and the surface so large, a cylinder of a few centimetres stores 560 µF at 420 V.",
+    "It works at two rhythms. A hundred times per second, it takes in what arrives at the top of the bumps and gives it back in the dips. And a hundred thousand times per second, it supplies the brief pulses of the chopper.",
+    "The liquid slowly evaporates through the rubber seal, faster when it is hot. It is one of the parts that decide the life of the supply. The usual rule: ten degrees less, twice the life."
+   ],
+   "focus": "It receives our period in two bumps and gives it back as a steady flow. Between the two, its voltage goes up and down by about 7.5 V, or ≈ 1.7 J in and out.",
+   "avoid": "This is the dangerous part of the box. It can stay charged at up to about 400 V long after unplugging. See the card on residual charge.",
+   "inside": [
+    "Two rolled aluminium foils",
+    "Etched surface, covered with aluminium oxide",
+    "Paper soaked in electrolyte",
+    "Aluminium can, with a scored top that opens if pressure rises",
+    "Two short legs, with a stripe marking the negative"
+   ],
+   "numbers": [
+    {
+     "k": "Value",
+     "v": "≈ 470 to 820 µF for 850 W"
+    },
+    {
+     "k": "Rated voltage",
+     "v": "≈ 400 to 450 V"
+    },
+    {
+     "k": "Energy, 560 µF at 400 V",
+     "v": "≈ 45 J"
+    },
+    {
+     "k": "Rated life",
+     "v": "≈ 2,000 to 3,000 h at 105 °C, far more at 50 °C"
+    }
+   ],
+   "links": [
+    "hold-up",
+    "residual-charge",
+    "boost-diode",
+    "half-bridge",
+    "output-capacitors"
+   ],
+   "xref": [
+    "hardware/motherboard:capacitors",
+    "hardware/ssd:power-loss-protection"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Rubycon MXE, 560 µF and 420 V: XPG Core Reactor III Gold 850 W",
+    "Nichicon GG, 470 µF and 420 V: Cooler Master Elite Gold 850 W",
+    "Two capacitors in parallel, on many models above 1,000 W"
+   ],
+   "myth": "\"A Japanese capacitor guarantees a good supply\" → it is a good sign for lifetime, but temperature and design count just as much.",
+   "further": [
+    "Nichicon, Rubycon and Chemi-Con, technical guides to aluminium capacitors",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on hold-up time"
+   ]
+  },
+  {
+   "id": "half-bridge",
+   "family": "isolation",
+   "name": "Half-bridge",
+   "line": "Two transistors, one above the other, that connect the transformer to 400 V then to 0 V.",
+   "what": [
+    "The upper one is connected to the 400 V, the lower one to its return. The point between them, linked to the next stage, therefore takes one value or the other. Each conducts for just under half of the cycle. Between the two, both stay open for about 0.2 to 0.4 microseconds: if they conducted together, the large capacitor would empty through them and destroy them.",
+    "The square wave obtained swings between 0 and 400 V. The capacitor of the resonant tank removes its average, 200 V: the transformer sees +200 V, then −200 V.",
+    "A full bridge uses four transistors. The transformer then receives ±400 V, so for the same power the current is half as large. It is preferred when power rises, but both exist at 850 W."
+   ],
+   "focus": "It turns the quiet flow of the tank into about 2,000 cycles during our period. At 500 W, each cycle carries about 5.3 mJ, in two pushes.",
+   "avoid": "The upper transistor is awkward to drive: its reference point itself jumps by 400 V at each half-cycle. Its command has to go through a dedicated driver or a tiny transformer.",
+   "inside": [
+    "Upper transistor, on the 400 V side",
+    "Lower transistor, on the return side",
+    "Midpoint, which feeds the resonant tank",
+    "Dead time between the two",
+    "Heatsink, often shared"
+   ],
+   "numbers": [
+    {
+     "k": "Frequency",
+     "v": "≈ 70 to 150 kHz"
+    },
+    {
+     "k": "Dead time",
+     "v": "≈ 0.2 to 0.4 µs"
+    },
+    {
+     "k": "Peak current in the primary at 500 W",
+     "v": "≈ 4 A"
+    },
+    {
+     "k": "Conduction loss per transistor",
+     "v": "≈ 0.5 to 1 W"
+    }
+   ],
+   "links": [
+    "llc-controller",
+    "resonant-tank",
+    "transformer",
+    "power-mosfet",
+    "zero-voltage-switching"
+   ],
+   "xref": [
+    "hardware/motherboard:power-stage"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Two STF33N60DM2: half-bridge of the XPG Core Reactor III Gold 850 W",
+    "Four CS13N50F: full bridge of the Cooler Master Elite Gold 850 W",
+    "Induction hobs: a half-bridge too, at ≈ 20 to 100 kHz"
+   ],
+   "myth": "\"A full bridge is always better\" → it has twice as many transistors, each carrying half the current. At this power, the quality of the rest of the design makes more difference.",
+   "further": [
+    "STMicroelectronics, AN2450, \"LLC resonant half-bridge converter design guideline\"",
+    "Infineon, \"Resonant LLC Converter: Operation and Design\"",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "resonant-tank",
+   "family": "isolation",
+   "name": "LLC resonant circuit",
+   "line": "A small coil and a capacitor that swing together and turn the square wave into a smooth one.",
+   "what": [
+    "A coil and a capacitor pass energy back and forth, like the height and speed of a swing. They have a natural frequency: with 25 µH and 100 nF, it is about 100 kHz. Push at that rhythm and the current becomes a sine wave, however abrupt the push.",
+    "The three letters stand for the three parts: a series coil (L), the magnetising coil of the transformer itself (L), and a capacitor (C). The series coil is sometimes a separate part, sometimes simply the magnetic leakage of the transformer, enlarged on purpose.",
+    "This circuit is also the volume knob. At the natural frequency, it passes the voltage unchanged. Below it, it raises it; above, it lowers it. To regulate the output, the controller therefore only has to change the rhythm, with the transistors always conducting for half of the time each."
+   ],
+   "focus": "At each of the ≈ 2,000 cycles of our period, it rounds the current that goes to the transformer, about 3 A effective. During the peak, going slightly slower makes it pass more.",
+   "avoid": "It is efficient only near its own frequency. This is why an LLC converter needs a nearly constant input voltage: the 400 V prepared by the previous stage suits it perfectly.",
+   "inside": [
+    "Series coil, separate or built into the transformer",
+    "Resonant capacitor, in plastic film",
+    "Magnetising coil: the transformer itself",
+    "Small current-sensing transformer, on many models"
+   ],
+   "numbers": [
+    {
+     "k": "Natural frequency",
+     "v": "≈ 70 to 130 kHz"
+    },
+    {
+     "k": "Example of values",
+     "v": "25 µH and 100 nF → ≈ 100 kHz"
+    },
+    {
+     "k": "Primary current at 500 W",
+     "v": "≈ 3 A effective"
+    },
+    {
+     "k": "Gain needed when the tank falls to 300 V",
+     "v": "≈ 1.3"
+    }
+   ],
+   "links": [
+    "half-bridge",
+    "transformer",
+    "zero-voltage-switching",
+    "llc-controller"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Most supplies rated Gold and above",
+    "Large television power supplies",
+    "On-board chargers of electric cars"
+   ],
+   "myth": "\"LLC is a brand of component\" → it is the list of the circuit's parts: two inductances, L and L, and one capacitance, C.",
+   "further": [
+    "STMicroelectronics, AN2450, \"LLC resonant half-bridge converter design guideline\"",
+    "Texas Instruments, \"Designing an LLC Resonant Half-Bridge Power Converter\"",
+    "Infineon, \"Resonant LLC Converter: Operation and Design\""
+   ]
+  },
+  {
+   "id": "transformer",
+   "family": "isolation",
+   "name": "Main transformer",
+   "line": "The block that passes energy from one winding to the other through a magnetic field, with no electrical contact.",
+   "what": [
+    "Two windings surround the same core. The current of the first magnetises the core; when that field changes, it creates a voltage in each turn of the second. As both share the same field, each turn receives the same voltage on both sides. The ratio of the numbers of turns therefore sets the ratio of the voltages: sixteen turns for one, 200 V for 12.5 V.",
+    "Power is kept, apart from losses. If the voltage is divided by sixteen, the current is multiplied by sixteen. So the primary is a fine wire with many turns, and the secondary a few turns of thick copper.",
+    "The size depends on frequency. The voltage of one turn is proportional to the speed at which the field changes. Changing it 2,000 times faster than at 50 Hz makes the same voltage with far less iron and far fewer turns. At the same time, the transformer is the border: it is the only path by which energy passes to the side you can touch."
+   ],
+   "focus": "All the energy of our period goes through here: 10.5 J in about 2,000 cycles. The core keeps almost nothing for itself; around 1% is lost in it and in its copper.",
+   "avoid": "It cannot pass direct current. If the two halves of the cycle were unequal, the field would drift until the core saturated. The capacitor in series prevents that.",
+   "inside": [
+    "Ferrite core in two halves",
+    "Primary winding in stranded wire",
+    "Secondary winding in copper strip or thick wire",
+    "Layers of insulating tape",
+    "Plastic bobbin with its pins"
+   ],
+   "numbers": [
+    {
+     "k": "Turns ratio",
+     "v": "≈ 16 to 1, for example 32 turns facing 2"
+    },
+    {
+     "k": "Frequency",
+     "v": "≈ 100 kHz"
+    },
+    {
+     "k": "Efficiency",
+     "v": "≈ 99%"
+    },
+    {
+     "k": "Side",
+     "v": "≈ 35 to 45 mm"
+    }
+   ],
+   "links": [
+    "ferrite-core",
+    "windings",
+    "isolation-barrier",
+    "resonant-tank",
+    "sync-rectifier"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "PQ and ETD shapes, common in ATX supplies",
+    "50 Hz transformer in the plug of old appliances, heavy and warm",
+    "Planar transformers, with windings etched on a circuit board, in compact servers"
+   ],
+   "myth": "\"A transformer converts alternating current to direct current\" → it only changes the voltage of a varying current. The rectifiers after it do the rest.",
+   "further": [
+    "Colonel Wm. T. McLyman, \"Transformer and Inductor Design Handbook\"",
+    "TDK, documentation of PQ and ETD cores",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "ferrite-core",
+   "family": "isolation",
+   "name": "Ferrite core",
+   "line": "The dark ceramic, both magnetic and nearly insulating, that guides the field from one winding to the other.",
+   "what": [
+    "Ferrite is a ceramic: a powder of iron, manganese and zinc oxides, pressed in a mould then fired at more than 1,200 °C. It guides the magnetic field about 2,000 times better than air. The field therefore stays in the core and passes through both windings instead of spreading into the box.",
+    "Its great advantage is that it conducts electricity very badly. A varying field makes currents turn in any metal it crosses, and those currents heat it. In a block of iron at 100 kHz, that would be a furnace. Ferrite limits them to almost nothing.",
+    "The core is made of two halves glued or taped face to face around the bobbin. A gap of a few tenths of a millimetre is sometimes left on the centre leg: it sets the magnetising current, which the switching at zero voltage needs."
+   ],
+   "focus": "Its field reverses at each half-cycle, 4,000 times during our period. It swings between about −0.15 and +0.15 tesla, well below the ≈ 0.4 tesla where it would saturate.",
+   "avoid": "It is brittle: a knock chips it or cracks it. Above about 200 °C, it loses its magnetism until it cools down. Its losses are lowest around 90 to 100 °C, which suits a power supply.",
+   "inside": [
+    "Two halves face to face",
+    "Round centre leg, inside the windings",
+    "Two outer legs that close the loop",
+    "Gap on the centre leg, on many models",
+    "Tape or glue that holds the halves together"
+   ],
+   "numbers": [
+    {
+     "k": "Field in service",
+     "v": "≈ 0.1 to 0.2 T"
+    },
+    {
+     "k": "Saturation when hot",
+     "v": "≈ 0.4 T"
+    },
+    {
+     "k": "Loss at 100 kHz and 0.1 T",
+     "v": "≈ 50 to 80 mW per cm³ when hot"
+    },
+    {
+     "k": "Relative permeability",
+     "v": "≈ 2,000 to 3,000"
+    }
+   ],
+   "links": [
+    "transformer",
+    "windings",
+    "pfc-inductor",
+    "emi-filter"
+   ],
+   "xref": [
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "TDK N87 and N97, Ferroxcube 3C95: common power grades",
+    "Lumps on USB and screen cables",
+    "Antennas of old AM radios"
+   ],
+   "myth": "\"A magnetic core is a magnet\" → it keeps almost no magnetism once the current stops. That is exactly what is asked of it.",
+   "further": [
+    "TDK, datasheets of the N87 and N97 materials",
+    "Ferroxcube, handbook of soft ferrites",
+    "Colonel Wm. T. McLyman, \"Transformer and Inductor Design Handbook\""
+   ]
+  },
+  {
+   "id": "windings",
+   "family": "isolation",
+   "name": "Windings",
+   "line": "The copper of the transformer: many turns of fine strands on one side, a few thick strips on the other.",
+   "what": [
+    "At 100 kHz, current no longer uses the whole wire. It is pushed towards the surface and circulates in a layer about 0.2 mm deep: this is the skin effect. The core of a thick wire would be useless.",
+    "The primary is therefore made of a bundle of tens of fine strands, each insulated by varnish and twisted with the others so that each takes its turn at the outside. It is called litz wire. The secondary, which carries more than 40 A on average, is made of thick copper strips or of several such bundles in parallel.",
+    "The layers are often stacked in a sandwich, half of the primary, the secondary, then the other half, so that the fields cancel better and less is lost. Between them go several layers of polyester tape, or a wire with triple insulation: this is where the mains side and the touchable side come within less than a millimetre of each other."
+   ],
+   "focus": "The primary carries about 3 A effective. On the other side of the tape, the secondary supplies the 42 A of the 12 V, half a cycle by one half, half a cycle by the other.",
+   "avoid": "The tape must withstand several thousand volts for the whole life of the device. A winding that has overheated can lose its insulation without it being visible from outside.",
+   "inside": [
+    "Primary in litz wire, ≈ 32 turns",
+    "Secondary in copper strip, 2 turns on each half",
+    "Middle tap, connected to the 12 V output or to ground",
+    "Three or more layers of tape between the two",
+    "Margin or triple-insulated wire at the edges"
+   ],
+   "numbers": [
+    {
+     "k": "Useful depth of copper at 100 kHz",
+     "v": "≈ 0.2 mm"
+    },
+    {
+     "k": "Diameter of a litz strand",
+     "v": "≈ 0.05 to 0.1 mm"
+    },
+    {
+     "k": "Tape thickness between windings",
+     "v": "≈ 0.1 to 0.2 mm in three layers"
+    },
+    {
+     "k": "Current in the secondary at 500 W",
+     "v": "≈ 42 A in total"
+    }
+   ],
+   "links": [
+    "transformer",
+    "ferrite-core",
+    "isolation-barrier",
+    "sync-rectifier"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Litz wire in wireless chargers and induction hobs",
+    "Triple-insulated wire in phone chargers",
+    "Copper strips soldered straight to the rectifier board"
+   ],
+   "myth": "\"Thicker wire is always better\" → at high frequency, the centre of a thick wire does not work. Many fine strands do better with the same copper.",
+   "further": [
+    "Colonel Wm. T. McLyman, \"Transformer and Inductor Design Handbook\"",
+    "Charles Sullivan, articles on the choice of litz wire",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "isolation-barrier",
+   "family": "isolation",
+   "name": "Isolation barrier",
+   "line": "The bare strip that crosses the circuit board and that no copper is allowed to cross.",
+   "what": [
+    "Seen from below, it stands out at once: a band without any copper, a few millimetres wide, which runs from one edge to the other and passes under the transformer. On one side, everything can reach 400 V relative to earth. On the other, everything is within reach of a hand through the case or a connector.",
+    "Two distances count. Through the air, a spark must not be able to jump. Along the surface, damp and dust must not form a conducting path, which is easier: this second distance, called creepage, is therefore the longer. Where space is short, a slot is cut in the board: the path has to go around it, and dust does not bridge a void.",
+    "Only three kinds of part may straddle the band: transformers, optocouplers and Y capacitors, all built and tested for it. The insulation is called reinforced: it is worth two independent insulations, so that a single fault never puts the mains on the case."
+   ],
+   "focus": "The energy of our period crosses it as a magnetic field, and the orders that regulate it cross as light. No electron from the socket reaches the graphics card.",
+   "avoid": "It does not protect anyone who opens the box: on the primary side, everything stays dangerous. And a cheap supply that skimps on these distances looks the same from outside.",
+   "inside": [
+    "Strip without copper",
+    "Slot cut under the optocouplers",
+    "Transformer straddling the strip",
+    "Optocouplers straddling the strip",
+    "Y capacitors, which let interference through but almost no 50 Hz"
+   ],
+   "numbers": [
+    {
+     "k": "Path along the surface",
+     "v": "≈ 6 to 8 mm"
+    },
+    {
+     "k": "Test voltage",
+     "v": "≈ 3,000 V AC or more"
+    },
+    {
+     "k": "Leakage current allowed to earth",
+     "v": "≤ 3.5 mA"
+    },
+    {
+     "k": "Thickness of insulation in a part",
+     "v": "≥ 0.4 mm for reinforced solid insulation, or several sheets of tape"
+    }
+   ],
+   "links": [
+    "transformer",
+    "optocoupler",
+    "emi-filter",
+    "residual-charge"
+   ],
+   "layers": [
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "White line often printed on the board to mark the border",
+    "Phone chargers: the same strip, in a smaller space",
+    "Medical power supplies: longer distances and even less leakage"
+   ],
+   "myth": "\"The 12 V side is isolated from everything\" → it is isolated from the mains, but connected to earth through the case, on purpose.",
+   "further": [
+    "IEC, standard 62368-1 on the safety of audio, video and computer equipment",
+    "IEC, standard 60664-1 on insulation coordination"
+   ]
+  },
+  {
+   "id": "optocoupler",
+   "family": "isolation",
+   "name": "Optocoupler",
+   "line": "A tiny package where a diode lights up in front of a sensor: the message passes, the electricity does not.",
+   "what": [
+    "Inside are two chips that never touch. On one side, a diode that emits infrared light when a current passes through it. On the other, a transistor sensitive to that light, which conducts more when it receives more. Between them, a clear plastic lets the light through and stops several thousand volts.",
+    "In a power supply, two or three are generally found straddling the isolation strip. One can carry the measurement of the 12 V: more or less light, continuously, according to the gap to correct. Another transmits the start order coming from PS_ON#. Another serves the standby converter, which has its own regulation.",
+    "It is an imprecise part: for the same current, the light received varies by a factor of two or more from one part to the next, and it fades with age. The regulation is designed so that these gaps do not matter, since it corrects until the 12 V is right."
+   ],
+   "focus": "When the graphics card doubles its demand, it is the change of light in this small package that carries the news to the mains side, in a few microseconds.",
+   "avoid": "It is slow, a few tens of kilohertz in this use, and its ageing narrows the margin of the regulation. Faster isolators, through tiny transformers or capacitors on a chip, are replacing it in some models.",
+   "inside": [
+    "Infrared emitting diode",
+    "Light-sensitive transistor",
+    "Clear plastic between the two",
+    "Black outer package that blocks daylight",
+    "Four legs, two on each side of the strip"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage withstood",
+     "v": "≈ 5,000 V for 1 minute"
+    },
+    {
+     "k": "Distance between the two rows of legs",
+     "v": "≈ 7.6 mm, up to 10 mm"
+    },
+    {
+     "k": "Current in the diode",
+     "v": "≈ 1 to 10 mA"
+    },
+    {
+     "k": "Response time",
+     "v": "≈ 3 to 20 µs"
+    }
+   ],
+   "links": [
+    "isolation-barrier",
+    "feedback-loop",
+    "llc-controller",
+    "power-good"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "EL817 from Everlight, PC817 from Sharp, LTV-817 from Lite-On",
+    "MIDI sockets of musical instruments: the same part, against hum",
+    "Programmable controllers in factories: inputs isolated by light"
+   ],
+   "myth": "\"The optocoupler carries the energy\" → it only passes information, a few thousandths of a watt. The energy goes through the transformer.",
+   "further": [
+    "Vishay and Everlight, datasheets and application notes on optocouplers",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\", chapter on control"
+   ]
+  },
+  {
+   "id": "sync-rectifier",
+   "family": "output",
+   "name": "Synchronous rectifiers",
+   "line": "Transistors that open and close at exactly the right moment to do the work of diodes, with ten times less loss.",
+   "what": [
+    "The secondary winding has two halves. During one half-cycle, one pushes the current towards the output; during the next, the other takes over. In each branch there has to be a valve that prevents a return. A good diode would do, but it takes about half a volt from each amp. At 12 V, that is already 4% of the energy gone.",
+    "A transistor has no threshold: closed, it behaves like a resistor. With two or three in parallel on each branch, this resistance falls to about one milliohm and only a few hundredths of a volt are lost. They are built for 40 to 60 V, because each blocks twice the output voltage plus a few spikes.",
+    "They have to be driven to the nearest tens of nanoseconds. Closed too late, the current passes through the diode built into the transistor, which wastes. Opened too late, the current starts to flow back. The controller of the chopper, or a small chip that watches the voltage across each transistor, takes care of it."
+   ],
+   "focus": "At 500 W, 42 A pass here, alternately through the two branches. About 2 W are lost instead of 21 W: over our period, 0.04 J instead of 0.42 J.",
+   "avoid": "During the peak, 67 A pass and the loss in a resistor goes with the square: about 5 W. These chips have no large heatsink; the copper of the board and the metal case of the supply carry the heat away.",
+   "inside": [
+    "Two branches, two or three transistors each",
+    "Flat packages soldered to thick copper",
+    "Drive synchronised with the chopper",
+    "Diode built into each transistor, a safety net",
+    "Small filter against spikes"
+   ],
+   "numbers": [
+    {
+     "k": "Resistance of each transistor",
+     "v": "≈ 1 to 2 mΩ"
+    },
+    {
+     "k": "Voltage withstood",
+     "v": "≈ 40 to 60 V"
+    },
+    {
+     "k": "Total loss at 42 A, 1 mΩ per branch",
+     "v": "≈ 2 W"
+    },
+    {
+     "k": "With 0.5 V diodes",
+     "v": "≈ 21 W"
+    }
+   ],
+   "links": [
+    "transformer",
+    "output-capacitors",
+    "bridge-rectifier",
+    "llc-controller",
+    "efficiency"
+   ],
+   "xref": [
+    "hardware/motherboard:power-stage"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Six AFN6255CS, 45 V and 1.8 mΩ: XPG Core Reactor III Gold 850 W",
+    "Four CMR016N06NS, 60 V and 1.45 mΩ: Cooler Master Elite Gold 850 W",
+    "Fast phone chargers: the same method, with a single transistor"
+   ],
+   "myth": "\"A transistor lets current pass in one direction only\" → once closed, a MOSFET conducts in both. That is what makes it usable as a rectifier, provided it is opened in time.",
+   "further": [
+    "Infineon and onsemi, application notes on synchronous rectification in LLC converters",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "output-capacitors",
+   "family": "output",
+   "name": "Output capacitors",
+   "line": "The row of small cylinders that flattens the 12 V and supplies current while the regulation catches up.",
+   "what": [
+    "The current that comes out of the rectifiers is a string of bumps, one per half-cycle, 200,000 per second. The PC wants a steady flow. The capacitors take what exceeds the average and give it back in the dips. As the bumps are very close together, there is little energy to store: a few thousand microfarads at 12 V are enough, where the mains needed a large cylinder at 400 V.",
+    "Two families work together. Polymer capacitors, small metal cans without a slit on top, have a very low internal resistance: they swallow the bumps without heating. Electrolytic capacitors, in a plastic sleeve, hold more charge per euro and support the voltage during slower changes.",
+    "What is left is the ripple. It comes mostly from their internal resistance: at 12 V, one milliohm crossed by 40 A already gives 40 mV."
+   ],
+   "focus": "The 2,000 cycles of our period arrive as 4,000 bumps and leave as an almost flat line. When the graphics card asks for 25 A more, these capacitors are the first to supply them.",
+   "avoid": "Electrolytics placed near hot parts dry out. When one weakens, ripple rises, and the PC becomes unstable long before the supply stops.",
+   "inside": [
+    "Polymer capacitors, near the rectifiers",
+    "Electrolytic capacitors, towards the exit",
+    "Small coil between two groups, on some models",
+    "Ceramics against the fastest spikes"
+   ],
+   "numbers": [
+    {
+     "k": "Total on the 12 V",
+     "v": "≈ 5,000 to 15,000 µF"
+    },
+    {
+     "k": "Ripple allowed by the standard, 12 V",
+     "v": "120 mV peak to peak"
+    },
+    {
+     "k": "Ripple allowed on 5 V and 3.3 V",
+     "v": "50 mV peak to peak"
+    },
+    {
+     "k": "Measured on good models",
+     "v": "≈ 10 to 40 mV on the 12 V"
+    }
+   ],
+   "links": [
+    "sync-rectifier",
+    "load-step",
+    "bulk-capacitor",
+    "dc-dc",
+    "modular-board"
+   ],
+   "xref": [
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Polymer cans marked 16 V, in a row behind the rectifiers",
+    "Last capacitors on the modular socket board",
+    "The same around the socket of the motherboard"
+   ],
+   "myth": "\"Ripple is only a matter for purists\" → the capacitors of the motherboard and the graphics card have to absorb it. Too much ripple makes them hotter and shortens their life.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on ripple and noise",
+    "Hardware Busters and Tom's Hardware, ripple measurements with an oscilloscope"
+   ]
+  },
+  {
+   "id": "dc-dc",
+   "family": "output",
+   "name": "5 V and 3.3 V converters",
+   "line": "Two small step-down converters, on an upright board, that make 5 V and 3.3 V from the 12 V.",
+   "what": [
+    "Each works like the regulators of the motherboard: a transistor connects a coil to the 12 V, another connects it to ground, several hundred thousand times per second. The average depends on the share of time spent on the 12 V side: 42% for 5 V, 28% for 3.3 V. The coil and the capacitors smooth the result.",
+    "Older supplies drew every voltage from the same transformer, with one winding for each. A single regulation then had to satisfy them all: when the 12 V was heavily loaded and the 5 V hardly at all, one went up while the other went down. Making 12 V alone, then the rest from it, removed that problem and improved efficiency.",
+    "The two circuits often fit on one small board soldered upright near the 24-pin sockets, so as to shorten the path of the current."
+   ],
+   "focus": "Of the 10 J that our period delivers, only a small part passes here, on the order of half a joule: enough for the drives, the USB ports and a few chips.",
+   "avoid": "The two outputs have a common power limit, often ≈ 100 to 120 W, given on the label. No current PC comes near it, unless it has a great many drives.",
+   "inside": [
+    "Control chip, often one for both",
+    "Two transistors per voltage",
+    "One coil per voltage",
+    "Input and output capacitors",
+    "Edge connector or pins to the main board"
+   ],
+   "numbers": [
+    {
+     "k": "Time on the 12 V side",
+     "v": "≈ 42% for 5 V, ≈ 28% for 3.3 V"
+    },
+    {
+     "k": "Maximum current of each",
+     "v": "≈ 20 to 25 A"
+    },
+    {
+     "k": "Frequency",
+     "v": "≈ 200 to 500 kHz"
+    },
+    {
+     "k": "Efficiency",
+     "v": "≈ 90 to 95%"
+    }
+   ],
+   "links": [
+    "output-capacitors",
+    "atx-cables",
+    "supervisor",
+    "sync-rectifier"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware/motherboard:atx-connector"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "ANPEC APW7159C, one controller for both voltages: XPG Core Reactor III Gold 850 W",
+    "uPI uP3861P: Cooler Master Elite Gold 850 W",
+    "ATX12VO: this board disappears, and the motherboard takes over the work"
+   ],
+   "myth": "\"5 V powers the processor\" → that was true in the early 1990s. Today the processor and the graphics card draw 12 V and convert it themselves.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\"",
+    "Intel, \"ATX12VO Desktop Power Supply Design Guide\"",
+    "Texas Instruments, \"Basic Calculation of a Buck Converter's Power Stage\""
+   ]
+  },
+  {
+   "id": "standby-converter",
+   "family": "output",
+   "name": "Standby converter",
+   "line": "The small independent supply that provides 5 V as long as the plug is in, even with the PC off.",
+   "what": [
+    "It is a complete power supply in miniature, with its own chip, its own small transformer and its own regulation. It takes its energy from the large capacitor. When the PC is off, the correction stage does not run: the capacitor simply stays at the peak of the mains, about 325 V, and that is enough for it.",
+    "It works in a different way from the large converter. During the first half of its cycle, a transistor connects the small transformer to the capacitor and energy accumulates in the core. When it opens, that energy leaves through the other winding. This arrangement, the flyback, needs only one transistor and suits small powers.",
+    "It also feeds the control chips of the supply itself: without it, nothing could wake the main converter."
+   ],
+   "focus": "It was on duty before the story began. It keeps the motherboard's control chip awake, waiting for PS_ON# to be pulled to 0 V, and it goes on running during the game.",
+   "avoid": "It is never off as long as the cord is plugged in and the rear switch is on. It is therefore the part that has worked the most hours at the end of a PC's life.",
+   "inside": [
+    "Control chip with its transistor",
+    "Small flyback transformer",
+    "Rectifier on the 5 V side",
+    "Its own optocoupler",
+    "Second winding for the internal chips"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage",
+     "v": "5 V ± 5%"
+    },
+    {
+     "k": "Available current",
+     "v": "≈ 2.5 to 3 A, or ≈ 12 to 15 W"
+    },
+    {
+     "k": "Consumption of a PC that is off",
+     "v": "≈ 0.5 to 2 W at the wall"
+    },
+    {
+     "k": "Time to appear after plugging in",
+     "v": "under 2 s"
+    }
+   ],
+   "links": [
+    "power-good",
+    "atx-cables",
+    "optocoupler",
+    "bulk-capacitor",
+    "supervisor"
+   ],
+   "xref": [
+    "hardware/motherboard:standby-power"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "On-Bright OB2365T: XPG Core Reactor III Gold 850 W",
+    "ExcellianceMOS EM8569C: Cooler Master Elite Gold 850 W",
+    "Phone charger: almost the same circuit"
+   ],
+   "myth": "\"A PC that is off draws nothing\" → this converter keeps running. The rear switch or an unplugged cord brings the consumption to zero.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on +5VSB",
+    "European Union, ecodesign regulation on the consumption of equipment in standby"
+   ]
+  },
+  {
+   "id": "supervisor",
+   "family": "output",
+   "name": "Supervisor",
+   "line": "The small chip that watches all the outputs and cuts everything if one of them goes wrong.",
+   "what": [
+    "It compares each voltage with a high limit and a low limit, all the time. It often also measures the total current, through the tiny voltage drop across a resistor or a piece of copper. It receives the PS_ON# order from the motherboard, and it is what releases or stops the main converter through an optocoupler.",
+    "The ATX standard requires several protections. Voltage too high: the 12 V must be cut before it passes 15.6 V. Short circuit: a resistance below a tenth of an ohm on an output must stop everything. Current too high and temperature too high: same result. Most stop the supply for good, until PS_ON# is released then pulled again, or the cord is unplugged.",
+    "The limits must be neither too tight nor too loose. ATX 3 requires a supply to accept twice its rated power for a tenth of a millisecond: a supervisor that is too nervous would shut the PC down at each jump of the graphics card."
+   ],
+   "focus": "At start-up it gave the green light with PWR_OK. When the load leaps from 500 to 800 W, it sees that 800 W stay below the 850 W of the label and leaves it alone.",
+   "avoid": "It protects the components against a voltage gone wild, not against a power cut or lightning. A supply that shuts down without warning in the middle of a game is often doing its job: some limit has been passed.",
+   "inside": [
+    "Comparators for 12 V, 5 V and 3.3 V",
+    "Input for PS_ON#",
+    "Output for PWR_OK",
+    "Delays that filter out brief peaks",
+    "Temperature input",
+    "Order towards the main converter"
+   ],
+   "numbers": [
+    {
+     "k": "Cut-off for excessive 12 V",
+     "v": "between 13.4 and 15.6 V"
+    },
+    {
+     "k": "Short circuit, by definition",
+     "v": "under 0.1 Ω"
+    },
+    {
+     "k": "Power accepted for 100 µs",
+     "v": "200% of the rating, ATX 3"
+    },
+    {
+     "k": "Power accepted for 100 ms",
+     "v": "120% of the rating, ATX 3"
+    }
+   ],
+   "links": [
+    "power-good",
+    "dc-dc",
+    "load-step",
+    "fan",
+    "input-protection"
+   ],
+   "xref": [
+    "hardware/motherboard:power-sequence"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "IN1S4241: Cooler Master Elite Gold 850 W",
+    "Weltrend WT7502, in many supplies",
+    "Microcontrollers that also drive the fan, on high-end models"
+   ],
+   "myth": "\"Protections prevent all damage\" → they limit it. A brief surge or a badly made supply can still damage a component before the cut.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on output protection",
+    "Weltrend, datasheets of power supply supervisors"
+   ]
+  },
+  {
+   "id": "power-good",
+   "family": "output",
+   "name": "PS_ON# and PWR_OK signals",
+   "line": "The two thin wires by which the motherboard asks for power and the supply answers that it is good.",
+   "what": [
+    "PS_ON# goes from the board to the supply. It rests at about 5 V. The board connects it to ground to ask for start-up; the # at the end of the name means that the active state is the low one. As long as it stays at 0 V, the supply runs. If the board releases it, or the cable is unplugged, everything stops except standby.",
+    "PWR_OK goes the other way. Once 12 V, 5 V and 3.3 V are within their limits, the supply waits at least a tenth of a second, then raises this wire to 5 V. It says two things: the voltages are right, and the large capacitor holds enough to survive a brief cut.",
+    "The second meaning matters most in a power cut. The supply lowers PWR_OK at least one millisecond before its voltages leave their limits. For a processor, a millisecond is an age: it is held in reset cleanly, instead of computing with a voltage that is collapsing."
+   ],
+   "focus": "The exchange took place before our period: PS_ON# at 0 V, voltages up in under 20 ms, PWR_OK 100 to 150 ms later. Since then, both wires have not moved.",
+   "avoid": "A supply with poor timing can announce that all is well too early, or too late when the mains fails. The PC then freezes or restarts for no visible reason.",
+   "inside": [
+    "PS_ON#: request, active at 0 V",
+    "PWR_OK: reply, active at ≈ 5 V",
+    "Green and grey wires, on coloured cables",
+    "Delay counted by the supervisor",
+    "Early warning during a power cut"
+   ],
+   "numbers": [
+    {
+     "k": "Rise of the voltages",
+     "v": "0.2 to 20 ms"
+    },
+    {
+     "k": "Delay before PWR_OK, ATX 3",
+     "v": "100 to 250 ms, 100 to 150 ms advised"
+    },
+    {
+     "k": "Warning before the voltages fall",
+     "v": "≥ 1 ms"
+    },
+    {
+     "k": "Levels of PWR_OK",
+     "v": "under 0.4 V, or 2.4 to 5 V"
+    }
+   ],
+   "links": [
+    "supervisor",
+    "standby-converter",
+    "hold-up",
+    "atx-cables"
+   ],
+   "xref": [
+    "hardware/motherboard:power-sequence",
+    "hardware/motherboard:atx-connector"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Press of the button: the board pulls PS_ON# to 0 V",
+    "Forced shutdown, button held: the board releases PS_ON#",
+    "PWR_OK, also called Power Good or PG"
+   ],
+   "myth": "\"PWR_OK shows that the supply is in good condition\" → it says that the voltages are within their limits at that instant. Heavy ripple or a worn capacitor can go unnoticed.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", timing diagrams and signal tables"
+   ]
+  },
+  {
+   "id": "llc-controller",
+   "family": "control",
+   "name": "Chopper controller",
+   "line": "The chip that sets the rhythm of the two chopping transistors, and through it the output voltage.",
+   "what": [
+    "In many converters, voltage is adjusted by the length of the pulses. Here it is different: the pulses always take half of the cycle, and it is the length of the cycle that changes. Slower, the resonant circuit passes more; faster, it passes less. The chip contains an oscillator whose frequency depends on the current it receives from the feedback.",
+    "It produces two opposite signals, separated by a dead time, for the two transistors. It limits the frequency at the bottom, because below a certain point the circuit reacts the wrong way round and the transistors would switch hard. At very light load it works in bursts: a few cycles, then a rest.",
+    "Two layouts exist. Either the chip sits on the mains side and receives the measurement of the 12 V through an optocoupler, or it sits on the 12 V side, measures directly, and sends its orders to the transistors through a small transformer. This page follows the first; many ATX supplies use the second."
+   ],
+   "focus": "During our period it counts about 2,000 cycles of 10 µs. When the 12 V dips, it lengthens the cycle, for example to 11 µs, and each one carries more energy.",
+   "avoid": "It has to be tuned to the coil and the capacitor actually fitted. If they drift, it moves away from the efficient zone, and the supply heats up without breaking down.",
+   "inside": [
+    "Oscillator controlled by a current",
+    "Two opposite outputs with dead time",
+    "Lower and upper frequency limits",
+    "Overcurrent detection",
+    "Gentle start, from high frequency down",
+    "Bursts at light load"
+   ],
+   "numbers": [
+    {
+     "k": "Useful frequency range",
+     "v": "≈ 60 to 200 kHz"
+    },
+    {
+     "k": "At nominal load",
+     "v": "≈ 100 kHz"
+    },
+    {
+     "k": "Dead time",
+     "v": "≈ 0.2 to 0.4 µs"
+    },
+    {
+     "k": "Duration of the gentle start",
+     "v": "≈ a few ms to 20 ms"
+    }
+   ],
+   "links": [
+    "feedback-loop",
+    "half-bridge",
+    "resonant-tank",
+    "gate-driver",
+    "optocoupler"
+   ],
+   "xref": [
+    "hardware/motherboard:pwm-controller"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Champion CM6901, on the 12 V side: very common in ATX supplies",
+    "STMicroelectronics L6599, on the mains side",
+    "onsemi NCP1399, on the mains side"
+   ],
+   "myth": "\"The chip changes the duty cycle, as in the regulator of a motherboard\" → in an LLC, both transistors keep their half of the time. It is the frequency that moves.",
+   "further": [
+    "Champion Microelectronic, CM6901 datasheet",
+    "STMicroelectronics, L6599 datasheet",
+    "Infineon, \"Resonant LLC Converter: Operation and Design\""
+   ]
+  },
+  {
+   "id": "feedback-loop",
+   "family": "control",
+   "name": "Feedback loop",
+   "line": "The circle that measures the 12 V, compares it with a reference and corrects the chopper, without a pause.",
+   "what": [
+    "Two resistors divide the 12 V to bring back a small image of it, about 2.5 V. A chip compares it with a reference voltage that hardly changes with temperature. The gap, amplified, sets the light of the optocoupler. On the other side, the light received changes the frequency of the chopper. The output moves, and the measurement starts again.",
+    "Such a circle can go wrong. If it corrects too strongly and too late, it corrects the wrong way: the voltage starts to swing, like a shower whose temperature you chase. Designers therefore slow the loop down on purpose with a few resistors and capacitors. It keeps a margin, at the cost of some speed.",
+    "The reaction takes on the order of a tenth of a millisecond. That is slow for a graphics card, whose demand can double in a few microseconds. The output capacitors fill the gap."
+   ],
+   "focus": "When the graphics card asks for 25 A more, the loop sees the 12 V dip, changes the light, and the chopper slows down. The 12 V is back in place in ≈ 0.1 to 1 ms.",
+   "avoid": "It regulates the voltage at the point where it is measured. What is lost beyond that, in cables and connectors, escapes it, unless a sensing wire goes all the way to the end.",
+   "inside": [
+    "Divider made of two resistors",
+    "2.5 V reference and amplifier",
+    "Optocoupler, across the border",
+    "Correction network: resistors and capacitors",
+    "Frequency-controlled oscillator"
+   ],
+   "numbers": [
+    {
+     "k": "Reference",
+     "v": "≈ 2.5 V, accurate to ≈ 0.5 to 2%"
+    },
+    {
+     "k": "Reaction speed",
+     "v": "≈ 1 to 10 kHz of bandwidth"
+    },
+    {
+     "k": "Return to balance after a jump",
+     "v": "≈ 0.1 to 1 ms"
+    },
+    {
+     "k": "Phase margin advised by the ATX guide",
+     "v": "≥ 45°"
+    }
+   ],
+   "links": [
+    "llc-controller",
+    "optocoupler",
+    "load-step",
+    "output-capacitors"
+   ],
+   "xref": [
+    "hardware/motherboard:pwm-controller"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "TL431: the most common reference, in nearly all chargers",
+    "Thermostat of an oven or a flat: the same circle, much slower",
+    "Cruise control of a car"
+   ],
+   "myth": "\"A supply outputs exactly 12 V\" → it stays between 11.20 and 12.60 V. Many settle at 12.1 V to keep some room below.",
+   "further": [
+    "Texas Instruments, TL431 datasheet",
+    "Christophe Basso, \"Designing Control Loops for Linear and Switching Power Supplies\"",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on closed loop stability"
+   ]
+  },
+  {
+   "id": "load-step",
+   "family": "control",
+   "name": "Load step",
+   "line": "The moment when a component suddenly asks for much more current, faster than the supply can react.",
+   "what": [
+    "A recent graphics card can go from half to full power in a few microseconds, when thousands of its units start computing together. For very short moments it even exceeds its rated power, up to double. Averaged over a second, nothing shows: these peaks are seen only with an oscilloscope.",
+    "The response comes in relays. The capacitors on the graphics card supply the first microseconds. Then those of the supply take over, and their voltage drops: first by the current multiplied by their internal resistance, then slowly as they empty. The regulation finally raises the flow. When the load falls again, the same thing happens in reverse, and the voltage goes up for a moment.",
+    "The ATX 3 standard was written around these peaks. For models with a 12V-2x6 connector it requires 200% of the rated power for 100 µs, 180% for 1 ms, 160% for 10 ms and 120% for 100 ms."
+   ],
+   "focus": "Our card goes from 300 to 600 W: 25 A more. At the rate allowed by the standard, 5 A per microsecond, the climb takes 5 µs. The 12 V dips by a few hundred millivolts at most.",
+   "avoid": "Before ATX 3, some supplies that were powerful enough on paper cut out in games: their protection took these peaks for a short circuit.",
+   "inside": [
+    "Local capacitors of the graphics card",
+    "Inductance of the cable, which slows the current",
+    "Output capacitors of the supply",
+    "Feedback loop",
+    "Large capacitor, which provides the energy of the peak"
+   ],
+   "numbers": [
+    {
+     "k": "Speed of the climb at the 12V-2x6",
+     "v": "≤ 5 A/µs"
+    },
+    {
+     "k": "Peak accepted for 100 µs",
+     "v": "200% of the rated power"
+    },
+    {
+     "k": "Peak accepted for 10 ms",
+     "v": "160%"
+    },
+    {
+     "k": "Lower limit of the 12 V",
+     "v": "11.20 V"
+    }
+   ],
+   "links": [
+    "feedback-loop",
+    "output-capacitors",
+    "connector-12v2x6",
+    "power-rating",
+    "supervisor"
+   ],
+   "xref": [
+    "hardware/gpu:vrm",
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Graphics card at the start of a heavy scene",
+    "Processor going from idle to a full computation",
+    "AI computing servers, whose racks all jump at the same time"
+   ],
+   "myth": "\"A 450 W card never draws more than 450 W\" → that is an average. For a fraction of a millisecond, it may draw close to double.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on power excursions",
+    "PCI-SIG, \"PCI Express Card Electromechanical Specification\", version 5.1",
+    "Igor's Lab, measurements of graphics card power peaks"
+   ]
+  },
+  {
+   "id": "hold-up",
+   "family": "control",
+   "name": "Hold-up time",
+   "line": "How long the 12 V stays right after the mains has disappeared.",
+   "what": [
+    "The energy of a capacitor depends on the square of its voltage. At 400 V, 560 µF hold 45 J. The chopper can go on working while this voltage falls, but not to zero: at around 300 V, it reaches the end of its adjustment range. There are then still 25 J in the capacitor, unusable. What remains usable is about 20 J.",
+    "Divide by the power drawn and you get the time. At 500 W, 526 W leave the capacitor: 20 J last about 37 ms, nearly two mains periods. At 850 W, about 22 ms. The ATX 3.1 standard requires 12 ms at full load, and recommends 17 ms at 80%.",
+    "As the mains is absent, the chopper compensates for the falling voltage by slowing down further and further. Before it gives up, the supervisor lowers PWR_OK so that the motherboard has time to stop."
+   ],
+   "focus": "If the wave of our period did not arrive, the capacitor would supply its 10.5 J in its place. The PC would not see the difference. Two missing periods in a row, and it goes off.",
+   "avoid": "This is time for a click on the network, not for saving a document. For a real cut, an uninterruptible power supply is needed; it takes over in ≈ 2 to 10 ms, which this reserve covers.",
+   "inside": [
+    "Charge of the large capacitor",
+    "Minimum voltage accepted by the chopper",
+    "Power drawn by the PC",
+    "PWR_OK warning, at least 1 ms before the end"
+   ],
+   "numbers": [
+    {
+     "k": "Required at 100% load, ATX 3.1",
+     "v": "12 ms"
+    },
+    {
+     "k": "Recommended at 80% load",
+     "v": "17 ms"
+    },
+    {
+     "k": "560 µF, from 400 to 300 V",
+     "v": "≈ 19.6 J usable"
+    },
+    {
+     "k": "Duration at 500 W, then at 850 W",
+     "v": "≈ 37 ms, then ≈ 22 ms"
+    }
+   ],
+   "links": [
+    "bulk-capacitor",
+    "power-good",
+    "mains-wave",
+    "resonant-tank"
+   ],
+   "xref": [
+    "hardware:ups",
+    "hardware/motherboard:power-sequence"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "Short dip when a neighbour starts a large motor: nothing happens",
+    "Uninterruptible power supply switching to its battery in a few milliseconds",
+    "ATX 3.0, which required 17 ms at full load"
+   ],
+   "myth": "\"A more powerful supply holds longer\" → only if its capacitor is larger. For the same capacitor, what counts is the power the PC draws.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on voltage hold-up time",
+    "Hardware Busters, hold-up time measurements"
+   ]
+  },
+  {
+   "id": "gate-driver",
+   "family": "control",
+   "name": "Gate driver",
+   "line": "The small amplifier that fills and empties the transistor's gate, fast and at the right level.",
+   "what": [
+    "The gate of a power transistor behaves like a small capacitor. To close the transistor, a charge of 30 to 60 nanocoulombs has to be brought to it; to open it, the same charge has to be removed. The controller could not supply such a current. The driver takes its signal, of a few volts and a few milliamps, and delivers 1 to 4 amps for a few tens of nanoseconds.",
+    "For the lower transistor, that is simple. For the upper one, the source leg jumps between 0 and 400 V. Its driver has to float with it, always 12 V above. Either it receives its energy from a small capacitor refilled each time the lower transistor conducts, or a tiny transformer carries both the order and the energy.",
+    "A resistor of a few ohms, just in front of the gate, sets the speed. Too fast, the switching produces interference; too slow, it heats."
+   ],
+   "focus": "It carries out the order of the longer cycle: the gate rises to 12 V, stays there for about 5 µs, and falls again. It does so 2,000 times for each transistor during our period.",
+   "avoid": "A spike on the gate above about 20 to 30 V pierces the oxide for good. Small diodes and short tracks protect it.",
+   "inside": [
+    "Two output transistors, one to fill and one to empty",
+    "Level shifter or small transformer for the upper transistor",
+    "Capacitor that feeds the upper half",
+    "Resistor in front of the gate",
+    "Protection against insufficient voltage"
+   ],
+   "numbers": [
+    {
+     "k": "Gate voltage",
+     "v": "≈ 10 to 12 V"
+    },
+    {
+     "k": "Charge to supply",
+     "v": "≈ 30 to 60 nC"
+    },
+    {
+     "k": "Peak current",
+     "v": "≈ 1 to 4 A"
+    },
+    {
+     "k": "Power needed at 100 kHz",
+     "v": "≈ 0.05 W per transistor"
+    }
+   ],
+   "links": [
+    "gate",
+    "llc-controller",
+    "half-bridge",
+    "zero-voltage-switching"
+   ],
+   "xref": [
+    "hardware/motherboard:power-stage"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Small ring or cube transformer, between the controller and the two transistors",
+    "Infineon and Texas Instruments drivers with built-in isolation",
+    "The driver built into the power stages of motherboards"
+   ],
+   "myth": "\"A MOSFET is controlled without current\" → once charged, yes. But each switching asks for a real peak of more than one amp.",
+   "further": [
+    "Texas Instruments, \"Fundamentals of MOSFET and IGBT Gate Driver Circuits\"",
+    "Infineon, application notes on gate drivers"
+   ]
+  },
+  {
+   "id": "power-mosfet",
+   "family": "transistor",
+   "name": "Power transistor",
+   "line": "A chip of a few square millimetres that connects or cuts 400 V, with the current crossing its whole thickness.",
+   "what": [
+    "It is a MOSFET, like those of a processor: a gate, separated by an oxide, opens or closes a path between two terminals. But everything else is different. In a processor, the current runs along the surface over some tens of nanometres, at 1 volt. Here it has to hold hundreds of volts, so it needs distance, and it crosses the thickness of the chip.",
+    "The source covers the top: a sheet of aluminium several microns thick, on which thick wires are bonded. The drain is the whole back, soldered to the metal of the package. In between are thousands of strips a few microns wide, each a small transistor, all in parallel. The more strips there are, the lower the resistance, and the more charge has to be moved to switch.",
+    "The package matters as much as the chip. The metal plate at the back carries the heat to the heatsink. It is also connected to the drain, hence the insulating sheet in between."
+   ],
+   "focus": "It is one of the two chopping transistors. It receives the order to stay closed slightly longer: 5.5 µs instead of 5, half of a cycle that has gone from 10 to 11 µs.",
+   "avoid": "It heats up more as it gets hotter: its resistance roughly doubles between 25 and 150 °C. Without a suitable heatsink, it runs away.",
+   "inside": [
+    "Source metal, on top",
+    "Strips of cells, a few microns wide",
+    "Pillar zone that holds the voltage",
+    "Thick substrate, very conductive",
+    "Drain metal, on the back",
+    "Package with three legs"
+   ],
+   "numbers": [
+    {
+     "k": "Chip area",
+     "v": "≈ 5 to 15 mm²"
+    },
+    {
+     "k": "Chip thickness",
+     "v": "≈ 0.1 to 0.3 mm"
+    },
+    {
+     "k": "Resistance when closed, 600 V",
+     "v": "≈ 0.1 to 0.2 Ω at 25 °C"
+    },
+    {
+     "k": "Switching time",
+     "v": "≈ 10 to 50 ns"
+    }
+   ],
+   "links": [
+    "gate",
+    "channel",
+    "superjunction",
+    "pfc-switch",
+    "half-bridge"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/motherboard:power-stage"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "STF33N60DM2, 600 V and 0.13 Ω: chopper of the XPG Core Reactor III Gold 850 W",
+    "Infineon CoolMOS and Toshiba DTMOS families",
+    "The same vertical principle, at 40 V, in the synchronous rectifiers"
+   ],
+   "myth": "\"A larger transistor is always better\" → its resistance falls but its charge rises. Beyond a certain size, it loses more by switching than it gains by conducting.",
+   "further": [
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\"",
+    "STMicroelectronics, datasheet of the STF33N60DM2",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "gate",
+   "family": "transistor",
+   "name": "Gate",
+   "line": "The strip of silicon that controls the transistor without ever touching it.",
+   "what": [
+    "It is made of polycrystalline silicon, doped so that it conducts, and laid on a film of silicon dioxide about 0.1 micron thick. This film is one of the best insulators that industry can make: at 12 V it withstands more than 100 V per micron, and no current passes.",
+    "In power transistors, the gate forms long parallel strips that cover the surface of the chip, buried under the source metal. A thicker layer of glass insulates them from it. They all meet at the edge, on a metal track connected to a small square: there the wire of the gate leg is bonded.",
+    "The oxide is about fifty times thicker than in a recent processor. That is because the voltage is higher: 12 V instead of less than 1 V."
+   ],
+   "focus": "The driver brings it about 40 nanocoulombs in a few tens of nanoseconds. From that point on, the transistor stays closed at no cost, until the charge is removed.",
+   "avoid": "A static discharge from a finger can pierce the oxide. On a worn or badly protected part, the gate can stay stuck in the closed state, which connects 400 V for good.",
+   "inside": [
+    "Strips of doped polycrystalline silicon",
+    "Oxide of about 0.1 µm underneath",
+    "Insulating glass on top and on the sides",
+    "Collecting track around the chip",
+    "Square for the bonding wire"
+   ],
+   "numbers": [
+    {
+     "k": "Oxide thickness",
+     "v": "≈ 50 to 100 nm"
+    },
+    {
+     "k": "Voltage in service",
+     "v": "≈ 10 to 12 V"
+    },
+    {
+     "k": "Maximum voltage",
+     "v": "≈ ±20 to ±30 V"
+    },
+    {
+     "k": "Total charge",
+     "v": "≈ 30 to 60 nC"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "channel",
+    "power-mosfet"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Flat gates on most 600 V transistors",
+    "Gates buried in trenches, on recent generations and on 40 V parts",
+    "Gate of a processor: the same role, at 0.7 to 1.3 V"
+   ],
+   "myth": "\"The gate lets the current of the transistor through\" → no current passes through it. It acts by its electric field, through the glass.",
+   "further": [
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\"",
+    "Texas Instruments, \"Fundamentals of MOSFET and IGBT Gate Driver Circuits\""
+   ]
+  },
+  {
+   "id": "channel",
+   "family": "transistor",
+   "name": "Channel",
+   "line": "The film of electrons that appears under the gate and joins the source to the rest of the chip.",
+   "what": [
+    "Under the gate, the silicon is doped P: it holds almost no free electrons, and the current is stopped. When the gate becomes positive, its field first repels the holes, then attracts electrons against the oxide. Beyond a threshold, 3 to 4 V, there are enough of them to form a continuous conducting layer, less than ten nanometres thick.",
+    "In a power transistor this channel is short, about one to two microns, and runs horizontally at the edge of each strip. It leads from the source, on the surface, to the neck between two P zones. There the electrons turn and dive towards the drain.",
+    "At 600 V, the channel accounts for only a small part of the resistance. The rest comes from the depth of silicon that has to be crossed. At 40 V it is the opposite: there is little depth, and the channel weighs heavily."
+   ],
+   "focus": "At each cycle, it appears when the gate passes 3 to 4 V and disappears when it falls back below. Its electrons are not consumed: they come from the source and leave through the drain.",
+   "avoid": "The threshold drops as the temperature rises, by several millivolts per degree. That is why a hot transistor closes a little more easily on a stray spike.",
+   "inside": [
+    "P zone under the gate",
+    "Film of electrons against the oxide",
+    "N+ source at one end",
+    "Neck between two P zones at the other"
+   ],
+   "numbers": [
+    {
+     "k": "Threshold voltage",
+     "v": "≈ 3 to 4 V"
+    },
+    {
+     "k": "Thickness",
+     "v": "< 10 nm"
+    },
+    {
+     "k": "Length",
+     "v": "≈ 1 to 2 µm"
+    },
+    {
+     "k": "Speed of the electrons",
+     "v": "up to ≈ 100 km/s"
+    }
+   ],
+   "links": [
+    "gate",
+    "power-mosfet",
+    "superjunction"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Channel of a processor transistor: tens of nanometres long",
+    "Channel in a trench, vertical, in 40 V parts",
+    "Channel of gallium nitride transistors, always present at the junction of two materials"
+   ],
+   "myth": "\"The electrons go from the socket to the graphics card\" → in the channel as in the wires, they move back and forth over short distances. It is energy that travels.",
+   "further": [
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\"",
+    "Simon Sze and Kwok Ng, \"Physics of Semiconductor Devices\""
+   ]
+  },
+  {
+   "id": "superjunction",
+   "family": "transistor",
+   "name": "Superjunction",
+   "line": "Alternating pillars of two kinds of silicon that allow both a low resistance and 600 V.",
+   "what": [
+    "A power transistor faces a contradiction. To hold a high voltage, it needs a thick zone that is lightly doped. To conduct well, it needs a thin zone that is heavily doped. With a uniform block, every doubling of the voltage multiplies the resistance by more than five. In the 1990s, 600 V transistors were stuck on this limit.",
+    "The solution is to place side by side N pillars, which conduct, and P pillars, with exactly as many opposite charges. When the transistor is open, neighbouring pillars empty each other sideways, over a few microns. The zone then behaves as if it were not doped at all and holds the voltage, although its N pillars are heavily doped. Closed, those same pillars conduct well.",
+    "Making them is an art. Either a thin layer of silicon is grown, dopants are implanted in it, and the process is repeated several times until dots stack up into pillars. Or deep trenches are etched and filled with silicon of the other type."
+   ],
+   "focus": "In our transistor, the current of the closed half-cycle, up to 4 A, runs through these N pillars over some forty microns: electrons go down, from the source to the drain. It leaves about 0.5 to 1 W there.",
+   "avoid": "The balance between the two charges must be right to within a few percent, or the voltage withstood collapses. Its output capacitance also changes enormously with voltage, which makes the switching more abrupt.",
+   "inside": [
+    "N pillars, which carry the current",
+    "P pillars, connected to the source",
+    "P zone and channel at the top of each P pillar",
+    "Highly conductive N+ substrate below"
+   ],
+   "numbers": [
+    {
+     "k": "Depth of the pillars, 600 V",
+     "v": "≈ 35 to 50 µm"
+    },
+    {
+     "k": "Pitch of the pattern",
+     "v": "≈ 5 to 15 µm"
+    },
+    {
+     "k": "Resistance × area, 600 V",
+     "v": "≈ 6 to 15 mΩ·cm²"
+    },
+    {
+     "k": "Limit of a uniform block, 600 V",
+     "v": "≈ 70 mΩ·cm²"
+    }
+   ],
+   "links": [
+    "blocking-voltage",
+    "power-mosfet",
+    "channel",
+    "sic-gan"
+   ],
+   "xref": [
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "devices",
+    "fabrication",
+    "physics"
+   ],
+   "examples": [
+    "CoolMOS, launched by Infineon (then Siemens) in 1998",
+    "MDmesh from STMicroelectronics, DTMOS from Toshiba",
+    "Nearly every switch on the mains side of current supplies"
+   ],
+   "myth": "\"Silicon has reached its limits in power electronics\" → the limit thought to be absolute in 1990 was that of a uniform block. Changing the geometry moved it by a factor of five to ten.",
+   "further": [
+    "Tatsuhiko Fujihira, \"Theory of Semiconductor Superjunction Devices\" (1997)",
+    "Gerald Deboy et al., \"A new generation of high voltage MOSFETs breaks the limit line of silicon\" (IEDM, 1998)",
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\""
+   ]
+  },
+  {
+   "id": "blocking-voltage",
+   "family": "transistor",
+   "name": "Blocking voltage",
+   "line": "The voltage that the open transistor can hold before the silicon gives way.",
+   "what": [
+    "When the gate is empty, the full 400 V appear between the top and the bottom of the chip. The mobile charges move away from each other and leave a zone with no carriers: the depleted zone. It is this zone that holds the voltage, as an insulator would. The deeper it is, the more it can hold.",
+    "Its limit is the electric field. Beyond about 20 to 30 V per micron in silicon, a stray electron gains enough speed to tear off others when it hits the crystal. Those tear off more in turn: it is an avalanche, and the current takes off. A good design keeps the field even from top to bottom, with no hot spot.",
+    "The edges are the weak point, because the field concentrates there. A wide ring, without active cells, surrounds the chip to spread it out gently. On a small chip, this ring takes up a good part of the area."
+   ],
+   "focus": "Half of the time, our transistor is open and holds the 400 V of the tank. Over 40 µm, that makes 10 V per micron, well below the breaking point.",
+   "avoid": "Between the 400 V in service and the 600 to 650 V of the rating, the margin absorbs the spikes of switching and the surges of the mains. Without it, a storm would be enough to destroy the part.",
+   "inside": [
+    "Depleted zone, without free carriers",
+    "Field spread evenly over the depth",
+    "Ring at the edge of the chip",
+    "Margin above the 400 V of service"
+   ],
+   "numbers": [
+    {
+     "k": "Rating",
+     "v": "≈ 600 to 650 V"
+    },
+    {
+     "k": "Average field at 400 V over 40 µm",
+     "v": "10 V/µm"
+    },
+    {
+     "k": "Breaking point of silicon",
+     "v": "≈ 20 to 30 V/µm"
+    },
+    {
+     "k": "Air, for comparison",
+     "v": "≈ 3 V/µm"
+    }
+   ],
+   "links": [
+    "superjunction",
+    "sic-gan",
+    "power-mosfet",
+    "half-bridge"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "40 V in the synchronous rectifiers",
+    "600 to 650 V on the mains side of supplies",
+    "1,200 V in electric cars with 800 V batteries",
+    "Several kilovolts in trains and lines"
+   ],
+   "myth": "\"A transistor that has avalanched is dead\" → many datasheets allow brief avalanches of limited energy. What kills it is the heat, if they last or repeat.",
+   "further": [
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\"",
+    "Simon Sze and Kwok Ng, \"Physics of Semiconductor Devices\""
+   ]
+  },
+  {
+   "id": "zero-voltage-switching",
+   "family": "transistor",
+   "name": "Zero-voltage switching",
+   "line": "Waiting until the voltage across a transistor has fallen to zero before closing it.",
+   "what": [
+    "An open transistor stores charge between its terminals, like a small capacitor at 400 V. If it is closed at that moment, this energy, a few microjoules, burns inside it. In addition, for some tens of nanoseconds, current and voltage are present together. At 100,000 times per second, that makes several watts of heat per transistor.",
+    "The resonant circuit offers a way out. When one transistor opens, the current of the coils cannot stop: it goes on flowing, empties the charge of the other transistor and brings its voltage to zero in 0.1 to 0.3 microseconds. The diode built into that transistor then starts to conduct. Now is the time to close it: there is no voltage left to burn.",
+    "This is the main reason for the success of LLC converters. The gain is all the greater because the frequency is high: without it, a small transformer at 100 kHz would cost too much heat."
+   ],
+   "focus": "It happens 4,000 times during our period, at each changeover between the two transistors. Opening still costs a little, but closing costs almost nothing.",
+   "avoid": "It takes enough current in the coils to empty the charge in time. At very light load or with a badly tuned dead time, the switching becomes hard again. Opening is not free either: it is only softened.",
+   "inside": [
+    "Dead time between the two transistors",
+    "Magnetising current, which does the work",
+    "Output capacitance of the transistors",
+    "Built-in diode, which conducts just before closing"
+   ],
+   "numbers": [
+    {
+     "k": "Time to swing 400 V",
+     "v": "≈ 0.1 to 0.3 µs"
+    },
+    {
+     "k": "Energy stored in a transistor at 400 V",
+     "v": "≈ 5 to 10 µJ"
+    },
+    {
+     "k": "Cost if it burned 100,000 times per second",
+     "v": "≈ 0.5 to 1 W per transistor, plus the overlap"
+    },
+    {
+     "k": "Current needed",
+     "v": "≈ 0.5 to 2 A"
+    }
+   ],
+   "links": [
+    "resonant-tank",
+    "half-bridge",
+    "power-mosfet",
+    "gate-driver",
+    "efficiency"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "LLC converters of supplies rated Gold and above",
+    "Fast laptop chargers",
+    "Induction hobs"
+   ],
+   "myth": "\"A switch that is open or closed loses nothing\" → almost true in both states. The losses hide in the passage between them, and that is what this method removes.",
+   "further": [
+    "STMicroelectronics, AN2450, \"LLC resonant half-bridge converter design guideline\"",
+    "Infineon, \"Resonant LLC Converter: Operation and Design\"",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "sic-gan",
+   "family": "transistor",
+   "name": "Silicon carbide and gallium nitride",
+   "line": "Two crystals that hold about ten times more voltage per micron than silicon.",
+   "what": [
+    "In a crystal, it takes a certain energy to tear an electron away from its bond. In silicon it is 1.1 electronvolts; in silicon carbide and gallium nitride, about 3.3. The avalanche therefore starts at a much stronger field. For the same voltage, the zone to cross can be ten times thinner and much more doped, so far less resistive.",
+    "Silicon carbide keeps the vertical structure and conducts heat better than silicon. It is at home above 600 V and in heat: electric cars, solar inverters. Gallium nitride is most often made as a thin layer on a silicon wafer. Its current runs along the surface, in a film of very fast electrons. It switches with four to ten times less charge, which allows higher frequencies.",
+    "In PC supplies, the silicon carbide diode is common. Transistors in these materials are found above all in very efficient models, where the correction stage does without a bridge."
+   ],
+   "focus": "In our supply, silicon carbide is already present, in the boost diode. The two transistors of the chopper are still silicon: the resonant circuit spares them most of the switching losses.",
+   "avoid": "They cost more, and their gate forgives less. Replacing silicon with these materials gains little without redrawing the circuit around them.",
+   "inside": [
+    "Bond energy three times that of silicon",
+    "Breaking field about ten times higher",
+    "SiC: vertical, for high voltages",
+    "GaN: on the surface, for high frequencies"
+   ],
+   "numbers": [
+    {
+     "k": "Band gap: Si, SiC, GaN",
+     "v": "1.1, 3.3 and 3.4 eV"
+    },
+    {
+     "k": "Breaking field: Si, then SiC and GaN",
+     "v": "≈ 0.3, then ≈ 3 MV/cm"
+    },
+    {
+     "k": "Heat conduction of SiC",
+     "v": "≈ 2 to 3 times silicon"
+    },
+    {
+     "k": "Frequency of GaN chargers",
+     "v": "≈ 100 kHz to 1 MHz"
+    }
+   ],
+   "links": [
+    "superjunction",
+    "blocking-voltage",
+    "boost-diode",
+    "pfc-switch"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Silicon carbide diode of the two 850 W models cited on this page",
+    "Corsair AX1600i: gallium nitride transistors in the correction stage",
+    "Pocket laptop chargers of 65 to 140 W"
+   ],
+   "myth": "\"Gallium nitride will replace silicon everywhere\" → in processors, no: these are good power switches, but nobody knows how to make billions of them on one chip.",
+   "further": [
+    "B. Jayant Baliga, \"Fundamentals of Power Semiconductor Devices\"",
+    "Alex Lidow et al., \"GaN Transistors for Efficient Power Conversion\""
+   ]
+  },
+  {
+   "id": "efficiency",
+   "family": "energy",
+   "name": "Efficiency and 80 PLUS",
+   "line": "The share of the energy taken from the socket that really reaches the components.",
+   "what": [
+    "The rest becomes heat, inside the box. At 92%, 543 W have to be taken to deliver 500. Where do the other 43 go? A few watts in the filter and the bridge, ten to fifteen in the correction stage, about as much in the chopper, the transformer and the rectifiers, and the rest in the copper, the 5 V and 3.3 V converters, the control chips and the fan.",
+    "Efficiency changes with load. At very low load, fixed consumption weighs heavily: chips, fan, magnetisation of the cores. At full load, the losses in the copper dominate, since they grow with the square of the current. The best point is around half.",
+    "80 PLUS sorts supplies by measuring at 20, 50 and 100% load. The labels run from the plain one to Titanium. The limits are higher at 230 V than at 115 V, because the current on the mains side is half as large. Cybenetics, another programme, measures over many more points and adds noise."
+   ],
+   "focus": "Our period enters with 10.9 J and leaves with 10. The missing 0.9 J warm the box and are pushed out by the fan.",
+   "avoid": "The label says nothing about the quality of the voltages, the protections or the lifetime. And the bill hardly changes from one level to the next: between 90 and 92% at 500 W, about 12 W.",
+   "inside": [
+    "Fixed losses: chips, cores, fan",
+    "Losses proportional to current: diodes",
+    "Losses in the square of the current: copper, transistors",
+    "Switching losses, proportional to frequency"
+   ],
+   "numbers": [
+    {
+     "k": "Gold at 230 V (EU), at 20 / 50 / 100% load",
+     "v": "90 / 92 / 89%"
+    },
+    {
+     "k": "Gold at 115 V, at 20 / 50 / 100% load",
+     "v": "87 / 90 / 87%"
+    },
+    {
+     "k": "Losses at 500 W and 92%",
+     "v": "≈ 43 W"
+    },
+    {
+     "k": "Two more points, 4 h of play per day",
+     "v": "≈ 17 kWh per year"
+    }
+   ],
+   "links": [
+    "power-rating",
+    "heatsink",
+    "sync-rectifier",
+    "fan",
+    "zero-voltage-switching"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware:cooling"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "80 PLUS Bronze, Silver, Gold, Platinum and Titanium",
+    "Cybenetics: the ETA scale for efficiency, LAMBDA for noise",
+    "Server supplies: Titanium is common"
+   ],
+   "myth": "\"An 850 W Gold supply uses less than a 650 W Gold\" → for the same PC, they are nearly equal. The size only moves the load point along the curve.",
+   "further": [
+    "CLEAResult, 80 PLUS programme and test reports",
+    "Cybenetics, power supply database"
+   ]
+  },
+  {
+   "id": "power-rating",
+   "family": "energy",
+   "name": "Rated power",
+   "line": "The 850 W on the label: what the supply can deliver without a break, and not what it uses.",
+   "what": [
+    "The label details it output by output. The 12 V can supply almost the whole of the power, 70 A here. 5 V and 3.3 V share a hundred watts or so, and standby about fifteen. The sum of the columns exceeds 850 W: they cannot all be at their maximum together.",
+    "To choose one, you add up the processor and the graphics card, plus fifty to a hundred watts for the rest, and leave some room. Not because the supply would wear out, but for noise, efficiency and brief peaks. ATX 3 supplies are designed to hold those peaks up to double their rating, provided they are very short.",
+    "A larger supply is not a danger for the components. It provides a voltage; it is they who decide on the current, as a lamp does at a wall socket."
+   ],
+   "focus": "The PC draws 500 W, or 59% of the 850 W: near the best point of the curve. The peak at 800 W is still under the rating.",
+   "avoid": "The watts printed on an unknown brand can be a peak value rather than a continuous one. A supply sold very cheaply for its size deserves suspicion.",
+   "inside": [
+    "Maximum current per output",
+    "Common limit for 5 V and 3.3 V",
+    "Power of the 12 V",
+    "Temperature at which it is guaranteed, 40 or 50 °C"
+   ],
+   "numbers": [
+    {
+     "k": "12 V current for 850 W",
+     "v": "≈ 70.8 A"
+    },
+    {
+     "k": "PC in office work",
+     "v": "≈ 50 to 100 W"
+    },
+    {
+     "k": "PC in play, high-end card",
+     "v": "≈ 400 to 700 W"
+    },
+    {
+     "k": "Load in our story",
+     "v": "500 W, or 59%"
+    }
+   ],
+   "links": [
+    "efficiency",
+    "load-step",
+    "connector-12v2x6",
+    "hold-up"
+   ],
+   "xref": [
+    "hardware:psu",
+    "hardware/gpu:power-connector"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "650 W: PC with a mid-range card",
+    "850 W: high-end card such as an RTX 5080",
+    "1,000 to 1,200 W: RTX 5090 and a large processor"
+   ],
+   "myth": "\"An 850 W supply draws 850 W all the time\" → it draws what the PC asks for, plus its losses. In front of a text, a few dozen watts.",
+   "further": [
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", power budgets",
+    "Power calculators and recommendations published by graphics card makers"
+   ]
+  },
+  {
+   "id": "heatsink",
+   "family": "energy",
+   "name": "Heatsinks",
+   "line": "The aluminium fins that take the heat of a small chip and offer it to the air over a large surface.",
+   "what": [
+    "A power transistor produces a few watts in a chip of a few square millimetres. Without help, it would exceed 150 °C and die. The aluminium plate it is screwed to takes the heat, conducts it into its fins and gives it to the air. As the surface is tens of times larger, the difference in temperature is that much smaller.",
+    "Between the chip and the plate, there must be both contact and insulation, because the back of the transistor is at the voltage of the drain, up to 400 V. A thin sheet of mica, silicone or ceramic does both. The sheet and the screw are often the weakest link of the chain.",
+    "Efficiency has shrunk them. Twenty years ago, two large combs crossed the whole box. At 92% there is half as much heat to remove as at 85%, and many parts are content with the copper of the circuit board."
+   ],
+   "focus": "Of the 43 W lost at this moment, about half goes through these fins: bridge, correction stage and chopper. The rest leaves directly from the coils, the transformer and the copper.",
+   "avoid": "On the mains side, a heatsink can itself be connected to a dangerous voltage. It is one more reason never to put a finger or a tool in an open supply.",
+   "inside": [
+    "Aluminium plate, extruded or folded",
+    "Fins or comb on top",
+    "Insulating sheet under each transistor",
+    "Screws or spring clips",
+    "Temperature sensor, on one of them"
+   ],
+   "numbers": [
+    {
+     "k": "Heat conduction of aluminium",
+     "v": "≈ 200 W/(m·K)"
+    },
+    {
+     "k": "Chip temperature in service",
+     "v": "≈ 60 to 110 °C"
+    },
+    {
+     "k": "Usual limit of the silicon",
+     "v": "150 °C"
+    },
+    {
+     "k": "Heat per transistor at 500 W",
+     "v": "≈ 1 to 4 W"
+    }
+   ],
+   "links": [
+    "fan",
+    "efficiency",
+    "pfc-switch",
+    "bridge-rectifier",
+    "half-bridge"
+   ],
+   "xref": [
+    "hardware:cooling",
+    "hardware/cpu:thermal"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Plate with a comb on top, near the mains socket",
+    "Transistors soldered flat, which use the board as a heatsink",
+    "Fanless supplies: the whole case is a heatsink"
+   ],
+   "myth": "\"A heatsink cools\" → it does not make cold. It spreads heat; without air moving around it, it ends up as hot as the part.",
+   "further": [
+    "Infineon and STMicroelectronics, application notes on the mounting of transistors",
+    "Robert Erickson and Dragan Maksimović, \"Fundamentals of Power Electronics\""
+   ]
+  },
+  {
+   "id": "residual-charge",
+   "family": "energy",
+   "name": "Residual charge",
+   "line": "The electricity that stays in the box after the plug has been pulled out, and that can kill.",
+   "what": [
+    "Unplugging stops the energy from coming in; it does not make what is already there go away. The large capacitor holds up to 45 joules at about 400 V. If the supply was running, the chopper empties it down to about 300 V in a fraction of a second, then stops. The standby converter goes on drawing a little. But if it is faulty, or if a wire is cut, nothing empties the capacitor any more, and it can remain charged for minutes, hours or more.",
+    "The shock is direct current at several hundred volts, enough to stop a heart if it crosses the chest. Nothing announces it: no light, no noise, no heat.",
+    "Resistors do empty the filter's small capacitors within a second or so, so that the pins of the cord are safe to touch. That standard rule covers the plug, not the inside of the box."
+   ],
+   "focus": "The 45 J that let our PC survive a missing period are exactly the ones that make the box dangerous once it is open.",
+   "avoid": "This page gives no method for emptying it or repairing the supply: that is work for people trained and equipped for it. If a supply is faulty, unplug it, replace it whole, and take the old one to electronic waste collection.",
+   "inside": [
+    "Large capacitor, up to about 400 V",
+    "Tracks and heatsinks connected to it",
+    "Resistors that empty the mains filter, not the large capacitor",
+    "Warning label on the lid"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage after unplugging",
+     "v": "up to ≈ 325 to 400 V"
+    },
+    {
+     "k": "Energy",
+     "v": "up to ≈ 45 J at 400 V, ≈ 30 J at 325 V"
+    },
+    {
+     "k": "Duration",
+     "v": "from a few seconds to several hours or more"
+    },
+    {
+     "k": "Voltage regarded as dangerous",
+     "v": "beyond ≈ 60 V DC"
+    }
+   ],
+   "links": [
+    "bulk-capacitor",
+    "psu-box",
+    "isolation-barrier",
+    "hold-up"
+   ],
+   "xref": [
+    "hardware:ups"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Warning label with a lightning bolt on the lid",
+    "Microwave ovens: the same trap, at several thousand volts",
+    "Camera flashes: ≈ 300 V in a small capacitor"
+   ],
+   "myth": "\"Pressing the power button once unplugged makes it safe\" → it often empties part of it, but proves nothing. If a part is faulty, the charge stays.",
+   "further": [
+    "IEC, standard 62368-1, energy sources and safeguards",
+    "Intel, \"ATX Version 3 Multi Rail Desktop Platform Power Supply Design Guide\", section on safety"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "A desktop PC is running a game. Its power supply, an 850 W ATX 3.1 model rated 80 PLUS Gold, delivers 500 W at that moment. We follow one single period of the European mains, 20 milliseconds at 230 V, and the energy it carries: from the wall socket to a steady 12 V at the cable's connector. Then the graphics card suddenly asks for 300 W more, and we follow the correction down to one transistor. At 120 V and 60 Hz, the path is the same with twice the current.",
+  "phases": [
+   {
+    "id": "box",
+    "name": "The opened box"
+   },
+   {
+    "id": "primary",
+    "name": "The mains side"
+   },
+   {
+    "id": "isolation",
+    "name": "Across the insulation"
+   },
+   {
+    "id": "secondary",
+    "name": "The 12 V side"
+   },
+   {
+    "id": "transistor",
+    "name": "Inside a transistor"
+   }
+  ],
+  "steps": [
+   {
+    "id": "p01",
+    "phase": "box",
+    "title": "A box to look at, not to open",
+    "tag": "150 × 86 × 160 mm, lid removed",
+    "body": "Under the lid, parts are packed around a large dark cylinder: a capacitor charged to about 400 V. It can stay charged for minutes, sometimes much longer, after the plug is pulled out. An opened power supply can therefore kill even when unplugged. This drawing is there so that you can look inside without opening yours.",
+    "cards": [
+     "psu-box",
+     "bulk-capacitor",
+     "residual-charge"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "p02",
+    "phase": "box",
+    "title": "The wave arrives",
+    "tag": "230 V, 50 Hz: one period = 20 ms",
+    "body": "At the socket, the voltage rises to +325 V, comes back through zero, falls to −325 V and starts again, fifty times per second. 230 V is its effective value: the steady voltage that would heat a resistor as much. Our period lasts 20 milliseconds. In North America it peaks at 170 V and lasts 16.7 milliseconds.",
+    "cards": [
+     "ac-inlet",
+     "mains-wave"
+    ],
+    "layers": [
+     "physics"
+    ]
+   },
+   {
+    "id": "p03",
+    "phase": "box",
+    "title": "The PC decides how much comes in",
+    "tag": "500 W × 20 ms = 10 J",
+    "body": "The 850 W on the label is a ceiling. At this moment the PC draws 500 W, most of it for the graphics card, through the cables plugged into the back panel. One period must therefore bring 10 joules to the components: enough to lift a one-kilogram bag by a metre. The supply takes slightly more from the wall, about 10.9 joules.",
+    "cards": [
+     "power-rating",
+     "modular-board",
+     "connector-12v2x6"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "p04",
+    "phase": "box",
+    "title": "A small supply that never sleeps",
+    "tag": "5VSB: 5 V, ≈ 3 A at most",
+    "body": "Beside the main converter lives a much smaller one, which makes the 5 V standby as soon as the socket is live. It is what powered the motherboard while it waited for the button. When the board pulled the PS_ON# wire to 0 V, the large converter started. For the rest of this story, both are running.",
+    "cards": [
+     "standby-converter",
+     "power-good",
+     "atx-cables"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p05",
+    "phase": "box",
+    "title": "Eight percent turns into heat",
+    "tag": "≈ 0.9 J per period, or ≈ 43 W",
+    "body": "At 230 V and around half load, a Gold supply passes on about 92% of what it takes. The remaining 0.9 joule of our period heats the transistors, the coils and the copper. Metal fins spread that heat out and the fan pushes it out of the case. At low load, many models stop their fan altogether.",
+    "cards": [
+     "efficiency",
+     "fan",
+     "heatsink"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "p06",
+    "phase": "primary",
+    "title": "First a gate, in both directions",
+    "tag": "150 kHz to 30 MHz stopped",
+    "body": "The current goes through a fuse, then coils wound on rings and box-shaped capacitors. The 50 Hz wave passes without noticing them. Fast interference is blocked, and mostly in the other direction: this supply chops current tens of thousands of times per second, and the filter keeps that noise from travelling back into the house wiring. A blue disc absorbs surges.",
+    "cards": [
+     "emi-filter",
+     "input-protection"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p07",
+    "phase": "primary",
+    "title": "The negative half is folded back up",
+    "tag": "4 diodes · 100 bumps per second",
+    "body": "Four diodes, one-way valves, are arranged so that the current always leaves by the same side. The lower half of the wave is turned upwards. Our period becomes two identical bumps of 10 milliseconds each, both from 0 to 325 V. The voltage no longer changes direction, but it still falls to zero a hundred times per second. The bridge gives off about 4 W.",
+    "cards": [
+     "bridge-rectifier",
+     "mains-wave"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "p08",
+    "phase": "primary",
+    "title": "A coil is filled by the sip",
+    "tag": "≈ 65 kHz · ≈ 1,300 times per period",
+    "body": "A transistor connects a large coil straight across the rectified mains, for a few millionths of a second. The current climbs in the wire and the coil stores energy in its magnetic field. Then the transistor opens. It does this about 65,000 times per second: our 20 milliseconds are cut into some 1,300 sips.",
+    "cards": [
+     "pfc-switch",
+     "pfc-inductor"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "p09",
+    "phase": "primary",
+    "title": "The coil pushes higher than the mains",
+    "tag": "up to ≈ 400 V · power factor ≈ 0.99",
+    "body": "A coil refuses to let its current stop. When the transistor opens, it raises its voltage until it forces a way through a diode, up to 400 V, above the mains peak. By choosing the length of each sip, a controller makes the average current draw the same curve as the voltage. Without that, the supply would swallow short, violent gulps at each peak.",
+    "cards": [
+     "boost-diode",
+     "power-factor",
+     "pfc-inductor"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p10",
+    "phase": "primary",
+    "title": "A tank between the waves",
+    "tag": "560 µF at 400 V ≈ 45 J",
+    "body": "The sips fall into the large capacitor. It fills at each bump and empties a little between two: its voltage moves by only about 8 V around 400. It holds 45 joules, more than four times our period. If the mains drops out for one whole period, the PC notices nothing.",
+    "cards": [
+     "bulk-capacitor",
+     "hold-up"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "p11",
+    "phase": "isolation",
+    "title": "Steady current is chopped again",
+    "tag": "≈ 100 kHz · ≈ 2,000 cycles per period",
+    "body": "A transformer only passes what changes, and 400 V steady changes nothing. So two transistors, one above the other, connect the next stage to 400 V, then to 0 V, about 100,000 times per second. Why so fast? At 50 Hz, a transformer for this power would weigh several kilograms. At 100 kHz, it fits in the palm of a hand.",
+    "cards": [
+     "half-bridge",
+     "llc-controller"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p12",
+    "phase": "isolation",
+    "title": "A swing that rounds the corners",
+    "tag": "coil + capacitor, tuned near 100 kHz",
+    "body": "Between the switches and the transformer sit a small coil and a capacitor. Together they swing at their own rhythm, like a child on a swing, and the transistors push at the right moment. The current comes out almost as a clean sine wave. Better still, its momentum brings the voltage across each transistor back to zero before it closes.",
+    "cards": [
+     "resonant-tank",
+     "zero-voltage-switching"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "p13",
+    "phase": "isolation",
+    "title": "Energy crosses without a wire",
+    "tag": "16 turns for 1 · ≈ 5 mJ per cycle",
+    "body": "The current in the primary winding magnetises a ferrite core. That magnetic field, reversing 200,000 times per second, creates a voltage in the secondary winding. With sixteen turns on one side for one on the other, 200 V become 12.5 V, and the current is multiplied by as much. Each cycle carries across only about 5 thousandths of a joule.",
+    "cards": [
+     "transformer",
+     "ferrite-core",
+     "windings"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "p14",
+    "phase": "isolation",
+    "title": "The border that protects you",
+    "tag": "≈ 6 to 8 mm · ≈ 3,000 V withstood",
+    "body": "No conductor carries the mains to the output. On the circuit board, a bare strip and a slot separate the two worlds: on one side parts that can kill, on the other the 12 V that you can touch. Messages cross as light: in a small package, a diode lights up facing a sensor, with only clear plastic between them.",
+    "cards": [
+     "isolation-barrier",
+     "optocoupler"
+    ],
+    "layers": [
+     "circuits",
+     "materials"
+    ]
+   },
+   {
+    "id": "p15",
+    "phase": "secondary",
+    "title": "Transistors play the part of diodes",
+    "tag": "≈ 42 A · ≈ 2 W lost instead of ≈ 21 W",
+    "body": "The current comes out of the transformer alternating, so it must be straightened again. At 42 amps, a diode losing half a volt would waste 21 W. Transistors take its place: each closes exactly while the current flows the right way, and its resistance is about a thousandth of an ohm. The loss drops to around 2 W.",
+    "cards": [
+     "sync-rectifier"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "p16",
+    "phase": "secondary",
+    "title": "The last bumps are smoothed",
+    "tag": "under 120 mV of ripple allowed",
+    "body": "What comes out is a string of bumps at 200 kHz, far closer together than those of the mains. A row of capacitors is enough to flatten them: they fill at the top of each bump and give back in the dip. The standard allows 120 millivolts of ripple on the 12 V; a good model stays well below, at a few tens.",
+    "cards": [
+     "output-capacitors"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "p17",
+    "phase": "secondary",
+    "title": "5 V and 3.3 V are made from 12 V",
+    "tag": "on 42% and 28% of the time",
+    "body": "The large converter makes only 12 V. On a small upright board, two more converters take part of it, chop it and smooth it: connected 42% of the time, 12 V gives 5 V on average; 28% of the time, 3.3 V. It is the same principle as the regulator around the processor. These two voltages now serve only a small share of the PC.",
+    "cards": [
+     "dc-dc",
+     "atx-cables"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p18",
+    "phase": "secondary",
+    "title": "A guard says \"all is well\"",
+    "tag": "PWR_OK: ≈ 100 to 150 ms after the rise",
+    "body": "A small chip watches every output. At start-up, it checked that the voltages were right, waited a little more than a tenth of a second, then raised the PWR_OK wire: the motherboard could release the processor. It is still watching. Voltage too high, short circuit, overheating: it stops everything and stays off until it is started again.",
+    "cards": [
+     "supervisor",
+     "power-good"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p19",
+    "phase": "secondary",
+    "title": "12 V reaches the end of the cable",
+    "tag": "25 A over 6 contacts ≈ 4 A each",
+    "body": "The energy of our period leaves through thick copper to the cable sockets. The graphics card takes 300 W of it, 25 amps shared between six wires going out and six coming back. Each contact warms up with the square of its current. That is why a plug pushed in only halfway, which leaves the work to a few contacts, can melt.",
+    "cards": [
+     "connector-12v2x6",
+     "modular-board"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "p20",
+    "phase": "secondary",
+    "title": "The graphics card doubles its demand",
+    "tag": "+25 A in ≈ 5 µs · never below 11.2 V",
+    "body": "An explosion fills the screen: the graphics card goes from 300 to 600 W in a few microseconds. The transformer has not yet heard about it. The output capacitors supply the missing current and their voltage dips. A circuit compares the 12 V with a reference, sees the gap and dims or brightens the light of the optocoupler. The order crosses the border.",
+    "cards": [
+     "load-step",
+     "output-capacitors",
+     "feedback-loop"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "p21",
+    "phase": "transistor",
+    "title": "The order becomes a charge",
+    "tag": "0 → 12 V on the gate in tens of ns",
+    "body": "The controller lengthens its cycle slightly, for example from 10 to 11 microseconds, so that each one carries more. For one of the two chopping transistors, that order is just a voltage on its gate: a strip of silicon cut off from the rest by a tenth of a micron of glass. A small amplifier fills it with charge in a few tens of billionths of a second.",
+    "cards": [
+     "gate",
+     "gate-driver"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "p22",
+    "phase": "transistor",
+    "title": "A path forms under the glass",
+    "tag": "from ≈ 3 to 4 V on the gate",
+    "body": "The gate's charge attracts electrons under the glass. Beyond 3 to 4 volts, they form a film a few billionths of a metre thick: the channel. It joins the source, on top of the chip, to the zone that leads down to the drain. The transistor has thousands of such strips side by side, all driven together by the same gate.",
+    "cards": [
+     "channel",
+     "power-mosfet"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "p23",
+    "phase": "transistor",
+    "title": "Electrons fall through the pillars",
+    "tag": "≈ 40 µm deep · ≈ 0.1 to 0.2 Ω in all",
+    "body": "In a processor, the current runs along the surface. Here it crosses the whole thickness of the chip. The electrons go down narrow pillars doped to conduct well, separated by pillars of the opposite type, and leave through the metal of the back; by convention, the current is counted the other way. This alternation, the superjunction, divides the resistance by five or more compared with a uniform block holding the same voltage.",
+    "cards": [
+     "superjunction",
+     "power-mosfet"
+    ],
+    "layers": [
+     "devices",
+     "fabrication"
+    ]
+   },
+   {
+    "id": "p24",
+    "phase": "transistor",
+    "title": "Switched off, it holds 400 V",
+    "tag": "400 V over 40 µm = 10 V per micron",
+    "body": "The gate empties, the channel vanishes, and the full 400 V land on the transistor. The two kinds of pillar then empty each other of their mobile charges. No carrier is left to conduct, and the voltage spreads evenly over the depth. The part is made for 600 to 650 V. Silicon carbide holds about ten times more per micron.",
+    "cards": [
+     "blocking-voltage",
+     "superjunction",
+     "sic-gan"
+    ],
+    "layers": [
+     "devices",
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "p25",
+    "phase": "transistor",
+    "title": "Twelve volts again, and the next wave",
+    "tag": "back in balance within ≈ 0.1 to 1 ms",
+    "body": "Each time, the transistor waits until the voltage across it has fallen to zero before closing: switching then costs almost nothing. In a few dozen of these slightly longer cycles, the 12 V is back in place. A period now has to bring 16 joules instead of 10. The motherboard takes over: its regulators will make 1 volt out of those 12.",
+    "cards": [
+     "zero-voltage-switching",
+     "gate-driver",
+     "feedback-loop"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   }
+  ],
+  "takeaways": [
+   "The voltage changes form five times: wave, bumps, 400 V steady, chopped at 100 kHz, then 12 V steady.",
+   "Everything is done with switches that are either fully open or fully closed. That is what makes 92% efficiency possible, and it is also what makes the noise the filter has to stop.",
+   "Chopping faster makes the transformer smaller: this is why a power supply for 850 W fits in your hands.",
+   "Between the mains and what you touch, nothing passes but a magnetic field and a little light. That border is what protects you.",
+   "An opened supply remains dangerous even unplugged: its large capacitor can hold about 400 V for a long time."
+  ]
+ }
+}

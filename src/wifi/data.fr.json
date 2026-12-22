@@ -1,0 +1,3073 @@
+{
+ "cards": [
+  {
+   "id": "radio-wave",
+   "family": "air",
+   "name": "Onde radio",
+   "line": "Une ondulation électrique et magnétique qui part de la box dans toutes les directions et transporte les données jusqu'au portable.",
+   "what": [
+    "Quand des charges vont et viennent dans une antenne, elles créent un champ électrique et un champ magnétique qui se propagent ensemble, à la vitesse de la lumière. Ici, l'aller-retour se répète 6,185 milliards de fois par seconde. En un cycle, l'onde avance de 48 millimètres : c'est sa longueur d'onde. Elle fixe la taille des antennes et la taille des objets qui la gênent.",
+    "En s'éloignant, la même énergie s'étale sur une surface de plus en plus grande. Doubler la distance divise par quatre la puissance reçue, même dans le vide. Les murs en prennent une part de plus : une cloison légère coûte peu, un mur porteur en béton peut en arrêter plus de 99 %. Le reste rebondit sur les meubles et arrive par plusieurs chemins, avec quelques dizaines de nanosecondes d'écart."
+   ],
+   "focus": "La box émet 200 mW au total. À 5 mètres, en vue directe, une antenne sans gain capterait environ 120 nW. Avec les imperfections de l'antenne et du cadre de l'écran, on en compte 30.",
+   "avoid": "Une main, une tête ou une porte métallique changent le résultat à chaque instant. Toute valeur de réception est une moyenne prise à un endroit et à un moment.",
+   "inside": [
+    "Un champ électrique et un champ magnétique, perpendiculaires",
+    "Une fréquence : le nombre d'oscillations par seconde",
+    "Une amplitude : la hauteur de l'onde",
+    "Une phase : son décalage dans le temps",
+    "Des échos, arrivés par d'autres chemins"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur d'onde à 6,185 GHz",
+     "v": "≈ 48,5 mm"
+    },
+    {
+     "k": "Durée d'une oscillation",
+     "v": "≈ 162 ps"
+    },
+    {
+     "k": "Perte dans l'air libre sur 5 m",
+     "v": "≈ 62 dB, soit un facteur 1,7 million"
+    },
+    {
+     "k": "Trajet sur 5 m",
+     "v": "≈ 17 ns"
+    }
+   ],
+   "links": [
+    "antenna",
+    "wifi-channel",
+    "ofdm",
+    "iq",
+    "coax"
+   ],
+   "xref": [
+    "hardware:access-point"
+   ],
+   "layers": [
+    "physics"
+   ],
+   "examples": [
+    "Wi-Fi à 2,4 GHz : onde de ≈ 12 cm, traverse mieux les murs",
+    "Wi-Fi à 5 GHz : ≈ 5 à 6 cm",
+    "Four à micro-ondes : ≈ 2,45 GHz, la même région que le Wi-Fi à 2,4 GHz",
+    "Lumière verte : la même nature d'onde, longue de ≈ 0,5 micromètre"
+   ],
+   "myth": "« Les barres du Wi-Fi mesurent la vitesse » → elles indiquent surtout la puissance reçue. Un signal fort sur un canal encombré peut donner un débit médiocre.",
+   "further": [
+    "Harald Friis, « A Note on a Simple Transmission Formula », 1946",
+    "David Tse et Pramod Viswanath, « Fundamentals of Wireless Communication »",
+    "IEEE 802.11ax, partie sur la couche physique"
+   ]
+  },
+  {
+   "id": "wifi-channel",
+   "family": "air",
+   "name": "Canal",
+   "line": "La tranche de fréquences que la box et le portable ont choisie pour se parler.",
+   "what": [
+    "Les règles nationales réservent au Wi-Fi des plages autour de 2,4, 5 et 6 GHz. Chacune est découpée en tranches de 20 MHz, numérotées. On peut en coller plusieurs : 40, 80 puis 160 MHz, et 320 MHz avec le Wi-Fi 7. Deux fois plus de largeur donne à peu près deux fois plus de débit, comme une route à deux fois plus de voies.",
+    "Il y a un prix. Le bruit de fond croît avec la largeur : un canal de 160 MHz en ramasse huit fois plus qu'un canal de 20 MHz, il faut donc un signal plus fort. Et les canaux larges sont rares. En Europe, la partie de la bande des 6 GHz ouverte au Wi-Fi va de 5 945 à 6 425 MHz : elle ne contient que trois canaux de 160 MHz."
+   ],
+   "focus": "Notre trame utilise le canal 47 : centre à 6 185 MHz, de 6 105 à 6 265 MHz. Le numéro se retrouve par un calcul : 5 950 + 5 × 47 = 6 185.",
+   "avoid": "Tous les appareils d'un même canal se partagent son temps, y compris ceux du voisin. À 2,4 GHz, seuls trois canaux de 20 MHz tiennent sans se chevaucher.",
+   "inside": [
+    "Une fréquence centrale",
+    "Une largeur : 20, 40, 80, 160 ou 320 MHz",
+    "Un canal principal de 20 MHz, où tout le monde écoute",
+    "Des marges muettes sur les bords"
+   ],
+   "numbers": [
+    {
+     "k": "Notre canal",
+     "v": "n° 47, 160 MHz"
+    },
+    {
+     "k": "Bruit de fond dans 160 MHz",
+     "v": "≈ −92 dBm, sans compter le récepteur"
+    },
+    {
+     "k": "Bande des 6 GHz en Europe",
+     "v": "480 MHz"
+    },
+    {
+     "k": "Aux États-Unis",
+     "v": "1 200 MHz"
+    }
+   ],
+   "links": [
+    "radio-wave",
+    "band-filter",
+    "channel-filter",
+    "ofdm",
+    "medium-access",
+    "modulation-rate"
+   ],
+   "xref": [
+    "hardware:access-point"
+   ],
+   "layers": [
+    "physics",
+    "architecture"
+   ],
+   "examples": [
+    "Canaux 1, 6 et 11 : le partage classique à 2,4 GHz",
+    "Canaux 15, 47 et 79 : les trois canaux de 160 MHz européens à 6 GHz",
+    "Canaux de 320 MHz : réservés au Wi-Fi 7 et à la bande des 6 GHz",
+    "Certains canaux à 5 GHz : à libérer si un radar météo est détecté"
+   ],
+   "myth": "« Il faut toujours prendre le canal le plus large » → en immeuble, un canal étroit et calme donne souvent mieux qu'un canal large partagé avec dix voisins.",
+   "further": [
+    "ETSI, norme EN 303 687 (réseaux radio dans la bande des 6 GHz)",
+    "IEEE 802.11ax, annexe sur les classes de canaux",
+    "ARCEP, pages sur la bande des 6 GHz"
+   ]
+  },
+  {
+   "id": "antenna",
+   "family": "air",
+   "name": "Antenne",
+   "line": "Une petite pièce de métal à la bonne taille : l'onde y fait naître un courant minuscule, et un courant y fait naître une onde.",
+   "what": [
+    "Le champ de l'onde pousse les électrons du métal d'un bout à l'autre, au rythme de l'onde. Si le brin mesure environ un quart de longueur d'onde et se trouve au-dessus d'une masse, il entre en résonance, comme une corde à la bonne longueur : le mouvement s'additionne et donne un courant que l'on peut recueillir. À 6,185 GHz, un quart d'onde fait 12 millimètres.",
+    "Un portable doit couvrir trois bandes avec la même pièce. On y découpe donc plusieurs bras : un long pour 2,4 GHz, des courts pour 5 et 6 GHz. L'antenne est une tôle pliée ou un circuit souple collé sur du plastique. Elle a besoin d'une fenêtre sans métal : d'où la bande de plastique ou de verre en haut de l'écran, ou à la charnière."
+   ],
+   "focus": "Elle transforme l'onde en une trentaine de nanowatts, puis fait l'inverse pour l'accusé de réception. Le même morceau de métal sert dans les deux sens.",
+   "avoid": "Une antenne serrée dans une coque perd facilement la moitié de l'énergie. Fermer l'écran ou poser la main au mauvais endroit la dérègle.",
+   "inside": [
+    "Bras long, pour 2,4 GHz",
+    "Bras courts, pour 5 et 6 GHz",
+    "Languette reliée à la masse",
+    "Point où se soude le câble coaxial",
+    "Adhésif et support en plastique"
+   ],
+   "numbers": [
+    {
+     "k": "Quart d'onde à 6,185 GHz",
+     "v": "≈ 12 mm"
+    },
+    {
+     "k": "Quart d'onde à 2,45 GHz",
+     "v": "≈ 31 mm"
+    },
+    {
+     "k": "Rendement dans un portable",
+     "v": "≈ 40 à 80 %"
+    },
+    {
+     "k": "Résistance vue par le câble",
+     "v": "≈ 50 ohms"
+    }
+   ],
+   "links": [
+    "radio-wave",
+    "mimo",
+    "coax",
+    "band-filter",
+    "power-amplifier"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Tôle pliée en haut de l'écran : la forme la plus courante",
+    "Fente découpée dans la charnière, sur les coques en aluminium",
+    "Antennes en tige d'une box",
+    "Piste en zigzag sur un module de montre connectée"
+   ],
+   "myth": "« Une antenne de box orientée vers soi capte mieux » → une tige émet surtout sur ses côtés, très peu dans l'axe. Pointer le bout vers le portable est la pire position.",
+   "further": [
+    "Constantine Balanis, « Antenna Theory: Analysis and Design »",
+    "Texas Instruments, note d'application « Antenna Selection Quick Guide »",
+    "Hugo Hertz, expériences de 1887 et 1888"
+   ]
+  },
+  {
+   "id": "mimo",
+   "family": "air",
+   "name": "Deux flux à la fois",
+   "line": "La box envoie deux messages différents en même temps, sur le même canal, et le portable les sépare grâce à ses deux antennes.",
+   "what": [
+    "Chaque antenne du portable reçoit un mélange des deux flux. Mais les dosages diffèrent, parce que les chemins et les rebonds ne sont pas les mêmes d'une antenne à l'autre. On a donc deux mélanges connus de deux inconnues : comme en arithmétique, cela suffit pour retrouver les deux. Les échos, longtemps vus comme une nuisance, deviennent ici utiles.",
+    "On note cette disposition 2×2 : deux antennes à l'émission, deux à la réception. Le nombre de flux ne dépasse jamais le plus petit des deux. Une box à quatre antennes n'enverra donc que deux flux à ce portable ; elle emploiera les autres pour renforcer le signal dans sa direction, ou pour servir un autre appareil au même moment."
+   ],
+   "focus": "Le deuxième flux double le débit : 1,2 Gbit/s chacun, 2,4 au total. Il oblige à tout avoir en double dans la carte, de l'antenne au convertisseur.",
+   "avoid": "Si les deux antennes reçoivent presque le même mélange, les équations deviennent presque identiques et le bruit explose. La box revient alors à un seul flux.",
+   "inside": [
+    "Deux antennes, écartées de plus d'une demi-onde",
+    "Deux chaînes radio complètes",
+    "Une matrice 2 × 2 par porteuse",
+    "Un calcul de séparation dans la puce"
+   ],
+   "numbers": [
+    {
+     "k": "Flux sur un portable",
+     "v": "2, presque toujours"
+    },
+    {
+     "k": "Débit par flux, ici",
+     "v": "≈ 1,2 Gbit/s"
+    },
+    {
+     "k": "Demi-onde à 6,185 GHz",
+     "v": "≈ 24 mm"
+    },
+    {
+     "k": "Flux au maximum, Wi-Fi 6 et 7",
+     "v": "8 dans la pratique"
+    }
+   ],
+   "links": [
+    "antenna",
+    "equalizer",
+    "channel-estimation",
+    "modulation-rate",
+    "constellation"
+   ],
+   "layers": [
+    "physics",
+    "logic"
+   ],
+   "examples": [
+    "Intel AX210 et BE200 : cartes 2×2",
+    "Téléphones haut de gamme : 2×2",
+    "Objets connectés bon marché : une seule antenne",
+    "Bornes d'entreprise : 4×4 ou plus"
+   ],
+   "myth": "« Une box à huit antennes va quatre fois plus vite avec mon portable » → le portable en a deux, il reste limité à deux flux. Les antennes en plus aident surtout la portée et le partage.",
+   "further": [
+    "Gerard Foschini et Michael Gans, article de 1998 sur la capacité à plusieurs antennes",
+    "David Tse et Pramod Viswanath, « Fundamentals of Wireless Communication »",
+    "Eldad Perahia et Robert Stacey, « Next Generation Wireless LANs »"
+   ]
+  },
+  {
+   "id": "wifi-card",
+   "family": "card",
+   "name": "Carte Wi-Fi M.2",
+   "line": "Une petite carte électronique de 22 millimètres sur 30 qui contient toute la radio du portable.",
+   "what": [
+    "C'est un circuit imprimé mince, avec 75 positions de contact au bord et une demi-lune à l'autre bout pour la vis. Une seule face porte des composants. On y trouve une grande puce, un ou deux modules d'entrée par antenne, des filtres, un quartz, un petit régulateur et ses bobines, et une centaine de condensateurs et de résistances. Le tout tient sous 2,5 millimètres d'épaisseur.",
+    "Le format s'appelle 2230 : 22 millimètres de large, 30 de long. Il existe pour deux raisons. Un constructeur de portables peut choisir la carte au dernier moment, selon le pays et le prix. Et la partie radio est certifiée à part : une carte déjà homologuée évite de recommencer les essais pour chaque ordinateur, tant que les antennes sont du même type."
+   ],
+   "focus": "Notre trame y entre par deux connecteurs, sous la forme de quinze nanowatts, et en sort par le bord doré, sous la forme d'octets.",
+   "avoid": "Elle n'est pas toujours remplaçable : certains portables soudent l'ensemble, et certaines cartes ne contiennent que la radio, le reste étant dans le processeur Intel de la machine.",
+   "inside": [
+    "Deux connecteurs d'antenne",
+    "Capot de blindage",
+    "Puce principale",
+    "Filtres et modules d'entrée",
+    "Quartz et régulateurs",
+    "Bord à contacts dorés, encoche E"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "22 × 30 mm"
+    },
+    {
+     "k": "Épaisseur",
+     "v": "≈ 2,4 mm"
+    },
+    {
+     "k": "Masse",
+     "v": "≈ 3 g"
+    },
+    {
+     "k": "Débit maximal sur l'air",
+     "v": "2,4 Gbit/s en Wi-Fi 6E · 5,8 en Wi-Fi 7 à 320 MHz"
+    }
+   ],
+   "links": [
+    "m2-slot",
+    "wifi-soc",
+    "antenna-connector",
+    "shield",
+    "crystal",
+    "front-end"
+   ],
+   "xref": [
+    "hardware:wifi",
+    "hardware/ssd:m2-module"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Intel AX210 : Wi-Fi 6E, PCI Express et USB",
+    "Intel BE200 : Wi-Fi 7, canaux de 320 MHz",
+    "MediaTek MT7922 : Wi-Fi 6E, fréquent dans les portables AMD",
+    "Qualcomm FastConnect 7800 : Wi-Fi 7"
+   ],
+   "myth": "« N'importe quelle carte M.2 va dans n'importe quel slot M.2 » → l'encoche diffère : clé E pour le Wi-Fi, clé M pour un SSD.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification »",
+    "Intel, fiche produit de la carte Wi-Fi 6E AX210",
+    "FCC, dossiers de certification publics des cartes Wi-Fi"
+   ]
+  },
+  {
+   "id": "m2-slot",
+   "family": "card",
+   "name": "Slot M.2 à clé E",
+   "line": "Le petit connecteur de la carte mère qui tient la carte Wi-Fi et la relie au processeur.",
+   "what": [
+    "La carte entre en biais dans une fente de 22 millimètres, puis se rabat à plat sous une vis. À l'intérieur, deux rangées de ressorts pincent le bord doré, tous les demi-millimètres. L'encoche dite « clé E » empêche d'y mettre un SSD. Elle correspond à une autre distribution des contacts.",
+    "Deux liens distincts passent par ce connecteur. Une voie PCI Express porte les données du Wi-Fi : un fil double pour aller, un autre pour revenir, plus une horloge de référence. L'USB porte le Bluetooth, géré comme un appareil séparé. S'y ajoutent le 3,3 V, un signal de remise à zéro, des fils pour réveiller la machine et d'autres pour couper la radio, en mode avion."
+   ],
+   "focus": "Tout ce que la carte reçoit traverse cette unique voie. En PCI Express 2.0, elle porte 4 Gbit/s utiles : assez pour nos 2,4 Gbit/s, sans grande marge.",
+   "avoid": "Certains slots à clé E ne servent qu'aux cartes Intel dont le calculateur est dans le processeur, et refusent les autres. Rien ne l'indique sur le connecteur.",
+   "inside": [
+    "Fente à ressorts, pas de 0,5 mm",
+    "Détrompeur à la position E",
+    "Une ou deux voies PCI Express",
+    "Liaison USB 2.0",
+    "Contacts d'alimentation en 3,3 V",
+    "Écrou et vis de maintien"
+   ],
+   "numbers": [
+    {
+     "k": "Débit utile, une voie 2.0",
+     "v": "4 Gbit/s"
+    },
+    {
+     "k": "Débit utile, une voie 3.0",
+     "v": "≈ 7,9 Gbit/s"
+    },
+    {
+     "k": "Contacts par rangée",
+     "v": "≈ 34 à 37, moins l'encoche"
+    },
+    {
+     "k": "Hauteur du connecteur",
+     "v": "≈ 2 à 4 mm"
+    }
+   ],
+   "links": [
+    "wifi-card",
+    "dma-engine",
+    "card-power",
+    "interrupt"
+   ],
+   "xref": [
+    "hardware/motherboard:m2-slot",
+    "hardware/nic:pcie-link",
+    "hardware:pcie"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "Slot 2230 des portables, souvent sous la batterie ou à côté",
+    "Slot vertical derrière les prises d'une carte mère de bureau",
+    "Adaptateur PCI Express pour PC fixe",
+    "Cartes au format 1216, soudées et sans slot"
+   ],
+   "myth": "« Le Bluetooth passe par le Wi-Fi » → ils partagent la carte et les antennes, mais ce sont deux radios et deux liens distincts vers le processeur.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification », partie sur la clé E",
+    "Fiche « Emplacement M.2 » de l'anatomie de la carte mère, sur ce site"
+   ]
+  },
+  {
+   "id": "coax",
+   "family": "card",
+   "name": "Câble coaxial",
+   "line": "Un fil très fin entouré d'une tresse de métal, qui amène le signal de l'antenne à la carte.",
+   "what": [
+    "Au centre, une âme de cuivre argenté. Autour, un isolant, puis une tresse de cuivre reliée à la masse, puis une gaine. L'onde voyage dans l'isolant, entre l'âme et la tresse. Comme la tresse entoure tout, le champ reste enfermé : le câble rayonne peu et capte peu, même en passant à côté de l'écran ou d'un ventilateur.",
+    "Le rapport entre les deux diamètres fixe l'impédance, 50 ohms ici. Tout doit avoir cette même valeur, de l'antenne à la carte, sinon une partie de l'onde repart en arrière. À ces fréquences, le courant ne circule plus que dans le premier micromètre du cuivre : plus le câble est fin, plus cette peau est petite, et plus il chauffe à la place de transmettre."
+   ],
+   "focus": "C'est la perte la plus évitable du trajet : la moitié du signal disparaît ici, avant le premier amplificateur. Rien ne pourra la compenser ensuite.",
+   "avoid": "Un pli trop serré écrase l'isolant et crée un écho. La charnière plie le câble des milliers de fois : il a donc besoin d'un peu de mou.",
+   "inside": [
+    "Âme en cuivre, quelques brins",
+    "Isolant fluoré",
+    "Tresse de blindage",
+    "Gaine colorée : souvent un câble noir et un gris ou blanc",
+    "Connecteur serti à l'extrémité"
+   ],
+   "numbers": [
+    {
+     "k": "Diamètre",
+     "v": "≈ 0,8 à 1,4 mm"
+    },
+    {
+     "k": "Perte à 6 GHz, câble de 1,13 mm",
+     "v": "≈ 5,4 dB par mètre"
+    },
+    {
+     "k": "Sur 45 cm, avec le connecteur",
+     "v": "≈ 3 dB, la moitié"
+    },
+    {
+     "k": "Impédance",
+     "v": "50 ohms"
+    }
+   ],
+   "links": [
+    "antenna",
+    "antenna-connector",
+    "lna",
+    "radio-wave"
+   ],
+   "xref": [
+    "hardware/motherboard:impedance",
+    "hardware/motherboard:differential-pair"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Câble de 1,13 mm : le plus répandu dans les portables",
+    "Câble de 0,81 mm : pour les machines très fines, avec plus de pertes",
+    "Câble d'antenne de télévision : même principe, 75 ohms",
+    "Câble coaxial sous-marin de 1956 pour le téléphone, avant la fibre"
+   ],
+   "myth": "« Un câble d'antenne est un simple fil » → à 6 GHz, sa forme fait la moitié du travail. Un bout de fil ordinaire de même longueur rayonnerait le signal au lieu de le conduire.",
+   "further": [
+    "David Pozar, « Microwave Engineering »",
+    "Fiches techniques des câbles microcoaxiaux de 1,13 mm",
+    "Oliver Heaviside, brevet du câble coaxial, 1880"
+   ]
+  },
+  {
+   "id": "antenna-connector",
+   "family": "card",
+   "name": "Connecteur d'antenne",
+   "line": "Un bouton-pression doré de deux millimètres où se clipse le câble de l'antenne.",
+   "what": [
+    "La partie soudée sur la carte est un anneau de métal avec une petite pointe au milieu. L'anneau reçoit la tresse du câble, la pointe touche son âme. La fiche du câble s'enfonce d'en haut, à la verticale, avec un petit clic. L'ensemble reste un câble coaxial miniature : la masse entoure le signal jusqu'au bout.",
+    "Il y a un connecteur par antenne. L'un est marqué principal, l'autre auxiliaire, souvent par un triangle noir et un triangle blanc. Avec deux flux simultanés, les deux servent tout le temps au Wi-Fi ; la distinction compte surtout pour le Bluetooth, qui n'en utilise souvent qu'un seul."
+   ],
+   "focus": "Le signal passe ici deux fois : à l'aller, quinze nanowatts qui entrent ; seize microsecondes plus tard, environ cinquante milliwatts qui sortent.",
+   "avoid": "Ces connecteurs sont prévus pour environ 30 branchements. Une fiche posée de travers plie la pointe, et la carte perd une antenne sans aucun message d'erreur.",
+   "inside": [
+    "Anneau de masse doré",
+    "Pointe centrale",
+    "Socle isolant",
+    "Deux ou trois pattes soudées",
+    "Repère imprimé, noir ou blanc"
+   ],
+   "numbers": [
+    {
+     "k": "Largeur",
+     "v": "≈ 2 mm"
+    },
+    {
+     "k": "Hauteur une fois branché",
+     "v": "≈ 1,2 à 1,4 mm"
+    },
+    {
+     "k": "Branchements prévus",
+     "v": "≈ 30"
+    },
+    {
+     "k": "Fréquence utilisable",
+     "v": "jusqu'à ≈ 6 à 12 GHz selon la série"
+    }
+   ],
+   "links": [
+    "coax",
+    "wifi-card",
+    "band-filter",
+    "antenna"
+   ],
+   "layers": [
+    "devices",
+    "physics"
+   ],
+   "examples": [
+    "I-PEX MHF4 : sur la plupart des cartes M.2",
+    "I-PEX MHF1 et Hirose U.FL : plus grands, sur les cartes plus anciennes",
+    "Prise SMA à l'arrière d'un PC fixe, pour visser une antenne"
+   ],
+   "myth": "« Un seul câble branché suffit » → la carte fonctionne, mais avec un flux au lieu de deux et une portée réduite. Beaucoup de Wi-Fi « lents » viennent d'un câble déclipsé.",
+   "further": [
+    "I-PEX, fiche technique de la série MHF4",
+    "Hirose, fiche technique de la série U.FL",
+    "PCI-SIG, « PCI Express M.2 Specification », emplacement des connecteurs d'antenne"
+   ]
+  },
+  {
+   "id": "shield",
+   "family": "card",
+   "name": "Capot de blindage",
+   "line": "Un couvercle de tôle mince, soudé sur la carte, qui empêche les ondes parasites d'entrer et de sortir.",
+   "what": [
+    "Une onde qui rencontre une boîte de métal fait bouger les électrons à sa surface ; leur mouvement crée une onde opposée, et l'intérieur reste calme. Pour cela, la boîte doit être fermée. Un cadre est donc soudé tout autour des composants, relié à la couche de masse du circuit par une rangée de trous métallisés. Le couvercle se clipse ou se soude dessus.",
+    "Les ouvertures comptent plus que l'épaisseur. Un trou beaucoup plus petit que l'onde laisse passer très peu : à 6 GHz, avec 48 millimètres d'onde, des trous d'un millimètre ne gênent pas. Ils servent à laisser passer la chaleur ou à inspecter les soudures. Sur beaucoup de cartes, une cloison intérieure sépare aussi les deux chaînes radio."
+   ],
+   "focus": "Un processeur et de la mémoire travaillent à quelques centimètres, avec des signaux qui changent des milliards de fois par seconde. Sans ce capot, leur bruit couvrirait nos quinze nanowatts.",
+   "avoid": "Il garde aussi la chaleur. Un pont thermique relie parfois la puce au couvercle pour l'évacuer.",
+   "inside": [
+    "Cadre soudé",
+    "Couvercle embouti",
+    "Rangée de trous métallisés vers la masse",
+    "Petits trous d'aération",
+    "Étiquette de certification collée dessus"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur de la tôle",
+     "v": "≈ 0,1 à 0,2 mm"
+    },
+    {
+     "k": "Hauteur",
+     "v": "≈ 1 à 1,5 mm"
+    },
+    {
+     "k": "Affaiblissement",
+     "v": "≈ 20 à 60 dB selon la fréquence"
+    },
+    {
+     "k": "Profondeur atteinte dans le cuivre à 6 GHz",
+     "v": "≈ 0,85 µm"
+    }
+   ],
+   "links": [
+    "wifi-card",
+    "lna",
+    "synthesizer",
+    "card-power"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Capots des cartes Wi-Fi M.2",
+    "Boîtes métalliques sur la carte mère d'un téléphone",
+    "Grille de la porte d'un four à micro-ondes",
+    "Cage métallique autour d'une prise réseau optique"
+   ],
+   "myth": "« Un blindage doit être épais » → à 6 GHz, l'onde ne pénètre pas à un micromètre dans le cuivre. Une fente mal fermée laisse bien plus passer qu'une tôle fine.",
+   "further": [
+    "Henry Ott, « Electromagnetic Compatibility Engineering »",
+    "Michael Faraday, expérience de la cage, 1836"
+   ]
+  },
+  {
+   "id": "crystal",
+   "family": "card",
+   "name": "Quartz",
+   "line": "Une lame de cristal qui vibre toujours à la même cadence et donne l'heure à toute la carte.",
+   "what": [
+    "Le quartz se déforme quand on lui applique une tension, et produit une tension quand il se déforme. Taillé à la bonne épaisseur, il vibre à une fréquence très précise, comme un diapason. La puce l'entretient avec un petit amplificateur et récupère un battement régulier. À 40 MHz, la lame ne fait que quelques dizaines de micromètres d'épaisseur.",
+    "Ce battement sert à deux choses. Multiplié, il donne la fréquence de la radio. Divisé ou multiplié, il cadence les convertisseurs et les calculs. Les deux viennent du même quartz, donc leurs erreurs sont liées : quand la puce mesure l'écart de fréquence avec la box, elle connaît aussi l'écart de cadence des échantillons."
+   ],
+   "focus": "Celui de la box n'est pas tout à fait à la même cadence. L'écart total peut atteindre 40 millionièmes, soit 247 kHz à 6,185 GHz : trois porteuses de décalage, à corriger avant toute lecture.",
+   "avoid": "La fréquence change un peu avec la température et l'âge. Un choc peut fêler la lame : la carte devient alors muette.",
+   "inside": [
+    "Lame de quartz de coupe dite AT",
+    "Deux électrodes de métal",
+    "Boîtier céramique, couvercle métallique",
+    "Deux petits condensateurs de réglage, souvent dans la puce"
+   ],
+   "numbers": [
+    {
+     "k": "Fréquence",
+     "v": "≈ 38,4 ou 40 MHz selon la puce"
+    },
+    {
+     "k": "Tolérance permise, 5 et 6 GHz",
+     "v": "± 20 millionièmes"
+    },
+    {
+     "k": "Erreur permise à 6,185 GHz",
+     "v": "± 124 kHz"
+    },
+    {
+     "k": "Boîtier",
+     "v": "≈ 2 × 1,6 mm"
+    }
+   ],
+   "links": [
+    "synthesizer",
+    "preamble",
+    "wifi-soc",
+    "ofdm"
+   ],
+   "xref": [
+    "hardware:clock",
+    "hardware/motherboard:clock-generator"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Quartz de 32,768 kHz d'une montre",
+    "Référence de 40 MHz de la plupart des puces Wi-Fi",
+    "Oscillateur compensé en température d'un récepteur GPS",
+    "Horloge atomique : la même idée, avec des atomes"
+   ],
+   "myth": "« Le quartz vibre à 6 GHz » → il vibre à environ 40 MHz. Un circuit de la puce en tire ensuite la fréquence de la radio.",
+   "further": [
+    "Pierre et Jacques Curie, découverte de la piézoélectricité, 1880",
+    "IEEE 802.11ax, tolérance de la fréquence centrale",
+    "Notes d'application des fabricants de quartz sur la capacité de charge"
+   ]
+  },
+  {
+   "id": "card-power",
+   "family": "card",
+   "name": "Alimentation de la carte",
+   "line": "De petits convertisseurs qui transforment le 3,3 V du slot en tensions plus basses et plus propres pour la puce.",
+   "what": [
+    "Le slot ne fournit qu'une tension. Les transistors de calcul en veulent une bien plus basse, de l'ordre d'un volt ou moins ; la radio en demande une autre, très stable. Des convertisseurs à découpage font la grosse baisse avec un bon rendement : ils hachent le courant, puis une petite bobine et des condensateurs le lissent. Ce sont les minuscules pavés gris près de la puce.",
+    "Le découpage laisse une légère ondulation. Pour les circuits sensibles, comme l'oscillateur ou le premier amplificateur, on ajoute derrière un second régulateur qui gaspille un peu d'énergie mais lisse beaucoup mieux. L'amplificateur de puissance est branché plus directement sur le 3,3 V : c'est lui qui demande les plus fortes pointes."
+   ],
+   "focus": "En réception, la carte consomme un à deux watts. À l'instant de la réponse, l'appel de courant grimpe en quelques microsecondes : les condensateurs voisins fournissent le premier élan.",
+   "avoid": "Une ondulation mal filtrée se retrouve dans l'onde fabriquée par la puce et brouille la constellation. C'est une panne difficile à diagnostiquer.",
+   "inside": [
+    "Convertisseurs à découpage, souvent dans la puce",
+    "Bobines de puissance moulées",
+    "Condensateurs céramiques",
+    "Régulateurs linéaires pour la radio"
+   ],
+   "numbers": [
+    {
+     "k": "Entrée",
+     "v": "3,3 V"
+    },
+    {
+     "k": "Consommation en réception",
+     "v": "≈ 1 à 2 W"
+    },
+    {
+     "k": "Pointe",
+     "v": "≈ 5 W sur certaines cartes AX210"
+    },
+    {
+     "k": "En veille, connecté",
+     "v": "≈ 5 à 50 mW"
+    }
+   ],
+   "links": [
+    "wifi-soc",
+    "power-amplifier",
+    "m2-slot",
+    "shield"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware/motherboard:inductor"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Mode économie d'énergie du Wi-Fi sous Windows et Linux",
+    "Sortie de veille programmée du Wi-Fi 6 : dormir entre deux rendez-vous",
+    "Arrêt d'une des deux chaînes quand le trafic est faible"
+   ],
+   "myth": "« Le Wi-Fi vide la batterie quand il ne fait rien » → connecté mais inactif, il dort presque tout le temps et se réveille quelques fois par seconde pour écouter la box.",
+   "further": [
+    "PCI-SIG, « PCI Express M.2 Specification », courants permis en 3,3 V",
+    "IEEE 802.11ax, partie « Target Wake Time »",
+    "Robert Erickson, « Fundamentals of Power Electronics »"
+   ]
+  },
+  {
+   "id": "wifi-soc",
+   "family": "card",
+   "name": "Puce principale",
+   "line": "La grande puce de la carte : une radio, un calculateur de signal et un petit ordinateur sur le même morceau de silicium.",
+   "what": [
+    "On y distingue trois régions. La radio, au bord, avec ses bobines en spirale et ses larges espaces vides. Le calculateur de signal, une étendue dense de logique et de petites mémoires, qui transforme les échantillons en bits. Et la partie réseau, qui découpe les trames, les déchiffre et les envoie au processeur du portable. Un ou plusieurs petits processeurs supervisent l'ensemble.",
+    "Réunir la radio et le calcul économise de la place et des watts, mais les fait cohabiter : des millions de portes qui basculent à côté d'un amplificateur qui guette des nanowatts. On les sépare par des bandes de silicium isolées et des alimentations distinctes. Les étapes régulières, transformée ou décodage, sont câblées : un processeur généraliste n'y arriverait pas à ce débit pour un watt."
+   ],
+   "focus": "Notre trame y entre comme une onde et en sort comme une suite d'octets. Entre les deux, presque tout le trajet se passe sur quelques millimètres carrés.",
+   "avoid": "Une puce ne sait faire que les bandes, largeurs et modulations prévues à sa conception. Aucune mise à jour n'ajoutera la bande des 6 GHz à une radio qui ne l'a pas.",
+   "inside": [
+    "Deux chaînes radio, réception et émission",
+    "Synthétiseur de fréquence",
+    "Convertisseurs",
+    "Calculateur de signal câblé",
+    "Bloc MAC et chiffrement",
+    "Petits processeurs et leur mémoire",
+    "Interfaces PCI Express et USB"
+   ],
+   "numbers": [
+    {
+     "k": "Boîtier",
+     "v": "≈ 8 à 12 mm de côté"
+    },
+    {
+     "k": "Gravure",
+     "v": "≈ 7 à 28 nm selon la puce"
+    },
+    {
+     "k": "Mémoire interne",
+     "v": "≈ 1 à quelques Mo"
+    },
+    {
+     "k": "Flux et largeur",
+     "v": "2 flux, 160 MHz"
+    }
+   ],
+   "links": [
+    "wifi-firmware",
+    "synthesizer",
+    "fft",
+    "mac-block",
+    "adc",
+    "card-power"
+   ],
+   "xref": [
+    "hardware:soc",
+    "hardware/nic:ethernet-controller"
+   ],
+   "layers": [
+    "architecture",
+    "chip-design",
+    "circuits"
+   ],
+   "examples": [
+    "Intel AX210 et BE200",
+    "MediaTek MT7922 et MT7925",
+    "Qualcomm FastConnect 6900 et 7800",
+    "Espressif ESP32 : le même assemblage, à l'échelle d'un objet connecté"
+   ],
+   "myth": "« C'est le processeur du PC qui fait le Wi-Fi » → il ne voit que des paquets finis. Sur les cartes Intel dites CNVi, une partie du calcul est bien dans la puce du processeur, mais dans un bloc séparé.",
+   "further": [
+    "Behzad Razavi, « RF Microelectronics »",
+    "Conférence ISSCC, sessions sur les émetteurs-récepteurs Wi-Fi",
+    "Noyau Linux, dossier `drivers/net/wireless`"
+   ]
+  },
+  {
+   "id": "wifi-firmware",
+   "family": "card",
+   "name": "Firmware de la carte",
+   "line": "Le programme qui tourne dans la puce Wi-Fi, envoyé par le système à chaque démarrage.",
+   "what": [
+    "La plupart des cartes de portable ne gardent pas leur programme en mémoire permanente. Quand le système démarre, le pilote lit un fichier sur le disque, l'écrit dans la mémoire de la puce, puis donne le départ. La puce vérifie une signature du fabricant avant de l'exécuter. Il ne reste en permanence, dans une minuscule mémoire à fusibles, que l'adresse de la carte et ses réglages d'usine.",
+    "Ce programme s'occupe de ce qui est trop rapide pour le système et trop variable pour être câblé : chercher les box, négocier la connexion, choisir quand dormir, passer d'une box à l'autre, réagir à la qualité du signal. Il fait aussi respecter les limites de puissance du pays où l'on se trouve."
+   ],
+   "focus": "Il a configuré tout ce que notre trame traverse : canal, antennes, clés, anneaux. Mais il n'intervient presque pas sur chaque trame : à 2,4 Gbit/s, c'est le travail des circuits câblés.",
+   "avoid": "C'est un programme fermé, presque toujours. Un bogue se manifeste par des coupures sans explication ; le remède est une mise à jour, livrée avec le pilote.",
+   "inside": [
+    "Fichier signé, sur le disque du système",
+    "Chargeur en mémoire morte dans la puce",
+    "Mémoire de travail de la puce",
+    "Fusibles : adresse et calibration",
+    "Table des limites par pays"
+   ],
+   "numbers": [
+    {
+     "k": "Taille du fichier",
+     "v": "≈ 0,5 à 2 Mo"
+    },
+    {
+     "k": "Chargement",
+     "v": "≈ moins d'une seconde"
+    },
+    {
+     "k": "Adresse de la carte",
+     "v": "48 bits"
+    },
+    {
+     "k": "Mises à jour",
+     "v": "quelques-unes par an"
+    }
+   ],
+   "links": [
+    "wifi-soc",
+    "driver",
+    "mac-block",
+    "medium-access",
+    "modulation-rate"
+   ],
+   "xref": [
+    "hardware/nic:nic-firmware",
+    "hardware:uefi"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Fichiers `iwlwifi-*.ucode` d'Intel sous Linux",
+    "Dossier `mediatek` du paquet linux-firmware",
+    "Message « firmware error » dans le journal du noyau"
+   ],
+   "myth": "« Un pilote à jour suffit » → le pilote et le firmware vont par paire. Sous Linux, un noyau neuf avec un ancien fichier de firmware peut laisser la carte inactive.",
+   "further": [
+    "Dépôt public linux-firmware",
+    "Documentation Linux Wireless, page sur iwlwifi",
+    "Fiche « Firmware et adresse MAC » de l'anatomie de la carte réseau, sur ce site"
+   ]
+  },
+  {
+   "id": "band-filter",
+   "family": "front",
+   "name": "Filtre de bande",
+   "line": "Une pièce minuscule qui laisse passer une bande de fréquences et renvoie toutes les autres.",
+   "what": [
+    "L'antenne ne trie rien : elle livre ensemble la téléphonie, le Bluetooth et les trois bandes du Wi-Fi. Le filtre est fait de résonateurs, des structures qui vibrent ou oscillent facilement à certaines fréquences et pas aux autres. Assemblés, ils forment une fenêtre : dedans, le signal passe presque intact ; dehors, il est renvoyé vers l'antenne.",
+    "Deux familles dominent. Les filtres céramiques empilent des couches de cuivre imprimé qui forment bobines et condensateurs : bon marché, avec des bords doux. Les filtres acoustiques convertissent l'onde en vibration dans une couche piézoélectrique d'un micromètre environ, où elle va des dizaines de milliers de fois moins vite ; leurs bords sont très raides. Il en faut un pour séparer le Wi-Fi à 5 GHz de celui à 6 GHz : dans certains pays, quelques dizaines de MHz seulement séparent les deux bandes."
+   ],
+   "focus": "Il reçoit environ quinze nanowatts et en rend dix. Un téléphone qui émet à côté peut envoyer mille fois plus sur une autre bande : c'est cela qu'il arrête.",
+   "avoid": "Sa perte s'ajoute directement au bruit, puisqu'elle arrive avant le premier amplificateur. On choisit donc toujours un compromis entre raideur et perte.",
+   "inside": [
+    "Résonateurs",
+    "Couches de céramique, ou film piézoélectrique",
+    "Électrodes",
+    "Boîtier sans fil, soudé à plat"
+   ],
+   "numbers": [
+    {
+     "k": "Perte dans la bande",
+     "v": "≈ 1 à 2,5 dB"
+    },
+    {
+     "k": "Rejet hors bande",
+     "v": "≈ 25 à 50 dB"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ 1 à 2 mm de côté"
+    },
+    {
+     "k": "Écart entre les bandes 5 et 6 GHz",
+     "v": "≈ 50 à 220 MHz selon le pays"
+    }
+   ],
+   "links": [
+    "front-end",
+    "antenna",
+    "wifi-channel",
+    "channel-filter",
+    "lna"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Diplexeur : sépare 2,4 GHz du reste avec une seule antenne",
+    "Filtres acoustiques de Qorvo et Broadcom",
+    "Filtres céramiques de Murata et TDK",
+    "Un téléphone 5G en contient plusieurs dizaines"
+   ],
+   "myth": "« Un bon filtre coupe net » → aucun ne le fait. Il y a toujours une pente, d'où les bandes laissées libres entre deux usages.",
+   "further": [
+    "Ken-ya Hashimoto, « RF Bulk Acoustic Wave Filters for Communications »",
+    "David Pozar, « Microwave Engineering », chapitre sur les filtres"
+   ]
+  },
+  {
+   "id": "front-end",
+   "family": "front",
+   "name": "Module d'entrée",
+   "line": "Un petit boîtier entre l'antenne et la puce : un interrupteur, un amplificateur pour écouter et un autre pour parler.",
+   "what": [
+    "Une seule antenne sert à recevoir et à émettre. Dans le module, un interrupteur à transistors la relie soit à l'amplificateur de réception, soit à celui d'émission. Quand l'un travaille, l'autre est éteint. L'interrupteur doit laisser passer le signal faible sans l'user, et tenir l'autre moitié du temps des dizaines de milliwatts sans les déformer.",
+    "Pourquoi une puce à part ? Le silicium des circuits de calcul supporte mal les tensions et les puissances d'un émetteur. Le module emploie d'autres matériaux, comme l'arséniure de gallium, ou un silicium posé sur isolant. Il se place aussi au plus près du connecteur, ce qui évite de perdre du signal en route. Certaines cartes compactes s'en passent et mettent tout dans la puce principale, avec moins de portée."
+   ],
+   "focus": "En ce moment, l'interrupteur est sur l'écoute. Seize microsecondes après la fin de l'émission de la box, il basculera pour laisser partir la réponse.",
+   "avoid": "La réception s'interrompt pendant l'émission : une carte ordinaire ne peut pas entendre une collision qu'elle provoque elle-même.",
+   "inside": [
+    "Interrupteur d'antenne",
+    "Amplificateur faible bruit",
+    "Amplificateur de puissance",
+    "Capteur de puissance émise",
+    "Fils de commande venus de la puce"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "≈ 2 à 3 mm de côté"
+    },
+    {
+     "k": "Bascule",
+     "v": "≈ 0,1 à 0,5 µs"
+    },
+    {
+     "k": "Gain en réception",
+     "v": "≈ 14 dB"
+    },
+    {
+     "k": "Gain en émission",
+     "v": "≈ 30 dB"
+    }
+   ],
+   "links": [
+    "lna",
+    "power-amplifier",
+    "band-filter",
+    "antenna",
+    "medium-access"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Qorvo QPF4730 : module 5 à 7 GHz sous 3,3 V",
+    "Modules Skyworks de la série SKY85",
+    "Modules des box, sous 5 V, plus puissants"
+   ],
+   "myth": "« Le module d'entrée est un simple booster » → un ampli ajouté au bout d'un câble ne sait pas quand basculer. Ici, la puce commande l'interrupteur à la fraction de microseconde.",
+   "further": [
+    "Qorvo, fiche technique du QPF4730",
+    "Behzad Razavi, « RF Microelectronics »",
+    "Thomas Lee, « The Design of CMOS Radio-Frequency Integrated Circuits »"
+   ]
+  },
+  {
+   "id": "lna",
+   "family": "front",
+   "name": "Amplificateur faible bruit",
+   "line": "Le premier amplificateur du trajet : il grossit le signal en y ajoutant le moins de souffle possible.",
+   "what": [
+    "Tout ce qui est chaud fait du bruit : les électrons s'agitent, et cette agitation ressemble à un signal. À température ambiante, une largeur de 160 MHz contient déjà 0,6 picowatt de ce souffle. L'amplificateur ajoute le sien. Comme il multiplie le tout par 28, le bruit des étages suivants paraît ensuite petit à côté. C'est donc lui qui fixe presque seul la sensibilité de la carte.",
+    "Le cœur est un transistor large, traversé par un courant constant. Une bobine à son entrée et une autre sous sa source l'accordent à 50 ohms autour de 6 GHz, sans résistance, car une résistance ferait du bruit. Quand le signal est très fort, près de la box, on contourne l'amplificateur par un petit chemin direct pour ne pas le saturer."
+   ],
+   "focus": "À son entrée, notre signal vaut environ 10 nanowatts, soit environ dix mille fois le bruit. Il en faut beaucoup : la modulation 1024-QAM exige un écart d'environ 35 dB, un rapport de 3 000.",
+   "avoid": "Un signal voisin trop fort le sature : il déforme alors tout, y compris notre canal. C'est la raison d'être du filtre placé devant.",
+   "inside": [
+    "Transistor d'entrée",
+    "Bobine de source et bobine de grille",
+    "Charge accordée",
+    "Second transistor empilé",
+    "Chemin de contournement"
+   ],
+   "numbers": [
+    {
+     "k": "Gain",
+     "v": "≈ 14 dB, × 28 en puissance"
+    },
+    {
+     "k": "Bruit ajouté",
+     "v": "≈ 1,9 dB"
+    },
+    {
+     "k": "Bruit thermique dans 160 MHz",
+     "v": "≈ 0,6 pW"
+    },
+    {
+     "k": "Courant",
+     "v": "≈ 5 à 15 mA"
+    }
+   ],
+   "links": [
+    "front-end",
+    "mixer",
+    "band-filter",
+    "gain-control",
+    "coax"
+   ],
+   "xref": [
+    "hardware/nic:amplifier"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Étage d'entrée du QPF4730 de Qorvo",
+    "Tête de réception d'une antenne parabolique",
+    "Amplificateurs refroidis à quelques kelvins des radiotélescopes"
+   ],
+   "myth": "« Un amplificateur améliore la réception » → il ne fait que grossir ce qui arrive, bruit compris. Le rapport entre signal et bruit ne peut que baisser après l'antenne.",
+   "further": [
+    "Harald Friis, « Noise Figures of Radio Receivers », 1944",
+    "Behzad Razavi, « RF Microelectronics », chapitre 5"
+   ]
+  },
+  {
+   "id": "power-amplifier",
+   "family": "front",
+   "name": "Amplificateur de puissance",
+   "line": "Le dernier étage avant l'antenne quand la carte parle : il donne au signal assez de force pour traverser la pièce.",
+   "what": [
+    "Il reçoit une fraction de milliwatt et en rend une cinquantaine. Pour porter ce courant, un seul transistor ne suffit pas : on en met des centaines en parallèle, d'où l'aspect de peigne que l'on voit sur la puce. Plusieurs étages se suivent, chacun plus large que le précédent.",
+    "Le difficile est de rester fidèle. Le signal du Wi-Fi est la somme de près de 2 000 notes : la plupart du temps elles se compensent, mais parfois elles s'additionnent en une crête dix fois plus puissante que la moyenne. L'amplificateur doit la rendre sans l'aplatir. On le fait donc travailler bien en dessous de son maximum, où il gaspille l'essentiel de l'énergie en chaleur. La puce déforme aussi le signal à l'avance, en sens inverse, pour corriger ce qui reste."
+   ],
+   "focus": "Il émet la réponse de 32 octets. Entre les quinze nanowatts reçus au connecteur et les cinquante milliwatts qui en repartent, il y a un facteur trois millions.",
+   "avoid": "Plus la modulation est fine, moins il peut pousser. La portée d'un envoi à plein débit est donc plus courte que celle d'un envoi lent.",
+   "inside": [
+    "Étages en cascade",
+    "Transistors en peigne",
+    "Bobine de sortie et adaptation",
+    "Plot thermique vers le circuit imprimé",
+    "Mesure de la puissance"
+   ],
+   "numbers": [
+    {
+     "k": "Puissance par antenne",
+     "v": "≈ 50 mW en 1024-QAM"
+    },
+    {
+     "k": "Au maximum, modulation simple",
+     "v": "≈ 100 mW"
+    },
+    {
+     "k": "Rendement",
+     "v": "≈ 10 à 20 %"
+    },
+    {
+     "k": "Crête par rapport à la moyenne",
+     "v": "≈ 8 à 10 dB"
+    }
+   ],
+   "links": [
+    "transmit-chain",
+    "front-end",
+    "antenna",
+    "block-ack",
+    "card-power"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Modules pour portables sous 3,3 V",
+    "Modules de box sous 5 V : ≈ 80 à 200 mW par antenne",
+    "Téléphone 5G : jusqu'à ≈ 200 mW",
+    "Four à micro-ondes : ≈ 800 W, enfermés dans une cage"
+   ],
+   "myth": "« Une box plus puissante règle tout » → le portable doit aussi pouvoir répondre, et lui n'a pas plus de force. C'est souvent lui qui limite la portée.",
+   "further": [
+    "Steve Cripps, « RF Power Amplifiers for Wireless Communications »",
+    "Qorvo, fiche technique du QPF4730",
+    "ETSI, norme EN 303 687, limites de puissance"
+   ]
+  },
+  {
+   "id": "mixer",
+   "family": "radio",
+   "name": "Mélangeur",
+   "line": "Un circuit qui multiplie le signal reçu par une onde fabriquée sur place, pour ramener ses variations à basse fréquence.",
+   "what": [
+    "Multiplier deux ondes en donne deux nouvelles : l'une à la somme des fréquences, l'autre à leur différence. Ici, 6 185 MHz contre 6 185 MHz : la différence tombe à zéro, et la somme, à 12 370 MHz, est facile à éliminer. Tout ce que la box avait posé autour de sa porteuse, 80 MHz de chaque côté, se retrouve autour de zéro.",
+    "En pratique, on ne multiplie pas vraiment. Quatre transistors servent d'interrupteurs et inversent les deux fils du signal à chaque demi-période de l'onde locale. Inverser régulièrement un signal revient à le multiplier par +1 et −1. Ces interrupteurs ne consomment presque rien, et le montage en quatre annule une partie des défauts."
+   ],
+   "focus": "C'est ici que l'onde à 6 GHz cesse d'exister. À la sortie, notre trame est un signal lent, que de simples filtres et convertisseurs peuvent traiter.",
+   "avoid": "Un peu d'onde locale fuit vers l'entrée, se mélange à elle-même et crée une tension continue au milieu du canal. C'est pour cela que quelques porteuses centrales restent muettes.",
+   "inside": [
+    "Quatre transistors croisés, par voie",
+    "Amplificateurs de l'onde locale",
+    "Sorties différentielles",
+    "Condensateurs qui éliminent la somme"
+   ],
+   "numbers": [
+    {
+     "k": "Entrée",
+     "v": "6 105 à 6 265 MHz"
+    },
+    {
+     "k": "Sortie",
+     "v": "−80 à +80 MHz"
+    },
+    {
+     "k": "Perte des interrupteurs seuls",
+     "v": "≈ 4 dB"
+    },
+    {
+     "k": "Inversions",
+     "v": "≈ 12 milliards par seconde"
+    }
+   ],
+   "links": [
+    "iq",
+    "synthesizer",
+    "channel-filter",
+    "lna",
+    "transmit-chain"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Récepteur à conversion directe : la règle dans le Wi-Fi et la téléphonie",
+    "Radio FM classique : passage par une fréquence intermédiaire de 10,7 MHz",
+    "Tête d'antenne satellite : ramène 11 GHz vers 1 à 2 GHz"
+   ],
+   "myth": "« Le mélangeur additionne deux signaux » → une table de mixage additionne. Un mélangeur radio multiplie, et c'est ce qui déplace les fréquences.",
+   "further": [
+    "Behzad Razavi, « RF Microelectronics », chapitre 6",
+    "Barrie Gilbert, article de 1968 sur le multiplieur à quatre transistors croisés",
+    "Edwin Armstrong, brevet du superhétérodyne, 1918"
+   ]
+  },
+  {
+   "id": "iq",
+   "family": "radio",
+   "name": "Voies I et Q",
+   "line": "Deux copies du signal, décalées d'un quart de tour, qui décrivent ensemble la hauteur et l'angle de l'onde.",
+   "what": [
+    "Une onde a deux réglages : sa hauteur et son décalage. Un seul nombre ne suffit pas à les décrire. On la compare donc à deux références : une onde locale, et la même, retardée d'un quart de période, soit 40 picosecondes à 6,185 GHz. La première comparaison donne I, la seconde Q. Sur une feuille, I est la position horizontale, Q la verticale, et le signal devient un point.",
+    "Ces deux voies règlent aussi un autre problème. Une fois le canal ramené autour de zéro, la moitié située en dessous et celle située au-dessus se superposent. Avec I seul, on ne pourrait plus les distinguer. Avec I et Q, le sens de rotation du point dit de quel côté on se trouve."
+   ],
+   "focus": "Chaque antenne fournit une paire, donc quatre signaux au total. Les 1 024 points de la constellation se lisent directement dans ce plan.",
+   "avoid": "Si les deux voies n'ont pas exactement le même gain, ou pas exactement un quart de tour d'écart, la grille devient un losange. La puce mesure ce défaut et le corrige par calcul.",
+   "inside": [
+    "Voie en phase, I",
+    "Voie en quadrature, Q",
+    "Deux filtres et deux convertisseurs jumeaux",
+    "Correction numérique des écarts"
+   ],
+   "numbers": [
+    {
+     "k": "Quart de période à 6,185 GHz",
+     "v": "≈ 40 ps"
+    },
+    {
+     "k": "Signaux à numériser",
+     "v": "4, pour deux antennes"
+    },
+    {
+     "k": "Défaut toléré en 1024-QAM",
+     "v": "≈ moins de 1 % et moins de 1 degré"
+    },
+    {
+     "k": "Mesures nécessaires",
+     "v": "1 paire par Hz de largeur et par seconde"
+    }
+   ],
+   "links": [
+    "mixer",
+    "adc",
+    "constellation",
+    "synthesizer",
+    "ofdm"
+   ],
+   "layers": [
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "Clés de radio logicielle : fournissent des échantillons I et Q bruts",
+    "Radar automobile",
+    "Imagerie par résonance magnétique",
+    "Télévision couleur analogique : la teinte codée par un angle"
+   ],
+   "myth": "« Q est une copie de secours » → Q porte une information que I n'a pas. Sans elle, on perd la moitié des bits.",
+   "further": [
+    "Behzad Razavi, « RF Microelectronics », chapitre 4",
+    "Richard Lyons, « Understanding Digital Signal Processing », chapitre sur les signaux en quadrature"
+   ]
+  },
+  {
+   "id": "synthesizer",
+   "family": "radio",
+   "name": "Synthétiseur de fréquence",
+   "line": "Le circuit qui fabrique l'onde locale à 6,185 GHz en se calant sans cesse sur le quartz.",
+   "what": [
+    "Une bobine et un condensateur reliés ensemble oscillent, comme une balançoire. Des transistors compensent les pertes, et une tension règle la capacité, donc la fréquence. Cet oscillateur est rapide mais instable. Une boucle le surveille : un diviseur compte ses battements, un comparateur les oppose à ceux du quartz, et l'écart, lissé, corrige la tension.",
+    "Le rapport demandé, 154,625, n'est pas un nombre entier. Le diviseur saute donc entre des valeurs voisines, dans un ordre calculé pour que la moyenne soit juste et que l'erreur parte vers des fréquences où la boucle la filtre. Souvent, l'oscillateur tourne au double, 12,37 GHz : le diviser par deux donne naturellement les deux ondes décalées d'un quart de tour. La bobine est aussi plus petite."
+   ],
+   "focus": "La même onde sert à descendre le signal reçu et, plus tard, à monter la réponse. Ses tremblements font tourner chaque point de la constellation autour du centre.",
+   "avoid": "À 1024 points, un tremblement de quelques dixièmes de picoseconde suffit à mélanger des voisins. C'est l'un des circuits les plus difficiles de la puce.",
+   "inside": [
+    "Bobine large, souvent en huit",
+    "Condensateurs commutés, pour changer de canal",
+    "Diviseur",
+    "Comparateur de phase",
+    "Filtre de boucle",
+    "Division par deux, pour I et Q"
+   ],
+   "numbers": [
+    {
+     "k": "Rapport",
+     "v": "6 185 ÷ 40 = 154,625"
+    },
+    {
+     "k": "Tremblement",
+     "v": "≈ 0,1 à 0,3 ps"
+    },
+    {
+     "k": "Changement de canal",
+     "v": "≈ 50 à 200 µs"
+    },
+    {
+     "k": "Pas de réglage",
+     "v": "bien moins de 1 kHz"
+    }
+   ],
+   "links": [
+    "crystal",
+    "mixer",
+    "iq",
+    "transmit-chain",
+    "preamble"
+   ],
+   "xref": [
+    "hardware/cpu:clock",
+    "hardware/motherboard:clock-generator"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Horloge d'un processeur : la même boucle, avec moins d'exigence",
+    "Générateurs de signaux de laboratoire",
+    "Récepteur radio d'une voiture"
+   ],
+   "myth": "« La puce amplifie le battement du quartz » → elle fabrique une autre onde, et ne se sert du quartz que comme étalon.",
+   "further": [
+    "Behzad Razavi, « Design of CMOS Phase-Locked Loops »",
+    "Floyd Gardner, « Phaselock Techniques »"
+   ]
+  },
+  {
+   "id": "channel-filter",
+   "family": "radio",
+   "name": "Filtre de canal",
+   "line": "Le filtre qui ne garde que notre tranche de 160 MHz et retire les émissions voisines.",
+   "what": [
+    "Le filtre d'entrée avait laissé passer toute la bande des 6 GHz. Maintenant que notre canal est centré sur zéro, il suffit de couper au-dessus de 80 MHz pour ne garder que lui. À ces fréquences, plus besoin de céramique : des amplificateurs, des résistances et des condensateurs gravés dans la puce font l'affaire. Ce sont les grands damiers réguliers que l'on voit sur la photo d'une puce radio.",
+    "Il a un second rôle. Un convertisseur qui mesure 320 millions de fois par seconde confond un signal à 250 MHz avec un signal à 70 MHz : c'est le même effet que les roues qui semblent tourner à l'envers au cinéma. Il faut donc retirer ces fréquences avant de mesurer. Ensuite, un filtre numérique, bien plus raide, finit le travail."
+   ],
+   "focus": "Il nettoie les quatre signaux I et Q. Le même circuit se règle sur 10, 20, 40 ou 80 MHz selon la largeur du canal choisie par la box.",
+   "avoid": "La valeur des condensateurs gravés varie de 10 à 20 % d'une puce à l'autre. La puce mesure la sienne au démarrage et choisit combien en brancher.",
+   "inside": [
+    "Amplificateurs opérationnels",
+    "Résistances",
+    "Rangées de condensateurs commutables",
+    "Une copie par voie, quatre en tout"
+   ],
+   "numbers": [
+    {
+     "k": "Coupure",
+     "v": "≈ 80 MHz"
+    },
+    {
+     "k": "Pente",
+     "v": "≈ 3 à 5 étages en cascade"
+    },
+    {
+     "k": "Repliement à 320 MS/s",
+     "v": "250 MHz → 70 MHz"
+    },
+    {
+     "k": "Condensateurs",
+     "v": "quelques picofarads chacun"
+    }
+   ],
+   "links": [
+    "mixer",
+    "gain-control",
+    "adc",
+    "wifi-channel",
+    "band-filter"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Filtres d'anti-repliement des cartes son, vers 20 kHz",
+    "Filtre d'un oscilloscope numérique",
+    "Réglage « largeur de canal » de la box"
+   ],
+   "myth": "« Le filtrage se fait en logiciel » → une partie seulement. Ce qui s'est replié dans le convertisseur ne se retire plus.",
+   "further": [
+    "Harry Nyquist, article de 1928",
+    "Claude Shannon, « Communication in the Presence of Noise », 1949",
+    "Behzad Razavi, « RF Microelectronics », chapitre 13"
+   ]
+  },
+  {
+   "id": "gain-control",
+   "family": "radio",
+   "name": "Réglage du gain",
+   "line": "L'amplificateur dont la puce ajuste la force au début de chaque émission, pour ne rien écraser ni rien perdre.",
+   "what": [
+    "Selon la distance, le signal reçu varie d'un facteur de dizaines de millions : une dizaine de microwatts contre la box, moins d'un picowatt au bout du jardin. Le convertisseur, lui, n'a que 4 096 marches. Il faut donc amener chaque signal à la même taille. Trop petit, il n'occuperait que quelques marches ; trop grand, ses crêtes seraient coupées.",
+    "Le réglage se fait en cascade : on choisit d'abord le gain du premier amplificateur, puis celui des suivants, par paliers. Tout se joue dans les premières microsecondes. Le début de l'émission répète dix fois un motif de 0,8 microseconde : la puce mesure sa force, change le gain, mesure de nouveau. Quand arrive le motif suivant, le gain est figé jusqu'à la fin de la trame."
+   ],
+   "focus": "Notre signal arrive à ≈ −48 dBm au connecteur, plutôt fort. La puce choisit un gain moyen et garde une marge d'environ 10 dB pour les crêtes.",
+   "avoid": "Si un voisin commence à émettre au milieu de notre trame, le gain n'est plus le bon et la trame est souvent perdue.",
+   "inside": [
+    "Paliers du premier amplificateur",
+    "Amplificateur réglable, en bande de base",
+    "Détecteur de puissance",
+    "Logique de décision"
+   ],
+   "numbers": [
+    {
+     "k": "Étendue des signaux reçus",
+     "v": "≈ −95 à −20 dBm"
+    },
+    {
+     "k": "Temps disponible",
+     "v": "8 µs"
+    },
+    {
+     "k": "Pas de réglage",
+     "v": "≈ 1 à 3 dB"
+    },
+    {
+     "k": "Marge pour les crêtes",
+     "v": "≈ 10 à 12 dB"
+    }
+   ],
+   "links": [
+    "lna",
+    "adc",
+    "preamble",
+    "channel-filter"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Niveau automatique du micro d'un téléphone",
+    "Réglage d'exposition d'un appareil photo",
+    "Indicateur « signal » du Wi-Fi : calculé à partir du gain choisi"
+   ],
+   "myth": "« Plus de gain, meilleure réception » → passé la bonne valeur, les crêtes sont coupées et les erreurs reviennent. Juste à côté de la box, la carte doit surtout réduire.",
+   "further": [
+    "IEEE 802.11, description du champ d'apprentissage court",
+    "Behzad Razavi, « RF Microelectronics », chapitre 13"
+   ]
+  },
+  {
+   "id": "adc",
+   "family": "radio",
+   "name": "Convertisseur en nombres",
+   "line": "Le circuit qui mesure la hauteur du signal des centaines de millions de fois par seconde et l'écrit en binaire.",
+   "what": [
+    "La méthode la plus répandue est une pesée. On retient la tension dans un condensateur, puis on la compare à la moitié de l'échelle, puis au quart, puis au huitième, comme avec des poids de plus en plus petits. Chaque comparaison donne un bit. Les « poids » sont des condensateurs gravés côte à côte, deux fois plus petits à chaque fois.",
+    "Douze pesées en trois nanosecondes, c'est serré. On fait donc souvent travailler plusieurs convertisseurs à tour de rôle, décalés dans le temps, ou l'on coupe la pesée en deux étages. Il faut plus de mesures que le strict nécessaire : 160 millions de paires par seconde suffiraient pour 160 MHz, mais en prendre le double laisse de la place au filtre de canal, dont la pente n'est pas verticale."
+   ],
+   "focus": "Quatre convertisseurs écoutent en même temps. Avec 320 millions de mesures de 12 bits, ils produisent 4 × 320 × 12 = 15 360 Mbit/s, pour 2 402 de données utiles.",
+   "avoid": "Les derniers bits se perdent dans le bruit : un convertisseur de 12 bits en donne environ 10 de fiables à cette vitesse.",
+   "inside": [
+    "Échantillonneur : un interrupteur et un condensateur",
+    "Rangée de condensateurs en proportions 1, 2, 4, 8…",
+    "Comparateur",
+    "Logique de pesée",
+    "Copies décalées dans le temps"
+   ],
+   "numbers": [
+    {
+     "k": "Cadence",
+     "v": "≈ 320 millions par seconde, hypothèse de cette page"
+    },
+    {
+     "k": "Résolution",
+     "v": "≈ 11 à 12 bits, ≈ 10 réels"
+    },
+    {
+     "k": "Durée d'une mesure",
+     "v": "≈ 3,1 ns"
+    },
+    {
+     "k": "Consommation",
+     "v": "quelques mW chacun"
+    }
+   ],
+   "links": [
+    "channel-filter",
+    "iq",
+    "gain-control",
+    "fft",
+    "transmit-chain"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Carte son : 24 bits, 48 000 mesures par seconde",
+    "Oscilloscope : 8 à 12 bits, des milliards par seconde",
+    "Capteur photo : un convertisseur par colonne"
+   ],
+   "myth": "« Le numérique commence dès l'antenne » → ici, il commence après l'amplificateur, le mélangeur et le filtre. Convertir directement à 6 GHz se fait, mais dans des équipements bien plus gourmands.",
+   "further": [
+    "Walt Kester, « Data Conversion Handbook », Analog Devices",
+    "Boris Murmann, relevé annuel des performances des convertisseurs",
+    "Marcel Pelgrom, « Analog-to-Digital Conversion »"
+   ]
+  },
+  {
+   "id": "transmit-chain",
+   "family": "radio",
+   "name": "Chaîne d'émission",
+   "line": "Le même trajet à l'envers : des nombres deviennent une onde à 6 GHz.",
+   "what": [
+    "Quand la carte parle, le calculateur prépare les porteuses et les additionne en une suite de nombres. Des convertisseurs en font deux tensions, I et Q. Un filtre retire les marches d'escalier. Deux mélangeurs multiplient chaque voie par l'onde locale, l'une étant décalée d'un quart de tour ; leur somme donne l'onde à 6,185 GHz, avec la bonne hauteur et le bon angle à chaque instant.",
+    "L'émission est plus tolérante sur le bruit que la réception, mais plus stricte sur la propreté : rien ne doit déborder sur les canaux voisins. Au démarrage, la puce s'écoute elle-même par une petite boucle interne. Elle mesure ses défauts et les corrige d'avance dans les nombres."
+   ],
+   "focus": "Elle est restée éteinte pendant toute la réception. Elle se réveille dans les seize microsecondes de silence, juste avant l'accusé de réception.",
+   "avoid": "Émettre coûte plus d'énergie que recevoir. Un appareil sur pile essaie donc de peu parler, et de parler vite.",
+   "inside": [
+    "Deux convertisseurs par antenne",
+    "Filtre de lissage",
+    "Mélangeurs montants",
+    "Premier amplificateur, avant le module d'entrée",
+    "Boucle interne d'étalonnage"
+   ],
+   "numbers": [
+    {
+     "k": "Niveau à la sortie de la puce",
+     "v": "≈ −15 à 0 dBm"
+    },
+    {
+     "k": "Niveau à l'antenne",
+     "v": "≈ 17 dBm par chaîne"
+    },
+    {
+     "k": "Précision exigée en 1024-QAM",
+     "v": "−35 dB d'erreur, environ 1,8 %"
+    },
+    {
+     "k": "Réveil",
+     "v": "≈ quelques µs"
+    }
+   ],
+   "links": [
+    "power-amplifier",
+    "mixer",
+    "synthesizer",
+    "adc",
+    "block-ack"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Appel vidéo : autant d'émission que de réception",
+    "Test de puissance en laboratoire avant la mise en vente",
+    "Instruments d'émission des radios logicielles"
+   ],
+   "myth": "« Télécharger, c'est seulement recevoir » → la carte répond après chaque paquet de trames, et TCP envoie ses propres accusés. Un téléchargement fait émettre des milliers de fois par seconde.",
+   "further": [
+    "Behzad Razavi, « RF Microelectronics », chapitre 4",
+    "IEEE 802.11ax, exigences de précision de la modulation"
+   ]
+  },
+  {
+   "id": "preamble",
+   "family": "baseband",
+   "name": "Préambule",
+   "line": "Les cinquante premières microsecondes d'une émission : des motifs connus d'avance, puis une étiquette qui annonce la suite.",
+   "what": [
+    "Une carte Wi-Fi ne sait jamais quand une trame va arriver. Elle compare donc sans arrêt ce qu'elle entend à ce qu'elle entendait 0,8 microseconde plus tôt. Du bruit ne ressemble jamais à lui-même ; le motif de départ, répété dix fois, si. Quand la ressemblance grimpe, une émission commence. Un second motif, plus long, permet de fixer l'instant de découpe à quelques nanosecondes près.",
+    "Le même motif révèle l'écart entre les deux quartz. Si les fréquences diffèrent, chaque répétition revient tournée d'un petit angle : l'angle donne l'écart. La puce fait alors tourner tous les échantillons suivants en sens inverse. Vient ensuite une étiquette codée très solidement. Elle dit : canal de 160 MHz, 1024-QAM, deux flux, garde de 0,8 microseconde."
+   ],
+   "focus": "Il dure ici 50 microsecondes sur 390. Sans les 64 trames collées derrière, il coûterait dix fois plus de temps que notre trame elle-même.",
+   "avoid": "Sa première partie n'a presque pas changé depuis 1999. C'est ce qui permet à un vieil appareil de comprendre qu'il doit se taire, mais cela coûte du temps à chaque émission.",
+   "inside": [
+    "Motif court, répété dix fois",
+    "Motif long, deux fois",
+    "Étiquette ancienne, lisible par tous",
+    "Étiquette du Wi-Fi 6",
+    "Motifs d'apprentissage, un par flux"
+   ],
+   "numbers": [
+    {
+     "k": "Partie commune à tous",
+     "v": "20 µs"
+    },
+    {
+     "k": "Total dans notre cas",
+     "v": "≈ 50 µs"
+    },
+    {
+     "k": "Motif court",
+     "v": "0,8 µs"
+    },
+    {
+     "k": "Écart de fréquence corrigé",
+     "v": "jusqu'à ≈ ± 250 kHz"
+    }
+   ],
+   "links": [
+    "channel-estimation",
+    "gain-control",
+    "crystal",
+    "fft",
+    "modulation-rate"
+   ],
+   "layers": [
+    "logic",
+    "physics"
+   ],
+   "examples": [
+    "Champs appelés STF et LTF dans la norme",
+    "Signal de détresse en morse : même idée, un motif impossible à confondre",
+    "Préambule Ethernet : 7 octets de 1 et de 0 alternés"
+   ],
+   "myth": "« Une émission commence par les données » → pour une petite trame, le préambule prend souvent plus de temps que le contenu.",
+   "further": [
+    "IEEE 802.11ax, partie sur le format des émissions",
+    "Timothy Schmidl et Donald Cox, article de 1997 sur la synchronisation",
+    "Eldad Perahia et Robert Stacey, « Next Generation Wireless LANs »"
+   ]
+  },
+  {
+   "id": "ofdm",
+   "family": "baseband",
+   "name": "Porteuses OFDM",
+   "line": "Une façon d'envoyer beaucoup de bits lentement et en parallèle, sur près de deux mille notes jouées ensemble.",
+   "what": [
+    "Envoyer un seul flux très rapide dans une pièce pleine d'échos serait un désastre : l'écho d'un bit tomberait sur les suivants. On fait donc le contraire. Le canal est partagé en milliers de porteuses étroites, chacune portant un seul point pendant 12,8 microsecondes, une éternité pour de l'électronique. Les échos, en retard de quelques dizaines de nanosecondes, ne brouillent que le début.",
+    "Les notes sont serrées au maximum. L'écart entre deux porteuses vaut exactement l'inverse de la durée : 1 ÷ 12,8 µs = 78,125 kHz. Dans ce cas précis, chacune fait un nombre entier de tours pendant la mesure, et sa contribution à la note voisine s'annule. Elles se chevauchent sans se gêner. Une transformée de Fourier suffit alors à toutes les séparer d'un coup."
+   ],
+   "focus": "Un symbole de notre émission porte 1 960 points par flux. Notre trame de 1 560 octets y tient dans moins de la moitié d'un symbole : 12 480 bits sur 32 666.",
+   "avoid": "Des milliers de notes ajoutées font parfois une crête énorme, difficile pour l'amplificateur. Et le moindre écart de fréquence fait déborder chaque note sur ses voisines.",
+   "inside": [
+    "1 960 porteuses de données",
+    "32 porteuses repères, les pilotes",
+    "56 porteuses muettes, au centre et aux bords",
+    "Un symbole toutes les 13,6 µs"
+   ],
+   "numbers": [
+    {
+     "k": "Porteuses dans 160 MHz",
+     "v": "2 048"
+    },
+    {
+     "k": "Écart",
+     "v": "78,125 kHz"
+    },
+    {
+     "k": "Durée utile d'un symbole",
+     "v": "12,8 µs"
+    },
+    {
+     "k": "Débit",
+     "v": "1 960 × 10 × 5/6 × 2 ÷ 13,6 µs ≈ 2 402 Mbit/s"
+    }
+   ],
+   "links": [
+    "fft",
+    "guard-interval",
+    "constellation",
+    "wifi-channel",
+    "equalizer"
+   ],
+   "layers": [
+    "physics",
+    "logic"
+   ],
+   "examples": [
+    "Wi-Fi depuis 1999, 4G, 5G",
+    "Télévision numérique terrestre",
+    "ADSL, sur une paire de cuivre",
+    "Wi-Fi 4 et 5 : porteuses quatre fois plus espacées, 312,5 kHz"
+   ],
+   "myth": "« Un signal rapide est fait de bits très courts » → ici, chaque point dure plus de dix microsecondes. La vitesse vient du nombre de porteuses, pas de leur rythme.",
+   "further": [
+    "Robert Chang, article de 1966 sur les canaux orthogonaux",
+    "Stephen Weinstein et Paul Ebert, article de 1971 : l'usage de la transformée de Fourier",
+    "IEEE 802.11ax, plan des porteuses"
+   ]
+  },
+  {
+   "id": "guard-interval",
+   "family": "baseband",
+   "name": "Intervalle de garde",
+   "line": "Un court morceau de signal répété en tête de chaque symbole, que le récepteur jette parce que les échos l'ont abîmé.",
+   "what": [
+    "Le son d'une phrase continue un instant après la fin d'un mot, surtout dans une cathédrale. De même, la fin d'un symbole traîne sur le début du suivant, le temps que les derniers échos arrivent. On laisse donc une marge entre deux symboles. Dans un logement, les échos s'étalent sur 20 à 100 nanosecondes ; la marge la plus courte du Wi-Fi 6, 800 nanosecondes, suffit largement.",
+    "Cette marge n'est pas un silence : c'est une copie de la fin du symbole, collée devant. Ainsi, même décalé par un écho, chaque morceau de 12,8 microsecondes contient toujours des tours entiers de chaque note. La transformée de Fourier voit alors chaque écho comme un simple changement de hauteur et d'angle, facile à corriger. C'est cette ruse qui rend l'égalisation si simple."
+   ],
+   "focus": "À 160 millions d'échantillons par seconde, la garde en compte 128 et la partie utile 2 048. La puce jette les premiers et garde les seconds.",
+   "avoid": "C'est du temps perdu : 0,8 sur 13,6, soit 6 % du débit. En extérieur ou dans un hall, il faut l'allonger à 1,6 ou 3,2 microsecondes.",
+   "inside": [
+    "Copie de la fin du symbole",
+    "Zone brouillée par les échos",
+    "Réserve pour les petites erreurs d'instant"
+   ],
+   "numbers": [
+    {
+     "k": "Durée ici",
+     "v": "0,8 µs"
+    },
+    {
+     "k": "Autres choix du Wi-Fi 6",
+     "v": "1,6 et 3,2 µs"
+    },
+    {
+     "k": "Part du temps",
+     "v": "≈ 6 %"
+    },
+    {
+     "k": "Écho couvert",
+     "v": "≈ 240 m de détour"
+    }
+   ],
+   "links": [
+    "ofdm",
+    "fft",
+    "radio-wave",
+    "preamble"
+   ],
+   "layers": [
+    "physics",
+    "logic"
+   ],
+   "examples": [
+    "Garde de 0,4 µs du Wi-Fi 4 et 5, en option",
+    "Garde de 4,7 µs de la 4G, pour des kilomètres d'échos",
+    "Préfixe cyclique : son nom dans les manuels"
+   ],
+   "myth": "« La garde évite que deux box se parlent dessus » → elle ne protège que des échos de la même émission. Le partage de l'air est une autre règle.",
+   "further": [
+    "Abraham Peled et Antonio Ruiz, article de 1980 sur le préfixe cyclique",
+    "IEEE 802.11ax, durées de garde"
+   ]
+  },
+  {
+   "id": "fft",
+   "family": "baseband",
+   "name": "Transformée de Fourier",
+   "line": "Le calcul qui prend un accord et en ressort chaque note, avec sa force et son décalage.",
+   "what": [
+    "Pour savoir si une note est présente, on multiplie le signal par cette note et on additionne : si elle y est, la somme grandit ; sinon, elle s'annule. Le faire pour 2 048 notes et 2 048 échantillons demanderait plus de quatre millions de multiplications. Un raccourci célèbre évite de refaire les mêmes sommes : on marie les échantillons deux par deux, puis les résultats deux par deux, en onze tours.",
+    "Dans la puce, c'est une chaîne de onze petits étages séparés par des mémoires. Chacun contient un « papillon » : une multiplication, une addition, une soustraction. Les échantillons entrent en file, les notes sortent en file quelques microsecondes plus tard, dans un ordre mélangé qu'une dernière mémoire remet droit. Pour émettre, le même bloc sert à l'envers."
+   ],
+   "focus": "Un symbole demande 11 264 papillons, et il y a deux antennes : environ 1,7 milliard de papillons par seconde, pour moins d'un dixième de watt.",
+   "avoid": "Le calcul suppose que l'instant de découpe est bon et que l'écart de fréquence est corrigé. Une erreur ici se voit comme un voile sur toute la constellation.",
+   "inside": [
+    "Onze étages de papillons",
+    "Table des angles",
+    "Mémoires de retard, de plus en plus courtes",
+    "Mémoire de remise en ordre"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "2 048 points"
+    },
+    {
+     "k": "Papillons par symbole",
+     "v": "1 024 × 11 = 11 264"
+    },
+    {
+     "k": "Symboles par seconde",
+     "v": "≈ 73 500"
+    },
+    {
+     "k": "Sans le raccourci",
+     "v": "≈ 4,2 millions de multiplications"
+    }
+   ],
+   "links": [
+    "ofdm",
+    "guard-interval",
+    "adc",
+    "equalizer",
+    "transmit-chain"
+   ],
+   "xref": [
+    "hardware/cpu:adder"
+   ],
+   "layers": [
+    "logic",
+    "chip-design"
+   ],
+   "examples": [
+    "Analyseur de spectre d'une chaîne audio",
+    "Compression JPEG et MP3 : une transformée voisine",
+    "Imagerie médicale",
+    "Bibliothèque FFTW, sur un processeur"
+   ],
+   "myth": "« C'est une approximation » → le résultat est exactement celui du calcul long, aux arrondis près. Seul le nombre d'opérations change.",
+   "further": [
+    "James Cooley et John Tukey, article de 1965",
+    "Carl Friedrich Gauss, manuscrit de 1805, publié après sa mort",
+    "Alan Oppenheim et Ronald Schafer, « Discrete-Time Signal Processing »"
+   ]
+  },
+  {
+   "id": "channel-estimation",
+   "family": "baseband",
+   "name": "Mesure du canal",
+   "line": "La puce compare ce qu'elle reçoit à un motif qu'elle connaît, pour savoir ce que la pièce fait à chaque note.",
+   "what": [
+    "La box envoie des notes dont la hauteur et l'angle sont écrits dans la norme. La puce sait donc ce qu'elle aurait dû recevoir. En divisant ce qui arrive par ce qui était prévu, elle obtient, pour chaque note, un nombre qui résume l'effet de la pièce : « ici, deux fois plus faible et tourné de 40 degrés ».",
+    "Avec deux flux et deux antennes, il faut quatre nombres par note. La box envoie donc le motif deux fois, en changeant un signe sur l'un des flux la seconde fois : une addition et une soustraction séparent les deux contributions. On lisse ensuite entre notes voisines, car une pièce ne change pas brusquement d'une porteuse à l'autre. Pendant les données, les 32 pilotes signalent les petites dérives."
+   ],
+   "focus": "Pour notre émission, c'est un tableau d'environ 1 992 × 4 nombres, calculé en une trentaine de microsecondes et valable jusqu'à la fin de la rafale.",
+   "avoid": "Il vieillit. Une personne qui marche change les échos en quelques millisecondes : c'est une des raisons pour lesquelles une émission ne dure jamais plus de 5,5 millisecondes.",
+   "inside": [
+    "Motif de référence, écrit dans la norme",
+    "Division par le motif",
+    "Lissage entre porteuses",
+    "Suivi par les pilotes"
+   ],
+   "numbers": [
+    {
+     "k": "Nombres par porteuse",
+     "v": "4, en 2 × 2"
+    },
+    {
+     "k": "Motifs envoyés",
+     "v": "2, un par flux"
+    },
+    {
+     "k": "Durée d'un motif",
+     "v": "≈ 7 µs"
+    },
+    {
+     "k": "Stabilité d'une pièce",
+     "v": "≈ 10 à 100 ms"
+    }
+   ],
+   "links": [
+    "equalizer",
+    "preamble",
+    "mimo",
+    "ofdm"
+   ],
+   "layers": [
+    "logic",
+    "physics"
+   ],
+   "examples": [
+    "Annonces de canal envoyées à la box pour diriger ses antennes",
+    "Détection de mouvement par Wi-Fi, norme IEEE 802.11bf",
+    "Test des haut-parleurs d'un home cinéma avec un micro : la même démarche"
+   ],
+   "myth": "« La puce sait où sont les murs » → elle ne connaît que leur effet total sur chaque note. Beaucoup de pièces différentes donneraient le même tableau.",
+   "further": [
+    "IEEE 802.11ax, champ d'apprentissage long",
+    "David Tse et Pramod Viswanath, « Fundamentals of Wireless Communication »"
+   ]
+  },
+  {
+   "id": "equalizer",
+   "family": "baseband",
+   "name": "Égaliseur",
+   "line": "Le calcul qui remet chaque note à sa bonne hauteur et à son bon angle, et sépare les deux flux.",
+   "what": [
+    "Sur chaque porteuse, l'antenne 1 a reçu une dose du flux A et une dose du flux B ; l'antenne 2, deux autres doses. Les quatre doses sont connues. Retrouver A et B revient à résoudre deux équations à deux inconnues, avec des nombres à deux composantes. Une fois la petite matrice inverse calculée, il ne reste que quatre multiplications par note et par symbole.",
+    "Inverser aveuglément serait dangereux. Si une note est arrivée presque éteinte, la remettre à niveau amplifie aussi son bruit. Le calcul tient donc compte du bruit et accepte de laisser un petit reste d'erreur. Il transmet aussi une note de confiance pour chaque porteuse : le décodeur saura desquelles se méfier."
+   ],
+   "focus": "Il faut environ 1 960 × 73 500 = 144 millions de petites résolutions par seconde. Après lui, la grille de points devient visible.",
+   "avoid": "Quand les deux antennes ont reçu presque la même chose, aucune formule ne les sépare. La box doit alors ralentir, ou passer à un seul flux.",
+   "inside": [
+    "Tableau du canal",
+    "Calcul de la matrice inverse, une fois par émission",
+    "Multiplications, à chaque symbole",
+    "Correction de la rotation résiduelle",
+    "Indice de confiance par porteuse"
+   ],
+   "numbers": [
+    {
+     "k": "Matrice",
+     "v": "2 × 2 par porteuse"
+    },
+    {
+     "k": "Multiplications par porteuse et par symbole",
+     "v": "4"
+    },
+    {
+     "k": "Porteuses traitées",
+     "v": "1 960 par symbole"
+    },
+    {
+     "k": "Durée permise",
+     "v": "moins de 13,6 µs"
+    }
+   ],
+   "links": [
+    "channel-estimation",
+    "mimo",
+    "constellation",
+    "fft"
+   ],
+   "xref": [
+    "hardware/nic:equalizer"
+   ],
+   "layers": [
+    "logic"
+   ],
+   "examples": [
+    "Égaliseur d'une chaîne hi-fi : même idée, une poignée de bandes au lieu de 1 960",
+    "Casque à réduction de bruit",
+    "Égaliseur d'une carte réseau : corrige un câble plutôt qu'une pièce"
+   ],
+   "myth": "« L'égaliseur récupère le signal perdu » → il redresse ce qui a été déformé. Une note noyée dans le bruit le reste ; c'est le code correcteur qui la devine.",
+   "further": [
+    "John Proakis et Masoud Salehi, « Digital Communications »",
+    "Eldad Perahia et Robert Stacey, « Next Generation Wireless LANs »"
+   ]
+  },
+  {
+   "id": "constellation",
+   "family": "baseband",
+   "name": "Constellation",
+   "line": "La grille de points autorisés : chaque position veut dire une suite de bits différente.",
+   "what": [
+    "L'émetteur ne choisit pas n'importe quelle hauteur ni n'importe quel angle : il prend un point dans une grille convenue. Avec 4 points, chacun vaut 2 bits. Avec 1 024, en carré de 32 sur 32, chacun en vaut 10. À puissance égale, plus il y a de points, plus ils sont proches, et plus il faut un signal propre pour ne pas les confondre.",
+    "L'attribution des bits est soignée : deux points voisins ne diffèrent que d'un seul bit. La confusion la plus courante ne coûte donc qu'une erreur. À la réception, la puce calcule pour chaque bit la distance au point le plus proche où il vaudrait 0, et à celui où il vaudrait 1. L'écart entre ces distances donne une valeur graduée, de « sûrement 0 » à « sûrement 1 », bien plus utile au décodeur qu'un choix sec."
+   ],
+   "focus": "Nos deux flux donnent 3 920 points par symbole, soit 39 200 bits envoyés, dont 32 666 utiles une fois retirés les bits de contrôle.",
+   "avoid": "Entre deux points voisins de cette grille, il n'y a que 4 % environ de la hauteur moyenne à parcourir pour franchir la limite. C'est pourquoi ce réglage ne tient qu'à quelques mètres.",
+   "inside": [
+    "Grille de 32 × 32 points",
+    "Dix bits par point",
+    "Étiquettes où les voisins diffèrent d'un bit",
+    "Nuage de points reçus autour de chaque cible"
+   ],
+   "numbers": [
+    {
+     "k": "Bits par point",
+     "v": "2 · 4 · 6 · 8 · 10, et 12 en Wi-Fi 7"
+    },
+    {
+     "k": "Rapport signal sur bruit nécessaire",
+     "v": "≈ 35 dB en 1024-QAM"
+    },
+    {
+     "k": "En 4-QAM",
+     "v": "≈ 5 dB"
+    },
+    {
+     "k": "Points par symbole ici",
+     "v": "3 920"
+    }
+   ],
+   "links": [
+    "equalizer",
+    "ldpc",
+    "iq",
+    "modulation-rate",
+    "ofdm"
+   ],
+   "layers": [
+    "logic",
+    "physics"
+   ],
+   "examples": [
+    "1024-QAM : apparu avec le Wi-Fi 6",
+    "4096-QAM : apparu avec le Wi-Fi 7, 12 bits par point",
+    "256-QAM du Wi-Fi 5",
+    "Câble de télévision et 5G : les mêmes grilles"
+   ],
+   "myth": "« Le Wi-Fi 7 va plus vite partout grâce à sa 4096-QAM » → elle n'ajoute que 20 % et demande un signal excellent, donc d'être tout près de la box.",
+   "further": [
+    "John Proakis et Masoud Salehi, « Digital Communications »",
+    "IEEE 802.11ax, tables de modulation",
+    "Frank Gray, brevet de 1953 sur le code qui porte son nom"
+   ]
+  },
+  {
+   "id": "ldpc",
+   "family": "baseband",
+   "name": "Code correcteur LDPC",
+   "line": "Des bits de contrôle ajoutés par l'émetteur, grâce auxquels le récepteur retrouve seul les bits abîmés.",
+   "what": [
+    "L'émetteur prend 1 620 bits et calcule 324 bits de plus. Chacun rend paire la somme d'une petite sélection de bits. Le récepteur connaît ces sélections. S'il trouve une somme impaire, il sait qu'au moins un des bits concernés est faux, mais pas lequel. Comme chaque bit participe à plusieurs sommes, les soupçons se recoupent.",
+    "Le décodage est une discussion. Chaque somme dit à ses bits : « d'après les autres, tu devrais valoir 1, et j'en suis assez sûre ». Chaque bit additionne ces avis à sa propre mesure, puis répond. En quelques allers-retours, les hésitants se rangent et toutes les sommes tombent juste. La structure du code, faite de carrés de 81 sur 81 décalés, permet au circuit de traiter 81 lignes à la fois, comme une petite armée bien alignée."
+   ],
+   "focus": "Un symbole contient environ vingt groupes de 1 944 bits. Il faut donc en décoder près d'un million et demi par seconde.",
+   "avoid": "C'est un des blocs les plus gros de la puce, et l'un des plus gourmands. Si le signal est trop mauvais, il ne converge pas : la trame sera refusée plus loin et redemandée.",
+   "inside": [
+    "Mémoire des valeurs graduées",
+    "81 petits calculateurs en parallèle",
+    "Réseau de décalages",
+    "Test : toutes les sommes sont-elles paires ?",
+    "Sortie anticipée quand c'est gagné"
+   ],
+   "numbers": [
+    {
+     "k": "Groupe",
+     "v": "1 944 bits : 1 620 utiles, 324 de contrôle"
+    },
+    {
+     "k": "Allers-retours",
+     "v": "≈ 5 à 12"
+    },
+    {
+     "k": "Groupes par seconde",
+     "v": "≈ 1,5 million"
+    },
+    {
+     "k": "Autres taux possibles",
+     "v": "1/2, 2/3, 3/4"
+    }
+   ],
+   "links": [
+    "constellation",
+    "wifi-frame",
+    "modulation-rate",
+    "block-ack"
+   ],
+   "xref": [
+    "hardware/nic:fec",
+    "hardware/ram:ecc-dimm"
+   ],
+   "layers": [
+    "logic",
+    "chip-design"
+   ],
+   "examples": [
+    "Wi-Fi depuis 2009, obligatoire pour les canaux larges du Wi-Fi 6",
+    "5G, pour les données",
+    "SSD : le même type de code protège les cellules",
+    "Télévision par satellite DVB-S2"
+   ],
+   "myth": "« Corriger, c'est redemander » → ici, rien n'est redemandé. La correction se fait dans la puce, avec les seuls bits reçus.",
+   "further": [
+    "Robert Gallager, thèse de 1960 et article de 1962",
+    "David MacKay et Radford Neal, redécouverte dans les années 1990",
+    "IEEE 802.11, annexe des matrices du code"
+   ]
+  },
+  {
+   "id": "modulation-rate",
+   "family": "baseband",
+   "name": "Débit de modulation",
+   "line": "Le réglage choisi pour chaque émission : combien de bits par note, et combien de bits de contrôle.",
+   "what": [
+    "Le Wi-Fi 6 propose douze réglages numérotés de 0 à 11. Le plus prudent met 1 bit par note et autant de contrôle que de données. Le plus rapide, le nôtre, met 10 bits par note et un seul bit de contrôle pour cinq de données. Le nombre de flux et la largeur du canal multiplient le tout.",
+    "C'est l'émetteur qui choisit, donc la box pour un téléchargement. Elle ne peut pas voir ce que le portable entend. Elle essaie : si presque toutes les trames sont confirmées, elle tente un cran au-dessus de temps en temps ; si trop se perdent, elle redescend. Ce tâtonnement tourne des centaines de fois par seconde, et suit une personne qui se déplace dans la pièce."
+   ],
+   "focus": "Réglage 11, deux flux, 160 MHz : 2 402 Mbit/s. C'est le maximum de la carte, possible ici parce que la box est à cinq mètres et sans mur.",
+   "avoid": "Ce chiffre ne compte que le temps d'émission des données. Préambules, silences et réponses ramènent un téléchargement à ≈ 1,6 ou 1,7 Gbit/s dans le meilleur cas.",
+   "inside": [
+    "Table des douze réglages",
+    "Statistiques des trames confirmées",
+    "Essais périodiques au cran supérieur",
+    "Repli en cas de pertes"
+   ],
+   "numbers": [
+    {
+     "k": "Réglage 0, 1 flux, 20 MHz",
+     "v": "≈ 8,6 Mbit/s"
+    },
+    {
+     "k": "Réglage 11, 2 flux, 160 MHz",
+     "v": "≈ 2 402 Mbit/s"
+    },
+    {
+     "k": "Écart de signal entre les deux",
+     "v": "≈ 35 à 40 dB"
+    },
+    {
+     "k": "Efficacité réelle",
+     "v": "≈ 60 à 70 %"
+    }
+   ],
+   "links": [
+    "constellation",
+    "ldpc",
+    "wifi-channel",
+    "mimo",
+    "block-ack",
+    "wifi-firmware"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Algorithme Minstrel du noyau Linux",
+    "Commande `iw dev wlan0 link`, qui affiche le réglage en cours",
+    "Fenêtre d'état du Wi-Fi de Windows, ligne « Vitesse »"
+   ],
+   "myth": "« Le débit affiché est celui de ma connexion » → c'est la vitesse sur l'air entre la box et la carte, à cet instant. Internet, derrière, peut être plus lent.",
+   "further": [
+    "IEEE 802.11ax, tables des débits",
+    "Documentation du noyau Linux, page « minstrel »",
+    "mcsindex.net, tableau des débits du Wi-Fi"
+   ]
+  },
+  {
+   "id": "mac-block",
+   "family": "mac",
+   "name": "Bloc MAC",
+   "line": "La partie de la puce qui manie des trames : elle les découpe, les vérifie, les trie et tient les délais de réponse.",
+   "what": [
+    "Le calculateur de signal livre un long ruban de bits. Le bloc MAC y cherche les étiquettes qui séparent les trames, lit l'adresse de destination et laisse tomber ce qui n'est pas pour cette machine. Pour chaque trame, il recalcule une somme de contrôle de 32 bits au fil des octets et la compare aux quatre derniers.",
+    "Il tient aussi l'horloge des échanges. La réponse doit partir 16 microsecondes après la fin de l'émission, et il n'est pas question d'attendre un logiciel : tout est câblé. C'est lui qui note quelles trames sont bonnes, prépare la réponse, consulte la table des clés et demande au module d'entrée de basculer. Autour, de petites mémoires absorbent ce qui n'a pas encore pu partir vers le portable."
+   ],
+   "focus": "Il a trouvé notre trame à la vingtième place, reconnu l'adresse et validé la somme. Il a aussi mis la dix-huitième de côté : sa somme est fausse.",
+   "avoid": "Il ne corrige rien. Une trame qui a un seul bit faux est jetée en entier, même si 12 000 autres sont bons.",
+   "inside": [
+    "Découpeur de trames",
+    "Filtre d'adresses",
+    "Calcul de la somme de contrôle",
+    "Minuteries",
+    "Table des clés",
+    "Mémoires d'attente"
+   ],
+   "numbers": [
+    {
+     "k": "Débit traité",
+     "v": "2,4 Gbit/s"
+    },
+    {
+     "k": "Trames par seconde, au maximum",
+     "v": "≈ 150 000"
+    },
+    {
+     "k": "Délai de réponse",
+     "v": "16 µs"
+    },
+    {
+     "k": "Somme de contrôle",
+     "v": "32 bits"
+    }
+   ],
+   "links": [
+    "wifi-frame",
+    "aggregation",
+    "decryption",
+    "block-ack",
+    "medium-access",
+    "dma-engine"
+   ],
+   "xref": [
+    "hardware/nic:mac"
+   ],
+   "layers": [
+    "logic",
+    "architecture"
+   ],
+   "examples": [
+    "Bloc MAC d'une carte réseau à câble : même métier, sans l'air à partager",
+    "Partie « UMAC » et « LMAC » du firmware Intel",
+    "Machines ath12k et mt76 dans le noyau Linux"
+   ],
+   "myth": "« L'adresse MAC identifie toujours l'appareil » → depuis quelques années, téléphones et portables en présentent une au hasard, différente pour chaque réseau.",
+   "further": [
+    "IEEE 802.11, partie sur la sous-couche MAC",
+    "Matthew Gast, « 802.11 Wireless Networks: The Definitive Guide »",
+    "Fiche « Bloc MAC » de l'anatomie de la carte réseau, sur ce site"
+   ]
+  },
+  {
+   "id": "wifi-frame",
+   "family": "mac",
+   "name": "Trame Wi-Fi",
+   "line": "L'enveloppe de notre paquet : des adresses, un numéro, le contenu chiffré et une somme de contrôle.",
+   "what": [
+    "Une trame Ethernet porte deux adresses ; une trame Wi-Fi en porte trois : celle du portable, celle de la box qui émet, et celle de la machine d'origine, plus loin sur le réseau. Vient un numéro d'ordre, de 0 à 4 095, qui permettra de remettre les trames en place. Un champ de durée annonce combien de temps l'air reste occupé, pour que les autres appareils patientent.",
+    "Le contenu est notre paquet de 1 500 octets, précédé de huit octets qui disent « ceci est de l'IP ». Il est encadré par l'en-tête de chiffrement, avec son compteur, et par un sceau. Quatre octets de somme de contrôle ferment le tout. Au total : 26 + 8 + 8 + 1 500 + 8 + 4 = 1 554 octets, portés à 1 560 par l'étiquette et le bourrage de la rafale."
+   ],
+   "focus": "C'est elle qu'on suit depuis le début. Elle ne prend forme qu'ici : jusque-là, elle n'était qu'une partie de deux symboles, mêlée à ses voisines.",
+   "avoid": "Les adresses et le numéro voyagent en clair : n'importe quelle carte à portée peut voir qui parle à qui, sans pouvoir lire le contenu.",
+   "inside": [
+    "En-tête : type, durée, trois adresses, numéro",
+    "En-tête de chiffrement et compteur",
+    "Contenu chiffré",
+    "Sceau d'intégrité",
+    "Somme de contrôle"
+   ],
+   "numbers": [
+    {
+     "k": "En-tête",
+     "v": "26 octets"
+    },
+    {
+     "k": "Contenu",
+     "v": "1 500 octets, comme en Ethernet"
+    },
+    {
+     "k": "Total dans la rafale",
+     "v": "1 560 octets"
+    },
+    {
+     "k": "Temps d'émission",
+     "v": "≈ 5,2 µs"
+    }
+   ],
+   "links": [
+    "aggregation",
+    "mac-block",
+    "decryption",
+    "driver",
+    "ldpc"
+   ],
+   "xref": [
+    "hardware/nic:frame"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Trame de données : notre cas",
+    "Trame balise : la box s'annonce ≈ 10 fois par seconde",
+    "Trame de contrôle : l'accusé de réception",
+    "Affichage détaillé dans Wireshark"
+   ],
+   "myth": "« Le Wi-Fi, c'est de l'Ethernet sans fil » → l'en-tête est différent, et le pilote le remplace. Le système ne voit de l'Ethernet qu'à la fin.",
+   "further": [
+    "IEEE 802.11, partie sur le format des trames",
+    "Documentation de Wireshark, filtre « wlan »"
+   ]
+  },
+  {
+   "id": "aggregation",
+   "family": "mac",
+   "name": "Rafale de trames",
+   "line": "Des dizaines de trames collées en une seule émission, pour ne payer qu'une fois l'attente et le préambule.",
+   "what": [
+    "Prendre la parole coûte cher : attendre son tour, envoyer un préambule de 50 microsecondes, puis se taire et écouter la réponse. Pour une seule trame de 5 microsecondes, plus de 90 % du temps serait perdu. La box garde donc les paquets un instant et les envoie d'un bloc.",
+    "Chaque trame garde son numéro, son sceau et sa somme de contrôle. Devant chacune, une étiquette de quatre octets donne sa longueur et porte une signature facile à repérer. Si une trame est abîmée, la puce saute à l'étiquette suivante et continue. Un seul accident ne coûte donc qu'une trame, pas soixante-quatre."
+   ],
+   "focus": "Nos 64 trames forment 99 840 octets. À 32 666 bits par symbole, il en faut 24,5, arrondis à 25 : 25 × 13,6 = 340 microsecondes, plus 50 de préambule.",
+   "avoid": "Pour remplir une rafale, il faut avoir de quoi. Un jeu en ligne ou un appel envoient de petits paquets isolés, et paient le prix fort à chaque fois. Une rafale trop longue fait aussi attendre les autres.",
+   "inside": [
+    "Étiquette de 4 octets",
+    "Trame complète",
+    "Bourrage jusqu'à un multiple de 4 octets",
+    "Et ainsi de suite, jusqu'à la dernière"
+   ],
+   "numbers": [
+    {
+     "k": "Trames ici",
+     "v": "64"
+    },
+    {
+     "k": "Maximum en Wi-Fi 6 · Wi-Fi 7",
+     "v": "256 · 1 024"
+    },
+    {
+     "k": "Durée maximale",
+     "v": "≈ 5,5 ms"
+    },
+    {
+     "k": "Part utile du temps, ici",
+     "v": "≈ 78 %"
+    }
+   ],
+   "links": [
+    "wifi-frame",
+    "block-ack",
+    "preamble",
+    "medium-access",
+    "mac-block"
+   ],
+   "xref": [
+    "hardware/nic:gro"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "A-MPDU : le nom de cette rafale dans la norme",
+    "A-MSDU : plusieurs paquets dans une même trame, sous un seul sceau",
+    "Fusion de paquets dans le noyau, une fois en mémoire"
+   ],
+   "myth": "« Le débit annoncé est celui de chaque trame » → il n'est atteint que pendant les données. Seules les grosses rafales s'en approchent.",
+   "further": [
+    "IEEE 802.11n, qui a introduit l'agrégation en 2009",
+    "IEEE 802.11ax, partie sur l'A-MPDU",
+    "Eldad Perahia et Robert Stacey, « Next Generation Wireless LANs »"
+   ]
+  },
+  {
+   "id": "decryption",
+   "family": "mac",
+   "name": "Déchiffrement AES",
+   "line": "Un circuit qui rend le contenu lisible et vérifie que personne ne l'a modifié en route.",
+   "what": [
+    "À la connexion, la box et le portable ont fabriqué ensemble une clé de 128 bits, propre à cette session, sans jamais l'envoyer. La puce la garde dans une petite table. AES mélange un bloc de 16 octets avec cette clé en dix tours : remplacer chaque octet par un autre, décaler, combiner, ajouter une part de la clé.",
+    "Le Wi-Fi ne chiffre pas directement le message. Il chiffre un compteur, qui donne une suite d'octets imprévisible, et l'additionne au contenu. Le récepteur refait la même suite et la retire. Un second passage d'AES enchaîne tous les blocs pour produire un sceau de 8 octets : s'il diffère d'un bit, la trame est refusée. Le compteur, lui, ne revient jamais en arrière : une trame déjà vue est rejetée."
+   ],
+   "focus": "Notre trame a 1 508 octets chiffrés, soit 95 blocs, passés deux fois dans AES. À 2,4 Gbit/s, cela fait près de 19 millions de blocs par seconde pour chaque passage.",
+   "avoid": "Il protège le trajet entre la box et le portable, pas au-delà. C'est pour cela que les sites utilisent aussi leur propre chiffrement.",
+   "inside": [
+    "Table des clés de session",
+    "Générateur de compteur",
+    "Dix tours câblés",
+    "Calcul du sceau",
+    "Contrôle du compteur"
+   ],
+   "numbers": [
+    {
+     "k": "Clé",
+     "v": "128 bits, ou 256"
+    },
+    {
+     "k": "Bloc",
+     "v": "16 octets"
+    },
+    {
+     "k": "Tours",
+     "v": "10 avec une clé de 128 bits"
+    },
+    {
+     "k": "Ajout par trame",
+     "v": "16 octets : compteur et sceau"
+    }
+   ],
+   "links": [
+    "wifi-frame",
+    "mac-block",
+    "reorder-buffer",
+    "wifi-firmware"
+   ],
+   "xref": [
+    "hardware/ssd:encryption"
+   ],
+   "layers": [
+    "security",
+    "logic"
+   ],
+   "examples": [
+    "WPA2 et WPA3 personnels : AES en mode CCMP",
+    "WPA3 entreprise, option 192 bits : mode GCMP, clé de 256 bits",
+    "WPA3 : obligatoire dans la bande des 6 GHz",
+    "Instructions AES des processeurs, pour le web et les disques"
+   ],
+   "myth": "« Le mot de passe du Wi-Fi est la clé de chiffrement » → il sert à s'authentifier. La clé qui chiffre est fabriquée à chaque connexion et ne sert qu'à elle.",
+   "further": [
+    "NIST, norme FIPS 197 (AES)",
+    "NIST, publication SP 800-38C (mode CCM)",
+    "Joan Daemen et Vincent Rijmen, « The Design of Rijndael »"
+   ]
+  },
+  {
+   "id": "reorder-buffer",
+   "family": "mac",
+   "name": "Tampon de remise en ordre",
+   "line": "La salle d'attente où les trames patientent quand une trame plus ancienne manque encore.",
+   "what": [
+    "Dans une rafale, chaque trame réussit ou échoue seule. Quand la dix-huitième est abîmée, les quarante-six suivantes sont arrivées, mais trop tôt. Les donner tout de suite au système ferait croire à TCP qu'un paquet est perdu : il ralentirait sans raison. On les garde donc, rangées par numéro, et on ne laisse passer que la suite sans trou.",
+    "C'est une fenêtre glissante. Elle commence au premier numéro manquant et couvre 64 numéros ou plus, 256 au maximum en Wi-Fi 6. Dès que la trame absente arrive, toutes celles qui attendaient partent d'un coup. Si elle ne vient jamais, une minuterie finit par renoncer, et TCP s'en occupera. La fenêtre vit dans la puce sur certaines cartes, dans la mémoire du portable, gérée par le pilote, sur d'autres."
+   ],
+   "focus": "Notre trame, la vingtième, y attend la dix-huitième. Avec elle, quarante-cinq autres trames intactes.",
+   "avoid": "Une seule trame perdue retarde toutes les suivantes. C'est une source d'à-coups dans un appel vidéo, même quand le débit moyen est bon.",
+   "inside": [
+    "Cases rangées par numéro",
+    "Pointeur vers le premier manquant",
+    "Bits « déjà là »",
+    "Minuterie d'abandon"
+   ],
+   "numbers": [
+    {
+     "k": "Fenêtre",
+     "v": "64 à 256 trames, 1 024 en Wi-Fi 7"
+    },
+    {
+     "k": "Attente habituelle",
+     "v": "≈ 0,5 à quelques ms"
+    },
+    {
+     "k": "Abandon",
+     "v": "≈ 100 ms"
+    },
+    {
+     "k": "Mémoire",
+     "v": "≈ 100 Ko à 400 Ko pour une fenêtre pleine"
+    }
+   ],
+   "links": [
+    "block-ack",
+    "aggregation",
+    "rx-ring",
+    "driver",
+    "decryption"
+   ],
+   "xref": [
+    "hardware/cpu:rob",
+    "hardware/nic:tcp-ip"
+   ],
+   "layers": [
+    "memory",
+    "architecture"
+   ],
+   "examples": [
+    "Pilote iwlwifi d'Intel : rangement côté Linux",
+    "Puces Qualcomm récentes : rangement dans la carte",
+    "Processeur : une file du même nom remet les instructions en ordre"
+   ],
+   "myth": "« Une perte de Wi-Fi se voit comme un paquet perdu » → le plus souvent, non : la trame est renvoyée en une milliseconde, et le système n'en sait rien.",
+   "further": [
+    "IEEE 802.11, partie sur le Block Ack",
+    "Noyau Linux, fichier `net/mac80211/rx.c`"
+   ]
+  },
+  {
+   "id": "block-ack",
+   "family": "mac",
+   "name": "Accusé de réception groupé",
+   "line": "Une réponse de 32 octets qui dit, d'un seul coup, lesquelles des trames sont bien arrivées.",
+   "what": [
+    "Dans l'air, l'émetteur n'entend pas ce que le récepteur reçoit. Il lui faut une réponse, et vite. Répondre à chaque trame serait ruineux : on répond donc à toute la rafale. Le message contient le numéro de la première trame, puis un bit par trame : 1 si elle est bonne, 0 sinon. Soixante-quatre bits suffisent, soit huit octets.",
+    "Il part sur un réglage lent et robuste, 24 Mbit/s, que même un appareil éloigné comprend. Son contenu ne dépend que des sommes de contrôle, connues dès la fin de la rafale : la puce n'attend ni le déchiffrement, ni la mémoire, ni le processeur. La box lit la grille, garde la trame marquée 0 et la remet en tête de sa prochaine rafale."
+   ],
+   "focus": "Notre bit, le vingtième, vaut 1. La box peut effacer sa copie. Pour elle, la livraison est terminée, alors que la trame attend encore dans le tampon du portable.",
+   "avoid": "S'il se perd, la box redemande un état des lieux, ou renvoie. Le portable reçoit alors des doubles, qu'il reconnaît à leur numéro et jette.",
+   "inside": [
+    "Type et durée",
+    "Deux adresses",
+    "Numéro de la première trame",
+    "Grille de 64 bits, ou 256",
+    "Somme de contrôle"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "32 octets"
+    },
+    {
+     "k": "Durée",
+     "v": "≈ 32 µs : 20 de préambule, 12 de contenu"
+    },
+    {
+     "k": "Délai avant l'envoi",
+     "v": "16 µs"
+    },
+    {
+     "k": "Trames couvertes",
+     "v": "64, jusqu'à 256 en Wi-Fi 6"
+    }
+   ],
+   "links": [
+    "aggregation",
+    "reorder-buffer",
+    "medium-access",
+    "power-amplifier",
+    "transmit-chain"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "ACK simple de 14 octets, pour une trame isolée",
+    "Accusés de TCP : un second niveau, de bout en bout",
+    "SACK de TCP : la même idée de liste à trous"
+   ],
+   "myth": "« Si la box a reçu l'accusé, mon programme a les données » → l'accusé ne parle que du trajet radio. Le reste du chemin n'a peut-être pas encore eu lieu.",
+   "further": [
+    "IEEE 802.11e, qui a introduit le Block Ack en 2005",
+    "IEEE 802.11, partie sur les trames de contrôle"
+   ]
+  },
+  {
+   "id": "medium-access",
+   "family": "mac",
+   "name": "Partage de l'air",
+   "line": "Les règles de politesse qui évitent que tous les appareils d'un canal parlent en même temps.",
+   "what": [
+    "Un câble a deux extrémités ; l'air appartient à tout le monde. Avant d'émettre, chaque appareil écoute. Si le canal est libre depuis assez longtemps, il tire un nombre au hasard et compte à rebours, par pas de 9 microsecondes. Le premier à zéro prend la parole, les autres s'arrêtent et reprendront leur compte ensuite. Si deux arrivent à zéro ensemble, les deux émissions se brouillent, et chacun recommence avec un tirage plus large.",
+    "La réponse échappe à cette attente. Elle part après 16 microsecondes, moins que le silence exigé de quiconque veut commencer : personne ne peut donc s'y glisser. Ce court silence laisse à la puce le temps de finir ses calculs et de basculer son interrupteur. Le Wi-Fi 6 ajoute une autre méthode : la box peut distribuer elle-même le temps et les porteuses à plusieurs appareils."
+   ],
+   "focus": "La box a attendu son tour avant d'envoyer les 64 trames. Le portable, lui, répond sans attendre, puis le canal redevient libre pour tous.",
+   "avoid": "Plus il y a d'appareils, plus on attend et plus il y a de collisions. Un seul appareil lent peut occuper l'air longtemps pour peu de données.",
+   "inside": [
+    "Écoute du canal",
+    "Silence obligatoire",
+    "Compte à rebours au hasard",
+    "Annonce de durée dans chaque trame",
+    "Silence court, réservé aux réponses"
+   ],
+   "numbers": [
+    {
+     "k": "Silence avant une réponse",
+     "v": "16 µs"
+    },
+    {
+     "k": "Pas du compte à rebours",
+     "v": "9 µs"
+    },
+    {
+     "k": "Silence avant une nouvelle prise de parole",
+     "v": "≈ 34 à 43 µs"
+    },
+    {
+     "k": "Tirage de départ",
+     "v": "de 0 à 15 pas"
+    }
+   ],
+   "links": [
+    "block-ack",
+    "aggregation",
+    "wifi-channel",
+    "front-end",
+    "mac-block"
+   ],
+   "xref": [
+    "hardware/nic:mac"
+   ],
+   "layers": [
+    "architecture"
+   ],
+   "examples": [
+    "Tour de parole dans une réunion sans animateur",
+    "Ethernet des années 1980, sur câble partagé",
+    "OFDMA du Wi-Fi 6 : la box distribue les porteuses",
+    "Emploi simultané de deux bandes en Wi-Fi 7"
+   ],
+   "myth": "« Mon Wi-Fi est lent, le signal doit être faible » → en ville, c'est souvent l'attente qui domine : le signal est bon, mais l'air est occupé.",
+   "further": [
+    "IEEE 802.11, partie sur l'accès au canal",
+    "Giuseppe Bianchi, article de 2000 sur les performances de cet accès",
+    "Norman Abramson, réseau ALOHA, 1970"
+   ]
+  },
+  {
+   "id": "dma-engine",
+   "family": "host",
+   "name": "Moteur DMA",
+   "line": "Le circuit de la carte qui écrit directement dans la mémoire du portable, sans occuper le processeur.",
+   "what": [
+    "Une fois la trame vérifiée et déchiffrée, il faut la porter dans la RAM. Le moteur prend l'adresse d'un tampon vide, préparée par le pilote, et découpe la trame en paquets PCI Express de 128 ou 256 octets. Ils traversent la voie du slot M.2, entrent dans le processeur et finissent dans les puces de mémoire. Aucun cœur n'intervient.",
+    "La carte ne peut pas écrire n'importe où. Entre elle et la mémoire, une unité de traduction du processeur ne laisse passer que les pages que le système lui a ouvertes. Le même moteur travaille dans l'autre sens pour émettre : il va chercher en RAM les paquets à envoyer."
+   ],
+   "focus": "Nos 1 500 octets et leur description passent en ≈ 3 microsecondes à 500 Mo/s. La trame suivante met 5 microsecondes à arriver par l'air : la voie suit.",
+   "avoid": "La voie ne reste pas toujours éveillée. Pour économiser la batterie, elle s'endort entre deux rafales, et son réveil ajoute quelques dizaines de microsecondes.",
+   "inside": [
+    "File d'adresses de tampons",
+    "Découpe en paquets PCI Express",
+    "Petite mémoire tampon",
+    "Écriture du compte rendu"
+   ],
+   "numbers": [
+    {
+     "k": "Débit d'une voie 2.0",
+     "v": "500 Mo/s"
+    },
+    {
+     "k": "Débit d'une voie 3.0",
+     "v": "≈ 985 Mo/s"
+    },
+    {
+     "k": "Notre trame",
+     "v": "≈ 3 µs"
+    },
+    {
+     "k": "Taille d'un paquet",
+     "v": "≈ 128 à 256 octets"
+    }
+   ],
+   "links": [
+    "rx-ring",
+    "m2-slot",
+    "interrupt",
+    "mac-block"
+   ],
+   "xref": [
+    "hardware/nic:dma-engine",
+    "hardware:dma",
+    "hardware/motherboard:tlp"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [
+    "Cartes réseau à câble : le même mécanisme, sur plus de voies",
+    "SSD NVMe",
+    "Carte son"
+   ],
+   "myth": "« Le processeur recopie les données de la carte » → il les trouve déjà en mémoire. Il ne les recopie qu'à la fin, vers le programme.",
+   "further": [
+    "Jonathan Corbet et ses coauteurs, « Linux Device Drivers », chapitre sur la DMA",
+    "PCI-SIG, « PCI Express Base Specification »",
+    "Fiche « Moteur DMA » de l'anatomie de la carte réseau, sur ce site"
+   ]
+  },
+  {
+   "id": "rx-ring",
+   "family": "host",
+   "name": "Anneau de réception",
+   "line": "Une liste circulaire en mémoire où le pilote dépose des tampons vides et où la carte les rend pleins.",
+   "what": [
+    "Au démarrage, le pilote réserve des tampons dans la RAM et écrit leurs adresses dans un tableau. La carte les prend dans l'ordre, les remplit, puis note dans un second tableau ce qu'elle y a mis : longueur, numéro de trame, résultat du déchiffrement, puissance du signal. Arrivés au bout, tous deux repartent du début : d'où le nom d'anneau.",
+    "C'est le même mécanisme que sur une carte réseau à câble. Une différence tient à la petite taille des trames par rapport aux tampons : certaines cartes Wi-Fi en rangent plusieurs dans un tampon de quatre kilo-octets, pour économiser des écritures. Il existe en général plusieurs anneaux, un par cœur du processeur, et d'autres pour l'émission et pour les commandes."
+   ],
+   "focus": "Notre trame tombe dans un tampon préparé bien avant son départ de la box. Son compte rendu dit : numéro 20 de la rafale, intacte, sceau vérifié.",
+   "avoid": "Si le portable tarde à rendre des tampons vides, la carte n'a plus où écrire et la trame est perdue, bien qu'elle ait été confirmée à la box.",
+   "inside": [
+    "Tableau d'adresses de tampons vides",
+    "Tableau des tampons remplis",
+    "Compteur du pilote et compteur de la carte",
+    "Tampons en RAM"
+   ],
+   "numbers": [
+    {
+     "k": "Places par anneau",
+     "v": "≈ 512 à 4 096"
+    },
+    {
+     "k": "Taille d'un tampon",
+     "v": "≈ 2 à 4 Kio"
+    },
+    {
+     "k": "Mémoire réservée",
+     "v": "≈ 1 à 16 Mo"
+    },
+    {
+     "k": "Anneaux",
+     "v": "≈ un par cœur utilisé"
+    }
+   ],
+   "links": [
+    "dma-engine",
+    "driver",
+    "reorder-buffer",
+    "interrupt"
+   ],
+   "xref": [
+    "hardware/nic:rx-ring",
+    "hardware/nic:descriptor",
+    "hardware/nic:packet-buffers"
+   ],
+   "layers": [
+    "memory",
+    "os"
+   ],
+   "examples": [
+    "Anneaux du pilote iwlwifi",
+    "Files de réception du pilote mt76",
+    "Anneaux d'une carte réseau 25 GbE",
+    "Files de commandes d'un SSD NVMe"
+   ],
+   "myth": "« Un anneau plus grand évite toutes les pertes » → il absorbe un retard passager. Si le processeur est débordé longtemps, il ne fait que repousser la perte et allonger l'attente.",
+   "further": [
+    "Noyau Linux, dossier `drivers/net/wireless/intel/iwlwifi/pcie`",
+    "Fiche « Anneau de réception » de l'anatomie de la carte réseau, sur ce site"
+   ]
+  },
+  {
+   "id": "interrupt",
+   "family": "host",
+   "name": "Interruption",
+   "line": "Le signal par lequel la carte prévient un cœur du processeur que des trames l'attendent.",
+   "what": [
+    "Il n'y a pas de fil dédié : la carte écrit une petite valeur à une adresse spéciale, par la même voie PCI Express que les données. Le contrôleur d'interruptions du processeur la reçoit et arrête un cœur dans son travail, le temps d'appeler le pilote. Le message part après les données ; il ne peut pas les doubler. Quand le cœur regarde, tout est en place.",
+    "Interrompre coûte une à quelques microsecondes de travail. À 150 000 trames par seconde, le faire pour chacune épuiserait un cœur. La carte attend donc un peu, ou la fin de la rafale, pour en annoncer beaucoup à la fois. Le pilote, lui, coupe ensuite les interruptions et vide l'anneau d'une traite, avant de les réactiver."
+   ],
+   "focus": "Une seule interruption annonce notre trame et des dizaines d'autres. À ce moment, la box a peut-être déjà commencé la rafale suivante.",
+   "avoid": "Attendre pour grouper ajoute un peu de délai. C'est invisible pour un téléchargement, mais mesurable dans un jeu.",
+   "inside": [
+    "Adresse et valeur attribuées par le système",
+    "Une par anneau, dirigée vers un cœur",
+    "Minuterie de groupement",
+    "Masque, pour couper le signal"
+   ],
+   "numbers": [
+    {
+     "k": "Écriture",
+     "v": "4 octets"
+    },
+    {
+     "k": "Coût pour un cœur",
+     "v": "≈ 1 à quelques µs"
+    },
+    {
+     "k": "Groupement",
+     "v": "≈ quelques dizaines de µs"
+    },
+    {
+     "k": "Interruptions en plein débit",
+     "v": "≈ quelques milliers par seconde"
+    }
+   ],
+   "links": [
+    "driver",
+    "dma-engine",
+    "rx-ring",
+    "m2-slot"
+   ],
+   "xref": [
+    "hardware/nic:msi-x",
+    "hardware/nic:interrupt-moderation",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Fichier `/proc/interrupts` sous Linux, ligne `iwlwifi`",
+    "Réveil du portable par un paquet choisi",
+    "Carte réseau à câble : le même mécanisme"
+   ],
+   "myth": "« Le système demande sans arrêt à la carte s'il y a du nouveau » → au repos, il dort. C'est la carte qui le réveille.",
+   "further": [
+    "PCI-SIG, « PCI Express Base Specification », partie sur les interruptions MSI-X",
+    "Fiches « Interruption MSI-X » et « NAPI » de l'anatomie de la carte réseau, sur ce site"
+   ]
+  },
+  {
+   "id": "driver",
+   "family": "host",
+   "name": "Pilote et pile Wi-Fi",
+   "line": "Le logiciel du système qui parle à la carte et transforme ses trames en paquets réseau ordinaires.",
+   "what": [
+    "Le pilote est propre à une famille de cartes. Il charge le firmware, prépare les anneaux, règle la carte et répond à ses interruptions. Au-dessus, une couche commune à toutes les cartes connaît les règles du Wi-Fi : sous Linux, elle s'appelle mac80211. Un programme séparé, wpa_supplicant ou iwd, s'occupe du mot de passe et de la connexion.",
+    "Pour chaque trame reçue, le travail est court. Lire le compte rendu de la carte, vérifier que le sceau est bon et que le compteur progresse, remettre à sa place dans l'ordre. Puis retirer les 26 octets d'en-tête Wi-Fi et les huit qui suivent le chiffrement, écrire à la place 14 octets d'en-tête Ethernet, et passer le paquet à la pile réseau."
+   ],
+   "focus": "C'est la dernière étape propre au Wi-Fi. Ensuite, notre paquet suit exactement le trajet décrit dans l'anatomie de la carte réseau : IP, TCP, socket, programme.",
+   "avoid": "Un pilote travaille au cœur du système : son bogue peut figer la machine. C'est aussi lui qu'il faut soupçonner quand le Wi-Fi meurt après une mise en veille.",
+   "inside": [
+    "Chargement du firmware",
+    "Gestion des anneaux",
+    "Couche Wi-Fi commune",
+    "Gestion de la connexion, hors du noyau",
+    "Conversion vers Ethernet"
+   ],
+   "numbers": [
+    {
+     "k": "En-tête retiré",
+     "v": "26 octets, plus chiffrement et type"
+    },
+    {
+     "k": "En-tête ajouté",
+     "v": "14 octets"
+    },
+    {
+     "k": "Travail par trame",
+     "v": "≈ 1 µs ou moins"
+    },
+    {
+     "k": "Trames par passage",
+     "v": "jusqu'à 64"
+    }
+   ],
+   "links": [
+    "wifi-firmware",
+    "rx-ring",
+    "interrupt",
+    "reorder-buffer",
+    "wifi-frame"
+   ],
+   "xref": [
+    "hardware/nic:driver",
+    "hardware/nic:napi",
+    "hardware/nic:sk-buff"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "iwlwifi : cartes Intel sous Linux",
+    "mt76 : cartes MediaTek",
+    "ath11k et ath12k : cartes Qualcomm",
+    "Commandes `iw` et `dmesg` pour les observer"
+   ],
+   "myth": "« Windows installe tout, le pilote n'a pas d'importance » → le débit, la portée et les coupures changent parfois nettement d'une version à l'autre.",
+   "further": [
+    "Documentation Linux Wireless, pages mac80211 et cfg80211",
+    "Jonathan Corbet et ses coauteurs, « Linux Device Drivers »",
+    "Microsoft, documentation du modèle de pilote WiFiCx"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "Un portable télécharge un fichier à 5 mètres d'une box Wi-Fi 6E. On suit une seule trame, qui contient un paquet de 1 500 octets, depuis l'onde qui touche l'antenne jusqu'à la mémoire du portable, puis l'accusé de réception qui repart. Les réglages ne changent pas en route : canal 47 de la bande des 6 GHz, centré sur 6,185 GHz, large de 160 MHz, deux flux, modulation 1024-QAM. Cela donne 2,4 Gbit/s sur l'air.",
+  "phases": [
+   {
+    "id": "laptop",
+    "name": "Dans le portable"
+   },
+   {
+    "id": "card",
+    "name": "La carte, sans son capot"
+   },
+   {
+    "id": "radio",
+    "name": "La chaîne radio"
+   },
+   {
+    "id": "baseband",
+    "name": "De l'onde aux bits"
+   },
+   {
+    "id": "memory",
+    "name": "Vers la mémoire, puis la réponse"
+   }
+  ],
+  "steps": [
+   {
+    "id": "w01",
+    "phase": "laptop",
+    "title": "L'onde arrive presque éteinte",
+    "tag": "200 mW au départ → ≈ 30 nW à l'antenne",
+    "body": "La box émet environ 200 milliwatts dans toute la pièce. Cinq mètres plus loin, 17 nanosecondes après, l'antenne du portable n'en capte qu'une trentaine de nanowatts, six millions de fois moins. L'onde oscille 6,185 milliards de fois par seconde et mesure 48 millimètres d'une crête à la suivante. Les données tiennent dans de légères variations de sa hauteur et de son décalage.",
+    "cards": [
+     "radio-wave",
+     "antenna"
+    ],
+    "layers": [
+     "physics"
+    ]
+   },
+   {
+    "id": "w02",
+    "phase": "laptop",
+    "title": "Deux antennes au-dessus de l'écran",
+    "tag": "un quart d'onde ≈ 12 mm",
+    "body": "Deux petites pièces de métal sont cachées dans le cadre de l'écran, derrière une bande de plastique, car une coque en aluminium arrêterait l'onde. Leur brin actif mesure environ 12 millimètres, un quart de l'onde. À une dizaine de centimètres l'une de l'autre, elles ne reçoivent pas tout à fait le même mélange d'échos. Cette différence permettra de séparer deux flux envoyés en même temps sur le même canal.",
+    "cards": [
+     "antenna",
+     "mimo"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "w03",
+    "phase": "laptop",
+    "title": "Un câble plus fin qu'une mine de crayon traverse la charnière",
+    "tag": "≈ 45 cm · la moitié du signal perdue",
+    "body": "Chaque antenne a son câble coaxial, d'environ un millimètre de diamètre. Il longe l'écran, passe dans la charnière et rejoint la carte. Le signal voyage entre l'âme et la tresse de cuivre, à l'abri des parasites de la machine. Le trajet coûte cher : à 6 GHz, un câble si fin mange environ la moitié de la puissance en 45 centimètres. Il reste une quinzaine de nanowatts.",
+    "cards": [
+     "coax",
+     "antenna"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "w04",
+    "phase": "laptop",
+    "title": "Une carte grande comme un timbre",
+    "tag": "22 × 30 mm · slot M.2 clé E",
+    "body": "Les deux câbles se clipsent sur une carte de 22 millimètres sur 30, tenue par une vis dans un petit slot M.2. Le slot lui donne du 3,3 V, une voie PCI Express pour les données du Wi-Fi et une liaison USB pour le Bluetooth, qui partage la carte et les antennes. Sur d'autres portables, la même électronique est soudée directement sur la carte mère.",
+    "cards": [
+     "wifi-card",
+     "m2-slot"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "w05",
+    "phase": "card",
+    "title": "Deux pastilles et un couvercle",
+    "tag": "connecteurs de ≈ 2 mm",
+    "body": "Le signal entre par deux connecteurs ronds, larges d'environ deux millimètres, à peine plus qu'une tête d'épingle. Juste derrière, un couvercle de métal ferme toute l'électronique ; il est posé à côté ici. Il bloque dans les deux sens : le bruit du processeur et de la mémoire n'entre pas, et celui de la carte ne sort pas. À quinze nanowatts, le moindre parasite compterait.",
+    "cards": [
+     "antenna-connector",
+     "shield"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "w06",
+    "phase": "card",
+    "title": "Un filtre écarte les autres bandes",
+    "tag": "on garde ≈ 5,9 à 7,1 GHz",
+    "body": "L'antenne capte tout à la fois : téléphones, Bluetooth, Wi-Fi des voisins à 2,4 et 5 GHz. Certains de ces signaux sont des milliers de fois plus forts que le nôtre. Un filtre minuscule laisse passer la bande des 6 GHz et renvoie le reste. Il en coûte encore un peu du signal utile, mais sans lui l'amplificateur suivant serait ébloui.",
+    "cards": [
+     "band-filter"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "w07",
+    "phase": "card",
+    "title": "Écouter ou parler, jamais les deux",
+    "tag": "un module par antenne et par bande",
+    "body": "Derrière le filtre, un petit module contient un interrupteur. Il relie l'antenne soit à l'amplificateur de réception, soit à celui d'émission. Une carte Wi-Fi ordinaire ne fait pas les deux à la fois sur un canal : sa propre voix, des millions de fois plus forte, couvrirait tout. En ce moment, l'interrupteur est sur l'écoute. La bascule prend moins d'une microseconde.",
+    "cards": [
+     "front-end"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "w08",
+    "phase": "card",
+    "title": "Un quartz donne la mesure",
+    "tag": "≈ 40 MHz · ± 20 millionièmes au plus",
+    "body": "Dans ce petit boîtier métallique vibre une lame de quartz, environ 40 millions de fois par seconde. Toutes les fréquences de la carte en découlent. La norme tolère un écart de 20 millionièmes. Cela paraît peu ; à 6,185 GHz, cela fait pourtant 124 kilohertz, plus que l'espace entre deux porteuses du signal. Il faudra donc mesurer l'écart avec la box et le corriger.",
+    "cards": [
+     "crystal"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "w09",
+    "phase": "card",
+    "title": "Une seule puce fait presque tout le reste",
+    "tag": "≈ 1 à 2 W en réception",
+    "body": "La grande puce réunit une radio, un calculateur de signal et un petit processeur avec sa mémoire. Au démarrage, elle était vide : c'est le pilote du système qui lui a envoyé son programme. À côté, des régulateurs tirent du 3,3 V du slot les tensions plus basses dont elle a besoin. Nos deux signaux y entrent, chacun par ses propres pistes.",
+    "cards": [
+     "wifi-soc",
+     "wifi-firmware",
+     "card-power"
+    ],
+    "layers": [
+     "architecture",
+     "firmware",
+     "circuits"
+    ]
+   },
+   {
+    "id": "w10",
+    "phase": "radio",
+    "title": "Le premier amplificateur compte plus que tous les autres",
+    "tag": "× 28 en puissance · bruit ajouté ≈ 1,9 dB",
+    "body": "Voici le module d'entrée et la partie radio de la puce, ouverts. Le premier amplificateur multiplie la puissance par 28 environ. Il ajoute aussi son propre bruit, et les étages suivants amplifieront ce bruit avec le signal. Il doit donc être excellent dès le départ. Les petites spirales gravées dans le métal sont des bobines : elles l'accordent sur la bande des 6 GHz.",
+    "cards": [
+     "lna",
+     "front-end"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "w11",
+    "phase": "radio",
+    "title": "On fait descendre l'onde à zéro",
+    "tag": "6 185 MHz → de −80 à +80 MHz",
+    "body": "Aucun convertisseur courant ne suit confortablement une onde à 6 GHz sur une si petite puce. Le mélangeur la multiplie par une onde identique, fabriquée sur place : il ne reste que la différence, entre −80 et +80 MHz autour de zéro. On le fait deux fois, avec un quart de tour de décalage. Ces deux copies, I et Q, gardent à la fois la hauteur et l'angle de l'onde.",
+    "cards": [
+     "mixer",
+     "iq"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "w12",
+    "phase": "radio",
+    "title": "Fabriquer 6,185 GHz à partir de 40 MHz",
+    "tag": "40 MHz × 154,625",
+    "body": "L'onde locale vient d'un oscillateur dont on reconnaît la grande bobine. Laissé seul, il dériverait. Une boucle divise donc sa fréquence, la compare au quartz et corrige sa tension sans arrêt. Le rapport vaut 154,625 : il n'est pas entier, et le diviseur alterne entre des valeurs voisines pour l'obtenir en moyenne. L'instant de chaque crête doit être juste à 0,2 millionième de millionième de seconde près.",
+    "cards": [
+     "synthesizer"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "w13",
+    "phase": "radio",
+    "title": "Garder notre canal, à la bonne hauteur",
+    "tag": "réglé en moins de 8 µs",
+    "body": "Un filtre coupe au-dessus de 80 MHz : les canaux voisins disparaissent. Un amplificateur réglable amène ensuite le signal à la taille attendue par le convertisseur. Trop faible, il se perdrait dans l'arrondi ; trop fort, il serait écrêté. La puce choisit ce réglage pendant les huit premières microsecondes de l'émission, avant l'arrivée des données, puis n'y touche plus.",
+    "cards": [
+     "channel-filter",
+     "gain-control"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "w14",
+    "phase": "radio",
+    "title": "L'onde devient une suite de nombres",
+    "tag": "4 convertisseurs · ≈ 15 Gbit/s",
+    "body": "Quatre convertisseurs travaillent ensemble : I et Q, pour chacune des deux antennes. Supposons 320 millions de mesures par seconde, de 12 bits chacune : il en sort 15 gigabits par seconde, plus de six fois le débit utile. La radio s'arrête ici. Tout ce qui suit est du calcul, dans la même puce, sur ces nombres.",
+    "cards": [
+     "adc",
+     "iq"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   },
+   {
+    "id": "w15",
+    "phase": "radio",
+    "title": "À côté, la chaîne d'émission attend",
+    "tag": "≈ 50 mW par antenne à la sortie",
+    "body": "Le chemin inverse est gravé juste à côté : convertisseur, filtre, mélangeur, puis l'amplificateur de puissance, dont les gros transistors en peigne occupent une bonne part du module d'entrée. Pendant l'écoute, il est éteint pour ne pas gêner. Il servira dans quelques centaines de microsecondes, pour la réponse. C'est lui qui fait chauffer la carte quand on envoie un fichier.",
+    "cards": [
+     "transmit-chain",
+     "power-amplifier"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "w16",
+    "phase": "baseband",
+    "title": "Des motifs connus, pour se caler",
+    "tag": "≈ 50 µs avant les données",
+    "body": "Le début de l'émission ne transporte aucune donnée du fichier. La box répète d'abord un court motif, puis d'autres que la puce connaît d'avance. En le reconnaissant, elle sait qu'une émission commence, trouve à quel instant couper et mesure l'écart entre les deux quartz. Une courte étiquette annonce ensuite la largeur du canal, la modulation et le nombre de flux.",
+    "cards": [
+     "preamble"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   },
+   {
+    "id": "w17",
+    "phase": "baseband",
+    "title": "2 048 notes jouées en même temps",
+    "tag": "1 symbole = 12,8 + 0,8 µs",
+    "body": "Le signal est un accord : des porteuses régulièrement espacées de 78 kHz, qui sonnent ensemble pendant 13,6 microsecondes. La puce jette d'abord les 0,8 premières, brouillées par les échos des murs. Sur le reste, une transformée de Fourier sépare 2 048 notes. 1 960 portent des données et 32 servent de repères ; les autres restent muettes. Toutes sont lues en parallèle, pour chaque antenne.",
+    "cards": [
+     "guard-interval",
+     "fft",
+     "ofdm"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   },
+   {
+    "id": "w18",
+    "phase": "baseband",
+    "title": "Défaire ce que la pièce a fait à l'onde",
+    "tag": "1 petite matrice 2 × 2 par porteuse",
+    "body": "Les murs et les meubles ont affaibli certaines notes, renforcé d'autres, et mélangé les deux flux dans les deux antennes. Grâce aux motifs connus du début, la puce sait comment chaque note a été déformée. Elle applique la correction inverse : deux équations à deux inconnues, résolues pour chacune des 1 960 porteuses de données. Les deux flux ressortent séparés et remis à niveau.",
+    "cards": [
+     "channel-estimation",
+     "equalizer",
+     "mimo"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   },
+   {
+    "id": "w19",
+    "phase": "baseband",
+    "title": "Chaque note désigne un point sur une grille",
+    "tag": "1 024 points = 10 bits",
+    "body": "La hauteur et l'angle d'une note donnent un point sur une grille de 32 sur 32. Il y a 1 024 cases possibles, donc 10 bits par point. Le bruit fait tomber le point un peu à côté. La puce ne tranche pas tout de suite : pour chaque bit, elle note aussi à quel point elle en est sûre. Près d'un bord de case, elle hésite.",
+    "cards": [
+     "constellation"
+    ],
+    "layers": [
+     "logic"
+    ]
+   },
+   {
+    "id": "w20",
+    "phase": "baseband",
+    "title": "Les bits se corrigent entre eux",
+    "tag": "1 620 bits utiles pour 1 944 envoyés",
+    "body": "La box a ajouté 324 bits de contrôle à chaque groupe de 1 620. Chacun résume un petit nombre de bits choisis d'avance. Le décodeur vérifie toutes ces sommes à la fois ; quand l'une est fausse, les bits les moins sûrs changent d'avis, et on recommence quelques fois. Notre trame occupe environ huit de ces groupes. En sortie, il ne reste que des 0 et des 1.",
+    "cards": [
+     "ldpc"
+    ],
+    "layers": [
+     "logic"
+    ]
+   },
+   {
+    "id": "w21",
+    "phase": "memory",
+    "title": "Soixante-quatre trames dans la même émission",
+    "tag": "notre trame : 1 560 octets ≈ 5,2 µs",
+    "body": "La box n'envoie pas une trame à la fois : elle en a collé 64, séparées par de petites étiquettes. L'ensemble dure environ 390 microsecondes ; la nôtre, la vingtième, à peine plus de cinq. Un bloc de la puce les découpe, vérifie que l'adresse est la nôtre et recalcule une somme de contrôle pour chacune. La dix-huitième est abîmée. La nôtre est intacte.",
+    "cards": [
+     "mac-block",
+     "aggregation",
+     "wifi-frame"
+    ],
+    "layers": [
+     "logic",
+     "architecture"
+    ]
+   },
+   {
+    "id": "w22",
+    "phase": "memory",
+    "title": "Le contenu est déchiffré au passage",
+    "tag": "95 blocs de 16 octets",
+    "body": "Tout le monde dans la pièce peut capter cette onde, mais le contenu est chiffré avec une clé que seuls la box et ce portable connaissent. Un circuit AES déchiffre la trame par blocs de 16 octets, à la vitesse où elle arrive. Il vérifie en même temps un sceau de quelques octets : un contenu modifié en route serait refusé. Le processeur n'a rien à faire.",
+    "cards": [
+     "decryption"
+    ],
+    "layers": [
+     "security",
+     "logic"
+    ]
+   },
+   {
+    "id": "w23",
+    "phase": "memory",
+    "title": "La trame entre en mémoire, et attend son tour",
+    "tag": "≈ 3 µs sur une voie PCI Express 2.0",
+    "body": "Comme une carte réseau à câble, la puce écrit elle-même la trame dans la RAM, à une adresse prise dans un anneau préparé par le pilote. Il reste un trou : la dix-huitième manque. Les suivantes sont donc gardées de côté jusqu'à ce que la box la renvoie, souvent moins d'une milliseconde plus tard. Selon les puces, ce rangement se fait dans la carte ou dans le pilote.",
+    "cards": [
+     "dma-engine",
+     "rx-ring",
+     "reorder-buffer"
+    ],
+    "layers": [
+     "memory",
+     "architecture"
+    ]
+   },
+   {
+    "id": "w24",
+    "phase": "memory",
+    "title": "Le processeur apprend enfin qu'il y a du courrier",
+    "tag": "1 interruption pour des dizaines de trames",
+    "body": "La carte prévient un cœur du processeur par une interruption, une fois pour tout un groupe de trames. Le pilote vide l'anneau, remplace l'en-tête Wi-Fi par un en-tête Ethernet ordinaire et passe le paquet au système. À partir d'ici, plus rien ne distingue ce paquet de celui d'un câble : même pile réseau, même socket, même programme au bout.",
+    "cards": [
+     "interrupt",
+     "driver"
+    ],
+    "layers": [
+     "os",
+     "architecture"
+    ]
+   },
+   {
+    "id": "w25",
+    "phase": "memory",
+    "title": "La réponse était déjà partie",
+    "tag": "16 µs de silence, puis 32 octets",
+    "body": "La carte n'a pas attendu le processeur. Seize microsecondes après la dernière note, elle bascule son interrupteur et émet 32 octets, dont une grille de 64 bits : un par trame, tous à 1 sauf le dix-huitième. Le signal refait le chemin à l'envers, jusqu'aux antennes, avec environ 50 milliwatts. Sans cette réponse, la box supposerait que tout est perdu et recommencerait.",
+    "cards": [
+     "block-ack",
+     "medium-access",
+     "antenna-connector"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   }
+  ],
+  "takeaways": [
+   "L'onde qui arrive est des millions de fois plus faible que celle qui est partie. Une bonne moitié de la carte sert à la capter sans la noyer dans le bruit.",
+   "Le débit vient de trois multiplications : 1 960 porteuses, 10 bits par porteuse, 2 flux. Un sixième des bits sert ensuite à corriger les erreurs.",
+   "La pièce déforme le signal. La puce la mesure au début de chaque émission, puis calcule la correction inverse, porteuse par porteuse.",
+   "Une carte Wi-Fi parle ou écoute, elle ne fait pas les deux sur un même canal. L'air est partagé avec tous les appareils voisins, et la moindre réponse prend du temps à tout le monde.",
+   "Une fois la trame en RAM, le Wi-Fi ressemble au réseau filaire : un anneau, une interruption, puis la même pile réseau."
+  ]
+ }
+}

@@ -95,7 +95,7 @@ export interface DocWords {
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
-  page: 'hardware' | 'architecture' | 'testing' | 'system-architecture' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard'
+  page: 'hardware' | 'architecture' | 'testing' | 'system-architecture' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard' | 'hardware/display' | 'hardware/psu' | 'hardware/wifi' | 'hardware/keyboard' | 'hardware/npu'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string
   families: Family[]

@@ -1,0 +1,2861 @@
+{
+ "cards": [
+  {
+   "id": "monitor",
+   "family": "monitor",
+   "name": "Monitor",
+   "line": "The whole device on the desk: a panel, its light, a circuit board, a shell and a stand.",
+   "what": [
+    "A monitor is a flat stack. From front to back: a thin frame, the glass panel, the films and the light plate, a metal sheet that holds everything, the circuit board screwed onto it, then the plastic shell. The panel and its light come from their maker as one closed block, the LCD module. The monitor brand adds the electronics, the shell, the stand and the settings.",
+    "This is why monitors from different brands can look so alike: they often use the same module, bought from a small number of makers. What sets them apart comes from the board and its software: colour settings, overdrive tuning, refresh range, available sockets.",
+    "Power comes either from an external brick giving about 19 or 20 V, or from a built-in board connected to the mains. A 27-inch monitor draws around thirty watts in normal use, a large share of it for the light."
+   ],
+   "focus": "It is what receives our pixel as three numbers and gives it back as light, a few milliseconds later.",
+   "avoid": "Two units of the same model can differ: light leaking at the edges, slightly uneven tint, a stuck pixel. The advertised top refresh rate assumes the right socket, the right cable and the right setting in the operating system.",
+   "inside": [
+    "LCD module: panel, films and light",
+    "Metal support sheet",
+    "Main board and its sockets",
+    "Power supply, built in or external",
+    "Shell, menu buttons or joystick",
+    "Stand and 100 × 100 mm VESA mount"
+   ],
+   "numbers": [
+    {
+     "k": "Power, 27 inches in normal use",
+     "v": "≈ 20 to 40 W"
+    },
+    {
+     "k": "Weight without the stand",
+     "v": "≈ 4 to 5 kg"
+    },
+    {
+     "k": "White brightness",
+     "v": "≈ 300 to 400 cd/m²"
+    },
+    {
+     "k": "Standby",
+     "v": "< 0.5 W"
+    }
+   ],
+   "links": [
+    "main-board",
+    "lcd-panel",
+    "led-bar",
+    "dp-cable",
+    "oled"
+   ],
+   "xref": [
+    "hardware:display",
+    "hardware/gpu:display-outputs"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "LG 27GP850-B: IPS, 2,560 × 1,440",
+    "AOC Q27G4X: IPS, 2,560 × 1,440, 180 Hz",
+    "Dell G2724D: IPS, 2,560 × 1,440, 165 Hz",
+    "Gigabyte M27Q: IPS, 2,560 × 1,440"
+   ],
+   "myth": "\"The monitor brand makes the panel\" → usually not. LG Display, AUO, BOE, Innolux or Samsung Display make the panels; the brands assemble and tune.",
+   "further": [
+    "RTINGS, monitor test methods",
+    "\"LM270QQ2\" module datasheet, LG Display"
+   ]
+  },
+  {
+   "id": "main-board",
+   "family": "monitor",
+   "name": "Main board",
+   "line": "The monitor's circuit board: it carries the sockets, the chip that processes the image and the voltage converters.",
+   "what": [
+    "This board is small, around fifteen centimetres long, screwed to the metal sheet behind the panel. One edge carries the DisplayPort and HDMI sockets, USB and the power inlet. From there, four pairs of very short traces run to the largest chip, the scaler. Next to it sit its memory and a small flash chip that keeps its program and the user's settings.",
+    "Another area deals with energy: coils, capacitors and transistors lower the input voltage for the chips and raise it for the LEDs. Three cables leave the board: one to the panel electronics, flat and wide, one to the LED strip, one to the menu buttons or joystick.",
+    "Depending on the model, the timing controller is on this board or, more often, on the strip of circuit board attached to the edge of the panel. Some monitors also move the power supply to a second board."
+   ],
+   "focus": "Our pixel comes in through the DisplayPort socket and goes out through the panel cable, a few centimetres away, less than one image later.",
+   "avoid": "Monitor failures often start here: a worn capacitor, a faulty LED converter. The image is still there, but without light you can only see it by shining a lamp at the panel from the side.",
+   "inside": [
+    "DisplayPort, HDMI and USB sockets",
+    "Scaler and its memory",
+    "Flash holding the program and settings",
+    "Voltage converters",
+    "LED driver",
+    "Connectors to the panel, the LEDs and the buttons"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 10 to 20 cm long"
+    },
+    {
+     "k": "Input voltage",
+     "v": "≈ 12 to 20 V"
+    },
+    {
+     "k": "Voltages made",
+     "v": "≈ 1 V for the chips, up to ≈ 60 V for the LEDs"
+    }
+   ],
+   "links": [
+    "scaler",
+    "dp-cable",
+    "panel-bias",
+    "backlight-driver",
+    "timing-controller"
+   ],
+   "xref": [
+    "hardware/motherboard:pcb-layers",
+    "hardware/motherboard:trace"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Boards with a MediaTek or Realtek scaler in gaming monitors",
+    "Generic driver boards, sold to reuse a laptop panel",
+    "NVIDIA's G-SYNC module: a board with an FPGA, in monitors from 2013 to 2024"
+   ],
+   "further": [
+    "iFixit, monitor teardowns",
+    "NVIDIA and MediaTek, announcement of G-SYNC inside scalers (2024)"
+   ]
+  },
+  {
+   "id": "lcd-panel",
+   "family": "monitor",
+   "name": "LCD panel",
+   "line": "The two sheets of glass that form the image: millions of microscopic shutters that let more or less light through.",
+   "what": [
+    "A panel is two sheets of glass about half a millimetre thick, sealed around the edge, with a few microns of liquid crystal in between. The rear glass carries the wires, the transistors and the electrodes. The front one carries the colour filters. A polarising film is stuck to each outer face.",
+    "Ours has 2,560 by 1,440 pixels. Each pixel is divided into three sub-pixels, which makes 7,680 columns, 1,440 rows and 11,059,200 shutters, each with its own transistor. With pixels of 0.233 mm, the density is 109 pixels per inch, a common compromise for a screen viewed from about sixty centimetres.",
+    "Panels are not made one at a time: very large sheets of glass, several square metres each, are processed and then cut. A so-called generation 8.5 plant starts from 2.2 × 2.5 m sheets, each giving about twenty 27-inch panels."
+   ],
+   "focus": "Our pixel has a fixed address here: column 1,760, row 540, which is 41 cm from the left edge and 12.6 cm from the top.",
+   "avoid": "Every defect is permanent: a failed transistor gives a pixel that is always black or always lit. The glass is thin and breaks under pressure at one point. Pressing on the panel also changes the thickness of the liquid, hence the passing blotches.",
+   "inside": [
+    "Rear glass with transistors and electrodes",
+    "Liquid crystal",
+    "Front glass with colour filters",
+    "Two crossed polarisers",
+    "Glue seal around the edge",
+    "Ribbons with chips at the edge"
+   ],
+   "numbers": [
+    {
+     "k": "Active area, 27 inches at 16:9",
+     "v": "≈ 597 × 336 mm"
+    },
+    {
+     "k": "Pixels",
+     "v": "3,686,400, or 11,059,200 sub-pixels"
+    },
+    {
+     "k": "Size of a pixel",
+     "v": "0.233 mm (109 per inch)"
+    },
+    {
+     "k": "Thickness of both glasses",
+     "v": "≈ 1 mm"
+    }
+   ],
+   "links": [
+    "tft-glass",
+    "liquid-crystal",
+    "sub-pixel",
+    "chip-on-film",
+    "lcd-modes",
+    "monitor"
+   ],
+   "xref": [
+    "hardware:display"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "LG Display: IPS and its Nano IPS variant",
+    "AUO: AHVA, a variant of IPS",
+    "BOE: ADS, another variant",
+    "Samsung Display and TCL CSOT: VA and IPS panels"
+   ],
+   "myth": "\"The more pixels, the better the picture\" → beyond a certain density the eye no longer separates pixels. At 60 cm, the limit is around 150 pixels per inch for normal sight.",
+   "further": [
+    "\"LM270WQ1\" datasheet, LG Display",
+    "Ernst Lueder, \"Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "led-bar",
+   "family": "backlight",
+   "name": "LED strip",
+   "line": "A row of small white diodes at the edge of the panel, which supplies all of the monitor's light.",
+   "what": [
+    "The light source is a narrow circuit strip along one edge, carrying a few dozen LEDs a few millimetres long. Each one shines into the side of the plate next to it. The strip is glued to a metal profile, because LEDs lose a good part of their energy as heat and age faster when they run hot.",
+    "A white LED does not emit white by itself. The chip, made of gallium nitride, produces blue at around 450 nm. A resin loaded with luminescent powders, laid on top, absorbs part of it and gives it back as green and red. The mix looks white. How narrow the green and red peaks are decides which colours the monitor can show.",
+    "The LEDs are wired in series, in chains of ten or twenty, so that the same current runs through all of them. One 27-inch LG panel with a public datasheet lines up 76, in four chains of 19."
+   ],
+   "focus": "A small part of the red we will see in our pixel starts here, as converted blue. The strip knows nothing about the image: it lights a black pixel as much as a white one.",
+   "avoid": "Brightness falls over the years: makers quote 30,000 hours or more before half is lost. If one LED in a chain fails, the whole chain may go out and leave a dark area.",
+   "inside": [
+    "Blue gallium nitride chips",
+    "Resin with green and red phosphors",
+    "Circuit board strip",
+    "Metal profile that carries heat away",
+    "Connector to the driver"
+   ],
+   "numbers": [
+    {
+     "k": "Number of LEDs, edge lighting",
+     "v": "≈ 50 to 80 for 27 inches"
+    },
+    {
+     "k": "Voltage of a white LED",
+     "v": "≈ 3 V"
+    },
+    {
+     "k": "Total power",
+     "v": "≈ 15 to 35 W at most"
+    },
+    {
+     "k": "Time to half brightness",
+     "v": "≥ 30,000 h"
+    }
+   ],
+   "links": [
+    "light-guide",
+    "backlight-driver",
+    "colour-gamut",
+    "local-dimming",
+    "light-budget"
+   ],
+   "xref": [
+    "hardware/nic:laser"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "LG LM270QQ2 module: 76 LEDs, 58 V per chain, ≈ 34 W for 540 cd/m²",
+    "Fluoride red phosphor, in wide-colour monitors",
+    "Fluorescent tubes: the light source of monitors until about 2010"
+   ],
+   "myth": "\"An LED monitor is different from an LCD monitor\" → it is an LCD lit by LEDs. Only the backlight has changed.",
+   "further": [
+    "\"LM270QQ2\" datasheet, LG Display",
+    "Royal Swedish Academy of Sciences, 2014 Nobel Prize in Physics, the blue LED"
+   ]
+  },
+  {
+   "id": "light-guide",
+   "family": "backlight",
+   "name": "Light guide and reflector",
+   "line": "A clear plate that turns a line of LEDs into a large surface glowing evenly all over.",
+   "what": [
+    "The guide is a plate of acrylic or glass a few millimetres thick, as large as the screen. Light enters through its side. When a ray strikes a face at a shallow angle, it is sent back inside entirely, as in an optical fibre. With nothing else, it would cross the plate from one end to the other without ever leaving.",
+    "To get it out, thousands of small dots are printed or etched on the back. A ray that hits one is deflected and can escape. Near the LEDs, where light is plentiful, the dots are small and sparse; at the far end they are larger and packed together. The pattern is computed for each model.",
+    "Behind the plate, a white or multilayer sheet sends forward whatever escapes on the wrong side. It is also used a second time: any light refused by the films above comes back here and sets off again."
+   ],
+   "focus": "It brings to the underside of our pixel, some twenty centimetres from the LEDs, about as much light as anywhere else.",
+   "avoid": "Evenness is never perfect: corners and the LED edge can look brighter on a black image. And the plate lights the whole screen at once, which makes it impossible to turn off a small area.",
+   "inside": [
+    "Acrylic or glass plate",
+    "Polished edge facing the LEDs",
+    "Dot pattern on the back",
+    "Reflective sheet",
+    "Spacers that let the plate expand"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness of the guide",
+     "v": "≈ 2 to 4 mm"
+    },
+    {
+     "k": "Angle of total reflection in acrylic",
+     "v": "≈ 42°"
+    },
+    {
+     "k": "Share sent back by the reflector",
+     "v": "≈ 95 to 98%"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "optical-films",
+    "light-budget",
+    "local-dimming"
+   ],
+   "xref": [
+    "hardware/nic:fiber"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "3M ESR: multilayer reflective film",
+    "Corning Iris Glass: a glass light guide",
+    "Laptops: the same principle, with a guide under a millimetre thick"
+   ],
+   "further": [
+    "Karl Käläntär, work on light guides, Society for Information Display",
+    "Eugene Hecht, \"Optics\", chapter on total internal reflection"
+   ]
+  },
+  {
+   "id": "optical-films",
+   "family": "backlight",
+   "name": "Diffuser and prism films",
+   "line": "Plastic sheets that mix the light, then straighten it towards the person sitting in front.",
+   "what": [
+    "Between the light plate and the panel lie several thin sheets, stacked without glue. The first is a diffuser: tiny beads or bumps deflect light at random. The dots of the guide vanish and the surface becomes plain white.",
+    "But that light goes in every direction, including the ceiling. The next film is covered in parallel prisms a few tens of microns wide, with a 90° peak. A slanted ray is straightened towards the front. A ray already going straight is sent back down instead: it bounces, changes angle and tries again. Two films crossed at right angles tighten the light in both directions.",
+    "The result is better-aimed light, in the same amount. The screen looks brighter from the front for the same energy."
+   ],
+   "focus": "Without these sheets, our pixel would be seen against a blotchy, dimmer background. Thanks to them, light reaches it roughly perpendicular to the panel.",
+   "avoid": "What is gained from the front is lost from the side: brightness falls as you move away. Prisms that are too regular behind a grid of pixels can also create bands, a moiré, which makers avoid by tilting the pattern slightly.",
+   "inside": [
+    "Bead or relief diffuser",
+    "Horizontal prism film",
+    "Vertical prism film",
+    "Sometimes a second, protective diffuser",
+    "Tabs that hold the sheets in place"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness of a film",
+     "v": "≈ 0.1 to 0.3 mm"
+    },
+    {
+     "k": "Distance between two prisms",
+     "v": "≈ 24 to 50 µm"
+    },
+    {
+     "k": "On-axis gain of a prism film",
+     "v": "≈ × 1.5"
+    }
+   ],
+   "links": [
+    "light-guide",
+    "reflective-polarizer",
+    "light-budget",
+    "lcd-panel"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "3M BEF, the best-known prism film",
+    "Composite films: prisms and diffuser bonded into one sheet",
+    "Quantum dot sheet, added here in some wide-colour monitors"
+   ],
+   "further": [
+    "3M, \"Vikuiti\" display film documentation",
+    "Jiun-Haw Lee et al., \"Introduction to Flat Panel Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "reflective-polarizer",
+   "family": "backlight",
+   "name": "Reflective polariser",
+   "line": "A film that sends back the light the panel would have absorbed, to give it a second chance.",
+   "what": [
+    "The panel's polariser accepts only waves that vibrate in one direction. Ordinary light vibrates in all of them, so half would be absorbed and turned into heat. The reflective polariser sits just before it and does the same sorting without absorbing: it transmits the right direction and reflects the other.",
+    "It is a stack of several hundred plastic layers, of two kinds, stretched together. After stretching, the two plastics have the same optical index in one direction and different indices in the other. In the first, light sees no boundary and goes through. In the second, every interface sends a little back, and all those reflections add up.",
+    "The refused light goes back down, crosses the films, bounces off the reflector and loses its direction of vibration along the way. When it comes back up, part of it has the right one. The cycle repeats several times."
+   ],
+   "focus": "Part of the light going through our pixel has already been refused once or twice before turning up the right way round.",
+   "avoid": "The film adds cost and one more sheet. Entry-level monitors do without it and make up for it with more LEDs, and so more power.",
+   "inside": [
+    "Hundreds of alternating layers",
+    "Two plastics, one strongly birefringent",
+    "Pass direction aligned with the rear polariser",
+    "Matt surface against internal reflections"
+   ],
+   "numbers": [
+    {
+     "k": "Gain in light",
+     "v": "≈ + 30 to + 50%, depending on the rest of the backlight"
+    },
+    {
+     "k": "Thickness",
+     "v": "≈ 0.1 to 0.4 mm"
+    },
+    {
+     "k": "Without it, share absorbed by the first polariser",
+     "v": "≈ 55%"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "optical-films",
+    "light-guide",
+    "polarization",
+    "light-budget"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "3M DBEF, the original product",
+    "Competing films from Korean and Chinese makers",
+    "Laptops: very common, to gain battery life"
+   ],
+   "further": [
+    "Michael F. Weber et al., \"Giant Birefringent Optics in Multilayer Polymer Mirrors\", Science, 2000",
+    "3M, DBEF film documentation"
+   ]
+  },
+  {
+   "id": "backlight-driver",
+   "family": "backlight",
+   "name": "LED driver",
+   "line": "The circuit that raises the voltage to light LEDs wired in series, and that sets the brightness.",
+   "what": [
+    "Around twenty LEDs in series need close to 60 V, while the board only receives 12 to 20. A boost converter takes care of it: a transistor charges a coil, then cuts off; the coil pushes its current into a capacitor at a higher voltage. This repeats hundreds of thousands of times per second.",
+    "The light of an LED depends on current, not voltage. So the driver measures the current in each chain and holds it constant, within a few per cent between chains. It sets the output voltage just high enough for the most demanding chain, so as not to waste any.",
+    "There are two ways to lower the brightness. The current can be reduced, which gives steady light. Or the LEDs can be switched off and on very fast, changing the share of time they are lit: this is PWM. Some monitors combine both, keeping the current steady except at the lowest settings."
+   ],
+   "focus": "It sets how much light is available under our pixel. The monitor's brightness setting acts here, not on the number 188.",
+   "avoid": "Slow PWM, at a few hundred hertz, can tire sensitive people and create trails made of several copies. This is what monitors sold as flicker-free promise to avoid.",
+   "inside": [
+    "Boost coil and transistor",
+    "Output capacitors",
+    "One current regulator per chain",
+    "Control input from the scaler",
+    "Protection against an open or shorted LED"
+   ],
+   "numbers": [
+    {
+     "k": "Output voltage",
+     "v": "≈ 30 to 60 V"
+    },
+    {
+     "k": "Current per chain",
+     "v": "≈ 50 to 150 mA"
+    },
+    {
+     "k": "Efficiency",
+     "v": "≈ 90%"
+    },
+    {
+     "k": "Fast PWM, when used",
+     "v": "≈ 10 to 25 kHz"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "panel-bias",
+    "main-board",
+    "local-dimming"
+   ],
+   "xref": [
+    "hardware/motherboard:inductor",
+    "hardware/motherboard:vrm"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Texas Instruments TPS61199: eight chains, for monitors",
+    "LG LM270QQ2 module: 4 chains at 58 V and 145 mA",
+    "Strobed-light mode of gaming monitors, in step with the image"
+   ],
+   "further": [
+    "Texas Instruments, TPS61199 datasheet",
+    "IEEE 1789-2015, recommendations on LED flicker"
+   ]
+  },
+  {
+   "id": "local-dimming",
+   "family": "backlight",
+   "name": "Local dimming",
+   "line": "A backlight divided into hundreds of zones, dimmed one by one behind the black parts of the image.",
+   "what": [
+    "An LCD leaks: even closed, a sub-pixel lets through about a thousandth of the light. The answer is to put less light behind whatever should be black. Instead of a strip at the edge, LEDs are spread under the whole panel and driven in groups. When the LEDs are very small and numerous, they are called mini-LEDs.",
+    "For each image, the scaler or a dedicated chip works out the brightness needed in each zone, then corrects the pixels inside it: if the light drops by half, the shutters must open twice as much. A small bright object on a black background forces its whole zone to light up.",
+    "The number of zones remains tiny next to the number of pixels. With 1,152 zones on our panel, each would cover 3,200 pixels."
+   ],
+   "focus": "Our monitor has none: its light is the same everywhere. With zones, the one behind our pixel would stay lit because of the bright face, and the dark scenery around it would gain deeper blacks.",
+   "avoid": "A halo appears around bright objects on black, since the zone is larger than the object. The computation sometimes adds delay, and the light reacts faster or slower than the liquid crystal. For office work, many people turn it off.",
+   "inside": [
+    "Bed of LEDs under the whole panel",
+    "Zones driven separately",
+    "Light computed per zone",
+    "Pixels corrected to match",
+    "Thicker films, to blend the zones"
+   ],
+   "numbers": [
+    {
+     "k": "Zones, 27-inch mini-LED monitors",
+     "v": "≈ 300 to 2,300"
+    },
+    {
+     "k": "Contrast of an IPS without zones",
+     "v": "≈ 800 to 1,500:1"
+    },
+    {
+     "k": "Peak brightness, mini-LED",
+     "v": "≈ 1,000 cd/m² and more"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "light-guide",
+    "backlight-driver",
+    "lcd-modes",
+    "oled"
+   ],
+   "layers": [
+    "devices",
+    "architecture"
+   ],
+   "examples": [
+    "AOC Q27G3XMN: 336 zones, VA panel",
+    "Apple Pro Display XDR: 576 zones, 32 inches",
+    "Mini-LED televisions: hundreds to several thousand zones"
+   ],
+   "myth": "\"A mini-LED monitor has pixels that light up one by one\" → no, it is still an LCD. The light zones are what is small, each behind thousands of pixels.",
+   "further": [
+    "VESA, \"DisplayHDR\" certification programme",
+    "RTINGS, blooming and local dimming tests"
+   ]
+  },
+  {
+   "id": "dp-cable",
+   "family": "link",
+   "name": "DisplayPort cable and socket",
+   "line": "The copper cable linking the graphics card to the monitor, and the latched socket it plugs into.",
+   "what": [
+    "A DisplayPort connector has twenty contacts in two rows, and two small hooks that hold it in place. Inside the cable, four pairs of wires carry the image, a fifth handles the slow conversation, and one wire signals that the monitor is there. Each fast pair is twisted or wrapped with its own shield, so that neighbours do not disturb each other.",
+    "The two wires of a pair carry the same signal, one the inverse of the other. The receiver only looks at the difference: interference hitting both cancels out. At 8.1 billion bits per second, copper mostly absorbs the fastest changes. So the transmitter boosts them at the start, and the receiver lifts them again at the end.",
+    "The same signal can also travel through a USB-C socket, which then lends some of its wires to the image."
+   ],
+   "focus": "Our pixel goes by in under 4 nanoseconds, and takes about ten nanoseconds to cover the two metres.",
+   "avoid": "A cable that is too long or badly made gives black screens lasting a second, sparkling dots or a reduced speed. Beyond two or three metres at full speed, an active or optical cable is needed.",
+   "inside": [
+    "Four fast pairs, shielded",
+    "One slow pair for the conversation",
+    "Plug detection wire",
+    "Ground contacts between the pairs",
+    "Retaining hooks"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts",
+     "v": "20"
+    },
+    {
+     "k": "Usual length of a passive cable",
+     "v": "≈ 1 to 3 m"
+    },
+    {
+     "k": "Signal travel time in the cable",
+     "v": "≈ 5 ns per metre"
+    },
+    {
+     "k": "Impedance of a pair",
+     "v": "≈ 100 Ω"
+    }
+   ],
+   "links": [
+    "main-link",
+    "aux-channel",
+    "main-board",
+    "scaler"
+   ],
+   "xref": [
+    "hardware:copper-cable",
+    "hardware/gpu:display-outputs",
+    "hardware/motherboard:differential-pair"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "DP8K certified cable: for 8.1 Gbit/s per lane",
+    "DP40 and DP80 cables: for DisplayPort 2.1",
+    "USB-C in DisplayPort mode: one cable for image, USB and charging",
+    "HDMI 2.1: also four pairs, with another connector"
+   ],
+   "myth": "\"A more expensive cable gives better colours\" → the signal is digital: either the numbers arrive intact, or the image visibly degrades or disappears.",
+   "further": [
+    "VESA, \"DisplayPort Standard\", version 1.4",
+    "VESA, certification programme for DP8K, DP40 and DP80 cables"
+   ]
+  },
+  {
+   "id": "main-link",
+   "family": "link",
+   "name": "DisplayPort lanes",
+   "line": "Four parallel streams of bits that share the pixels of the image.",
+   "what": [
+    "The transmitter deals out the pixels in turn: pixel 0 goes to lane 0, pixel 1 to lane 1, and pixel 4 comes back to lane 0. Each lane sends its bytes one after another: red, green, blue. Because the link runs faster than the image, pixels are grouped into small regular packets and the rest is filled with empty bytes.",
+    "In DisplayPort 1.4, each byte becomes 10 bits on the wire. This encoding guarantees enough transitions for the receiver to recover the rhythm: no wire carries a clock. It costs a fifth of the throughput. DisplayPort 2.1 replaces it with a far thriftier 128-in-132-bit encoding.",
+    "Between two rows and between two images there are idle periods. They are used for markers, the dimensions of the image, and sound. Variable refresh consists in stretching the one between two images."
+   ],
+   "focus": "1,760 is divisible by 4, so our pixel takes lane 0. Its 24 bits become 30 there, and go past in 3.7 nanoseconds.",
+   "avoid": "There is no correction or resend for a damaged pixel in uncompressed DisplayPort 1.4: it shows wrong for one image. Beyond the available throughput, the image must be compressed with DSC or the refresh rate lowered.",
+   "inside": [
+    "Pixels dealt over 1, 2 or 4 lanes",
+    "Grouping into small packets",
+    "Scrambling and 8-in-10-bit encoding",
+    "Transmitters with adjustable strength",
+    "Start-of-row and start-of-image markers"
+   ],
+   "numbers": [
+    {
+     "k": "DisplayPort 1.4, four lanes",
+     "v": "32.4 Gbit/s raw, 25.9 usable"
+    },
+    {
+     "k": "DisplayPort 2.1 at its fastest",
+     "v": "80 Gbit/s raw, ≈ 77 usable"
+    },
+    {
+     "k": "Our image at 120 Hz, 24 bits",
+     "v": "≈ 10.6 Gbit/s without the idle periods"
+    },
+    {
+     "k": "The same at 10 bits per colour",
+     "v": "≈ 13.3 Gbit/s"
+    }
+   ],
+   "links": [
+    "dp-cable",
+    "scaler",
+    "aux-channel",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/motherboard:serdes",
+    "hardware/nic:line-coding",
+    "hardware/nic:clock-recovery",
+    "hardware/gpu:display-engine"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "HBR2, 5.4 Gbit/s per lane: DisplayPort 1.2",
+    "HBR3, 8.1 Gbit/s per lane: DisplayPort 1.3 and 1.4",
+    "UHBR20, 20 Gbit/s per lane: DisplayPort 2.x"
+   ],
+   "further": [
+    "VESA, \"DisplayPort Standard\", version 1.4",
+    "Intel, \"DisplayPort IP User Guide\"",
+    "TI Precision Labs, \"Understanding DP Link Training\""
+   ]
+  },
+  {
+   "id": "aux-channel",
+   "family": "link",
+   "name": "Auxiliary channel",
+   "line": "A slow, two-way pair of wires through which the graphics card and the monitor come to an agreement.",
+   "what": [
+    "The four fast lanes only go one way, from the card to the monitor. To talk, another path is needed: the auxiliary channel, a single pair where each side speaks in turn at about one million bits per second. The card asks all the questions and the monitor answers. A separate wire, the detection signal, lets the monitor announce itself or call for attention.",
+    "The conversation starts when the cable is plugged in. The card reads the monitor's sheet and its capabilities: how many lanes, at what speed. Then comes training. It sends known patterns on the fast lanes; the monitor says whether it receives them well, and asks for more strength or more emphasis in the signal. If one speed fails, they move to the next.",
+    "Once the image is running, the channel stays open. It carries settings, error counters and the copy authorisation for protected films."
+   ],
+   "focus": "Everything was settled before our pixel left: this is where the two devices chose four lanes at 8.1 Gbit/s.",
+   "avoid": "When a monitor stays black after sleep, this conversation is often to blame: a missed detection, a training that fails. Unplugging and plugging back in restarts it from the beginning.",
+   "inside": [
+    "Two-way pair, one side at a time",
+    "Plug detection signal",
+    "Capability and status registers in the monitor",
+    "Training patterns",
+    "Carries requests to the monitor's sheet"
+   ],
+   "numbers": [
+    {
+     "k": "Rate",
+     "v": "≈ 1 Mbit/s"
+    },
+    {
+     "k": "One exchange",
+     "v": "at most 16 bytes of data"
+    },
+    {
+     "k": "Length of a training",
+     "v": "≈ a few milliseconds to a few tens"
+    }
+   ],
+   "links": [
+    "edid",
+    "main-link",
+    "dp-cable",
+    "scaler"
+   ],
+   "xref": [
+    "hardware/motherboard:link-training",
+    "hardware/motherboard:equalization"
+   ],
+   "layers": [
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Brightness set from software, when the monitor allows it",
+    "Linux: /dev/drm_dp_aux files to explore it",
+    "HDMI: an I2C bus plays this part"
+   ],
+   "further": [
+    "VESA, \"DisplayPort Standard\", chapter on the auxiliary channel",
+    "Linux kernel documentation, \"DRM Display Port Helpers\""
+   ]
+  },
+  {
+   "id": "edid",
+   "family": "link",
+   "name": "EDID sheet",
+   "line": "The monitor's identity card: a small table of bytes saying what it can display.",
+   "what": [
+    "The first block is 128 bytes, always laid out in the same order. It gives the maker, the model, the year, the size in centimetres, the position of the three primary colours and the preferred mode, down to its rows and idle periods. The last byte is chosen so that all of them add up to a multiple of 256: a damaged read shows at once.",
+    "One block is no longer enough. Recent monitors add one or more, for high refresh rates, sound, HDR and the variable refresh range. A more flexible format, DisplayID, is gradually taking over.",
+    "The operating system reads this sheet when the monitor is plugged in and builds the list of modes offered to the user. It also uses it to recognise a monitor it has seen before and restore its settings."
+   ],
+   "focus": "This is what announced 2,560 × 1,440 and 144 Hz. Without it, the game would not have known what size to make the image, and our pixel would not have had this address.",
+   "avoid": "A wrong or badly read sheet gives a blurry image at the wrong resolution, or a refresh rate missing from the list. Some adapters and switches replace it with their own.",
+   "inside": [
+    "Header and maker's identity",
+    "Dimensions and primary colours",
+    "Preferred mode, with its idle periods",
+    "Extension blocks: audio, HDR, variable refresh",
+    "Checksum"
+   ],
+   "numbers": [
+    {
+     "k": "One block",
+     "v": "128 bytes"
+    },
+    {
+     "k": "Recent monitor",
+     "v": "≈ 2 to 4 blocks, or 256 to 512 bytes"
+    },
+    {
+     "k": "First version",
+     "v": "1994"
+    }
+   ],
+   "links": [
+    "aux-channel",
+    "scaler",
+    "colour-gamut",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:spd"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Linux: the edid-decode tool prints the sheet in plain text",
+    "Windows: the sheet is kept in the registry",
+    "Dummy HDMI plug: a sheet with no panel, for servers"
+   ],
+   "further": [
+    "VESA, \"Enhanced EDID Standard\", version 1.4",
+    "VESA, \"DisplayID Standard\""
+   ]
+  },
+  {
+   "id": "scaler",
+   "family": "electronics",
+   "name": "Scaler",
+   "line": "The monitor's main chip: it receives the image, adapts it to the panel and passes it on.",
+   "what": [
+    "The scaler is named after image scaling: if the image received is smaller than the panel, it computes the missing pixels by blending neighbours. Today that is a small part of its job. It contains the DisplayPort and HDMI receivers, a processor for the menu and settings, processing circuits and the output to the panel.",
+    "Pixels go through these circuits in single file, never stopping. Each stage performs one operation on the passing pixel: adjust sharpness, correct colours with a table and a small matrix multiplication, overlay the menu, apply overdrive. A few rows in reserve are enough, not the whole image, which keeps the delay very short.",
+    "Its software is specific to each model. It is what makes the difference between two monitors with the same panel."
+   ],
+   "focus": "It joins the four lanes back together and finds our pixel in its place. The menu is closed and colours are in sRGB: the red is still 188 when it reaches the overdrive stage.",
+   "avoid": "Some enhancement modes need a whole image in advance, and then add 7 to 17 ms of delay. Game mode turns them off. At the exact resolution of the panel, scaling has nothing to do.",
+   "inside": [
+    "DisplayPort and HDMI receivers",
+    "Scaling",
+    "Colour processing",
+    "Overdrive",
+    "Processor and menu",
+    "eDP output to the panel"
+   ],
+   "numbers": [
+    {
+     "k": "Pixels processed during the scan",
+     "v": "≈ 600 million per second"
+    },
+    {
+     "k": "Delay of a gaming monitor, excluding panel response",
+     "v": "≈ 1 to 5 ms"
+    },
+    {
+     "k": "Usual reserve",
+     "v": "a few rows"
+    }
+   ],
+   "links": [
+    "frame-memory",
+    "overdrive",
+    "timing-controller",
+    "main-link",
+    "colour-gamut"
+   ],
+   "xref": [
+    "hardware/gpu:display-engine",
+    "hardware:soc"
+   ],
+   "layers": [
+    "architecture",
+    "logic",
+    "firmware"
+   ],
+   "examples": [
+    "MediaTek MT9810: scaler with G-SYNC built in",
+    "Realtek: scalers in many desktop monitors",
+    "NVIDIA's G-SYNC module: an FPGA in place of the scaler"
+   ],
+   "myth": "\"A monitor simply shows what it receives\" → every pixel goes through several computations, and two monitors rarely give the same colour for the same number.",
+   "further": [
+    "NVIDIA, announcement of the MediaTek partnership (2024)",
+    "Charles Poynton, \"Digital Video and HD\", Morgan Kaufmann"
+   ]
+  },
+  {
+   "id": "frame-memory",
+   "family": "electronics",
+   "name": "Frame memory",
+   "line": "The monitor's memory, where it keeps the previous image to compare it with the new one.",
+   "what": [
+    "A monitor could display without remembering anything: the panel holds the image by itself. But to know how to push a pixel, its previous value is needed. So the scaler keeps a copy of the previous image in DRAM, soldered next to it or stacked in the same package.",
+    "For every pixel that arrives, it reads the old one, computes, then writes the new one in its place. The memory therefore works twice at the rate of the image. To cut this traffic, many chips compress the copy with a small loss, which does no harm since it is only used for a correction.",
+    "It is also used to repeat an image when the game falls below the monitor's minimum refresh rate, to rotate it, or to show two sources side by side."
+   ],
+   "focus": "It still holds the red 60 of the scenery that occupied our pixel one image earlier. Once read, it is replaced by 188.",
+   "avoid": "A monitor without this memory cannot do accurate overdrive. And if the copy is compressed too hard, the correction becomes slightly wrong and noise shows on moving edges.",
+   "inside": [
+    "One or two DRAM chips",
+    "Copy of the previous image, often compressed",
+    "Room for the menu",
+    "Memory controller inside the scaler"
+   ],
+   "numbers": [
+    {
+     "k": "One image at 24 bits",
+     "v": "11,059,200 bytes, ≈ 11 MB"
+    },
+    {
+     "k": "Reading and writing at 120 Hz",
+     "v": "≈ 2.7 GB/s without compression"
+    },
+    {
+     "k": "Capacity fitted",
+     "v": "≈ 32 to 512 MB depending on the chip"
+    }
+   ],
+   "links": [
+    "overdrive",
+    "scaler",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:dram-chip",
+    "hardware/gpu:framebuffer"
+   ],
+   "layers": [
+    "memory",
+    "circuits"
+   ],
+   "examples": [
+    "DDR3 next to the scaler, on many monitors",
+    "768 MB of DDR3 on the first G-SYNC module (2013)",
+    "Memory inside the scaler package, on simple models"
+   ],
+   "further": [
+    "AnandTech, overview of the G-SYNC module (2013)",
+    "US patent 7764256, \"Apparatus for overdrive computation\""
+   ]
+  },
+  {
+   "id": "overdrive",
+   "family": "electronics",
+   "name": "Overdrive",
+   "line": "The trick of asking the liquid crystal for more than the wanted value, so that it arrives on time.",
+   "what": [
+    "A molecule pushed by a weak voltage turns slowly; pushed by a strong one, it sets off faster. To go from one mid grey to another, the voltage difference is small and the trip takes forever. So overdrive aims past the target for a single image, then returns to the true value just as the molecule gets there.",
+    "How far past? The maker measures it in the lab and stores it in a table. In go the old value and the new one; out comes the value to send. A full table would have 256 × 256 entries. Often only 17 × 17 are kept, one every 16 levels, and the others are worked out by averaging the four neighbours.",
+    "The right correction depends on the time available. With variable refresh it ought to change with every image: the best monitors have several tables and move from one to another."
+   ],
+   "focus": "Old red 60, new red 188: the table answers 210. That value goes to the panel for this image only.",
+   "avoid": "Too strong, the pixel overshoots and leaves a reversed trail, pale or coloured. At both ends the trick stops working: nothing above 255 or below 0 can be asked for. Cold slows the liquid down and makes the table wrong.",
+   "inside": [
+    "Previous value, read from memory",
+    "Table of corrections",
+    "Calculation between table entries",
+    "Several settings in the menu",
+    "Variants for different image lengths"
+   ],
+   "numbers": [
+    {
+     "k": "Common table",
+     "v": "17 × 17 values of 8 bits, or 289 bytes per colour"
+    },
+    {
+     "k": "Length of the correction",
+     "v": "1 image"
+    },
+    {
+     "k": "Gain in average response time",
+     "v": "≈ 1.5 to 3 times shorter"
+    }
+   ],
+   "links": [
+    "response-time",
+    "frame-memory",
+    "scaler",
+    "liquid-crystal",
+    "variable-refresh"
+   ],
+   "layers": [
+    "logic",
+    "physics"
+   ],
+   "examples": [
+    "Monitor menus: \"Overdrive\", \"Trace Free\", \"Response Time\"",
+    "G-SYNC: overdrive adjusted to the refresh rate",
+    "Our example: 60 → 188 by way of 210, a value chosen for illustration"
+   ],
+   "myth": "\"The fastest setting is the best\" → it lets the maker advertise 1 ms, but often leaves trails more visible than the blur it corrects.",
+   "further": [
+    "US patent 7764256, \"Apparatus for overdrive computation\"",
+    "Blur Busters, \"LCD Overdrive Artifacts\""
+   ]
+  },
+  {
+   "id": "timing-controller",
+   "family": "electronics",
+   "name": "Timing controller",
+   "line": "The chip that beats time for the panel: it says which value goes to which column and when to open each row.",
+   "what": [
+    "It is often called TCON for short. It sits on the strip of circuit board at the edge of the panel and knows everything about that panel: number of chips, order of the columns, exact durations. It receives pixels from the scaler over an eDP link, close to DisplayPort, or over LVDS on older models.",
+    "It keeps a row or two in memory while it rearranges them. A row comes in pixel by pixel; it must leave for eight chips at once, each over its own pair of wires. Then it gives the orders: load, output the voltages, open the next row, flip the sign.",
+    "It sometimes adds shades. A panel that can only produce 256 levels can imitate 1,024 by alternating two neighbouring levels from one image to the next: the eye takes the average."
+   ],
+   "focus": "The value 210 arrives within row 540, at position 5,280 counting from 0. It sends it to the sixth chip, which covers positions 4,800 to 5,759.",
+   "avoid": "Its settings belong to one panel: swapping the panel without its board gives a striped or wrongly coloured image. When it fails, it leaves a white panel or bands, while the backlight still works.",
+   "inside": [
+    "eDP or LVDS receiver",
+    "Memory for one or two rows",
+    "Transmitters to the column chips",
+    "Start and clock signals for the rows",
+    "Small memory with the panel's settings"
+   ],
+   "numbers": [
+    {
+     "k": "Time per row, 1,440 rows at 144 Hz",
+     "v": "≈ 4.6 µs"
+    },
+    {
+     "k": "Values per row",
+     "v": "7,680"
+    },
+    {
+     "k": "Rate to each column chip",
+     "v": "≈ 1.7 Gbit/s for eight chips at 8 bits"
+    }
+   ],
+   "links": [
+    "scaler",
+    "source-driver",
+    "gate-driver",
+    "scanning",
+    "polarity-inversion"
+   ],
+   "xref": [
+    "hardware/ram:command-scheduler"
+   ],
+   "layers": [
+    "logic",
+    "circuits"
+   ],
+   "examples": [
+    "Parade Technologies, Novatek, Himax: controller makers",
+    "Laptops: the GPU talks to the controller directly, with no scaler",
+    "8-bit panels with alternation: sold as \"1.07 billion colours\""
+   ],
+   "further": [
+    "VESA, \"Embedded DisplayPort Standard\"",
+    "David J. R. Cristaldi et al., \"Liquid Crystal Display Drivers\", Springer"
+   ]
+  },
+  {
+   "id": "panel-bias",
+   "family": "electronics",
+   "name": "Panel voltages",
+   "line": "The small converter that makes the high, low and middle voltages the panel needs.",
+   "what": [
+    "A logic chip lives on 1 V. An LCD panel needs much more, and in both directions. It takes a high voltage, around 28 V, to open the transistors of a row fully; a negative voltage, around −6 V, to close them without leaks; and some fifteen volts to supply the column chips.",
+    "The column voltage, which needs the most current, comes from a converter with a coil. The other two supply only a few milliamps: they often come from charge pumps, capacitors that are filled then stacked at every beat.",
+    "The same circuit produces the common voltage, around 7 V, which serves as zero for all sub-pixels. It is set at the factory, to a hundredth of a volt, for each panel. The order of power-up matters too: voltages must appear in a precise sequence, or the transistors keep a stray charge."
+   ],
+   "focus": "It supplies the 28 V that will open row 540, and the common level of 7 V against which our red will be measured.",
+   "avoid": "A badly set common voltage can be seen: the image flickers slightly and may leave marks. If a charge pump weakens, some rows no longer open completely, especially in the cold.",
+   "inside": [
+    "Coil converter for the columns",
+    "Positive charge pump, open rows",
+    "Negative charge pump, closed rows",
+    "Common voltage amplifier",
+    "Power-up and power-down sequence"
+   ],
+   "numbers": [
+    {
+     "k": "Open row",
+     "v": "≈ 20 to 35 V"
+    },
+    {
+     "k": "Closed row",
+     "v": "≈ −5 to −10 V"
+    },
+    {
+     "k": "Column supply",
+     "v": "≈ 12 to 18 V"
+    },
+    {
+     "k": "Power, excluding the backlight",
+     "v": "≈ 3 to 8 W for 27 inches"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "source-driver",
+    "gamma-reference",
+    "backlight-driver",
+    "polarity-inversion"
+   ],
+   "xref": [
+    "hardware/motherboard:vrm",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Texas Instruments TPS65160: columns, open rows, closed rows and logic in one chip",
+    "LG LM270QQ2 module: ≈ 3.9 W for the whole panel, without the light"
+   ],
+   "further": [
+    "Texas Instruments, TPS65160 datasheet",
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes"
+   ]
+  },
+  {
+   "id": "chip-on-film",
+   "family": "matrix",
+   "name": "Chip on film",
+   "line": "A long, thin chip mounted on plastic film, which links the electronics to the glass and folds behind the panel.",
+   "what": [
+    "The panel has 7,680 columns to supply, 78 microns apart. No connector can do that. Polyimide ribbons carrying very fine copper tracks are used instead. The chip is soldered onto one with no package, through tiny gold bumps. On one side, a few dozen wires come from the circuit board; on the other, 960 leave for the glass.",
+    "The ribbon is glued to the glass with an adhesive film full of conductive beads a few microns wide. Heat and pressure crush the beads between each track and its pad: they conduct through the thickness but not sideways, because they do not touch one another.",
+    "Being flexible, the assembly folds behind the panel. That fold is what makes borders of a few millimetres possible."
+   ],
+   "focus": "Our red goes through the sixth ribbon, on output number 481. Before it, it was a number; after it, it is a voltage.",
+   "avoid": "This bond cannot be redone at home. A coloured vertical line that never goes away almost always comes from a contact lost here.",
+   "inside": [
+    "Polyimide film",
+    "Fine copper tracks, tightly packed on the glass side",
+    "Bare chip, long and narrow",
+    "Adhesive with conductive beads",
+    "Fold area"
+   ],
+   "numbers": [
+    {
+     "k": "Ribbons on the column side, 2,560-pixel panel",
+     "v": "8 if each has 960 outputs"
+    },
+    {
+     "k": "Spacing between two tracks",
+     "v": "≈ 20 to 50 µm"
+    },
+    {
+     "k": "Bonding temperature",
+     "v": "≈ 150 to 200 °C for a few seconds"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "gate-driver",
+    "timing-controller",
+    "tft-glass"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Desktop monitors and televisions: ribbons on the column side",
+    "OLED phones: the panel itself is flexible and folds back",
+    "Chip glued straight onto the glass: common on small screens"
+   ],
+   "further": [
+    "Dexerials, documentation on anisotropic conductive films",
+    "David J. R. Cristaldi et al., \"Liquid Crystal Display Drivers\", Springer"
+   ]
+  },
+  {
+   "id": "source-driver",
+   "family": "matrix",
+   "name": "Column driver",
+   "line": "The chip that turns 960 numbers at a time into 960 voltages.",
+   "what": [
+    "The chip receives its values serially, over one or two pairs of wires. It stores them in a register as they come. When all 960 are there, a signal copies them together into a second register, and the first can already take in the next row. So it always works one row ahead.",
+    "Behind each value sits a converter. A ladder of resistors, shared by the whole chip, produces the 256 possible voltages, for each sign. Every output only has to pick one, through a network of switches commanded by the 8 bits. An amplifier then copies it with enough strength to fill a column 34 centimetres long.",
+    "To save energy, neighbouring columns are connected for a moment between two rows: their charges of opposite sign partly cancel, and there is less distance left to cover."
+   ],
+   "focus": "Its output 481 receives 210 and delivers about 10.3 V onto the column of our red sub-pixel. Its neighbours do the same for green and blue.",
+   "avoid": "No two amplifiers are identical: a few millivolts of difference would give visible columns, so they have to be compensated. And the chip heats up when the image alternates bright and dark pixels, since every column has to swing all the way.",
+   "inside": [
+    "Fast serial receiver",
+    "Two registers of 960 values",
+    "Resistor ladder",
+    "One selector per output",
+    "One amplifier per output",
+    "Charge-sharing switches"
+   ],
+   "numbers": [
+    {
+     "k": "Outputs per chip",
+     "v": "≈ 720 to 1,920, 960 in our example"
+    },
+    {
+     "k": "Levels",
+     "v": "256 per sign at 8 bits"
+    },
+    {
+     "k": "Gap between two levels",
+     "v": "≈ 10 to 100 mV"
+    },
+    {
+     "k": "Time to settle the voltage",
+     "v": "≈ 1 to 3 µs"
+    }
+   ],
+   "links": [
+    "chip-on-film",
+    "gamma-reference",
+    "polarity-inversion",
+    "gate-data-lines",
+    "timing-controller"
+   ],
+   "xref": [
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Novatek, Himax, LX Semicon, Samsung: main makers",
+    "Mini-LVDS input on older panels",
+    "Point-to-point link, one pair per chip, on fast panels"
+   ],
+   "further": [
+    "David J. R. Cristaldi et al., \"Liquid Crystal Display Drivers\", Springer",
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes"
+   ]
+  },
+  {
+   "id": "gamma-reference",
+   "family": "matrix",
+   "name": "Gamma voltages",
+   "line": "A handful of reference voltages that decide how much light goes with which number.",
+   "what": [
+    "The number 188 is not an amount of light. The eye tells dark tones apart better than bright ones, so images are encoded with more levels in the shadows. The usual rule, called gamma 2.2, gives about half of the maximum light for 188, and not three quarters.",
+    "Liquid crystal has its own curve too, S-shaped: nothing below about 1 V, then a steep rise, then a ceiling. The two must be combined. About ten adjustable reference voltages are injected at chosen points of the resistor ladder in each driver. Between two points, the ladder does the rest.",
+    "These references are measured and programmed at the factory. That is why the same number gives nearly the same light from one end of the panel to the other."
+   ],
+   "focus": "They make 188 match about 3 V of difference, and so half of the light: the value 0.5 that the GPU had computed. The 210 of overdrive matches a little more, about 3.3 V.",
+   "avoid": "The curve depends on viewing angle and temperature. Set once and for all, the references do not correct ageing: for colour work, the monitor is measured again with a probe.",
+   "inside": [
+    "Programmable reference chip",
+    "About ten points on the curve",
+    "One series for each sign",
+    "Resistor ladder in the drivers",
+    "Values kept in a small memory"
+   ],
+   "numbers": [
+    {
+     "k": "Reference points",
+     "v": "≈ 10 to 18, both signs together"
+    },
+    {
+     "k": "188 out of 255 at gamma 2.2",
+     "v": "≈ 51% of the light"
+    },
+    {
+     "k": "128 out of 255 at gamma 2.2",
+     "v": "≈ 22% of the light"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "colour-gamut",
+    "panel-bias",
+    "liquid-crystal"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "\"Gamma\" setting in the menu: changes a table in the scaler, not these voltages",
+    "sRGB: a curve close to 2.2, standardised in 1999",
+    "Texas Instruments BUF16821: sixteen programmable references"
+   ],
+   "myth": "\"128 is mid grey, so half of the light\" → 128 gives about a fifth of the light of white. It looks middling because the eye is not linear.",
+   "further": [
+    "Charles Poynton, \"Digital Video and HD\", Morgan Kaufmann",
+    "IEC 61966-2-1, definition of the sRGB space"
+   ]
+  },
+  {
+   "id": "polarity-inversion",
+   "family": "matrix",
+   "name": "Polarity inversion",
+   "line": "The habit of flipping the sign of the voltage at every image, so as not to damage the liquid crystal.",
+   "what": [
+    "Liquid crystal always contains a few charged impurities. Under a voltage of constant sign, they drift slowly to one wall and build up there. They then create their own field, and a still image leaves a ghost. So the sign is flipped at every image: the average stays at zero.",
+    "The molecule does not notice. It lines up with the axis of the field, one way or the other. The effect depends on the square of the voltage: + 3 V and − 3 V give the same light.",
+    "In practice, positive and negative are never perfectly equal. If the whole panel changed sign at once, it would flicker a little. So the alternation is also spread in space: one column positive, the next one negative. Small errors cancel out for the eye."
+   ],
+   "focus": "For this image our red is positive: 7 + 3.3 ≈ 10.3 V. On the next it will be negative, with overdrive finished: 7 − 3 = 4 V, for the same shade.",
+   "avoid": "Some patterns, such as a one-pixel chequerboard, line up exactly with the alternation: every lit pixel has the same sign and flicker becomes visible. Variable refresh also complicates the balance between long and short images.",
+   "inside": [
+    "Common voltage, taken as zero",
+    "Sign alternated from one image to the next",
+    "Sign alternated from one column to the next",
+    "Two voltage ladders in the drivers"
+   ],
+   "numbers": [
+    {
+     "k": "Common level in our example",
+     "v": "≈ 7 V"
+    },
+    {
+     "k": "Largest difference, IPS",
+     "v": "≈ ± 5 to 6 V"
+    },
+    {
+     "k": "Frequency of the sign at 120 images per second",
+     "v": "60 Hz"
+    }
+   ],
+   "links": [
+    "source-driver",
+    "liquid-crystal",
+    "panel-bias",
+    "storage-capacitor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Column inversion: the thriftiest, common on fast panels",
+    "Dot inversion: every sub-pixel opposite to its neighbours",
+    "Lagom test patterns: they reveal the inversion of a monitor"
+   ],
+   "further": [
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes",
+    "Lagom, \"LCD monitor test images\", page on inversion"
+   ]
+  },
+  {
+   "id": "gate-driver",
+   "family": "matrix",
+   "name": "Row driver",
+   "line": "The chain of circuits, along the sides of the panel, that opens the rows one after another.",
+   "what": [
+    "Opening a row means taking a wire from −6 to +28 V, then closing it again. Only one is open at a time, always in the same order, so a simple chain is enough. Each stage waits for the signal of the one before, opens its row, then alerts the next. A pulse travels down this way from row 0 to row 1,439.",
+    "For a long time these stages were in separate chips glued to the edge of the glass. They can now be made directly on the panel, with the same transistors as the pixels. Each stage has about ten of them and fits within a millimetre or two. This removes chips and slims the borders.",
+    "A row is 60 cm long and loaded by 7,680 transistors, so the signal gets rounded off along the way. It is often driven from both ends, to keep the middle from running late."
+   ],
+   "focus": "Stage 540 takes the baton from 539, opens our pixel's row for 4.6 microseconds, then hands over.",
+   "avoid": "Amorphous silicon transistors are slower and limit the refresh rate: going from 144 to 360 Hz cuts the time per row accordingly. Their threshold also drifts over the years, hence circuits that correct themselves.",
+   "inside": [
+    "One stage per row",
+    "Thin-film transistors, on the glass",
+    "Capacitor that pushes the voltage above 28 V",
+    "Clock wires along the edge",
+    "Reset between two images"
+   ],
+   "numbers": [
+    {
+     "k": "Stages",
+     "v": "1,440 per side if the row is driven from both ends"
+    },
+    {
+     "k": "Voltages",
+     "v": "≈ −6 V closed, ≈ + 28 V open"
+    },
+    {
+     "k": "Opening time",
+     "v": "≈ 4.6 µs at 144 Hz, ≈ 1.8 µs at 360 Hz"
+    }
+   ],
+   "links": [
+    "gate-data-lines",
+    "scanning",
+    "panel-bias",
+    "timing-controller",
+    "thin-film-transistor"
+   ],
+   "xref": [
+    "hardware/ram:row-decoder"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Circuit built on the glass: most recent panels",
+    "Chips glued to the glass: LG LM270QQ2 module",
+    "Smartphones: polycrystalline silicon stages, narrower still"
+   ],
+   "further": [
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes",
+    "Society for Information Display, papers on \"gate driver on array\""
+   ]
+  },
+  {
+   "id": "gate-data-lines",
+   "family": "matrix",
+   "name": "Rows and columns",
+   "line": "The grid of metal wires laid on the glass, with one sub-pixel at every crossing.",
+   "what": [
+    "Wiring 11 million sub-pixels one by one would be impossible. They are arranged as a table: one horizontal wire per row, one vertical wire per column of sub-pixels. That takes only 1,440 + 7,680 = 9,120 wires. The horizontal wire commands the transistors of its row; the vertical one brings the voltage. Only the sub-pixel where the two cross receives its value.",
+    "These wires are copper or aluminium, a few microns wide and a few tenths of a micron thick. An insulator separates the two directions where they cross. Each crossing forms a small capacitor, and the wire has its own resistance: together, they round off the signals.",
+    "It is the same idea as in a RAM chip, with its wordlines and bitlines. The scale differs: here, a wire is 60 cm long."
+   ],
+   "focus": "Row 540 and the red column of pixel 1,760 cross at a single place on the panel. That is where our value is dropped off.",
+   "avoid": "A broken wire turns off a whole row or column. They also take room from the light: on a very fine panel, wires and transistors hide nearly half of it.",
+   "inside": [
+    "1,440 row wires",
+    "7,680 column wires",
+    "Insulator at the crossings",
+    "Common voltage wire, on some panels",
+    "Contact pads at the edge of the glass"
+   ],
+   "numbers": [
+    {
+     "k": "Width of a wire",
+     "v": "≈ 3 to 8 µm"
+    },
+    {
+     "k": "Thickness",
+     "v": "≈ 0.3 to 0.8 µm"
+    },
+    {
+     "k": "Length",
+     "v": "≈ 60 cm for a row, ≈ 34 cm for a column"
+    },
+    {
+     "k": "Delay along a row, end to end",
+     "v": "≈ 1 to 2 µs"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "source-driver",
+    "thin-film-transistor",
+    "black-matrix",
+    "tft-glass"
+   ],
+   "xref": [
+    "hardware/ram:wordline",
+    "hardware/ram:bitline"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Copper: large panels and high refresh rates",
+    "Aluminium and molybdenum: simpler panels",
+    "Passive matrix, with no transistor: old phones and calculators"
+   ],
+   "further": [
+    "Ernst Lueder, \"Liquid Crystal Displays\", Wiley",
+    "T. Peter Brody et al., founding paper on the active matrix, IEEE Transactions on Electron Devices, 1973"
+   ]
+  },
+  {
+   "id": "scanning",
+   "family": "matrix",
+   "name": "Scanning",
+   "line": "The way the image is written: row after row, from top to bottom, without ever going dark.",
+   "what": [
+    "The monitor does not replace an image all at once. It rewrites row 0, then row 1, up to row 1,439, at 4.6 microseconds each. When it writes the bottom, the top has been up to date for more than 6 milliseconds. At any instant, an invisible border separates the new image above from the old one below.",
+    "Between two passes, nothing goes dark. Each sub-pixel keeps its voltage and the light stays on. This is very different from old cathode ray tubes, where a dot only glowed for an instant at each pass. This held image explains a particular blur: the eye follows a moving object, but the image stays put for its whole duration and smears across the retina.",
+    "At the end comes an idle period, worth a few dozen rows, before starting again from the top."
+   ],
+   "focus": "Our row comes 540 × 4.6 µs ≈ 2.5 ms after the first. The pixel will then keep its value until the next pass, 8.3 ms later.",
+   "avoid": "If the GPU switches images in the middle of the scan, top and bottom come from different moments: this is tearing. To reduce the blur of a held image, the refresh rate must go up or the light must blink, at the cost of brightness.",
+   "inside": [
+    "Active scan, 1,440 rows",
+    "Idle period between two images",
+    "Value held between two passes",
+    "Moving border between old and new image"
+   ],
+   "numbers": [
+    {
+     "k": "Full write, at the 144 Hz pace",
+     "v": "≈ 6.6 ms"
+    },
+    {
+     "k": "One image held at 120 Hz",
+     "v": "8.3 ms"
+    },
+    {
+     "k": "Blur at 120 Hz, for an object at 960 pixels per second",
+     "v": "8 pixels"
+    }
+   ],
+   "links": [
+    "gate-driver",
+    "variable-refresh",
+    "timing-controller",
+    "response-time"
+   ],
+   "xref": [
+    "hardware/ram:refresh",
+    "hardware/gpu:framebuffer"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Slow-motion video of a monitor: the border can be seen moving down",
+    "Strobed light: a mode of some gaming monitors, to fight this blur",
+    "Cathode ray tube: the light of a dot fades in under a millisecond"
+   ],
+   "myth": "\"The monitor refreshes the whole image at once\" → at any moment it is writing only one row out of 1,440.",
+   "further": [
+    "Blur Busters, high-speed videos of display scanout",
+    "Michael Abrash, \"Down the VR rabbit hole: Fixing judder\", 2013"
+   ]
+  },
+  {
+   "id": "variable-refresh",
+   "family": "matrix",
+   "name": "Variable refresh rate",
+   "line": "The monitor waits for the game to finish its image instead of following a fixed beat.",
+   "what": [
+    "A game does not finish its images at regular intervals: 7 ms, then 9, then 8. With a fixed-rate monitor, either the image waits for the next start and arrives late, or it is swapped mid-scan and tears. Variable refresh turns the relationship around: the monitor does the waiting.",
+    "The mechanism is simple. Rows are still written at top speed. Only the idle period between two images stretches: as long as the new one is not ready, the transmitter keeps sending empty rows. As soon as it is, the scan starts again from the top.",
+    "There are two limits. At the top, the panel's maximum refresh rate. At the bottom, the ability of the sub-pixels to hold their voltage, around 48 images per second. Below that, the same image is shown twice or more to stay within range: this is why good monitors have a maximum at least twice their minimum."
+   ],
+   "focus": "The game delivers 120 images per second to a monitor that could show 144. After the 6.6 ms of writing, it waits about 1.7 ms.",
+   "avoid": "Brightness can shift slightly with the length of the images, giving flicker in menus and loading screens, especially on VA and OLED panels. Overdrive has to adapt as well.",
+   "inside": [
+    "Stretchable idle period between two images",
+    "Refresh range, announced in the monitor's sheet",
+    "Image repeated below the minimum",
+    "Overdrive adapted to the duration"
+   ],
+   "numbers": [
+    {
+     "k": "Common range",
+     "v": "≈ 48 to 144 Hz, or more"
+    },
+    {
+     "k": "Length of one image at 120 Hz",
+     "v": "8.3 ms"
+    },
+    {
+     "k": "Length at 144 Hz",
+     "v": "6.9 ms"
+    }
+   ],
+   "links": [
+    "scanning",
+    "overdrive",
+    "main-link",
+    "edid",
+    "storage-capacitor"
+   ],
+   "xref": [
+    "hardware/gpu:display-engine"
+   ],
+   "layers": [
+    "architecture",
+    "circuits"
+   ],
+   "examples": [
+    "VESA Adaptive-Sync: the common base, in DisplayPort since 2014",
+    "AMD FreeSync and NVIDIA G-SYNC: certifications and software",
+    "HDMI 2.1: its own version, used by consoles"
+   ],
+   "myth": "\"You need a monitor of the same brand as the graphics card\" → most recent monitors work with both, since they share the same standard.",
+   "further": [
+    "VESA, \"Adaptive-Sync Display Compliance Test Specification\"",
+    "AMD, FreeSync overview"
+   ]
+  },
+  {
+   "id": "sub-pixel",
+   "family": "pixel",
+   "name": "Sub-pixel",
+   "line": "One of the three small windows, red, green or blue, that make up a pixel.",
+   "what": [
+    "A pixel does not have one colour, it has three, laid side by side. Each sub-pixel is a narrow window of 78 by 233 microns, with its own filter, electrode and transistor. It knows a single thing: its voltage, and so the share of light it lets through, on 256 levels.",
+    "At a normal distance, the eye does not separate details smaller than 0.15 to 0.2 millimetres. It adds up the three lights. Red and green together give yellow, all three give white, and 256 × 256 × 256 mixtures make 16.7 million colours.",
+    "The useful area is smaller than the window: wires, the transistor and a margin for aligning the two sheets of glass have to fit in. Many IPS panels draw their electrodes as chevrons, with two halves tilted in opposite directions, so that colour stays the same seen from the left or the right."
+   ],
+   "focus": "Our pixel is three voltages: red at 188, green at 143, blue at 120. The eye will only see a skin tone.",
+   "avoid": "Text takes advantage of the red, green, blue order: the system can smooth letters to a third of a pixel. If a panel arranges its sub-pixels differently, as many OLEDs do, letters get coloured fringes.",
+   "inside": [
+    "Transparent area",
+    "Comb-shaped electrode",
+    "Transistor, in a corner",
+    "Colour filter, facing it",
+    "Black border"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 78 × 233 µm"
+    },
+    {
+     "k": "Transparent share",
+     "v": "≈ 50 to 65%"
+    },
+    {
+     "k": "Levels",
+     "v": "256 at 8 bits, 1,024 at 10 bits"
+    },
+    {
+     "k": "Sub-pixels on the panel",
+     "v": "11,059,200"
+    }
+   ],
+   "links": [
+    "colour-filter",
+    "black-matrix",
+    "thin-film-transistor",
+    "pixel-electrodes",
+    "lcd-panel",
+    "gate-data-lines"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Vertical red, green, blue stripes: almost all desktop LCDs",
+    "Reversed order, blue, green, red: a few panels, with less sharp text",
+    "Triangle: many QD-OLED panels",
+    "Fourth, white sub-pixel: WOLED panels"
+   ],
+   "further": [
+    "Microsoft, ClearType documentation",
+    "Ernst Lueder, \"Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "polarizer",
+   "family": "pixel",
+   "name": "Polarisers",
+   "line": "Two films that only let through light vibrating in one direction, set at right angles to each other.",
+   "what": [
+    "A polariser is a plastic film stretched in one direction and soaked in iodine. Stretching lines up the long molecules of the plastic, and the iodine attaches along them. A wave vibrating in that direction moves electrons along the whole length and is absorbed. A wave vibrating at right angles goes through almost untouched.",
+    "A panel carries two, one on each face, a quarter turn apart. With nothing between them, the second blocks everything the first let through: the result is black. The liquid crystal in the middle rotates the vibration and gives the second something to let through. The image is made of that rotation, measured out in eleven million places.",
+    "The front film also carries the surface you touch: matt, to scatter reflections, or glossy with an anti-reflection coating."
+   ],
+   "focus": "The first sets the starting direction of our light. The second lets out only half of the red, since the vibration arrives turned by 45°.",
+   "avoid": "Each film absorbs some light even in the right direction. Polarised sunglasses can turn a monitor dark depending on how the head is tilted. And a poor film lets through a slightly bluish black.",
+   "inside": [
+    "Stretched polyvinyl alcohol film, with iodine",
+    "Two protective films",
+    "Glue layer to the glass",
+    "Matt or anti-reflection treatment, at the front"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness",
+     "v": "≈ 0.1 to 0.2 mm"
+    },
+    {
+     "k": "Unpolarised light transmitted",
+     "v": "≈ 42 to 45%"
+    },
+    {
+     "k": "Leak of two crossed films",
+     "v": "≈ 1 / 10,000 or less"
+    }
+   ],
+   "links": [
+    "polarization",
+    "reflective-polarizer",
+    "liquid-crystal",
+    "light-budget",
+    "lcd-panel"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Nitto Denko and Sumitomo Chemical: large makers",
+    "Polarised sunglasses: the same film",
+    "Easy experiment: turn such glasses in front of an LCD"
+   ],
+   "myth": "\"The matt finish is a layer added to the screen\" → it is the surface of the front polariser. Peeling it off ruins the panel.",
+   "further": [
+    "Edwin H. Land, \"Some Aspects of the Development of Sheet Polarizers\", 1951",
+    "Eugene Hecht, \"Optics\", chapter on polarisation"
+   ]
+  },
+  {
+   "id": "tft-glass",
+   "family": "pixel",
+   "name": "Transistor glass",
+   "line": "The rear sheet of glass, on which the wires, transistors and electrodes are made directly.",
+   "what": [
+    "This is no ordinary glass. It contains no sodium, which would poison the transistors, and its surface is smooth to a fraction of a micron. It has to keep its dimensions while heated to more than 300 °C, or successive layers would no longer line up.",
+    "Very thin films are deposited on it one after another: metal, insulator, silicon, metal, insulator, transparent conductor. After each one, a light-sensitive resin is spread, exposed through a mask, and whatever is unprotected is etched away. It is the chip-making method, coarser and on a huge scale: details of 2 to 3 microns on sheets of several square metres.",
+    "Four to six masks are enough for amorphous silicon, against several dozen for a processor. That is what makes a panel affordable."
+   ],
+   "focus": "The light of our pixel goes through it first, after the rear polariser. It carries the transistor and the electrode that will control that light.",
+   "avoid": "A speck of dust a few microns wide is enough to kill a sub-pixel. Some defects are repaired by laser at the factory, by cutting or welding a wire.",
+   "inside": [
+    "Sodium-free glass",
+    "First metal: rows and gates",
+    "Gate insulator",
+    "Silicon of the transistors",
+    "Second metal: columns",
+    "Transparent conductors"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness of the glass",
+     "v": "≈ 0.4 to 0.7 mm"
+    },
+    {
+     "k": "Thickness of all the layers together",
+     "v": "≈ 1 to 4 µm"
+    },
+    {
+     "k": "Smallest etched detail",
+     "v": "≈ 2 to 3 µm"
+    },
+    {
+     "k": "Maximum temperature, amorphous silicon",
+     "v": "≈ 300 to 350 °C"
+    }
+   ],
+   "links": [
+    "thin-film-transistor",
+    "gate-data-lines",
+    "colour-filter",
+    "lcd-panel"
+   ],
+   "xref": [
+    "hardware/cpu:process-node"
+   ],
+   "layers": [
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "Corning EAGLE XG: a very common alkali-free glass",
+    "AGC and Nippon Electric Glass: other makers",
+    "Exposure: Nikon and Canon machines designed for glass"
+   ],
+   "further": [
+    "Corning, EAGLE XG glass documentation",
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes"
+   ]
+  },
+  {
+   "id": "thin-film-transistor",
+   "family": "pixel",
+   "name": "Sub-pixel transistor",
+   "line": "The switch laid on the glass that lets the voltage in, then locks it up.",
+   "what": [
+    "It has three terminals. The gate is a piece of the row wire. The source touches the column, the drain touches the sub-pixel's electrode. Between the two lies a thin layer of semiconductor. When the gate rises to 28 V, it attracts electrons to the bottom of that layer, through the insulator: a path forms and the column's voltage comes in.",
+    "The material makes the difference. Amorphous silicon is disordered: electrons move poorly in it, about a thousand times less well than in a processor's crystal, but it is simple and uniform. IGZO, an oxide of indium, gallium and zinc, conducts ten times better and leaks very little. Polycrystalline silicon does better still, but is expensive in large sizes.",
+    "A better transistor can be smaller, and so leaves more room for light."
+   ],
+   "focus": "It opens once per image, for 4.6 microseconds, to let through the 10.3 V of our red. The rest of the time it has to hold firm.",
+   "avoid": "As it closes, the gate drags the electrode's voltage along with it, by a few tenths of a volt to a volt. This shift is compensated by adjusting the common voltage. It also fears light, which makes it leak: it is hidden under metal and black.",
+   "inside": [
+    "Gate, on the row wire",
+    "Gate insulator",
+    "Semiconductor layer",
+    "Contact to the column",
+    "Contact to the electrode"
+   ],
+   "numbers": [
+    {
+     "k": "Mobility, amorphous silicon",
+     "v": "≈ 0.5 to 1 cm²/V·s"
+    },
+    {
+     "k": "Mobility, IGZO",
+     "v": "≈ 10 cm²/V·s and more"
+    },
+    {
+     "k": "Mobility, polycrystalline silicon",
+     "v": "≈ 50 to 100 cm²/V·s"
+    },
+    {
+     "k": "Channel length",
+     "v": "≈ 3 to 5 µm"
+    }
+   ],
+   "links": [
+    "gate-data-lines",
+    "storage-capacitor",
+    "gate-driver",
+    "tft-glass",
+    "oled"
+   ],
+   "xref": [
+    "hardware/cpu:transistor",
+    "hardware/ram:access-transistor"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Amorphous silicon: still very common in monitors",
+    "IGZO: fine, fast or thrifty panels, at Sharp then others",
+    "Polycrystalline silicon: phones and high-end laptops"
+   ],
+   "further": [
+    "P. G. LeComber, W. E. Spear, A. Ghaith, \"Amorphous-silicon field-effect device and possible application\", Electronics Letters, 1979",
+    "Kenji Nomura et al., transparent amorphous oxide transistors, Nature, 2004"
+   ]
+  },
+  {
+   "id": "storage-capacitor",
+   "family": "pixel",
+   "name": "Sub-pixel capacitor",
+   "line": "The small reserve of charge that keeps the sub-pixel's voltage until the next image.",
+   "what": [
+    "Once the transistor is closed, the electrode is cut off from everything. Its voltage only stays because of the charge sitting on it. The larger the reserve, the less a leak is noticed. The liquid crystal already forms a capacitor with its electrodes, but its value changes as the molecules turn, so a fixed reserve has to be added.",
+    "In a modern IPS panel it comes almost for free. The comb-shaped electrode lies above the common plate, separated from it by a few tenths of a micron of insulator. These two overlapping transparent conductors form a large capacitor that hides no light.",
+    "A compromise is needed. Too small, it empties before the end of the image. Too large, the transistor does not have time to fill it in 4.6 microseconds."
+   ],
+   "focus": "It goes from a negative difference to + 3.3 V within one row, then holds our red for 8.3 ms, the length of an image at 120 Hz.",
+   "avoid": "At low refresh rates the voltage slides a little before being refreshed, and the brightness ripples. This is one reason for the lower limit of about 48 Hz with variable refresh.",
+   "inside": [
+    "Sub-pixel electrode, above",
+    "Thin insulator",
+    "Common plate, below",
+    "The liquid crystal's own capacitance, in parallel"
+   ],
+   "numbers": [
+    {
+     "k": "Total capacitance",
+     "v": "≈ 0.5 to 1 pF"
+    },
+    {
+     "k": "Charge moved when the sign flips",
+     "v": "≈ 20 to 40 million electrons for 6 V"
+    },
+    {
+     "k": "Tolerable leakage current",
+     "v": "≈ a few picoamps at most"
+    },
+    {
+     "k": "DRAM cell, for comparison",
+     "v": "≈ 0.005 to 0.01 pF"
+    }
+   ],
+   "links": [
+    "thin-film-transistor",
+    "pixel-electrodes",
+    "polarity-inversion",
+    "variable-refresh"
+   ],
+   "xref": [
+    "hardware/ram:capacitor",
+    "hardware/ram:leakage"
+   ],
+   "layers": [
+    "devices",
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Fringe-field IPS: transparent capacitor, under the comb",
+    "Older panels: an overlap of metal, which hid some light",
+    "OLED: a capacitor too, but one that holds the setting of a current"
+   ],
+   "further": [
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes",
+    "Seung Hee Lee et al., work on the fringe-field mode, Applied Physics Letters, 1998"
+   ]
+  },
+  {
+   "id": "pixel-electrodes",
+   "family": "pixel",
+   "name": "Transparent electrodes",
+   "line": "A comb and a plate, conductive yet transparent, that create the electric field in the liquid.",
+   "what": [
+    "Controlling light without hiding it takes a transparent metal. ITO, an oxide of indium and tin, does the job: in a layer a few tens of nanometres thick, it lets through about 90% of the light and conducts well enough for a sub-pixel.",
+    "In fringe-field IPS, the most common form today, both electrodes are on the same glass. At the bottom, a full plate at the common voltage. Above a thin insulator, a comb with fingers 2 to 3 microns wide, about 3 to 5 apart. The field leaves a finger, curves through the liquid and comes back down between two fingers to the plate.",
+    "Near the glass, this field is mostly horizontal. It is what turns the molecules flat. Since the two electrodes do not face each other across the liquid, there is nothing to align on the opposite glass."
+   ],
+   "focus": "The comb is at about 10.3 V, the plate at 7 V. Those 3.3 V of difference, over a few microns, give a field of around a million volts per metre.",
+   "avoid": "Right above the middle of a finger, the field is more vertical and the molecules turn less: the light is not the same everywhere in the window. Indium is rare and expensive, but no substitute is as simple.",
+   "inside": [
+    "Full common plate",
+    "Thin insulator",
+    "Comb connected to the transistor",
+    "Chevron-shaped fingers, on many panels"
+   ],
+   "numbers": [
+    {
+     "k": "Width of a finger",
+     "v": "≈ 2 to 3 µm"
+    },
+    {
+     "k": "Space between two fingers",
+     "v": "≈ 3 to 5 µm"
+    },
+    {
+     "k": "Thickness of the ITO",
+     "v": "≈ 40 to 100 nm"
+    },
+    {
+     "k": "Transparency",
+     "v": "≈ 90%"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "storage-capacitor",
+    "thin-film-transistor",
+    "lcd-modes"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "Original IPS, Hitachi, 1996: two metal combs face to face",
+    "Fringe field: proposed in 1998, sold under several trade names",
+    "VA and TN: one electrode on each glass"
+   ],
+   "further": [
+    "Seung Hee Lee et al., Applied Physics Letters, 1998",
+    "US patent 6678027, \"Fringe field switching mode LCD\""
+   ]
+  },
+  {
+   "id": "liquid-crystal",
+   "family": "pixel",
+   "name": "Liquid crystal",
+   "line": "A liquid whose rod-shaped molecules line up with one another and turn when a voltage is applied.",
+   "what": [
+    "Some materials have a state between solid and liquid. They flow, but their molecules keep a common direction. Each is about two nanometres long and half a nanometre wide. In the 3.3 microns of the panel, several thousand are stacked, like matches lying the same way.",
+    "Two properties make it a shutter. First, an electric field turns the molecules, because their charge is not spread the same way along and across them. Second, light travels slightly slower when it vibrates along their length. A wave at an angle to the rods therefore comes out changed.",
+    "No single molecule works from −20 to + 70 °C. The real liquid is a mixture of about ten compounds, dosed to stay liquid, turn fast and insulate well. The thickness, held by small pillars, is chosen to make the effect on light as strong as possible."
+   ],
+   "focus": "Above our comb, the rods move away from rest by 22.5° on average. That is exactly what it takes to let half of the light through.",
+   "avoid": "The liquid likes neither cold, which thickens it, nor heat, which makes it disordered and black. It never closes completely: a little light always leaks.",
+   "inside": [
+    "Mixture of about ten molecules",
+    "Common direction, parallel to the glass at rest",
+    "Pillars that set the thickness",
+    "Glue seal at the edge of the panel"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness, IPS",
+     "v": "≈ 3 to 3.5 µm"
+    },
+    {
+     "k": "Difference in optical index",
+     "v": "≈ 0.1"
+    },
+    {
+     "k": "Target optical delay",
+     "v": "≈ 0.25 to 0.35 µm"
+    },
+    {
+     "k": "Voltage for full opening",
+     "v": "≈ 5 V"
+    }
+   ],
+   "links": [
+    "alignment-layer",
+    "pixel-electrodes",
+    "polarization",
+    "response-time",
+    "lcd-modes"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Merck: main supplier of mixtures",
+    "JNC and DIC: Japanese suppliers",
+    "Quartz watch and calculator: the same principle, without colour"
+   ],
+   "myth": "\"The liquid crystal produces the colour\" → it only measures out. Colour comes from the filter, and light comes from behind.",
+   "further": [
+    "Pierre-Gilles de Gennes and Jacques Prost, \"The Physics of Liquid Crystals\", Oxford",
+    "Friedrich Reinitzer, 1888 observation on cholesteryl benzoate"
+   ]
+  },
+  {
+   "id": "alignment-layer",
+   "family": "pixel",
+   "name": "Alignment layer",
+   "line": "A very thin plastic film that gives the molecules their resting direction.",
+   "what": [
+    "Laid on bare glass, the molecules would point at random, in patches. So both sheets of glass receive a layer of polyimide less than a tenth of a micron thick. For a long time it was rubbed with a velvet roller: the plastic's long chains line up with the rubbing, and the rods follow.",
+    "Recent panels often replace velvet with light. Polarised ultraviolet breaks or links the chains pointing in one direction only. Nothing touches the surface: no dust, no scratches, and more regular directions, which means a deeper black.",
+    "The layer acts as an anchor. The molecules touching it hardly turn. Those in the middle turn the most. When the voltage goes away, it is this anchor, passed on from one molecule to the next, that brings everyone back to rest."
+   ],
+   "focus": "At rest it keeps the rods parallel to one of the polarisers: our red would be at 0. It works against the field, and the balance between the two gives the angle of 22.5°.",
+   "avoid": "A slightly irregular direction lets light through in black. An image shown for a very long time can also alter the anchoring a little: this is image retention, usually temporary on an LCD.",
+   "inside": [
+    "Polyimide on the transistor glass",
+    "Polyimide on the filter glass",
+    "Direction set by rubbing or by light",
+    "Anchoring zone, around a tenth of a micron"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness",
+     "v": "≈ 50 to 100 nm"
+    },
+    {
+     "k": "Tilt angle, IPS",
+     "v": "≈ 0 to 2°"
+    },
+    {
+     "k": "Baking",
+     "v": "≈ 200 to 230 °C"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "lcd-modes",
+    "response-time"
+   ],
+   "layers": [
+    "materials",
+    "fabrication"
+   ],
+   "examples": [
+    "Velvet rubbing: the historical method",
+    "Alignment by light: high-end IPS",
+    "VA: a layer that stands the molecules upright"
+   ],
+   "further": [
+    "Kohki Takatoh et al., \"Alignment Technologies and Applications of Liquid Crystal Devices\", Taylor & Francis",
+    "Martin Schadt et al., alignment by light, Japanese Journal of Applied Physics, 1992"
+   ]
+  },
+  {
+   "id": "colour-filter",
+   "family": "pixel",
+   "name": "Colour filter",
+   "line": "A small patch of tinted resin, under the front glass, that keeps only one colour of the white light.",
+   "what": [
+    "The filter is a clear resin loaded with pigments, laid in stripes under the front glass. The red pigment absorbs blue and green and lets the rest through. Red resin is spread everywhere, exposed through a mask, the excess is washed off, then the same is done for green and blue.",
+    "The incoming light is not an even white: it has three humps, blue, green and red, those of the LEDs and their powders. So the filter only has to isolate the right one. The narrower and better separated these humps, the purer the final colour, even with an ordinary filter.",
+    "The price is steep. Two thirds of the light is absorbed on principle, since each window refuses the other two colours. It is the largest loss in an LCD after polarisation."
+   ],
+   "focus": "Ours is red. It absorbs the blue and green of the light that came through the crystal, and hands the second polariser a red of about 620 to 630 nm.",
+   "avoid": "A thicker filter gives more vivid colours but a darker image. And it is never perfect: a little green gets through the red, a little blue through the green.",
+   "inside": [
+    "Red, green and blue stripes",
+    "Resin and pigments",
+    "Smoothing layer on top",
+    "Spacer pillars standing on it"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness",
+     "v": "≈ 1.5 to 3 µm"
+    },
+    {
+     "k": "Share of white light transmitted",
+     "v": "≈ 25 to 33%"
+    },
+    {
+     "k": "Width of a stripe",
+     "v": "≈ 78 µm on our panel"
+    }
+   ],
+   "links": [
+    "black-matrix",
+    "sub-pixel",
+    "colour-gamut",
+    "light-budget",
+    "led-bar"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Quantum dot monitor: ordinary filter, but much purer light behind it",
+    "QD-OLED: blue converted into red and green, with almost no filtering",
+    "Camera sensor: the same filters, on the way in"
+   ],
+   "further": [
+    "Jiun-Haw Lee et al., \"Introduction to Flat Panel Displays\", Wiley",
+    "Ernst Lueder, \"Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "black-matrix",
+   "family": "pixel",
+   "name": "Black matrix",
+   "line": "The black frame around each sub-pixel, which hides the wires and keeps colours from mixing.",
+   "what": [
+    "Near the wires, the molecules are disturbed by stray fields and let light through in unpredictable ways. These areas are masked with an opaque grid, laid under the front glass between the colour filters. Seen under a microscope, it gives the screen its stained-glass look.",
+    "It has three jobs: hide light leaks, stop a colour from spilling into the next window, and shield the transistors from room light, which would make them leak. It is also matt, so as not to send back reflections.",
+    "Its width comes from an assembly constraint. The two sheets of glass are made separately then glued, with a possible offset of a few microns. The frame must be wide enough to cover that error, and so wider than the wires themselves."
+   ],
+   "focus": "It surrounds our red window and hides its transistor. Everything the eye will receive from it goes through the part left clear.",
+   "avoid": "It costs light: on a very fine panel, the frame takes a growing share of the area. On a coarse screen seen up close it becomes visible, like fine mosquito netting.",
+   "inside": [
+    "Black resin loaded with carbon",
+    "Vertical lines between colours",
+    "Wider horizontal lines, over the transistors",
+    "Alignment margin"
+   ],
+   "numbers": [
+    {
+     "k": "Vertical width",
+     "v": "≈ 5 to 10 µm"
+    },
+    {
+     "k": "Horizontal width, transistor side",
+     "v": "≈ 20 to 40 µm"
+    },
+    {
+     "k": "Accuracy when joining the glasses",
+     "v": "≈ 2 to 5 µm"
+    }
+   ],
+   "links": [
+    "colour-filter",
+    "sub-pixel",
+    "gate-data-lines",
+    "light-budget"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Black resin: today's solution",
+    "Chromium: panels of the 1990s",
+    "Virtual reality headsets: the grid effect of early models"
+   ],
+   "further": [
+    "Willem den Boer, \"Active Matrix Liquid Crystal Displays\", Newnes",
+    "Jiun-Haw Lee et al., \"Introduction to Flat Panel Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "polarization",
+   "family": "ideas",
+   "name": "Polarisation",
+   "line": "The direction in which a light wave vibrates: invisible to the eye, it does all the work in an LCD.",
+   "what": [
+    "Light is a wave that vibrates across its path. That vibration has a direction, like a rope shaken up and down or from side to side. The light of a lamp mixes all directions. After a polariser, only one is left.",
+    "Now enter the liquid crystal with a vibration at some angle to the rods. It can be seen as two vibrations, one along them, the other across. The first travels slightly slower. After 3.3 microns, it has fallen half a wavelength behind. When the two recombine, the vibration has flipped to the other side of the rod: it has turned by twice the angle.",
+    "Then comes the second polariser. The share transmitted is the square of the sine of that rotation. Rods at rest, 0°: nothing. At 22.5°, a rotation of 45°: half. At 45°, a rotation of 90°: everything gets through."
+   ],
+   "focus": "This is the sum behind our pixel: 188, about half of the light, a rotation of 45°, so 22.5° for the molecules.",
+   "avoid": "The reasoning assumes that all molecules turn by the same angle, and a single colour. In reality the angle varies with height, and the half wave is exact for one wavelength only. Seen from the side, light also crosses a different thickness, and tints shift.",
+   "inside": [
+    "Direction of vibration",
+    "Two components, one slowed down",
+    "Delay of half a wavelength",
+    "Rotation by twice the angle",
+    "Square law at the second polariser"
+   ],
+   "numbers": [
+    {
+     "k": "Molecules at 0°",
+     "v": "0% transmitted"
+    },
+    {
+     "k": "Molecules at 22.5°",
+     "v": "50% transmitted"
+    },
+    {
+     "k": "Molecules at 45°",
+     "v": "100% transmitted, at best"
+    },
+    {
+     "k": "Half wave for green",
+     "v": "≈ 0.275 µm of delay"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "liquid-crystal",
+    "reflective-polarizer",
+    "light-budget"
+   ],
+   "layers": [
+    "physics"
+   ],
+   "examples": [
+    "3D cinema glasses: one polarisation per eye",
+    "Adhesive tape between two polarisers: it takes on colours",
+    "Glare on water: partly polarised, hence fishing glasses"
+   ],
+   "further": [
+    "Eugene Hecht, \"Optics\", chapter on polarisation",
+    "Pochi Yeh and Claire Gu, \"Optics of Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "light-budget",
+   "family": "ideas",
+   "name": "Light budget",
+   "line": "The tally of what light loses at each stage, from the LEDs to the eye.",
+   "what": [
+    "An LCD makes its image by throwing light away. Start with 100 under the panel. The first polariser keeps about 45. Wires, transistors and the black frame hide some of it: about 27 is left. The colour filter takes two thirds: 8. The crystal, the second polariser and the glass take a little more: 6 to 7.",
+    "Recycling by the reflective polariser raises the first figure and brings the total to around 8 to 10. And that is for white, with every shutter open. For a dark image, nearly all the rest is absorbed in the second polariser, and the monitor draws almost as much power.",
+    "This is why a monitor's brightness is set at the LEDs. It is also why a finer panel, whose wires take more room, needs more energy for the same brightness."
+   ],
+   "focus": "Our red lets through half of what its shutter could. Compared with the white light arriving under its window, about 3 to 5% comes out.",
+   "avoid": "These shares vary a lot from one panel to another, and their product even more. The order of magnitude is solid, the exact figure is not.",
+   "inside": [
+    "Rear polariser",
+    "Area actually open",
+    "Colour filter",
+    "Liquid crystal and second polariser",
+    "Recycling from the back"
+   ],
+   "numbers": [
+    {
+     "k": "Typical sum, without recycling",
+     "v": "0.45 × 0.6 × 0.3 × 0.8 ≈ 6.5%"
+    },
+    {
+     "k": "With a reflective polariser",
+     "v": "≈ 8 to 10%"
+    },
+    {
+     "k": "Under the panel, for 350 cd/m² in front",
+     "v": "≈ 4,000 to 7,000 cd/m²"
+    },
+    {
+     "k": "Backlight share of power use",
+     "v": "≈ 50 to 70%"
+    }
+   ],
+   "links": [
+    "polarizer",
+    "colour-filter",
+    "black-matrix",
+    "reflective-polarizer",
+    "led-bar",
+    "oled"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "4K panel versus 1,440 rows at the same size: smaller openings, more LEDs",
+    "OLED: none of these losses, but lower efficiency of its own in white",
+    "E-ink reader: it reflects the light of the room"
+   ],
+   "myth": "\"A black wallpaper saves energy\" → true on OLED, almost false on LCD: the light stays on behind it.",
+   "further": [
+    "Jiun-Haw Lee et al., \"Introduction to Flat Panel Displays\", Wiley",
+    "3M, display film documentation"
+   ]
+  },
+  {
+   "id": "response-time",
+   "family": "ideas",
+   "name": "Response time",
+   "line": "The time a pixel really takes to go from one colour to another.",
+   "what": [
+    "Opening a row takes a few microseconds. Turning a liquid takes a thousand times longer. On the way up, the voltage pushes the molecules against viscosity: the stronger it is, the faster they go. On the way down, nothing pulls the other way: only the anchor of the walls brings them back, at a speed set by the liquid and by the thickness.",
+    "That thickness counts squared. Going from 4 to 3 microns cuts the return time by nearly half. Panels sold as fast IPS combine a less viscous liquid with a thinner layer.",
+    "Measuring needs a definition. The most quoted one, grey to grey, gives the time between 10 and 90% of the trip. It flatters: a good part of the slowness is at the end. Serious test benches measure dozens of transitions and the overshoot caused by overdrive."
+   ],
+   "focus": "From 60 to 188, our red takes about 3 to 6 ms with overdrive, a good part of the image's 8.3 ms. It is still on its way when the eye is already looking at it.",
+   "avoid": "If the response is longer than one image, a trail follows moving objects. But an instant response does not remove all blur: as long as the image stays put on screen, an eye following an object smears it.",
+   "inside": [
+    "Rise, pushed by the voltage",
+    "Fall, on its own",
+    "Viscosity of the liquid",
+    "Thickness, squared",
+    "Overshoot caused by overdrive"
+   ],
+   "numbers": [
+    {
+     "k": "Fast IPS, measured average with overdrive",
+     "v": "≈ 3 to 6 ms"
+    },
+    {
+     "k": "VA, dark transitions",
+     "v": "≈ 10 to 30 ms"
+    },
+    {
+     "k": "OLED",
+     "v": "≈ 0.1 ms or less"
+    },
+    {
+     "k": "One image at 120 Hz",
+     "v": "8.3 ms"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "overdrive",
+    "scanning",
+    "oled",
+    "alignment-layer"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "\"1 ms GtG\" on a box: the best transition, at the most aggressive setting",
+    "TN: long the choice of gamers, for its speed",
+    "Blur Busters \"UFO\" test: the trail is visible to the eye"
+   ],
+   "myth": "\"1 ms response, so 1 ms delay\" → these are two different things. Delay runs from the cable to the start of the change; response is how long the change takes.",
+   "further": [
+    "Blur Busters, \"TestUFO\"",
+    "RTINGS, response time measurement method",
+    "Pochi Yeh and Claire Gu, \"Optics of Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "colour-gamut",
+   "family": "ideas",
+   "name": "Colours and calibration",
+   "line": "The set of colours a monitor can show, and how to make the same number mean the same thing everywhere.",
+   "what": [
+    "The number 188 says \"some red\" without saying which red. Every monitor has its own, set by its LEDs and filters. A colour space settles the matter: it defines three exact primary colours, a white and a curve. The most common, sRGB, dates from 1996 and describes the monitors of that time. Recent ones can show more vivid tones.",
+    "A number written for sRGB and sent as is to a wider monitor therefore gives too vivid a colour: a face turns brick red. It has to be converted. The scaler first turns the numbers into amounts of light, mixes them with a small 3 × 3 matrix, then goes back to the panel's curve.",
+    "Calibration measures what the monitor really gives and corrects the gap. The error is written Delta E: below about 2, a trained eye can hardly see it."
+   ],
+   "focus": "The game computed in sRGB, and our monitor is set to sRGB with primaries close to it: 188, 143, 120 cross this stage unchanged. In the native mode of a wider monitor, the same face would look too red.",
+   "avoid": "A wide colour space is worth nothing without proper management: Windows long left each application to cope on its own. And a calibration only holds for a few months, because LEDs age.",
+   "inside": [
+    "Three primaries and a white",
+    "Curve between number and light",
+    "3 × 3 conversion matrix",
+    "Correction tables",
+    "Profile read by the operating system"
+   ],
+   "numbers": [
+    {
+     "k": "sRGB",
+     "v": "≈ 36% of visible colours"
+    },
+    {
+     "k": "DCI-P3",
+     "v": "≈ 25% larger than sRGB"
+    },
+    {
+     "k": "Reference white",
+     "v": "6,500 K"
+    },
+    {
+     "k": "Target error",
+     "v": "Delta E < 2"
+    }
+   ],
+   "links": [
+    "led-bar",
+    "colour-filter",
+    "scaler",
+    "gamma-reference",
+    "edid"
+   ],
+   "layers": [
+    "physics",
+    "os"
+   ],
+   "examples": [
+    "\"sRGB\" mode in the menu: limits the monitor to that space",
+    "Datacolor and Calibrite probes, to calibrate it yourself",
+    "macOS and ColorSync: automatic conversion for a long time"
+   ],
+   "myth": "\"125% sRGB, so more accurate\" → more vivid, not more accurate. Without conversion, a wider space distorts ordinary images.",
+   "further": [
+    "IEC 61966-2-1, definition of sRGB",
+    "Charles Poynton, \"Digital Video and HD\", Morgan Kaufmann",
+    "Bruce Lindbloom, colour space conversion tables"
+   ]
+  },
+  {
+   "id": "lcd-modes",
+   "family": "ideas",
+   "name": "TN, VA and IPS",
+   "line": "Three ways to arrange and move the molecules, each with its own strengths.",
+   "what": [
+    "In TN, the oldest, the molecules form a quarter-turn spiral staircase that guides the light; the voltage straightens them and closes the way. It is fast and cheap, but tones invert as soon as you look from an angle.",
+    "In VA, they stand upright at rest, perpendicular to the glass. Light goes through them unchanged and the crossed polarisers block it well: black is deep. The voltage lays them down. Contrast reaches several thousand, but transitions between dark tones are slow.",
+    "In IPS, they stay lying down and turn flat. Seen from the side they show almost the same profile, so colours stay stable over a wide angle. Black is weaker, because molecules lying down always leak a little light. A film added to the polariser reduces this leak on models called IPS Black."
+   ],
+   "focus": "Our panel is IPS: that is why the molecules of our sub-pixel turn flat, by 22.5°. In a VA panel they would tilt.",
+   "avoid": "No mode wins everywhere. The contrast of an IPS shows in a dark room, the slowness of a VA in a dark game, the angle of a TN as soon as you move your head.",
+   "inside": [
+    "TN: spiral, electrodes on both glasses",
+    "VA: molecules standing up",
+    "IPS: flat rotation, electrodes on one side only",
+    "Compensation films against leaks"
+   ],
+   "numbers": [
+    {
+     "k": "Contrast, IPS",
+     "v": "≈ 800 to 1,500:1"
+    },
+    {
+     "k": "Contrast, IPS Black",
+     "v": "≈ 2,000:1"
+    },
+    {
+     "k": "Contrast, VA",
+     "v": "≈ 3,000 to 5,000:1"
+    },
+    {
+     "k": "Contrast, TN",
+     "v": "≈ 800 to 1,000:1"
+    }
+   ],
+   "links": [
+    "liquid-crystal",
+    "pixel-electrodes",
+    "alignment-layer",
+    "oled",
+    "local-dimming"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "IPS: office work, images, general gaming",
+    "VA: curved monitors and televisions",
+    "TN: a few very high refresh e-sports monitors"
+   ],
+   "myth": "\"IPS is an LG brand\" → it is a family of panels born at Hitachi, made today by several manufacturers under various names.",
+   "further": [
+    "M. Oh-e and K. Kondo, work on the IPS mode, Applied Physics Letters, 1995",
+    "Ernst Lueder, \"Liquid Crystal Displays\", Wiley"
+   ]
+  },
+  {
+   "id": "oled",
+   "family": "ideas",
+   "name": "OLED",
+   "line": "A panel where every sub-pixel is a small lamp: no backlight, no liquid crystal.",
+   "what": [
+    "Between two electrodes lies a stack of organic materials a few hundred nanometres thick. Electrons come in from one side, holes from the other. They meet in the middle and their energy leaves as light. The colour depends on the molecule. Without current there is nothing: black is total.",
+    "The transistor no longer does the same job. In an LCD, it passes a voltage then closes. Here, a second transistor has to supply a precise current for the whole image, and the capacitor holds its setting. The slightest difference between two transistors shows, hence circuits that measure and correct it.",
+    "Two families share the desktop market. In WOLED, white light goes through filters, with a fourth, white sub-pixel for brightness. In QD-OLED, blue light is converted into red and green by quantum dots."
+   ],
+   "focus": "With an OLED panel, our 188 would command a current and not an angle. The red would change in under a tenth of a millisecond, without overdrive, but its light would wear down the material producing it a little.",
+   "avoid": "A still image shown for thousands of hours leaves a permanent mark: the taskbar is the typical case. The monitor also limits its brightness when a large area is bright. An LCD stays brighter in full white, costs less, and shows no visible wear.",
+   "inside": [
+    "Anode and cathode",
+    "Layers that bring in electrons and holes",
+    "Emitting layer",
+    "Transistor that sets the current",
+    "Capacitor that holds the setting",
+    "Film that blocks water and oxygen"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness of the organic layers",
+     "v": "≈ 0.1 to 0.5 µm"
+    },
+    {
+     "k": "Colour change",
+     "v": "≈ 0.1 ms or less"
+    },
+    {
+     "k": "Full white brightness, 27 inches",
+     "v": "≈ 250 to 400 cd/m²"
+    },
+    {
+     "k": "Peak over a small area",
+     "v": "≈ 1,000 cd/m² and more"
+    }
+   ],
+   "links": [
+    "lcd-modes",
+    "light-budget",
+    "response-time",
+    "local-dimming",
+    "thin-film-transistor",
+    "variable-refresh"
+   ],
+   "layers": [
+    "devices",
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "ASUS PG27AQDP: WOLED, 2,560 × 1,440, 480 Hz",
+    "ASUS XG27AQDMG: WOLED, 2,560 × 1,440, 240 Hz",
+    "ASUS XG27AQDPG: QD-OLED, 2,560 × 1,440, 500 Hz",
+    "Phones: OLED with three emitters, no white filter"
+   ],
+   "myth": "\"OLED is better at everything\" → it wins on black and speed. In a very bright room, or for a spreadsheet shown all day, an LCD still has a case.",
+   "further": [
+    "C. W. Tang and S. A. VanSlyke, \"Organic electroluminescent diodes\", Applied Physics Letters, 1987",
+    "RTINGS, OLED television longevity test"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "A game has just finished an image of 2,560 × 1,440 pixels. The graphics card sends it, 120 times per second, to a common desktop monitor: 27 inches, an IPS LCD panel lit by LEDs, 144 Hz at most, plugged in over DisplayPort. We follow a single pixel of that image, on the character's face: column 1,760, row 540, counting from 0. Its colour is red 188, green 143, blue 120. The 188 is the value 0.5 computed by the GPU, once encoded for the screen. We follow it from the cable to the red light that leaves the panel.",
+  "phases": [
+   {
+    "id": "monitor",
+    "name": "The monitor, opened up"
+   },
+   {
+    "id": "board",
+    "name": "The board that receives the image"
+   },
+   {
+    "id": "matrix",
+    "name": "The edge of the panel"
+   },
+   {
+    "id": "pixel",
+    "name": "A pixel, cut open"
+   },
+   {
+    "id": "cell",
+    "name": "One sub-pixel, down to the molecules"
+   }
+  ],
+  "steps": [
+   {
+    "id": "d01",
+    "phase": "monitor",
+    "title": "The pixel comes in at the back",
+    "tag": "2,560 × 1,440 at 120 Hz ≈ 11 Gbit/s",
+    "body": "The game has finished its image; the graphics card reads it back and sends it down the cable. It enters the monitor through a socket at the back, soldered to the main board. For now our pixel is only three numbers: 188, 143 and 120. At 24 bits per pixel and 120 images per second, about 440 million pixels go by every second.",
+    "cards": [
+     "dp-cable",
+     "main-board",
+     "monitor"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "d02",
+    "phase": "monitor",
+    "title": "Mostly empty, with a panel at the front",
+    "tag": "≈ 5 kg, of which ≈ 2.5 kg is the panel",
+    "body": "Opened up, a monitor holds little. At the front, the panel and its lighting form a single block one or two centimetres thick. Behind it, a metal sheet carries one or two circuit boards, barely larger than a hand. The rest is a plastic shell and a stand. All the work is shared between the small board and the large block.",
+    "cards": [
+     "monitor",
+     "main-board",
+     "lcd-panel"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d03",
+    "phase": "monitor",
+    "title": "The light comes from the edge",
+    "tag": "≈ 50 to 80 white LEDs",
+    "body": "Our panel produces no light at all. A strip of white LEDs, along the bottom edge, shines into the side of a clear plate. The light bounces from one face to the other, trapped, until it meets one of the small dots marked on the back: there it escapes towards the front. The dots are packed closer far from the LEDs, so that the whole plate glows evenly.",
+    "cards": [
+     "led-bar",
+     "light-guide"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "d04",
+    "phase": "monitor",
+    "title": "A few sheets put the light in order",
+    "tag": "3 to 4 films, each under 0.5 mm",
+    "body": "The light leaving the plate goes in every direction. A first film mixes it and hides the dots. One or two films covered in tiny prisms straighten it towards the person sitting in front. A last one sorts the waves: it lets through those the panel will accept and sends the others back down, where they get a second chance.",
+    "cards": [
+     "optical-films",
+     "reflective-polarizer",
+     "light-guide"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "d05",
+    "phase": "monitor",
+    "title": "Our pixel, on the glass",
+    "tag": "0.233 mm on a side",
+    "body": "At the very front sits the panel itself: two sheets of glass bonded together, barely a millimetre in all. It measures 597 × 336 mm and holds 3,686,400 pixels. Ours is 41 cm from the left edge and 12.6 cm from the top. It is about three times wider than a hair, and at a normal distance the eye can hardly tell it from its neighbours.",
+    "cards": [
+     "lcd-panel",
+     "sub-pixel"
+    ],
+    "layers": [
+     "devices",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d06",
+    "phase": "board",
+    "title": "The monitor introduces itself first",
+    "tag": "a sheet of 128 bytes, or more",
+    "body": "Long before our pixel, when it was plugged in, the monitor raised a wire to say it was there. Over a slow pair of wires, the GPU read its identity sheet: resolutions, refresh rates, colours. Then the two tried out the fast pairs, tuned the strength of the signal and settled on a speed. Here, everything fits without compression.",
+    "cards": [
+     "aux-channel",
+     "edid",
+     "dp-cable"
+    ],
+    "layers": [
+     "circuits",
+     "firmware"
+    ]
+   },
+   {
+    "id": "d07",
+    "phase": "board",
+    "title": "Four lanes, each with every fourth pixel",
+    "tag": "4 × 8.1 Gbit/s",
+    "body": "The cable has four fast pairs of wires, and pixels are dealt out to them in turn. 1,760 is a multiple of 4, so our pixel takes the first one, lane 0. Its 24 bits become 30 on the wire, because each byte is encoded as 10 bits. At 8.1 billion bits per second, it goes past in under 4 billionths of a second.",
+    "cards": [
+     "main-link",
+     "dp-cable",
+     "scaler"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d08",
+    "phase": "board",
+    "title": "The scaler puts everything in order",
+    "tag": "11 MB for one image",
+    "body": "A single large chip receives the four lanes: the scaler. It recovers the rhythm, joins the pixels back in order, adds the monitor's menu if it is open and adjusts the colours. On our monitor, set to sRGB, it keeps the 188 as it is. It also has memory, where it stores the previous image to compare it with the new one.",
+    "cards": [
+     "scaler",
+     "frame-memory",
+     "colour-gamut"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "d09",
+    "phase": "board",
+    "title": "Ask for too much, to arrive on time",
+    "tag": "60 → 188: ask for 210",
+    "body": "In the image before, the character was not there: the red of our pixel was 60. Liquid crystals are too slow to go from 60 to 188 within one image. So the scaler cheats: it looks up in a table that it must ask for 210 this time, then 188 from the next image on. This is overdrive. Set too strong, it leaves a pale trail.",
+    "cards": [
+     "overdrive",
+     "frame-memory",
+     "scaler"
+    ],
+    "layers": [
+     "logic",
+     "physics"
+    ]
+   },
+   {
+    "id": "d10",
+    "phase": "board",
+    "title": "A conductor for the panel",
+    "tag": "7,680 values per row",
+    "body": "The scaler hands the pixels to a second chip, the timing controller. It knows the panel: which chip drives which column, when to open a row, when to close it. It cuts row 540 into eight pieces of 960 values. Our red, value number 5,280 of the row, goes into the sixth. Every 4.6 microseconds, it starts again with the next row.",
+    "cards": [
+     "timing-controller",
+     "scaler"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   },
+   {
+    "id": "d11",
+    "phase": "board",
+    "title": "Making 28 V, −6 V and 50 V",
+    "tag": "12 V coming in",
+    "body": "Bits are not enough to command liquid crystal. From 12 V, a small converter makes the voltages of the panel: about 28 V to open a row, −6 V to close it, 15 V for the columns. Another climbs to around fifty volts to light LEDs wired in series. The backlight alone takes half, sometimes two thirds, of the monitor's energy.",
+    "cards": [
+     "panel-bias",
+     "backlight-driver"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d12",
+    "phase": "matrix",
+    "title": "Eight chips on flexible ribbons",
+    "tag": "960 wires per ribbon",
+    "body": "At the edge of the glass there is no room for connectors. The chips are mounted on thin flexible ribbons, glued to the glass with a conductive film, then folded behind it. There are eight, with 960 outputs each: one per column of sub-pixels. Our red leaves the sixth chip on wire number 481, a few hundredths of a millimetre from its neighbours.",
+    "cards": [
+     "chip-on-film",
+     "source-driver",
+     "gate-data-lines"
+    ],
+    "layers": [
+     "devices",
+     "fabrication"
+    ]
+   },
+   {
+    "id": "d13",
+    "phase": "matrix",
+    "title": "The number becomes a voltage",
+    "tag": "210 → ≈ 10.3 V",
+    "body": "Inside the chip, every output has its own small converter: out of 256 possible voltages, it picks the one that matches 210. Here, about 3.3 V above a common level of 7 V. On the next image it will be roughly as much below. The crystal only feels the difference, not its sign, and alternating like this keeps it from degrading.",
+    "cards": [
+     "source-driver",
+     "gamma-reference",
+     "polarity-inversion"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "d14",
+    "phase": "matrix",
+    "title": "Row 540 opens",
+    "tag": "4.6 µs for 7,680 sub-pixels",
+    "body": "Along the sides of the panel, a chain of small circuits passes a baton from row to row. When it reaches row 540, the row rises to 28 V and its 7,680 transistors open together. At that same moment, the 7,680 columns carry their voltages. Our red sub-pixel charges up. Then the row drops to −6 V and everything is locked in.",
+    "cards": [
+     "gate-driver",
+     "gate-data-lines",
+     "sub-pixel"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "d15",
+    "phase": "matrix",
+    "title": "Top to bottom, then wait for the game",
+    "tag": "≈ 6.6 ms writing, ≈ 1.7 ms waiting",
+    "body": "Writing the 1,440 rows takes about 6.6 milliseconds. Our row came 2.5 ms after the first: for a while, part of the screen still shows the image before. The game delivers an image every 8.3 ms. With variable refresh, the monitor therefore waits 1.7 ms more before starting again at the top, instead of repeating the old image or cutting one in two.",
+    "cards": [
+     "scanning",
+     "variable-refresh",
+     "gate-driver"
+    ],
+    "layers": [
+     "circuits",
+     "architecture"
+    ]
+   },
+   {
+    "id": "d16",
+    "phase": "pixel",
+    "title": "One pixel, three windows",
+    "tag": "3 × 78 µm wide, 233 µm tall",
+    "body": "Up close, our pixel is not a square of colour. It is three windows side by side, one red, one green, one blue, separated by a black frame that hides the wires. Each has its own transistor and its own voltage. They are too small for the eye, which adds them up and sees a single skin tone. From here on we follow the red one.",
+    "cards": [
+     "sub-pixel",
+     "colour-filter",
+     "black-matrix"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "d17",
+    "phase": "pixel",
+    "title": "A first sort, under the glass",
+    "tag": "only one direction gets through",
+    "body": "White light comes in from below. The last film has already favoured the waves that vibrate in one direction. The first polariser, a stretched film stuck under the glass, finishes the sorting: it accepts only that direction and absorbs all the rest. The light then goes through the first sheet of glass, half a millimetre thick, and through the areas that the wires and the transistor do not block.",
+    "cards": [
+     "polarizer",
+     "tft-glass"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d18",
+    "phase": "pixel",
+    "title": "Three microns of liquid crystal",
+    "tag": "≈ 3.3 µm between the two sheets",
+    "body": "Between the two sheets of glass lies a film of liquid twenty times thinner than a hair. Its molecules are little rods that line up with one another. A plastic layer, treated on each sheet, gives them their resting direction. Below, transparent comb-shaped electrodes can make them turn. Small pillars keep the thickness the same everywhere.",
+    "cards": [
+     "liquid-crystal",
+     "alignment-layer",
+     "pixel-electrodes"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "d19",
+    "phase": "pixel",
+    "title": "The filter keeps only the red",
+    "tag": "≈ 5 to 10% in all, for white",
+    "body": "On the far side of the liquid, a coloured resin absorbs green and blue: two thirds of the remaining light stops there. Then comes the second polariser, turned a quarter turn from the first. It decides, depending on the crystal's work, what gets out. Even wide open, an LCD loses roughly nine tenths of its light or more.",
+    "cards": [
+     "colour-filter",
+     "light-budget",
+     "polarizer"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d20",
+    "phase": "pixel",
+    "title": "Next to it, a pixel that lights itself",
+    "tag": "black = off",
+    "body": "The small block next door is an OLED pixel, the kind found in many high-end monitors. There is no backlight and no liquid crystal: organic layers less than a micron thick glow when a current runs through them. Black is truly black, and changes are almost instant. In exchange, these layers wear out, and the monitor dims when the image is all white.",
+    "cards": [
+     "oled",
+     "lcd-modes"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "d21",
+    "phase": "cell",
+    "title": "A switch laid on glass",
+    "tag": "28 V on the gate for 4.6 µs",
+    "body": "In a corner of the red sub-pixel, a transistor stands between the column and the electrode. It is made of a film of silicon deposited on the glass, hundreds of times less capable than that of a processor. It is enough: when row 540 rises to 28 V, a channel forms under the influence of the gate, and the voltage of the column goes through.",
+    "cards": [
+     "thin-film-transistor",
+     "gate-data-lines"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "d22",
+    "phase": "cell",
+    "title": "A charge to hold for a whole image",
+    "tag": "≈ 0.5 to 1 pF for 8.3 ms",
+    "body": "Charge fills the sub-pixel's electrode, which forms a small capacitor with the common plate. Then the transistor closes. For the next 8.3 milliseconds nobody looks after our pixel: it has to hold its 3.3 V difference by itself. The principle is that of a memory cell in RAM, with a capacitor a hundred times larger and many more shades than 0 and 1.",
+    "cards": [
+     "storage-capacitor",
+     "thin-film-transistor",
+     "pixel-electrodes"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "d23",
+    "phase": "cell",
+    "title": "A flat-lying field turns the rods",
+    "tag": "≈ 22.5° at half light",
+    "body": "The electric field leaves the fingers of the electrode and dives back to the common plate, in arcs almost parallel to the glass. The molecules try to line up with this field. So they turn flat, like compass needles, while those touching the walls resist. For our 188, the average rotation comes close to 22.5°. The useful maximum would be 45°.",
+    "cards": [
+     "pixel-electrodes",
+     "liquid-crystal",
+     "alignment-layer"
+    ],
+    "layers": [
+     "physics"
+    ]
+   },
+   {
+    "id": "d24",
+    "phase": "cell",
+    "title": "The slowest part of the whole trip",
+    "tag": "≈ 3 to 6 ms",
+    "body": "The liquid is viscous. The voltage has been in place for a long time and the molecules are still turning: they need several milliseconds, a thousand times longer than writing the row. The 210 asked for at the start pushes them harder than necessary. By the end of the image they have roughly reached the angle for 188, and the true 188 takes over to hold them there.",
+    "cards": [
+     "response-time",
+     "liquid-crystal",
+     "overdrive"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "d25",
+    "phase": "cell",
+    "title": "The light comes out, by half",
+    "tag": "2 × 22.5° = 45° → half gets through",
+    "body": "The light enters vibrating in one direction. Going through molecules turned by 22.5°, its vibration turns by twice that: 45°. The filter keeps only the red, then the second polariser lets half of it through. Half: that is the 0.5 the GPU had computed, now turned into light. During one image, ten to twenty thousand photons from this pixel enter a pupil.",
+    "cards": [
+     "polarization",
+     "polarizer",
+     "colour-filter"
+    ],
+    "layers": [
+     "physics"
+    ]
+   }
+  ],
+  "takeaways": [
+   "An LCD does not make its colours: it starts from a white light that is always on and removes nearly all of it. About 5 to 10% gets through a panel showing full white.",
+   "The number 188 changes form at every stage: bits in the cable, a voltage on a column, a charge in a sub-pixel, an angle of molecules, then an amount of light.",
+   "The image is written row by row, in 4.6 microseconds each. The rest of the time, every sub-pixel holds its voltage on its own, like a small memory.",
+   "The electronics are fast, the molecules are not: they take several milliseconds to turn. That slowness is what overdrive tries to hide.",
+   "An OLED monitor does away with the backlight, the crossed filters and the slowness. It pays for that with less light over a full white screen and with pixels that wear out."
+  ]
+ }
+}

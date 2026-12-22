@@ -1,0 +1,2979 @@
+{
+ "journey": {
+  "scenario": "Une personne appuie une fois sur une touche de son clavier, celle qui porte un A sur un clavier français AZERTY, et la relâche. On suit cet appui sur un clavier mécanique filaire de 85 touches : le doigt, le ressort, deux pièces de métal qui se touchent, le circuit, le câble USB, l'ordinateur, puis un « a » dans un champ de texte. Le clavier n'envoie jamais cette lettre : il envoie la position de la touche, et le système choisit la lettre. En tout, environ 57 millisecondes s'écoulent entre le début du geste et l'affichage.",
+  "phases": [
+   {
+    "id": "keyboard",
+    "name": "Le clavier, couche par couche"
+   },
+   {
+    "id": "switch",
+    "name": "Dans un interrupteur"
+   },
+   {
+    "id": "contact",
+    "name": "À l'endroit où les métaux se touchent"
+   },
+   {
+    "id": "matrix",
+    "name": "Le circuit et sa puce"
+   },
+   {
+    "id": "host",
+    "name": "Du câble à l'écran"
+   }
+  ],
+  "steps": [
+   {
+    "id": "k01",
+    "phase": "keyboard",
+    "title": "Le doigt se pose sur le A",
+    "tag": "85 touches, une seule nous intéresse",
+    "body": "La touche visée est la première lettre de la rangée du haut, juste à droite de Tab. Ce que le doigt touche est un capuchon de plastique creux, simplement emboîté : il se retire à la main. Le A moulé ou imprimé dessus ne sert qu'aux yeux. Rien, dans le clavier, ne lit cette inscription : on peut échanger deux capuchons sans rien changer à ce qui sera envoyé.",
+    "cards": [
+     "keycap",
+     "key-legend"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "k02",
+    "phase": "keyboard",
+    "title": "Sous le capuchon, un empilement",
+    "tag": "capuchon · interrupteur · plaque · circuit · boîtier",
+    "body": "Chaque capuchon coiffe un interrupteur. Les 85 interrupteurs sont clipsés dans une plaque percée de carrés de 14 mm, qui les tient droits. Leurs broches descendent jusqu'au circuit imprimé et entrent dans de petites prises à ressort : on peut donc changer un interrupteur sans fer à souder. De la mousse occupe les vides, et le boîtier porte l'ensemble.",
+    "cards": [
+     "key-switch",
+     "mounting-plate",
+     "circuit-board",
+     "keyboard-case"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "k03",
+    "phase": "keyboard",
+    "title": "Les touches larges ont des béquilles",
+    "tag": "à partir de deux largeurs de touche",
+    "body": "La barre d'espace fait plus de six largeurs de touche, mais repose sur un seul interrupteur, au centre. Pressée au bord, elle basculerait. Une tige d'acier pliée relie donc ses deux côtés et les oblige à descendre ensemble. Notre A est une touche simple et s'en passe. La haute touche Entrée, en L inversé, signale au passage une disposition européenne, dite ISO.",
+    "cards": [
+     "stabiliser",
+     "physical-layout",
+     "keycap"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "k04",
+    "phase": "keyboard",
+    "title": "Le clavier vit sur le câble",
+    "tag": "5 V → 3,3 V",
+    "body": "Il n'y a pas de pile. Le câble USB apporte 5 V, qu'un petit régulateur abaisse à 3,3 V pour la puce du clavier. Celle-ci tourne en permanence, même quand personne ne tape : elle interroge les touches environ 2 000 fois par seconde. Sans éclairage, l'ensemble consomme quelques dizaines de milliampères. Avec une diode de couleur sous chaque touche, la consommation peut être dix fois plus forte.",
+    "cards": [
+     "usb-cable",
+     "voltage-regulator",
+     "microcontroller"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "k05",
+    "phase": "keyboard",
+    "title": "Cette touche a un numéro, pas une lettre",
+    "tag": "position 0x14, « Q » dans la norme",
+    "body": "La norme USB donne un numéro à chaque emplacement. Elle a pris pour modèle le clavier américain, où cet emplacement porte un Q : il s'appelle donc `0x14`, « Keyboard q and Q », même quand le capuchon dit A. Un clavier français, un clavier américain et un clavier allemand envoient ici le même `0x14`. Le choix de la lettre viendra bien plus tard, dans l'ordinateur.",
+    "cards": [
+     "hid-usage",
+     "physical-layout",
+     "key-legend"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ]
+   },
+   {
+    "id": "k06",
+    "phase": "switch",
+    "title": "Le piston descend",
+    "tag": "4 mm de course, contact à 2 mm",
+    "body": "Le capuchon est planté sur un piston en forme de croix, qui coulisse dans le corps de l'interrupteur. Sa course totale est de 4 mm. Le contact électrique se fera à mi-chemin, vers 2 mm. Un doigt qui tape avance à environ 0,2 m/s en moyenne : il lui faut donc à peu près 10 ms pour arriver au contact. C'est déjà l'un des plus longs délais de cette histoire.",
+    "cards": [
+     "stem",
+     "key-travel",
+     "keycap",
+     "key-switch"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "k07",
+    "phase": "switch",
+    "title": "Le ressort résiste",
+    "tag": "30 cN au départ, 45 cN au contact",
+    "body": "Sous le piston, un ressort en acier inoxydable se comprime. Sur un interrupteur léger, il demande environ 30 centinewtons au départ et 45 au moment du contact, à peu près le poids d'un petit œuf. Il a deux rôles : empêcher la touche de s'enfoncer toute seule, et la remonter quand le doigt s'en va. Lui seul assure la remontée.",
+    "cards": [
+     "spring",
+     "stem"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "k08",
+    "phase": "switch",
+    "title": "Le piston libère une lame de métal",
+    "tag": "deux lames, deux broches",
+    "body": "Sur le côté se dressent deux lames de cuivre, reliées chacune à une broche. L'une est fixe. L'autre est souple et voudrait la toucher, mais deux rampes du piston la tiennent écartée tant que la touche est haute. En descendant, les rampes s'effacent, et la lame revient toute seule contre l'autre. Le doigt ne presse donc pas le contact : il le laisse se fermer.",
+    "cards": [
+     "contact-leaves",
+     "stem"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "k09",
+    "phase": "switch",
+    "title": "La forme du piston change le toucher",
+    "tag": "linéaire · tactile · sonore",
+    "body": "Notre interrupteur est linéaire : la rampe est lisse, la force monte régulièrement. Avec une bosse sur la rampe, la lame doit la franchir et le doigt sent le passage : l'interrupteur est dit tactile. Dans certains modèles, une pièce mobile ou une petite barre claque en plus au même endroit. L'électricité, elle, ne voit aucune différence entre les trois.",
+    "cards": [
+     "switch-types",
+     "stem"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "k10",
+    "phase": "switch",
+    "title": "Le piston touche le fond",
+    "tag": "fin de course vers 20 ms",
+    "body": "Le signal est parti à mi-course, mais presque tout le monde continue jusqu'en bas. Le piston heurte le fond de l'interrupteur vers 20 ms, et le choc passe dans la plaque, puis dans le boîtier. L'essentiel du bruit d'un clavier vient de là, et du choc inverse quand la touche remonte. Matière de la plaque, mousse et boîtier changent ce son, pas la vitesse.",
+    "cards": [
+     "key-travel",
+     "key-switch",
+     "mounting-plate"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "k11",
+    "phase": "contact",
+    "title": "Deux arêtes dorées se rejoignent",
+    "tag": "quelques micromètres de contact réel",
+    "body": "Grossissons l'endroit où les lames se touchent. Chacune porte une petite barre en forme de toit, et les deux barres sont croisées à angle droit : elles ne se rencontrent qu'en un point. Toute la force se concentre là, assez pour écarter une poussière. À l'échelle du micromètre, le métal est rugueux, et le courant ne passe que par quelques sommets écrasés l'un contre l'autre.",
+    "cards": [
+     "gold-crosspoint",
+     "contact-leaves"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "k12",
+    "phase": "contact",
+    "title": "Le contact rebondit",
+    "tag": "≈ 1 ms de rebonds, 5 ms au plus",
+    "body": "Une lame souple qui heurte une lame fixe rebondit, comme une règle qu'on fait vibrer au bord d'une table. Le circuit se ferme, s'ouvre et se referme plusieurs fois avant de se calmer. Cela dure ici environ une milliseconde ; un fabricant comme Cherry annonce 5 ms au plus. Pour une puce capable de regarder toutes les demi-millisecondes, un seul appui peut donc ressembler à plusieurs.",
+    "cards": [
+     "contact-bounce",
+     "contact-leaves"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "k13",
+    "phase": "contact",
+    "title": "Un courant minuscule traverse",
+    "tag": "3,3 V à travers ≈ 50 kΩ : ≈ 60 µA",
+    "body": "Le contact fermé laisse passer environ 60 microampères, une centaine de fois moins qu'une simple diode lumineuse. Ce courant est trop faible pour percer une couche d'oxyde ou de saleté. C'est la raison de l'or : il ne s'oxyde pas à l'air, et le métal reste nu pendant des années. Quelques ohms de plus ou de moins au contact ne changent rien à la lecture.",
+    "cards": [
+     "gold-crosspoint",
+     "contact-leaves"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "k14",
+    "phase": "contact",
+    "title": "Cinquante millions d'appuis plus tard",
+    "tag": "≈ 50 à 100 millions d'appuis annoncés",
+    "body": "Chaque fermeture frotte un peu les deux arêtes. Après des dizaines de millions d'appuis, ou plus tôt si une poussière ou un liquide s'en mêle, la couche d'or s'amincit et le contact devient irrégulier. Le signe typique est une lettre qui se double : les rebonds durent plus longtemps que le délai prévu pour les ignorer. Sur ce clavier, on remplace l'interrupteur fautif en quelques secondes.",
+    "cards": [
+     "contact-wear",
+     "gold-crosspoint",
+     "contact-bounce"
+    ],
+    "layers": [
+     "materials",
+     "devices"
+    ]
+   },
+   {
+    "id": "k15",
+    "phase": "matrix",
+    "title": "Ligne 3, colonne 2",
+    "tag": "6 lignes + 16 colonnes = 22 fils",
+    "body": "Relier 85 touches une par une demanderait 85 fils. Le circuit les range plutôt en grille : 6 lignes et 16 colonnes de cuivre, soit 22 fils pour 96 croisements possibles. Chaque interrupteur relie une ligne à une colonne. Le nôtre se trouve au croisement de la ligne 3 et de la colonne 2. Quand il se ferme, ces deux fils sont reliés, et aucun autre.",
+    "cards": [
+     "key-matrix",
+     "circuit-board",
+     "hot-swap-socket"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   },
+   {
+    "id": "k16",
+    "phase": "matrix",
+    "title": "La puce interroge les lignes une à une",
+    "tag": "≈ 30 µs par ligne, un tour toutes les ≈ 0,5 ms",
+    "body": "Au repos, une résistance maintient chaque colonne à 3,3 V. Le microcontrôleur abaisse une ligne à 0 V, attend une trentaine de microsecondes, lit les 16 colonnes, puis passe à la suivante. Au tour de la ligne 3, la colonne 2 est tirée vers le bas à travers notre interrupteur : c'est notre touche. Un tour complet revient toutes les 0,5 ms, soit 0,25 ms d'attente en moyenne.",
+    "cards": [
+     "matrix-scan",
+     "microcontroller",
+     "pull-up"
+    ],
+    "layers": [
+     "firmware",
+     "circuits"
+    ]
+   },
+   {
+    "id": "k17",
+    "phase": "matrix",
+    "title": "Une diode par touche contre les fantômes",
+    "tag": "85 touches, 85 diodes",
+    "body": "Dans une grille nue, trois touches enfoncées aux coins d'un rectangle suffisent à relier le quatrième coin : le courant fait le détour, et la puce croit voir une touche que personne ne presse. Une diode en série avec chaque interrupteur ne laisse passer le courant que dans un sens et coupe ce détour. Toutes les combinaisons de touches deviennent alors lisibles.",
+    "cards": [
+     "diode",
+     "ghosting",
+     "key-matrix"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "k18",
+    "phase": "matrix",
+    "title": "Le programme attend le calme",
+    "tag": "≈ 1 ms de rebonds + 5 ms de silence",
+    "body": "La puce a vu la colonne changer, mais elle sait que le contact rebondit. Le réglage courant est prudent : ne croire à un changement qu'après 5 ms sans aucun autre. Avec une milliseconde de rebonds, notre appui attend donc environ 6 ms. D'autres programmes signalent la touche au premier contact, puis ignorent la suite pendant quelques millisecondes : c'est plus rapide, mais plus sensible aux parasites.",
+    "cards": [
+     "debounce",
+     "keyboard-firmware",
+     "microcontroller"
+    ],
+    "layers": [
+     "firmware"
+    ]
+   },
+   {
+    "id": "k19",
+    "phase": "matrix",
+    "title": "Huit octets sont prêts",
+    "tag": "00 00 14 00 00 00 00 00",
+    "body": "Une table du programme associe ligne 3, colonne 2 au numéro `0x14`. La puce prépare alors un rapport de 8 octets : le premier pour Maj, Ctrl, Alt et leurs semblables, un octet réservé, puis six places pour les touches enfoncées. La première place reçoit `14`, le reste est à zéro. Le mot « A » ne figure nulle part. Ce rapport attend maintenant qu'on vienne le chercher.",
+    "cards": [
+     "hid-report",
+     "hid-usage",
+     "rollover",
+     "microcontroller"
+    ],
+    "layers": [
+     "firmware",
+     "memory"
+    ]
+   },
+   {
+    "id": "k20",
+    "phase": "host",
+    "title": "L'ordinateur connaît déjà ce clavier",
+    "tag": "une fois, au branchement",
+    "body": "Au branchement, bien avant notre appui, le contrôleur USB de l'ordinateur a interrogé le clavier. Celui-ci a répondu par de petites fiches : je suis un clavier, voici le format de mes rapports, venez me voir toutes les millisecondes. Cette famille d'appareils est normalisée, si bien qu'un pilote générique suffit. Rien, en pratique, n'indique la langue imprimée sur les touches.",
+    "cards": [
+     "usb-descriptors",
+     "host-controller",
+     "usb-cable"
+    ],
+    "layers": [
+     "os",
+     "firmware"
+    ]
+   },
+   {
+    "id": "k21",
+    "phase": "host",
+    "title": "« Rien de neuf ? », mille fois par seconde",
+    "tag": "toutes les 1 ms, soit 0,5 ms d'attente en moyenne",
+    "body": "Un clavier USB n'a pas le droit de parler le premier. C'est l'ordinateur qui demande, toutes les millisecondes. Le plus souvent, la réponse est « rien » et tient en quelques microsecondes. Cette fois, un rapport attend. Il est arrivé quelque part entre deux questions, et aura patienté une demi-milliseconde en moyenne. À 8 000 questions par seconde, l'attente tomberait à 0,06 ms.",
+    "cards": [
+     "usb-polling",
+     "host-controller",
+     "usb-cable"
+    ],
+    "layers": [
+     "circuits",
+     "os"
+    ]
+   },
+   {
+    "id": "k22",
+    "phase": "host",
+    "title": "Le rapport passe sur deux fils",
+    "tag": "99 bits à 12 Mb/s ≈ 8 µs",
+    "body": "Le câble contient quatre fils : deux pour le courant, deux pour les données. Ces deux-là, torsadés, portent des tensions opposées, et le récepteur ne regarde que leur différence : un parasite qui touche les deux s'annule. Les 8 octets voyagent avec un en-tête et un code de contrôle, 99 bits en tout, soit environ 8 microsecondes. L'ordinateur vérifie, puis accuse réception.",
+    "cards": [
+     "differential-pair",
+     "usb-packet",
+     "usb-cable"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "k23",
+    "phase": "host",
+    "title": "Le système transforme 0x14 en « a »",
+    "tag": "0x14 → disposition française → a",
+    "body": "Le contrôleur USB dépose les 8 octets en mémoire et interrompt un cœur du processeur. Le pilote compare ce rapport au précédent : `0x14` vient d'apparaître, donc une touche est enfoncée. Le système consulte ensuite la disposition choisie dans les réglages. En français, cette position donne « a » ; en anglais, elle aurait donné « q ». C'est ici, et seulement ici, que naît la lettre.",
+    "cards": [
+     "host-controller",
+     "hid-driver",
+     "os-keymap"
+    ],
+    "layers": [
+     "os",
+     "architecture"
+    ]
+   },
+   {
+    "id": "k24",
+    "phase": "host",
+    "title": "Le « a » apparaît",
+    "tag": "17 + 2 + 38 = 57 ms",
+    "body": "Le système remet la lettre à la fenêtre active, et à elle seule. L'application l'insère devant le curseur et redessine la ligne : comptons 2 ms en tout. L'image attend ensuite le prochain rafraîchissement d'un écran à 60 Hz, passe par le compositeur, puis s'affiche ligne par ligne : environ 38 ms. Avec les 17 ms du clavier, cela fait 57 ms, dont les deux tiers pour l'écran.",
+    "cards": [
+     "focused-app",
+     "latency-budget"
+    ],
+    "layers": [
+     "applications",
+     "os"
+    ]
+   },
+   {
+    "id": "k25",
+    "phase": "host",
+    "title": "Le doigt se lève, un rapport vide part",
+    "tag": "00 00 00 00 00 00 00 00",
+    "body": "Une centaine de millisecondes après l'appui, le ressort remonte la touche et la rampe écarte la lame. Même chemin, même délai anti-rebond, puis un rapport entièrement à zéro. Le pilote constate que `0x14` a disparu : la touche est relâchée. Le « a » reste à l'écran. Si le doigt était resté environ une demi-seconde, le système aurait commencé à répéter la lettre de lui-même.",
+    "cards": [
+     "hid-report",
+     "key-repeat",
+     "hid-driver"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ]
+   }
+  ],
+  "takeaways": [
+   "Le clavier envoie une position, `0x14`. C'est le système qui en fait un « a » ou un « q », selon la disposition choisie dans ses réglages.",
+   "Le doigt ne ferme pas le contact : il écarte une rampe, et une lame de métal se referme d'elle-même, en rebondissant.",
+   "Six lignes, seize colonnes et une diode par touche suffisent pour lire 85 touches avec 22 fils, sans touche fantôme.",
+   "Un clavier USB ne prévient pas l'ordinateur : il attend qu'on l'interroge, mille fois par seconde ici.",
+   "Sur environ 57 ms, la course de la touche, l'anti-rebond et surtout l'écran prennent presque tout. L'USB compte pour une demi-milliseconde."
+  ]
+ },
+ "cards": [
+  {
+   "id": "keyboard-case",
+   "family": "keys",
+   "name": "Boîtier et mousse",
+   "line": "La coque qui porte le clavier, avec les plaques de mousse qui remplissent ses vides.",
+   "what": [
+    "Le boîtier est une cuve et un cadre. La cuve porte le circuit et la plaque, laisse passer la prise USB à l'arrière et repose sur des patins de caoutchouc. Elle est en plastique ABS moulé sur la plupart des claviers, en aluminium usiné sur les plus chers. Sa pente, souvent de 3 à 8 degrés, et la hauteur de son bord avant décident de l'angle des poignets.",
+    "La façon de fixer la plaque dans le boîtier compte autant que la matière. Vissée au fond, elle est rigide et sonne sec. Pincée entre des joints souples, elle s'enfonce d'une fraction de millimètre à chaque frappe et amortit le choc. Des feuilles de mousse, sous le circuit et entre celui-ci et la plaque, occupent l'air où le bruit résonnerait."
+   ],
+   "focus": "Le boîtier n'intervient pas dans le signal de notre A. Il encaisse le choc quand le piston touche le fond, vers 20 ms, et donne au clavier l'essentiel de son timbre.",
+   "avoid": "Une mousse trop épaisse pousse sur le circuit et peut déloger des broches. Un boîtier métallique doit être relié à la masse, sinon une décharge d'électricité statique cherchera un autre chemin, à travers la puce.",
+   "inside": [
+    "Cuve inférieure",
+    "Cadre supérieur",
+    "Mousse de fond et mousse de plaque",
+    "Joints souples ou vis de fixation",
+    "Patins antidérapants et pieds réglables"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d'un clavier compact ISO",
+     "v": "≈ 32 × 13 cm pour 85 touches"
+    },
+    {
+     "k": "Hauteur du bord avant",
+     "v": "≈ 15 à 22 mm, capuchons non compris"
+    },
+    {
+     "k": "Masse",
+     "v": "≈ 0,7 à 1 kg en plastique, 1,5 à 2,5 kg en aluminium"
+    },
+    {
+     "k": "Pente",
+     "v": "≈ 3 à 8°"
+    }
+   ],
+   "links": [
+    "mounting-plate",
+    "circuit-board",
+    "stabiliser",
+    "usb-cable",
+    "key-travel"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Boîtier en aluminium à plaque suspendue : Keychron Q1",
+    "Boîtier en ABS moulé : la plupart des claviers de bureau",
+    "Clavier sans cadre, plaque apparente : facile à nettoyer, plus bruyant"
+   ],
+   "myth": "« Un clavier lourd tape plus vite » → la masse l'empêche de glisser et change le son. Le délai électrique est identique.",
+   "further": [
+    "ISO 9241-410, critères de conception des dispositifs d'entrée physiques",
+    "Wiki Deskthority, page sur les fixations de plaque"
+   ]
+  },
+  {
+   "id": "keycap",
+   "family": "keys",
+   "name": "Capuchon",
+   "line": "La pièce de plastique creuse sur laquelle appuie le doigt.",
+   "what": [
+    "Un capuchon est une coque de plastique d'environ un millimètre et demi d'épaisseur. Au centre de sa face cachée descend un petit tube percé d'une croix, qui s'emboîte sur le piston de l'interrupteur. Rien n'est collé : le frottement suffit, et le capuchon se retire avec une pince ou les ongles. Cette croix, dite MX, est devenue un standard de fait.",
+    "Deux plastiques dominent. L'ABS se moule facilement et donne des couleurs vives, mais il se polit sous les doigts et devient brillant. Le PBT est plus dur, plus mat et plus résistant à la chaleur, mais il se rétracte au moulage, ce qui rend les grandes touches plus difficiles à garder droites.",
+    "Le dessus est creusé pour guider le doigt, et chaque rangée a sa propre pente. Les capuchons ne sont donc pas interchangeables d'une rangée à l'autre sans marche visible. La largeur se compte en unités : une touche simple vaut 1u, soit 19,05 mm d'un centre à l'autre."
+   ],
+   "focus": "Le doigt appuie sur le capuchon du A, qui pousse aussitôt le piston. Il ne contient ni capteur ni contact : on pourrait l'enlever et taper directement sur la croix.",
+   "avoid": "Tirer de travers peut fendre le tube ou arracher l'interrupteur de sa prise. Les croix de fabrication approximative serrent trop et usent le piston.",
+   "inside": [
+    "Coque et dessus incurvé",
+    "Tube central percé d'une croix",
+    "Nervures de renfort",
+    "Inscription",
+    "Fenêtre translucide, sur les modèles éclairés"
+   ],
+   "numbers": [
+    {
+     "k": "Écart entre deux touches",
+     "v": "19,05 mm (¾ de pouce)"
+    },
+    {
+     "k": "Largeur d'un capuchon simple",
+     "v": "≈ 18 mm à la base, 12 à 14 mm au sommet"
+    },
+    {
+     "k": "Épaisseur de paroi",
+     "v": "≈ 1 à 1,6 mm"
+    },
+    {
+     "k": "Croix",
+     "v": "≈ 4 mm de large, branches de ≈ 1,2 mm"
+    }
+   ],
+   "links": [
+    "key-legend",
+    "stem",
+    "stabiliser",
+    "key-switch",
+    "physical-layout"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Profil Cherry : bas, rangées inclinées",
+    "Profil OEM : un peu plus haut, très répandu",
+    "Profil DSA : toutes les rangées identiques",
+    "Capuchons à fenêtre translucide pour l'éclairage"
+   ],
+   "myth": "« Le PBT ne s'use jamais » → il brille plus tard que l'ABS, mais une inscription simplement imprimée s'efface sur les deux.",
+   "further": [
+    "Wiki Deskthority, pages « Keycap » et « Keycap profile »",
+    "Cherry, plans cotés des interrupteurs MX (dimensions de la croix)"
+   ]
+  },
+  {
+   "id": "key-legend",
+   "family": "keys",
+   "name": "Inscription",
+   "line": "Le signe marqué sur la touche. Il guide l'œil, le clavier n'en sait rien.",
+   "what": [
+    "Il existe plusieurs façons de marquer un capuchon. L'impression en surface est la moins chère et s'efface la première. Le laser noircit le plastique ou perce une couche de peinture pour laisser passer la lumière. La sublimation fait pénétrer l'encre de quelques dixièmes de millimètre. Dans la double injection, la lettre est un second plastique qui traverse toute l'épaisseur : elle dure autant que la touche.",
+    "Une touche AZERTY peut porter quatre signes : seule, avec Maj, avec AltGr, et parfois avec les deux. Leur place sur le capuchon rappelle la combinaison à utiliser. Mais ce n'est qu'un rappel. Le même clavier, avec les mêmes capuchons, produira des lettres espagnoles ou grecques si l'on change le réglage de l'ordinateur."
+   ],
+   "focus": "Le doigt a choisi cette touche parce qu'elle porte un A. Le circuit, lui, ne voit que la ligne 3 et la colonne 2, et enverra `0x14`.",
+   "avoid": "Quand l'inscription et le réglage du système ne correspondent pas, on obtient un « q » en appuyant sur A. Le clavier fonctionne : c'est la disposition du système qu'il faut changer.",
+   "inside": [
+    "Signe principal",
+    "Signe avec Maj",
+    "Signe avec AltGr",
+    "Repère en relief sur F et J, pour placer les index sans regarder"
+   ],
+   "numbers": [
+    {
+     "k": "Pénétration de l'encre par sublimation",
+     "v": "≈ 0,2 à 0,4 mm"
+    },
+    {
+     "k": "Signes par touche",
+     "v": "de 1 à 4 sur un AZERTY"
+    },
+    {
+     "k": "Repères en relief",
+     "v": "2, sur F et J"
+    }
+   ],
+   "links": [
+    "keycap",
+    "physical-layout",
+    "os-keymap",
+    "hid-usage"
+   ],
+   "layers": [
+    "materials"
+   ],
+   "examples": [
+    "Double injection : claviers haut de gamme et anciens claviers",
+    "Laser : la plupart des claviers éclairés",
+    "Capuchons vierges, pour qui n'en a plus besoin",
+    "Autocollants, pour adapter un clavier étranger"
+   ],
+   "myth": "« Le clavier est français parce qu'il porte un A ici » → c'est le réglage de l'ordinateur qui est français. L'inscription ne quitte jamais le plastique.",
+   "further": [
+    "AFNOR, NF Z71-300, dispositions de clavier français",
+    "ISO/IEC 9995, disposition des claviers pour le traitement de texte"
+   ]
+  },
+  {
+   "id": "physical-layout",
+   "family": "keys",
+   "name": "Disposition physique",
+   "line": "La forme et la place des touches, sans tenir compte de ce qui est écrit dessus.",
+   "what": [
+    "Trois formes se partagent le monde. L'ANSI, américaine, a une touche Entrée large et basse, et une longue touche Maj à gauche. L'ISO, européenne, a une Entrée haute sur deux rangées et une petite touche de plus entre Maj et la première lettre du bas. Le JIS japonais en ajoute encore quelques-unes autour de la barre d'espace.",
+    "La taille se décrit par un pourcentage approximatif : 100 % avec pavé numérique, 80 % sans lui, 75 % quand les flèches se serrent contre les lettres, 60 % sans flèches ni touches de fonction. Le nombre de touches change, mais les lettres gardent partout le même écart.",
+    "La disposition physique et la disposition logique sont deux choses. AZERTY, QWERTY et BÉPO sont logiques : elles disent quelle lettre naît à quelle place. On peut choisir l'une ou l'autre sur la même forme de clavier."
+   ],
+   "focus": "Notre clavier est un ISO compact de 85 touches. Le A y occupe la deuxième place de la troisième rangée, celle où un clavier américain ou britannique marque Q.",
+   "avoid": "Un jeu de capuchons ANSI ne couvre pas un clavier ISO : il manque la haute Entrée et la touche `<`. Les touches décalées d'une rangée à l'autre viennent des machines à écrire, pas de l'ergonomie.",
+   "inside": [
+    "Six rangées",
+    "Entrée haute sur deux rangées",
+    "Touche `<` à côté de Maj",
+    "Barre d'espace de 6,25u",
+    "Flèches et navigation à droite"
+   ],
+   "numbers": [
+    {
+     "k": "Touches",
+     "v": "≈ 104 (ANSI) ou 105 (ISO) sur un clavier complet"
+    },
+    {
+     "k": "Notre clavier",
+     "v": "85 touches, en 6 rangées de 16 unités"
+    },
+    {
+     "k": "Barre d'espace",
+     "v": "6,25u, soit ≈ 119 mm"
+    },
+    {
+     "k": "Décalage entre rangées de lettres",
+     "v": "¼ puis ½ touche"
+    }
+   ],
+   "links": [
+    "keycap",
+    "key-legend",
+    "hid-usage",
+    "os-keymap",
+    "key-matrix"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "ISO : Europe",
+    "ANSI : États-Unis, et beaucoup de modèles importés",
+    "JIS : Japon",
+    "Ortholinéaire : touches alignées en grille, comme le Planck"
+   ],
+   "myth": "« AZERTY et ISO, c'est pareil » → ISO décrit des formes de touches, AZERTY des lettres. Il existe des AZERTY à forme ANSI, sur certains portables importés.",
+   "further": [
+    "ISO/IEC 9995-2, partie alphanumérique",
+    "ANSI INCITS 154, disposition américaine",
+    "JIS X 6002, disposition japonaise"
+   ]
+  },
+  {
+   "id": "mounting-plate",
+   "family": "keys",
+   "name": "Plaque de montage",
+   "line": "La tôle percée de carrés qui tient tous les interrupteurs alignés.",
+   "what": [
+    "La plaque est une feuille rigide, posée quelques millimètres au-dessus du circuit imprimé et percée d'un trou de 14 × 14 mm par touche. Chaque interrupteur y descend jusqu'à son rebord, puis deux ergots se bloquent dessous. C'est elle qui reçoit la force des doigts et l'empêche de plier les broches et les soudures.",
+    "Les interrupteurs sont conçus pour une plaque de 1,5 mm : plus épaisse, les ergots ne s'accrochent plus. La matière se choisit pour le toucher et le son. L'acier et l'aluminium sont raides ; le polycarbonate, le POM ou la fibre de verre fléchissent un peu. Certains claviers se passent de plaque : des interrupteurs à cinq points d'appui se fixent alors directement dans le circuit."
+   ],
+   "focus": "Quand le piston touche le fond, vers 20 ms, le choc passe du corps de l'interrupteur à la plaque, qui le répartit vers le boîtier.",
+   "avoid": "Une plaque tordue ou mal ébavurée laisse des interrupteurs de travers. Leurs broches manquent alors la prise et se plient sous le corps.",
+   "inside": [
+    "Trous carrés de 14 mm",
+    "Découpes plus grandes pour les stabilisateurs",
+    "Trous de vis ou languettes de fixation",
+    "Trous ronds, au-dessus des entretoises du circuit"
+   ],
+   "numbers": [
+    {
+     "k": "Trou d'un interrupteur MX",
+     "v": "14 × 14 mm"
+    },
+    {
+     "k": "Épaisseur",
+     "v": "1,5 mm"
+    },
+    {
+     "k": "Distance entre plaque et circuit",
+     "v": "≈ 3,5 mm sous la plaque de 1,5 mm (5 mm du dessus de la plaque au circuit)"
+    },
+    {
+     "k": "Trous sur notre clavier",
+     "v": "85"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "circuit-board",
+    "keyboard-case",
+    "stabiliser"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Acier ou aluminium : claviers courants",
+    "Laiton : son plus sourd et plus lourd",
+    "Polycarbonate : souple, laisse passer la lumière",
+    "FR-4 : la fibre de verre des circuits imprimés"
+   ],
+   "further": [
+    "Cherry, fiche technique des interrupteurs MX (perçage de plaque)",
+    "Wiki Deskthority, page « Plate mounting »"
+   ]
+  },
+  {
+   "id": "stabiliser",
+   "family": "keys",
+   "name": "Stabilisateur",
+   "line": "La tige d'acier qui fait descendre une touche large bien à plat.",
+   "what": [
+    "Une touche large n'a qu'un interrupteur, au centre. Pressée à une extrémité, elle pivoterait et se coincerait. Le stabilisateur ajoute un petit piston guidé de chaque côté, et relie les deux par un fil d'acier plié en U. Quand un côté descend, le fil tourne dans ses paliers et entraîne l'autre : la touche reste horizontale.",
+    "On en trouve sous toutes les touches d'au moins deux unités : barre d'espace, Retour arrière, et souvent Entrée et Maj. Ils se clipsent dans la plaque ou se vissent au circuit imprimé, ce qui les tient mieux. Le fil touche du plastique à chaque frappe : sans un peu de graisse, il cliquette. C'est la première source de bruit parasite d'un clavier neuf."
+   ],
+   "focus": "Notre A est une touche simple, sans stabilisateur. Juste à côté, sur le dessin, la barre d'espace montre la tige et ses deux pistons.",
+   "avoid": "Un fil légèrement tordu fait remonter un côté plus tard que l'autre. Trop de graisse ralentit la remontée de la touche.",
+   "inside": [
+    "Fil d'acier en U",
+    "Deux pistons guidés",
+    "Deux logements",
+    "Clips ou vis de fixation"
+   ],
+   "numbers": [
+    {
+     "k": "À partir de",
+     "v": "≈ 2u, soit 38 mm"
+    },
+    {
+     "k": "Diamètre du fil",
+     "v": "≈ 1,6 mm"
+    },
+    {
+     "k": "Écart des pistons d'une touche 2u",
+     "v": "≈ 24 mm"
+    },
+    {
+     "k": "Écart des pistons d'une barre 6,25u",
+     "v": "≈ 100 mm"
+    }
+   ],
+   "links": [
+    "keycap",
+    "keyboard-case",
+    "mounting-plate",
+    "key-travel"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Stabilisateurs Cherry à visser sur le circuit",
+    "Stabilisateurs à clipser dans la plaque",
+    "Ancien modèle Costar, à fil apparent sous le capuchon"
+   ],
+   "myth": "« La barre d'espace a deux interrupteurs » → elle n'en a qu'un sur presque tous les claviers. Les deux autres points d'appui sont ceux du stabilisateur.",
+   "further": [
+    "Cherry, plans des stabilisateurs MX",
+    "Wiki Deskthority, page « Stabiliser »"
+   ]
+  },
+  {
+   "id": "key-switch",
+   "family": "switch",
+   "name": "Interrupteur mécanique",
+   "line": "Un petit bouton à ressort, un par touche, qui ferme un circuit électrique.",
+   "what": [
+    "C'est une boîte de plastique d'environ 15 mm de côté, en deux moitiés clipsées. La moitié du bas porte un axe central, deux lames de métal et leurs broches. La moitié du haut guide le piston et sert de butée quand il remonte. Entre les deux, le ressort pousse le piston vers le haut.",
+    "Quand le piston descend, il libère une lame qui vient toucher l'autre : les deux broches sont reliées. Il n'y a ni électronique ni alimentation à l'intérieur. Vu du circuit, un interrupteur n'a que deux états, ouvert et fermé.",
+    "Le modèle MX de Cherry date de 1983. Ses brevets ont expiré vers 2014, et beaucoup de fabricants produisent depuis des interrupteurs aux mêmes dimensions. On peut donc en changer sans changer de clavier. Une fenêtre dans le corps laisse passer la lumière d'une diode placée dessous."
+   ],
+   "focus": "Celui du A se trouve à la ligne 3, colonne 2. Il est l'un des 85 du clavier et le seul à se fermer dans cette histoire.",
+   "avoid": "Il n'est pas étanche : une boisson sucrée colle le piston et salit le contact. Les modèles vendus comme « silencieux » ajoutent des tampons souples qui rendent la fin de course moins nette.",
+   "inside": [
+    "Corps supérieur et corps inférieur",
+    "Piston en croix",
+    "Ressort",
+    "Deux lames de contact",
+    "Deux broches et un axe central de centrage"
+   ],
+   "numbers": [
+    {
+     "k": "Encombrement",
+     "v": "≈ 15,6 × 15,6 × 18,5 mm (Cherry MX)"
+    },
+    {
+     "k": "Course",
+     "v": "4 mm, contact à 2 mm (MX Red)"
+    },
+    {
+     "k": "Durée de vie annoncée",
+     "v": "≈ 50 à 100 millions d'appuis"
+    },
+    {
+     "k": "Broches",
+     "v": "2, plus 2 ergots de centrage sur les versions à cinq points"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "contact-leaves",
+    "hot-swap-socket",
+    "switch-types",
+    "key-travel"
+   ],
+   "xref": [
+    "hardware:keyboard"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Cherry MX2A Red : linéaire, léger",
+    "Gateron et Kailh : formats compatibles",
+    "Interrupteurs plats « low profile », ≈ 3 mm de course"
+   ],
+   "myth": "« Mécanique veut dire sans électronique » → l'interrupteur, oui. Mais le clavier contient un microcontrôleur et un programme, comme tous les autres.",
+   "further": [
+    "Cherry, fiche technique MX2A Red",
+    "Wiki Deskthority, page « Cherry MX »"
+   ]
+  },
+  {
+   "id": "stem",
+   "family": "switch",
+   "name": "Piston",
+   "line": "La pièce mobile de l'interrupteur : elle porte le capuchon et commande le contact.",
+   "what": [
+    "Le piston coulisse verticalement entre deux rails moulés dans le corps. En haut, une croix de 4 mm reçoit le capuchon. En bas, un tube creux vient coiffer l'axe central et appuie sur le ressort. Sur un côté, deux petites pattes en pente touchent la lame de contact souple : ce sont les rampes.",
+    "Touche haute, les rampes repoussent la lame et tiennent le circuit ouvert. Pendant la descente, leur partie en creux arrive devant la lame, qui se rapproche de l'autre et la touche. Le profil de la rampe décide donc de deux choses à la fois : le point où le contact se fait, et la force que sent le doigt.",
+    "Le piston est moulé en POM, un plastique naturellement glissant et peu sensible à l'usure. Beaucoup d'amateurs y ajoutent une fine couche de graisse pour adoucir le frottement."
+   ],
+   "focus": "Poussé par le doigt, il descend de 4 mm en une vingtaine de millisecondes. À mi-chemin, ses rampes libèrent la lame : c'est l'instant du contact.",
+   "avoid": "Un peu de jeu est nécessaire pour qu'il coulisse, d'où un léger flottement du capuchon. Trop de graisse sur les rampes d'un modèle tactile efface sa bosse.",
+   "inside": [
+    "Croix de fixation",
+    "Deux glissières latérales",
+    "Rampes de commande de la lame",
+    "Tube creux autour de l'axe",
+    "Appui du ressort"
+   ],
+   "numbers": [
+    {
+     "k": "Course",
+     "v": "4 mm"
+    },
+    {
+     "k": "Matière courante",
+     "v": "POM"
+    },
+    {
+     "k": "Croix",
+     "v": "≈ 4 × 4 mm"
+    },
+    {
+     "k": "Vitesse moyenne d'une frappe",
+     "v": "≈ 0,2 m/s"
+    }
+   ],
+   "links": [
+    "keycap",
+    "spring",
+    "contact-leaves",
+    "switch-types",
+    "key-travel"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Rouge : linéaire, léger",
+    "Brun : petite bosse",
+    "Bleu : bosse et claquement",
+    "Pistons à cloison carrée autour de la croix, contre la poussière"
+   ],
+   "myth": "« La couleur du piston est normalisée » → c'est une habitude lancée par Cherry. Chez un autre fabricant, le même rouge peut désigner une force différente.",
+   "further": [
+    "Cherry, fiches techniques MX Red, Brown et Blue",
+    "Wiki Deskthority, page « Slider »"
+   ]
+  },
+  {
+   "id": "spring",
+   "family": "switch",
+   "name": "Ressort",
+   "line": "Le fil d'acier enroulé qui résiste au doigt, puis remonte la touche.",
+   "what": [
+    "C'est un ressort de compression, enroulé dans un fil d'acier inoxydable de quelques dixièmes de millimètre. Il entoure l'axe central et pousse sous le piston. Il est déjà un peu comprimé quand la touche est au repos : c'est ce qui donne une résistance dès le premier dixième de millimètre et empêche la touche de flotter.",
+    "Sa force augmente à peu près en proportion de l'enfoncement. Sur un modèle léger, elle passe d'environ 30 cN au repos à 45 cN au contact, 2 mm plus bas, soit 7,5 cN par millimètre. À ce rythme, elle atteindrait 60 cN en fin de course. L'énergie est minuscule : environ 1,8 millijoule pour un appui complet.",
+    "Des ressorts plus longs démarrent plus haut et montent plus lentement, pour un effort presque constant. Ils sont choisis pour le confort : le circuit, lui, ne mesure pas la force."
+   ],
+   "focus": "Il retarde un peu le doigt à l'aller. Au retour, c'est lui seul qui remonte le piston, repousse la lame et rouvre le circuit.",
+   "avoid": "Trop faible, il laisse partir des touches qu'on ne fait qu'effleurer. Il peut aussi tinter à chaque frappe, un bruit que quelques gouttes d'huile suppriment.",
+   "inside": [
+    "Fil d'acier inoxydable",
+    "Spires actives",
+    "Spires d'extrémité, serrées pour rester à plat",
+    "Précompression au repos"
+   ],
+   "numbers": [
+    {
+     "k": "Force au repos",
+     "v": "≈ 30 cN (MX Red)"
+    },
+    {
+     "k": "Force au contact",
+     "v": "≈ 45 cN (MX Red), de 35 à 80 cN selon les modèles"
+    },
+    {
+     "k": "Raideur",
+     "v": "≈ 7,5 cN/mm entre ces deux points"
+    },
+    {
+     "k": "Énergie d'un appui complet",
+     "v": "≈ 1,8 mJ"
+    }
+   ],
+   "links": [
+    "stem",
+    "key-travel",
+    "switch-types",
+    "key-switch"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "45 cN : léger, courant pour le jeu",
+    "55 à 60 cN : intermédiaire",
+    "80 cN : ferme, certains modèles de saisie",
+    "Ressorts longs ou à deux étages, vendus en pièces détachées"
+   ],
+   "myth": "« Il faut frapper fort sur un clavier mécanique » → le contact se fait à mi-course, avec moins de force que sur beaucoup de claviers à membrane.",
+   "further": [
+    "Cherry, courbes force-course des interrupteurs MX",
+    "Un manuel de construction mécanique, chapitre sur les ressorts hélicoïdaux"
+   ]
+  },
+  {
+   "id": "contact-leaves",
+   "family": "switch",
+   "name": "Lames de contact",
+   "line": "Deux languettes de métal, l'une fixe et l'autre souple, qui se touchent quand on appuie.",
+   "what": [
+    "Les deux lames sont découpées et pliées dans une fine feuille d'alliage de cuivre, conducteur et élastique. Chacune se prolonge vers le bas par une broche qui sort sous l'interrupteur. La lame fixe est plaquée contre le corps. La lame mobile est une longue languette pliée, qui appuie vers la première comme un ressort.",
+    "Au repos, les rampes du piston la repoussent de quelques dixièmes de millimètre : le circuit est ouvert. Quand le piston descend, elle avance toute seule. La force avec laquelle les deux métaux se pressent vient donc de l'élasticité de la lame, pas du doigt : appuyer plus fort n'améliore pas le contact.",
+    "Ce choix donne un contact régulier d'une frappe à l'autre. Il a un prix : une lame souple et légère qui arrive contre une lame fixe rebondit avant de se poser."
+   ],
+   "focus": "Vers 10 ms, la lame du A atteint l'autre. Le courant peut passer d'une broche à l'autre, donc de la colonne 2 à la ligne 3.",
+   "avoid": "Une broche pliée en insérant l'interrupteur dans sa prise est la panne la plus fréquente d'un clavier démontable : la touche ne répond plus, alors que la lame est intacte.",
+   "inside": [
+    "Lame fixe",
+    "Lame mobile, pliée en ressort",
+    "Une petite barre dorée sur chacune",
+    "Deux broches de sortie"
+   ],
+   "numbers": [
+    {
+     "k": "Écart au repos",
+     "v": "≈ quelques dixièmes de millimètre"
+    },
+    {
+     "k": "Broches",
+     "v": "2, d'environ 1 à 1,5 mm de large"
+    },
+    {
+     "k": "Matière",
+     "v": "alliage de cuivre, doré au point de contact"
+    },
+    {
+     "k": "Fermeture",
+     "v": "≈ 10 ms après le début de l'appui"
+    }
+   ],
+   "links": [
+    "stem",
+    "gold-crosspoint",
+    "contact-bounce",
+    "key-switch",
+    "hot-swap-socket"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Lame simple : Cherry MX et compatibles",
+    "Lame dédoublée en deux branches, dans certains interrupteurs, pour un contact plus sûr",
+    "Interrupteur optique : une lumière coupée remplace les lames"
+   ],
+   "myth": "« C'est le doigt qui ferme le contact » → il l'autorise seulement. Au repos, le piston tient les lames séparées ; en descendant, il les laisse se rejoindre.",
+   "further": [
+    "Wiki Deskthority, page « Cherry MX »",
+    "Ragnar Holm, « Electric Contacts: Theory and Application »"
+   ]
+  },
+  {
+   "id": "switch-types",
+   "family": "switch",
+   "name": "Linéaire, tactile, sonore",
+   "line": "Trois familles d'interrupteurs, selon ce que le doigt sent et entend en appuyant.",
+   "what": [
+    "Dans un interrupteur linéaire, les rampes du piston sont lisses : la force monte en ligne droite, sans indication du moment où la touche est prise en compte. Dans un interrupteur tactile, une bosse sur la rampe doit franchir la lame. La force monte, puis chute d'un coup : le doigt sent le passage, proche du point de contact.",
+    "Les modèles sonores ajoutent un vrai mécanisme de claquement. Chez Cherry, le piston est en deux morceaux, et un manchon blanc vient frapper le fond au passage de la bosse. Chez d'autres, une petite barre à ressort est tendue puis relâchée. Avec le manchon, le contact ne se rouvre pas au même endroit à l'aller et au retour.",
+    "Le choix est affaire de goût et de voisinage. Aucun des trois n'envoie son signal plus tôt par nature : ce qui compte pour le délai est la distance jusqu'au contact."
+   ],
+   "focus": "Notre interrupteur est linéaire. À côté, le dessin montre les pistons des deux autres familles : la bosse de l'un, le manchon mobile de l'autre.",
+   "avoid": "Un sonore peut dépasser 60 dB pour les voisins de bureau. Une bosse très marquée gêne les appuis rapides et répétés.",
+   "inside": [
+    "Rampe lisse : linéaire",
+    "Rampe à bosse : tactile",
+    "Piston à manchon mobile : sonore",
+    "Barre à ressort : autre mécanisme sonore"
+   ],
+   "numbers": [
+    {
+     "k": "Contact d'un MX Red (linéaire)",
+     "v": "≈ 45 cN à 2 mm"
+    },
+    {
+     "k": "Contact d'un MX Brown (tactile)",
+     "v": "≈ 55 cN à 2 mm"
+    },
+    {
+     "k": "Contact d'un MX Blue (sonore)",
+     "v": "≈ 60 cN à 2,2 mm"
+    },
+    {
+     "k": "Contact des modèles « rapides »",
+     "v": "≈ 1 à 1,2 mm"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "contact-leaves",
+    "key-travel",
+    "hall-effect"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Cherry MX Red, Brown, Blue",
+    "Kailh Box White : sonore, à barre",
+    "Gateron Yellow : linéaire",
+    "Interrupteurs « Speed », contact plus haut"
+   ],
+   "myth": "« Les linéaires sont plus rapides » → à distance de contact égale, l'électronique ne fait aucune différence. Les modèles rapides le sont parce que leur contact est plus haut.",
+   "further": [
+    "Cherry, fiches techniques MX Red, Brown et Blue",
+    "ThereminGoat, courbes force-course mesurées"
+   ]
+  },
+  {
+   "id": "key-travel",
+   "family": "switch",
+   "name": "Course et point de contact",
+   "line": "La distance que parcourt la touche, et l'endroit où elle est prise en compte.",
+   "what": [
+    "Deux distances décrivent une touche. La course totale va du repos à la butée : 4 mm sur un interrupteur MX. Le point de contact est l'endroit où les lames se rejoignent, à 2 mm. Au-delà, le doigt continue pour rien, ou plutôt pour le confort : ces deux millimètres amortissent la frappe.",
+    "Cette distance coûte du temps. Avec un doigt qui avance à 0,2 m/s en moyenne, il faut 10 ms pour 2 mm et 20 ms pour 4 mm. Un appui sec va deux ou trois fois plus vite, un appui lent peut prendre bien plus. Aucun réglage électronique ne rattrape ce délai.",
+    "Au retour, le contact se rouvre un peu plus haut qu'il ne s'est fermé. Cet écart, l'hystérésis, évite qu'une touche tenue juste au point de contact clignote entre deux états."
+   ],
+   "focus": "Le début de la course est l'instant zéro de notre récit. Le contact arrive à 10 ms, la butée à 20 ms.",
+   "avoid": "Un point de contact très haut gagne quelques millisecondes, mais une touche effleurée part toute seule.",
+   "inside": [
+    "Position de repos",
+    "Course jusqu'au contact",
+    "Course restante",
+    "Butée basse",
+    "Point de réouverture, un peu plus haut"
+   ],
+   "numbers": [
+    {
+     "k": "Course totale",
+     "v": "≈ 4 mm (MX), 3 mm (plat), 1 à 1,5 mm (portable)"
+    },
+    {
+     "k": "Point de contact",
+     "v": "≈ 2 mm (MX), 1 à 1,2 mm (rapide)"
+    },
+    {
+     "k": "Temps jusqu'au contact",
+     "v": "≈ 10 ms à 0,2 m/s"
+    },
+    {
+     "k": "Temps jusqu'en bas",
+     "v": "≈ 20 ms à 0,2 m/s"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "latency-budget",
+    "key-switch",
+    "scissor-switch",
+    "hall-effect"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Cherry MX Speed Silver : contact à 1,2 mm",
+    "Interrupteurs magnétiques : point de contact réglable",
+    "Clavier de portable : course de ≈ 1 à 1,5 mm"
+   ],
+   "myth": "« Il faut enfoncer la touche à fond » → le signal part à mi-course. Le reste ne sert qu'au toucher.",
+   "further": [
+    "Dan Luu, « Keyboard latency » (mesures à la caméra rapide)",
+    "Cherry, fiche technique MX2A Red"
+   ]
+  },
+  {
+   "id": "gold-crosspoint",
+   "family": "switch",
+   "name": "Point de contact doré",
+   "line": "L'endroit minuscule où l'or touche l'or et où le courant passe.",
+   "what": [
+    "Deux plaques posées l'une sur l'autre se toucheraient à des endroits imprévisibles. On soude donc sur chaque lame une petite barre à section triangulaire, et on croise les deux barres à angle droit. Leurs arêtes ne peuvent se rencontrer qu'en un point, toujours le même. Cherry appelle cela le « Gold Crosspoint ».",
+    "Concentrer la force sur un point augmente la pression : les poussières sont écartées et le métal s'écrase légèrement. Même là, le contact réel n'est pas continu. Vues de près, les surfaces sont des reliefs dont seuls quelques sommets se touchent, et tout le courant s'y resserre.",
+    "L'or est choisi parce qu'il ne forme pas d'oxyde à l'air. L'argent conduit mieux, mais il ternit, et ce voile suffirait à bloquer un courant de quelques dizaines de microampères sous 3,3 V. Une couche mince suffit : le corps de la barre est en alliage moins cher."
+   ],
+   "focus": "C'est ici que l'appui sur A devient électrique. Avant cet instant, tout était mécanique.",
+   "avoid": "L'or est mou : une couche mince s'use au frottement. Un nettoyant gras ou une boisson peuvent laisser un film isolant malgré lui.",
+   "inside": [
+    "Barre portée par la lame fixe",
+    "Barre portée par la lame mobile, à 90°",
+    "Couche d'or",
+    "Couche intermédiaire, souvent du nickel",
+    "Base en alliage de cuivre"
+   ],
+   "numbers": [
+    {
+     "k": "Zone de contact réelle",
+     "v": "≈ de quelques micromètres à quelques dizaines"
+    },
+    {
+     "k": "Angle entre les barres",
+     "v": "90°"
+    },
+    {
+     "k": "Courant",
+     "v": "≈ 60 µA sous 3,3 V, sur notre clavier"
+    },
+    {
+     "k": "Résistance à l'état neuf",
+     "v": "bien moins de 1 Ω"
+    }
+   ],
+   "links": [
+    "contact-leaves",
+    "contact-bounce",
+    "contact-wear",
+    "pull-up"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Cherry MX : barres dorées croisées",
+    "Relais de signal : contacts dorés pour les faibles courants",
+    "Contacts en argent : préférés pour les courants forts"
+   ],
+   "myth": "« L'or est le meilleur conducteur » → l'argent et le cuivre conduisent mieux. L'or gagne parce que sa surface reste propre.",
+   "further": [
+    "Ragnar Holm, « Electric Contacts: Theory and Application »",
+    "Cherry, présentation de la technologie MX",
+    "Paul Slade, « Electrical Contacts: Principles and Applications »"
+   ]
+  },
+  {
+   "id": "contact-bounce",
+   "family": "switch",
+   "name": "Rebond du contact",
+   "line": "Les ouvertures et fermetures en rafale juste après que deux métaux se sont touchés.",
+   "what": [
+    "La lame mobile arrive avec de l'élan. Au choc, elle s'écarte, revient, s'écarte de moins en moins, puis se pose. À chaque aller-retour, le circuit s'ouvre et se ferme. Sur un oscilloscope, le front attendu devient un peigne irrégulier de créneaux, dont chacun dure de quelques microsecondes à quelques centaines.",
+    "La durée varie d'un interrupteur à l'autre et même d'une frappe à l'autre. Dans une série de mesures connue, sur des boutons de toutes sortes, Jack Ganssle a trouvé environ 1,6 ms en moyenne et 6,2 ms au pire, hors deux modèles aberrants. Cherry annonce 5 ms au plus. À l'ouverture, le même phénomène se produit.",
+    "Une lampe ne montrerait rien. Une puce qui lit toutes les demi-millisecondes peut, elle, compter deux ou trois appuis. Il faut donc un filtre, en général écrit dans le programme du clavier."
+   ],
+   "focus": "Nos rebonds durent environ 1 ms. Ils commencent à 10 ms et se terminent vers 11 ms ; le programme attendra ensuite 5 ms de calme.",
+   "avoid": "Plus l'interrupteur vieillit, plus les rebonds s'allongent. S'ils dépassent le délai du filtre, la lettre s'affiche deux fois.",
+   "inside": [
+    "Premier choc",
+    "Rebonds de plus en plus courts",
+    "Contact stable",
+    "Vibrations à la réouverture"
+   ],
+   "numbers": [
+    {
+     "k": "Durée typique",
+     "v": "≈ 0,5 à 5 ms"
+    },
+    {
+     "k": "Moyenne mesurée par Ganssle",
+     "v": "≈ 1,6 ms, tous boutons confondus"
+    },
+    {
+     "k": "Maximum annoncé par Cherry",
+     "v": "5 ms (MX2A Red)"
+    },
+    {
+     "k": "Filtre courant",
+     "v": "≈ 5 ms"
+    }
+   ],
+   "links": [
+    "debounce",
+    "contact-leaves",
+    "gold-crosspoint",
+    "contact-wear",
+    "matrix-scan"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Lettre doublée sur un clavier usé",
+    "Bouton de souris qui double-clique : la même panne",
+    "Interrupteurs optiques et magnétiques : pas de contact, donc pas de rebond"
+   ],
+   "myth": "« Le rebond vient du doigt qui tremble » → il est mille fois trop rapide pour cela. C'est la vibration de la lame.",
+   "further": [
+    "Jack Ganssle, « A Guide to Debouncing »",
+    "Cherry, fiche technique MX2A Red"
+   ]
+  },
+  {
+   "id": "contact-wear",
+   "family": "switch",
+   "name": "Usure du contact",
+   "line": "Ce que des millions d'appuis font au métal, et comment on s'en aperçoit.",
+   "what": [
+    "À chaque fermeture, les deux arêtes glissent un peu l'une contre l'autre. Ce frottement nettoie la surface, ce qui est utile, mais emporte aussi un peu d'or. Quand la couche est percée, le métal du dessous s'oxyde et la résistance devient imprévisible. La lame perd aussi un peu de son élasticité, et appuie moins fort.",
+    "Les fabricants annoncent de 50 à 100 millions d'appuis. À 10 000 frappes par jour sur la même touche, ce qui est énorme, 50 millions représentent plus de 13 ans. En pratique, la poussière, les miettes et les liquides tuent bien plus d'interrupteurs que l'usure.",
+    "Les symptômes sont caractéristiques : une lettre qui manque de temps en temps, ou une lettre qui se double parce que les rebonds durent trop longtemps."
+   ],
+   "focus": "Pour un seul appui, l'usure est nulle. Mais c'est elle qui décide si le délai anti-rebond de 5 ms sera encore suffisant dans dix ans.",
+   "avoid": "Allonger le délai anti-rebond masque la panne et retarde la touche. Changer l'interrupteur la règle, à condition que le clavier soit démontable ou qu'on sache souder.",
+   "inside": [
+    "Couche d'or amincie",
+    "Métal de base mis à nu",
+    "Poussières et dépôts",
+    "Lame moins élastique"
+   ],
+   "numbers": [
+    {
+     "k": "Durée annoncée",
+     "v": "≈ 50 à 100 millions d'appuis par interrupteur"
+    },
+    {
+     "k": "50 millions à 10 000 appuis par jour",
+     "v": "≈ 13,7 ans"
+    },
+    {
+     "k": "Claviers à membrane",
+     "v": "≈ 5 à 20 millions d'appuis annoncés"
+    },
+    {
+     "k": "Prise démontable",
+     "v": "de ≈ 100 à quelques milliers d'insertions selon les fiches"
+    }
+   ],
+   "links": [
+    "gold-crosspoint",
+    "contact-bounce",
+    "debounce",
+    "hot-swap-socket"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Remplacement d'un interrupteur sur prise : quelques secondes",
+    "Remplacement d'un interrupteur soudé : fer et pompe à dessouder",
+    "Réglage du délai anti-rebond dans les logiciels de certains fabricants"
+   ],
+   "myth": "« Cent millions d'appuis garantis » → c'est une durée d'essai en laboratoire propre, à cadence régulière. Un café renversé n'en tient pas compte.",
+   "further": [
+    "Paul Slade, « Electrical Contacts: Principles and Applications »",
+    "Cherry, fiches techniques MX2A"
+   ]
+  },
+  {
+   "id": "circuit-board",
+   "family": "circuit",
+   "name": "Circuit imprimé",
+   "line": "La grande plaque verte ou noire qui relie toutes les touches à la puce.",
+   "what": [
+    "C'est une feuille de fibre de verre et de résine, presque aussi large que le clavier, avec du cuivre gravé sur ses deux faces. Deux couches suffisent en général : d'un côté courent les lignes de la grille, de l'autre les colonnes, et de petits trous métallisés les relient là où il le faut. Une carte mère en demande souvent six ou huit.",
+    "Le dessus est percé pour les interrupteurs. Le dessous porte tout le reste : 85 prises, 85 diodes, la puce, son horloge, le régulateur et la prise USB. Les signaux de la grille sont si lents, quelques milliers de variations par seconde, que la longueur des pistes importe peu. Seules les deux pistes USB demandent du soin : même longueur, et un écart constant jusqu'à la puce."
+   ],
+   "focus": "Le contact du A relie deux de ses pistes, la colonne 2 et la ligne 3. Elles courent jusqu'à deux broches du microcontrôleur, à une quinzaine de centimètres.",
+   "avoid": "Une piste coupée éteint toute une ligne ou toute une colonne de touches : c'est un bon indice pour trouver la panne. Un liquide sucré sèche en laissant un dépôt conducteur qui crée de fausses frappes.",
+   "inside": [
+    "Substrat en FR-4",
+    "Deux couches de cuivre",
+    "Vernis de protection",
+    "Trous des interrupteurs",
+    "Prise USB et ses protections"
+   ],
+   "numbers": [
+    {
+     "k": "Épaisseur",
+     "v": "≈ 1,2 à 1,6 mm"
+    },
+    {
+     "k": "Couches de cuivre",
+     "v": "2 le plus souvent"
+    },
+    {
+     "k": "Pistes de la grille",
+     "v": "22 sur notre clavier"
+    },
+    {
+     "k": "Trou central d'un interrupteur",
+     "v": "≈ 4 mm"
+    }
+   ],
+   "links": [
+    "key-matrix",
+    "hot-swap-socket",
+    "diode",
+    "microcontroller",
+    "mounting-plate"
+   ],
+   "xref": [
+    "hardware/motherboard:pcb-layers",
+    "hardware/motherboard:trace",
+    "hardware/motherboard:via"
+   ],
+   "layers": [
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Circuits à deux couches des claviers mécaniques",
+    "Feuilles de plastique imprimées : l'équivalent dans un clavier à membrane",
+    "Projets libres dessinés avec KiCad"
+   ],
+   "myth": "« Une piste plus longue retarde la touche » → le signal parcourt le circuit en environ une nanoseconde. L'attente vient du balayage et de l'anti-rebond.",
+   "further": [
+    "Documentation de QMK, page sur la matrice de touches",
+    "IPC-2221, règles générales de conception des circuits imprimés"
+   ]
+  },
+  {
+   "id": "hot-swap-socket",
+   "family": "circuit",
+   "name": "Prise d'interrupteur",
+   "line": "La petite pince à ressort qui permet de changer un interrupteur sans soudure.",
+   "what": [
+    "Chaque prise est une coquille de plastique soudée sous le circuit, avec deux manchons de métal. Quand on enfonce un interrupteur par le dessus, ses deux broches traversent le circuit et entrent dans les manchons, dont les lames les pincent. La liaison électrique et une partie du maintien mécanique se font ainsi.",
+    "Ces prises existent dans le format de Cherry MX, à deux broches décalées. Avant elles, les interrupteurs étaient soudés, et remplacer une seule touche demandait un fer et de la patience. Le clavier devient réparable, et l'on peut essayer un autre toucher en une demi-heure.",
+    "La pince ajoute deux contacts de plus sur le trajet du courant. Ils restent serrés en permanence : contrairement au contact de la touche, ils ne s'ouvrent jamais et ne rebondissent pas."
+   ],
+   "focus": "Le courant de notre appui traverse les deux manchons de la prise du A, l'un vers la colonne 2, l'autre vers la diode puis la ligne 3.",
+   "avoid": "Forcer un interrupteur de travers plie une broche ou décolle la prise de ses pastilles, ce qui arrache parfois le cuivre. Il faut soutenir le circuit par-dessous.",
+   "inside": [
+    "Coquille en plastique",
+    "Deux manchons à lames",
+    "Deux pattes à souder",
+    "Une prise par touche"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts par prise",
+     "v": "2"
+    },
+    {
+     "k": "Insertions annoncées",
+     "v": "de ≈ 100 à quelques milliers selon la fiche"
+    },
+    {
+     "k": "Hauteur sous le circuit",
+     "v": "≈ 1,8 mm"
+    },
+    {
+     "k": "Prises sur notre clavier",
+     "v": "85"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "circuit-board",
+    "contact-leaves",
+    "contact-wear"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Kailh, prises pour interrupteurs MX",
+    "Gateron, prises pour interrupteurs MX",
+    "Petits manchons « Mill-Max », pour convertir un clavier soudé"
+   ],
+   "myth": "« Démontable veut dire universel » → un interrupteur plat, optique ou magnétique n'entre pas dans une prise MX, ou n'y fonctionne pas.",
+   "further": [
+    "Kailh, spécification de la prise CPG151101S11",
+    "Documentation des claviers à prises, chapitre sur le retrait des interrupteurs"
+   ]
+  },
+  {
+   "id": "key-matrix",
+   "family": "circuit",
+   "name": "Matrice de touches",
+   "line": "La grille de lignes et de colonnes qui permet de lire beaucoup de touches avec peu de fils.",
+   "what": [
+    "Chaque interrupteur est placé au croisement d'une ligne et d'une colonne et relie les deux quand on l'enfonce. Avec 6 lignes et 16 colonnes, 22 fils suffisent pour 96 croisements. Notre clavier en utilise 85 ; les autres restent vides, là où une touche large occupe la place de plusieurs.",
+    "En contrepartie, on ne peut pas lire toutes les touches d'un seul coup. Il faut activer les lignes une par une et regarder les colonnes chaque fois. C'est le balayage. Plus la grille est carrée, moins elle demande de fils : pour un clavier complet, on trouve souvent 6 lignes pour 18 à 21 colonnes, parce que cela suit la forme des rangées et simplifie les pistes.",
+    "Les lignes et les colonnes sont électriques. Rien ne les oblige à suivre exactement les rangées visibles ; c'est seulement plus commode à dessiner."
+   ],
+   "focus": "Le A est au croisement de la ligne 3 et de la colonne 2. La puce ne connaît que ce couple de nombres jusqu'à ce qu'une table le traduise en `0x14`.",
+   "avoid": "Sans diodes, certaines combinaisons de trois touches en font apparaître une quatrième. Et une seule piste coupée rend muettes jusqu'à 16 touches.",
+   "inside": [
+    "6 lignes",
+    "16 colonnes",
+    "Un interrupteur et une diode par croisement utilisé",
+    "Croisements vides"
+   ],
+   "numbers": [
+    {
+     "k": "Fils",
+     "v": "6 + 16 = 22"
+    },
+    {
+     "k": "Croisements",
+     "v": "6 × 16 = 96, dont 85 utilisés"
+    },
+    {
+     "k": "Fils sans grille",
+     "v": "85, plus une masse commune"
+    },
+    {
+     "k": "Clavier complet",
+     "v": "≈ 6 lignes × 18 à 21 colonnes"
+    }
+   ],
+   "links": [
+    "matrix-scan",
+    "diode",
+    "ghosting",
+    "circuit-board",
+    "microcontroller"
+   ],
+   "xref": [
+    "hardware:gpio"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Claviers mécaniques et à membrane",
+    "Digicodes et télécommandes : même principe, en 4 × 4",
+    "Claviers magnétiques : grille de capteurs, lue par des multiplexeurs"
+   ],
+   "further": [
+    "Documentation de QMK, « How a Keyboard Matrix Works »",
+    "Dave Dribin, « Keyboard Matrix Help »"
+   ]
+  },
+  {
+   "id": "diode",
+   "family": "circuit",
+   "name": "Diode de touche",
+   "line": "La petite pièce qui ne laisse passer le courant que dans un sens, une par touche.",
+   "what": [
+    "Une diode est une jonction entre deux zones de silicium dopées différemment. Dans un sens, le courant passe dès qu'une petite tension est atteinte. Dans l'autre, il est bloqué. Sur un clavier, on en place une en série avec chaque interrupteur : ici, elle autorise le passage de la colonne vers la ligne, jamais l'inverse.",
+    "Le modèle le plus courant est un petit bloc de 2,7 mm de long, avec une bande qui marque la sortie. Au courant infime du clavier, il laisse environ un demi-volt à ses bornes. Quand la puce met la ligne à 0 V, la colonne descend donc à environ 0,5 V et non à zéro. C'est assez bas pour être lu comme un 0.",
+    "Toutes les diodes doivent être dans le même sens, et le programme doit savoir lequel : il décide s'il active les lignes et lit les colonnes, ou le contraire."
+   ],
+   "focus": "Notre courant traverse la diode du A en quittant l'interrupteur, avant de rejoindre la ligne 3. Les 84 autres empêchent tout retour par une autre touche.",
+   "avoid": "Une seule diode soudée à l'envers rend sa touche muette. C'est l'erreur classique d'un premier clavier assemblé à la main.",
+   "inside": [
+    "Jonction en silicium",
+    "Boîtier en plastique moulé",
+    "Deux pattes à souder",
+    "Bande côté cathode"
+   ],
+   "numbers": [
+    {
+     "k": "Chute de tension",
+     "v": "≈ 0,5 V à quelques dizaines de µA, ≈ 0,7 V à 5 mA"
+    },
+    {
+     "k": "Temps de blocage",
+     "v": "≈ 4 ns (1N4148)"
+    },
+    {
+     "k": "Boîtier",
+     "v": "SOD-123, ≈ 2,7 × 1,6 mm"
+    },
+    {
+     "k": "Prix en volume",
+     "v": "≈ un centime ou moins"
+    }
+   ],
+   "links": [
+    "ghosting",
+    "key-matrix",
+    "matrix-scan",
+    "circuit-board"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "1N4148W : la référence, à souder en surface",
+    "1N4148 : la version à fils, pour les assemblages à la main",
+    "BAV70 : deux diodes dans un même boîtier"
+   ],
+   "myth": "« Les diodes suppriment les rebonds » → elles n'y peuvent rien. Elles empêchent les touches fantômes ; les rebonds se traitent dans le programme.",
+   "further": [
+    "Vishay ou Nexperia, fiche technique 1N4148W",
+    "Paul Horowitz, Winfield Hill, « The Art of Electronics »"
+   ]
+  },
+  {
+   "id": "ghosting",
+   "family": "circuit",
+   "name": "Touche fantôme",
+   "line": "Une touche que le clavier croit enfoncée alors que personne n'y touche.",
+   "what": [
+    "Prenons trois touches enfoncées, placées aux coins d'un rectangle de la grille. La puce active la ligne du haut. Le courant descend par la première touche, traverse la deuxième à contresens, puis remonte par la troisième vers une autre colonne. Cette colonne change d'état : la puce en conclut que la quatrième touche est enfoncée.",
+    "Le défaut vient de ce passage à contresens. Une diode sur chaque interrupteur l'interdit, et les 85 touches peuvent être lues dans n'importe quelle combinaison. C'est la solution des claviers mécaniques.",
+    "Les claviers à membrane se passent souvent de diodes. Leur programme repère les rectangles ambigus et refuse d'annoncer la touche douteuse : c'est le blocage. Les concepteurs placent alors les touches souvent combinées, comme Maj, Ctrl et les lettres du jeu, sur des lignes qui ne se gênent pas."
+   ],
+   "focus": "Notre appui est seul : aucun fantôme n'est possible, même sans diode. Le risque apparaît à partir de trois touches.",
+   "avoid": "Le blocage est frustrant dans les jeux et les logiciels de musique : une vraie touche reste sans effet parce que deux autres la rendent douteuse.",
+   "inside": [
+    "Trois touches réelles",
+    "Quatrième coin du rectangle",
+    "Détour du courant",
+    "Blocage par le programme, à défaut de diodes"
+   ],
+   "numbers": [
+    {
+     "k": "Touches nécessaires",
+     "v": "3 au minimum"
+    },
+    {
+     "k": "Combinaisons sûres sans diode",
+     "v": "toutes celles de 2 touches"
+    },
+    {
+     "k": "Solution complète",
+     "v": "1 diode par touche"
+    }
+   ],
+   "links": [
+    "diode",
+    "key-matrix",
+    "rollover",
+    "membrane-keyboard"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Clavier à membrane d'entrée de gamme : 2 ou 3 touches garanties",
+    "Claviers dits « anti-ghosting » : quelques zones protégées",
+    "Clavier mécanique à diodes : toutes les combinaisons"
+   ],
+   "myth": "« Anti-ghosting veut dire que toutes les touches passent » → cela désigne souvent un petit groupe de touches choisies. Il faut chercher la mention « N-key rollover ».",
+   "further": [
+    "Microsoft Applied Sciences, démonstration sur les touches fantômes",
+    "Documentation de QMK, « How a Keyboard Matrix Works »"
+   ]
+  },
+  {
+   "id": "pull-up",
+   "family": "circuit",
+   "name": "Résistance de rappel",
+   "line": "La résistance qui maintient une colonne à 3,3 V tant qu'aucune touche ne la tire vers le bas.",
+   "what": [
+    "Un fil relié à rien ne vaut ni 0 ni 1 : il capte les parasites comme une antenne. On le relie donc à 3,3 V par une grande résistance. Au repos, la colonne est à 3,3 V et la puce lit 1. Si une touche la connecte à une ligne mise à 0 V, le courant est si faible que la touche l'emporte sans peine : la colonne tombe, et la puce lit 0.",
+    "Ces résistances sont dans le microcontrôleur, une par broche, et le programme les met en service. Leur valeur est un compromis. Grande, elle économise le courant mais remonte lentement la colonne après chaque lecture. Petite, elle est rapide mais gaspille.",
+    "La remontée compte : la piste et les 6 interrupteurs forment un petit condensateur. Avec 50 kΩ et 100 pF, il faut environ 5 µs pour combler les deux tiers de l'écart, et trois fois plus pour l'effacer presque entièrement. C'est l'une des raisons des 30 µs d'attente à chaque ligne."
+   ],
+   "focus": "Quand la ligne 3 passe à 0 V, environ 60 µA traversent la résistance de la colonne 2, notre contact, puis la diode. La colonne descend à 0,5 V : la touche est vue.",
+   "avoid": "Une attente trop courte entre deux lignes laisse la colonne à mi-hauteur : la touche de la ligne précédente paraît alors enfoncée sur la suivante.",
+   "inside": [
+    "Résistance interne à la puce",
+    "Broche d'entrée",
+    "Colonne et sa petite capacité",
+    "Seuil entre 0 et 1"
+   ],
+   "numbers": [
+    {
+     "k": "Valeur",
+     "v": "≈ 50 à 80 kΩ sur un RP2040, 30 à 50 kΩ sur d'autres puces"
+    },
+    {
+     "k": "Courant",
+     "v": "(3,3 − 0,5) V ÷ 50 kΩ ≈ 56 µA"
+    },
+    {
+     "k": "Remontée",
+     "v": "50 kΩ × 100 pF = 5 µs"
+    },
+    {
+     "k": "Seuil bas",
+     "v": "0,8 V pour des entrées en 3,3 V"
+    }
+   ],
+   "links": [
+    "matrix-scan",
+    "microcontroller",
+    "gold-crosspoint",
+    "diode"
+   ],
+   "xref": [
+    "hardware:gpio"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Rappels internes des broches d'un RP2040 ou d'un STM32",
+    "Résistances externes de 10 kΩ, sur des câbles longs",
+    "Rappel de 1,5 kΩ sur le fil D+ : il annonce un appareil USB pleine vitesse"
+   ],
+   "further": [
+    "Raspberry Pi, « RP2040 Datasheet », chapitre GPIO",
+    "Paul Horowitz, Winfield Hill, « The Art of Electronics »"
+   ]
+  },
+  {
+   "id": "voltage-regulator",
+   "family": "circuit",
+   "name": "Régulateur 3,3 V",
+   "line": "La petite puce qui transforme les 5 V du câble en 3,3 V pour le microcontrôleur.",
+   "what": [
+    "Le câble USB fournit 5 V, avec des variations. La puce du clavier demande 3,3 V stables. Un régulateur linéaire place un transistor entre les deux et le règle en permanence pour que la sortie ne bouge pas. La différence, 1,7 V, part en chaleur : à 30 mA, cela fait 51 milliwatts, trop peu pour se sentir.",
+    "Deux condensateurs encadrent la puce. Ils fournissent les brèves pointes de courant et absorbent les creux. À côté de la prise, un fusible réarmable coupe en cas de court-circuit, et de petites diodes détournent vers la masse les décharges électrostatiques qui arrivent par les fils.",
+    "Les diodes de couleur, s'il y en a, prennent directement le 5 V. Elles en consomment bien plus que la puce : jusqu'à plusieurs centaines de milliampères en blanc, d'où une limite de luminosité dans le programme."
+   ],
+   "focus": "Il a mis la puce en route au branchement. Pendant l'appui, il alimente aussi, à travers la puce, les 60 µA qui passent dans le contact du A.",
+   "avoid": "Un port USB 2.0 ne garantit que 500 mA après accord, et 100 mA avant. Un clavier très lumineux branché sur un petit hub sans alimentation peut se déconnecter tout seul.",
+   "inside": [
+    "Transistor de passage",
+    "Référence de tension",
+    "Boucle de régulation",
+    "Condensateurs d'entrée et de sortie",
+    "Fusible réarmable et protections, près de la prise"
+   ],
+   "numbers": [
+    {
+     "k": "Entrée et sortie",
+     "v": "5 V → 3,3 V"
+    },
+    {
+     "k": "Consommation du clavier",
+     "v": "≈ 20 à 50 mA sans éclairage"
+    },
+    {
+     "k": "Puissance perdue",
+     "v": "1,7 V × 30 mA ≈ 51 mW"
+    },
+    {
+     "k": "Courant USB 2.0 disponible",
+     "v": "100 mA au départ, 500 mA après configuration"
+    }
+   ],
+   "links": [
+    "microcontroller",
+    "usb-cable",
+    "circuit-board",
+    "pull-up"
+   ],
+   "xref": [
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "AP2112K-3.3 : petit régulateur courant",
+    "Régulateur interne de certains microcontrôleurs",
+    "Convertisseur à découpage, sur les claviers à batterie"
+   ],
+   "further": [
+    "USB-IF, « Universal Serial Bus Specification, Revision 2.0 », chapitre 7",
+    "Raspberry Pi, « Hardware design with RP2040 »"
+   ]
+  },
+  {
+   "id": "microcontroller",
+   "family": "firmware",
+   "name": "Microcontrôleur",
+   "line": "Le petit ordinateur complet, sur une seule puce, qui fait fonctionner le clavier.",
+   "what": [
+    "Cette puce réunit un processeur, de la mémoire et des circuits d'entrée-sortie. Une trentaine de broches vont à la grille et au reste du clavier. Un bloc spécialisé parle USB : il reçoit les questions de l'ordinateur et envoie les rapports sans déranger le programme à chaque bit.",
+    "Le RP2040, souvent utilisé dans les claviers démontables récents, a deux cœurs ARM à 133 MHz et 264 Ko de mémoire vive. Son programme est rangé dans une petite puce de mémoire flash voisine. Un quartz de 12 MHz lui donne une cadence précise, que l'USB exige. D'autres puces intègrent la flash et se passent même de quartz.",
+    "C'est bien plus qu'il n'en faut : des claviers entiers tournent avec un processeur 8 bits à 16 MHz et 2,5 Ko de mémoire. La puissance restante sert aux effets lumineux, aux petits écrans et aux touches programmables."
+   ],
+   "focus": "Il voit la colonne 2 tomber quand il active la ligne 3, attend la fin des rebonds, puis range `14` dans le rapport.",
+   "avoid": "Une décharge d'électricité statique par la prise peut le détruire. Et une mise à jour interrompue peut laisser un clavier muet, d'où un mode de secours gravé dans la puce.",
+   "inside": [
+    "Un ou deux cœurs de processeur",
+    "Mémoire vive",
+    "Broches d'entrée-sortie",
+    "Contrôleur USB",
+    "Mémoire flash, interne ou voisine",
+    "Minuteries"
+   ],
+   "numbers": [
+    {
+     "k": "RP2040",
+     "v": "2 cœurs à 133 MHz, 264 Ko de RAM, 30 broches GPIO"
+    },
+    {
+     "k": "ATmega32U4",
+     "v": "8 bits, 16 MHz, 2,5 Ko de RAM, 32 Ko de flash"
+    },
+    {
+     "k": "Broches pour notre grille",
+     "v": "22"
+    },
+    {
+     "k": "Boîtier du RP2040",
+     "v": "7 × 7 mm"
+    }
+   ],
+   "links": [
+    "keyboard-firmware",
+    "matrix-scan",
+    "voltage-regulator",
+    "hid-report",
+    "usb-packet"
+   ],
+   "xref": [
+    "hardware:mcu",
+    "hardware:gpio"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Raspberry Pi RP2040",
+    "Microchip ATmega32U4, très courant avant 2020",
+    "STM32F072 et STM32F303",
+    "Nordic nRF52840, pour les claviers sans fil"
+   ],
+   "myth": "« Un processeur plus rapide rend le clavier plus rapide » → le balayage et l'anti-rebond dominent. Les 133 MHz passent presque tout leur temps à attendre.",
+   "further": [
+    "Raspberry Pi, « RP2040 Datasheet »",
+    "Microchip, fiche technique ATmega16U4/32U4"
+   ]
+  },
+  {
+   "id": "keyboard-firmware",
+   "family": "firmware",
+   "name": "Programme du clavier",
+   "line": "Le logiciel qui tourne dans le clavier, du branchement au débranchement.",
+   "what": [
+    "C'est une boucle sans fin. À chaque tour, le programme balaie la grille, filtre les rebonds, compare avec le tour précédent, traduit les changements en numéros de touches, met à jour l'éclairage et tient le rapport à la disposition du circuit USB. Ici, un tour prend environ une demi-milliseconde.",
+    "Une table, la carte des touches, dit quel numéro envoyer pour chaque croisement. Elle peut avoir plusieurs couches : tenir Fn en active une autre, où la touche 1 devient F1, par exemple. Certains programmes vont plus loin, avec des touches qui font une chose en appui bref et une autre en appui long.",
+    "Tout cela se passe dans le clavier. L'ordinateur ne voit que le numéro final, et le réglage suit le clavier d'une machine à l'autre."
+   ],
+   "focus": "Il lit « ligne 3, colonne 2 », attend 5 ms de calme, trouve `0x14` dans sa table et prépare le rapport. Il ne sait pas que le capuchon porte un A.",
+   "avoid": "Donner deux rôles à une touche oblige à attendre pour savoir lequel est voulu, souvent ≈ 200 ms. Un programme fermé et abandonné par son fabricant reste avec ses défauts.",
+   "inside": [
+    "Balayage de la grille",
+    "Filtre anti-rebond",
+    "Carte des touches et ses couches",
+    "Préparation des rapports",
+    "Pile USB",
+    "Éclairage"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un tour",
+     "v": "≈ 0,5 ms ici, de ≈ 0,1 à 2 ms selon les claviers"
+    },
+    {
+     "k": "Taille",
+     "v": "≈ 20 à 100 Ko"
+    },
+    {
+     "k": "Anti-rebond par défaut dans QMK",
+     "v": "5 ms"
+    },
+    {
+     "k": "Seuil d'appui long courant",
+     "v": "≈ 200 ms"
+    }
+   ],
+   "links": [
+    "microcontroller",
+    "matrix-scan",
+    "debounce",
+    "hid-report",
+    "hid-usage"
+   ],
+   "xref": [
+    "hardware:firmware-flash"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "QMK : libre, le plus répandu sur les claviers personnalisables",
+    "ZMK : libre, conçu pour le sans-fil",
+    "KMK : écrit en Python",
+    "Programmes propres à chaque grande marque"
+   ],
+   "myth": "« Changer la carte des touches change la langue » → elle déplace des positions. La langue reste choisie par l'ordinateur.",
+   "further": [
+    "Documentation de QMK Firmware",
+    "Documentation de ZMK Firmware"
+   ]
+  },
+  {
+   "id": "matrix-scan",
+   "family": "firmware",
+   "name": "Balayage",
+   "line": "La lecture de toutes les touches, ligne après ligne, des milliers de fois par seconde.",
+   "what": [
+    "Le microcontrôleur met une ligne à 0 V et laisse les autres déconnectées. Il attend que les tensions se posent, lit les 16 colonnes d'un coup, garde le résultat, puis relâche la ligne et passe à la suivante. Après 6 lignes, il dispose d'une photo complète : 96 bits, un par croisement.",
+    "L'attente domine. Avec environ 30 µs par ligne, valeur par défaut de QMK, les 6 lignes prennent 0,18 ms. Le reste de la boucle occupe le temps restant, jusqu'à 0,5 ms : 2 000 photos par seconde.",
+    "Un appui survient n'importe quand entre deux photos. Il attend donc en moyenne la moitié d'un tour, 0,25 ms, et un tour entier au pire. Doubler la cadence ne gagnerait que 0,12 ms sur un total de 57."
+   ],
+   "focus": "Quand notre contact se ferme, la photo suivante montre la colonne 2 à 0 pendant le tour de la ligne 3. Tant que la lame rebondit, les photos se contredisent.",
+   "avoid": "Un clavier sur pile ne peut pas balayer sans arrêt. Il active toutes les lignes, s'endort, et laisse la première touche le réveiller.",
+   "inside": [
+    "Activer une ligne",
+    "Attendre la stabilisation",
+    "Lire les colonnes",
+    "Relâcher la ligne",
+    "Comparer avec la photo précédente"
+   ],
+   "numbers": [
+    {
+     "k": "Attente par ligne",
+     "v": "≈ 30 µs (réglage par défaut de QMK)"
+    },
+    {
+     "k": "Six lignes",
+     "v": "6 × 30 µs = 0,18 ms"
+    },
+    {
+     "k": "Cadence",
+     "v": "≈ 2 000 tours par seconde ici, de 500 à 8 000 selon les claviers"
+    },
+    {
+     "k": "Attente moyenne d'un appui",
+     "v": "0,25 ms"
+    }
+   ],
+   "links": [
+    "key-matrix",
+    "pull-up",
+    "debounce",
+    "microcontroller",
+    "latency-budget"
+   ],
+   "layers": [
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "Balayage ligne par ligne : QMK, ZMK",
+    "Puces dédiées qui lisent la grille, dans d'anciens claviers",
+    "Lecture analogique par multiplexeurs : claviers magnétiques"
+   ],
+   "myth": "« La fréquence de balayage est la fréquence USB » → ce sont deux rythmes indépendants. L'un interroge les touches, l'autre le clavier.",
+   "further": [
+    "Documentation de QMK, options de configuration (MATRIX_IO_DELAY)",
+    "Dan Luu, « Keyboard latency »"
+   ]
+  },
+  {
+   "id": "debounce",
+   "family": "firmware",
+   "name": "Anti-rebond",
+   "line": "La règle qui empêche un seul appui d'être compté plusieurs fois.",
+   "what": [
+    "Il existe deux grandes méthodes. La première, dite différée, attend le calme : à chaque changement, un compteur repart de zéro, et la touche n'est annoncée qu'après 5 ms sans nouveau changement. Elle élimine aussi les parasites brefs, mais ajoute toujours ces 5 ms, plus la durée des rebonds.",
+    "La seconde, dite immédiate, annonce la touche au premier contact, puis ignore tout pendant quelques millisecondes. Elle ne coûte presque rien en délai. Son défaut est de croire aussi un parasite isolé. Beaucoup de claviers combinent les deux : immédiate à l'appui, différée au relâchement.",
+    "Le compteur peut être commun à tout le clavier, ou propre à chaque touche. Commun, il est simple, mais une seconde touche frappée au même moment prolonge l'attente de la première."
+   ],
+   "focus": "Les rebonds du A durent 1 ms, puis le programme compte 5 ms de silence : l'appui est accepté 6 ms après le premier contact. C'est le plus long délai interne du clavier.",
+   "avoid": "Trop court, les lettres se doublent. Trop long, les appuis rapides sur une même touche peuvent fusionner.",
+   "inside": [
+    "Détection d'un changement",
+    "Compteur, commun ou par touche",
+    "Seuil de calme",
+    "Décision : appui ou relâchement"
+   ],
+   "numbers": [
+    {
+     "k": "Réglage par défaut de QMK",
+     "v": "5 ms, différé"
+    },
+    {
+     "k": "Délai ajouté à notre appui",
+     "v": "≈ 1 + 5 = 6 ms"
+    },
+    {
+     "k": "Méthode immédiate",
+     "v": "≈ 0 ms à l'appui"
+    },
+    {
+     "k": "Plage courante",
+     "v": "≈ 5 à 20 ms"
+    }
+   ],
+   "links": [
+    "contact-bounce",
+    "matrix-scan",
+    "keyboard-firmware",
+    "contact-wear",
+    "latency-budget"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "QMK : `sym_defer_g` par défaut, `sym_eager_pk` en immédiat par touche",
+    "ZMK : délais séparés pour l'appui et le relâchement",
+    "Filtre matériel, résistance et condensateur, sur un bouton isolé"
+   ],
+   "myth": "« 5 ms, c'est négligeable » → c'est dix fois l'attente USB moyenne à 1 000 Hz. C'est aussi trois à quatre fois moins que l'affichage d'une seule image à 60 Hz.",
+   "further": [
+    "Documentation de QMK, « Contact bounce / contact chatter »",
+    "Jack Ganssle, « A Guide to Debouncing »"
+   ]
+  },
+  {
+   "id": "hid-usage",
+   "family": "firmware",
+   "name": "Numéro de touche (usage HID)",
+   "line": "Le numéro normalisé d'un emplacement du clavier, le même dans tous les pays.",
+   "what": [
+    "Les appareils de saisie USB suivent une norme commune, HID. Elle contient un catalogue de numéros, et sa page 0x07 est consacrée au clavier. Chaque emplacement y a le sien : `0x04` pour celui que les Américains marquent A, `0x14` pour leur Q, `0x28` pour Entrée, `0x2C` pour la barre d'espace.",
+    "Les noms viennent du clavier américain, mais ils désignent des places. Sur un AZERTY, le capuchon A est à la place du Q américain : il envoie `0x14`. Le capuchon Q est à la place du A américain : il envoie `0x04`. La norme le prévoit et précise que la langue est l'affaire de l'ordinateur.",
+    "Les touches Ctrl, Maj, Alt et logo ont aussi des numéros, de `0xE0` à `0xE7`. Dans le rapport le plus courant, elles sont pourtant transmises autrement : un bit chacune, dans le premier octet."
+   ],
+   "focus": "Toute l'histoire tient dans ce nombre : `0x14`, soit 20 en décimal. Il quitte le clavier, traverse le câble et n'est traduit qu'à l'arrivée.",
+   "avoid": "Un clavier AZERTY qui enverrait lui-même des « A » en `0x04` afficherait des « q » sur un ordinateur réglé en français. Traduire aux deux bouts, c'est se tromper deux fois.",
+   "inside": [
+    "Page 0x07 : clavier et pavé numérique",
+    "Numéro de l'emplacement",
+    "Codes d'erreur `0x01` à `0x03`",
+    "Modificateurs `0xE0` à `0xE7`",
+    "Page 0x0C : volume, lecture, luminosité"
+   ],
+   "numbers": [
+    {
+     "k": "Emplacement du A français",
+     "v": "`0x14` = 20"
+    },
+    {
+     "k": "Emplacement du Q français",
+     "v": "`0x04` = 4"
+    },
+    {
+     "k": "Lettres",
+     "v": "`0x04` à `0x1D`, dans l'ordre alphabétique américain"
+    },
+    {
+     "k": "Modificateurs",
+     "v": "8, de `0xE0` à `0xE7`"
+    }
+   ],
+   "links": [
+    "hid-report",
+    "os-keymap",
+    "key-legend",
+    "physical-layout",
+    "keyboard-firmware"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Linux : `KEY_Q`, code 16",
+    "Windows : code de balayage `0x10`",
+    "Navigateur : `event.code` vaut `KeyQ`, `event.key` vaut `a`",
+    "Touche `<` des claviers ISO : `0x64`"
+   ],
+   "myth": "« Le clavier envoie du ASCII » → il envoie des positions. Le caractère, et son codage, apparaissent dans l'ordinateur.",
+   "further": [
+    "USB-IF, « HID Usage Tables », page Keyboard/Keypad (0x07)",
+    "W3C, « UI Events KeyboardEvent code Values »"
+   ]
+  },
+  {
+   "id": "hid-report",
+   "family": "firmware",
+   "name": "Rapport de clavier",
+   "line": "Les huit octets qui disent quelles touches sont enfoncées à cet instant.",
+   "what": [
+    "Le format le plus simple est celui que la norme impose aux claviers utilisables dès le démarrage d'un PC. Octet 0 : un bit pour chacune des 8 touches de combinaison, Ctrl, Maj, Alt et logo, à gauche et à droite. Octet 1 : réservé, à zéro. Octets 2 à 7 : les numéros des touches enfoncées, six au plus.",
+    "Un rapport décrit un état, pas un événement. Il ne dit pas « A vient d'être enfoncé », mais « voici ce qui est enfoncé maintenant ». C'est à l'ordinateur de comparer deux rapports de suite pour en déduire un appui ou un relâchement. Si un rapport se perdait, le suivant remettrait tout d'accord.",
+    "Le clavier n'envoie en général un rapport que lorsque quelque chose change. Un appui complet en produit donc deux : un avec la touche, un sans."
+   ],
+   "focus": "À l'appui : `00 00 14 00 00 00 00 00`. Au relâchement : huit zéros. Avec Maj de gauche, le premier octet aurait valu `02`, et la lettre serait devenue « A ».",
+   "avoid": "L'ordre dans lequel deux touches ont été enfoncées entre deux rapports est perdu. Et seules six places existent : au-delà, il faut un autre format.",
+   "inside": [
+    "Octet 0 : touches de combinaison",
+    "Octet 1 : réservé",
+    "Octets 2 à 7 : six numéros de touches"
+   ],
+   "numbers": [
+    {
+     "k": "Taille",
+     "v": "8 octets = 64 bits"
+    },
+    {
+     "k": "Touches simultanées",
+     "v": "6, plus 8 de combinaison"
+    },
+    {
+     "k": "Rapports pour un appui",
+     "v": "2"
+    },
+    {
+     "k": "Maj de gauche",
+     "v": "`0x02` dans l'octet 0"
+    }
+   ],
+   "links": [
+    "hid-usage",
+    "rollover",
+    "usb-packet",
+    "hid-driver",
+    "key-repeat"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "Rapport de 8 octets : presque tous les claviers, au moins au démarrage",
+    "Rapport en champ de bits : une case par touche, pour les lire toutes",
+    "Rapport « consommateur » : touches de volume et de lecture"
+   ],
+   "myth": "« Tenir une touche envoie la lettre en continu » → le clavier n'envoie rien de plus. La répétition est faite par le système.",
+   "further": [
+    "USB-IF, « Device Class Definition for Human Interface Devices (HID) », version 1.11, annexe B",
+    "Documentation de TinyUSB, classe HID"
+   ]
+  },
+  {
+   "id": "rollover",
+   "family": "firmware",
+   "name": "Touches simultanées (rollover)",
+   "line": "Le nombre de touches qu'un clavier sait annoncer en même temps.",
+   "what": [
+    "Deux choses le limitent. D'abord la grille : sans diodes, certaines combinaisons sont ambiguës. Ensuite le rapport : le format de base n'a que six places, plus les huit touches de combinaison. Si une septième touche s'ajoute, la norme demande de remplir les six places avec `0x01`, un code qui signifie « trop de touches ».",
+    "Pour aller au-delà, le clavier déclare un autre rapport, où chaque touche a son propre bit. Une quinzaine d'octets suffit pour un clavier complet, et toutes les touches peuvent être annoncées ensemble. On parle alors de N-key rollover, ou NKRO.",
+    "En frappe rapide, le besoin est réel mais modeste : on enfonce souvent une touche avant d'avoir lâché la précédente, rarement plus de deux ou trois à la fois."
+   ],
+   "focus": "Notre rapport n'utilise qu'une place sur six. Si le doigt suivant tapait déjà la lettre d'après, son numéro prendrait la deuxième.",
+   "avoid": "Certains écrans de démarrage et vieux boîtiers de partage de clavier ne comprennent que le format à six places. Beaucoup de claviers NKRO savent donc repasser à celui-ci.",
+   "inside": [
+    "Limite de la grille",
+    "Limite du rapport",
+    "Code `0x01` : trop de touches",
+    "Rapport en champ de bits"
+   ],
+   "numbers": [
+    {
+     "k": "Format de base",
+     "v": "6 touches + 8 de combinaison"
+    },
+    {
+     "k": "Champ de bits pour ≈ 110 touches",
+     "v": "≈ 14 à 16 octets"
+    },
+    {
+     "k": "Frappe rapide",
+     "v": "rarement plus de 3 touches à la fois"
+    }
+   ],
+   "links": [
+    "hid-report",
+    "ghosting",
+    "diode",
+    "usb-descriptors"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "6KRO : la plupart des claviers de bureau à diodes",
+    "NKRO : claviers mécaniques, souvent par une combinaison de touches",
+    "Claviers de sténographie : une dizaine de touches frappées ensemble"
+   ],
+   "myth": "« L'USB est limité à six touches » → c'est la limite du rapport de base. Un autre format, tout aussi normalisé, les transmet toutes.",
+   "further": [
+    "USB-IF, HID 1.11, annexe C (réalisation d'un clavier)",
+    "Documentation de QMK, « NKRO »"
+   ]
+  },
+  {
+   "id": "usb-cable",
+   "family": "usb",
+   "name": "Câble USB",
+   "line": "Quatre fils sous une gaine : deux pour le courant, deux pour les données.",
+   "what": [
+    "Sous la gaine, une tresse de métal et une feuille d'aluminium font écran aux parasites. À l'intérieur, quatre conducteurs de cuivre : le rouge porte le 5 V, le noir la masse, le vert et le blanc les données. Ces deux derniers sont torsadés ensemble ; les deux autres peuvent rester droits.",
+    "Côté clavier, la prise est le plus souvent une USB-C, et le câble se détache. Côté ordinateur, on trouve une fiche USB-A ou USB-C. La forme de la fiche ne dit rien de la vitesse : un clavier utilise presque toujours les seuls fils de l'USB 2.0, même par une prise prévue pour bien davantage.",
+    "Les contacts d'alimentation d'une fiche USB-A dépassent un peu ceux des données. Le clavier est ainsi alimenté un instant avant de commencer à parler."
+   ],
+   "focus": "Il apporte les 5 V qui font tourner la puce, et emporte les huit octets du A vers l'ordinateur.",
+   "avoid": "Certains câbles vendus pour la recharge n'ont que les deux fils d'alimentation : le clavier s'éclaire, mais l'ordinateur ne le voit pas.",
+   "inside": [
+    "Gaine",
+    "Tresse et feuille d'aluminium",
+    "Paire torsadée D+ et D−",
+    "Fils 5 V et masse",
+    "Fiche USB-A ou USB-C"
+   ],
+   "numbers": [
+    {
+     "k": "Longueur courante",
+     "v": "≈ 1,5 à 2 m, 5 m au plus en USB 2.0"
+    },
+    {
+     "k": "Conducteurs utilisés",
+     "v": "4"
+    },
+    {
+     "k": "Temps de parcours",
+     "v": "≈ 5 ns par mètre"
+    },
+    {
+     "k": "Section des fils de données",
+     "v": "≈ 28 AWG, soit 0,08 mm²"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "usb-packet",
+    "voltage-regulator",
+    "host-controller",
+    "keyboard-case"
+   ],
+   "xref": [
+    "hardware:usb",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Câble USB-C vers USB-A détachable",
+    "Câble torsadé en spirale : décoratif, électriquement identique",
+    "Câble fixe des claviers de bureau"
+   ],
+   "myth": "« Un câble plus court rend le clavier plus rapide » → un mètre de moins gagne 5 nanosecondes, sur 57 millisecondes.",
+   "further": [
+    "USB-IF, « Universal Serial Bus Specification, Revision 2.0 », chapitre 6",
+    "USB-IF, « USB Type-C Cable and Connector Specification »"
+   ]
+  },
+  {
+   "id": "usb-descriptors",
+   "family": "usb",
+   "name": "Présentation au branchement",
+   "line": "Les petites fiches que le clavier envoie une fois, pour dire ce qu'il est.",
+   "what": [
+    "Au branchement, le clavier relie l'un de ses fils de données au 3,3 V à travers une résistance. L'ordinateur remarque la tension, remet l'appareil à zéro, lui donne une adresse, puis lui pose des questions. Cette phase s'appelle l'énumération.",
+    "Les réponses sont des blocs d'octets, les descripteurs. L'un donne le fabricant et le modèle. Un autre dit « classe 3 », c'est-à-dire périphérique de saisie, et « protocole 1 », clavier. Un autre fixe le rythme des visites. Le dernier décrit le rapport champ par champ : 8 bits de touches de combinaison, 8 bits réservés, 6 numéros de touches.",
+    "Grâce à cette description, l'ordinateur sait lire un clavier qu'il n'a jamais vu, avec un pilote générique. Un champ prévu pour la langue existe dans la norme, mais il vaut presque toujours zéro : le système ne peut pas s'y fier et demande la disposition à l'utilisateur."
+   ],
+   "focus": "Tout cela s'est passé des heures avant notre appui. L'ordinateur en a retenu l'essentiel : passer toutes les millisecondes, et comment lire 8 octets.",
+   "avoid": "Un clavier peut se déclarer sous n'importe quel nom, et rien ne vérifie l'identité annoncée. Mieux vaut ne brancher que du matériel dont on connaît l'origine.",
+   "inside": [
+    "Descripteur d'appareil : fabricant et modèle",
+    "Descripteur de configuration : courant demandé",
+    "Descripteur d'interface : classe et protocole",
+    "Descripteur de point d'accès : rythme",
+    "Descripteur de rapport : sens de chaque bit"
+   ],
+   "numbers": [
+    {
+     "k": "Durée",
+     "v": "≈ quelques centaines de millisecondes"
+    },
+    {
+     "k": "Classe et protocole d'un clavier",
+     "v": "3 et 1"
+    },
+    {
+     "k": "Rappel sur D+",
+     "v": "1,5 kΩ : pleine vitesse"
+    },
+    {
+     "k": "Adresses possibles",
+     "v": "127 par contrôleur USB 2.0"
+    }
+   ],
+   "links": [
+    "usb-polling",
+    "hid-report",
+    "host-controller",
+    "hid-driver",
+    "rollover"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "`lsusb -v` : affiche les descripteurs sous Linux",
+    "Gestionnaire de périphériques, sous Windows",
+    "Clavier composite : clavier, touches de volume et souris dans un seul appareil"
+   ],
+   "myth": "« Il faut un pilote pour chaque clavier » → celui du système suffit. Les logiciels des fabricants ne servent qu'aux réglages.",
+   "further": [
+    "USB-IF, USB 2.0, chapitre 9",
+    "USB-IF, HID 1.11, chapitres 5 et 6"
+   ]
+  },
+  {
+   "id": "usb-polling",
+   "family": "usb",
+   "name": "Interrogation USB",
+   "line": "L'ordinateur demande au clavier s'il a du nouveau, à intervalle fixe.",
+   "what": [
+    "Sur un bus USB 2.0, seul l'ordinateur prend la parole. Le clavier a demandé une « interruption », mais le mot est trompeur : il s'agit d'une visite régulière, garantie au rythme convenu. Sans nouveauté, le clavier répond par un paquet de deux octets, et tout est fini en moins de 5 microsecondes.",
+    "Le rythme dépend de la vitesse du lien. En pleine vitesse, 12 Mb/s, le temps est découpé en trames d'une milliseconde : on ne peut pas faire mieux que 1 000 visites par seconde. En haute vitesse, 480 Mb/s, chaque trame est divisée en huit, et 8 000 visites deviennent possibles. Beaucoup de claviers de bureau se contentent de 125, une toutes les 8 ms.",
+    "Un appui tombe au hasard entre deux visites : l'attente moyenne est la moitié de l'intervalle."
+   ],
+   "focus": "Le rapport du A est prêt entre deux visites. Il attend 0,5 ms en moyenne, 1 ms au pire.",
+   "avoid": "Passer de 1 000 à 8 000 Hz ne gagne que 0,44 ms en moyenne, et réveille le processeur plus souvent si les rapports sont nombreux. Sur l'ensemble des 57 ms, c'est moins de 1 %.",
+   "inside": [
+    "Trame de 1 ms, ou micro-trame de 125 µs",
+    "Question : paquet IN",
+    "Réponse : données, ou « rien » (NAK)",
+    "Intervalle demandé par le clavier"
+   ],
+   "numbers": [
+    {
+     "k": "125 Hz",
+     "v": "8 ms, soit 4 ms d'attente moyenne"
+    },
+    {
+     "k": "1 000 Hz",
+     "v": "1 ms, soit 0,5 ms"
+    },
+    {
+     "k": "8 000 Hz",
+     "v": "0,125 ms, soit 0,06 ms"
+    },
+    {
+     "k": "Visite sans nouveauté",
+     "v": "≈ 4,5 µs à 12 Mb/s"
+    }
+   ],
+   "links": [
+    "host-controller",
+    "usb-packet",
+    "usb-descriptors",
+    "latency-budget",
+    "hid-report"
+   ],
+   "xref": [
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "circuits",
+    "os"
+   ],
+   "examples": [
+    "Clavier de bureau : souvent 125 Hz",
+    "QMK et la plupart des claviers de jeu : 1 000 Hz",
+    "Claviers à 8 000 Hz : lien haute vitesse obligatoire"
+   ],
+   "myth": "« Le clavier interrompt l'ordinateur » → il attend d'être interrogé. C'est le contrôleur USB de l'ordinateur qui, ayant reçu une réponse, interrompt le processeur.",
+   "further": [
+    "USB-IF, USB 2.0, chapitres 5.7 et 9.6.6",
+    "Dan Luu, « Keyboard latency »"
+   ]
+  },
+  {
+   "id": "usb-packet",
+   "family": "usb",
+   "name": "Paquet USB",
+   "line": "L'enveloppe qui entoure les huit octets pendant leur voyage.",
+   "what": [
+    "L'échange se fait en trois paquets. L'ordinateur envoie IN, avec l'adresse du clavier. Le clavier répond DATA, avec ses 8 octets. L'ordinateur conclut par ACK, qui veut dire « bien reçu ». Sans ACK, le clavier garde son rapport et le renvoie à la visite suivante.",
+    "Le paquet DATA commence par une alternance régulière de 8 bits, qui permet au récepteur de caler son horloge. Un octet dit de quel type de paquet il s'agit. Viennent les 64 bits du rapport, puis 16 bits de contrôle, un CRC calculé à partir des données. Trois temps de bit marquent la fin. Total : 8 + 8 + 64 + 16 + 3 = 99.",
+    "Le code de contrôle détecte toutes les erreurs simples et presque toutes les autres. Un rapport abîmé est ignoré et redemandé, jamais livré au système."
+   ],
+   "focus": "Le rapport `00 00 14 00 00 00 00 00` occupe le câble pendant environ 8 µs. L'échange complet, question et accusé compris, en dure environ 13.",
+   "avoid": "Une longue suite de 1 ne produit aucun changement de tension. Après six 1 de suite, l'émetteur glisse donc un 0 de plus : la durée exacte dépend un peu du contenu.",
+   "inside": [
+    "Synchronisation, 8 bits",
+    "Type de paquet, 8 bits",
+    "Données, 64 bits",
+    "Contrôle CRC, 16 bits",
+    "Fin de paquet, 3 temps de bit"
+   ],
+   "numbers": [
+    {
+     "k": "Paquet de données",
+     "v": "99 bits ÷ 12 Mb/s ≈ 8,3 µs"
+    },
+    {
+     "k": "Question IN",
+     "v": "35 bits ≈ 2,9 µs"
+    },
+    {
+     "k": "Accusé ACK",
+     "v": "19 bits ≈ 1,6 µs"
+    },
+    {
+     "k": "Échange complet",
+     "v": "153 bits ≈ 13 µs"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "usb-polling",
+    "hid-report",
+    "host-controller"
+   ],
+   "layers": [
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "IN, DATA, ACK : un rapport livré",
+    "IN, NAK : rien de neuf",
+    "Analyseur USB ou Wireshark, pour observer son propre bus lors d'un développement"
+   ],
+   "further": [
+    "USB-IF, USB 2.0, chapitre 8",
+    "Jan Axelson, « USB Complete »"
+   ]
+  },
+  {
+   "id": "differential-pair",
+   "family": "usb",
+   "name": "Paire différentielle D+ et D−",
+   "line": "Deux fils aux tensions opposées : seule leur différence compte.",
+   "what": [
+    "Pour envoyer un état, le clavier met D+ à environ 3,3 V et D− à 0 V. Pour l'autre état, il inverse. Le récepteur soustrait les deux tensions. Un parasite, venu d'un chargeur ou d'un téléphone, touche presque également deux fils aussi proches : la soustraction l'efface.",
+    "Le torsadage renforce l'effet, car chaque fil occupe tour à tour la place la plus exposée. Il réduit aussi les ondes émises, puisque les deux courants opposés s'annulent à distance.",
+    "Les bits ne sont pas transmis directement. Un 0 inverse les deux tensions, un 1 les laisse telles quelles. Le récepteur repère ainsi les changements, et se recale sur eux : aucun fil d'horloge n'est nécessaire. Chaque bit dure 83 nanosecondes. À 5 ns par mètre, un bit s'étalerait sur 16 mètres de câble : dans le nôtre, un seul occupe toute la longueur."
+   ],
+   "focus": "Les 99 bits du paquet passent ici, l'un après l'autre. L'octet `14` ne dure que 0,67 µs.",
+   "avoid": "À ces vitesses, un câble médiocre fonctionne souvent. À 480 Mb/s, la même négligence provoque des déconnexions.",
+   "inside": [
+    "Fil D+ (vert)",
+    "Fil D− (blanc)",
+    "Torsade",
+    "Récepteur différentiel",
+    "Rappel de 1,5 kΩ sur D+"
+   ],
+   "numbers": [
+    {
+     "k": "Tensions",
+     "v": "≈ 0 et 3,3 V, opposées"
+    },
+    {
+     "k": "Durée d'un bit",
+     "v": "1 ÷ 12 Mb/s ≈ 83 ns"
+    },
+    {
+     "k": "Impédance",
+     "v": "≈ 90 Ω"
+    },
+    {
+     "k": "Un octet",
+     "v": "8 × 83 ns ≈ 0,67 µs"
+    }
+   ],
+   "links": [
+    "usb-cable",
+    "usb-packet",
+    "host-controller",
+    "microcontroller"
+   ],
+   "xref": [
+    "hardware/motherboard:differential-pair",
+    "hardware/motherboard:impedance"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "USB 2.0 basse vitesse : 1,5 Mb/s, anciens claviers",
+    "USB 2.0 pleine vitesse : 12 Mb/s, notre clavier",
+    "USB 2.0 haute vitesse : 480 Mb/s, claviers à 8 000 Hz",
+    "Ethernet et PCI Express : le même principe"
+   ],
+   "further": [
+    "USB-IF, USB 2.0, chapitre 7",
+    "Howard Johnson, Martin Graham, « High-Speed Digital Design »"
+   ]
+  },
+  {
+   "id": "host-controller",
+   "family": "usb",
+   "name": "Contrôleur USB de l'ordinateur",
+   "line": "Le circuit qui interroge les appareils USB et range leurs réponses en mémoire.",
+   "what": [
+    "Il se trouve dans le chipset de la carte mère ou dans le processeur. Le système lui confie en mémoire une liste de travaux : « demande 8 octets à tel appareil, toutes les millisecondes, et écris-les ici ». Il exécute cette liste tout seul, sans occuper le processeur.",
+    "Quand le clavier répond « rien », le contrôleur n'en parle à personne. Quand un vrai rapport arrive, il vérifie le CRC, copie les 8 octets directement en mémoire, ajoute une ligne dans une file d'événements et envoie une interruption. Un cœur du processeur s'arrête alors un instant pour lire la file.",
+    "Les contrôleurs actuels suivent une interface commune, xHCI, qui sert à toutes les vitesses, de 1,5 Mb/s à plusieurs dizaines de Gb/s."
+   ],
+   "focus": "C'est lui qui a posé la question, mille fois par seconde, jusqu'à recevoir `14`. Il réveille ensuite le système : moins de 0,1 ms en général.",
+   "avoid": "Un hub peut partager un lien entre plusieurs appareils et ajouter un peu d'attente. En veille profonde, un clavier peut devoir réveiller le bus avant tout, ce qui prend des dizaines de millisecondes.",
+   "inside": [
+    "Liste de travaux en mémoire",
+    "Planificateur des trames",
+    "Récepteur et vérification CRC",
+    "Copie directe en mémoire",
+    "File d'événements et interruption"
+   ],
+   "numbers": [
+    {
+     "k": "Interface",
+     "v": "xHCI, depuis ≈ 2010"
+    },
+    {
+     "k": "Visites au clavier",
+     "v": "1 000 par seconde ici"
+    },
+    {
+     "k": "Interruptions pour un appui",
+     "v": "2 : appui, puis relâchement"
+    },
+    {
+     "k": "Données déposées",
+     "v": "8 octets par rapport"
+    }
+   ],
+   "links": [
+    "usb-polling",
+    "hid-driver",
+    "usb-descriptors",
+    "usb-packet"
+   ],
+   "xref": [
+    "hardware/motherboard:chipset",
+    "hardware:usb",
+    "hardware:dma",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "Chipsets AMD et Intel : une bonne partie des ports arrière",
+    "Contrôleur intégré au processeur : quelques ports",
+    "Contrôleurs ASMedia, ajoutés sur les cartes mères"
+   ],
+   "myth": "« Interroger le clavier mille fois par seconde fatigue le processeur » → c'est le contrôleur qui interroge. Le processeur n'est dérangé que lorsqu'il y a du nouveau.",
+   "further": [
+    "Intel, « eXtensible Host Controller Interface for USB (xHCI) »",
+    "Documentation du noyau Linux, sous-système USB"
+   ]
+  },
+  {
+   "id": "hid-driver",
+   "family": "system",
+   "name": "Pilote de clavier",
+   "line": "La partie du système qui lit les rapports et en déduit appuis et relâchements.",
+   "what": [
+    "Le pilote reçoit un état et doit en faire des événements. Il garde le rapport précédent et le compare au nouveau. Un numéro présent dans le nouveau et absent de l'ancien : une touche vient d'être enfoncée. L'inverse : elle vient d'être relâchée. Les bits du premier octet sont comparés de la même façon.",
+    "Il traduit ensuite le numéro USB dans le code interne du système. Sous Linux, `0x14` devient `KEY_Q`, code 16. Sous Windows, il devient le code de balayage `0x10`, hérité du clavier de l'IBM PC. Il s'agit toujours d'une position : aucune lettre n'est encore décidée.",
+    "L'événement reçoit l'heure et entre dans une file, où le lira la partie graphique du système. Le même chemin sert à un clavier de portable ou sans fil : à partir d'ici, plus rien ne distingue leur origine."
+   ],
+   "focus": "Le rapport précédent était vide, celui-ci contient `14` : le pilote annonce un appui en position « Q ». Cent millisecondes plus tard, il annonce le relâchement.",
+   "avoid": "Si le rapport contient `0x01` partout, trop de touches sont enfoncées : le pilote doit l'ignorer et garder l'état connu.",
+   "inside": [
+    "Lecture du descripteur de rapport",
+    "Rapport précédent, gardé en mémoire",
+    "Comparaison",
+    "Table des codes du système",
+    "File d'événements horodatés"
+   ],
+   "numbers": [
+    {
+     "k": "Code Linux",
+     "v": "16 (`KEY_Q`)"
+    },
+    {
+     "k": "Code Windows",
+     "v": "`0x10`"
+    },
+    {
+     "k": "Code macOS",
+     "v": "12 (`0x0C`)"
+    },
+    {
+     "k": "Temps mesuré jusqu'à un programme, sous Linux",
+     "v": "≈ 0,15 ms"
+    }
+   ],
+   "links": [
+    "host-controller",
+    "hid-report",
+    "os-keymap",
+    "key-repeat",
+    "focused-app"
+   ],
+   "xref": [
+    "hardware/cpu:core"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "Linux : `hid-generic` et `evdev`",
+    "Windows : `kbdhid.sys` et `kbdclass.sys`",
+    "macOS : IOHIDFamily"
+   ],
+   "further": [
+    "Documentation du noyau Linux, « Input Subsystem » et « HID »",
+    "Michael Stapelberg, mesures de latence du clavier kinX",
+    "Microsoft Learn, architecture HID"
+   ]
+  },
+  {
+   "id": "os-keymap",
+   "family": "system",
+   "name": "Disposition du système",
+   "line": "La table qui dit quelle lettre donner à chaque position : c'est elle qui fait l'AZERTY.",
+   "what": [
+    "Quand on choisit « Français » ou « Anglais » dans les réglages du clavier, on choisit une table. À chaque position et à chaque combinaison avec Maj ou AltGr, elle associe un caractère. À la position `0x14`, la table française donne « a », la table américaine ou britannique « q », la table BÉPO « b ».",
+    "Certaines entrées ne produisent rien tout de suite. L'accent circonflexe attend la lettre suivante pour former « ê ». Pour le chinois ou le japonais, un logiciel de saisie s'intercale : il reçoit les lettres, propose des mots, et rend le texte choisi.",
+    "La table se change en une seconde, sans toucher au clavier. Les raccourcis suivent en général la lettre et non la position : Ctrl + A reste Ctrl + A après un changement de disposition. Les jeux font souvent l'inverse, pour que les touches de déplacement restent sous les mêmes doigts."
+   ],
+   "focus": "La disposition active est le français. La position « Q » donne donc « a », code Unicode 97. C'est la première apparition de la lettre dans tout le récit.",
+   "avoid": "Avant l'ouverture de session, la disposition peut être celle d'un autre pays : un mot de passe juste est alors refusé.",
+   "inside": [
+    "Position reçue du pilote",
+    "Touches de combinaison actives",
+    "Table de la disposition",
+    "Touches mortes : accents en attente",
+    "Caractère produit"
+   ],
+   "numbers": [
+    {
+     "k": "Français (AZERTY)",
+     "v": "`0x14` → a"
+    },
+    {
+     "k": "Anglais (QWERTY)",
+     "v": "`0x14` → q"
+    },
+    {
+     "k": "BÉPO",
+     "v": "`0x14` → b"
+    },
+    {
+     "k": "Signes par position",
+     "v": "jusqu'à 4 avec Maj et AltGr"
+    }
+   ],
+   "links": [
+    "hid-usage",
+    "hid-driver",
+    "key-legend",
+    "focused-app",
+    "physical-layout"
+   ],
+   "layers": [
+    "os",
+    "applications"
+   ],
+   "examples": [
+    "Windows : fichier `KBDFR.DLL`",
+    "Linux : XKB, disposition `fr`",
+    "macOS : sources de saisie",
+    "AZERTY amélioré de la norme NF Z71-300, proposé par Windows 11"
+   ],
+   "myth": "« Un clavier acheté en Allemagne écrit en allemand » → il écrit dans la langue du réglage. Seules les inscriptions sont allemandes.",
+   "further": [
+    "AFNOR, NF Z71-300",
+    "Documentation xkeyboard-config et libxkbcommon",
+    "Microsoft Learn, « Keyboard layouts »"
+   ]
+  },
+  {
+   "id": "key-repeat",
+   "family": "system",
+   "name": "Relâchement et répétition",
+   "line": "Ce qui se passe quand la touche remonte, ou quand elle ne remonte pas.",
+   "what": [
+    "Au relâchement, le même trajet recommence : la lame s'écarte en vibrant, le programme attend 5 ms de calme, un rapport sans la touche part à la visite suivante. Le pilote en déduit que la touche est levée. L'application en est informée elle aussi, même si un champ de texte n'en fait rien.",
+    "Cette information compte ailleurs : dans un jeu, le personnage s'arrête ; Maj cesse d'agir ; un raccourci se termine. C'est l'écart entre les deux événements qui distingue un appui bref d'un appui long.",
+    "Si le doigt reste, le clavier USB se tait : rien n'a changé. C'est le système qui, après environ une demi-seconde, se met à produire la même lettre 25 à 30 fois par seconde. Le délai et la cadence se règlent dans l'ordinateur."
+   ],
+   "focus": "Le doigt se lève environ 100 ms après le contact, bien avant le délai de répétition. Un seul « a » est donc écrit.",
+   "avoid": "Si l'ordinateur est très chargé, le relâchement peut être traité en retard et la lettre se répéter à tort.",
+   "inside": [
+    "Réouverture du contact",
+    "Rapport à zéro",
+    "Événement de relâchement",
+    "Minuterie de répétition du système"
+   ],
+   "numbers": [
+    {
+     "k": "Durée d'un appui ordinaire",
+     "v": "≈ 80 à 120 ms"
+    },
+    {
+     "k": "Délai avant répétition",
+     "v": "≈ 250 à 660 ms selon le système"
+    },
+    {
+     "k": "Cadence",
+     "v": "≈ 25 à 30 lettres par seconde"
+    },
+    {
+     "k": "Rapports pendant la tenue",
+     "v": "0 en général"
+    }
+   ],
+   "links": [
+    "hid-driver",
+    "hid-report",
+    "focused-app",
+    "os-keymap"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "Réglage « Délai de répétition » de Windows et de macOS",
+    "`xset r rate`, sous X11",
+    "Navigateur : `event.repeat` vaut `true` pendant la répétition"
+   ],
+   "myth": "« C'est le clavier qui répète » → c'était vrai des anciens claviers PS/2. En USB, c'est le système.",
+   "further": [
+    "USB-IF, HID 1.11, requête Set_Idle",
+    "W3C, « UI Events »"
+   ]
+  },
+  {
+   "id": "focused-app",
+   "family": "system",
+   "name": "Fenêtre active",
+   "line": "Le programme qui reçoit la lettre, celui où clignote le curseur.",
+   "what": [
+    "Plusieurs fenêtres peuvent être ouvertes, mais une seule a le « focus ». Le système y envoie les événements du clavier, et les autres n'en savent rien. Avant cela, il vérifie si la combinaison n'est pas un raccourci qui lui est réservé, comme Alt + Tab.",
+    "Dans l'application, la lettre arrive au champ de texte. Il l'insère dans sa mémoire à la position du curseur, avance celui-ci, recalcule la ligne et redessine ce qui a changé. Dans une page web, le script reçoit d'abord `keydown`, puis `input` une fois la lettre ajoutée, et enfin `keyup` au relâchement.",
+    "La nouvelle image va au compositeur du système, qui assemble les fenêtres et prépare l'image complète pour le prochain rafraîchissement de l'écran."
+   ],
+   "focus": "Le champ de texte a le focus : il reçoit « a », l'insère et redessine la ligne. Nous comptons 2 ms pour le système et l'application ensemble.",
+   "avoid": "Un éditeur chargé d'extensions ou une page lourde peut mettre des dizaines de millisecondes à redessiner. C'est souvent là, et non dans le clavier, que la frappe semble lente.",
+   "inside": [
+    "Gestionnaire de fenêtres et focus",
+    "File d'événements de l'application",
+    "Champ de texte et curseur",
+    "Dessin de la lettre par une police",
+    "Compositeur"
+   ],
+   "numbers": [
+    {
+     "k": "Fenêtres qui reçoivent la lettre",
+     "v": "1"
+    },
+    {
+     "k": "Système et application, ici",
+     "v": "≈ 2 ms"
+    },
+    {
+     "k": "Éditeurs mesurés",
+     "v": "de quelques ms à plus de 100 ms"
+    },
+    {
+     "k": "« a » en Unicode",
+     "v": "U+0061, 1 octet en UTF-8"
+    }
+   ],
+   "links": [
+    "os-keymap",
+    "latency-budget",
+    "hid-driver",
+    "key-repeat"
+   ],
+   "xref": [
+    "hardware:display"
+   ],
+   "layers": [
+    "applications",
+    "os"
+   ],
+   "examples": [
+    "Champ de recherche d'un navigateur",
+    "Traitement de texte",
+    "Terminal",
+    "Barre de recherche du système"
+   ],
+   "further": [
+    "Pavel Fatin, « Typing with pleasure »",
+    "W3C, « UI Events »",
+    "Dan Luu, « Terminal latency »"
+   ]
+  },
+  {
+   "id": "latency-budget",
+   "family": "system",
+   "name": "Bilan des délais",
+   "line": "Où passent les 57 millisecondes entre le geste et la lettre affichée.",
+   "what": [
+    "On compte depuis l'instant où la touche commence à bouger. Course jusqu'au contact : 10 ms. Rebonds et anti-rebond : 6 ms. Balayage : 0,25 ms. Attente USB : 0,5 ms. L'échange sur le câble, 0,013 ms, ne se voit pas. Le clavier totalise 16,75 ms, soit environ 17.",
+    "Le système et l'application prennent 2 ms. Reste l'écran, à 60 Hz, où une image dure 16,7 ms. Il faut attendre le prochain rafraîchissement, 8,3 ms en moyenne ; une image de plus pour le compositeur, 16,7 ms ; descendre jusqu'au milieu de l'écran, 8,3 ms ; et laisser les cristaux liquides tourner, environ 5 ms. Total : 38,3 ms.",
+    "Somme : 16,75 + 2 + 38,3 = 57 ms. Ce sont des moyennes choisies pour ce récit. Des mesures réelles donnent de 15 à 60 ms pour le clavier seul, selon le modèle."
+   ],
+   "focus": "Pour raccourcir notre trajet, l'écran est le premier levier : à 120 Hz, sa part tombe à environ 22 ms. Vient ensuite l'anti-rebond immédiat, 6 ms.",
+   "avoid": "Ces délais varient d'une frappe à l'autre : la même touche peut mettre 40 ou 75 ms. Un chiffre annoncé par un fabricant n'en couvre souvent qu'un morceau, comme l'USB.",
+   "inside": [
+    "Course de la touche : 10 ms",
+    "Rebonds et anti-rebond : 6 ms",
+    "Balayage : 0,25 ms",
+    "USB : 0,5 ms",
+    "Système et application : 2 ms",
+    "Écran : 38,3 ms"
+   ],
+   "numbers": [
+    {
+     "k": "Clavier",
+     "v": "10 + 6 + 0,25 + 0,5 = 16,75 ms"
+    },
+    {
+     "k": "Écran à 60 Hz",
+     "v": "8,3 + 16,7 + 8,3 + 5 = 38,3 ms"
+    },
+    {
+     "k": "Écran à 120 Hz",
+     "v": "4,2 + 8,3 + 4,2 + 5 = 21,7 ms"
+    },
+    {
+     "k": "Total à 60 Hz",
+     "v": "≈ 57 ms, dont l'écran ≈ 67 %"
+    }
+   ],
+   "links": [
+    "key-travel",
+    "debounce",
+    "matrix-scan",
+    "usb-polling",
+    "focused-app"
+   ],
+   "xref": [
+    "system-architecture:latency-numbers",
+    "hardware:display"
+   ],
+   "layers": [
+    "physics",
+    "os"
+   ],
+   "examples": [
+    "Caméra à 240 images par seconde : une image toutes les 4,2 ms",
+    "Capteur de lumière collé sur l'écran",
+    "Typometer : mesure la part de l'éditeur"
+   ],
+   "myth": "« Un clavier à 8 000 Hz divise le délai par huit » → il réduit l'attente USB de 0,5 à 0,06 ms. Le total passe de 57,0 à 56,6 ms.",
+   "further": [
+    "Dan Luu, « Keyboard latency » et « Computer latency: 1977-2017 »",
+    "Pavel Fatin, « Typing with pleasure »",
+    "Tristan Hume, « Measuring keyboard-to-photon latency with a light sensor »"
+   ]
+  },
+  {
+   "id": "membrane-keyboard",
+   "family": "variants",
+   "name": "Clavier à membrane",
+   "line": "Le clavier de bureau courant : trois feuilles de plastique et des dômes de caoutchouc.",
+   "what": [
+    "Il n'y a pas d'interrupteurs séparés. Deux feuilles de polyester portent chacune des pistes d'encre conductrice, à base d'argent, et des pastilles rondes. Une troisième, entre les deux, est percée d'un trou en face de chaque pastille et les tient écartées.",
+    "Au-dessus, un dôme de silicone soutient chaque touche. Quand on appuie, il résiste puis s'effondre d'un coup, et son centre pousse la feuille du haut à travers le trou : les deux pastilles se touchent. En se relevant, le dôme remonte la touche. Il fait donc à la fois ressort et bosse tactile.",
+    "Les pistes imprimées forment la même grille de lignes et de colonnes, lue par une petite puce. L'ensemble coûte très peu, résiste assez bien aux éclaboussures et fait moins de bruit."
+   ],
+   "focus": "Sur un clavier à membrane, le A enverrait le même `0x14` et donnerait la même lettre. Le contact se ferait plus près du fond, donc un peu plus tard.",
+   "avoid": "Le dôme durcit ou se fatigue avec les années. Une piste d'encre rongée par un liquide ne se répare pas, et l'on ne remplace pas une touche seule. Sans diodes, certaines combinaisons sont bloquées.",
+   "inside": [
+    "Feuille du haut et feuille du bas",
+    "Feuille d'écartement percée",
+    "Dômes de silicone",
+    "Piston de la touche",
+    "Petite carte avec la puce"
+   ],
+   "numbers": [
+    {
+     "k": "Course",
+     "v": "≈ 2,5 à 4 mm"
+    },
+    {
+     "k": "Force",
+     "v": "≈ 50 à 70 cN au sommet"
+    },
+    {
+     "k": "Durée de vie annoncée",
+     "v": "≈ 5 à 20 millions d'appuis"
+    },
+    {
+     "k": "Feuilles",
+     "v": "3, d'environ 0,1 mm chacune"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "ghosting",
+    "scissor-switch",
+    "contact-wear",
+    "key-matrix"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Logitech K120",
+    "Claviers livrés avec les ordinateurs de bureau",
+    "Claviers étanches en silicone, pour les hôpitaux"
+   ],
+   "myth": "« Un clavier à membrane est forcément plus lent » → les mesures se recouvrent largement. Le programme et l'anti-rebond comptent autant que la technique.",
+   "further": [
+    "Dan Luu, « Keyboard latency »",
+    "Wiki Deskthority, page « Rubber dome over membrane »"
+   ]
+  },
+  {
+   "id": "scissor-switch",
+   "family": "variants",
+   "name": "Touche à ciseaux",
+   "line": "La touche plate des ordinateurs portables, guidée par deux bras croisés.",
+   "what": [
+    "C'est une variante du clavier à membrane, conçue pour être mince. Sous chaque touche, deux petits cadres de plastique se croisent en X et pivotent l'un sur l'autre. Quand la touche descend, le X s'aplatit. Les quatre coins baissent ensemble : la touche reste horizontale même si l'on appuie sur un bord.",
+    "Un petit dôme de caoutchouc au centre fournit la résistance et ferme le contact, comme sur une membrane ordinaire. La course est deux à quatre fois plus courte que celle d'un interrupteur mécanique, ce qui permet un clavier de quelques millimètres d'épaisseur.",
+    "Dans un portable, la grille est souvent lue par le contrôleur embarqué de la carte mère, sans passer par l'USB. Il envoie alors des codes de l'ancien format PS/2, mais le principe reste celui d'une position."
+   ],
+   "focus": "Une course de 1 mm fait gagner plusieurs millisecondes sur notre récit. Dans la série de mesures de Dan Luu, le plus rapide était justement un clavier plat, à 15 ms.",
+   "avoid": "Les bras sont fins et se déclipsent ou cassent si l'on retire la touche sans précaution. Une miette dessous suffit à la bloquer.",
+   "inside": [
+    "Deux cadres croisés",
+    "Axe central",
+    "Dôme de caoutchouc",
+    "Membrane à trois feuilles",
+    "Capuchon plat"
+   ],
+   "numbers": [
+    {
+     "k": "Course",
+     "v": "≈ 1 à 2 mm"
+    },
+    {
+     "k": "Épaisseur du clavier seul",
+     "v": "≈ 3 à 5 mm"
+    },
+    {
+     "k": "Force",
+     "v": "≈ 50 à 70 cN"
+    },
+    {
+     "k": "Écart entre les touches",
+     "v": "≈ 18 à 19 mm"
+    }
+   ],
+   "links": [
+    "membrane-keyboard",
+    "key-travel",
+    "keycap",
+    "stabiliser"
+   ],
+   "xref": [
+    "hardware:embedded-controller"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Apple Magic Keyboard",
+    "Lenovo ThinkPad",
+    "Logitech MX Keys",
+    "Mécanisme « papillon » d'Apple, 2015 à 2019 : encore plus plat, abandonné"
+   ],
+   "myth": "« Une touche plate est moins précise » → le guidage par les ciseaux la garde mieux d'aplomb qu'un simple dôme. C'est la course courte que certains n'aiment pas.",
+   "further": [
+    "Dan Luu, « Keyboard latency »",
+    "Manuels de réparation des portables, chapitre clavier"
+   ]
+  },
+  {
+   "id": "hall-effect",
+   "family": "variants",
+   "name": "Clavier magnétique (effet Hall)",
+   "line": "Un aimant dans la touche et un capteur dessous : on mesure la hauteur, sans contact.",
+   "what": [
+    "Le piston porte un petit aimant. Sur le circuit, sous chaque touche, un capteur donne une tension qui dépend du champ magnétique : c'est l'effet Hall, la déviation d'un courant par un aimant. Plus la touche descend, plus le champ augmente. Un convertisseur transforme cette tension en nombre, et la puce connaît la hauteur de la touche à chaque instant.",
+    "Le point de déclenchement n'est donc plus fixé par une lame de métal. C'est une valeur dans un tableau, que l'on règle souvent entre 0,1 et 4 mm. Le relâchement peut aussi être reconnu dès que la touche remonte un peu, où qu'elle soit : c'est le « rapid trigger », apprécié dans certains jeux.",
+    "Sans contact, il n'y a ni rebond ni usure électrique, donc pas d'anti-rebond de 5 ms. En échange, la puce doit lire 85 tensions au lieu de 22 fils, à travers des multiplexeurs, et corriger les différences entre capteurs."
+   ],
+   "focus": "Avec un déclenchement à 1 mm et sans anti-rebond, notre appui gagnerait environ 5 + 6 = 11 ms. Le rapport, lui, contiendrait le même `14`.",
+   "avoid": "Chaque capteur consomme en permanence, et la mesure dérive avec la température : un étalonnage est nécessaire. Un point de déclenchement trop haut provoque des frappes involontaires.",
+   "inside": [
+    "Aimant dans le piston",
+    "Capteur à effet Hall, un par touche",
+    "Multiplexeurs",
+    "Convertisseur analogique-numérique",
+    "Table d'étalonnage"
+   ],
+   "numbers": [
+    {
+     "k": "Course",
+     "v": "≈ 3,5 à 4 mm"
+    },
+    {
+     "k": "Déclenchement réglable",
+     "v": "≈ 0,1 à 4 mm selon les modèles"
+    },
+    {
+     "k": "Anti-rebond",
+     "v": "inutile"
+    },
+    {
+     "k": "Durée de vie annoncée",
+     "v": "≈ 100 millions d'appuis ou plus"
+    }
+   ],
+   "links": [
+    "switch-types",
+    "key-travel",
+    "contact-bounce",
+    "debounce",
+    "matrix-scan"
+   ],
+   "xref": [
+    "hardware:sensors",
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "Wooting 60HE",
+    "SteelSeries Apex Pro",
+    "Micro Switch, claviers à effet Hall des années 1970",
+    "Capteurs magnétorésistifs TMR : même idée, autre effet"
+   ],
+   "myth": "« C'est une invention récente » → des claviers à effet Hall équipaient déjà des terminaux dans les années 1970. Le réglage par logiciel, lui, est nouveau.",
+   "further": [
+    "Wiki Deskthority, page « Hall effect »",
+    "RTINGS, « What Is A Hall Effect Keyboard? »"
+   ]
+  }
+ ]
+}

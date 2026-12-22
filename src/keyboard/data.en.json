@@ -1,0 +1,2979 @@
+{
+ "journey": {
+  "scenario": "Someone presses one key on a keyboard, once, then lets go. The key is the one marked A on a French AZERTY keyboard, which sits where a US or UK keyboard has its Q. We follow that press on an 85-key wired mechanical keyboard: the finger, the spring, two pieces of metal touching, the circuit, the USB cable, the computer, then an \"a\" in a text field. The keyboard never sends that letter: it sends the position of the key, and the system picks the letter. In all, about 57 milliseconds go by between the start of the movement and the display.",
+  "phases": [
+   {
+    "id": "keyboard",
+    "name": "The keyboard, layer by layer"
+   },
+   {
+    "id": "switch",
+    "name": "Inside one switch"
+   },
+   {
+    "id": "contact",
+    "name": "Where the metals touch"
+   },
+   {
+    "id": "matrix",
+    "name": "The circuit and its chip"
+   },
+   {
+    "id": "host",
+    "name": "From the cable to the screen"
+   }
+  ],
+  "steps": [
+   {
+    "id": "k01",
+    "phase": "keyboard",
+    "title": "The finger lands on the A",
+    "tag": "85 keys, one of them ours",
+    "body": "The key in question is the first letter of the top letter row, just right of Tab. What the finger touches is a hollow plastic cap, simply pushed into place: it pulls off by hand. The A moulded or printed on it is only there for the eyes. Nothing in the keyboard reads it: swap two keycaps and exactly the same data will be sent.",
+    "cards": [
+     "keycap",
+     "key-legend"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "k02",
+    "phase": "keyboard",
+    "title": "Under the cap, a stack of parts",
+    "tag": "cap · switch · plate · circuit · case",
+    "body": "Each cap sits on a switch. The 85 switches clip into a plate cut with 14 mm square holes, which keeps them straight. Their pins reach down to the circuit board and slide into small spring sockets, so a switch can be replaced without a soldering iron. Foam fills the gaps, and the case carries everything.",
+    "cards": [
+     "key-switch",
+     "mounting-plate",
+     "circuit-board",
+     "keyboard-case"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "k03",
+    "phase": "keyboard",
+    "title": "Wide keys need outriggers",
+    "tag": "from two key widths up",
+    "body": "The space bar is more than six keys wide but rests on a single switch, in the middle. Pressed at one end, it would tip over. A bent steel wire therefore links its two sides and makes them go down together. Our A is an ordinary key and does without one. The tall Enter key, shaped like an upside-down L, marks this as a European layout, known as ISO.",
+    "cards": [
+     "stabiliser",
+     "physical-layout",
+     "keycap"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "k04",
+    "phase": "keyboard",
+    "title": "The keyboard lives off its cable",
+    "tag": "5 V → 3.3 V",
+    "body": "There is no battery. The USB cable brings in 5 V, and a small regulator lowers it to 3.3 V for the keyboard's chip. That chip runs all the time, even when nobody is typing: it checks the keys about 2,000 times a second. Without lighting, the whole thing draws a few tens of milliamps. With a colour LED under every key, it can draw ten times more.",
+    "cards": [
+     "usb-cable",
+     "voltage-regulator",
+     "microcontroller"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "k05",
+    "phase": "keyboard",
+    "title": "This key has a number, not a letter",
+    "tag": "position 0x14, \"Q\" in the standard",
+    "body": "The USB standard gives every place on the keyboard a number. It was modelled on the US keyboard, where this place carries a Q, so it is called `0x14`, \"Keyboard q and Q\", even when the cap says A. A French, an American and a German keyboard all send the same `0x14` from here. The letter will be chosen much later, inside the computer.",
+    "cards": [
+     "hid-usage",
+     "physical-layout",
+     "key-legend"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ]
+   },
+   {
+    "id": "k06",
+    "phase": "switch",
+    "title": "The stem goes down",
+    "tag": "4 mm of travel, contact at 2 mm",
+    "body": "The cap is mounted on a stem with a cross-shaped top, which slides inside the switch body. Its full travel is 4 mm. Electrical contact will happen halfway, at about 2 mm. A typing finger moves at roughly 0.2 m/s on average, so it needs about 10 ms to get there. That is already one of the longest delays in this story.",
+    "cards": [
+     "stem",
+     "key-travel",
+     "keycap",
+     "key-switch"
+    ],
+    "layers": [
+     "devices",
+     "physics"
+    ]
+   },
+   {
+    "id": "k07",
+    "phase": "switch",
+    "title": "The spring pushes back",
+    "tag": "30 cN at the start, 45 cN at contact",
+    "body": "Below the stem, a stainless steel spring is being squeezed. In a light switch it asks for about 30 centinewtons at the start and 45 at the moment of contact, roughly the weight of a small egg. It does two jobs: it stops the key from sinking on its own, and it lifts the key when the finger leaves. Nothing else brings the key back up.",
+    "cards": [
+     "spring",
+     "stem"
+    ],
+    "layers": [
+     "physics",
+     "materials"
+    ]
+   },
+   {
+    "id": "k08",
+    "phase": "switch",
+    "title": "The stem lets go of a metal leaf",
+    "tag": "two leaves, two pins",
+    "body": "Two copper leaves stand on one side, each joined to a pin. One is fixed. The other is springy and wants to touch it, but two ramps on the stem hold it away while the key is up. As the stem goes down, the ramps move out of the way and the leaf swings back against its partner. The finger does not press the contact shut: it allows it to close.",
+    "cards": [
+     "contact-leaves",
+     "stem"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "k09",
+    "phase": "switch",
+    "title": "The shape of the stem sets the feel",
+    "tag": "linear · tactile · clicky",
+    "body": "Our switch is linear: the ramp is smooth and the force rises steadily. Put a bump on the ramp and the leaf has to climb over it, which the finger can feel: that is a tactile switch. In some models a loose collar or a small bar also snaps at the same spot, and the switch clicks. Electrically, there is no difference between the three.",
+    "cards": [
+     "switch-types",
+     "stem"
+    ],
+    "layers": [
+     "devices",
+     "materials"
+    ]
+   },
+   {
+    "id": "k10",
+    "phase": "switch",
+    "title": "The stem hits the bottom",
+    "tag": "bottoms out at about 20 ms",
+    "body": "The signal left at half travel, but almost everyone keeps going to the end. The stem hits the floor of the switch at about 20 ms, and the shock runs into the plate, then the case. Most of the noise of a keyboard comes from there, and from the opposite knock when the key comes back up. Plate material, foam and case change that sound, not the speed.",
+    "cards": [
+     "key-travel",
+     "key-switch",
+     "mounting-plate"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "k11",
+    "phase": "contact",
+    "title": "Two gold edges meet",
+    "tag": "a few micrometres of real contact",
+    "body": "Zoom in on the place where the leaves touch. Each carries a tiny bar shaped like a roof, and the two bars cross at a right angle, so they meet at a single point. All the force is concentrated there, enough to push a speck of dust aside. At the micrometre scale the metal is rough, and current only gets through at a few peaks crushed against each other.",
+    "cards": [
+     "gold-crosspoint",
+     "contact-leaves"
+    ],
+    "layers": [
+     "materials",
+     "physics"
+    ]
+   },
+   {
+    "id": "k12",
+    "phase": "contact",
+    "title": "The contact bounces",
+    "tag": "≈ 1 ms of bouncing, 5 ms at most",
+    "body": "A springy leaf hitting a fixed one bounces, like a ruler twanged on the edge of a table. The circuit closes, opens and closes again several times before settling. Here that lasts about a millisecond; a maker such as Cherry quotes 5 ms at most. To a chip that looks every half millisecond, a single press can therefore look like several.",
+    "cards": [
+     "contact-bounce",
+     "contact-leaves"
+    ],
+    "layers": [
+     "physics",
+     "devices"
+    ]
+   },
+   {
+    "id": "k13",
+    "phase": "contact",
+    "title": "A tiny current gets through",
+    "tag": "3.3 V through ≈ 50 kΩ: ≈ 60 µA",
+    "body": "The closed contact lets about 60 microamps through, about a hundred times less than an ordinary indicator LED uses. That is too little to punch through a film of oxide or dirt. This is why gold is used: it does not oxidise in air, so the metal stays bare for years. A few ohms more or less at the contact make no difference to the reading.",
+    "cards": [
+     "gold-crosspoint",
+     "contact-leaves"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "k14",
+    "phase": "contact",
+    "title": "Fifty million presses later",
+    "tag": "≈ 50 to 100 million presses claimed",
+    "body": "Every closing rubs the two edges a little. After tens of millions of presses, or sooner if dust or liquid gets involved, the gold layer thins and the contact becomes erratic. The typical symptom is a letter that comes out twice: the bouncing now outlasts the delay meant to ignore it. On this keyboard, the faulty switch can be replaced in seconds.",
+    "cards": [
+     "contact-wear",
+     "gold-crosspoint",
+     "contact-bounce"
+    ],
+    "layers": [
+     "materials",
+     "devices"
+    ]
+   },
+   {
+    "id": "k15",
+    "phase": "matrix",
+    "title": "Row 3, column 2",
+    "tag": "6 rows + 16 columns = 22 wires",
+    "body": "Wiring 85 keys one by one would take 85 wires. The board arranges them in a grid instead: 6 rows and 16 columns of copper, so 22 wires for 96 possible crossings. Each switch links one row to one column. Ours sits where row 3 meets column 2. When it closes, those two wires are joined, and no others.",
+    "cards": [
+     "key-matrix",
+     "circuit-board",
+     "hot-swap-socket"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   },
+   {
+    "id": "k16",
+    "phase": "matrix",
+    "title": "The chip checks the rows one by one",
+    "tag": "≈ 30 µs per row, a full pass every ≈ 0.5 ms",
+    "body": "At rest, a resistor holds each column at 3.3 V. The microcontroller pulls one row down to 0 V, waits about thirty microseconds, reads all 16 columns, then moves on. When it reaches row 3, column 2 is pulled low through our switch: that is our key. A full pass comes round every 0.5 ms, so the wait is 0.25 ms on average.",
+    "cards": [
+     "matrix-scan",
+     "microcontroller",
+     "pull-up"
+    ],
+    "layers": [
+     "firmware",
+     "circuits"
+    ]
+   },
+   {
+    "id": "k17",
+    "phase": "matrix",
+    "title": "One diode per key keeps ghosts away",
+    "tag": "85 keys, 85 diodes",
+    "body": "In a bare grid, three keys held at the corners of a rectangle are enough to connect the fourth corner: current takes the long way round, and the chip believes it sees a key nobody is pressing. A diode in series with each switch lets current flow one way only and cuts off that detour. Every combination of keys can then be read correctly.",
+    "cards": [
+     "diode",
+     "ghosting",
+     "key-matrix"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "k18",
+    "phase": "matrix",
+    "title": "The program waits for calm",
+    "tag": "≈ 1 ms of bouncing + 5 ms of silence",
+    "body": "The chip has seen the column change, but it knows that contacts bounce. The usual setting is cautious: believe a change only after 5 ms without another one. With a millisecond of bouncing, our press therefore waits about 6 ms. Other programs report the key at the first touch, then ignore what follows for a few milliseconds: faster, but more easily fooled by electrical noise.",
+    "cards": [
+     "debounce",
+     "keyboard-firmware",
+     "microcontroller"
+    ],
+    "layers": [
+     "firmware"
+    ]
+   },
+   {
+    "id": "k19",
+    "phase": "matrix",
+    "title": "Eight bytes are ready",
+    "tag": "00 00 14 00 00 00 00 00",
+    "body": "A table in the program links row 3, column 2 to the number `0x14`. The chip then prepares an 8-byte report: the first byte for Shift, Ctrl, Alt and the like, one reserved byte, then six slots for the keys being held. The first slot gets `14` and the rest stay at zero. The letter A appears nowhere. The report now waits for someone to come and fetch it.",
+    "cards": [
+     "hid-report",
+     "hid-usage",
+     "rollover",
+     "microcontroller"
+    ],
+    "layers": [
+     "firmware",
+     "memory"
+    ]
+   },
+   {
+    "id": "k20",
+    "phase": "host",
+    "title": "The computer already knows this keyboard",
+    "tag": "once, when it is plugged in",
+    "body": "When it was plugged in, long before our press, the computer's USB controller questioned the keyboard. It answered with short records: I am a keyboard, this is the format of my reports, come and see me every millisecond. This class of device is standardised, so a generic driver is enough. In practice, nothing in the answer says which language is printed on the keys.",
+    "cards": [
+     "usb-descriptors",
+     "host-controller",
+     "usb-cable"
+    ],
+    "layers": [
+     "os",
+     "firmware"
+    ]
+   },
+   {
+    "id": "k21",
+    "phase": "host",
+    "title": "\"Anything new?\", a thousand times a second",
+    "tag": "every 1 ms, so a 0.5 ms wait on average",
+    "body": "A USB keyboard is not allowed to speak first. The computer does the asking, every millisecond. Most of the time the answer is \"nothing\", and it takes a few microseconds. This time a report is waiting. It became ready somewhere between two questions, and will have waited half a millisecond on average. With 8,000 questions a second, the wait would drop to 0.06 ms.",
+    "cards": [
+     "usb-polling",
+     "host-controller",
+     "usb-cable"
+    ],
+    "layers": [
+     "circuits",
+     "os"
+    ]
+   },
+   {
+    "id": "k22",
+    "phase": "host",
+    "title": "The report travels on two wires",
+    "tag": "99 bits at 12 Mb/s ≈ 8 µs",
+    "body": "The cable holds four wires: two for power, two for data. The data pair is twisted and carries opposite voltages, and the receiver looks only at the difference between them, so noise that hits both cancels out. The 8 bytes travel with a header and a check code, 99 bits in all, or about 8 microseconds. The computer checks them, then acknowledges.",
+    "cards": [
+     "differential-pair",
+     "usb-packet",
+     "usb-cable"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "k23",
+    "phase": "host",
+    "title": "The system turns 0x14 into \"a\"",
+    "tag": "0x14 → French layout → a",
+    "body": "The USB controller drops the 8 bytes into memory and interrupts a processor core. The driver compares this report with the last one: `0x14` has just appeared, so a key went down. The system then consults the layout chosen in the settings. With the French layout, this position gives \"a\"; with a US or UK one it would have given \"q\". The letter comes into being here, and nowhere earlier.",
+    "cards": [
+     "host-controller",
+     "hid-driver",
+     "os-keymap"
+    ],
+    "layers": [
+     "os",
+     "architecture"
+    ]
+   },
+   {
+    "id": "k24",
+    "phase": "host",
+    "title": "The \"a\" appears",
+    "tag": "17 + 2 + 38 = 57 ms",
+    "body": "The system hands the letter to the active window, and to that window only. The application inserts it at the cursor and redraws the line: allow 2 ms for all of that. The picture then waits for the next refresh of a 60 Hz screen, goes through the compositor and is drawn line by line: about 38 ms. With the keyboard's 17 ms that makes 57 ms, two thirds of it for the screen.",
+    "cards": [
+     "focused-app",
+     "latency-budget"
+    ],
+    "layers": [
+     "applications",
+     "os"
+    ]
+   },
+   {
+    "id": "k25",
+    "phase": "host",
+    "title": "The finger lifts, an empty report goes out",
+    "tag": "00 00 00 00 00 00 00 00",
+    "body": "About a hundred milliseconds after the press, the spring lifts the key and the ramp pushes the leaf away. Same route, same debounce delay, then a report made of nothing but zeros. The driver sees that `0x14` has gone: the key has been released. The \"a\" stays on screen. Had the finger stayed down for about half a second, the system would have started repeating the letter by itself.",
+    "cards": [
+     "hid-report",
+     "key-repeat",
+     "hid-driver"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ]
+   }
+  ],
+  "takeaways": [
+   "The keyboard sends a position, `0x14`. The system makes it an \"a\" or a \"q\", depending on the layout chosen in its settings.",
+   "The finger does not close the contact: it moves a ramp aside, and a metal leaf swings shut by itself, bouncing as it does.",
+   "Six rows, sixteen columns and one diode per key are enough to read 85 keys over 22 wires, with no ghost keys.",
+   "A USB keyboard does not alert the computer: it waits to be asked, a thousand times a second here.",
+   "Out of about 57 ms, key travel, debouncing and above all the screen take almost everything. USB accounts for half a millisecond."
+  ]
+ },
+ "cards": [
+  {
+   "id": "keyboard-case",
+   "family": "keys",
+   "name": "Case and foam",
+   "line": "The shell that carries the keyboard, with the foam sheets that fill its empty spaces.",
+   "what": [
+    "The case is a tray and a frame. The tray holds the circuit board and the plate, leaves an opening for the USB socket at the back and stands on rubber feet. It is moulded ABS plastic on most keyboards and machined aluminium on expensive ones. Its slope, often 3 to 8 degrees, and the height of its front edge decide the angle of the wrists.",
+    "How the plate is fixed in the case matters as much as the material. Screwed to the bottom, it is stiff and sounds sharp. Held between soft gaskets, it sinks by a fraction of a millimetre at each keystroke and cushions the blow. Sheets of foam, below the circuit board and between the board and the plate, take up the air in which noise would ring."
+   ],
+   "focus": "The case plays no part in the signal of our A. It takes the shock when the stem hits the bottom, at about 20 ms, and gives the keyboard most of its sound.",
+   "avoid": "Foam that is too thick pushes on the board and can work pins loose. A metal case has to be connected to ground, or a static discharge will look for another way through, across the chip.",
+   "inside": [
+    "Bottom tray",
+    "Top frame",
+    "Case foam and plate foam",
+    "Soft gaskets or fixing screws",
+    "Rubber feet and folding legs"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a compact ISO keyboard",
+     "v": "≈ 32 × 13 cm for 85 keys"
+    },
+    {
+     "k": "Height of the front edge",
+     "v": "≈ 15 to 22 mm, without the keycaps"
+    },
+    {
+     "k": "Mass",
+     "v": "≈ 0.7 to 1 kg in plastic, 1.5 to 2.5 kg in aluminium"
+    },
+    {
+     "k": "Slope",
+     "v": "≈ 3 to 8°"
+    }
+   ],
+   "links": [
+    "mounting-plate",
+    "circuit-board",
+    "stabiliser",
+    "usb-cable",
+    "key-travel"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Aluminium case with a gasket-mounted plate: Keychron Q1",
+    "Moulded ABS case: most office keyboards",
+    "Open case with the plate showing: easy to clean, noisier"
+   ],
+   "myth": "\"A heavy keyboard types faster\" → mass keeps it from sliding and changes the sound. The electrical delay is the same.",
+   "further": [
+    "ISO 9241-410, design criteria for physical input devices",
+    "Deskthority wiki, page on plate mounting"
+   ]
+  },
+  {
+   "id": "keycap",
+   "family": "keys",
+   "name": "Keycap",
+   "line": "The hollow plastic piece the finger presses on.",
+   "what": [
+    "A keycap is a plastic shell about a millimetre and a half thick. A small tube with a cross-shaped hole hangs from the middle of its underside and pushes onto the stem of the switch. Nothing is glued: friction is enough, and the cap comes off with a puller or fingernails. This cross, known as MX, has become a de facto standard.",
+    "Two plastics dominate. ABS is easy to mould and gives bright colours, but fingers polish it until it shines. PBT is harder, more matt and more heat-resistant, but it shrinks in the mould, which makes long keys harder to keep straight.",
+    "The top is dished to guide the finger, and each row has its own slope, so caps cannot be moved from one row to another without a visible step. Width is counted in units: an ordinary key is 1u, or 19.05 mm from centre to centre."
+   ],
+   "focus": "The finger presses the A cap, which pushes the stem straight away. There is no sensor or contact in it: you could take it off and type on the bare cross.",
+   "avoid": "Pulling at an angle can split the tube or tear the switch out of its socket. Badly made crosses grip too hard and wear the stem.",
+   "inside": [
+    "Shell and dished top",
+    "Central tube with a cross-shaped hole",
+    "Stiffening ribs",
+    "Legend",
+    "Translucent window, on backlit models"
+   ],
+   "numbers": [
+    {
+     "k": "Spacing between keys",
+     "v": "19.05 mm (¾ inch)"
+    },
+    {
+     "k": "Width of an ordinary cap",
+     "v": "≈ 18 mm at the base, 12 to 14 mm at the top"
+    },
+    {
+     "k": "Wall thickness",
+     "v": "≈ 1 to 1.6 mm"
+    },
+    {
+     "k": "Cross",
+     "v": "≈ 4 mm wide, arms ≈ 1.2 mm thick"
+    }
+   ],
+   "links": [
+    "key-legend",
+    "stem",
+    "stabiliser",
+    "key-switch",
+    "physical-layout"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Cherry profile: low, sloped rows",
+    "OEM profile: slightly taller, very common",
+    "DSA profile: every row identical",
+    "Caps with a translucent window for backlighting"
+   ],
+   "myth": "\"PBT never wears out\" → it turns shiny later than ABS, but a legend that is merely printed rubs off either of them.",
+   "further": [
+    "Deskthority wiki, pages \"Keycap\" and \"Keycap profile\"",
+    "Cherry, dimensioned drawings of MX switches (cross dimensions)"
+   ]
+  },
+  {
+   "id": "key-legend",
+   "family": "keys",
+   "name": "Legend",
+   "line": "The sign marked on the key. It guides the eye; the keyboard knows nothing about it.",
+   "what": [
+    "There are several ways to mark a keycap. Surface printing is the cheapest and the first to wear off. A laser darkens the plastic, or cuts through a coat of paint to let light out. Dye sublimation drives ink a few tenths of a millimetre into the plastic. In double-shot moulding, the letter is a second plastic that runs through the full thickness, and it lasts as long as the key.",
+    "A key on a European keyboard can carry up to four signs: on its own, with Shift, with AltGr, and sometimes with both. Their position on the cap is a reminder of which combination to use. It is only a reminder. The same keyboard with the same caps will produce Spanish or Greek letters if you change the computer's setting."
+   ],
+   "focus": "The finger chose this key because it says A. The circuit only sees row 3 and column 2, and will send `0x14`.",
+   "avoid": "When the legend and the system setting disagree, pressing A gives a \"q\". The keyboard is working: it is the layout in the system that needs changing.",
+   "inside": [
+    "Main sign",
+    "Sign with Shift",
+    "Sign with AltGr",
+    "Raised marks on F and J, to place the index fingers without looking"
+   ],
+   "numbers": [
+    {
+     "k": "Ink depth with dye sublimation",
+     "v": "≈ 0.2 to 0.4 mm"
+    },
+    {
+     "k": "Signs per key",
+     "v": "1 to 4 on a French AZERTY"
+    },
+    {
+     "k": "Raised marks",
+     "v": "2, on F and J"
+    }
+   ],
+   "links": [
+    "keycap",
+    "physical-layout",
+    "os-keymap",
+    "hid-usage"
+   ],
+   "layers": [
+    "materials"
+   ],
+   "examples": [
+    "Double-shot: high-end and vintage keyboards",
+    "Laser: most backlit keyboards",
+    "Blank caps, for people who no longer need the letters",
+    "Stickers, to adapt a foreign keyboard"
+   ],
+   "myth": "\"This keyboard is French because it says A here\" → it is the computer's setting that is French. The legend never leaves the plastic.",
+   "further": [
+    "AFNOR, NF Z71-300, French keyboard layouts",
+    "ISO/IEC 9995, keyboard layouts for text and office systems"
+   ]
+  },
+  {
+   "id": "physical-layout",
+   "family": "keys",
+   "name": "Physical layout",
+   "line": "The shape and place of the keys, whatever is written on them.",
+   "what": [
+    "Three shapes share the world. ANSI, the American one, has a wide, low Enter key and a long left Shift. ISO, the European one, has a tall Enter spanning two rows and one extra small key between Shift and the first letter of the bottom row. The Japanese JIS adds a few more around the space bar.",
+    "Size is described by a rough percentage: 100% with a number pad, 80% without it, 75% when the arrows are squeezed up against the letters, 60% with neither arrows nor function keys. The number of keys changes, but the letters keep the same spacing everywhere.",
+    "Physical layout and logical layout are two separate things. AZERTY, QWERTY and Dvorak are logical: they say which letter comes out at which place. Any of them can be used on the same shape of keyboard."
+   ],
+   "focus": "Ours is a compact 85-key ISO keyboard. The A is the second key of the third row, the place where an American or British keyboard is marked Q.",
+   "avoid": "An ANSI set of keycaps will not cover an ISO keyboard: the tall Enter and the extra key by Shift are missing. The stagger between rows comes from typewriters, not from ergonomics.",
+   "inside": [
+    "Six rows",
+    "Tall Enter spanning two rows",
+    "Extra key next to Shift",
+    "6.25u space bar",
+    "Arrows and navigation on the right"
+   ],
+   "numbers": [
+    {
+     "k": "Keys",
+     "v": "≈ 104 (ANSI) or 105 (ISO) on a full keyboard"
+    },
+    {
+     "k": "Our keyboard",
+     "v": "85 keys, in 6 rows of 16 units"
+    },
+    {
+     "k": "Space bar",
+     "v": "6.25u, or ≈ 119 mm"
+    },
+    {
+     "k": "Stagger between letter rows",
+     "v": "¼ key, then ½ key"
+    }
+   ],
+   "links": [
+    "keycap",
+    "key-legend",
+    "hid-usage",
+    "os-keymap",
+    "key-matrix"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "ISO: Europe, including the UK",
+    "ANSI: United States, and many imported models",
+    "JIS: Japan",
+    "Ortholinear: keys aligned in a grid, like the Planck"
+   ],
+   "myth": "\"AZERTY and ISO are the same thing\" → ISO describes key shapes, AZERTY describes letters. Some imported laptops are AZERTY with ANSI shapes.",
+   "further": [
+    "ISO/IEC 9995-2, alphanumeric section",
+    "ANSI INCITS 154, US layout",
+    "JIS X 6002, Japanese layout"
+   ]
+  },
+  {
+   "id": "mounting-plate",
+   "family": "keys",
+   "name": "Mounting plate",
+   "line": "The sheet cut with square holes that keeps every switch in line.",
+   "what": [
+    "The plate is a stiff sheet, set a few millimetres above the circuit board and cut with one 14 × 14 mm hole per key. Each switch drops in as far as its rim, then two tabs catch underneath. The plate takes the force of the fingers and keeps it from bending pins and solder joints.",
+    "Switches are designed for a 1.5 mm plate: any thicker and the tabs no longer catch. The material is chosen for feel and sound. Steel and aluminium are stiff; polycarbonate, POM or glass fibre give a little. Some keyboards have no plate at all: switches with five fixing points then mount straight into the circuit board."
+   ],
+   "focus": "When the stem hits the bottom, at about 20 ms, the shock goes from the switch body into the plate, which spreads it towards the case.",
+   "avoid": "A bent or badly finished plate leaves switches crooked. Their pins then miss the socket and fold up underneath.",
+   "inside": [
+    "14 mm square holes",
+    "Larger cut-outs for the stabilisers",
+    "Screw holes or mounting tabs",
+    "Round holes above the board's spacers"
+   ],
+   "numbers": [
+    {
+     "k": "Hole for an MX switch",
+     "v": "14 × 14 mm"
+    },
+    {
+     "k": "Thickness",
+     "v": "1.5 mm"
+    },
+    {
+     "k": "Gap between plate and board",
+     "v": "≈ 3.5 mm below the 1.5 mm plate (5 mm from the top of the plate to the board)"
+    },
+    {
+     "k": "Holes on our keyboard",
+     "v": "85"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "circuit-board",
+    "keyboard-case",
+    "stabiliser"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Steel or aluminium: ordinary keyboards",
+    "Brass: a deeper, heavier sound",
+    "Polycarbonate: flexible, lets light through",
+    "FR-4: the glass fibre used for circuit boards"
+   ],
+   "further": [
+    "Cherry, MX switch datasheet (plate cut-out)",
+    "Deskthority wiki, page \"Plate mounting\""
+   ]
+  },
+  {
+   "id": "stabiliser",
+   "family": "keys",
+   "name": "Stabiliser",
+   "line": "The steel wire that makes a wide key go down flat.",
+   "what": [
+    "A wide key has a single switch, in the middle. Pressed at one end, it would pivot and jam. The stabiliser adds a small guided stem on each side and links the two with a steel wire bent into a U. When one side goes down, the wire turns in its bearings and takes the other side with it, so the key stays level.",
+    "They sit under every key at least two units wide: space bar, Backspace, and often Enter and Shift. They clip into the plate or screw to the circuit board, which holds them better. The wire knocks against plastic at every keystroke: without a little grease, it rattles. It is the first source of unwanted noise in a new keyboard."
+   ],
+   "focus": "Our A is an ordinary key, with no stabiliser. Nearby in the drawing, the space bar shows the wire and its two stems.",
+   "avoid": "A slightly bent wire makes one side come up later than the other. Too much grease slows the key's return.",
+   "inside": [
+    "U-shaped steel wire",
+    "Two guided stems",
+    "Two housings",
+    "Clips or fixing screws"
+   ],
+   "numbers": [
+    {
+     "k": "Needed from",
+     "v": "≈ 2u, or 38 mm"
+    },
+    {
+     "k": "Wire diameter",
+     "v": "≈ 1.6 mm"
+    },
+    {
+     "k": "Spacing of the stems on a 2u key",
+     "v": "≈ 24 mm"
+    },
+    {
+     "k": "Spacing of the stems on a 6.25u bar",
+     "v": "≈ 100 mm"
+    }
+   ],
+   "links": [
+    "keycap",
+    "keyboard-case",
+    "mounting-plate",
+    "key-travel"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Cherry stabilisers that screw to the board",
+    "Stabilisers that clip into the plate",
+    "The older Costar type, with a visible wire under the cap"
+   ],
+   "myth": "\"The space bar has two switches\" → it has one on almost every keyboard. The two other supports belong to the stabiliser.",
+   "further": [
+    "Cherry, MX stabiliser drawings",
+    "Deskthority wiki, page \"Stabiliser\""
+   ]
+  },
+  {
+   "id": "key-switch",
+   "family": "switch",
+   "name": "Mechanical switch",
+   "line": "A small sprung button, one per key, that closes an electrical circuit.",
+   "what": [
+    "It is a plastic box about 15 mm across, in two halves that clip together. The lower half carries a central post, two metal leaves and their pins. The upper half guides the stem and stops it on the way up. Between them, the spring pushes the stem upwards.",
+    "When the stem goes down, it frees one leaf, which swings over to touch the other: the two pins are now joined. There is no electronics and no power supply inside. Seen from the circuit, a switch has only two states, open and closed.",
+    "Cherry's MX design dates from 1983. Its patents expired around 2014, and many makers have since produced switches with the same dimensions, so you can change switches without changing keyboards. A window in the body lets through the light of an LED placed underneath."
+   ],
+   "focus": "The one under the A sits at row 3, column 2. It is one of 85 on the keyboard and the only one that closes in this story.",
+   "avoid": "It is not sealed: a sugary drink glues the stem and fouls the contact. Models sold as \"silent\" add soft pads that make the end of travel feel less crisp.",
+   "inside": [
+    "Upper and lower housing",
+    "Cross-shaped stem",
+    "Spring",
+    "Two contact leaves",
+    "Two pins and a central locating post"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "≈ 15.6 × 15.6 × 18.5 mm (Cherry MX)"
+    },
+    {
+     "k": "Travel",
+     "v": "4 mm, contact at 2 mm (MX Red)"
+    },
+    {
+     "k": "Claimed life",
+     "v": "≈ 50 to 100 million presses"
+    },
+    {
+     "k": "Pins",
+     "v": "2, plus 2 locating pegs on five-point versions"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "contact-leaves",
+    "hot-swap-socket",
+    "switch-types",
+    "key-travel"
+   ],
+   "xref": [
+    "hardware:keyboard"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Cherry MX2A Red: linear, light",
+    "Gateron and Kailh: compatible formats",
+    "Low-profile switches, ≈ 3 mm of travel"
+   ],
+   "myth": "\"Mechanical means no electronics\" → true of the switch. The keyboard still holds a microcontroller and a program, like any other.",
+   "further": [
+    "Cherry, MX2A Red datasheet",
+    "Deskthority wiki, page \"Cherry MX\""
+   ]
+  },
+  {
+   "id": "stem",
+   "family": "switch",
+   "name": "Stem",
+   "line": "The moving part of the switch: it carries the cap and controls the contact.",
+   "what": [
+    "The stem slides vertically between two rails moulded in the body. At the top, a 4 mm cross takes the keycap. At the bottom, a hollow tube fits over the central post and rests on the spring. On one side, two small sloping legs touch the springy contact leaf: these are the ramps.",
+    "With the key up, the ramps push the leaf away and hold the circuit open. On the way down, their hollow part comes level with the leaf, which moves towards its partner and touches it. The profile of the ramp therefore decides two things at once: where contact happens, and what force the finger feels.",
+    "The stem is moulded in POM, a naturally slippery plastic that wears slowly. Many enthusiasts add a thin film of grease to smooth out the friction."
+   ],
+   "focus": "Pushed by the finger, it travels 4 mm in about twenty milliseconds. Halfway down, its ramps free the leaf: that is the moment of contact.",
+   "avoid": "It needs a little play in order to slide, which makes the cap wobble slightly. Too much grease on the ramps of a tactile switch wipes out its bump.",
+   "inside": [
+    "Mounting cross",
+    "Two side runners",
+    "Ramps that hold back the leaf",
+    "Hollow tube around the post",
+    "Seat for the spring"
+   ],
+   "numbers": [
+    {
+     "k": "Travel",
+     "v": "4 mm"
+    },
+    {
+     "k": "Usual material",
+     "v": "POM"
+    },
+    {
+     "k": "Cross",
+     "v": "≈ 4 × 4 mm"
+    },
+    {
+     "k": "Average speed of a keystroke",
+     "v": "≈ 0.2 m/s"
+    }
+   ],
+   "links": [
+    "keycap",
+    "spring",
+    "contact-leaves",
+    "switch-types",
+    "key-travel"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Red: linear, light",
+    "Brown: small bump",
+    "Blue: bump and click",
+    "Stems with a square wall around the cross, to keep dust out"
+   ],
+   "myth": "\"Stem colours are standardised\" → it is a habit Cherry started. From another maker, the same red can mean a different force.",
+   "further": [
+    "Cherry, MX Red, Brown and Blue datasheets",
+    "Deskthority wiki, page \"Slider\""
+   ]
+  },
+  {
+   "id": "spring",
+   "family": "switch",
+   "name": "Spring",
+   "line": "The coil of steel wire that resists the finger, then lifts the key back up.",
+   "what": [
+    "It is a compression spring, wound from stainless steel wire a few tenths of a millimetre thick. It surrounds the central post and pushes up under the stem. It is already slightly squeezed when the key is at rest: that is what gives resistance from the first tenth of a millimetre and stops the key from rattling about.",
+    "Its force rises roughly in proportion to how far the key is pressed. In a light switch, it goes from about 30 cN at rest to 45 cN at contact, 2 mm further down, or 7.5 cN per millimetre. At that rate it would reach 60 cN at the end of travel. The energy is tiny: about 1.8 millijoules for a full press.",
+    "Longer springs start higher and rise more slowly, for an almost constant effort. They are chosen for comfort: the circuit does not measure force."
+   ],
+   "focus": "It slows the finger slightly on the way down. On the way back, it alone lifts the stem, pushes the leaf aside and opens the circuit.",
+   "avoid": "Too weak, and keys go off when merely brushed. It can also ring at each keystroke, a noise that a few drops of oil will cure.",
+   "inside": [
+    "Stainless steel wire",
+    "Active coils",
+    "End coils, closed up so they sit flat",
+    "Preload at rest"
+   ],
+   "numbers": [
+    {
+     "k": "Force at rest",
+     "v": "≈ 30 cN (MX Red)"
+    },
+    {
+     "k": "Force at contact",
+     "v": "≈ 45 cN (MX Red), 35 to 80 cN depending on the model"
+    },
+    {
+     "k": "Stiffness",
+     "v": "≈ 7.5 cN/mm between those two points"
+    },
+    {
+     "k": "Energy of a full press",
+     "v": "≈ 1.8 mJ"
+    }
+   ],
+   "links": [
+    "stem",
+    "key-travel",
+    "switch-types",
+    "key-switch"
+   ],
+   "layers": [
+    "physics",
+    "materials"
+   ],
+   "examples": [
+    "45 cN: light, common for gaming",
+    "55 to 60 cN: medium",
+    "80 cN: firm, some typing models",
+    "Long or two-stage springs, sold as spare parts"
+   ],
+   "myth": "\"You have to hit a mechanical keyboard hard\" → contact happens at half travel, with less force than many membrane keyboards need.",
+   "further": [
+    "Cherry, force-travel curves of the MX switches",
+    "A mechanical design textbook, chapter on helical springs"
+   ]
+  },
+  {
+   "id": "contact-leaves",
+   "family": "switch",
+   "name": "Contact leaves",
+   "line": "Two metal strips, one fixed and one springy, that touch when you press.",
+   "what": [
+    "Both leaves are cut and folded from a thin sheet of copper alloy, which conducts well and springs back. Each continues downwards as a pin that comes out under the switch. The fixed leaf lies against the body. The moving leaf is a long folded tongue that presses towards the first one like a spring.",
+    "At rest, the ramps of the stem push it a few tenths of a millimetre away: the circuit is open. When the stem goes down, it moves forward by itself. The force pressing the two metals together therefore comes from the springiness of the leaf, not from the finger: pressing harder does not improve the contact.",
+    "This gives a contact that is the same from one keystroke to the next. It has a price: a light, springy leaf that lands on a fixed one bounces before it settles."
+   ],
+   "focus": "At about 10 ms, the A's leaf reaches its partner. Current can flow from one pin to the other, that is, from column 2 to row 3.",
+   "avoid": "A pin bent while pushing the switch into its socket is the most common fault of a hot-swap keyboard: the key goes dead although the leaf is perfectly sound.",
+   "inside": [
+    "Fixed leaf",
+    "Moving leaf, folded into a spring",
+    "A small gold bar on each",
+    "Two output pins"
+   ],
+   "numbers": [
+    {
+     "k": "Gap at rest",
+     "v": "≈ a few tenths of a millimetre"
+    },
+    {
+     "k": "Pins",
+     "v": "2, about 1 to 1.5 mm wide"
+    },
+    {
+     "k": "Material",
+     "v": "copper alloy, gold at the point of contact"
+    },
+    {
+     "k": "Closes",
+     "v": "≈ 10 ms after the press begins"
+    }
+   ],
+   "links": [
+    "stem",
+    "gold-crosspoint",
+    "contact-bounce",
+    "key-switch",
+    "hot-swap-socket"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Single leaf: Cherry MX and compatibles",
+    "Leaf split into two branches, in some switches, for a more reliable contact",
+    "Optical switch: a blocked beam of light replaces the leaves"
+   ],
+   "myth": "\"The finger closes the contact\" → it only allows it to close. At rest the stem keeps the leaves apart; as it goes down, it lets them meet.",
+   "further": [
+    "Deskthority wiki, page \"Cherry MX\"",
+    "Ragnar Holm, \"Electric Contacts: Theory and Application\""
+   ]
+  },
+  {
+   "id": "switch-types",
+   "family": "switch",
+   "name": "Linear, tactile, clicky",
+   "line": "Three families of switches, according to what the finger feels and hears.",
+   "what": [
+    "In a linear switch, the ramps of the stem are smooth: the force rises in a straight line, with no hint of when the key registers. In a tactile switch, a bump on the ramp has to get past the leaf. The force climbs, then drops suddenly: the finger feels it happen, close to the point of contact.",
+    "Clicky models add a real clicking mechanism. In Cherry's version, the stem is in two parts and a white collar strikes the bottom as the bump goes by. In others, a small spring bar is stretched and let go. With the collar design, the contact does not open at the same height as it closed.",
+    "The choice is a matter of taste, and of neighbours. None of the three sends its signal earlier by nature: what counts for the delay is the distance to the contact."
+   ],
+   "focus": "Ours is linear. Next to it, the drawing shows the stems of the other two families: the bump of one, the loose collar of the other.",
+   "avoid": "A clicky keyboard can exceed 60 dB for the people at the next desk. A very pronounced bump gets in the way of fast repeated presses.",
+   "inside": [
+    "Smooth ramp: linear",
+    "Ramp with a bump: tactile",
+    "Stem with a loose collar: clicky",
+    "Spring bar: another clicking mechanism"
+   ],
+   "numbers": [
+    {
+     "k": "Contact of an MX Red (linear)",
+     "v": "≈ 45 cN at 2 mm"
+    },
+    {
+     "k": "Contact of an MX Brown (tactile)",
+     "v": "≈ 55 cN at 2 mm"
+    },
+    {
+     "k": "Contact of an MX Blue (clicky)",
+     "v": "≈ 60 cN at 2.2 mm"
+    },
+    {
+     "k": "Contact of \"speed\" models",
+     "v": "≈ 1 to 1.2 mm"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "contact-leaves",
+    "key-travel",
+    "hall-effect"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Cherry MX Red, Brown, Blue",
+    "Kailh Box White: clicky, with a bar",
+    "Gateron Yellow: linear",
+    "\"Speed\" switches, with a higher contact point"
+   ],
+   "myth": "\"Linear switches are faster\" → with the same distance to the contact, the electronics see no difference. Fast models are fast because they make contact higher up.",
+   "further": [
+    "Cherry, MX Red, Brown and Blue datasheets",
+    "ThereminGoat, measured force-travel curves"
+   ]
+  },
+  {
+   "id": "key-travel",
+   "family": "switch",
+   "name": "Travel and contact point",
+   "line": "How far the key moves, and where along the way it registers.",
+   "what": [
+    "Two distances describe a key. Total travel runs from rest to the stop: 4 mm on an MX switch. The contact point is where the leaves meet, at 2 mm. Beyond it, the finger carries on for nothing, or rather for comfort: those two millimetres cushion the stroke.",
+    "This distance costs time. With a finger moving at 0.2 m/s on average, it takes 10 ms to cover 2 mm and 20 ms for 4 mm. A sharp tap is two or three times faster, and a slow press can take much longer. No electronic setting makes up for this delay.",
+    "On the way back, the contact opens slightly higher than it closed. This gap, called hysteresis, stops a key held right at the contact point from flickering between two states."
+   ],
+   "focus": "The start of the travel is time zero in our story. Contact comes at 10 ms, the stop at 20 ms.",
+   "avoid": "A very high contact point saves a few milliseconds, but a key that is merely brushed goes off by itself.",
+   "inside": [
+    "Rest position",
+    "Travel to contact",
+    "Remaining travel",
+    "Bottom stop",
+    "Opening point, slightly higher"
+   ],
+   "numbers": [
+    {
+     "k": "Total travel",
+     "v": "≈ 4 mm (MX), 3 mm (low profile), 1 to 1.5 mm (laptop)"
+    },
+    {
+     "k": "Contact point",
+     "v": "≈ 2 mm (MX), 1 to 1.2 mm (fast models)"
+    },
+    {
+     "k": "Time to contact",
+     "v": "≈ 10 ms at 0.2 m/s"
+    },
+    {
+     "k": "Time to the bottom",
+     "v": "≈ 20 ms at 0.2 m/s"
+    }
+   ],
+   "links": [
+    "stem",
+    "spring",
+    "latency-budget",
+    "key-switch",
+    "scissor-switch",
+    "hall-effect"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "Cherry MX Speed Silver: contact at 1.2 mm",
+    "Magnetic switches: adjustable contact point",
+    "Laptop keyboard: ≈ 1 to 1.5 mm of travel"
+   ],
+   "myth": "\"You have to press the key all the way\" → the signal leaves at half travel. The rest is only there for the feel.",
+   "further": [
+    "Dan Luu, \"Keyboard latency\" (high-speed camera measurements)",
+    "Cherry, MX2A Red datasheet"
+   ]
+  },
+  {
+   "id": "gold-crosspoint",
+   "family": "switch",
+   "name": "Gold contact point",
+   "line": "The tiny spot where gold touches gold and current gets through.",
+   "what": [
+    "Two flat plates laid on each other would touch in unpredictable places. So a small bar with a triangular section is welded to each leaf, and the two bars cross at a right angle. Their edges can only meet at one point, always the same one. Cherry calls it the \"Gold Crosspoint\".",
+    "Concentrating the force on a point raises the pressure: dust is pushed aside and the metal flattens slightly. Even there, the real contact is not continuous. Seen close up, the surfaces are landscapes of which only a few peaks touch, and all the current squeezes through them.",
+    "Gold is chosen because it forms no oxide in air. Silver conducts better, but it tarnishes, and that film would be enough to block a few tens of microamps at 3.3 V. A thin layer is enough: the body of the bar is a cheaper alloy."
+   ],
+   "focus": "This is where the press on A becomes electrical. Until this moment, everything was mechanical.",
+   "avoid": "Gold is soft: a thin layer wears away with rubbing. Greasy contact cleaner or a spilt drink can leave an insulating film in spite of it.",
+   "inside": [
+    "Bar carried by the fixed leaf",
+    "Bar carried by the moving leaf, at 90°",
+    "Gold layer",
+    "Intermediate layer, often nickel",
+    "Copper alloy base"
+   ],
+   "numbers": [
+    {
+     "k": "Real contact area",
+     "v": "≈ a few to a few tens of micrometres across"
+    },
+    {
+     "k": "Angle between the bars",
+     "v": "90°"
+    },
+    {
+     "k": "Current",
+     "v": "≈ 60 µA at 3.3 V, on our keyboard"
+    },
+    {
+     "k": "Resistance when new",
+     "v": "well under 1 Ω"
+    }
+   ],
+   "links": [
+    "contact-leaves",
+    "contact-bounce",
+    "contact-wear",
+    "pull-up"
+   ],
+   "layers": [
+    "materials",
+    "physics"
+   ],
+   "examples": [
+    "Cherry MX: crossed gold bars",
+    "Signal relays: gold contacts for small currents",
+    "Silver contacts: preferred for large currents"
+   ],
+   "myth": "\"Gold is the best conductor\" → silver and copper conduct better. Gold wins because its surface stays clean.",
+   "further": [
+    "Ragnar Holm, \"Electric Contacts: Theory and Application\"",
+    "Cherry, presentation of the MX technology",
+    "Paul Slade, \"Electrical Contacts: Principles and Applications\""
+   ]
+  },
+  {
+   "id": "contact-bounce",
+   "family": "switch",
+   "name": "Contact bounce",
+   "line": "The burst of openings and closings just after two pieces of metal touch.",
+   "what": [
+    "The moving leaf arrives with momentum. On impact it springs away, comes back, springs away less and less, then settles. Each time, the circuit opens and closes. On an oscilloscope, the expected clean edge turns into an irregular comb of pulses, each lasting from a few microseconds to a few hundred.",
+    "The duration varies from switch to switch and even from one press to the next. In a well-known set of measurements on all sorts of buttons, Jack Ganssle found about 1.6 ms on average and 6.2 ms at worst, leaving out two freak models. Cherry quotes 5 ms at most. The same thing happens on opening.",
+    "A lamp would show nothing. A chip that reads every half millisecond can count two or three presses. So a filter is needed, usually written into the keyboard's program."
+   ],
+   "focus": "Our bouncing lasts about 1 ms. It starts at 10 ms and ends at about 11 ms; the program then waits for 5 ms of calm.",
+   "avoid": "The older the switch, the longer it bounces. If that outlasts the filter's delay, the letter appears twice.",
+   "inside": [
+    "First impact",
+    "Shorter and shorter bounces",
+    "Stable contact",
+    "Vibration on opening"
+   ],
+   "numbers": [
+    {
+     "k": "Typical duration",
+     "v": "≈ 0.5 to 5 ms"
+    },
+    {
+     "k": "Average measured by Ganssle",
+     "v": "≈ 1.6 ms, all buttons together"
+    },
+    {
+     "k": "Maximum quoted by Cherry",
+     "v": "5 ms (MX2A Red)"
+    },
+    {
+     "k": "Usual filter",
+     "v": "≈ 5 ms"
+    }
+   ],
+   "links": [
+    "debounce",
+    "contact-leaves",
+    "gold-crosspoint",
+    "contact-wear",
+    "matrix-scan"
+   ],
+   "layers": [
+    "physics",
+    "devices"
+   ],
+   "examples": [
+    "A doubled letter on a worn keyboard",
+    "A mouse button that double-clicks: the same fault",
+    "Optical and magnetic switches: no contact, so no bounce"
+   ],
+   "myth": "\"Bounce comes from a shaky finger\" → it is a thousand times too fast for that. It is the leaf vibrating.",
+   "further": [
+    "Jack Ganssle, \"A Guide to Debouncing\"",
+    "Cherry, MX2A Red datasheet"
+   ]
+  },
+  {
+   "id": "contact-wear",
+   "family": "switch",
+   "name": "Contact wear",
+   "line": "What millions of presses do to the metal, and how you notice.",
+   "what": [
+    "At each closing, the two edges slide slightly against each other. This rubbing cleans the surface, which helps, but it also carries off a little gold. Once the layer is worn through, the metal underneath oxidises and the resistance becomes unpredictable. The leaf also loses some of its springiness and presses less firmly.",
+    "Makers claim 50 to 100 million presses. At 10,000 strokes a day on the same key, which is enormous, 50 million is more than 13 years. In practice, dust, crumbs and liquids kill far more switches than wear.",
+    "The symptoms are typical: a letter that goes missing now and then, or a letter that comes out twice because the bouncing lasts too long."
+   ],
+   "focus": "For a single press, wear is nil. But it decides whether the 5 ms debounce delay will still be enough in ten years' time.",
+   "avoid": "Lengthening the debounce delay hides the fault and slows the key. Replacing the switch cures it, provided the keyboard is hot-swap or you can solder.",
+   "inside": [
+    "Thinned gold layer",
+    "Base metal exposed",
+    "Dust and deposits",
+    "Leaf with less spring in it"
+   ],
+   "numbers": [
+    {
+     "k": "Claimed life",
+     "v": "≈ 50 to 100 million presses per switch"
+    },
+    {
+     "k": "50 million at 10,000 presses a day",
+     "v": "≈ 13.7 years"
+    },
+    {
+     "k": "Membrane keyboards",
+     "v": "≈ 5 to 20 million presses claimed"
+    },
+    {
+     "k": "Hot-swap socket",
+     "v": "≈ 100 to a few thousand insertions, depending on the datasheet"
+    }
+   ],
+   "links": [
+    "gold-crosspoint",
+    "contact-bounce",
+    "debounce",
+    "hot-swap-socket"
+   ],
+   "layers": [
+    "materials",
+    "devices"
+   ],
+   "examples": [
+    "Replacing a socketed switch: a few seconds",
+    "Replacing a soldered switch: soldering iron and desoldering pump",
+    "Debounce delay setting in some makers' software"
+   ],
+   "myth": "\"A hundred million presses guaranteed\" → that is a test in a clean laboratory, at a steady pace. Spilt coffee was not part of it.",
+   "further": [
+    "Paul Slade, \"Electrical Contacts: Principles and Applications\"",
+    "Cherry, MX2A datasheets"
+   ]
+  },
+  {
+   "id": "circuit-board",
+   "family": "circuit",
+   "name": "Circuit board",
+   "line": "The large green or black board that connects every key to the chip.",
+   "what": [
+    "It is a sheet of glass fibre and resin, almost as wide as the keyboard, with copper etched on both faces. Two layers are usually enough: the rows of the grid run on one side, the columns on the other, and small plated holes join them where needed. A motherboard often needs six or eight.",
+    "The top is drilled for the switches. The underside carries everything else: 85 sockets, 85 diodes, the chip, its clock, the regulator and the USB socket. The grid's signals are so slow, a few thousand changes a second, that the length of the traces hardly matters. Only the two USB traces need care: equal length and constant spacing all the way to the chip."
+   ],
+   "focus": "The A's contact joins two of its traces, column 2 and row 3. They run to two pins of the microcontroller, some fifteen centimetres away.",
+   "avoid": "A broken trace kills a whole row or a whole column of keys, which is a good clue when hunting for the fault. A sugary liquid dries into a conductive film that causes false keystrokes.",
+   "inside": [
+    "FR-4 substrate",
+    "Two copper layers",
+    "Protective coating",
+    "Holes for the switches",
+    "USB socket and its protection"
+   ],
+   "numbers": [
+    {
+     "k": "Thickness",
+     "v": "≈ 1.2 to 1.6 mm"
+    },
+    {
+     "k": "Copper layers",
+     "v": "2 in most cases"
+    },
+    {
+     "k": "Grid traces",
+     "v": "22 on our keyboard"
+    },
+    {
+     "k": "Central hole of a switch",
+     "v": "≈ 4 mm"
+    }
+   ],
+   "links": [
+    "key-matrix",
+    "hot-swap-socket",
+    "diode",
+    "microcontroller",
+    "mounting-plate"
+   ],
+   "xref": [
+    "hardware/motherboard:pcb-layers",
+    "hardware/motherboard:trace",
+    "hardware/motherboard:via"
+   ],
+   "layers": [
+    "circuits",
+    "materials"
+   ],
+   "examples": [
+    "Two-layer boards in mechanical keyboards",
+    "Printed plastic sheets: the equivalent in a membrane keyboard",
+    "Open designs drawn in KiCad"
+   ],
+   "myth": "\"A longer trace delays the key\" → the signal crosses the board in about a nanosecond. The wait comes from scanning and debouncing.",
+   "further": [
+    "QMK documentation, page on the key matrix",
+    "IPC-2221, generic standard on printed board design"
+   ]
+  },
+  {
+   "id": "hot-swap-socket",
+   "family": "circuit",
+   "name": "Hot-swap socket",
+   "line": "The small spring clip that lets you change a switch without soldering.",
+   "what": [
+    "Each socket is a plastic shell soldered under the board, with two metal sleeves. When a switch is pushed in from above, its two pins go through the board and into the sleeves, whose blades grip them. That makes the electrical connection and part of the mechanical hold.",
+    "These sockets follow the Cherry MX format, with two offset pins. Before them, switches were soldered, and replacing a single key took an iron and some patience. The keyboard becomes repairable, and a different feel can be tried in half an hour.",
+    "The clip adds two more contacts to the path of the current. They stay gripped all the time: unlike the contact inside the key, they never open and never bounce."
+   ],
+   "focus": "The current of our press goes through both sleeves of the A's socket, one towards column 2, the other towards the diode and then row 3.",
+   "avoid": "Forcing a switch in at an angle bends a pin or lifts the socket off its pads, sometimes tearing the copper. The board should be supported from below.",
+   "inside": [
+    "Plastic shell",
+    "Two sleeves with blades",
+    "Two solder tabs",
+    "One socket per key"
+   ],
+   "numbers": [
+    {
+     "k": "Contacts per socket",
+     "v": "2"
+    },
+    {
+     "k": "Claimed insertions",
+     "v": "≈ 100 to a few thousand, depending on the datasheet"
+    },
+    {
+     "k": "Height below the board",
+     "v": "≈ 1.8 mm"
+    },
+    {
+     "k": "Sockets on our keyboard",
+     "v": "85"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "circuit-board",
+    "contact-leaves",
+    "contact-wear"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Kailh sockets for MX switches",
+    "Gateron sockets for MX switches",
+    "Small \"Mill-Max\" sleeves, to convert a soldered keyboard"
+   ],
+   "myth": "\"Hot-swap means anything fits\" → a low-profile, optical or magnetic switch will not go into an MX socket, or will not work in it.",
+   "further": [
+    "Kailh, CPG151101S11 socket specification",
+    "Manuals of hot-swap keyboards, chapter on removing switches"
+   ]
+  },
+  {
+   "id": "key-matrix",
+   "family": "circuit",
+   "name": "Key matrix",
+   "line": "The grid of rows and columns that lets many keys be read over few wires.",
+   "what": [
+    "Each switch sits where a row meets a column and joins the two when pressed. With 6 rows and 16 columns, 22 wires are enough for 96 crossings. Our keyboard uses 85 of them; the others stay empty, where one wide key takes the place of several.",
+    "The price is that the keys cannot all be read at once. The rows have to be activated one after another, looking at the columns each time. That is scanning. The squarer the grid, the fewer wires it needs: a full keyboard often has 6 rows and 18 to 21 columns, because that follows the shape of the key rows and simplifies the traces.",
+    "Rows and columns are electrical. Nothing forces them to follow the visible rows exactly; it is just easier to draw."
+   ],
+   "focus": "The A sits where row 3 meets column 2. That pair of numbers is all the chip knows until a table turns it into `0x14`.",
+   "avoid": "Without diodes, some combinations of three keys make a fourth one appear. And a single broken trace can silence up to 16 keys.",
+   "inside": [
+    "6 rows",
+    "16 columns",
+    "One switch and one diode per crossing in use",
+    "Empty crossings"
+   ],
+   "numbers": [
+    {
+     "k": "Wires",
+     "v": "6 + 16 = 22"
+    },
+    {
+     "k": "Crossings",
+     "v": "6 × 16 = 96, of which 85 are used"
+    },
+    {
+     "k": "Wires without a grid",
+     "v": "85, plus a shared ground"
+    },
+    {
+     "k": "Full keyboard",
+     "v": "≈ 6 rows × 18 to 21 columns"
+    }
+   ],
+   "links": [
+    "matrix-scan",
+    "diode",
+    "ghosting",
+    "circuit-board",
+    "microcontroller"
+   ],
+   "xref": [
+    "hardware:gpio"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Mechanical and membrane keyboards",
+    "Door keypads and remote controls: the same idea, in 4 × 4",
+    "Magnetic keyboards: a grid of sensors, read through multiplexers"
+   ],
+   "further": [
+    "QMK documentation, \"How a Keyboard Matrix Works\"",
+    "Dave Dribin, \"Keyboard Matrix Help\""
+   ]
+  },
+  {
+   "id": "diode",
+   "family": "circuit",
+   "name": "Key diode",
+   "line": "The small part that lets current through in one direction only, one per key.",
+   "what": [
+    "A diode is a junction between two zones of silicon doped differently. One way, current flows as soon as a small voltage is reached. The other way, it is blocked. On a keyboard, one is placed in series with each switch: here it lets current go from the column to the row, never back.",
+    "The usual type is a small block 2.7 mm long, with a band marking the exit. At the tiny current of a keyboard, it keeps about half a volt across itself. So when the chip takes the row to 0 V, the column drops to about 0.5 V rather than zero. That is low enough to be read as a 0.",
+    "All the diodes must face the same way, and the program must know which: that decides whether it activates rows and reads columns, or the reverse."
+   ],
+   "focus": "Our current goes through the A's diode as it leaves the switch, before reaching row 3. The other 84 stop any return through another key.",
+   "avoid": "A single diode soldered backwards makes its key go dead. It is the classic mistake on a first hand-built keyboard.",
+   "inside": [
+    "Silicon junction",
+    "Moulded plastic package",
+    "Two solder leads",
+    "Band on the cathode side"
+   ],
+   "numbers": [
+    {
+     "k": "Voltage drop",
+     "v": "≈ 0.5 V at a few tens of µA, ≈ 0.7 V at 5 mA"
+    },
+    {
+     "k": "Turn-off time",
+     "v": "≈ 4 ns (1N4148)"
+    },
+    {
+     "k": "Package",
+     "v": "SOD-123, ≈ 2.7 × 1.6 mm"
+    },
+    {
+     "k": "Price in volume",
+     "v": "≈ a cent or less"
+    }
+   ],
+   "links": [
+    "ghosting",
+    "key-matrix",
+    "matrix-scan",
+    "circuit-board"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "1N4148W: the standard surface-mount part",
+    "1N4148: the version with wire leads, for hand wiring",
+    "BAV70: two diodes in one package"
+   ],
+   "myth": "\"Diodes remove bounce\" → they have no effect on it. They prevent ghost keys; bounce is handled in the program.",
+   "further": [
+    "Vishay or Nexperia, 1N4148W datasheet",
+    "Paul Horowitz, Winfield Hill, \"The Art of Electronics\""
+   ]
+  },
+  {
+   "id": "ghosting",
+   "family": "circuit",
+   "name": "Ghost key",
+   "line": "A key the keyboard believes is pressed when nobody is touching it.",
+   "what": [
+    "Take three pressed keys at the corners of a rectangle in the grid. The chip activates the top row. Current flows through the first key, goes backwards through the second, then up through the third to another column. That column changes state, and the chip concludes that the fourth key is down.",
+    "The fault lies in that backwards step. A diode on each switch forbids it, and the 85 keys can be read in any combination. This is how mechanical keyboards solve it.",
+    "Membrane keyboards often do without diodes. Their program spots ambiguous rectangles and refuses to report the doubtful key: this is called blocking. Designers then put keys that are often combined, such as Shift, Ctrl and gaming letters, on lines that do not interfere."
+   ],
+   "focus": "Our press is alone: no ghost is possible, even without a diode. The risk begins with three keys.",
+   "avoid": "Blocking is frustrating in games and music software: a real key has no effect because two others cast doubt on it.",
+   "inside": [
+    "Three real keys",
+    "Fourth corner of the rectangle",
+    "Detour taken by the current",
+    "Blocking in software, when there are no diodes"
+   ],
+   "numbers": [
+    {
+     "k": "Keys needed",
+     "v": "at least 3"
+    },
+    {
+     "k": "Safe combinations without diodes",
+     "v": "any 2 keys"
+    },
+    {
+     "k": "Complete solution",
+     "v": "1 diode per key"
+    }
+   ],
+   "links": [
+    "diode",
+    "key-matrix",
+    "rollover",
+    "membrane-keyboard"
+   ],
+   "layers": [
+    "circuits",
+    "logic"
+   ],
+   "examples": [
+    "Entry-level membrane keyboard: 2 or 3 keys guaranteed",
+    "\"Anti-ghosting\" keyboards: a few protected zones",
+    "Mechanical keyboard with diodes: every combination"
+   ],
+   "myth": "\"Anti-ghosting means every key gets through\" → it often covers a small group of chosen keys. Look for the words \"N-key rollover\".",
+   "further": [
+    "Microsoft Applied Sciences, ghosting demonstration",
+    "QMK documentation, \"How a Keyboard Matrix Works\""
+   ]
+  },
+  {
+   "id": "pull-up",
+   "family": "circuit",
+   "name": "Pull-up resistor",
+   "line": "The resistor that holds a column at 3.3 V as long as no key drags it down.",
+   "what": [
+    "A wire connected to nothing is neither 0 nor 1: it picks up noise like an aerial. So it is tied to 3.3 V through a large resistor. At rest, the column is at 3.3 V and the chip reads 1. If a key connects it to a row held at 0 V, the resistor's current is so weak that the key wins easily: the column drops, and the chip reads 0.",
+    "These resistors are inside the microcontroller, one per pin, and the program switches them on. Their value is a compromise. Large, it saves current but brings the column back up slowly after each reading. Small, it is quick but wasteful.",
+    "That rise matters: the trace and its 6 switches form a small capacitor. With 50 kΩ and 100 pF, it takes about 5 µs to make up two thirds of the gap, and three times longer to close it almost completely. This is one reason for the 30 µs wait at each row."
+   ],
+   "focus": "When row 3 goes to 0 V, about 60 µA flow through the resistor of column 2, our contact, then the diode. The column drops to 0.5 V: the key has been seen.",
+   "avoid": "Too short a wait between rows leaves the column halfway up: a key on the previous row then seems pressed on the next one.",
+   "inside": [
+    "Resistor inside the chip",
+    "Input pin",
+    "Column and its small capacitance",
+    "Threshold between 0 and 1"
+   ],
+   "numbers": [
+    {
+     "k": "Value",
+     "v": "≈ 50 to 80 kΩ on an RP2040, 30 to 50 kΩ on other chips"
+    },
+    {
+     "k": "Current",
+     "v": "(3.3 − 0.5) V ÷ 50 kΩ ≈ 56 µA"
+    },
+    {
+     "k": "Rise time constant",
+     "v": "50 kΩ × 100 pF = 5 µs"
+    },
+    {
+     "k": "Low threshold",
+     "v": "0.8 V for 3.3 V inputs"
+    }
+   ],
+   "links": [
+    "matrix-scan",
+    "microcontroller",
+    "gold-crosspoint",
+    "diode"
+   ],
+   "xref": [
+    "hardware:gpio"
+   ],
+   "layers": [
+    "circuits"
+   ],
+   "examples": [
+    "Internal pull-ups on the pins of an RP2040 or an STM32",
+    "External 10 kΩ resistors, on long wires",
+    "1.5 kΩ pull-up on the D+ wire: it announces a full-speed USB device"
+   ],
+   "further": [
+    "Raspberry Pi, \"RP2040 Datasheet\", GPIO chapter",
+    "Paul Horowitz, Winfield Hill, \"The Art of Electronics\""
+   ]
+  },
+  {
+   "id": "voltage-regulator",
+   "family": "circuit",
+   "name": "3.3 V regulator",
+   "line": "The small chip that turns the cable's 5 V into 3.3 V for the microcontroller.",
+   "what": [
+    "The USB cable supplies 5 V, give or take. The keyboard's chip needs a steady 3.3 V. A linear regulator puts a transistor between the two and adjusts it constantly so that the output does not move. The difference, 1.7 V, turns into heat: at 30 mA that is 51 milliwatts, too little to feel.",
+    "Two capacitors stand on either side of the chip. They supply short bursts of current and smooth out the dips. Next to the socket, a resettable fuse opens if there is a short circuit, and small diodes divert to ground the static discharges that come in along the wires.",
+    "Colour LEDs, if there are any, run straight from the 5 V. They use far more than the chip: up to several hundred milliamps in white, which is why the program limits their brightness."
+   ],
+   "focus": "It started the chip when the keyboard was plugged in. During the press it also supplies, through the chip, the 60 µA that flow in the A's contact.",
+   "avoid": "A USB 2.0 port guarantees only 500 mA once agreed, and 100 mA before that. A very bright keyboard on a small unpowered hub may disconnect by itself.",
+   "inside": [
+    "Pass transistor",
+    "Voltage reference",
+    "Control loop",
+    "Input and output capacitors",
+    "Resettable fuse and protection, near the socket"
+   ],
+   "numbers": [
+    {
+     "k": "Input and output",
+     "v": "5 V → 3.3 V"
+    },
+    {
+     "k": "Keyboard consumption",
+     "v": "≈ 20 to 50 mA without lighting"
+    },
+    {
+     "k": "Power lost",
+     "v": "1.7 V × 30 mA ≈ 51 mW"
+    },
+    {
+     "k": "USB 2.0 current available",
+     "v": "100 mA at first, 500 mA once configured"
+    }
+   ],
+   "links": [
+    "microcontroller",
+    "usb-cable",
+    "circuit-board",
+    "pull-up"
+   ],
+   "xref": [
+    "hardware/motherboard:capacitors"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "AP2112K-3.3: a common small regulator",
+    "Regulator built into some microcontrollers",
+    "Switching converter, on battery-powered keyboards"
+   ],
+   "further": [
+    "USB-IF, \"Universal Serial Bus Specification, Revision 2.0\", chapter 7",
+    "Raspberry Pi, \"Hardware design with RP2040\""
+   ]
+  },
+  {
+   "id": "microcontroller",
+   "family": "firmware",
+   "name": "Microcontroller",
+   "line": "The complete little computer, on a single chip, that runs the keyboard.",
+   "what": [
+    "This chip brings together a processor, memory and input-output circuits. About thirty pins go to the grid and the rest of the keyboard. A dedicated block speaks USB: it receives the computer's questions and sends the reports without bothering the program for each bit.",
+    "The RP2040, often used in recent hot-swap keyboards, has two ARM cores at 133 MHz and 264 KB of RAM. Its program is stored in a small flash chip next to it. A 12 MHz crystal gives it the precise timing USB requires. Other chips have the flash built in and even do without a crystal.",
+    "It is far more than needed: whole keyboards run on an 8-bit processor at 16 MHz with 2.5 KB of RAM. The spare power goes into lighting effects, small screens and programmable keys."
+   ],
+   "focus": "It sees column 2 drop when it activates row 3, waits for the bouncing to stop, then puts `14` in the report.",
+   "avoid": "A static discharge through the socket can destroy it. And an interrupted update can leave a keyboard dead, which is why a rescue mode is etched into the chip.",
+   "inside": [
+    "One or two processor cores",
+    "RAM",
+    "Input-output pins",
+    "USB controller",
+    "Flash memory, inside or next door",
+    "Timers"
+   ],
+   "numbers": [
+    {
+     "k": "RP2040",
+     "v": "2 cores at 133 MHz, 264 KB of RAM, 30 GPIO pins"
+    },
+    {
+     "k": "ATmega32U4",
+     "v": "8-bit, 16 MHz, 2.5 KB of RAM, 32 KB of flash"
+    },
+    {
+     "k": "Pins used by our grid",
+     "v": "22"
+    },
+    {
+     "k": "RP2040 package",
+     "v": "7 × 7 mm"
+    }
+   ],
+   "links": [
+    "keyboard-firmware",
+    "matrix-scan",
+    "voltage-regulator",
+    "hid-report",
+    "usb-packet"
+   ],
+   "xref": [
+    "hardware:mcu",
+    "hardware:gpio"
+   ],
+   "layers": [
+    "architecture",
+    "circuits",
+    "firmware"
+   ],
+   "examples": [
+    "Raspberry Pi RP2040",
+    "Microchip ATmega32U4, very common before 2020",
+    "STM32F072 and STM32F303",
+    "Nordic nRF52840, for wireless keyboards"
+   ],
+   "myth": "\"A faster processor makes a faster keyboard\" → scanning and debouncing dominate. The 133 MHz spend almost all their time waiting.",
+   "further": [
+    "Raspberry Pi, \"RP2040 Datasheet\"",
+    "Microchip, ATmega16U4/32U4 datasheet"
+   ]
+  },
+  {
+   "id": "keyboard-firmware",
+   "family": "firmware",
+   "name": "Keyboard firmware",
+   "line": "The software that runs inside the keyboard for as long as it is plugged in.",
+   "what": [
+    "It is an endless loop. On each turn, the program scans the grid, filters the bounces, compares with the previous turn, translates changes into key numbers, updates the lighting and keeps the report ready for the USB circuit. Here, one turn takes about half a millisecond.",
+    "A table, the keymap, says which number to send for each crossing. It can have several layers: holding Fn activates another one, in which the 1 key becomes F1, for instance. Some programs go further, with keys that do one thing when tapped and another when held.",
+    "All of this happens inside the keyboard. The computer only sees the final number, and the settings follow the keyboard from one machine to another."
+   ],
+   "focus": "It reads \"row 3, column 2\", waits for 5 ms of calm, finds `0x14` in its table and prepares the report. It does not know that the cap says A.",
+   "avoid": "Giving a key two roles means waiting to find out which one is meant, often ≈ 200 ms. A closed program that its maker has abandoned keeps its bugs for good.",
+   "inside": [
+    "Grid scanning",
+    "Debounce filter",
+    "Keymap and its layers",
+    "Report preparation",
+    "USB stack",
+    "Lighting"
+   ],
+   "numbers": [
+    {
+     "k": "Duration of one turn",
+     "v": "≈ 0.5 ms here, ≈ 0.1 to 2 ms depending on the keyboard"
+    },
+    {
+     "k": "Size",
+     "v": "≈ 20 to 100 KB"
+    },
+    {
+     "k": "Default debounce in QMK",
+     "v": "5 ms"
+    },
+    {
+     "k": "Usual hold threshold",
+     "v": "≈ 200 ms"
+    }
+   ],
+   "links": [
+    "microcontroller",
+    "matrix-scan",
+    "debounce",
+    "hid-report",
+    "hid-usage"
+   ],
+   "xref": [
+    "hardware:firmware-flash"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "QMK: open source, the most common on customisable keyboards",
+    "ZMK: open source, built for wireless",
+    "KMK: written in Python",
+    "In-house programs at each big brand"
+   ],
+   "myth": "\"Changing the keymap changes the language\" → it moves positions around. The language is still chosen by the computer.",
+   "further": [
+    "QMK Firmware documentation",
+    "ZMK Firmware documentation"
+   ]
+  },
+  {
+   "id": "matrix-scan",
+   "family": "firmware",
+   "name": "Matrix scan",
+   "line": "Reading every key, row after row, thousands of times a second.",
+   "what": [
+    "The microcontroller takes one row to 0 V and leaves the others disconnected. It waits for the voltages to settle, reads all 16 columns at once, stores the result, then releases the row and moves on to the next. After 6 rows it has a complete snapshot: 96 bits, one per crossing.",
+    "The waiting dominates. At about 30 µs per row, the default in QMK, the 6 rows take 0.18 ms. The rest of the loop fills the time up to 0.5 ms: 2,000 snapshots a second.",
+    "A press can come at any moment between two snapshots. So it waits half a turn on average, 0.25 ms, and a full turn at worst. Doubling the rate would save only 0.12 ms out of a total of 57."
+   ],
+   "focus": "When our contact closes, the next snapshot shows column 2 at 0 during row 3's turn. As long as the leaf bounces, the snapshots contradict each other.",
+   "avoid": "A battery-powered keyboard cannot scan all the time. It activates every row, goes to sleep, and lets the first key wake it up.",
+   "inside": [
+    "Activate a row",
+    "Wait for it to settle",
+    "Read the columns",
+    "Release the row",
+    "Compare with the previous snapshot"
+   ],
+   "numbers": [
+    {
+     "k": "Wait per row",
+     "v": "≈ 30 µs (QMK default)"
+    },
+    {
+     "k": "Six rows",
+     "v": "6 × 30 µs = 0.18 ms"
+    },
+    {
+     "k": "Rate",
+     "v": "≈ 2,000 turns a second here, 500 to 8,000 depending on the keyboard"
+    },
+    {
+     "k": "Average wait for a press",
+     "v": "0.25 ms"
+    }
+   ],
+   "links": [
+    "key-matrix",
+    "pull-up",
+    "debounce",
+    "microcontroller",
+    "latency-budget"
+   ],
+   "layers": [
+    "firmware",
+    "circuits"
+   ],
+   "examples": [
+    "Row-by-row scanning: QMK, ZMK",
+    "Dedicated chips that read the grid, in older keyboards",
+    "Analogue reading through multiplexers: magnetic keyboards"
+   ],
+   "myth": "\"The scan rate is the USB rate\" → they are two independent rhythms. One questions the keys, the other questions the keyboard.",
+   "further": [
+    "QMK documentation, configuration options (MATRIX_IO_DELAY)",
+    "Dan Luu, \"Keyboard latency\""
+   ]
+  },
+  {
+   "id": "debounce",
+   "family": "firmware",
+   "name": "Debounce",
+   "line": "The rule that keeps a single press from being counted several times.",
+   "what": [
+    "There are two main methods. The first, called deferred, waits for calm: each change restarts a counter, and the key is reported only after 5 ms with no further change. It also removes brief electrical noise, but it always adds those 5 ms, plus the time spent bouncing.",
+    "The second, called eager, reports the key at first contact, then ignores everything for a few milliseconds. It costs almost no delay. Its weakness is that it also believes an isolated burst of noise. Many keyboards combine the two: eager on the press, deferred on the release.",
+    "The counter can be shared by the whole keyboard or kept separately for each key. A shared one is simple, but a second key struck at the same moment prolongs the wait of the first."
+   ],
+   "focus": "The A bounces for 1 ms, then the program counts 5 ms of silence: the press is accepted 6 ms after first contact. It is the longest delay inside the keyboard's electronics.",
+   "avoid": "Too short, and letters double. Too long, and quick repeated presses of the same key can merge.",
+   "inside": [
+    "Detection of a change",
+    "Counter, shared or per key",
+    "Calm threshold",
+    "Decision: press or release"
+   ],
+   "numbers": [
+    {
+     "k": "QMK default",
+     "v": "5 ms, deferred"
+    },
+    {
+     "k": "Delay added to our press",
+     "v": "≈ 1 + 5 = 6 ms"
+    },
+    {
+     "k": "Eager method",
+     "v": "≈ 0 ms on the press"
+    },
+    {
+     "k": "Usual range",
+     "v": "≈ 5 to 20 ms"
+    }
+   ],
+   "links": [
+    "contact-bounce",
+    "matrix-scan",
+    "keyboard-firmware",
+    "contact-wear",
+    "latency-budget"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "QMK: `sym_defer_g` by default, `sym_eager_pk` for eager per key",
+    "ZMK: separate delays for press and release",
+    "Hardware filter, a resistor and a capacitor, on a single button"
+   ],
+   "myth": "\"5 ms is negligible\" → it is ten times the average USB wait at 1,000 Hz. It is also about a third of a single 60 Hz frame.",
+   "further": [
+    "QMK documentation, \"Contact bounce / contact chatter\"",
+    "Jack Ganssle, \"A Guide to Debouncing\""
+   ]
+  },
+  {
+   "id": "hid-usage",
+   "family": "firmware",
+   "name": "Key number (HID usage)",
+   "line": "The standard number of a place on the keyboard, the same in every country.",
+   "what": [
+    "USB input devices follow a common standard, HID. It includes a catalogue of numbers, and page 0x07 is devoted to the keyboard. Every place has its own: `0x04` for the one Americans mark A, `0x14` for their Q, `0x28` for Enter, `0x2C` for the space bar.",
+    "The names come from the US keyboard, but they stand for places. On a French AZERTY, the A cap sits where the American Q is: it sends `0x14`. The Q cap sits where the American A is: it sends `0x04`. The standard allows for this and states that language is the computer's business.",
+    "Ctrl, Shift, Alt and the logo key have numbers too, from `0xE0` to `0xE7`. In the most common report, though, they are sent differently: one bit each, in the first byte."
+   ],
+   "focus": "The whole story hangs on this number: `0x14`, or 20 in decimal. It leaves the keyboard, crosses the cable and is translated only on arrival.",
+   "avoid": "A French keyboard that tried to send its A as `0x04` would print \"q\" on a computer set to French. Translating at both ends means getting it wrong twice.",
+   "inside": [
+    "Page 0x07: keyboard and keypad",
+    "Number of the place",
+    "Error codes `0x01` to `0x03`",
+    "Modifiers `0xE0` to `0xE7`",
+    "Page 0x0C: volume, playback, brightness"
+   ],
+   "numbers": [
+    {
+     "k": "Place of the French A",
+     "v": "`0x14` = 20"
+    },
+    {
+     "k": "Place of the French Q",
+     "v": "`0x04` = 4"
+    },
+    {
+     "k": "Letters",
+     "v": "`0x04` to `0x1D`, in alphabetical order of the US caps"
+    },
+    {
+     "k": "Modifiers",
+     "v": "8, from `0xE0` to `0xE7`"
+    }
+   ],
+   "links": [
+    "hid-report",
+    "os-keymap",
+    "key-legend",
+    "physical-layout",
+    "keyboard-firmware"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "Linux: `KEY_Q`, code 16",
+    "Windows: scan code `0x10`",
+    "Browser: `event.code` is `KeyQ`, `event.key` is `a`",
+    "Extra key next to left Shift on ISO keyboards: `0x64`"
+   ],
+   "myth": "\"The keyboard sends ASCII\" → it sends positions. The character, and its encoding, appear inside the computer.",
+   "further": [
+    "USB-IF, \"HID Usage Tables\", Keyboard/Keypad page (0x07)",
+    "W3C, \"UI Events KeyboardEvent code Values\""
+   ]
+  },
+  {
+   "id": "hid-report",
+   "family": "firmware",
+   "name": "Keyboard report",
+   "line": "The eight bytes that say which keys are down at this instant.",
+   "what": [
+    "The simplest format is the one the standard requires of keyboards that must work while a PC is starting up. Byte 0: one bit for each of the 8 modifier keys, Ctrl, Shift, Alt and logo, left and right. Byte 1: reserved, zero. Bytes 2 to 7: the numbers of the keys being held, six at most.",
+    "A report describes a state, not an event. It does not say \"A has just been pressed\", but \"here is what is down now\". It is up to the computer to compare two reports in a row and work out a press or a release. If one report were lost, the next would put everything right.",
+    "The keyboard usually sends a report only when something changes. So a full press produces two: one with the key, one without."
+   ],
+   "focus": "On the press: `00 00 14 00 00 00 00 00`. On the release: eight zeros. With left Shift held, the first byte would have been `02`, and the letter would have become \"A\".",
+   "avoid": "The order in which two keys went down between two reports is lost. And there are only six slots: beyond that, another format is needed.",
+   "inside": [
+    "Byte 0: modifier keys",
+    "Byte 1: reserved",
+    "Bytes 2 to 7: six key numbers"
+   ],
+   "numbers": [
+    {
+     "k": "Size",
+     "v": "8 bytes = 64 bits"
+    },
+    {
+     "k": "Keys at once",
+     "v": "6, plus 8 modifiers"
+    },
+    {
+     "k": "Reports for one press",
+     "v": "2"
+    },
+    {
+     "k": "Left Shift",
+     "v": "`0x02` in byte 0"
+    }
+   ],
+   "links": [
+    "hid-usage",
+    "rollover",
+    "usb-packet",
+    "hid-driver",
+    "key-repeat"
+   ],
+   "layers": [
+    "firmware",
+    "memory"
+   ],
+   "examples": [
+    "8-byte report: almost every keyboard, at least during start-up",
+    "Bitmap report: one bit per key, to read them all",
+    "\"Consumer\" report: volume and playback keys"
+   ],
+   "myth": "\"Holding a key sends the letter over and over\" → the keyboard sends nothing more. The system does the repeating.",
+   "further": [
+    "USB-IF, \"Device Class Definition for Human Interface Devices (HID)\", version 1.11, appendix B",
+    "TinyUSB documentation, HID class"
+   ]
+  },
+  {
+   "id": "rollover",
+   "family": "firmware",
+   "name": "Rollover",
+   "line": "How many keys a keyboard can report at the same time.",
+   "what": [
+    "Two things limit it. First the grid: without diodes, some combinations are ambiguous. Then the report: the basic format has only six slots, plus the eight modifier keys. If a seventh key is added, the standard asks for all six slots to be filled with `0x01`, a code that means \"too many keys\".",
+    "To go further, the keyboard declares another report in which each key has its own bit. Some fifteen bytes are enough for a full keyboard, and all the keys can be reported together. This is called N-key rollover, or NKRO.",
+    "Fast typing does need some of this, but not much: a key is often pressed before the previous one is released, rarely more than two or three at once."
+   ],
+   "focus": "Our report uses one slot out of six. If another finger were already on the next letter, its number would take the second.",
+   "avoid": "Some start-up screens and old keyboard-sharing boxes only understand the six-slot format, so many NKRO keyboards can switch back to it.",
+   "inside": [
+    "Limit of the grid",
+    "Limit of the report",
+    "Code `0x01`: too many keys",
+    "Bitmap report"
+   ],
+   "numbers": [
+    {
+     "k": "Basic format",
+     "v": "6 keys + 8 modifiers"
+    },
+    {
+     "k": "Bitmap for ≈ 110 keys",
+     "v": "≈ 14 to 16 bytes"
+    },
+    {
+     "k": "Fast typing",
+     "v": "rarely more than 3 keys at once"
+    }
+   ],
+   "links": [
+    "hid-report",
+    "ghosting",
+    "diode",
+    "usb-descriptors"
+   ],
+   "layers": [
+    "firmware"
+   ],
+   "examples": [
+    "6KRO: most office keyboards with diodes",
+    "NKRO: mechanical keyboards, often through a key combination",
+    "Stenography keyboards: about ten keys struck together"
+   ],
+   "myth": "\"USB is limited to six keys\" → that is the limit of the basic report. Another format, just as standard, carries them all.",
+   "further": [
+    "USB-IF, HID 1.11, appendix C (keyboard implementation)",
+    "QMK documentation, \"NKRO\""
+   ]
+  },
+  {
+   "id": "usb-cable",
+   "family": "usb",
+   "name": "USB cable",
+   "line": "Four wires in a sheath: two for power, two for data.",
+   "what": [
+    "Under the sheath, a metal braid and a sheet of aluminium foil keep noise out. Inside are four copper conductors: red carries the 5 V, black is ground, green and white carry data. Those last two are twisted together; the other two can run straight.",
+    "At the keyboard end, the socket is usually USB-C and the cable comes off. At the computer end, there is a USB-A or USB-C plug. The shape of the plug says nothing about speed: a keyboard almost always uses only the USB 2.0 wires, even through a socket designed for far more.",
+    "The power contacts of a USB-A plug stick out slightly further than the data contacts, so the keyboard is powered an instant before it starts to talk."
+   ],
+   "focus": "It brings in the 5 V that runs the chip, and carries the A's eight bytes to the computer.",
+   "avoid": "Some cables sold for charging have only the two power wires: the keyboard lights up, but the computer does not see it.",
+   "inside": [
+    "Sheath",
+    "Braid and aluminium foil",
+    "Twisted pair D+ and D−",
+    "5 V and ground wires",
+    "USB-A or USB-C plug"
+   ],
+   "numbers": [
+    {
+     "k": "Usual length",
+     "v": "≈ 1.5 to 2 m, 5 m at most for USB 2.0"
+    },
+    {
+     "k": "Conductors used",
+     "v": "4"
+    },
+    {
+     "k": "Travel time",
+     "v": "≈ 5 ns per metre"
+    },
+    {
+     "k": "Size of the data wires",
+     "v": "≈ 28 AWG, or 0.08 mm²"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "usb-packet",
+    "voltage-regulator",
+    "host-controller",
+    "keyboard-case"
+   ],
+   "xref": [
+    "hardware:usb",
+    "hardware:copper-cable"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Detachable USB-C to USB-A cable",
+    "Coiled cable: decorative, electrically the same",
+    "Fixed cable on office keyboards"
+   ],
+   "myth": "\"A shorter cable makes the keyboard faster\" → one metre less saves 5 nanoseconds, out of 57 milliseconds.",
+   "further": [
+    "USB-IF, \"Universal Serial Bus Specification, Revision 2.0\", chapter 6",
+    "USB-IF, \"USB Type-C Cable and Connector Specification\""
+   ]
+  },
+  {
+   "id": "usb-descriptors",
+   "family": "usb",
+   "name": "Introduction at plug-in",
+   "line": "The short records the keyboard sends once, to say what it is.",
+   "what": [
+    "When plugged in, the keyboard ties one of its data wires to 3.3 V through a resistor. The computer notices the voltage, resets the device, gives it an address, then asks it questions. This phase is called enumeration.",
+    "The answers are blocks of bytes, the descriptors. One gives the maker and model. Another says \"class 3\", meaning an input device, and \"protocol 1\", a keyboard. Another sets how often to visit. The last describes the report field by field: 8 bits of modifier keys, 8 reserved bits, 6 key numbers.",
+    "With this description, the computer can read a keyboard it has never seen, using a generic driver. The standard has a field for the language, but it is almost always zero: the system cannot rely on it and asks the user for the layout."
+   ],
+   "focus": "All of this happened hours before our press. The computer kept the essentials: visit every millisecond, and how to read 8 bytes.",
+   "avoid": "A keyboard can declare any name it likes, and nothing checks the identity it announces. It is best to plug in only hardware whose origin you know.",
+   "inside": [
+    "Device descriptor: maker and model",
+    "Configuration descriptor: current requested",
+    "Interface descriptor: class and protocol",
+    "Endpoint descriptor: rhythm",
+    "Report descriptor: meaning of each bit"
+   ],
+   "numbers": [
+    {
+     "k": "Duration",
+     "v": "≈ a few hundred milliseconds"
+    },
+    {
+     "k": "Class and protocol of a keyboard",
+     "v": "3 and 1"
+    },
+    {
+     "k": "Pull-up on D+",
+     "v": "1.5 kΩ: full speed"
+    },
+    {
+     "k": "Possible addresses",
+     "v": "127 per USB 2.0 controller"
+    }
+   ],
+   "links": [
+    "usb-polling",
+    "hid-report",
+    "host-controller",
+    "hid-driver",
+    "rollover"
+   ],
+   "layers": [
+    "firmware",
+    "os"
+   ],
+   "examples": [
+    "`lsusb -v`: shows the descriptors on Linux",
+    "Device Manager, on Windows",
+    "Composite keyboard: keyboard, volume keys and mouse in one device"
+   ],
+   "myth": "\"Every keyboard needs its own driver\" → the system's is enough. Makers' software is only for settings.",
+   "further": [
+    "USB-IF, USB 2.0, chapter 9",
+    "USB-IF, HID 1.11, chapters 5 and 6"
+   ]
+  },
+  {
+   "id": "usb-polling",
+   "family": "usb",
+   "name": "USB polling",
+   "line": "The computer asks the keyboard for news, at a fixed interval.",
+   "what": [
+    "On a USB 2.0 bus, only the computer may start talking. The keyboard asked for an \"interrupt\" transfer, but the word is misleading: it is a regular visit, guaranteed at the agreed rhythm. With nothing new, the keyboard answers with a two-byte packet, and it is all over in under 5 microseconds.",
+    "The rhythm depends on the speed of the link. At full speed, 12 Mb/s, time is cut into one-millisecond frames: 1,000 visits a second is the most you can get. At high speed, 480 Mb/s, each frame is split into eight, and 8,000 visits become possible. Many office keyboards make do with 125, one every 8 ms.",
+    "A press falls at random between two visits, so the average wait is half the interval."
+   ],
+   "focus": "The A's report becomes ready between two visits. It waits 0.5 ms on average, 1 ms at worst.",
+   "avoid": "Going from 1,000 to 8,000 Hz saves only 0.44 ms on average, and wakes the processor more often when there are many reports. Out of the whole 57 ms, that is less than 1%.",
+   "inside": [
+    "1 ms frame, or 125 µs microframe",
+    "Question: IN packet",
+    "Answer: data, or \"nothing\" (NAK)",
+    "Interval requested by the keyboard"
+   ],
+   "numbers": [
+    {
+     "k": "125 Hz",
+     "v": "8 ms, so a 4 ms average wait"
+    },
+    {
+     "k": "1,000 Hz",
+     "v": "1 ms, so 0.5 ms"
+    },
+    {
+     "k": "8,000 Hz",
+     "v": "0.125 ms, so 0.06 ms"
+    },
+    {
+     "k": "Visit with nothing new",
+     "v": "≈ 4.5 µs at 12 Mb/s"
+    }
+   ],
+   "links": [
+    "host-controller",
+    "usb-packet",
+    "usb-descriptors",
+    "latency-budget",
+    "hid-report"
+   ],
+   "xref": [
+    "system-architecture:latency-numbers"
+   ],
+   "layers": [
+    "circuits",
+    "os"
+   ],
+   "examples": [
+    "Office keyboard: often 125 Hz",
+    "QMK and most gaming keyboards: 1,000 Hz",
+    "8,000 Hz keyboards: need a high-speed link"
+   ],
+   "myth": "\"The keyboard interrupts the computer\" → it waits to be asked. It is the computer's USB controller that interrupts the processor, once it has an answer.",
+   "further": [
+    "USB-IF, USB 2.0, sections 5.7 and 9.6.6",
+    "Dan Luu, \"Keyboard latency\""
+   ]
+  },
+  {
+   "id": "usb-packet",
+   "family": "usb",
+   "name": "USB packet",
+   "line": "The envelope around the eight bytes while they travel.",
+   "what": [
+    "The exchange takes three packets. The computer sends IN, with the keyboard's address. The keyboard answers DATA, with its 8 bytes. The computer ends with ACK, meaning \"received\". Without an ACK, the keyboard keeps its report and sends it again at the next visit.",
+    "The DATA packet starts with a regular alternation of 8 bits, which lets the receiver align its clock. One byte says what type of packet this is. Then come the 64 bits of the report, followed by 16 check bits, a CRC worked out from the data. Three bit times mark the end. Total: 8 + 8 + 64 + 16 + 3 = 99.",
+    "The check code catches every single-bit error and almost all others. A damaged report is ignored and asked for again, never handed to the system."
+   ],
+   "focus": "The report `00 00 14 00 00 00 00 00` occupies the cable for about 8 µs. The full exchange, with the question and the acknowledgement, takes about 13.",
+   "avoid": "A long run of 1s produces no change of voltage. So after six 1s in a row, the sender slips in an extra 0: the exact duration depends slightly on the content.",
+   "inside": [
+    "Synchronisation, 8 bits",
+    "Packet type, 8 bits",
+    "Data, 64 bits",
+    "CRC check, 16 bits",
+    "End of packet, 3 bit times"
+   ],
+   "numbers": [
+    {
+     "k": "Data packet",
+     "v": "99 bits ÷ 12 Mb/s ≈ 8.3 µs"
+    },
+    {
+     "k": "IN question",
+     "v": "35 bits ≈ 2.9 µs"
+    },
+    {
+     "k": "ACK",
+     "v": "19 bits ≈ 1.6 µs"
+    },
+    {
+     "k": "Full exchange",
+     "v": "153 bits ≈ 13 µs"
+    }
+   ],
+   "links": [
+    "differential-pair",
+    "usb-polling",
+    "hid-report",
+    "host-controller"
+   ],
+   "layers": [
+    "circuits",
+    "networks"
+   ],
+   "examples": [
+    "IN, DATA, ACK: one report delivered",
+    "IN, NAK: nothing new",
+    "USB analyser or Wireshark, to watch your own bus during development"
+   ],
+   "further": [
+    "USB-IF, USB 2.0, chapter 8",
+    "Jan Axelson, \"USB Complete\""
+   ]
+  },
+  {
+   "id": "differential-pair",
+   "family": "usb",
+   "name": "Differential pair D+ and D−",
+   "line": "Two wires with opposite voltages: only the difference between them counts.",
+   "what": [
+    "To send one state, the keyboard puts D+ at about 3.3 V and D− at 0 V. For the other state, it swaps them. The receiver subtracts one voltage from the other. Noise from a charger or a phone hits two such close wires almost equally, and the subtraction cancels it.",
+    "Twisting strengthens the effect, because each wire takes its turn in the most exposed position. It also cuts the waves given off, since the two opposite currents cancel each other at a distance.",
+    "Bits are not sent directly. A 0 swaps the two voltages, a 1 leaves them as they are. The receiver spots the changes and realigns itself on them, so no clock wire is needed. Each bit lasts 83 nanoseconds. At 5 ns per metre, one bit would stretch over 16 metres of cable: in ours, a single one fills the whole length."
+   ],
+   "focus": "The packet's 99 bits go through here, one after another. The byte `14` lasts only 0.67 µs.",
+   "avoid": "At these speeds, a poor cable often works. At 480 Mb/s, the same carelessness causes disconnections.",
+   "inside": [
+    "D+ wire (green)",
+    "D− wire (white)",
+    "Twist",
+    "Differential receiver",
+    "1.5 kΩ pull-up on D+"
+   ],
+   "numbers": [
+    {
+     "k": "Voltages",
+     "v": "≈ 0 and 3.3 V, opposite"
+    },
+    {
+     "k": "Duration of a bit",
+     "v": "1 ÷ 12 Mb/s ≈ 83 ns"
+    },
+    {
+     "k": "Impedance",
+     "v": "≈ 90 Ω"
+    },
+    {
+     "k": "One byte",
+     "v": "8 × 83 ns ≈ 0.67 µs"
+    }
+   ],
+   "links": [
+    "usb-cable",
+    "usb-packet",
+    "host-controller",
+    "microcontroller"
+   ],
+   "xref": [
+    "hardware/motherboard:differential-pair",
+    "hardware/motherboard:impedance"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "USB 2.0 low speed: 1.5 Mb/s, older keyboards",
+    "USB 2.0 full speed: 12 Mb/s, our keyboard",
+    "USB 2.0 high speed: 480 Mb/s, 8,000 Hz keyboards",
+    "Ethernet and PCI Express: the same principle"
+   ],
+   "further": [
+    "USB-IF, USB 2.0, chapter 7",
+    "Howard Johnson, Martin Graham, \"High-Speed Digital Design\""
+   ]
+  },
+  {
+   "id": "host-controller",
+   "family": "usb",
+   "name": "USB host controller",
+   "line": "The circuit that questions USB devices and stores their answers in memory.",
+   "what": [
+    "It sits in the motherboard's chipset or in the processor. The system leaves it a to-do list in memory: \"ask this device for 8 bytes, every millisecond, and write them here\". It works through the list by itself, without keeping the processor busy.",
+    "When the keyboard answers \"nothing\", the controller tells no one. When a real report arrives, it checks the CRC, copies the 8 bytes straight into memory, adds a line to an event queue and sends an interrupt. A processor core then pauses for a moment to read the queue.",
+    "Current controllers share a common interface, xHCI, which covers every speed from 1.5 Mb/s to several tens of Gb/s."
+   ],
+   "focus": "It asked the question, a thousand times a second, until it received `14`. It then wakes the system: usually in under 0.1 ms.",
+   "avoid": "A hub can share one link between several devices and add a little waiting. In deep sleep, a keyboard may first have to wake the bus, which takes tens of milliseconds.",
+   "inside": [
+    "To-do list in memory",
+    "Frame scheduler",
+    "Receiver and CRC check",
+    "Direct copy to memory",
+    "Event queue and interrupt"
+   ],
+   "numbers": [
+    {
+     "k": "Interface",
+     "v": "xHCI, since ≈ 2010"
+    },
+    {
+     "k": "Visits to the keyboard",
+     "v": "1,000 a second here"
+    },
+    {
+     "k": "Interrupts for one press",
+     "v": "2: press, then release"
+    },
+    {
+     "k": "Data stored",
+     "v": "8 bytes per report"
+    }
+   ],
+   "links": [
+    "usb-polling",
+    "hid-driver",
+    "usb-descriptors",
+    "usb-packet"
+   ],
+   "xref": [
+    "hardware/motherboard:chipset",
+    "hardware:usb",
+    "hardware:dma",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [
+    "AMD and Intel chipsets: a good share of the rear ports",
+    "Controller built into the processor: a few ports",
+    "ASMedia controllers, added on motherboards"
+   ],
+   "myth": "\"Asking the keyboard a thousand times a second tires the processor\" → the controller does the asking. The processor is only disturbed when there is news.",
+   "further": [
+    "Intel, \"eXtensible Host Controller Interface for USB (xHCI)\"",
+    "Linux kernel documentation, USB subsystem"
+   ]
+  },
+  {
+   "id": "hid-driver",
+   "family": "system",
+   "name": "Keyboard driver",
+   "line": "The part of the system that reads reports and works out presses and releases.",
+   "what": [
+    "The driver receives a state and has to turn it into events. It keeps the previous report and compares it with the new one. A number that is in the new one but not in the old: a key has just gone down. The opposite: it has just come up. The bits of the first byte are compared in the same way.",
+    "It then translates the USB number into the system's own code. On Linux, `0x14` becomes `KEY_Q`, code 16. On Windows, it becomes scan code `0x10`, inherited from the IBM PC keyboard. This is still a position: no letter has been decided yet.",
+    "The event is given a timestamp and joins a queue, to be read by the graphical part of the system. A laptop or wireless keyboard takes the same route: from here on, nothing tells them apart."
+   ],
+   "focus": "The previous report was empty and this one contains `14`: the driver announces a press at position \"Q\". A hundred milliseconds later, it announces the release.",
+   "avoid": "If the report contains `0x01` everywhere, too many keys are down: the driver has to ignore it and keep the last known state.",
+   "inside": [
+    "Reading the report descriptor",
+    "Previous report, kept in memory",
+    "Comparison",
+    "Table of system codes",
+    "Queue of timestamped events"
+   ],
+   "numbers": [
+    {
+     "k": "Linux code",
+     "v": "16 (`KEY_Q`)"
+    },
+    {
+     "k": "Windows code",
+     "v": "`0x10`"
+    },
+    {
+     "k": "macOS code",
+     "v": "12 (`0x0C`)"
+    },
+    {
+     "k": "Measured time to reach a program, on Linux",
+     "v": "≈ 0.15 ms"
+    }
+   ],
+   "links": [
+    "host-controller",
+    "hid-report",
+    "os-keymap",
+    "key-repeat",
+    "focused-app"
+   ],
+   "xref": [
+    "hardware/cpu:core"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "Linux: `hid-generic` and `evdev`",
+    "Windows: `kbdhid.sys` and `kbdclass.sys`",
+    "macOS: IOHIDFamily"
+   ],
+   "further": [
+    "Linux kernel documentation, \"Input Subsystem\" and \"HID\"",
+    "Michael Stapelberg, latency measurements of the kinX keyboard",
+    "Microsoft Learn, HID architecture"
+   ]
+  },
+  {
+   "id": "os-keymap",
+   "family": "system",
+   "name": "System layout",
+   "line": "The table that says which letter each position gives: this is what makes it AZERTY.",
+   "what": [
+    "Choosing \"French\" or \"English\" in the keyboard settings means choosing a table. For each position, and each combination with Shift or AltGr, it gives a character. At position `0x14`, the French table gives \"a\", the US or UK table \"q\", and the Dvorak table an apostrophe.",
+    "Some entries produce nothing straight away. A circumflex accent waits for the next letter to form \"ê\". For Chinese or Japanese, an input method steps in: it receives the letters, suggests words, and returns the chosen text.",
+    "The table can be changed in a second without touching the keyboard. Shortcuts usually follow the letter rather than the position: Ctrl + A is still Ctrl + A after a change of layout. Games often do the opposite, so that the movement keys stay under the same fingers."
+   ],
+   "focus": "The active layout is French, so position \"Q\" gives \"a\", Unicode number 97. It is the first time the letter appears in the whole story.",
+   "avoid": "Before you log in, the layout may be that of another country: a correct password is then refused.",
+   "inside": [
+    "Position received from the driver",
+    "Modifier keys currently held",
+    "Layout table",
+    "Dead keys: accents waiting",
+    "Resulting character"
+   ],
+   "numbers": [
+    {
+     "k": "French (AZERTY)",
+     "v": "`0x14` → a"
+    },
+    {
+     "k": "English (QWERTY)",
+     "v": "`0x14` → q"
+    },
+    {
+     "k": "US Dvorak",
+     "v": "`0x14` → '"
+    },
+    {
+     "k": "Signs per position",
+     "v": "up to 4 with Shift and AltGr"
+    }
+   ],
+   "links": [
+    "hid-usage",
+    "hid-driver",
+    "key-legend",
+    "focused-app",
+    "physical-layout"
+   ],
+   "layers": [
+    "os",
+    "applications"
+   ],
+   "examples": [
+    "Windows: file `KBDFR.DLL`",
+    "Linux: XKB, layout `fr`",
+    "macOS: input sources",
+    "The improved AZERTY of the NF Z71-300 standard, offered by Windows 11"
+   ],
+   "myth": "\"A keyboard bought in Germany types in German\" → it types in the language of the setting. Only the legends are German.",
+   "further": [
+    "AFNOR, NF Z71-300",
+    "xkeyboard-config and libxkbcommon documentation",
+    "Microsoft Learn, \"Keyboard layouts\""
+   ]
+  },
+  {
+   "id": "key-repeat",
+   "family": "system",
+   "name": "Release and repeat",
+   "line": "What happens when the key comes back up, or when it does not.",
+   "what": [
+    "On release, the same journey starts again: the leaf moves away, vibrating, the program waits for 5 ms of calm, and a report without the key leaves at the next visit. The driver concludes that the key is up. The application is told too, even if a text field does nothing with it.",
+    "It matters elsewhere: in a game, the character stops; Shift stops acting; a shortcut ends. The gap between the two events is what separates a tap from a hold.",
+    "If the finger stays down, the USB keyboard goes silent: nothing has changed. It is the system that, after about half a second, starts producing the same letter 25 to 30 times a second. The delay and the rate are set in the computer."
+   ],
+   "focus": "The finger lifts about 100 ms after contact, well before the repeat delay. So a single \"a\" is written.",
+   "avoid": "If the computer is very busy, the release may be handled late and the letter repeat by mistake.",
+   "inside": [
+    "Contact opens again",
+    "All-zero report",
+    "Release event",
+    "The system's repeat timer"
+   ],
+   "numbers": [
+    {
+     "k": "Length of an ordinary press",
+     "v": "≈ 80 to 120 ms"
+    },
+    {
+     "k": "Delay before repeating",
+     "v": "≈ 250 to 660 ms depending on the system"
+    },
+    {
+     "k": "Rate",
+     "v": "≈ 25 to 30 letters a second"
+    },
+    {
+     "k": "Reports while held",
+     "v": "usually 0"
+    }
+   ],
+   "links": [
+    "hid-driver",
+    "hid-report",
+    "focused-app",
+    "os-keymap"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "\"Repeat delay\" setting in Windows and macOS",
+    "`xset r rate`, under X11",
+    "Browser: `event.repeat` is `true` while repeating"
+   ],
+   "myth": "\"The keyboard does the repeating\" → true of old PS/2 keyboards. With USB, the system does it.",
+   "further": [
+    "USB-IF, HID 1.11, Set_Idle request",
+    "W3C, \"UI Events\""
+   ]
+  },
+  {
+   "id": "focused-app",
+   "family": "system",
+   "name": "Active window",
+   "line": "The program that receives the letter, the one with the blinking cursor.",
+   "what": [
+    "Several windows may be open, but only one has the focus. The system sends keyboard events there, and the others know nothing about them. Before that, it checks that the combination is not a shortcut reserved for itself, such as Alt + Tab.",
+    "Inside the application, the letter reaches the text field. The field inserts it into its memory at the cursor, moves the cursor on, works out the line again and redraws what has changed. In a web page, the script first receives `keydown`, then `input` once the letter has been added, and finally `keyup` on release.",
+    "The new picture goes to the system's compositor, which puts the windows together and prepares the full image for the next screen refresh."
+   ],
+   "focus": "The text field has the focus: it receives \"a\", inserts it and redraws the line. We allow 2 ms for the system and the application together.",
+   "avoid": "An editor loaded with extensions or a heavy page can take tens of milliseconds to redraw. That is often where typing feels slow, not in the keyboard.",
+   "inside": [
+    "Window manager and focus",
+    "The application's event queue",
+    "Text field and cursor",
+    "Drawing the letter with a font",
+    "Compositor"
+   ],
+   "numbers": [
+    {
+     "k": "Windows that receive the letter",
+     "v": "1"
+    },
+    {
+     "k": "System and application, here",
+     "v": "≈ 2 ms"
+    },
+    {
+     "k": "Editors measured",
+     "v": "a few ms to over 100 ms"
+    },
+    {
+     "k": "\"a\" in Unicode",
+     "v": "U+0061, 1 byte in UTF-8"
+    }
+   ],
+   "links": [
+    "os-keymap",
+    "latency-budget",
+    "hid-driver",
+    "key-repeat"
+   ],
+   "xref": [
+    "hardware:display"
+   ],
+   "layers": [
+    "applications",
+    "os"
+   ],
+   "examples": [
+    "Search field in a browser",
+    "Word processor",
+    "Terminal",
+    "System search bar"
+   ],
+   "further": [
+    "Pavel Fatin, \"Typing with pleasure\"",
+    "W3C, \"UI Events\"",
+    "Dan Luu, \"Terminal latency\""
+   ]
+  },
+  {
+   "id": "latency-budget",
+   "family": "system",
+   "name": "Latency budget",
+   "line": "Where the 57 milliseconds between the movement and the displayed letter go.",
+   "what": [
+    "We count from the moment the key starts to move. Travel to contact: 10 ms. Bouncing and debounce: 6 ms. Scan: 0.25 ms. USB wait: 0.5 ms. The exchange on the cable, 0.013 ms, does not show. The keyboard adds up to 16.75 ms, or about 17.",
+    "The system and the application take 2 ms. That leaves the screen, at 60 Hz, where a frame lasts 16.7 ms. There is the wait for the next refresh, 8.3 ms on average; one more frame for the compositor, 16.7 ms; the time to draw down to the middle of the screen, 8.3 ms; and the time for the liquid crystals to turn, about 5 ms. Total: 38.3 ms.",
+    "Sum: 16.75 + 2 + 38.3 = 57 ms. These are averages chosen for this story. Real measurements give 15 to 60 ms for the keyboard alone, depending on the model."
+   ],
+   "focus": "To shorten our journey, start with the screen: at 120 Hz, its share drops to about 22 ms. Next comes eager debouncing, which saves 6 ms.",
+   "avoid": "These delays vary from one keystroke to the next: the same key may take 40 or 75 ms. A figure quoted by a maker often covers only one piece, such as USB.",
+   "inside": [
+    "Key travel: 10 ms",
+    "Bouncing and debounce: 6 ms",
+    "Scan: 0.25 ms",
+    "USB: 0.5 ms",
+    "System and application: 2 ms",
+    "Screen: 38.3 ms"
+   ],
+   "numbers": [
+    {
+     "k": "Keyboard",
+     "v": "10 + 6 + 0.25 + 0.5 = 16.75 ms"
+    },
+    {
+     "k": "60 Hz screen",
+     "v": "8.3 + 16.7 + 8.3 + 5 = 38.3 ms"
+    },
+    {
+     "k": "120 Hz screen",
+     "v": "4.2 + 8.3 + 4.2 + 5 = 21.7 ms"
+    },
+    {
+     "k": "Total at 60 Hz",
+     "v": "≈ 57 ms, of which the screen is ≈ 67%"
+    }
+   ],
+   "links": [
+    "key-travel",
+    "debounce",
+    "matrix-scan",
+    "usb-polling",
+    "focused-app"
+   ],
+   "xref": [
+    "system-architecture:latency-numbers",
+    "hardware:display"
+   ],
+   "layers": [
+    "physics",
+    "os"
+   ],
+   "examples": [
+    "Camera at 240 frames a second: one frame every 4.2 ms",
+    "Light sensor taped to the screen",
+    "Typometer: measures the editor's share"
+   ],
+   "myth": "\"An 8,000 Hz keyboard cuts the delay by eight\" → it cuts the USB wait from 0.5 to 0.06 ms. The total goes from 57.0 to 56.6 ms.",
+   "further": [
+    "Dan Luu, \"Keyboard latency\" and \"Computer latency: 1977-2017\"",
+    "Pavel Fatin, \"Typing with pleasure\"",
+    "Tristan Hume, \"Measuring keyboard-to-photon latency with a light sensor\""
+   ]
+  },
+  {
+   "id": "membrane-keyboard",
+   "family": "variants",
+   "name": "Membrane keyboard",
+   "line": "The ordinary office keyboard: three plastic sheets and rubber domes.",
+   "what": [
+    "It has no separate switches. Two polyester sheets each carry tracks of conductive ink, based on silver, and round pads. A third sheet between them has a hole facing each pad and keeps them apart.",
+    "Above, a silicone dome holds up each key. When pressed, it resists, then collapses suddenly, and its centre pushes the top sheet through the hole: the two pads touch. As it pops back, the dome lifts the key. It is both spring and tactile bump.",
+    "The printed tracks form the same grid of rows and columns, read by a small chip. The whole thing costs very little, copes fairly well with splashes and makes less noise."
+   ],
+   "focus": "On a membrane keyboard, the A would send the same `0x14` and give the same letter. Contact would come nearer the bottom, so slightly later.",
+   "avoid": "The dome hardens or tires over the years. An ink track eaten away by liquid cannot be repaired, and a single key cannot be replaced. Without diodes, some combinations are blocked.",
+   "inside": [
+    "Top sheet and bottom sheet",
+    "Spacer sheet with holes",
+    "Silicone domes",
+    "Key plunger",
+    "Small board with the chip"
+   ],
+   "numbers": [
+    {
+     "k": "Travel",
+     "v": "≈ 2.5 to 4 mm"
+    },
+    {
+     "k": "Force",
+     "v": "≈ 50 to 70 cN at the peak"
+    },
+    {
+     "k": "Claimed life",
+     "v": "≈ 5 to 20 million presses"
+    },
+    {
+     "k": "Sheets",
+     "v": "3, about 0.1 mm each"
+    }
+   ],
+   "links": [
+    "key-switch",
+    "ghosting",
+    "scissor-switch",
+    "contact-wear",
+    "key-matrix"
+   ],
+   "layers": [
+    "devices",
+    "materials"
+   ],
+   "examples": [
+    "Logitech K120",
+    "Keyboards supplied with desktop computers",
+    "Sealed silicone keyboards, for hospitals"
+   ],
+   "myth": "\"A membrane keyboard is bound to be slower\" → measurements overlap widely. The program and its debounce count as much as the technology.",
+   "further": [
+    "Dan Luu, \"Keyboard latency\"",
+    "Deskthority wiki, page \"Rubber dome over membrane\""
+   ]
+  },
+  {
+   "id": "scissor-switch",
+   "family": "variants",
+   "name": "Scissor switch",
+   "line": "The flat key of laptops, guided by two crossed arms.",
+   "what": [
+    "This is a variant of the membrane keyboard, designed to be thin. Under each key, two small plastic frames cross in an X and pivot on each other. When the key goes down, the X flattens. All four corners drop together, so the key stays level even when pressed on one edge.",
+    "A small rubber dome in the middle provides the resistance and closes the contact, as on an ordinary membrane. Travel is two to four times shorter than in a mechanical switch, which makes a keyboard only a few millimetres thick possible.",
+    "In a laptop, the grid is often read by the embedded controller on the motherboard, without going through USB. It then sends codes in the old PS/2 format, but the principle is still that of a position."
+   ],
+   "focus": "A travel of 1 mm would save several milliseconds in our story. In Dan Luu's measurements, the fastest was indeed a flat keyboard, at 15 ms.",
+   "avoid": "The arms are thin and unclip or break if the key is pulled off carelessly. One crumb underneath is enough to jam it.",
+   "inside": [
+    "Two crossed frames",
+    "Central pivot",
+    "Rubber dome",
+    "Three-sheet membrane",
+    "Flat cap"
+   ],
+   "numbers": [
+    {
+     "k": "Travel",
+     "v": "≈ 1 to 2 mm"
+    },
+    {
+     "k": "Thickness of the keyboard alone",
+     "v": "≈ 3 to 5 mm"
+    },
+    {
+     "k": "Force",
+     "v": "≈ 50 to 70 cN"
+    },
+    {
+     "k": "Spacing between keys",
+     "v": "≈ 18 to 19 mm"
+    }
+   ],
+   "links": [
+    "membrane-keyboard",
+    "key-travel",
+    "keycap",
+    "stabiliser"
+   ],
+   "xref": [
+    "hardware:embedded-controller"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "Apple Magic Keyboard",
+    "Lenovo ThinkPad",
+    "Logitech MX Keys",
+    "Apple's \"butterfly\" mechanism, 2015 to 2019: flatter still, abandoned"
+   ],
+   "myth": "\"A flat key is less precise\" → the scissors keep it level better than a bare dome does. It is the short travel that some people dislike.",
+   "further": [
+    "Dan Luu, \"Keyboard latency\"",
+    "Laptop service manuals, keyboard chapter"
+   ]
+  },
+  {
+   "id": "hall-effect",
+   "family": "variants",
+   "name": "Magnetic keyboard (Hall effect)",
+   "line": "A magnet in the key and a sensor below: height is measured, with no contact.",
+   "what": [
+    "The stem carries a small magnet. On the board, under each key, a sensor gives a voltage that depends on the magnetic field: this is the Hall effect, the deflection of a current by a magnet. The further the key goes down, the stronger the field. A converter turns the voltage into a number, and the chip knows the height of the key at every moment.",
+    "The trigger point is therefore no longer set by a metal leaf. It is a value in a table, often adjustable from 0.1 to 4 mm. A release can also be recognised as soon as the key rises a little, wherever it is: this is \"rapid trigger\", popular in some games.",
+    "With no contact, there is no bounce and no electrical wear, so no 5 ms debounce. In return, the chip has to read 85 voltages instead of 22 wires, through multiplexers, and correct for differences between sensors."
+   ],
+   "focus": "With a trigger at 1 mm and no debounce, our press would gain about 5 + 6 = 11 ms. The report would contain the same `14`.",
+   "avoid": "Each sensor draws current all the time, and the reading drifts with temperature, so calibration is needed. A trigger point set too high causes accidental keystrokes.",
+   "inside": [
+    "Magnet in the stem",
+    "Hall sensor, one per key",
+    "Multiplexers",
+    "Analogue-to-digital converter",
+    "Calibration table"
+   ],
+   "numbers": [
+    {
+     "k": "Travel",
+     "v": "≈ 3.5 to 4 mm"
+    },
+    {
+     "k": "Adjustable trigger",
+     "v": "≈ 0.1 to 4 mm depending on the model"
+    },
+    {
+     "k": "Debounce",
+     "v": "not needed"
+    },
+    {
+     "k": "Claimed life",
+     "v": "≈ 100 million presses or more"
+    }
+   ],
+   "links": [
+    "switch-types",
+    "key-travel",
+    "contact-bounce",
+    "debounce",
+    "matrix-scan"
+   ],
+   "xref": [
+    "hardware:sensors",
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "devices",
+    "physics",
+    "circuits"
+   ],
+   "examples": [
+    "Wooting 60HE",
+    "SteelSeries Apex Pro",
+    "Micro Switch, Hall-effect keyboards of the 1970s",
+    "TMR magnetoresistive sensors: same idea, different effect"
+   ],
+   "myth": "\"It is a recent invention\" → Hall-effect keyboards were already fitted to terminals in the 1970s. Adjusting it by software is what is new.",
+   "further": [
+    "Deskthority wiki, page \"Hall effect\"",
+    "RTINGS, \"What Is A Hall Effect Keyboard?\""
+   ]
+  }
+ ]
+}
