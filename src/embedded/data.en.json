@@ -11500,5 +11500,461 @@
     ]
    }
   ]
+ },
+ "journey": {
+  "scenario": "A connected thermostat powered by a coin cell hangs on a living-room wall. Every 30 seconds it wakes up, measures the temperature and the humidity, sends about ten bytes over Bluetooth Low Energy to a gateway, and goes back to sleep. The gateway publishes the reading to the cloud. One night, a new version of its firmware arrives over the radio. We follow the hardware and software at work at each step.",
+  "phases": [
+   {
+    "id": "la-mesure",
+    "name": "The measurement"
+   },
+   {
+    "id": "dans-le-mcu",
+    "name": "Inside the microcontroller"
+   },
+   {
+    "id": "par-la-radio",
+    "name": "Over the radio"
+   },
+   {
+    "id": "passerelle-et-cloud",
+    "name": "The gateway and the cloud"
+   },
+   {
+    "id": "la-mise-a-jour",
+    "name": "The overnight update"
+   }
+  ],
+  "steps": [
+   {
+    "id": "reveil-rtc",
+    "phase": "la-mesure",
+    "title": "The 32 kHz crystal wakes the chip",
+    "tag": "every 30 s · ≈ 2 µA asleep",
+    "body": "The microcontroller sleeps almost all the time: core stopped, most clocks off. Only a real-time counter (RTC) still runs, clocked by a small 32,768 Hz crystal that draws less than a microampere. Every 30 seconds the counter reaches its compare value and raises an event that wakes the chip.",
+    "cards": [
+     "devices-quartz",
+     "c-timers",
+     "c-low-power",
+     "firmware-sleep-wakeup"
+    ],
+    "layers": [
+     "devices",
+     "architecture",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "alimentation",
+    "phase": "la-mesure",
+    "title": "The battery, the regulator and the capacitors",
+    "tag": "≈ µs · inrush when it wakes",
+    "body": "A 3 V lithium coin cell powers the whole board. A small buck converter built into the chip lowers the voltage for the core with less loss than a linear regulator (LDO), which is kept for sleep. When the chip wakes, the current jumps from a few microamperes to a few milliamperes in a fraction of a microsecond: the decoupling capacitors, placed as close as possible to the pins, supply that peak while the regulator catches up.",
+    "cards": [
+     "circuits-buck-boost",
+     "circuits-ldo",
+     "circuits-decoupling"
+    ],
+    "layers": [
+     "circuits"
+    ],
+    "roles": [
+     "pcb-hardware",
+     "iot"
+    ]
+   },
+   {
+    "id": "lecture-i2c",
+    "phase": "la-mesure",
+    "title": "The sensor answers on the I2C bus",
+    "tag": "≈ 1 ms conversion · 400 kHz",
+    "body": "The temperature and humidity sensor is a tiny package at the edge of the board, away from the microcontroller, which warms up. The driver sends it a measure command on the I2C bus: two wires, SDA and SCL, pulled up to the supply by two pull-up resistors, which each part only ever pulls down to ground. After about a millisecond of conversion the sensor sends back six bytes: temperature, humidity and two checksums.",
+    "cards": [
+     "c-sensor",
+     "c-i2c",
+     "circuits-pull-up",
+     "c-driver"
+    ],
+    "layers": [
+     "data",
+     "networks",
+     "circuits",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "tension-pile",
+    "phase": "la-mesure",
+    "title": "The ADC measures what is left in the battery",
+    "tag": "≈ 10 µs per sample · 12 bits",
+    "body": "To warn before the battery runs out, the firmware also measures its voltage. A divider made of large resistors brings it into the range of the built-in ADC, and is only connected during the measurement so that it does not drain the battery all the time. The ADC takes eight 12-bit samples and the firmware averages them: this oversampling lowers the measurement noise.",
+    "cards": [
+     "circuits-voltage-divider",
+     "architecture-adc",
+     "c-sampling",
+     "data-oversampling"
+    ],
+    "layers": [
+     "circuits",
+     "architecture",
+     "data",
+     "foundations"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "dsp"
+    ]
+   },
+   {
+    "id": "dma-et-interruption",
+    "phase": "dans-le-mcu",
+    "title": "DMA stores the bytes, an interrupt tells",
+    "tag": "≈ µs · a few cycles to enter the ISR",
+    "body": "The sensor's bytes do not go through the core: the I2C peripheral writes them to SRAM by itself, by DMA. When the transfer ends it raises an interrupt; the interrupt controller (NVIC) compares its priority with what is running and makes the core jump to the matching routine in about a dozen cycles. That routine stays short: it notes that the data is ready and returns.",
+    "cards": [
+     "c-dma",
+     "c-interrupts",
+     "architecture-nvic",
+     "firmware-short-isr"
+    ],
+    "layers": [
+     "architecture",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "rtos"
+    ]
+   },
+   {
+    "id": "tache-rtos",
+    "phase": "dans-le-mcu",
+    "title": "The measurement task wakes up",
+    "tag": "≈ µs · context switch",
+    "body": "The firmware runs on an RTOS, here Zephyr. The interrupt routine put a message in a queue; the measurement task, blocked on that queue, becomes ready. The priority scheduler puts it ahead of less urgent tasks: it saves the registers of the running task, loads its own and gives it the core.",
+    "cards": [
+     "c-rtos",
+     "c-rtos-sync",
+     "firmware-zephyr",
+     "c-priority-scheduling"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ],
+    "roles": [
+     "rtos",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "calcul",
+    "phase": "dans-le-mcu",
+    "title": "From raw bytes to degrees",
+    "tag": "≈ a few µs of computing",
+    "body": "The task first checks the checksums (CRC) of the six bytes, then applies the datasheet formula to get degrees, in integers and fixed point rather than floats, to be fast and exact. It adds the calibration offset measured at the factory, then a moving average over the last readings to smooth the noise.",
+    "cards": [
+     "c-fixed-point",
+     "data-calibration",
+     "foundations-moving-average",
+     "networks-crc"
+    ],
+    "layers": [
+     "foundations",
+     "data",
+     "networks"
+    ],
+    "roles": [
+     "dsp",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "memoires",
+    "phase": "dans-le-mcu",
+    "title": "Code in flash, data in SRAM",
+    "tag": "≈ ns per access · 1 MB flash, 256 kB SRAM",
+    "body": "All along, the core reads its instructions straight from the internal flash, and its variables, its stack and the RTOS queues live in SRAM. The linker script decided before compilation where each section goes in that memory map. There is no disk and no virtual memory: each task has a fixed-size stack, and an overflow silently overwrites its neighbour unless something guards it.",
+    "cards": [
+     "c-flash",
+     "c-sram",
+     "c-memory-map",
+     "c-stack-heap"
+    ],
+    "layers": [
+     "memory"
+    ],
+    "roles": [
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "stockage-local",
+    "phase": "dans-le-mcu",
+    "title": "The reading is kept in flash",
+    "tag": "≈ 40 µs per word written · ≈ 10,000 erases per page",
+    "body": "If the gateway does not answer, the reading must not be lost: the firmware appends it to a small log in flash and will send it later. A flash page only bears a few thousand to tens of thousands of erases; the file system spreads the writes over several pages (wear leveling) so that none wears out before the others.",
+    "cards": [
+     "distributed-store-forward",
+     "memory-flash-wear",
+     "memory-wear-leveling"
+    ],
+    "layers": [
+     "distributed",
+     "memory"
+    ],
+    "roles": [
+     "iot",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "encodage",
+    "phase": "par-la-radio",
+    "title": "A message of a few bytes",
+    "tag": "≈ 10 useful bytes",
+    "body": "The radio task packs the temperature, the humidity, the battery voltage and a counter into about ten bytes, with no text and no JSON: every byte sent costs energy. The packet goes to the Bluetooth Low Energy stack of the microcontroller, a Nordic nRF52, which has the radio on the same chip.",
+    "cards": [
+     "data-compact-encoding",
+     "c-ble",
+     "architecture-nrf"
+    ],
+    "layers": [
+     "data",
+     "networks",
+     "architecture"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "emission",
+    "phase": "par-la-radio",
+    "title": "The radio transmits at 2.4 GHz",
+    "tag": "≈ 0.3 ms per packet · 0 dBm",
+    "body": "The radio modulates the packet on one of the three BLE advertising channels, around 2.4 GHz, and sends it at about 1 mW (0 dBm) through the zigzag antenna etched on the edge of the board. The same packet is repeated on the three channels, because the home's Wi-Fi and microwave share the band. Walls and bodies weaken the signal: the useful range is tens of metres indoors.",
+    "cards": [
+     "c-radio",
+     "c-ble",
+     "networks-radio-range"
+    ],
+    "layers": [
+     "networks"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "budget-energie",
+    "phase": "par-la-radio",
+    "title": "The energy budget is decided here",
+    "tag": "≈ 6 mA peak · ≈ 10 µA average",
+    "body": "Plugged in instead of the battery, a power analyser shows the shape of the current: a floor of a few microamperes, then a peak of a few milliamperes during the measurement and the transmission, every 30 seconds. The average is what counts: at about ten microamperes, a 1,000 mAh cell lasts years. One mistake, such as a pin left as a floating input, can multiply that average by ten.",
+    "cards": [
+     "applications-battery-life",
+     "foundations-power-budget",
+     "applications-duty-cycling",
+     "c-oscilloscope"
+    ],
+    "layers": [
+     "applications",
+     "foundations",
+     "circuits"
+    ],
+    "roles": [
+     "iot",
+     "pcb-hardware"
+    ]
+   },
+   {
+    "id": "retour-au-sommeil",
+    "phase": "par-la-radio",
+    "title": "The watchdog is fed, the chip goes back to sleep",
+    "tag": "≈ 5 ms awake out of 30 s",
+    "body": "Before going back to sleep, the firmware resets the watchdog, a hardware counter that restarts the chip if it is not refreshed in time: if a task ever hangs, the device will restart on its own instead of going silent. Then the core runs the wait instruction, the fast clocks stop and only the RTC keeps counting to the next wake-up.",
+    "cards": [
+     "firmware-watchdog",
+     "firmware-sleep-wakeup",
+     "c-low-power"
+    ],
+    "layers": [
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "safety-critical"
+    ]
+   },
+   {
+    "id": "reception-passerelle",
+    "phase": "passerelle-et-cloud",
+    "title": "The gateway receives the packet",
+    "tag": "≈ ms · from driver to program",
+    "body": "The gateway is a small board running embedded Linux, with an ARM processor, RAM, eMMC storage and a Bluetooth chip. The device tree tells the kernel how that chip is wired; its driver receives the packet and passes it, through kernel space, up to the gateway program in user space, which recognises the thermostat by its address.",
+    "cards": [
+     "c-embedded-linux",
+     "c-kernel-userspace",
+     "c-device-tree"
+    ],
+    "layers": [
+     "os"
+    ],
+    "roles": [
+     "embedded-linux",
+     "iot"
+    ]
+   },
+   {
+    "id": "mqtt",
+    "phase": "passerelle-et-cloud",
+    "title": "The gateway publishes over MQTT",
+    "tag": "≈ tens of ms to the cloud",
+    "body": "The gateway publishes the reading on an MQTT topic, for example home/living-room/temperature, over its TLS-encrypted TCP connection to an MQTT broker in the cloud. The broker passes it on to everyone subscribed to that topic: the mobile app, the history, the heating.",
+    "cards": [
+     "c-mqtt",
+     "c-tcp-ip",
+     "distributed-iot-cloud"
+    ],
+    "layers": [
+     "networks",
+     "distributed"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "jumeau-numerique",
+    "phase": "passerelle-et-cloud",
+    "title": "The digital twin is updated",
+    "tag": "≈ ms",
+    "body": "In the cloud, each thermostat has a digital twin: a document that keeps its last known state, its firmware version and its battery level. The reading is stored there with its timestamp; since the thermostat's clock drifts by a few seconds a day, the gateway, synchronised by NTP, dates the readings.",
+    "cards": [
+     "distributed-device-shadow",
+     "data-timestamping",
+     "distributed-clock-sync"
+    ],
+    "layers": [
+     "distributed",
+     "data"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "connexion-intermittente",
+    "phase": "passerelle-et-cloud",
+    "title": "When the link drops",
+    "tag": "from seconds to hours",
+    "body": "If the internet box restarts, the gateway keeps the messages in a queue and sends them when the connection is back; if the gateway is missing, the thermostat keeps its own in its flash log. The system is designed so that the connection is the exception rather than the rule, and each link tolerates the absence of the next.",
+    "cards": [
+     "distributed-intermittent",
+     "distributed-store-forward"
+    ],
+    "layers": [
+     "distributed"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "deploiement-progressif",
+    "phase": "la-mise-a-jour",
+    "title": "A new version goes to 1% of the fleet",
+    "tag": "over several days",
+    "body": "At night the team releases a new firmware version. It does not go to every thermostat at once: first 1% of the fleet, then more if the dashboards (restarts, battery life, errors) stay good. A failed update on thousands of devices installed in people's homes costs far more than a slow rollout.",
+    "cards": [
+     "c-ota",
+     "distributed-ota-rollout",
+     "distributed-fleet-observability"
+    ],
+    "layers": [
+     "distributed"
+    ],
+    "roles": [
+     "iot",
+     "embedded-security"
+    ]
+   },
+   {
+    "id": "telechargement",
+    "phase": "la-mise-a-jour",
+    "title": "The image lands in slot B",
+    "tag": "≈ minutes over BLE for ≈ 300 kB",
+    "body": "The gateway sends the image in chunks over BLE. The thermostat writes them into the second half of its flash, slot B, while the current version keeps running from slot A. If the battery sags or the radio drops, nothing is lost: the old version is intact and the download will resume.",
+    "cards": [
+     "firmware-ota-ab",
+     "distributed-ab-partition",
+     "memory-flash-wear"
+    ],
+    "layers": [
+     "firmware",
+     "distributed",
+     "memory"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "signature",
+    "phase": "la-mise-a-jour",
+    "title": "The bootloader checks the signature",
+    "tag": "≈ tens of ms · ECDSA P-256",
+    "body": "On restart, the MCUboot bootloader, which never updates itself, hashes the image and checks its signature against the public key stored in its own protected area. A modified image, or one signed by someone else, is refused. This is the chain of trust: each stage only starts code checked by the one before.",
+    "cards": [
+     "security-signed-update",
+     "c-secure-boot",
+     "security-chain-of-trust",
+     "c-root-of-trust"
+    ],
+    "layers": [
+     "security"
+    ],
+    "roles": [
+     "embedded-security"
+    ]
+   },
+   {
+    "id": "bascule-et-repli",
+    "phase": "la-mise-a-jour",
+    "title": "The switch, with a way back",
+    "tag": "≈ seconds",
+    "body": "MCUboot swaps the two slots and starts the new version on trial. The new version has to confirm by itself that it works, for example after a successful measurement and send. If it crashes and the watchdog restarts the chip before that confirmation, the bootloader puts the old version back: the thermostat is never turned into a brick.",
+    "cards": [
+     "firmware-mcuboot",
+     "c-bootloader",
+     "distributed-bricking",
+     "firmware-watchdog"
+    ],
+    "layers": [
+     "firmware",
+     "distributed"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "embedded-security"
+    ]
+   }
+  ],
+  "takeaways": [
+   "A battery device spends more than 99.9% of its time asleep: its battery life depends on the sleep current and the length of each wake-up, not on processor speed.",
+   "The core does little by itself: peripherals, DMA and interrupts move the data, and the firmware only orchestrates them.",
+   "Every link (sensor, radio, gateway, cloud) must tolerate the absence of the next: keep the data and wait rather than lose it.",
+   "A remote update must be signed, gradual and reversible, because nobody can plug a debug cable into thousands of customers' devices."
+  ]
  }
 }

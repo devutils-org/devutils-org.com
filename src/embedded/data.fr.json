@@ -11500,5 +11500,461 @@
     ]
    }
   ]
+ },
+ "journey": {
+  "scenario": "Un thermostat connecté, alimenté par une pile bouton, est fixé au mur d'un salon. Toutes les 30 secondes, il se réveille, mesure la température et l'humidité, envoie une dizaine d'octets en Bluetooth Low Energy à une passerelle, puis se rendort. La passerelle publie la mesure dans le cloud. Une nuit, une nouvelle version de son firmware arrive par la radio. On suit le matériel et le logiciel qui travaillent à chaque étape.",
+  "phases": [
+   {
+    "id": "la-mesure",
+    "name": "La mesure"
+   },
+   {
+    "id": "dans-le-mcu",
+    "name": "Dans le microcontrôleur"
+   },
+   {
+    "id": "par-la-radio",
+    "name": "Par la radio"
+   },
+   {
+    "id": "passerelle-et-cloud",
+    "name": "La passerelle et le cloud"
+   },
+   {
+    "id": "la-mise-a-jour",
+    "name": "La mise à jour de la nuit"
+   }
+  ],
+  "steps": [
+   {
+    "id": "reveil-rtc",
+    "phase": "la-mesure",
+    "title": "Le quartz de 32 kHz réveille la puce",
+    "tag": "toutes les 30 s · ≈ 2 µA en veille",
+    "body": "Le microcontrôleur dort presque tout le temps : cœur arrêté, la plupart des horloges coupées. Seul un compteur temps réel (RTC) tourne encore, cadencé par un petit quartz de 32 768 Hz qui consomme moins d'un microampère. Toutes les 30 secondes, ce compteur atteint sa valeur de comparaison et lève un événement qui réveille la puce.",
+    "cards": [
+     "devices-quartz",
+     "c-timers",
+     "c-low-power",
+     "firmware-sleep-wakeup"
+    ],
+    "layers": [
+     "devices",
+     "architecture",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "alimentation",
+    "phase": "la-mesure",
+    "title": "La pile, le régulateur et les condensateurs",
+    "tag": "≈ µs · appel de courant au réveil",
+    "body": "Une pile bouton au lithium de 3 V alimente toute la carte. Un petit convertisseur buck intégré à la puce abaisse la tension pour le cœur avec moins de pertes qu'un régulateur linéaire (LDO), qui reste utilisé en veille. Au réveil, le courant passe de quelques microampères à quelques milliampères en une fraction de microseconde : ce sont les condensateurs de découplage, placés au plus près des broches, qui fournissent ce pic le temps que le régulateur réagisse.",
+    "cards": [
+     "circuits-buck-boost",
+     "circuits-ldo",
+     "circuits-decoupling"
+    ],
+    "layers": [
+     "circuits"
+    ],
+    "roles": [
+     "pcb-hardware",
+     "iot"
+    ]
+   },
+   {
+    "id": "lecture-i2c",
+    "phase": "la-mesure",
+    "title": "Le capteur répond sur le bus I2C",
+    "tag": "≈ 1 ms de conversion · 400 kHz",
+    "body": "Le capteur de température et d'humidité est un petit boîtier placé au bord de la carte, loin du microcontrôleur qui chauffe. Le pilote lui envoie une commande de mesure sur le bus I2C : deux fils, SDA et SCL, tirés à la tension d'alimentation par deux résistances de pull-up, que chaque composant ne fait que tirer vers la masse. Après environ une milliseconde de conversion, le capteur renvoie six octets : température, humidité et deux sommes de contrôle.",
+    "cards": [
+     "c-sensor",
+     "c-i2c",
+     "circuits-pull-up",
+     "c-driver"
+    ],
+    "layers": [
+     "data",
+     "networks",
+     "circuits",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "tension-pile",
+    "phase": "la-mesure",
+    "title": "L'ADC mesure ce qui reste dans la pile",
+    "tag": "≈ 10 µs par échantillon · 12 bits",
+    "body": "Pour prévenir avant que la pile soit vide, le firmware mesure aussi sa tension. Un pont diviseur à grandes résistances la ramène dans la plage de l'ADC intégré, et n'est connecté que pendant la mesure pour ne pas vider la pile en continu. L'ADC prend huit échantillons de 12 bits et le firmware en fait la moyenne : ce suréchantillonnage réduit le bruit de mesure.",
+    "cards": [
+     "circuits-voltage-divider",
+     "architecture-adc",
+     "c-sampling",
+     "data-oversampling"
+    ],
+    "layers": [
+     "circuits",
+     "architecture",
+     "data",
+     "foundations"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "dsp"
+    ]
+   },
+   {
+    "id": "dma-et-interruption",
+    "phase": "dans-le-mcu",
+    "title": "Le DMA range les octets, une interruption prévient",
+    "tag": "≈ µs · quelques cycles pour entrer dans l'ISR",
+    "body": "Les octets du capteur ne passent pas par le cœur : le périphérique I2C les écrit lui-même en SRAM par DMA. Quand le transfert est fini, il lève une interruption ; le contrôleur d'interruptions (NVIC) compare sa priorité à ce qui tourne et fait sauter le cœur dans la routine correspondante en une douzaine de cycles. Cette routine reste courte : elle note que les données sont prêtes et rend la main.",
+    "cards": [
+     "c-dma",
+     "c-interrupts",
+     "architecture-nvic",
+     "firmware-short-isr"
+    ],
+    "layers": [
+     "architecture",
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "rtos"
+    ]
+   },
+   {
+    "id": "tache-rtos",
+    "phase": "dans-le-mcu",
+    "title": "La tâche de mesure se réveille",
+    "tag": "≈ µs · changement de contexte",
+    "body": "Le firmware tourne sur un RTOS, ici Zephyr. La routine d'interruption a déposé un message dans une file ; la tâche de mesure, bloquée sur cette file, devient prête. L'ordonnanceur à priorités la fait passer devant les tâches moins urgentes : il sauvegarde les registres de la tâche en cours, charge les siens et lui donne le cœur.",
+    "cards": [
+     "c-rtos",
+     "c-rtos-sync",
+     "firmware-zephyr",
+     "c-priority-scheduling"
+    ],
+    "layers": [
+     "firmware",
+     "os"
+    ],
+    "roles": [
+     "rtos",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "calcul",
+    "phase": "dans-le-mcu",
+    "title": "Des octets bruts à des degrés",
+    "tag": "≈ quelques µs de calcul",
+    "body": "La tâche vérifie d'abord les sommes de contrôle (CRC) des six octets, puis applique la formule de la datasheet pour obtenir des degrés, en entiers et virgule fixe plutôt qu'en flottants pour aller vite et rester exacte. Elle ajoute la correction d'étalonnage mesurée en usine, puis une moyenne glissante sur les dernières mesures pour lisser le bruit.",
+    "cards": [
+     "c-fixed-point",
+     "data-calibration",
+     "foundations-moving-average",
+     "networks-crc"
+    ],
+    "layers": [
+     "foundations",
+     "data",
+     "networks"
+    ],
+    "roles": [
+     "dsp",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "memoires",
+    "phase": "dans-le-mcu",
+    "title": "Le code en flash, les données en SRAM",
+    "tag": "≈ ns par accès · 1 Mo de flash, 256 ko de SRAM",
+    "body": "Pendant tout ce temps, le cœur lit ses instructions directement dans la flash interne, et ses variables, sa pile et les files du RTOS vivent en SRAM. Le fichier de liaison (linker script) a fixé avant la compilation où va chaque section dans cette carte mémoire. Il n'y a ni disque ni mémoire virtuelle : chaque tâche a une pile de taille fixe, et un débordement écrase silencieusement sa voisine si rien ne le garde.",
+    "cards": [
+     "c-flash",
+     "c-sram",
+     "c-memory-map",
+     "c-stack-heap"
+    ],
+    "layers": [
+     "memory"
+    ],
+    "roles": [
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "stockage-local",
+    "phase": "dans-le-mcu",
+    "title": "La mesure est gardée en flash",
+    "tag": "≈ 40 µs par mot écrit · ≈ 10 000 effacements par page",
+    "body": "Si la passerelle ne répond pas, la mesure ne doit pas être perdue : le firmware l'ajoute à un petit journal en flash et l'enverra plus tard. Une page de flash ne supporte que quelques milliers à dizaines de milliers d'effacements ; le système de fichiers fait tourner les écritures sur plusieurs pages (wear leveling) pour qu'aucune ne s'use avant les autres.",
+    "cards": [
+     "distributed-store-forward",
+     "memory-flash-wear",
+     "memory-wear-leveling"
+    ],
+    "layers": [
+     "distributed",
+     "memory"
+    ],
+    "roles": [
+     "iot",
+     "mcu-firmware"
+    ]
+   },
+   {
+    "id": "encodage",
+    "phase": "par-la-radio",
+    "title": "Un message de quelques octets",
+    "tag": "≈ 10 octets utiles",
+    "body": "La tâche radio empaquette la température, l'humidité, la tension de la pile et un compteur dans une dizaine d'octets, sans texte ni JSON : chaque octet émis coûte de l'énergie. Le paquet est confié à la pile Bluetooth Low Energy du microcontrôleur, un nRF52 de Nordic, qui intègre la radio sur la même puce.",
+    "cards": [
+     "data-compact-encoding",
+     "c-ble",
+     "architecture-nrf"
+    ],
+    "layers": [
+     "data",
+     "networks",
+     "architecture"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "emission",
+    "phase": "par-la-radio",
+    "title": "La radio émet à 2,4 GHz",
+    "tag": "≈ 0,3 ms par paquet · 0 dBm",
+    "body": "La radio module le paquet sur l'un des trois canaux d'annonce BLE, autour de 2,4 GHz, et l'émet à environ 1 mW (0 dBm) par l'antenne gravée en zigzag sur le bord de la carte. Le même paquet est répété sur les trois canaux, car le Wi-Fi et les micro-ondes de la maison occupent la même bande. Murs et corps humains atténuent le signal : la portée utile se compte en dizaines de mètres à l'intérieur.",
+    "cards": [
+     "c-radio",
+     "c-ble",
+     "networks-radio-range"
+    ],
+    "layers": [
+     "networks"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "budget-energie",
+    "phase": "par-la-radio",
+    "title": "Le budget d'énergie se joue ici",
+    "tag": "≈ 6 mA en pointe · ≈ 10 µA en moyenne",
+    "body": "Branché à la place de la pile, un analyseur de consommation montre la forme du courant : un plateau de quelques microampères, puis un pic de quelques milliampères pendant la mesure et l'émission, toutes les 30 secondes. C'est la moyenne qui compte : avec une dizaine de microampères, une pile de 1 000 mAh tient des années. Une seule erreur, comme une broche oubliée en entrée flottante, peut multiplier cette moyenne par dix.",
+    "cards": [
+     "applications-battery-life",
+     "foundations-power-budget",
+     "applications-duty-cycling",
+     "c-oscilloscope"
+    ],
+    "layers": [
+     "applications",
+     "foundations",
+     "circuits"
+    ],
+    "roles": [
+     "iot",
+     "pcb-hardware"
+    ]
+   },
+   {
+    "id": "retour-au-sommeil",
+    "phase": "par-la-radio",
+    "title": "Le watchdog est nourri, la puce se rendort",
+    "tag": "≈ 5 ms éveillée sur 30 s",
+    "body": "Avant de se rendormir, le firmware remet à zéro le watchdog, un compteur matériel qui redémarre la puce s'il n'est pas rafraîchi à temps : si une tâche se bloque un jour, l'objet repartira seul au lieu de rester muet. Puis le cœur exécute l'instruction d'attente, les horloges rapides s'arrêtent et seul le RTC continue de compter jusqu'au prochain réveil.",
+    "cards": [
+     "firmware-watchdog",
+     "firmware-sleep-wakeup",
+     "c-low-power"
+    ],
+    "layers": [
+     "firmware"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "safety-critical"
+    ]
+   },
+   {
+    "id": "reception-passerelle",
+    "phase": "passerelle-et-cloud",
+    "title": "La passerelle reçoit le paquet",
+    "tag": "≈ ms · du pilote au programme",
+    "body": "La passerelle est une petite carte sous Linux embarqué, avec un processeur ARM, de la RAM, une mémoire eMMC et une puce Bluetooth. Le device tree décrit au noyau comment cette puce est branchée ; son pilote reçoit le paquet et le remonte, à travers l'espace noyau, jusqu'au programme de la passerelle en espace utilisateur, qui reconnaît le thermostat à son adresse.",
+    "cards": [
+     "c-embedded-linux",
+     "c-kernel-userspace",
+     "c-device-tree"
+    ],
+    "layers": [
+     "os"
+    ],
+    "roles": [
+     "embedded-linux",
+     "iot"
+    ]
+   },
+   {
+    "id": "mqtt",
+    "phase": "passerelle-et-cloud",
+    "title": "La passerelle publie en MQTT",
+    "tag": "≈ dizaines de ms jusqu'au cloud",
+    "body": "La passerelle publie la mesure sur un sujet MQTT, par exemple maison/salon/temperature, à travers sa connexion TCP chiffrée en TLS vers un courtier MQTT dans le cloud. Le courtier la redistribue à tous ceux qui se sont abonnés à ce sujet : l'application mobile, l'historique, le chauffage.",
+    "cards": [
+     "c-mqtt",
+     "c-tcp-ip",
+     "distributed-iot-cloud"
+    ],
+    "layers": [
+     "networks",
+     "distributed"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "jumeau-numerique",
+    "phase": "passerelle-et-cloud",
+    "title": "Le jumeau numérique est mis à jour",
+    "tag": "≈ ms",
+    "body": "Côté cloud, chaque thermostat a un jumeau numérique : un document qui garde son dernier état connu, sa version de firmware et sa pile. La mesure y est rangée avec son horodatage ; comme l'horloge du thermostat dérive de quelques secondes par jour, c'est la passerelle, synchronisée par NTP, qui date les mesures.",
+    "cards": [
+     "distributed-device-shadow",
+     "data-timestamping",
+     "distributed-clock-sync"
+    ],
+    "layers": [
+     "distributed",
+     "data"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "connexion-intermittente",
+    "phase": "passerelle-et-cloud",
+    "title": "Quand le lien tombe",
+    "tag": "de quelques secondes à quelques heures",
+    "body": "Si la box internet redémarre, la passerelle garde les messages en file et les envoie au retour de la connexion ; si c'est la passerelle qui manque, le thermostat garde les siens dans son journal en flash. Le système est conçu pour que la connexion soit l'exception plutôt que la règle, et pour que chaque maillon tolère l'absence du suivant.",
+    "cards": [
+     "distributed-intermittent",
+     "distributed-store-forward"
+    ],
+    "layers": [
+     "distributed"
+    ],
+    "roles": [
+     "iot"
+    ]
+   },
+   {
+    "id": "deploiement-progressif",
+    "phase": "la-mise-a-jour",
+    "title": "Une nouvelle version part vers 1 % de la flotte",
+    "tag": "sur plusieurs jours",
+    "body": "La nuit, l'équipe publie une nouvelle version du firmware. Elle ne part pas vers tous les thermostats d'un coup : d'abord 1 % de la flotte, puis davantage si les tableaux de bord (redémarrages, autonomie, erreurs) restent bons. Une mise à jour ratée sur des milliers d'objets installés chez des gens coûte bien plus cher qu'un déploiement lent.",
+    "cards": [
+     "c-ota",
+     "distributed-ota-rollout",
+     "distributed-fleet-observability"
+    ],
+    "layers": [
+     "distributed"
+    ],
+    "roles": [
+     "iot",
+     "embedded-security"
+    ]
+   },
+   {
+    "id": "telechargement",
+    "phase": "la-mise-a-jour",
+    "title": "L'image arrive dans la partition B",
+    "tag": "≈ minutes en BLE pour ≈ 300 ko",
+    "body": "La passerelle envoie l'image par morceaux en BLE. Le thermostat les écrit dans la deuxième moitié de sa flash, la partition B, pendant que la version actuelle continue de tourner depuis la partition A. Si la pile faiblit ou si la radio coupe, rien n'est perdu : l'ancienne version est intacte et le téléchargement reprendra.",
+    "cards": [
+     "firmware-ota-ab",
+     "distributed-ab-partition",
+     "memory-flash-wear"
+    ],
+    "layers": [
+     "firmware",
+     "distributed",
+     "memory"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "iot"
+    ]
+   },
+   {
+    "id": "signature",
+    "phase": "la-mise-a-jour",
+    "title": "Le bootloader vérifie la signature",
+    "tag": "≈ dizaines de ms · ECDSA P-256",
+    "body": "Au redémarrage, le bootloader MCUboot, qui ne se met jamais à jour lui-même, calcule l'empreinte de l'image et vérifie sa signature avec la clé publique gravée dans sa propre zone protégée. Une image modifiée ou signée par quelqu'un d'autre est refusée. C'est la chaîne de confiance : chaque étape ne lance que du code vérifié par la précédente.",
+    "cards": [
+     "security-signed-update",
+     "c-secure-boot",
+     "security-chain-of-trust",
+     "c-root-of-trust"
+    ],
+    "layers": [
+     "security"
+    ],
+    "roles": [
+     "embedded-security"
+    ]
+   },
+   {
+    "id": "bascule-et-repli",
+    "phase": "la-mise-a-jour",
+    "title": "La bascule, avec un retour possible",
+    "tag": "≈ secondes",
+    "body": "MCUboot échange les deux partitions et lance la nouvelle version à l'essai. Celle-ci doit confirmer d'elle-même qu'elle fonctionne, par exemple après avoir réussi une mesure et un envoi. Si elle plante et que le watchdog redémarre la puce avant cette confirmation, le bootloader remet l'ancienne version : le thermostat n'est jamais transformé en brique.",
+    "cards": [
+     "firmware-mcuboot",
+     "c-bootloader",
+     "distributed-bricking",
+     "firmware-watchdog"
+    ],
+    "layers": [
+     "firmware",
+     "distributed"
+    ],
+    "roles": [
+     "mcu-firmware",
+     "embedded-security"
+    ]
+   }
+  ],
+  "takeaways": [
+   "Un objet sur pile passe plus de 99,9 % de son temps à dormir : son autonomie se joue sur le courant de veille et sur la durée de chaque réveil, pas sur la vitesse du processeur.",
+   "Le cœur fait peu de choses lui-même : périphériques, DMA et interruptions déplacent les données, et le firmware ne fait que les orchestrer.",
+   "Chaque maillon (capteur, radio, passerelle, cloud) doit tolérer l'absence du suivant : on garde les données en attendant plutôt que de les perdre.",
+   "Une mise à jour à distance doit être signée, progressive et réversible, car on ne peut pas aller rebrancher un câble de débogage chez des milliers de clients."
+  ]
  }
 }
