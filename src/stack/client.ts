@@ -29,6 +29,10 @@ export async function initStack() {
     void import('../sysdesign/client.ts').then((m) => m.initSysdesign(lang))
     return
   }
+  if (view === 'product') {
+    void import('../product/client.ts').then((m) => m.initProduct(lang))
+    return
+  }
   if (view === 'ux') {
     void import('../ux/client.ts').then((m) => m.initUx(lang))
     return
