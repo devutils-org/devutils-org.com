@@ -1,5 +1,5 @@
-// The AI accelerator anatomy page at build time: one matrix multiplication followed from the board to a single multiplier,
-// the map of its parts and one card per part, through the doc page renderer,
+// The security chip anatomy page at build time: one disk key followed from the power button to the unlocked drive,
+// and one card per part, through the doc page renderer,
 // with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
