@@ -36,6 +36,26 @@ import { keyboardConfig } from '../keyboard/config.ts'
 import { keyboardData, keyboardHtml } from '../keyboard/render.ts'
 import { npuConfig } from '../npu/config.ts'
 import { npuData, npuHtml } from '../npu/render.ts'
+import { audioConfig } from '../audio/config.ts'
+import { audioData, audioHtml } from '../audio/render.ts'
+import { mouseConfig } from '../mouse/config.ts'
+import { mouseData, mouseHtml } from '../mouse/render.ts'
+import { hddConfig } from '../hdd/config.ts'
+import { hddData, hddHtml } from '../hdd/render.ts'
+import { coolingConfig } from '../cooling/config.ts'
+import { coolingData, coolingHtml } from '../cooling/render.ts'
+import { tpmConfig } from '../tpm/config.ts'
+import { tpmData, tpmHtml } from '../tpm/render.ts'
+import { cameraConfig } from '../camera/config.ts'
+import { cameraData, cameraHtml } from '../camera/render.ts'
+import { usbConfig } from '../usb/config.ts'
+import { usbData, usbHtml } from '../usb/render.ts'
+import { batteryConfig } from '../battery/config.ts'
+import { batteryData, batteryHtml } from '../battery/render.ts'
+import { touchConfig } from '../touch/config.ts'
+import { touchData, touchHtml } from '../touch/render.ts'
+import { gpsConfig } from '../gps/config.ts'
+import { gpsData, gpsHtml } from '../gps/render.ts'
 
 const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, string>][] = [
   [hardwareConfig, hardwareData, hardwareHtml],
@@ -53,6 +73,16 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [wifiConfig, wifiData, wifiHtml],
   [keyboardConfig, keyboardData, keyboardHtml],
   [npuConfig, npuData, npuHtml],
+  [audioConfig, audioData, audioHtml],
+  [mouseConfig, mouseData, mouseHtml],
+  [hddConfig, hddData, hddHtml],
+  [coolingConfig, coolingData, coolingHtml],
+  [tpmConfig, tpmData, tpmHtml],
+  [cameraConfig, cameraData, cameraHtml],
+  [usbConfig, usbData, usbHtml],
+  [batteryConfig, batteryData, batteryHtml],
+  [touchConfig, touchData, touchHtml],
+  [gpsConfig, gpsData, gpsHtml],
 ]
 const dataOf = Object.fromEntries(pages.map(([c, d]) => [c.page, d])) as Record<DocPage, (l: Lang) => DocData>
 
@@ -128,7 +158,7 @@ test('every library page that shows a journey or cards loads the doc page styles
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
     'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-ai': aiHtml,
     'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
-    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml,
+    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml, 'library-hardware-audio': audioHtml, 'library-hardware-mouse': mouseHtml, 'library-hardware-hdd': hddHtml, 'library-hardware-cooling': coolingHtml, 'library-hardware-tpm': tpmHtml, 'library-hardware-camera': cameraHtml, 'library-hardware-usb': usbHtml, 'library-hardware-battery': batteryHtml, 'library-hardware-touch': touchHtml, 'library-hardware-gps': gpsHtml,
   }
   for (const [key, render] of Object.entries(renders)) {
     const main = Object.values(render('en')).join('')

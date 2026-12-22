@@ -79,6 +79,66 @@ export const COMPONENTS: Component[] = [
     name: { en: 'AI accelerator', fr: 'Accélérateur IA' },
     line: { en: 'One matrix multiplication followed from the card to a single multiplier.', fr: 'Une multiplication de matrices suivie de la carte jusqu’à un seul multiplieur.' },
   },
+  {
+    key: 'library-hardware-audio', url: 'hardware/audio',
+    icon: 'M4 9.5h4L13 5v14l-5-4.5H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
+    name: { en: 'Sound card', fr: 'Carte son' },
+    line: { en: 'One note followed from the file to the air that moves.', fr: 'Une note suivie du fichier jusqu’à l’air qui bouge.' },
+  },
+  {
+    key: 'library-hardware-mouse', url: 'hardware/mouse',
+    icon: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 3v7M6 10h12M12 6v2',
+    name: { en: 'Mouse', fr: 'Souris' },
+    line: { en: 'One small movement followed from the desk to the pointer.', fr: 'Un petit geste suivi du bureau jusqu’au pointeur.' },
+  },
+  {
+    key: 'library-hardware-hdd', url: 'hardware/hdd',
+    icon: 'M4 3h16v18H4zM12 14.5a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 9.5h.01M7 18.5l5.5-6',
+    name: { en: 'Hard drive', fr: 'Disque dur' },
+    line: { en: 'One read followed from the request to the magnetic grains.', fr: 'Une lecture suivie de la demande jusqu’aux grains magnétiques.' },
+  },
+  {
+    key: 'library-hardware-cooling', url: 'hardware/cooling',
+    icon: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12c0-3 .5-6 3-6s2 4-3 6M12 12c3 0 6 .5 6 3s-4 2-6-3M12 12c0 3-.5 6-3 6s-2-4 3-6M12 12c-3 0-6-.5-6-3s4-2 6 3',
+    name: { en: 'Cooling', fr: 'Refroidissement' },
+    line: { en: 'One joule of heat followed from the transistor to the air in the room.', fr: 'Un joule de chaleur suivi du transistor jusqu’à l’air de la pièce.' },
+  },
+  {
+    key: 'library-hardware-tpm', url: 'hardware/tpm',
+    icon: 'M5 5h14v14H5zM9 5V2.5M15 5V2.5M9 21.5V19M15 21.5V19M5 9H2.5M5 15H2.5M21.5 9H19M21.5 15H19M12 12.5a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5zM12 12.5V16',
+    name: { en: 'Security chip', fr: 'Puce de sécurité' },
+    line: { en: 'One disk key followed from the sealed chip to the unlocked drive.', fr: 'Une clé de disque suivie de la puce scellée jusqu’au disque ouvert.' },
+  },
+  {
+    key: 'library-hardware-camera', url: 'hardware/camera',
+    icon: 'M3 7h4l2-3h6l2 3h4v12H3zM12 16.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    name: { en: 'Camera', fr: 'Caméra' },
+    line: { en: 'One photon followed from the scene to the pixel of a picture.', fr: 'Un photon suivi de la scène jusqu’au pixel d’une image.' },
+  },
+  {
+    key: 'library-hardware-usb', url: 'hardware/usb',
+    icon: 'M12 20V4M12 4l-2.5 3.5h5zM12 16l-5-3.5V10M12 13.5l5-3V8M12 20a1.5 1.5 0 1 0 0 .01M5.8 7.5h2.4V10H5.8zM17 8a1.3 1.3 0 1 0 0-2.6A1.3 1.3 0 0 0 17 8z',
+    name: { en: 'USB and Thunderbolt', fr: 'USB et Thunderbolt' },
+    line: { en: 'One drive followed from the plug going in to the first byte copied.', fr: 'Un disque externe suivi du branchement jusqu’au premier octet copié.' },
+  },
+  {
+    key: 'library-hardware-battery', url: 'hardware/battery',
+    icon: 'M3 7.5h16v9H3zM19 10.5h2v3h-2zM6 10v4M9.5 10v4M13 10v4',
+    name: { en: 'Battery', fr: 'Batterie' },
+    line: { en: 'One lithium ion followed from the charger to the running laptop.', fr: 'Un ion lithium suivi du chargeur jusqu’au portable qui tourne.' },
+  },
+  {
+    key: 'library-hardware-touch', url: 'hardware/touch',
+    icon: 'M9 12.5V5.5a1.75 1.75 0 0 1 3.5 0v5.5l5 1.2a2 2 0 0 1 1.5 2.2l-.6 4.1A3 3 0 0 1 15.4 21h-3a4 4 0 0 1-3.2-1.6L5.5 14.5c-.9-1.3.8-2.6 1.9-1.6zM6.5 8a4.5 4.5 0 1 1 8.5 0',
+    name: { en: 'Touchscreen', fr: 'Écran tactile' },
+    line: { en: 'One touch followed from the fingertip to the button that reacts.', fr: 'Un appui suivi du bout du doigt jusqu’au bouton qui réagit.' },
+  },
+  {
+    key: 'library-hardware-gps', url: 'hardware/gps',
+    icon: 'M12 21.5s-7-6.2-7-11.5a7 7 0 0 1 14 0c0 5.3-7 11.5-7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    name: { en: 'GPS receiver', fr: 'Récepteur GPS' },
+    line: { en: 'One signal followed from the satellite to the dot on the map.', fr: 'Un signal suivi du satellite jusqu’au point sur la carte.' },
+  },
 ]
 
 const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')

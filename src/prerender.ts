@@ -61,6 +61,16 @@ import { psuHtml } from './psu/render.ts'
 import { wifiHtml } from './wifi/render.ts'
 import { keyboardHtml } from './keyboard/render.ts'
 import { npuHtml } from './npu/render.ts'
+import { audioHtml } from './audio/render.ts'
+import { mouseHtml } from './mouse/render.ts'
+import { hddHtml } from './hdd/render.ts'
+import { coolingHtml } from './cooling/render.ts'
+import { tpmHtml } from './tpm/render.ts'
+import { cameraHtml } from './camera/render.ts'
+import { usbHtml } from './usb/render.ts'
+import { batteryHtml } from './battery/render.ts'
+import { touchHtml } from './touch/render.ts'
+import { gpsHtml } from './gps/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
@@ -156,6 +166,26 @@ const content: Record<string, Record<string, string>> = {
   'library-hardware-keyboard-fr': keyboardHtml('fr'),
   'library-hardware-npu': npuHtml('en'),
   'library-hardware-npu-fr': npuHtml('fr'),
+  'library-hardware-audio': audioHtml('en'),
+  'library-hardware-audio-fr': audioHtml('fr'),
+  'library-hardware-mouse': mouseHtml('en'),
+  'library-hardware-mouse-fr': mouseHtml('fr'),
+  'library-hardware-hdd': hddHtml('en'),
+  'library-hardware-hdd-fr': hddHtml('fr'),
+  'library-hardware-cooling': coolingHtml('en'),
+  'library-hardware-cooling-fr': coolingHtml('fr'),
+  'library-hardware-tpm': tpmHtml('en'),
+  'library-hardware-tpm-fr': tpmHtml('fr'),
+  'library-hardware-camera': cameraHtml('en'),
+  'library-hardware-camera-fr': cameraHtml('fr'),
+  'library-hardware-usb': usbHtml('en'),
+  'library-hardware-usb-fr': usbHtml('fr'),
+  'library-hardware-battery': batteryHtml('en'),
+  'library-hardware-battery-fr': batteryHtml('fr'),
+  'library-hardware-touch': touchHtml('en'),
+  'library-hardware-touch-fr': touchHtml('fr'),
+  'library-hardware-gps': gpsHtml('en'),
+  'library-hardware-gps-fr': gpsHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {

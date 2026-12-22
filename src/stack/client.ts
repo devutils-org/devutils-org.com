@@ -89,6 +89,46 @@ export async function initStack() {
     void import('../npu/client.ts').then((m) => m.initNpu(lang))
     return
   }
+  if (view === 'audio') {
+    void import('../audio/client.ts').then((m) => m.initAudio(lang))
+    return
+  }
+  if (view === 'mouse') {
+    void import('../mouse/client.ts').then((m) => m.initMouse(lang))
+    return
+  }
+  if (view === 'hdd') {
+    void import('../hdd/client.ts').then((m) => m.initHdd(lang))
+    return
+  }
+  if (view === 'cooling') {
+    void import('../cooling/client.ts').then((m) => m.initCooling(lang))
+    return
+  }
+  if (view === 'tpm') {
+    void import('../tpm/client.ts').then((m) => m.initTpm(lang))
+    return
+  }
+  if (view === 'camera') {
+    void import('../camera/client.ts').then((m) => m.initCamera(lang))
+    return
+  }
+  if (view === 'usb') {
+    void import('../usb/client.ts').then((m) => m.initUsb(lang))
+    return
+  }
+  if (view === 'battery') {
+    void import('../battery/client.ts').then((m) => m.initBattery(lang))
+    return
+  }
+  if (view === 'touch') {
+    void import('../touch/client.ts').then((m) => m.initTouch(lang))
+    return
+  }
+  if (view === 'gps') {
+    void import('../gps/client.ts').then((m) => m.initGps(lang))
+    return
+  }
   if (view === 'sysarch') {
     void import('../sysarch/client.ts').then((m) => m.initSysarch(lang))
     return

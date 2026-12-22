@@ -17,9 +17,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "../..");
 export const k = await import(join(HERE, "kit/iso-kit.mjs"));
 // page → its source folder (data and manifest) and its URL folder
-export const PAGES = { hardware: "hardware", infra: "infra", embedded: "embedded", cpu: "cpu", ram: "ram", ssd: "ssd", nic: "nic", gpu: "gpu", motherboard: "motherboard", display: "display", psu: "psu", wifi: "wifi", keyboard: "keyboard", npu: "npu" };
+export const PAGES = { hardware: "hardware", infra: "infra", embedded: "embedded", cpu: "cpu", ram: "ram", ssd: "ssd", nic: "nic", gpu: "gpu", motherboard: "motherboard", display: "display", psu: "psu", wifi: "wifi", keyboard: "keyboard", npu: "npu", audio: "audio", mouse: "mouse", hdd: "hdd", cooling: "cooling", tpm: "tpm", camera: "camera", usb: "usb", battery: "battery", touch: "touch", gps: "gps" };
 // page → its URL folder under /library/, when it differs
-const URLS = { cpu: "hardware/cpu", ram: "hardware/ram", ssd: "hardware/ssd", nic: "hardware/nic", gpu: "hardware/gpu", motherboard: "hardware/motherboard", display: "hardware/display", psu: "hardware/psu", wifi: "hardware/wifi", keyboard: "hardware/keyboard", npu: "hardware/npu" };
+const URLS = { cpu: "hardware/cpu", ram: "hardware/ram", ssd: "hardware/ssd", nic: "hardware/nic", gpu: "hardware/gpu", motherboard: "hardware/motherboard", display: "hardware/display", psu: "hardware/psu", wifi: "hardware/wifi", keyboard: "hardware/keyboard", npu: "hardware/npu", audio: "hardware/audio", mouse: "hardware/mouse", hdd: "hardware/hdd", cooling: "hardware/cooling", tpm: "hardware/tpm", camera: "hardware/camera", usb: "hardware/usb", battery: "hardware/battery", touch: "hardware/touch", gps: "hardware/gps" };
 
 const langArg = process.argv.indexOf("--lang");
 export const LANG = langArg > 0 ? process.argv[langArg + 1] : "fr";
