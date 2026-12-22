@@ -95,7 +95,7 @@ export const componentHref = (c: Component, lang: Lang) => `${root(lang)}/librar
 // the foot of the Hardware page: one card per drawn component
 export function componentsBand(lang: Lang) {
   const fr = lang === 'fr'
-  return `<section class="cmp-foot" aria-labelledby="cmp-band-h"><h2 id="cmp-band-h">${fr ? 'Anatomies des composants' : 'Anatomy of the components'}</h2><p>${fr ? 'Chaque composant ouvert et dessiné niveau par niveau, du boîtier jusqu’au silicium.' : 'Each component opened up and drawn level by level, from the package down to the silicon.'}</p><ul>${COMPONENTS.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span><i>${fr ? '5 niveaux de zoom →' : '5 zoom levels →'}</i></a></li>`).join('')}</ul></section>`
+  return `<section class="sec-chapter cmp-foot" aria-labelledby="cmp-band-h"><div class="sec-head"><h2 id="cmp-band-h">${fr ? 'Anatomies des composants' : 'Anatomy of the components'}</h2><p>${fr ? 'Chaque composant ouvert et dessiné niveau par niveau, du boîtier jusqu’au silicium.' : 'Each component opened up and drawn level by level, from the package down to the silicon.'}</p></div><ul>${COMPONENTS.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span><i>${fr ? '5 niveaux de zoom →' : '5 zoom levels →'}</i></a></li>`).join('')}</ul></section>`
 }
 
 // the trail above an anatomy page's title
@@ -109,5 +109,5 @@ export function componentsFoot(current: string, lang: Lang) {
   const fr = lang === 'fr'
   const others = COMPONENTS.filter((c) => c.key !== current)
   const list = `<ul>${others.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span></a></li>`).join('')}</ul>`
-  return `<section class="cmp-foot" aria-labelledby="cmp-foot-h"><h2 id="cmp-foot-h">${fr ? 'Autres composants' : 'Other components'}</h2>${list}<p><a class="sec-btn small" href="${root(lang)}/library/hardware/">${fr ? '← Retour à la page Matériel' : '← Back to the Hardware page'}</a></p></section>`
+  return `<section class="sec-chapter cmp-foot" aria-labelledby="cmp-foot-h"><div class="sec-head"><h2 id="cmp-foot-h">${fr ? 'Autres composants' : 'Other components'}</h2></div>${list}<p><a class="sec-btn small" href="${root(lang)}/library/hardware/">${fr ? '← Retour à la page Matériel' : '← Back to the Hardware page'}</a></p></section>`
 }

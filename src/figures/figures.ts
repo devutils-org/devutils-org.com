@@ -9,6 +9,7 @@
 // page reads the same without them.
 
 import type { Lang } from '../i18n.ts'
+import { spaced } from '../html.ts'
 import { initDeck, type Deck } from './deck.ts'
 
 type Point = [number, number, number]
@@ -29,7 +30,6 @@ const words = (lang: Lang) => {
     prev: t('Previous step', 'Étape précédente'),
     next: t('Next step', 'Étape suivante'),
     stage: (title: string) => t(`${title}, step by step: left and right arrows change the step, N shows every name, + and − zoom, F full screen`, `${title} étape par étape : flèches gauche et droite pour changer d’étape, N pour afficher tous les noms, + et − pour zoomer, F pour le plein écran`),
-    made: t('Figure drawn by Claude with the anatomy skill (MIT).', 'Figure dessinée par Claude avec le skill anatomy (MIT).'),
     full: t('Full screen', 'Plein écran'),
     exit: t('Exit full screen', 'Quitter le plein écran'),
     zoomIn: t('Zoom in', 'Zoomer'),
@@ -82,7 +82,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     </div>
     <figcaption class="iso-legend">
       <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button><button type="button" data-next aria-label="${w.next}">→</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button><button type="button" data-full aria-pressed="false" title="F">${w.full}</button></div>
-      <span class="iso-caption">${esc(F.caption)} <small>${w.made}</small></span>
+      <span class="iso-caption">${spaced(esc(F.caption), lang)}</span>
     </figcaption>
   </figure>`
 

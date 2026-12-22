@@ -103,42 +103,38 @@ function layersSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
 
 function specsSection(cfg: LensConfig, d: LensData, lang: Lang, c: C) {
   const t = c.t
-  const count = (id: string) => d.nodes.filter((n) => n.disc?.includes(id)).length
   const list = (items: string[], x: (s: string) => string, ordered = false) => `<${ordered ? 'ol' : 'ul'}>${items.map((i) => `<li>${x(i)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>`
   const cards = d.specs.map((s) => { const x = expander(lang, cfg.view); return html`<article class="sp-card" id="spec-${s.id}" aria-labelledby="spec-${s.id}-t">
     <h3 id="spec-${s.id}-t">${esc(s.label)}</h3>
     <p class="pitch">${x(s.pitch)}</p>
-    <dl class="sp-meters">
+    <dl class="sp-meters" data-v="how">
       <div><dt>${t('Open to juniors', 'Accessible en junior')}</dt><dd>${meter(s.entry)} ${s.entry}/3</dd></div>
       <div><dt>${t('Job offers', 'Offres d’emploi')}</dt><dd>${meter(s.demand)} ${s.demand}/3</dd></div>
       <div><dt>${t('Low-level depth', 'Profondeur bas niveau')}</dt><dd>${meter(s.depth)} ${s.depth}/3</dd></div>
     </dl>
     <div class="sp-grid">
-      <div class="wide"><h4>${t('Day to day', 'Au quotidien')}</h4><p>${x(s.day)}</p></div>
-      <div><h4>${t('Who it suits', 'Pour qui')}</h4><p>${x(s.mindset)}</p></div>
-      <div><h4>${t('Grounding to have', 'Bases à avoir')}</h4>${list(s.base, x)}</div>
-      <div class="wide"><h4>${t('From the 42 common core', 'Depuis le tronc commun de 42')}</h4><p>${x(s.from42)}</p></div>
-      ${s.projects42.length ? `<div><h4>${t('Related 42 projects', 'Projets 42 en rapport')}</h4><p class="sec-tags">${s.projects42.map((p) => `<span class="layer-tag">${esc(p)}</span>`).join('')}</p></div>` : ''}
-      <div><h4>${t('Layers it works on', 'Couches touchées')}</h4><p class="sec-tags">${s.layers.map((l) => `<a class="layer-tag" href="#layer-${l}" style="--lc:${colorOf(l)}"><i aria-hidden="true"></i>${layerName(l, lang)}</a>`).join('')}</p></div>
-      <div class="wide"><h4>${t('First steps', 'Premières étapes')}</h4>${list(s.start, x, true)}</div>
-      <div><h4>${t('Where to train', 'Où s’entraîner')}</h4>${list(s.platforms, x)}</div>
-      <div><h4>${t('Certifications', 'Certifications')}</h4>${list(s.certs, x)}</div>
-      <div><h4>${t('Jobs', 'Postes')}</h4>${list(s.jobs, x)}</div>
-      <div><h4>${t('Market', 'Marché')}</h4><p>${x(s.market)}</p></div>
-      ${s.neighbors.length ? `<div class="wide"><h4>${t('Bridges', 'Passerelles')}</h4><p class="sec-tags">${s.neighbors.map((x) => `<a class="layer-tag" href="#spec-${x}">${esc(d.specs.find((y) => y.id === x)?.label ?? x)}</a>`).join('')}</p></div>` : ''}
+      <div class="wide" data-v="how"><h4>${t('Day to day', 'Au quotidien')}</h4><p>${x(s.day)}</p></div>
+      <div data-v="how"><h4>${t('Who it suits', 'Pour qui')}</h4><p>${x(s.mindset)}</p></div>
+      <div data-v="how"><h4>${t('Grounding to have', 'Bases à avoir')}</h4>${list(s.base, x)}</div>
+      <div class="wide" data-v="path"><h4>${t('From the 42 common core', 'Depuis le tronc commun de 42')}</h4><p>${x(s.from42)}</p></div>
+      ${s.projects42.length ? `<div class="wide" data-v="path"><h4>${t('Related 42 projects', 'Projets 42 en rapport')}</h4><p class="sec-tags">${s.projects42.map((p) => `<span class="layer-tag">${esc(p)}</span>`).join('')}</p></div>` : ''}
+      <div class="wide" data-v="how"><h4>${t('Layers it works on', 'Couches touchées')}</h4><p class="sec-tags">${s.layers.map((l) => `<a class="layer-tag" href="#layer-${l}" style="--lc:${colorOf(l)}"><i aria-hidden="true"></i>${layerName(l, lang)}</a>`).join('')}</p></div>
+      <div class="wide" data-v="path"><h4>${t('First steps', 'Premières étapes')}</h4>${list(s.start, x, true)}</div>
+      <div data-v="path"><h4>${t('Where to train', 'Où s’entraîner')}</h4>${list(s.platforms, x)}</div>
+      <div data-v="path"><h4>${t('Certifications', 'Certifications')}</h4>${list(s.certs, x)}</div>
+      <div data-v="market"><h4>${t('Jobs', 'Postes')}</h4>${list(s.jobs, x)}</div>
+      <div data-v="market"><h4>${t('Market', 'Marché')}</h4><p>${x(s.market)}</p></div>
+      ${s.neighbors.length ? `<div class="wide" data-v="market"><h4>${t('Bridges', 'Passerelles')}</h4><p class="sec-tags">${s.neighbors.map((x) => `<a class="layer-tag" href="#spec-${x}">${esc(d.specs.find((y) => y.id === x)?.label ?? x)}</a>`).join('')}</p></div>` : ''}
     </div>
-    ${s.see ? html`<p><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}${s.see}">${t('Its own map: ', 'Sa carte à part : ')}${({ '/library/embedded/': t('Embedded & low level', 'Embarqué & bas niveau'), '/library/infra/': t('Infra & DevOps', 'Infra & DevOps') } as Record<string, string>)[s.see] ?? s.see}</a></p>` : ''}
-    <p><button type="button" class="sec-btn" data-spec-map="${s.id}" hidden>${t(`See its ${count(s.id)} nodes on the graph`, `Voir ses ${count(s.id)} nœuds sur le graphe`)}</button></p>
+    ${s.see ? html`<p data-v="how"><a class="sec-btn" href="${fr(lang) ? '/fr' : ''}${s.see}">${t('Its own map: ', 'Sa carte à part : ')}${({ '/library/embedded/': t('Embedded & low level', 'Embarqué & bas niveau'), '/library/infra/': t('Infra & DevOps', 'Infra & DevOps') } as Record<string, string>)[s.see] ?? s.see}</a></p>` : ''}
+    <p data-v="how"><button type="button" class="sec-btn" data-spec-map="${s.id}" hidden>${t('See its nodes on the graph', 'Voir ses nœuds sur le graphe')}</button></p>
   </article>` }).join('')
   return html`<section class="sec-chapter" id="specialties" aria-labelledby="specialties-title">
     <div class="sec-head">
       <h2 id="specialties-title">${pick(cfg.branches ?? ['Specialties', 'Spécialités'], lang)}</h2>
       <p>${cfg.words(lang).specsIntro}</p>
     </div>
-    <div class="sp">
-      <nav class="sp-list" aria-label="${pick(cfg.branches ?? ['Specialties', 'Spécialités'], lang)}"><ul>${d.specs.map((s) => `<li><a href="#spec-${s.id}" data-spec="${s.id}"><span>${esc(s.label)}</span><small>${count(s.id)}</small></a></li>`).join('')}</ul></nav>
-      <div class="sp-cards">${cards}</div>
-    </div>
+    <div class="sp-cards">${cards}</div>
   </section>`
 }
 
@@ -150,8 +146,8 @@ function quizSection(d: LensData, c: C) {
       <p>${esc(g.intro)}</p>
     </div>
     <div class="qz">
-      <form id="qz-form">${g.questions.map((q, i) => html`<fieldset>
-        <legend>${i + 1}. ${esc(q.q)}</legend>
+      <form id="qz-form">${g.questions.map((q, i) => html`<fieldset class="qz-q" id="qz-${i}">
+        <legend>${esc(q.q)}</legend>
         <div class="opts">${q.answers.map((a, j) => `<label><input type="radio" name="q${i}" id="q${i}a${j}" value="${j}" />${esc(a.a)}</label>`).join('')}</div>
       </fieldset>`).join('')}</form>
       <aside class="qz-res" aria-live="polite">

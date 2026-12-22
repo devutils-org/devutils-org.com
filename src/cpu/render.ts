@@ -16,5 +16,5 @@ import { COMPONENTS, componentTrail, componentsFoot } from '../components/list.t
 export const cpuData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
 export function cpuHtml(lang: Lang) {
   const w = cpuWords(lang)
-  return stackHtml('cpu', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(cpuConfig, cpuData(lang), lang), figures, 'hardware/cpu') + componentsFoot('library-hardware-cpu', lang), trail: componentTrail(COMPONENTS[0], lang) })
+  return stackHtml('cpu', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(cpuConfig, cpuData(lang), lang), figures, 'hardware/cpu', 'bright') + componentsFoot('library-hardware-cpu', lang), trail: componentTrail(COMPONENTS[0], lang) })
 }

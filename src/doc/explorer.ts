@@ -12,7 +12,9 @@ interface Section {
   groups: HTMLElement[]
   items: HTMLElement[]
   // what the list says for an item, as HTML
-  name: (item: HTMLElement) => string
+  name?: (item: HTMLElement) => string
+  // the page's own link to an item, instead of a list made here
+  link?: (item: HTMLElement) => HTMLAnchorElement | null
   // the list goes after this child of its group; first without it
   after?: string
   // the values of data-v and their labels; an item only offers those it has
@@ -35,7 +37,10 @@ function explore(s: Section, lang: Lang) {
   let current = items[0], view = views[0]?.[0] ?? ''
 
   const entries = new Map<HTMLElement, HTMLAnchorElement>()
+  if (s.link) for (const i of items) { const a = s.link(i); if (a) entries.set(i, a) }
   for (const g of groups) {
+    g.classList.add('xp-group')
+    if (!s.name) continue
     const list = document.createElement('nav')
     list.className = 'xp-list'
     list.setAttribute('aria-label', (g.querySelector('h3') ?? root.querySelector('h2'))!.textContent!)
@@ -48,7 +53,6 @@ function explore(s: Section, lang: Lang) {
     }
     const lead = s.after && g.querySelector(s.after)
     if (lead) lead.after(list); else g.prepend(list)
-    g.classList.add('xp-group')
   }
 
   // the views of an item and the way to the next one: one bar, carried from item to item
@@ -86,7 +90,7 @@ function explore(s: Section, lang: Lang) {
     moves.forEach((b) => b.setAttribute('aria-disabled', String(!items[items.indexOf(item) + Number(b.dataset.way)])))
     // the rows of links scroll sideways on a narrow screen, a long list down on a wide one
     for (const a of [pills[to], entries.get(item)]) {
-      const box = a?.parentElement
+      const box = a?.closest<HTMLElement>('nav, ol, ul')
       if (a && box) box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - (box.clientHeight - a.offsetHeight) / 2, behavior: animate && !calm.matches ? 'smooth' : 'auto' })
     }
     if (animate && to !== from && !calm.matches) groups[to].animate([{ opacity: 0, transform: `translateX(${to > from ? 72 : -72}px)` }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.16, 1, .3, 1)' })
@@ -119,7 +123,7 @@ function explore(s: Section, lang: Lang) {
     const target = at(a.hash)
     if (!target) return
     e.preventDefault()
-    const near = a.closest('.xp-list') || a.parentElement === nav
+    const near = [...entries.values()].includes(a) || a.parentElement === nav
     // a link met while reading is a step the Back button undoes
     if (near) address(target.item); else history.pushState(null, '', a.hash)
     open(target)
@@ -170,6 +174,22 @@ export function initExplorers(lang: Lang) {
       views: [['how', t('How it works', 'Fonctionnement')], ['code', t('Example', 'Exemple')], ['facts', t('Numbers and limits', 'Chiffres et limites')], ['links', t('Links', 'Liens')]],
     }, lang)
   }
+
+  // the trades: one card, in three views
+  const trades = document.getElementById('specialties')
+  if (trades) {
+    explore({
+      root: trades, groups: all(trades, '.sp-cards'), items: all(trades, '.sp-card'), name: (i) => i.querySelector('h3')!.innerHTML,
+      views: [['how', t('The work', 'Le métier')], ['path', t('Getting there', 'S’y former')], ['market', t('Jobs', 'Débouchés')]],
+    }, lang)
+  }
+
+  const quiz = document.getElementById('orientation')
+  if (quiz) explore({ root: quiz, groups: all(quiz, '.qz'), items: all(quiz, '.qz-q'), name: (i) => `<i>${Number(i.id.slice(3)) + 1}</i><span>${i.querySelector('legend')!.innerHTML}</span>` }, lang)
+
+  // the map of the stack: its drawing is the list
+  const atlas = document.querySelector<HTMLElement>('.atlas')?.parentElement
+  if (atlas) explore({ root: atlas, groups: all(atlas, '.atlas-body'), items: all(atlas, '.layer'), link: (i) => atlas.querySelector<HTMLAnchorElement>(`.diagram a[href="#${i.id}"]`), views: [['ideas', t('The ideas', 'Les idées')], ['links', t('Milestones and people', 'Jalons et personnes')]] }, lang)
 
   const layers = document.getElementById('layers')
   if (layers) {

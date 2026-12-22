@@ -1,8 +1,9 @@
-// The library in the browser: the site's navigation, the layer being read
-// marked in the map's diagram, the history's layer filter and the figures'
+// The library in the browser: the site's navigation, one layer of the map at a
+// time (src/doc/explorer.ts), the history's layer filter and the figures'
 // search. Everything reads without it.
 
 import { initPage } from '../page.ts'
+import { initExplorers } from '../doc/explorer.ts'
 import { stackHtml, type View } from './render.ts'
 import type { Lang } from '../i18n.ts'
 
@@ -108,27 +109,9 @@ export function initStack() {
     for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
   }
   initPage({ scenes: {}, three: false })
-  if (view === 'map') markLayer()
+  if (view === 'map') initExplorers(lang)
   if (view === 'history') filterHistory()
   if (view === 'figures') searchFigures()
-}
-
-// the slab of the layer under the reading line
-function markLayer() {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.diagram a')]
-  const sections = [...document.querySelectorAll<HTMLElement>('.layer')]
-  const mark = () => {
-    const line = innerHeight * 0.35
-    let current: HTMLElement | undefined
-    for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s
-    for (const a of links) {
-      if (current && a.hash === `#${current.id}`) a.setAttribute('aria-current', 'location')
-      else a.removeAttribute('aria-current')
-    }
-  }
-  let queued = false
-  addEventListener('scroll', () => queued || ((queued = true), requestAnimationFrame(() => ((queued = false), mark()))), { passive: true })
-  mark()
 }
 
 function filterHistory() {

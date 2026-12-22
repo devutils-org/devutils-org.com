@@ -14,7 +14,7 @@ import { componentsBand } from '../components/list.ts'
 
 export const hardwareData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
 // each phase of the journey gets its figure, right under its title
-export const hardwareMain = (lang: Lang) => withFigures(docMain(hardwareConfig, hardwareData(lang), lang), figures, 'hardware') + componentsBand(lang)
+export const hardwareMain = (lang: Lang) => withFigures(docMain(hardwareConfig, hardwareData(lang), lang), figures, 'hardware', 'bright') + componentsBand(lang)
 export function hardwareHtml(lang: Lang) {
   const w = hardwareWords(lang)
   return stackHtml('hardware', lang, { title: w.title, lede: w.lede, main: hardwareMain(lang) })

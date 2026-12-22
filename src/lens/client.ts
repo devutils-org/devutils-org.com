@@ -143,33 +143,12 @@ class LensView {
   }
   tr(t: readonly [string, string]) { return t[this.fr ? 1 : 0] }
 
-  // ---------------------------------------------------------------- specialties: one card beside the list
+  // ---------------------------------------------------------------- specialties: src/doc/explorer.ts shows one at a time
   specCards() {
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.sp-list a[data-spec]')]
-    const cards = [...document.querySelectorAll<HTMLElement>('.sp-card')]
-    if (!links.length) return
-    document.querySelector('.sp')?.classList.add('one')
-    const show = (id: string) => {
-      for (const c of cards) c.hidden = c.id !== `spec-${id}`
-      for (const a of links) a.toggleAttribute('aria-current', a.dataset.spec === id)
-    }
-    for (const a of links) a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.spec!); history.replaceState(null, '', `#spec-${a.dataset.spec}`) })
     for (const b of document.querySelectorAll<HTMLButtonElement>('[data-spec-map]')) {
       b.hidden = false
       b.addEventListener('click', () => { this.toMap(); this.setMode('spec', `spec:${b.dataset.specMap}`) })
     }
-    // a link to a card elsewhere in the page opens that card
-    const fromHash = () => {
-      const m = /^#spec-(.+)$/.exec(location.hash)
-      if (m && this.spec.has(m[1])) { show(m[1]); document.getElementById('specialties')?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }); return true }
-      return false
-    }
-    document.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest?.('a[href^="#spec-"]') as HTMLAnchorElement | null
-      if (!a || a.closest('.sp-list')) return
-      e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')!); fromHash()
-    })
-    if (!fromHash()) show(this.d.specs[0].id)
     // a node named in the journey opens its card on the graph
     document.addEventListener('click', (e) => {
       const a = (e.target as Element).closest?.('#journey a[href^="#n-"]') as HTMLAnchorElement | null
@@ -178,8 +157,7 @@ class LensView {
     })
   }
   showSpec(id: string) {
-    const a = document.querySelector<HTMLAnchorElement>(`.sp-list a[data-spec="${CSS.escape(id)}"]`)
-    a?.click()
+    document.querySelector<HTMLAnchorElement>(`#specialties .xp-list a[href="#spec-${CSS.escape(id)}"]`)?.click()
     document.getElementById('specialties')?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' })
   }
 
@@ -206,6 +184,7 @@ class LensView {
         for (const [k, v] of Object.entries(a.points)) if (pts.has(k)) pts.set(k, pts.get(k)! + v)
       }
       bars.textContent = ''
+      qs.forEach((_, i) => document.querySelector(`#orientation .xp-list a[href="#qz-${i}"]`)?.toggleAttribute('data-done', !!qs[i].answers[answers[i]]))
       note.textContent = n
         ? this.t(`${n} answer${n > 1 ? 's' : ''} out of ${qs.length}. Click a branch to read its card.`, `${n} réponse${n > 1 ? 's' : ''} sur ${qs.length}. Clique une branche pour lire sa fiche.`)
         : this.t('Answer the questions: the ranking updates with every answer.', 'Réponds aux questions : le classement se met à jour à chaque réponse.')
@@ -380,7 +359,7 @@ class LensView {
     for (const h of this.hubs) {
       const g = sv('g', { class: 'km-hub', tabindex: 0, role: 'button', 'aria-label': `${h.num && h.num !== '·' ? `${h.num} ` : ''}${h.label}`, style: `--lc:${h.color}` }, this.hubLayer)
       h.c = sv('circle', { class: 'km-hub-c', r: h.r }, g)
-      h.t = sv('text', { class: 'km-hub-l', y: h.r + 18, 'text-anchor': 'middle' }, g, `${h.num && h.num !== '·' ? `${h.num} · ` : ''}${h.label}`)
+      h.t = sv('text', { class: 'km-hub-l', 'text-anchor': 'middle' }, g, `${h.num && h.num !== '·' ? `${h.num} · ` : ''}${h.label}`)
       h.g = g; this.events(h, g)
     }
     for (const k of this.nodes) {
@@ -419,8 +398,14 @@ class LensView {
     this.nsc = Math.min(2.6, Math.max(1, 0.85 / v.s))
     if (this.edges.length && this.edges[0].line) this.draw()
     const hs = 0.93 / Math.min(1, v.s)
+    // in a narrow box seen whole, seventeen names cover each other: a layer goes by its number until one zooms in
+    const short = this.GW < 600 && v.s < 0.78
     for (const h of this.hubs) {
-      h.t?.setAttribute('font-size', (14 * hs).toFixed(1)); h.t?.setAttribute('y', (h.r + 18 * hs).toFixed(1))
+      const num = h.num && h.num !== '·' ? h.num : ''
+      if (h.t) h.t.textContent = num ? (short ? num : `${num} · ${h.label}`) : h.label
+      // the two ends of the ring meet: their names go on either side of the circle
+      const above = num === '17' || num === '09'
+      h.t?.setAttribute('font-size', (14 * hs).toFixed(1)); h.t?.setAttribute('y', (above ? -h.r - 8 * hs : h.r + 18 * hs).toFixed(1))
       h.c?.setAttribute('r', (h.r * Math.min(hs, 1.8)).toFixed(1))
     }
   }
@@ -622,7 +607,7 @@ class LensView {
     this.svg = sv('svg', { role: 'group', 'aria-label': this.cfg.words(this.fr ? 'fr' : 'en').graphCaption }, host) as SVGSVGElement
     const bg = sv('rect', { class: 'km-bg', x: -50000, y: -50000, width: 100000, height: 100000 }, this.svg)
     this.world = sv('g', {}, this.svg)
-    this.edgeLayer = sv('g', {}, this.world); this.hubLayer = sv('g', {}, this.world); this.nodeLayer = sv('g', {}, this.world)
+    this.edgeLayer = sv('g', {}, this.world); this.nodeLayer = sv('g', {}, this.world); this.hubLayer = sv('g', {}, this.world)
 
     // grouping, kinds of node, search, focus
     this.modeBox = el('div', { class: 'filters', role: 'group', 'aria-label': this.t('Group by', 'Regrouper par') }, bar)
