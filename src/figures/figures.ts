@@ -20,13 +20,18 @@ const STEP_TIME = 7
 const words = (lang: Lang) => {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
-    hint: t('← → or a step · hover: names', '← → ou une étape · survol : noms'),
+    hint: t('← → steps · pinch or ctrl + scroll: zoom', '← → étapes · pincer ou ctrl + molette : zoom'),
     all: t('All names', 'Tous les noms'),
     step: t('Step', 'Étape'),
     prev: t('Previous step', 'Étape précédente'),
     next: t('Next step', 'Étape suivante'),
-    stage: (title: string) => t(`${title}, step by step: left and right arrows change the step, N shows every name`, `${title} étape par étape : flèches gauche et droite pour changer d’étape, N pour afficher tous les noms`),
+    stage: (title: string) => t(`${title}, step by step: left and right arrows change the step, N shows every name, + and − zoom, F full screen`, `${title} étape par étape : flèches gauche et droite pour changer d’étape, N pour afficher tous les noms, + et − pour zoomer, F pour le plein écran`),
     made: t('Figure drawn by Claude with the anatomy skill (MIT).', 'Figure dessinée par Claude avec le skill anatomy (MIT).'),
+    full: t('Full screen', 'Plein écran'),
+    exit: t('Exit full screen', 'Quitter le plein écran'),
+    zoomIn: t('Zoom in', 'Zoomer'),
+    zoomOut: t('Zoom out', 'Dézoomer'),
+    zoomReset: t('Whole figure', 'Figure entière'),
   }
 }
 
@@ -63,7 +68,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
       <div class="iso-stage" tabindex="0" role="slider" aria-label="${esc(w.stage(F.title))}" aria-valuemin="1" aria-valuemax="${F.steps.length}" aria-valuenow="1">${F.svg}</div>
     </div>
     <figcaption class="iso-legend">
-      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<button type="button" data-next aria-label="${w.next}">→</button><span class="hwf-sep"></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button></div>
+      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<button type="button" data-next aria-label="${w.next}">→</button><span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button><button type="button" data-full aria-pressed="false" title="F">${w.full}</button></div>
       <span class="iso-caption">${esc(F.caption)} <small>${w.made}</small></span>
     </figcaption>
   </figure>`
@@ -76,6 +81,10 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   const readout = slot.querySelector<HTMLElement>('[data-readout]')!
   const chips = [...slot.querySelectorAll<HTMLButtonElement>('[data-step]')]
   const allBtn = slot.querySelector<HTMLButtonElement>('[data-all]')!
+  const zoomIn = slot.querySelector<HTMLButtonElement>('[data-zoom-in]')!
+  const zoomOut = slot.querySelector<HTMLButtonElement>('[data-zoom-out]')!
+  const reset = slot.querySelector<HTMLButtonElement>('[data-zoom-reset]')!
+  const fullBtn = slot.querySelector<HTMLButtonElement>('[data-full]')!
   const items = F.steps.map((s) => document.getElementById(`step-${s.id}`))
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const STEPS = F.steps
@@ -84,31 +93,125 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   const lengths = STEPS.map((s) => { const acc = [0]; for (let i = 1; i < s.path.length; i++) acc.push(acc[i - 1] + Math.hypot(s.path[i][0] - s.path[i - 1][0], s.path[i][1] - s.path[i - 1][1])); return acc })
   let current = 0, clock = 0, travel = 0, frame = 0, last = 0, visible = false, touring = !still.matches, idle = 0, hovered: string | null = null, showAll = false
 
-  // name tags: the parts of the step, the hovered part, or all of them
-  const tagSize: Record<string, number> = {}
-  for (const t of F.tags) tagSize[t.id] = tagEls[t.id].querySelector('text')!.getComputedTextLength() + 10
+  // name tags: the parts of the step, the hovered part, or all of them. They keep
+  // the same size on screen whatever the zoom or the full screen: u is the number
+  // of drawing units in one CSS pixel.
+  const tagLen: Record<string, number> = {}
+  for (const t of F.tags) { const tx = tagEls[t.id].querySelector('text')!; tx.style.fontSize = '12px'; tagLen[t.id] = tx.getComputedTextLength() }
+  const unit = () => { const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(); return r.width && r.height ? Math.max(vb.width / r.width, vb.height / r.height) : 1 }
   function layoutTags() {
     const on = new Set(showAll ? F.tags.map((t) => t.id) : STEPS[current].cards)
     if (hovered) on.add(hovered)
     const boxes: { x: number; y: number; w: number; h: number }[] = []
-    const vb = svg.viewBox.baseVal
+    const vb = svg.viewBox.baseVal, u = unit(), font = 12 * u
     for (const t of F.tags.filter((t) => on.has(t.id)).sort((a, b) => a.at[1] - b.at[1])) {
-      const wd = tagSize[t.id] || 60, h = 15
-      let x = Math.max(vb.x + 4, Math.min(vb.x + vb.width - wd - 4, t.at[0] - wd / 2)), y = t.at[1] - 26 - h
-      for (let tries = 0; tries < 40; tries++) {
-        const hit = boxes.find((b) => x < b.x + b.w + 3 && x + wd + 3 > b.x && y < b.y + b.h + 2 && y + h + 2 > b.y)
-        if (!hit) break
-        y = hit.y - h - 3
-      }
-      if (y < vb.y + 2) y = t.at[1] + 12
-      boxes.push({ x, y, w: wd, h })
       const el = tagEls[t.id], rect = el.querySelector('rect')!, text = el.querySelector('text')!
-      rect.setAttribute('x', x.toFixed(1)); rect.setAttribute('y', y.toFixed(1)); rect.setAttribute('width', wd.toFixed(1)); rect.setAttribute('height', String(h))
-      text.setAttribute('x', (x + 5).toFixed(1)); text.setAttribute('y', (y + 10.6).toFixed(1))
-      el.querySelector('.hwf-tag-stem')!.setAttribute('d', `M${t.at[0]} ${t.at[1]}V${(y + h > t.at[1] ? y : y + h).toFixed(1)}`)
+      text.style.fontSize = `${font.toFixed(3)}px`
+      // measured now, at its real size: the web font may have arrived since the first layout
+      const wd = (text.getComputedTextLength() || (tagLen[t.id] || 60) * u) + 14 * u, h = 20 * u
+      let x = Math.max(vb.x + 4 * u, Math.min(vb.x + vb.width - wd - 4 * u, t.at[0] - wd / 2)), y = t.at[1] - 22 * u - h
+      for (let tries = 0; tries < 40; tries++) {
+        const hit = boxes.find((b) => x < b.x + b.w + 3 * u && x + wd + 3 * u > b.x && y < b.y + b.h + 2 * u && y + h + 2 * u > b.y)
+        if (!hit) break
+        y = hit.y - h - 3 * u
+      }
+      if (y < vb.y + 2 * u) y = t.at[1] + 12 * u
+      boxes.push({ x, y, w: wd, h })
+      rect.setAttribute('x', x.toFixed(2)); rect.setAttribute('y', y.toFixed(2)); rect.setAttribute('width', wd.toFixed(2)); rect.setAttribute('height', h.toFixed(2)); rect.setAttribute('rx', (4 * u).toFixed(2))
+      text.setAttribute('x', (x + 7 * u).toFixed(2)); text.setAttribute('y', (y + 14 * u).toFixed(2))
+      el.querySelector('.hwf-tag-pin')!.setAttribute('r', (2 * u).toFixed(2))
+      el.querySelector('.hwf-tag-stem')!.setAttribute('d', `M${t.at[0]} ${t.at[1]}V${(y + h > t.at[1] ? y : y + h).toFixed(2)}`)
     }
     for (const t of F.tags) { tagEls[t.id].toggleAttribute('data-show', on.has(t.id)); tagEls[t.id].toggleAttribute('data-hover', t.id === hovered) }
   }
+  new ResizeObserver(() => layoutTags()).observe(svg)
+
+  // zoom and pan: pinch, ctrl + wheel, the + − buttons or keys; drag to move once zoomed
+  const home = { x: svg.viewBox.baseVal.x, y: svg.viewBox.baseVal.y, w: svg.viewBox.baseVal.width, h: svg.viewBox.baseVal.height }
+  let view = { ...home }
+  const zoomOf = () => home.w / view.w
+  function setView(v: typeof view) {
+    const z = Math.min(8, Math.max(1, home.w / v.w))
+    const w = home.w / z, h = home.h / z
+    const x = Math.min(home.x + home.w - w, Math.max(home.x, v.x)), y = Math.min(home.y + home.h - h, Math.max(home.y, v.y))
+    view = { x, y, w, h }
+    svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`)
+    stage.toggleAttribute('data-zoomed', z > 1.001)
+    zoomOut.disabled = z <= 1.001; reset.disabled = z <= 1.001; zoomIn.disabled = z >= 7.999
+    layoutTags()
+  }
+  // the drawing point under a screen point
+  function toDrawing(cx: number, cy: number) {
+    const r = svg.getBoundingClientRect(), u = Math.max(view.w / r.width, view.h / r.height)
+    const ox = (r.width * u - view.w) / 2, oy = (r.height * u - view.h) / 2
+    return { x: view.x + (cx - r.left) * u - ox, y: view.y + (cy - r.top) * u - oy }
+  }
+  function zoomAt(factor: number, cx?: number, cy?: number) {
+    const r = svg.getBoundingClientRect()
+    const p = toDrawing(cx ?? r.left + r.width / 2, cy ?? r.top + r.height / 2)
+    const z = Math.min(8, Math.max(1, zoomOf() * factor)), w = home.w / z, h = home.h / z
+    setView({ x: p.x - (p.x - view.x) * (w / view.w), y: p.y - (p.y - view.y) * (h / view.h), w, h })
+  }
+  stage.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey && !isFull()) return
+    e.preventDefault()
+    zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY)
+  }, { passive: false })
+  const pointers = new Map<number, { x: number; y: number }>()
+  let pinch = 0, dragged = false
+  stage.addEventListener('pointerdown', (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y) }
+    dragged = false
+  })
+  stage.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId)
+    if (!prev) return
+    const next = { x: e.clientX, y: e.clientY }
+    pointers.set(e.pointerId, next)
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y)
+      if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2)
+      pinch = d
+    } else if (zoomOf() > 1.001) {
+      if (!dragged && Math.hypot(next.x - prev.x, next.y - prev.y) < 1) return
+      if (!dragged) { dragged = true; stage.setPointerCapture(e.pointerId) }
+      const r = svg.getBoundingClientRect(), u = Math.max(view.w / r.width, view.h / r.height)
+      setView({ ...view, x: view.x - (next.x - prev.x) * u, y: view.y - (next.y - prev.y) * u })
+    }
+  })
+  const lift = (e: PointerEvent) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0 }
+  stage.addEventListener('pointerup', lift)
+  stage.addEventListener('pointercancel', lift)
+  stage.addEventListener('dblclick', (e) => { if (zoomOf() > 1.001) setView({ ...home }); else zoomAt(2.5, e.clientX, e.clientY) })
+
+  // full screen: the browser's when it has one, otherwise (iPhone) a fixed layer
+  // put straight in <body>, above the site's header
+  const figure = slot.querySelector<HTMLElement>('.hwf-figure')!
+  let layer: HTMLElement | null = null
+  const isFull = () => document.fullscreenElement === figure || !!layer
+  function toggleFull() {
+    if (document.fullscreenElement === figure) { void document.exitFullscreen(); return }
+    if (layer) { slot.appendChild(figure); layer.remove(); layer = null; document.documentElement.classList.remove('hwf-lock'); syncFull(); return }
+    const fallback = () => {
+      layer = document.createElement('div')
+      layer.className = 'hwf hwf-full'
+      layer.appendChild(figure)
+      document.body.appendChild(layer)
+      document.documentElement.classList.add('hwf-lock')
+      syncFull()
+      stage.focus({ preventScroll: true })
+    }
+    if (figure.requestFullscreen && document.fullscreenEnabled) figure.requestFullscreen().catch(fallback)
+    else fallback()
+  }
+  function syncFull() {
+    const on = isFull()
+    fullBtn.setAttribute('aria-pressed', String(on)); fullBtn.textContent = on ? w.exit : w.full
+    if (!on) setView({ ...home })
+    requestAnimationFrame(() => layoutTags())
+  }
+  document.addEventListener('fullscreenchange', syncFull)
   svg.addEventListener('pointermove', (e) => {
     const g = (e.target as Element).closest?.('.hwf-card') as SVGGElement | null
     const id = g ? g.dataset.card!.split(' ').find((c) => tagEls[c]) ?? null : null
@@ -116,6 +219,10 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   })
   svg.addEventListener('pointerleave', () => { hovered = null; cards.forEach((c) => c.removeAttribute('data-hover')); layoutTags() })
   allBtn.addEventListener('click', () => { showAll = !showAll; allBtn.setAttribute('aria-pressed', String(showAll)); layoutTags() })
+  zoomIn.addEventListener('click', () => zoomAt(1.6))
+  zoomOut.addEventListener('click', () => zoomAt(1 / 1.6))
+  reset.addEventListener('click', () => setView({ ...home }))
+  fullBtn.addEventListener('click', toggleFull)
 
   function show(index: number) {
     current = (index + STEPS.length) % STEPS.length
@@ -166,6 +273,11 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   stage.addEventListener('keydown', (e) => {
     const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? current + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? current - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? STEPS.length - 1 : null
     if (e.key === 'n' || e.key === 'N') { allBtn.click(); return }
+    if (e.key === 'f' || e.key === 'F') { toggleFull(); return }
+    if (e.key === '+' || e.key === '=') { zoomAt(1.6); return }
+    if (e.key === '-' || e.key === '_') { zoomAt(1 / 1.6); return }
+    if (e.key === '0') { setView({ ...home }); return }
+    if (e.key === 'Escape' && layer) { toggleFull(); return }
     if (to === null) return
     e.preventDefault(); pick(to)
   })
