@@ -2,7 +2,7 @@ import type { Lang } from './i18n.ts'
 import { STACK_PUBLISHED } from './features.ts'
 import { tools, inLang } from './tools.ts'
 import { pages, route } from './pages.ts'
-import { COMPONENTS, componentHref } from './components/list.ts'
+import { COMPONENTS, GROUPS, componentHref } from './components/list.ts'
 import { NAV_ICONS, navIcon } from './nav-icons.ts'
 // the maker's own page, on its own subdomain: who builds devutils, beside what devutils is
 export const PORTFOLIO = 'https://portfolio.devutils-org.com/'
@@ -55,7 +55,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   ]
   const section = (title: string, items: string, cls = '') => `<div class="nav-section${cls}"><p class="nav-h">${title}</p><div class="nav-list">${items}</div></div>`
   const [overview, documentation, trades] = librarySections.map(([en, french, views]) => section(t(en, french), views.map(([key, en, french]) => item(entry(key, lang).href, `${navIcon(NAV_ICONS[key])}${t(en, french)}`)).join('')))
-  const components = section(t('Components', 'Composants'), COMPONENTS.map((c) => item(componentHref(c, lang), `${navIcon(c.icon)}${c.name[lang]}`)).join(''), ' nav-components')
+  const components = section(t('Components', 'Composants'), GROUPS.map((g) => `<div><p>${g[lang]}</p>${COMPONENTS.filter((c) => c.group === g.id).map((c) => item(componentHref(c, lang), `${navIcon(c.icon)}${c.name[lang]}`)).join('')}</div>`).join(''), ' nav-components')
   const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}</div>${trades}${components}</div>`
 
   const design = entry('design', lang)
