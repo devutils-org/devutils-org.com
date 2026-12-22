@@ -9,6 +9,7 @@
 // page reads the same without them.
 
 import type { Lang } from '../i18n.ts'
+import { initDeck, type Deck } from './deck.ts'
 
 type Point = [number, number, number]
 interface Step { id: string; n: number; cards: string[]; read: string; hold: number; path: Point[] }
@@ -40,28 +41,38 @@ const words = (lang: Lang) => {
 export function initFigures(lang: Lang) {
   const slots = [...document.querySelectorAll<HTMLElement>('.hwf[data-file][data-base]')]
   if (!slots.length) return
+  const deck = initDeck((slot) => void files(slot, lang).catch(() => {}))
   const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); void load(e.target as HTMLElement, lang) }
+    for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); void load(e.target as HTMLElement, lang, deck) }
   }, { rootMargin: '800px 0px' })
   slots.forEach((s) => io.observe(s))
 }
 
-async function load(slot: HTMLElement, lang: Lang) {
-  const file = slot.dataset.file!
-  const BASE = slot.dataset.base!
+type MakeHooks = (svg: SVGSVGElement, stage: HTMLElement, P: unknown, steps: Step[]) => Hooks
+
+// a figure's drawing and its animations, fetched once
+const fetched = new Map<HTMLElement, Promise<[Figure, { default: MakeHooks }]>>()
+function files(slot: HTMLElement, lang: Lang) {
+  const url = slot.dataset.base! + slot.dataset.file!
+  const got = fetched.get(slot) ?? Promise.all([
+    fetch(`${url}.${lang}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Figure> }),
+    import(/* @vite-ignore */ `${url}.hooks.js`) as Promise<{ default: MakeHooks }>,
+  ])
+  fetched.set(slot, got)
+  return got
+}
+
+async function load(slot: HTMLElement, lang: Lang, deck: Deck | null) {
   try {
-    const [fig, mod] = await Promise.all([
-      fetch(`${BASE}${file}.${lang}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Figure> }),
-      import(/* @vite-ignore */ `${BASE}${file}.hooks.js`) as Promise<{ default: (svg: SVGSVGElement, stage: HTMLElement, P: unknown, steps: Step[]) => Hooks }>,
-    ])
-    mount(slot, fig, mod.default, lang)
+    const [fig, mod] = await files(slot, lang)
+    mount(slot, fig, mod.default, lang, deck)
   } catch (err) {
     slot.hidden = true
-    console.warn('hardware figure', file, err)
+    console.warn('hardware figure', slot.dataset.file, err)
   }
 }
 
-function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, stage: HTMLElement, P: unknown, steps: Step[]) => Hooks, lang: Lang) {
+function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, deck: Deck | null) {
   const w = words(lang)
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
   slot.innerHTML = `${F.css ? `<style>${F.css}</style>` : ''}<figure class="iso iso-figure hwf-figure"${slot.dataset.rest ? ` data-rest="${slot.dataset.rest}"` : ''}>
@@ -70,7 +81,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
       <div class="iso-stage" tabindex="0" role="slider" aria-label="${esc(w.stage(F.title))}" aria-valuemin="1" aria-valuemax="${F.steps.length}" aria-valuenow="1">${F.svg}</div>
     </div>
     <figcaption class="iso-legend">
-      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<button type="button" data-next aria-label="${w.next}">→</button><span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button><button type="button" data-full aria-pressed="false" title="F">${w.full}</button></div>
+      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button><button type="button" data-next aria-label="${w.next}">→</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button><button type="button" data-full aria-pressed="false" title="F">${w.full}</button></div>
       <span class="iso-caption">${esc(F.caption)} <small>${w.made}</small></span>
     </figcaption>
   </figure>`
@@ -87,6 +98,8 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   const zoomOut = slot.querySelector<HTMLButtonElement>('[data-zoom-out]')!
   const reset = slot.querySelector<HTMLButtonElement>('[data-zoom-reset]')!
   const fullBtn = slot.querySelector<HTMLButtonElement>('[data-full]')!
+  const prev = slot.querySelector<HTMLButtonElement>('[data-prev]')!
+  const next = slot.querySelector<HTMLButtonElement>('[data-next]')!
   const items = F.steps.map((s) => document.getElementById(`step-${s.id}`))
   const rail = slot.nextElementSibling instanceof HTMLOListElement ? slot.nextElementSibling : null
   const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -239,6 +252,8 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
     readout.textContent = `${w.step} ${s.n}${s.read ? ' · ' + s.read : ''}`
     chips.forEach((c, i) => c.toggleAttribute('aria-current', i === current))
     items.forEach((li, i) => li?.classList.toggle('hwf-current', i === current))
+    prev.setAttribute('aria-disabled', String(!current && !deck?.has(slot, -1)))
+    next.setAttribute('aria-disabled', String(current === STEPS.length - 1 && !deck?.has(slot, 1)))
     stage.setAttribute('aria-valuenow', String(current + 1))
     stage.setAttribute('aria-valuetext', `${w.step} ${s.n}`)
     layoutTags()
@@ -276,6 +291,9 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   function takeOver() { touring = false; clearTimeout(idle); idle = window.setTimeout(() => { touring = tours(); clock = 0; run() }, 15000) }
   const pick = (i: number, follow = true) => { takeOver(); show(Math.max(0, Math.min(STEPS.length - 1, i))); if (follow) toCard() }
 
+  // one step on or back; past the ends, the next or the previous section
+  const move = (way: -1 | 1) => { if (STEPS[current + way] || !deck || isFull()) pick(current + way); else deck.past(slot, way) }
+
   // the rail: bring the step's card to the middle; only the rail scrolls, never the page
   function toCard() {
     const li = items[current]
@@ -292,6 +310,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
   }
   if (rail) {
     let settle = 0
+    rail.classList.add('hwf-stack')
     rail.tabIndex = 0
     // nothing between the drawing and its card: the caption goes under the rail
     const caption = slot.querySelector<HTMLElement>('.iso-caption')!
@@ -302,7 +321,9 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
 
   new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; if (visible) run() }, { rootMargin: '120px 0px' }).observe(stage)
   stage.addEventListener('keydown', (e) => {
-    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? current + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? current - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? STEPS.length - 1 : null
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? STEPS.length - 1 : null
+    const way = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (way) { e.preventDefault(); move(way); return }
     if (e.key === 'n' || e.key === 'N') { allBtn.click(); return }
     if (e.key === 'f' || e.key === 'F') { toggleFull(); return }
     if (e.key === '+' || e.key === '=') { zoomAt(1.6); return }
@@ -313,9 +334,10 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: (svg: SVGSVGElement, sta
     e.preventDefault(); pick(to)
   })
   chips.forEach((c, i) => c.addEventListener('click', () => pick(i)))
-  slot.querySelector('[data-prev]')!.addEventListener('click', () => pick(current - 1))
-  slot.querySelector('[data-next]')!.addEventListener('click', () => pick(current + 1))
+  prev.addEventListener('click', () => move(-1))
+  next.addEventListener('click', () => move(1))
   // a click on a step of the text shows it in the figure (links keep working)
   items.forEach((li, i) => li?.addEventListener('click', (e) => { if (!(e.target as Element).closest('a, button, summary') && !String(getSelection())) pick(i) }))
   show(0)
+  deck?.join(slot, { count: STEPS.length, show: pick })
 }
