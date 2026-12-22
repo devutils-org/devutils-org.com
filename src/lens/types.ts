@@ -5,6 +5,7 @@
 // and src/lens/client.ts draw any lens the same way.
 
 import type { Lang } from '../i18n.ts'
+import type { Journey } from '../doc/types.ts'
 
 export type T = readonly [en: string, fr: string]
 
@@ -72,6 +73,8 @@ export interface LensData {
   nodes: LensNode[]
   specs: Spec[]
   guide: Guide
+  // a running story whose steps name nodes (src/doc/types.ts)
+  journey?: Journey
 }
 
 export interface Kind {
@@ -83,7 +86,7 @@ export interface Kind {
 }
 
 export interface LensConfig {
-  view: 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'embedded'
+  view: 'security' | 'systems' | 'sysdesign' | 'ux' | 'ai' | 'embedded' | 'infra'
   // localStorage key of the orientation answers
   storageKey: string
   // the node whose card the panel shows first
@@ -115,6 +118,8 @@ export interface LensWords {
   layersTitle: string
   layersIntro: string
   specsIntro: string
+  // the title of the journey, when the data has one
+  journeyTitle?: string
   madeIntro: string
   why: string
   how: string[]

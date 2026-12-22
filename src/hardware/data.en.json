@@ -10,7 +10,7 @@
     "A modern processor contains several cores, each able to run its own instruction stream, plus caches to avoid waiting on RAM, a memory controller that talks to the DRAM over the DDR bus, and PCI Express lanes that connect it directly to the GPU, NVMe SSDs, or the network card. The rest (USB, SATA, audio) often goes through the chipset.",
     "The pace is set by a clock running at a few gigahertz: a few billion cycles per second, with several instructions processed per cycle. But real-world speed depends mostly on keeping the cores fed with data: a RAM access costs hundreds of cycles, hence the whole cache hierarchy."
    ],
-   "inRequest": "On the client, it runs the browser, the system's TCP/IP stack, TLS encryption, HTML parsing, and JavaScript. On the server, it runs the web server, the application code, and the database, and encrypts the response.",
+   "focus": "On the client, it runs the browser, the system's TCP/IP stack, TLS encryption, HTML parsing, and JavaScript. On the server, it runs the web server, the application code, and the database, and encrypts the response.",
    "inside": [
     "Several cores (execution units, registers)",
     "Per-core L1/L2 caches and a shared L3",
@@ -74,7 +74,7 @@
     "To go fast, the core splits each instruction into stages (fetch, decode, execute, memory access, write back) and chains them like an assembly line: while one instruction executes, the next one is being decoded. Modern cores go further: they issue several instructions per cycle (superscalar), reorder them to avoid waiting (out-of-order execution), and guess the outcome of branches (branch prediction).",
     "When a prediction is wrong, the speculative work is thrown away and the pipeline restarts: a penalty of several cycles. This speculation is also behind the Spectre and Meltdown vulnerabilities (2018), which exploit traces left in the caches by speculatively executed instructions. Many cores also run two threads at once (SMT, “Hyper-Threading” at Intel) to keep their units busier."
    ],
-   "inRequest": "Every step of the request (the system call that sends a packet, the AES and SHA computations for TLS, JavaScript execution, the SQL query on the server) becomes an instruction stream that a core runs through its pipeline.",
+   "focus": "Every step of the request (the system call that sends a packet, the AES and SHA computations for TLS, JavaScript execution, the SQL query on the server) becomes an instruction stream that a core runs through its pipeline.",
    "inside": [
     "General-purpose and vector registers (SIMD: SSE/AVX, NEON, SVE)",
     "Instruction fetch and decode stage",
@@ -136,7 +136,7 @@
     "They are organized in levels: a tiny, nearly instantaneous L1 private to each core (often split into instructions and data); a larger L2; and an even larger L3 shared between cores. Data moves in fixed-size blocks called cache lines, usually 64 bytes: reading one byte brings in its whole line, which is why traversing memory contiguously pays off.",
     "Since several cores each hold their own copies, a coherence protocol (MESI-style) ensures they never see conflicting values. This is what makes “false sharing” expensive: two cores writing different variables that sit on the same line keep bouncing it back and forth."
    ],
-   "inRequest": "The web server's hot code, TLS session keys, and network stack structures largely fit in the caches; a server that responds fast is often one whose useful data stays in cache instead of going out to RAM.",
+   "focus": "The web server's hot code, TLS session keys, and network stack structures largely fit in the caches; a server that responds fast is often one whose useful data stays in cache instead of going out to RAM.",
    "inside": [
     "Cache lines (≈ 64 bytes) with their address tag",
     "Set-associative organization (sets, ways)",
@@ -199,7 +199,7 @@
     "Walking these tables (4 levels on classic x86-64) on every access would be ruinous. The TLB (translation lookaside buffer) remembers recent translations; a TLB hit makes translation nearly free, a miss triggers a page table walk in memory. Huge pages (2 MiB, 1 GiB) reduce TLB pressure for databases and virtual machines.",
     "If the page is not present, the MMU raises a page fault and the kernel takes over: it can load the page from disk, allocate memory on demand, or kill the faulting process (the famous “segmentation fault”). A cousin, the IOMMU, does the same for devices that access RAM through DMA."
    ],
-   "inRequest": "Every memory read or write by the browser, by each of its isolated tabs, and by the web server goes through MMU translation; it is what prevents a malicious tab or a compromised process from reading the memory of others.",
+   "focus": "Every memory read or write by the browser, by each of its isolated tabs, and by the web server goes through MMU translation; it is what prevents a malicious tab or a compromised process from reading the memory of others.",
    "inside": [
     "Register pointing to the current page table (CR3 on x86, TTBR on ARM)",
     "Page table walker",
@@ -260,7 +260,7 @@
     "A discrete GPU is a card plugged into a PCI Express x16 slot, with its own fast memory (GDDR, or HBM on datacenter models) and its own power supply. An integrated GPU shares the processor's die and RAM, as in Apple SoCs or Intel and AMD laptop processors. The CPU sends it commands and data over PCIe; the GPU computes, then sends images to the display (HDMI, DisplayPort) or results back to the CPU.",
     "Since CUDA (NVIDIA, 2007) and OpenCL, GPUs have been used for general-purpose computing. Training and inference of large AI models now rely heavily on datacenter GPUs with dedicated matrix-multiply units (Tensor Cores at NVIDIA)."
    ],
-   "inRequest": "On the client, modern browsers offload page compositing, part of the rendering, smooth scrolling, and video decoding to the GPU. On the server, a typical website does not use it; it only comes into play if the page calls an AI or image processing service.",
+   "focus": "On the client, modern browsers offload page compositing, part of the rendering, smooth scrolling, and video decoding to the GPU. On the server, a typical website does not use it; it only comes into play if the page calls an AI or image processing service.",
    "inside": [
     "Dozens of multiprocessors (SMs at NVIDIA, CUs at AMD), each with many compute units",
     "Specialized units: texture, rasterization, ray tracing, matrix",
@@ -324,7 +324,7 @@
     "Many use a systolic array: a grid of small multiply-accumulate units where data flows from neighbor to neighbor, avoiding a memory read for every operation. This is the architecture of Google's TPUs, used in its datacenters since 2015.",
     "They come at two scales: integrated into phone SoCs and recent PC processors to run speech recognition, video call background blur, or computational photography locally; and as datacenter chips linked in clusters to train and serve large models."
    ],
-   "inRequest": "For an ordinary web page, no role. It comes into play if the page triggers AI: on the server for a recommendation, a translation, or a chatbot running on a TPU or accelerator; on the client for local processing (camera, voice).",
+   "focus": "For an ordinary web page, no role. It comes into play if the page triggers AI: on the server for a recommendation, a translation, or a chatbot running on a TPU or accelerator; on the client for local processing (camera, voice).",
    "inside": [
     "Grid of multiply-accumulate units (systolic array or equivalent)",
     "Local SRAM for weights and activations",
@@ -382,7 +382,7 @@
     "This gives true hardware parallelism and very predictable latency, without the cost and lead time of manufacturing a custom chip (ASIC). In exchange, for the same function, an FPGA is slower and more power-hungry than an ASIC, and harder to program than a CPU.",
     "The configuration is volatile: at every power-up, the FPGA reloads its bitstream from a small SPI flash memory. FPGAs are found in chip prototyping, networking and telecom equipment, signal processing, low-latency finance, and some datacenter smart network cards."
    ],
-   "inRequest": "On the path of an ordinary request, usually no visible role. It may however be present in some network equipment, cellular base stations, or datacenter SmartNICs (Microsoft deployed them at scale in Azure and Bing) that process packets in transit.",
+   "focus": "On the path of an ordinary request, usually no visible role. It may however be present in some network equipment, cellular base stations, or datacenter SmartNICs (Microsoft deployed them at scale in Azure and Bing) that process packets in transit.",
    "inside": [
     "Logic blocks: LUTs and flip-flops",
     "Programmable interconnect network",
@@ -441,7 +441,7 @@
     "It is the architecture of every smartphone, tablet, watch, and home router, and now of many computers (Apple silicon, Snapdragon PCs). The RAM is often soldered right next to or stacked on the SoC and shared between CPU, GPU, and NPU (unified memory), which avoids copies between separate memories.",
     "An SoC typically combines CPU cores of different sizes (performance and efficiency), a GPU, an NPU, an image signal processor for the camera, video codecs, a storage controller (UFS, NVMe), a secure enclave, and in phones the cellular modem, sometimes on a neighboring chip."
    ],
-   "inRequest": "On a phone, almost the entire client side of the request happens in the SoC: the CPU runs the browser and TLS, the modem or Wi-Fi chip transmits the packets, and the GPU displays the page. On the network side, the home router and other routers are also built around SoCs.",
+   "focus": "On a phone, almost the entire client side of the request happens in the SoC: the CPU runs the browser and TLS, the modem or Wi-Fi chip transmits the packets, and the GPU displays the page. On the network side, the home router and other routers are also built around SoCs.",
    "inside": [
     "CPU cores (often ARM, heterogeneous)",
     "Integrated GPU",
@@ -502,7 +502,7 @@
     "In DRAM, each bit is stored as an electrical charge in a tiny capacitor, paired with a transistor (a “1T1C” cell). The capacitor leaks: each row must be constantly read and rewritten (refreshed), hence the D for “dynamic”. Cells are organized in banks, rows, and columns; reading data means opening an entire row and then selecting a column in it.",
     "Memory modules (DIMMs on desktops and servers, SO-DIMMs on laptops) connect to the processor's memory controller through a dedicated parallel bus, the DDR bus. On phones and many laptops, the memory (LPDDR) is soldered to the board or stacked on the SoC itself."
    ],
-   "inRequest": "Everywhere: on the client, the browser keeps the DOM, JavaScript, and decoded images in it; on the server, the application code, connections, query cache, and database pages live in RAM. A server that runs short of RAM starts using the disk and becomes very slow.",
+   "focus": "Everywhere: on the client, the browser keeps the DOM, JavaScript, and decoded images in it; on the server, the application code, connections, query cache, and database pages live in RAM. A server that runs short of RAM starts using the disk and becomes very slow.",
    "inside": [
     "DRAM chips organized in banks, rows, and columns",
     "1T1C cells (one transistor + one capacitor per bit)",
@@ -567,7 +567,7 @@
     "It also acts as a scheduler: it groups and reorders requests to take advantage of an already open row, spreads traffic across channels, and interleaves refreshes. On servers, it computes and checks the ECC codes that correct single-bit errors.",
     "Long located in the chipset (the “northbridge”), it has been integrated into the processor since the AMD Athlon 64 (2003) and Intel's Nehalem-generation Core (2008), which significantly reduced latency. In a phone SoC or an Apple M chip, it is shared between CPU, GPU, and NPU (“unified” memory)."
    ],
-   "inRequest": "Every CPU cache miss while processing the request (HTTP parsing, code execution, access to database structures) goes through it. The bytes received by the network card pass through it too, since the NIC writes packets to RAM via DMA.",
+   "focus": "Every CPU cache miss while processing the request (HTTP parsing, code execution, access to database structures) goes through it. The bytes received by the network card pass through it too, since the NIC writes packets to RAM via DMA.",
    "inside": [
     "Address translation logic (channel, rank, bank, row, column)",
     "Request queues and scheduler",
@@ -625,7 +625,7 @@
     "Because it is made with the same process as logic, it is built directly on the processor die: registers, L1/L2/L3 caches, network card and SSD buffers, internal memories of GPUs and NPUs. This is why caches stay small: every MB of SRAM costs significant silicon area.",
     "In a microcontroller, SRAM is often the only RAM available: a few KB to a few hundred KB, holding the program's stack, variables, and buffers."
    ],
-   "inRequest": "It is used by every instruction executed: the web server's hot code, the kernel's TCP stack, and the most-used data stay in SRAM caches. Network cards and switches also use SRAM for their packet queues.",
+   "focus": "It is used by every instruction executed: the web server's hot code, the kernel's TCP stack, and the most-used data stay in SRAM caches. Network cards and switches also use SRAM for their packet queues.",
    "inside": [
     "6T cell: two cross-coupled inverters + two access transistors",
     "Word lines and bit lines",
@@ -684,7 +684,7 @@
     "Instead of running fast on a narrow bus like DDR or GDDR, HBM uses an extremely wide bus (1024 bits per stack) at a more moderate frequency. The result: very high bandwidth with lower energy per bit transferred.",
     "It is expensive and complex to assemble (advanced packaging such as TSMC's CoWoS), so it is reserved for accelerators where memory bandwidth is the main bottleneck: training and inference of large AI models, scientific computing."
    ],
-   "inRequest": "No role for a typical web page. It only comes into play if the server calls an AI model (chatbot, recommendation, translation) running on datacenter GPUs: the model weights are then read from HBM for every generated token.",
+   "focus": "No role for a typical web page. It only comes into play if the server calls an AI model (chatbot, recommendation, translation) running on datacenter GPUs: the model weights are then read from HBM for every generated token.",
    "inside": [
     "Stack of 4 to 12 (or even 16) DRAM dies",
     "Base die that handles the interface",
@@ -746,7 +746,7 @@
     "A cell can store 1 bit (SLC), 2 (MLC), 3 (TLC), or 4 (QLC) by distinguishing more and more charge levels: denser and cheaper, but slower and less durable. Since the mid-2010s, cells have been stacked vertically in hundreds of layers (3D NAND).",
     "Flash has strong constraints: reads and writes happen in pages (a few KB), but erasing can only be done in whole blocks (several MB), and each erase wears the cell a little. So a controller is always needed to spread wear, correct errors, and hide these constraints from the system."
    ],
-   "inRequest": "On the server, the database, static files, and logs are stored on NAND (via an SSD). On the client, the browser cache and the phone or PC operating system also reside on it.",
+   "focus": "On the server, the database, static files, and logs are stored on NAND (via an SSD). On the client, the browser cache and the phone or PC operating system also reside on it.",
    "inside": [
     "Floating gate or charge trap cells",
     "Strings of cells in series (“NAND” structure)",
@@ -808,7 +808,7 @@
     "NVMe is the protocol designed for flash: the SSD connects directly to PCIe lanes (often 4 lanes, in the M.2 form factor), and the system places its commands in many parallel queues in memory. The SSD reads these queues and transfers data to RAM via DMA, without going through the processor. Older SSDs used the SATA interface and the AHCI protocol, designed for hard drives and limited to ≈ 550 MB/s.",
     "The SSD exploits parallelism: it reads and writes across several chips and planes at once, which yields throughput of several GB/s and hundreds of thousands of operations per second."
    ],
-   "inRequest": "On the server, it serves reads for the database and for files not in the memory cache, and receives journal writes (logs, WAL). Thanks to the system's page cache, many requests never touch it at all; on the client, it stores the browser cache.",
+   "focus": "On the server, it serves reads for the database and for files not in the memory cache, and receives journal writes (logs, WAL). Thanks to the system's page cache, many requests never touch it at all; on the client, it stores the browser cache.",
    "inside": [
     "NAND flash chips (often TLC or QLC)",
     "Controller with ARM cores and firmware (FTL)",
@@ -871,7 +871,7 @@
     "To read data, the arm must move (seek time) and then wait for the right sector to pass under the head (rotational latency): a few milliseconds, an eternity for a processor. On the other hand, once the head is in position, sequential reads are reasonably fast.",
     "The hard drive is still king of cost per TB: datacenters use it heavily for object storage, backups, and cold data. It connects over SATA on PCs and SAS on servers."
    ],
-   "inRequest": "Rarely on the path of a modern web page: active databases run on SSDs. It comes into play when downloading an old file from object storage, or for archiving logs and backups.",
+   "focus": "Rarely on the path of a modern web page: active databases run on SSDs. It comes into play when downloading an old file from object storage, or for archiving logs and backups.",
    "inside": [
     "Aluminum or glass platters coated with magnetic material",
     "Spindle motor that spins the platters",
@@ -936,7 +936,7 @@
     "UFS replaced it in smartphones: a fast, full-duplex serial link (MIPI M-PHY and UniPro layers) and a command queue like an SSD's. SD and microSD cards follow the same idea in removable form: flash, a controller, and an interface standardized by the SD Association.",
     "All these formats have an internal controller that handles wear and errors, but it is more modest than an SSD's: weak random performance and limited endurance, especially for cheap SD cards."
    ],
-   "inRequest": "On a smartphone, UFS holds the operating system, the browser, and its cache: previously visited resources are read back from it. On a Raspberry Pi hosting a small website, the microSD card serves as the system disk and is often the bottleneck.",
+   "focus": "On a smartphone, UFS holds the operating system, the browser, and its cache: previously visited resources are read back from it. On a Raspberry Pi hosting a small website, the microSD card serves as the system disk and is often the bottleneck.",
    "inside": [
     "NAND flash chips",
     "Controller with firmware (wear leveling, error correction)",
@@ -997,7 +997,7 @@
     "NOR flash can read any byte directly, which allows code to run in place (XIP, execute in place). It is less dense and more expensive than NAND but very reliable, which is why it is used for small, critical code.",
     "It is everywhere: on network cards, SSDs, server BMCs, embedded controllers, home internet routers, and microcontrollers like the ESP32, which stores its entire program in it. Modifying its contents is a sensitive security issue, hence verified boot mechanisms."
    ],
-   "inRequest": "It plays no role during the request itself: it is used when machines (client, routers, servers) boot. But everything else depends on what it loaded, and the firmware it holds for network cards and home routers determines how they behave.",
+   "focus": "It plays no role during the request itself: it is used when machines (client, routers, servers) boot. But everything else depends on what it loaded, and the firmware it holds for network cards and home routers determines how they behave.",
    "inside": [
     "NOR flash cells (fast random reads, sector-based erase)",
     "SPI interface (clock, chip select, data; often in Quad SPI mode)",
@@ -1058,7 +1058,7 @@
     "At high frequencies, a trace behaves like a transmission line rather than a simple wire. DDR and PCIe traces therefore have controlled impedance, lengths matched to within a tenth of a millimeter, and differential pairs; otherwise signals arrive distorted or skewed. This is one reason a motherboard often has 6 to more than 10 layers.",
     "It also hosts several inconspicuous but essential chips: the chipset, the voltage regulators (VRM) that power the CPU, the flash chip holding the UEFI firmware, the crystal and clock generators, the RTC battery, and often a network controller and an audio codec. On a smartphone or a Raspberry Pi, most of these functions are integrated into the SoC, but there is always a board connecting it to memory, power and connectors."
    ],
-   "inRequest": "Every byte of a web request travels across its traces: from the network card to the chipset or CPU over PCIe, from the memory controller to RAM over the DDR bus. It is the physical medium for every exchange, on both the client and the server.",
+   "focus": "Every byte of a web request travels across its traces: from the network card to the chipset or CPU over PCIe, from the memory controller to RAM over the DDR bus. It is the physical medium for every exchange, on both the client and the server.",
    "inside": [
     "CPU socket (LGA on Intel, AM5 on AMD) or soldered CPU",
     "DIMM slots and DDR bus traces",
@@ -1117,7 +1117,7 @@
     "The chipset acts as a hub. It connects to the CPU through a single fast link (DMI on Intel, a PCIe x4 link on AMD) and shares that bandwidth among many devices: USB and SATA ports, extra PCIe lanes for a second SSD or a network card, the audio codec, and the SPI or eSPI bus to the firmware flash and the EC. It is like a power strip: convenient, but everything plugged into it shares the same supply cable.",
     "On Intel, it also hosts the management engine (Intel ME / CSME), a small autonomous processor that runs as soon as the board has power. On SoCs (smartphones, Apple M, Raspberry Pi), there is no separate chipset: its functions are integrated into the main chip."
    ],
-   "inRequest": "If the network card or SSD sits behind the chipset rather than connecting directly to the CPU, every packet and every read goes through it before traveling up the DMI or PCIe link. On most consumer boards, this is the case for the onboard Ethernet chip.",
+   "focus": "If the network card or SSD sits behind the chipset rather than connecting directly to the CPU, every packet and every read goes through it before traveling up the DMI or PCIe link. On most consumer boards, this is the case for the onboard Ethernet chip.",
    "inside": [
     "USB (xHCI) and SATA (AHCI) controllers",
     "PCIe switch providing extra lanes",
@@ -1174,7 +1174,7 @@
     "PCIe works like a small packet-switched network. Transactions (memory reads or writes, messages, MSI interrupts) are encapsulated in TLPs, with error checking (CRC) and retransmission at the data link layer. There is a root complex (in the CPU), optional switches (in the chipset or on a card) and endpoints. From the software side, each device exposes memory-mapped registers (BARs) that the driver reads and writes.",
     "Each generation roughly doubles the per-lane throughput. The protocol remains backward compatible: a PCIe 3.0 card works in a 5.0 slot, at the lower of the two speeds. NVMe, CXL and Thunderbolt all reuse the PCIe physical layer or protocol."
    ],
-   "inRequest": "Packets received by the network card travel up to RAM over PCIe (via DMA), and on the server, files read from an NVMe SSD also go over PCIe. It is the internal highway for almost all fast I/O.",
+   "focus": "Packets received by the network card travel up to RAM over PCIe (via DMA), and on the server, files read from an NVMe SSD also go over PCIe. It is the internal highway for almost all fast I/O.",
    "inside": [
     "Lanes: transmit and receive differential pairs",
     "Physical layer (128b/130b encoding, then PAM4 and FLIT in 6.0)",
@@ -1236,7 +1236,7 @@
     "On PCIe, the device itself issues memory write or read TLPs: this is called bus mastering. Network cards use circular ring buffers of descriptors; NVMe SSDs use submission and completion queues. On microcontrollers, a built-in DMA controller moves data between UART, SPI, ADC and SRAM while the core sleeps or computes.",
     "The downside: a device that can write anywhere in memory is dangerous. The IOMMU (Intel VT-d, AMD-Vi, SMMU on ARM) translates and filters the addresses each device uses, just as the MMU does for processes. It protects against DMA attacks over Thunderbolt or PCIe and is used to assign a device to a virtual machine."
    ],
-   "inRequest": "When the page arrives, the network card writes each packet directly into a RAM buffer via DMA, then raises an interrupt. On the server, the file read from the SSD and the response sent by the network card follow the same path, without the CPU copying byte by byte.",
+   "focus": "When the page arrives, the network card writes each packet directly into a RAM buffer via DMA, then raises an interrupt. On the server, the file read from the SSD and the response sent by the network card follow the same path, without the CPU copying byte by byte.",
    "inside": [
     "Descriptors: address, length, flags",
     "Rings or submission and completion queues",
@@ -1294,7 +1294,7 @@
     "On PCs, the 1980s 8259 PIC gave way to the APIC: a local APIC in each core and one or more I/O APICs. Today, PCIe devices mostly signal interrupts with MSI and MSI-X: they simply write a message to a special address, with no dedicated wire. A network card can thus have one interrupt per queue, each sent to a different core. On ARM, the GIC (Generic Interrupt Controller) fills this role; on Cortex-M microcontrollers, it is the NVIC.",
     "An interrupt has a cost: a context switch, disturbed caches and pipeline. At very high throughput, kernels batch events (interrupt coalescing) or temporarily switch to polling; this is the principle behind NAPI on Linux. The local timer that triggers the system scheduler is itself an interrupt."
    ],
-   "inRequest": "When a response packet arrives, the network card raises an MSI-X interrupt; the kernel then processes the received packets and wakes up the browser. A keystroke while typing the URL follows the same path.",
+   "focus": "When a response packet arrives, the network card raises an MSI-X interrupt; the kernel then processes the received packets and wakes up the browser. A keystroke while typing the URL follows the same path.",
    "inside": [
     "Local APIC per core (with its timer) and I/O APIC",
     "Interrupt vectors and handler table (IDT on x86)",
@@ -1351,7 +1351,7 @@
     "These reference frequencies are then multiplied by PLLs (phase-locked loops) to reach several GHz in the CPU, or to produce the 100 MHz PCIe clock, the DDR clock, and the USB and Ethernet clocks. A second crystal, at 32,768 Hz (2^15, easy to divide down to 1 Hz), drives the real-time clock (RTC), which keeps running on battery when the machine is off.",
     "No crystal is perfect: it drifts by a few tens of ppm depending on temperature, on the order of one to a few seconds per day. This is why systems resynchronize with NTP or PTP. A machine with the wrong time cannot validate TLS certificates correctly."
    ],
-   "inRequest": "Every chip involved clocks its work on these signals. The system time, derived from the RTC and then corrected by NTP, is also used to check that the site's HTTPS certificate has not expired.",
+   "focus": "Every chip involved clocks its work on these signals. The system time, derived from the RTC and then corrected by NTP, is also used to check that the site's HTTPS certificate has not expired.",
    "inside": [
     "Quartz crystal and oscillator circuit",
     "PLLs and frequency dividers",
@@ -1413,7 +1413,7 @@
     "The connector (USB-A, Micro-B, USB-C) is distinct from the protocol (USB 2.0, 3.x, USB4). USB-C is reversible and can carry USB, DisplayPort, Thunderbolt and power via USB Power Delivery. USB4 is based on Thunderbolt 3 and can tunnel PCIe and DisplayPort.",
     "The USB controller is itself a PCIe device, integrated into the chipset or SoC, that writes to RAM via DMA. In embedded systems, many microcontrollers have a built-in USB controller, and USB also serves as a virtual serial port for programming dev boards."
    ],
-   "inRequest": "If the keyboard and mouse are USB, typing the URL and clicking go through it: the host polls them at regular intervals and the controller notifies the CPU. A 4G dongle or a USB Ethernet adapter can even carry the entire request.",
+   "focus": "If the keyboard and mouse are USB, typing the URL and clicking go through it: the host polls them at regular intervals and the controller notifies the CPU. A 4G dongle or a USB Ethernet adapter can even carry the entire request.",
    "inside": [
     "Host controller (xHCI), connected over PCIe",
     "Hubs: splitters, built-in or external",
@@ -1471,7 +1471,7 @@
     "AHCI and SATA were designed in the hard drive era: a single queue of at most 32 commands (NCQ), which let the drive reorder accesses to minimize head movement. That was plenty for a mechanical drive, but it becomes a bottleneck for flash: a SATA SSD tops out around 550 MB/s. This is why modern SSDs use NVMe over PCIe.",
     "SATA remains very common for high-capacity hard drives, in NAS devices and in storage servers with a low cost per TB. In servers, SAS, its more robust cousin, also accepts SATA drives. The M.2 form factor can hold either a SATA or an NVMe SSD: the connector alone does not tell them apart."
    ],
-   "inRequest": "On the client, usually nothing: recent machines boot from an NVMe SSD. On the server, if the requested content is not cached and lives on hard drives or SATA SSDs (NAS, object storage), the read goes over this link.",
+   "focus": "On the client, usually nothing: recent machines boot from an NVMe SSD. On the server, if the requested content is not cached and lives on hard drives or SATA SSDs (NAS, object storage), the read goes over this link.",
    "inside": [
     "AHCI controller, in the chipset or on a PCIe card",
     "7-pin data cable: 2 differential pairs and grounds",
@@ -1526,7 +1526,7 @@
     "Its core is the MAC controller: it assembles Ethernet frames, computes the checksum (CRC) and decides when to transmit. It does not talk to the cable directly: it goes through a PHY, which converts bits into electrical or optical signals. On the system side, the driver sets up descriptor rings in RAM; the card reads and writes packets there itself via DMA, then notifies the processor with an interrupt (MSI-X).",
     "Modern cards offload repetitive tasks from the processor: checksum calculation, segmentation of large TCP sends (TSO), distribution of received packets across multiple cores (RSS), multiple queues. On Linux, the NAPI mechanism alternates between interrupts and active polling to sustain high throughput without flooding the CPU with interrupts."
    ],
-   "inRequest": "When you open a page over a wired connection, it pushes your HTTP request (split into TCP/IP packets) to the home router and receives the response; on the server side, another network card receives the request and places it in memory via DMA before the CPU even handles it.",
+   "focus": "When you open a page over a wired connection, it pushes your HTTP request (split into TCP/IP packets) to the home router and receives the response; on the server side, another network card receives the request and places it in memory via DMA before the CPU even handles it.",
    "inside": [
     "MAC controller (frames, CRC, MAC address)",
     "Integrated or external PHY, or SFP cage for fiber",
@@ -1591,7 +1591,7 @@
     "In 1000BASE-T (Gigabit over copper), it uses all four pairs of the cable simultaneously in both directions, with five-level coding (PAM-5) and echo and crosstalk cancellation through digital signal processing. It also runs autonegotiation with the device at the other end to choose speed and duplex mode.",
     "Between the PHY and the jack are isolation transformers (the “magnetics”), often built into the RJ45 connector: they electrically isolate the two machines. The system configures and queries the PHY over a small management bus (MDIO), for example to find out whether the link is up."
    ],
-   "inRequest": "Every bit of your request passes through a PHY at each wired hop (PC, switch, home router): it turns the bit into voltage on the cable, and the blinking port LED reflects its activity.",
+   "focus": "Every bit of your request passes through a PHY at each wired hop (PC, switch, home router): it turns the bit into voltage on the cable, and the blinking port LED reflects its activity.",
    "inside": [
     "MAC-side interface (MII, RGMII, SGMII)",
     "Line encoder/decoder (PAM-5, PAM-16…)",
@@ -1650,7 +1650,7 @@
     "Unlike a cable, the air is shared: all devices on the same channel take turns, each listens before talking, and every frame is acknowledged. Recent standards (Wi-Fi 6/802.11ax, Wi-Fi 7/802.11be) add OFDMA, which splits a channel among several clients, and MU-MIMO, which serves several clients with multiple antennas.",
     "These chips run their own firmware, loaded by the driver at startup. They also handle WPA2/WPA3 encryption and fine-grained power saving to conserve battery."
    ],
-   "inRequest": "On a laptop or phone using Wi-Fi, it transmits your request by radio to the access point (often built into the home router); it is often the slowest and most variable link in the path.",
+   "focus": "On a laptop or phone using Wi-Fi, it transmits your request by radio to the access point (often built into the home router); it is often the slowest and most variable link in the path.",
    "inside": [
     "Radio front end: amplifiers, filters, antenna switches",
     "RF transceiver and frequency synthesizer",
@@ -1716,7 +1716,7 @@
     "Categories (Cat5e, Cat6, Cat6A, Cat8) define the bandwidth the cable supports and thus the maximum data rate over a given length. The signal weakens and distorts with distance, which is why most copper Ethernet standards stop at 100 m.",
     "The same cable can also carry power: Power over Ethernet (PoE) powers Wi-Fi access points, IP cameras or phones without a separate power outlet."
    ],
-   "inRequest": "It is the physical medium between your PC and the home router or switch, and in a data center between servers and the top-of-rack switch for short links; your request travels through it as voltages.",
+   "focus": "It is the physical medium between your PC and the home router or switch, and in a data center between servers and the top-of-rack switch for short links; your request travels through it as voltages.",
    "inside": [
     "4 twisted pairs of copper wire",
     "Insulation on each wire and outer jacket",
@@ -1774,7 +1774,7 @@
     "At each end, a pluggable transceiver (SFP, SFP+, QSFP…) contains a laser that transmits and a photodiode that receives. It plugs into a cage on a switch, router or network card and talks to the chip over high-speed serial lanes. Several wavelengths can also share one fiber (WDM multiplexing) to multiply capacity.",
     "Fiber is immune to electromagnetic interference and has very low attenuation; it forms the backbone of the internet, submarine cables and, increasingly, home connections (FTTH)."
    ],
-   "inRequest": "As soon as your request leaves your home (if you have FTTH) and all along the carrier's network, the exchange points and up to the data center, it travels almost entirely as light in fiber.",
+   "focus": "As soon as your request leaves your home (if you have FTTH) and all along the carrier's network, the exchange points and up to the data center, it travels almost entirely as light in fiber.",
    "inside": [
     "Silica glass core and cladding, protective coating",
     "Connectors (LC, SC, MPO)",
@@ -1837,7 +1837,7 @@
     "The work is done in a specialized chip (ASIC) that can process all ports at full speed in parallel, with memory buffers to absorb bursts. A small auxiliary processor handles configuration, VLANs and control protocols such as Spanning Tree, which prevents loops.",
     "In a data center, there is a switch at the top of each rack (top-of-rack) connected over fiber to aggregation switches; many of these switches also perform IP routing (layer 3) directly in the ASIC."
    ],
-   "inRequest": "Your request crosses at least one switch at home (often built into the home router), then several in the data center, from the edge switch to the switch in the rack where the server sits.",
+   "focus": "Your request crosses at least one switch at home (often built into the home router), then several in the data center, from the edge switch to the switch in the rack where the server sits.",
    "inside": [
     "Switching ASIC (full-rate forwarding)",
     "MAC address table (often in CAM)",
@@ -1901,7 +1901,7 @@
     "A router has two planes. The control plane, on a general-purpose processor, talks to neighboring routers (OSPF within a carrier, BGP between carriers) to build the table. The data plane, on ASICs or specialized network processors, applies that table to every packet at very high throughput.",
     "At home, the home router acts as a router, but a very simple one: it sends everything to the carrier and translates your private addresses into one public address (NAT). Internet core routers, by contrast, know about one million IPv4 prefixes."
    ],
-   "inRequest": "Between your home router and the server, your request typically passes through ten to twenty routers (visible with traceroute): the home router's, your carrier's, those at exchange points and those in the data center.",
+   "focus": "Between your home router and the server, your request typically passes through ten to twenty routers (visible with traceroute): the home router's, your carrier's, those at exchange points and those in the data center.",
    "inside": [
     "Control processor (control plane, network OS)",
     "ASICs or network processors (data plane)",
@@ -1959,7 +1959,7 @@
     "At home, it is built into the ISP router. In businesses, many access points are mounted on ceilings, powered over PoE through the network cable, and managed by a central controller that handles channels, transmit power, and roaming from one access point to another as users move. Home \"mesh\" systems apply the same idea with several cooperating units.",
     "The access point determines how efficient the whole wireless network is: channel selection to avoid neighbors, channel width, and number of MIMO streams."
    ],
-   "inRequest": "On Wi-Fi, it is the first piece of equipment your request touches: it receives it over the air and forwards it over Ethernet to the router, then sends the response back over the air.",
+   "focus": "On Wi-Fi, it is the first piece of equipment your request touches: it receives it over the air and forwards it over Ethernet to the router, then sends the response back over the air.",
    "inside": [
     "Wi-Fi radios (2.4 / 5 / 6 GHz) and antennas",
     "Network SoC (processor, packet accelerators)",
@@ -2015,7 +2015,7 @@
     "For FTTH fiber, the most common technology is PON: a single fiber from the provider is split by passive splitters among several subscribers, and the ONT keeps only what is addressed to it. The ONT can be a separate box or an SFP module plugged into the router.",
     "All these functions run on a network SoC, usually running Linux, with hardware accelerators for routing and NAT, RAM, and flash memory for firmware that the provider updates remotely."
    ],
-   "inRequest": "It is the boundary between your home and the internet: your request is translated to a public address there (NAT), then sent over the provider's line; the router often also resolves DNS for you.",
+   "focus": "It is the boundary between your home and the internet: your request is translated to a public address there (NAT), then sent over the provider's line; the router often also resolves DNS for you.",
    "inside": [
     "xDSL / cable modem or fiber ONT (PON)",
     "Network SoC with routing and NAT acceleration",
@@ -2080,7 +2080,7 @@
     "In a smartphone, the modem is either integrated into the SoC or a separate chip connected by dedicated links (often derived from PCIe). In a laptop or 4G router, it is usually an M.2 module over PCIe or USB. For IoT, there are low-power variants (LTE-M, NB-IoT) that trade throughput for years of battery life.",
     "The modem runs its own real-time operating system, independent of the phone's OS, and it is one of the biggest power consumers when the signal is weak, because it has to transmit at higher power."
    ],
-   "inRequest": "On 4G or 5G, your request leaves the modem by radio to a cell tower, then crosses the mobile carrier's core network before reaching the internet; it adds most of the first-mile latency.",
+   "focus": "On 4G or 5G, your request leaves the modem by radio to a cell tower, then crosses the mobile carrier's core network before reaching the internet; it adds most of the first-mile latency.",
    "inside": [
     "Baseband processor (DSP and dedicated cores)",
     "RF transceiver",
@@ -2141,7 +2141,7 @@
     "The DPU (data processing unit) takes the idea further: it is a complete small computer on the card, with its own cores, memory, and OS, connected to the server over PCIe. It can present virtual network cards and NVMe drives to the server while implementing them itself over the network.",
     "Clouds also use them for isolation: the provider's infrastructure (networking, storage, security) runs on the card, separate from the server rented to the customer. The AWS Nitro system is the best-known example of this approach."
    ],
-   "inRequest": "If the site is hosted in a major cloud, your request often lands first on a SmartNIC or DPU, which strips the virtual network encapsulation, applies firewall rules, and delivers it to the right virtual machine.",
+   "focus": "If the site is hosted in a major cloud, your request often lands first on a SmartNIC or DPU, which strips the virtual network encapsulation, applies firewall rules, and delivers it to the right virtual machine.",
    "inside": [
     "High-speed network ports (25 to 400 Gb/s)",
     "Programmable ARM cores or FPGA",
@@ -2202,7 +2202,7 @@
     "In a desktop PC, it follows the ATX form factor: a large 24-pin connector for the motherboard, 8-pin connectors for the processor (EPS) and the graphics card, and SATA cables for drives. The trend (ATX12VO, server power supplies) is to supply only 12 V and let the motherboard generate the rest.",
     "A server often has two redundant, hot-swappable power supplies: if one fails, the other takes over without interruption. On a laptop or phone, this role is filled by the external charger (often USB-C Power Delivery) together with internal battery management."
    ],
-   "inRequest": "On both the server and the client, no instruction runs without it: every watt the CPU, RAM, SSD, and network card draw during the request has passed through the power supply. A power cut or unstable voltage, and the machine reboots or crashes.",
+   "focus": "On both the server and the client, no instruction runs without it: every watt the CPU, RAM, SSD, and network card draw during the request has passed through the power supply. A power cut or unstable voltage, and the machine reboots or crashes.",
    "inside": [
     "Input filter (EMI) and rectifier",
     "Power factor correction (active PFC)",
@@ -2265,7 +2265,7 @@
     "To spread heat and load, the VRM is multiphase: several identical converters work out of phase, each supplying part of the current. That is why you see a row of chokes and transistors around the CPU socket, often under a small heatsink.",
     "The CPU controls its own VRM: over a dedicated digital bus (SVID on Intel, SVI2/SVI3 on AMD), it continuously requests a voltage suited to its current frequency. The VRM must react within microseconds when load spikes, otherwise the voltage drops and the processor crashes. The same principle applies to the graphics card and memory."
    ],
-   "inRequest": "When the server receives the request and its cores go from idle to busy, the VRM must instantly supply dozens of extra amps without letting the voltage collapse; it goes unnoticed as long as it works.",
+   "focus": "When the server receives the request and its cores go from idle to busy, the VRM must instantly supply dozens of extra amps without letting the voltage collapse; it goes unnoticed as long as it works.",
    "inside": [
     "Multiphase PWM controller (receives setpoints from the CPU)",
     "Power stages: MOSFET transistors and their driver (DrMOS, smart power stages)",
@@ -2329,7 +2329,7 @@
     "The PMIC (power management integrated circuit) packs many regulators together: on a single chip it produces the many voltages of a phone or embedded board (SoC cores, memory, radio, sensors), manages charging and the power button, and often the real-time clock. The SoC talks to it over a serial bus (I2C, SPMI) to turn each rail on, off, or adjust it as needed.",
     "This fine-grained control is what makes battery life possible: a phone with its screen off cuts power to most of its blocks and keeps only the bare minimum. On a laptop, the so-called smart battery communicates over SMBus with the embedded controller."
    ],
-   "inRequest": "On a phone or laptop, the PMIC wakes the Wi-Fi or cellular radio and the SoC cores for the duration of the request, then puts them back to sleep; without it, the battery would be empty in a few hours.",
+   "focus": "On a phone or laptop, the PMIC wakes the Wi-Fi or cellular radio and the SoC cores for the duration of the request, then puts them back to sleep; without it, the battery would be empty in a few hours.",
    "inside": [
     "Lithium-ion cells and protection circuit",
     "Fuel gauge",
@@ -2391,7 +2391,7 @@
     "The thermal path starts at the chip: thermal paste to fill microscopic gaps, a copper or aluminum heatsink, heat pipes or a vapor chamber that move heat by evaporating and condensing a fluid, then fins and PWM-controlled fans. Liquid cooling replaces air with a liquid, which is better at carrying heat to a distant radiator.",
     "In a data center, the problem changes scale: megawatts of heat have to leave the room. Operators set up hot and cold aisles, and increasingly use direct-to-chip liquid cooling or even immersion, because AI server racks exceed what air can remove. A phone has no fan at all: the casing itself acts as the heatsink, which is why performance drops as it heats up."
    ],
-   "inRequest": "The servers that respond run continuously, and a large share of a data center's electricity goes solely to removing heat; a failed fan can slow a server down, and with it the response.",
+   "focus": "The servers that respond run continuously, and a large share of a data center's electricity goes solely to removing heat; a failed fan can slow a server down, and with it the response.",
    "inside": [
     "Thermal paste or pad (thermal interface material)",
     "Finned heatsink, heat pipes, vapor chamber",
@@ -2457,7 +2457,7 @@
     "UEFI replaced the old IBM PC BIOS starting in the 2000s and 2010s. It boots in phases (SEC, PEI, DXE, BDS), can read a dedicated FAT32 partition (the EFI System Partition) to launch a file such as grubx64.efi or bootmgfw.efi, and offers Secure Boot: it only launches boot loaders signed by a trusted key.",
     "Before exiting, it passes a description of the hardware to the OS: ACPI tables (power management, device list) and SMBIOS (model, serial number). Part of it stays resident (runtime services, SMM) while the OS runs. On embedded systems and phones, the same role is filled by U-Boot, the SoC boot loader, or proprietary boot chains."
    ],
-   "inRequest": "No direct role during the request: it finished its job at boot. But without it, neither the server nor your machine would have configured RAM or a running operating system.",
+   "focus": "No direct role during the request: it finished its job at boot. But without it, neither the server nor your machine would have configured RAM or a running operating system.",
    "inside": [
     "CPU initialization and memory training code",
     "UEFI drivers (storage, network, USB, display)",
@@ -2516,7 +2516,7 @@
     "At boot, each stage (firmware, boot loader, kernel) is measured (its hash is computed) and recorded in special registers, the PCRs, which can only be extended, never overwritten. A key can be \"sealed\" to these values: BitLocker or systemd-cryptenroll release the disk key only if the boot chain matches the expected one. The TPM can also sign these measurements to prove the machine's state remotely (attestation).",
     "Other chips play a similar role: Apple's Secure Enclave, Google's Titan, Microsoft Pluton built into processors, or the secure elements in bank cards and phones. What they have in common: a domain isolated from the main processor, designed to hold up even against a compromised OS."
    ],
-   "inRequest": "Rarely involved in an ordinary web request: TLS encryption is done by the CPU. The TPM acts beforehand, by guaranteeing that the server booted a clean system and by protecting the key to its encrypted disk.",
+   "focus": "Rarely involved in an ordinary web request: TLS encryption is done by the CPU. The TPM acts beforehand, by guaranteeing that the server booted a clean system and by protecting the key to its encrypted disk.",
    "inside": [
     "Hardware random number generator",
     "Cryptographic engines (RSA, ECC, SHA-256, HMAC)",
@@ -2578,7 +2578,7 @@
     "It continuously reads sensors (temperatures, voltages, fan speeds, power supply status), controls the fans, logs hardware faults, and lets you power the machine on, off, or reboot it. It also provides a remote screen and keyboard (KVM over IP) and can mount an ISO image as if it were a DVD, to reinstall a system without being on site.",
     "You talk to it over IPMI (older protocol) or Redfish (the DMTF's modern REST API). It connects to the server through internal buses (PCIe, LPC/eSPI, I2C) and to the network through a dedicated port or one shared with the main network card (NC-SI). It is a very sensitive component: whoever controls the BMC controls the server, hence the rule to never expose it to the internet."
    ],
-   "inRequest": "It does not process the request, but it watches over the server answering it in the background: it adjusts the fans to the load and, if the server freezes, the operations team reboots it through the BMC.",
+   "focus": "It does not process the request, but it watches over the server answering it in the background: it adjusts the fans to the load and, if the server freezes, the operations team reboots it through the BMC.",
    "inside": [
     "Dedicated ARM SoC with its own RAM and flash",
     "Graphics controller for the remote console",
@@ -2635,7 +2635,7 @@
     "It scans the internal keyboard matrix (and presents it as a standard keyboard), talks to the smart battery over SMBus to track its charge, regulates the fans according to temperatures, and sequences the power-up of the various power rails. It connects to the chipset over the LPC bus or its successor, eSPI.",
     "The operating system talks to it through the ACPI \"Embedded Controller\" interface (two legacy I/O ports, 0x62 and 0x66): that is how Windows or Linux know the battery level or respond to brightness keys. On desktop PCs, a related chip, the Super I/O, handles sensors and fans; on servers, this role moves to the BMC."
    ],
-   "inRequest": "On a client laptop, it passes on the internal keyboard's keystrokes as you type the address, and keeps the battery and cooling running while the page loads; it never touches network data.",
+   "focus": "On a client laptop, it passes on the internal keyboard's keystrokes as you type the address, and keeps the battery and cooling running while the page loads; it never touches network data.",
    "inside": [
     "Microcontroller core (often ARM Cortex-M, or 8051 on older models)",
     "Flash and a small RAM for its firmware",
@@ -2690,7 +2690,7 @@
     "The keyboard does not send letters but scancodes, that is, numbers for physical positions. The operating system applies the layout (AZERTY, QWERTY, etc.) to turn them into characters. That is why you can change layouts without changing keyboards.",
     "An external keyboard usually speaks the USB HID (human interface device) protocol, which is standardized and recognized without a specific driver. On a laptop, the internal keyboard is often read by the motherboard's embedded controller (EC), or connected over I2C/SPI; over Bluetooth, it uses HID on top of the radio link."
    ],
-   "inRequest": "It is the starting point: typing the URL and pressing Enter generates scancodes and an interrupt on the machine, and the browser receives the keyboard event that triggers navigation.",
+   "focus": "It is the starting point: typing the URL and pressing Enter generates scancodes and an interrupt on the machine, and the browser receives the keyboard event that triggers navigation.",
    "inside": [
     "Contact matrix (rows × columns) with anti-ghosting diodes on good keyboards",
     "Switches: membrane, scissor (laptops), or mechanical",
@@ -2746,7 +2746,7 @@
     "A capacitive touchpad or touchscreen is a grid of transparent or hidden electrodes: a finger, being conductive, changes the capacitance at nearby intersections. A dedicated controller measures these changes, derives the (absolute) position of one or more fingers, and recognizes gestures.",
     "Like keyboards, these devices generally use the HID protocol: over USB or Bluetooth for a mouse, often HID over I2C for a laptop touchpad, and over an internal bus (I2C, SPI) to the SoC for a smartphone screen."
    ],
-   "inRequest": "Clicking a link sends an HID event, which travels up to the browser as a \"click\" event; that is what triggers the HTTP request.",
+   "focus": "Clicking a link sends an HID event, which travels up to the browser as a \"click\" event; that is what triggers the HTTP request.",
    "inside": [
     "Mouse: optical image sensor, LED or laser, lens, microcontroller, buttons, and scroll wheel",
     "Touchpad and touchscreen: grid of capacitive electrodes (often ITO, indium tin oxide, for screens)",
@@ -2801,7 +2801,7 @@
     "An LCD does not produce light itself: an LED backlight is filtered by liquid crystals that let more or less light through (TN, IPS, VA technologies). An OLED display, by contrast, has pixels that emit their own light: black is truly off, but pixel wear is more pronounced.",
     "Inside the display, a board (scaler or timing controller, TCON) receives the video stream and drives column and row drivers that address each pixel. The refresh rate (60, 120, 144 Hz, etc.) indicates how many complete images the screen can show per second."
    ],
-   "inRequest": "Once the page is received and parsed, the browser draws it (often with help from the GPU) into a framebuffer that the screen shows at the next refresh: this is the very last step of the request.",
+   "focus": "Once the page is received and parsed, the browser draws it (often with help from the GPU) into a framebuffer that the screen shows at the next refresh: this is the very last step of the request.",
    "inside": [
     "Panel: liquid crystals + backlight (LCD) or organic diodes (OLED)",
     "Thin-film transistor (TFT) matrix that addresses each subpixel",
@@ -2861,7 +2861,7 @@
     "On a PC, the codec connects to the chipset over the Intel High Definition Audio (HD Audio) link; mobile and embedded SoCs instead use the I2S bus, with I2C for configuration. A USB or Bluetooth headset has its own DAC: the sound then travels digitally all the way to the headset.",
     "Processing (mixing several applications, equalization, noise reduction) is done by the operating system, the CPU, or a built-in DSP. The codec mainly handles the boundary between the digital and analog worlds."
    ],
-   "inRequest": "No role for an ordinary page; it only comes into play if the page plays a sound or video, after the browser decodes it.",
+   "focus": "No role for an ordinary page; it only comes into play if the page plays a sound or video, after the browser decodes it.",
    "inside": [
     "DAC (output) and ADC (microphone input)",
     "Headphone and possibly speaker amplifiers",
@@ -2922,7 +2922,7 @@
     "Each photosite sees only one color through a filter (most often a Bayer mosaic: green, red, blue). An image signal processor (ISP) reconstructs the colors (demosaicing), corrects exposure, white balance, and noise, and then the image is compressed (JPEG, HEIF, H.264, HEVC…).",
     "In a phone, the sensor connects to the SoC over the MIPI CSI-2 serial bus and the ISP is built into the SoC, often assisted by the NPU for \"computational\" photography. An external webcam has its own processing and presents itself over USB using the standard UVC class."
    ],
-   "inRequest": "No role for an ordinary page; it only comes into play for a video call or a capture, when the browser asks for camera access.",
+   "focus": "No role for an ordinary page; it only comes into play for a video call or a capture, when the browser asks for camera access.",
    "inside": [
     "CMOS photosite array and microlenses",
     "Color filter (Bayer mosaic)",
@@ -2978,7 +2978,7 @@
     "It is designed to be managed without being touched: a BMC (baseboard management controller) lets you power it on, power it off, view its console, or reinstall its system remotely, even if the OS has crashed. Power supplies and fans are usually redundant and replaceable without downtime.",
     "The form factor is standardized for the 19-inch rack: 1U, 2U, or 4U tall. A physical server often hosts many virtual machines or containers, so a single machine can serve thousands of sites."
    ],
-   "inRequest": "It is the machine on the other end: its network card receives the packets, its CPU runs the web server and the application, reads from RAM or the SSD, and sends back the response.",
+   "focus": "It is the machine on the other end: its network card receives the packets, its CPU runs the web server and the application, reads from RAM or the SSD, and sends back the response.",
    "inside": [
     "1 or 2 CPU sockets (Intel Xeon, AMD EPYC, ARM such as Ampere or AWS Graviton)",
     "Many ECC RAM slots (DDR4/DDR5)",
@@ -3040,7 +3040,7 @@
     "A rack is more than a shelf: it contains PDUs (power strips, often doubled for two independent electrical circuits), one or two top-of-rack switches that connect all the servers to the datacenter network, and organized copper and fiber cabling.",
     "Racks are lined up in rows with their fronts facing a cold aisle and their backs facing a hot aisle: cool air enters the front of the servers and exits hot at the back. Power per rack has become a major issue with AI servers, which often require liquid cooling."
    ],
-   "inRequest": "The server that responds sits in a rack: the request arrives over fiber at the top-of-rack switch, which hands it to the server over a cable a few meters long.",
+   "focus": "The server that responds sits in a rack: the request arrives over fiber at the top-of-rack switch, which hands it to the server over a cable a few meters long.",
    "inside": [
     "Frame with rails perforated at 1U spacing",
     "PDUs (power distribution), often redundant",
@@ -3095,7 +3095,7 @@
     "On the network side, racks are connected through a hierarchy of switches (often a \"leaf-spine\" topology) and the site connects to several carriers over fiber, sometimes to an Internet exchange point (IXP). Large operators spread their services across several datacenters and regions to survive the loss of one of them.",
     "Energy efficiency is measured by PUE: total site energy divided by the energy consumed by IT equipment. A PUE of 1.5 means that for every 1 W of computing, 0.5 W goes to cooling and electrical losses."
    ],
-   "inRequest": "The request leaves the Internet through the datacenter's fiber links and crosses its routers and switches to reach the server, which only exists because the building powers and cools it continuously.",
+   "focus": "The request leaves the Internet through the datacenter's fiber links and crosses its routers and switches to reach the server, which only exists because the building powers and cools it continuously.",
    "inside": [
     "Server rooms with rows of racks and hot/cold aisles",
     "Power chain: high-voltage substation, transformers, UPSs, generators",
@@ -3157,7 +3157,7 @@
     "There are three main types (classified by the IEC 62040-3 standard): offline (switches to battery only during an outage), line-interactive (also corrects voltage variations), and online double-conversion, which continuously rectifies the AC power and then converts it back: the equipment is always powered by the UPS, which eliminates any transfer time.",
     "In a datacenter, the batteries (lead-acid or, increasingly, lithium-ion) last only a few minutes: their job is to bridge the gap until the diesel generators start, which can run for hours or days as long as they are refueled. At home, a small UPS is mostly used to shut down a PC cleanly or keep the home router running."
    ],
-   "inRequest": "Invisible as long as everything is fine; but if the power drops in the datacenter during your request, it is what keeps the server from shutting down and the response from being lost.",
+   "focus": "Invisible as long as everything is fine; but if the power drops in the datacenter during your request, it is what keeps the server from shutting down and the response from being lost.",
    "inside": [
     "Rectifier (AC to DC) and the inverter itself (DC to AC)",
     "Battery bank (VRLA lead-acid or lithium-ion)",
@@ -3215,7 +3215,7 @@
     "Unlike a PC processor, it usually has no MMU or virtual memory and does not run an operating system like Linux: the program (the firmware) runs directly on the hardware (\"bare metal\") or on a small real-time OS (FreeRTOS, Zephyr). It boots in a few milliseconds and responds very predictably, which is essential for driving a motor or reading a sensor at the right moment.",
     "There are dozens of them in any computer or car: in the keyboard, the mouse, the laptop's embedded controller, the battery fuel gauge, the digital power supply, displays, USB-C chargers. They are invisible but everywhere."
    ],
-   "inRequest": "No microcontroller handles the web request itself, but several work around it: the one in the keyboard that sends your keystrokes over USB, the embedded controller that manages the laptop's fans and battery, and on the server side those in the power supplies and sensors monitored by the BMC.",
+   "focus": "No microcontroller handles the web request itself, but several work around it: the one in the keyboard that sends your keystrokes over USB, the embedded controller that manages the laptop's fans and battery, and on the server side those in the power supplies and sensors monitored by the BMC.",
    "inside": [
     "Simple processor core (ARM Cortex-M, AVR, RISC-V, Xtensa…)",
     "Internal flash memory for the program",
@@ -3279,7 +3279,7 @@
     "Analog sensors output a voltage that must be digitized with an ADC. So-called digital sensors already include that ADC, some calibration, and an I2C or SPI interface: the microcontroller simply reads the value from a register.",
     "MEMS (microelectromechanical systems) are mechanical structures etched into silicon using the same techniques as chips; they made accelerometers, gyroscopes, barometers, and microphones small and cheap enough to fit in every phone."
    ],
-   "inRequest": "No direct role in the request, but the temperature sensors built into the CPU and motherboard control the fans and the processor's clock speed while it works; on the server side, the BMC continuously reads temperatures, voltages, and fan speeds.",
+   "focus": "No direct role in the request, but the temperature sensors built into the CPU and motherboard control the fans and the processor's clock speed while it works; on the server side, the BMC continuously reads temperatures, voltages, and fan speeds.",
    "inside": [
     "Sensing element (thermistor, photodiode, MEMS structure, Hall effect…)",
     "Signal conditioning circuit (amplification, filtering)",
@@ -3337,7 +3337,7 @@
     "A microcontroller pin delivers a few tens of milliamps at most, while a motor can draw amps. So a power stage is added in between: a MOSFET transistor, an H-bridge to reverse a motor's direction, or a dedicated driver chip. Inductive loads (motors, relays) also need a flyback diode to absorb the voltage spike when switched off.",
     "Speed or power is almost always set with PWM (pulse-width modulation): the current is switched on and off very quickly, and the duty cycle sets the average power. Stepper motors move in precise increments, and hobby servos follow a position encoded by the length of a pulse."
    ],
-   "inRequest": "The PC and server fans, driven by PWM, remove the heat produced during processing; if the data is read from a hard drive, a motor spins the platters and a voice coil actuator positions the heads.",
+   "focus": "The PC and server fans, driven by PWM, remove the heat produced during processing; if the data is read from a hard drive, a motor spins the platters and a voice coil actuator positions the heads.",
    "inside": [
     "Drive element: coils and magnets, piezo, solenoid, or heating resistor",
     "Power stage: MOSFET, H-bridge, dedicated driver",
@@ -3397,7 +3397,7 @@
     "There are several architectures: successive approximation (SAR, the common case in microcontrollers), sigma-delta (very accurate, used in audio and measurement), and flash (extremely fast, for oscilloscopes or radio). The DAC goes the other way, for example with an R-2R resistor ladder or a sigma-delta architecture.",
     "These converters are everywhere digital meets the real world: sensors, audio output, but also at the core of communications. Gigabit Ethernet PHYs and Wi-Fi or cellular chips digitize the received signal with fast ADCs, then process it computationally (DSP)."
    ],
-   "inRequest": "The ADCs and DACs in Wi-Fi chips, Ethernet PHYs, and modems convert the signals that carry your packets; if the page plays sound, the audio chip's DAC turns the samples into a voltage for your headphones.",
+   "focus": "The ADCs and DACs in Wi-Fi chips, Ethernet PHYs, and modems convert the signals that carry your packets; if the page plays sound, the audio chip's DAC turns the samples into a voltage for your headphones.",
    "inside": [
     "Sample-and-hold circuit (captures the voltage at an instant)",
     "Conversion core: SAR, sigma-delta, flash, or R-2R ladder",
@@ -3454,7 +3454,7 @@
     "Additional options complement this: internal pull-up and pull-down resistors so an input does not \"float\", open-drain mode to share a line, and triggering an interrupt on a rising or falling edge. Most pins can also be assigned to a hardware peripheral (alternate function): UART, SPI, PWM.",
     "GPIOs operate at the chip's logic voltage (often 3.3 V, sometimes 1.8 V or 5 V) and supply only a small current. A mechanical button produces bounces lasting a few milliseconds that must be filtered out (debouncing), in software or with a circuit."
    ],
-   "inRequest": "Nothing direct in the request, but GPIOs on the chipset and embedded controller read the power button and chassis intrusion and light the LEDs; on the server side, the BMC uses GPIOs to power the machine on, off, or restart it remotely.",
+   "focus": "Nothing direct in the request, but GPIOs on the chipset and embedded controller read the power button and chassis intrusion and light the LEDs; on the server side, the BMC uses GPIOs to power the machine on, off, or restart it remotely.",
    "inside": [
     "Direction register (input or output)",
     "Data registers for reading and writing",
@@ -3511,7 +3511,7 @@
     "SPI uses four wires (clock, two data lines, chip select) and is much faster, in full duplex: it is the bus for the flash that holds the UEFI, for displays, and for SD cards in simple mode. CAN, designed by Bosch for cars in the 1980s, uses a noise-resistant differential pair and priority-based arbitration: it connects a car's ECUs and is also used in industry.",
     "All of these buses are low-level protocols between neighboring chips, the opposite of PCIe or USB, which carry high throughput. They are slow, but simple, inexpensive, and present in almost every chip."
    ],
-   "inRequest": "When the machine boots, the UEFI is read from SPI flash and the RAM configuration over SMBus; on the server side, the BMC monitors power supplies and sensors over I2C/SMBus (PMBus) and gives administrators a remote serial console.",
+   "focus": "When the machine boots, the UEFI is read from SPI flash and the RAM configuration over SMBus; on the server side, the BMC monitors power supplies and sensors over I2C/SMBus (PMBus) and gives administrators a remote serial console.",
    "inside": [
     "UART: TX, RX, optionally RTS/CTS",
     "I2C / SMBus: SDA, SCL, 7-bit addressing",
@@ -3573,7 +3573,7 @@
     "Bluetooth Low Energy (BLE, at 2.4 GHz) connects watches, mice, earbuds, and sensors to a phone or PC over a few tens of meters. Zigbee and Thread are built on the IEEE 802.15.4 standard (2.4 GHz) and form home automation mesh networks; Matter notably runs over Thread. LoRa, a spread-spectrum modulation developed by Semtech, uses sub-GHz bands (868 MHz in Europe, 915 MHz in the United States) to reach several kilometers, at the cost of a very low data rate; LoRaWAN is the network protocol built on top of it.",
     "These devices do not talk directly to the Internet: a gateway (phone, home automation hub, Thread border router, LoRaWAN gateway) translates their messages to IP. For long distances through a carrier, there are also low-power cellular variants (LTE-M, NB-IoT)."
    ],
-   "inRequest": "Usually none: a web page does not go through these radios. The only common exception is a Bluetooth mouse or keyboard sending your clicks; and connected devices send their data to web servers through a gateway.",
+   "focus": "Usually none: a web page does not go through these radios. The only common exception is a Bluetooth mouse or keyboard sending your clicks; and connected devices send their data to web servers through a gateway.",
    "inside": [
     "Radio transceiver (frequency synthesizer, amplifiers)",
     "Digital modem (GFSK, O-QPSK, or LoRa modulation)",
@@ -3635,7 +3635,7 @@
     "Low power relies on a simple idea: power nothing that is not working. A microcontroller gates the clock of unused peripherals (clock gating), lowers its frequency, and then enters progressively deeper sleep, until only a small real-time clock (RTC) keeps running to wake it up. A battery-powered sensor thus spends most of its time asleep and wakes for only a few milliseconds to measure and transmit.",
     "PC and server processors apply the same principle at scale: core idle states (C-states), frequency and voltage scaling (P-states), and low-power states for PCIe and USB links."
    ],
-   "inRequest": "On the server side, a hardware watchdog can automatically restart a machine that stops responding, which limits the length of an outage; on the client side, the processor cores wake from sleep in a fraction of a millisecond to process the page, then go back to sleep.",
+   "focus": "On the server side, a hardware watchdog can automatically restart a machine that stops responding, which limits the length of an outage; on the client side, the processor cores wake from sleep in a fraction of a millisecond to process the page, then go back to sleep.",
    "inside": [
     "Watchdog counter and its independent clock",
     "Refresh register (\"kick\" or \"feed\")",
@@ -3696,7 +3696,7 @@
     "There are two families to distinguish. Microcontroller boards (Arduino Uno, ESP32 DevKit, Raspberry Pi Pico, STM32 Nucleo) have no operating system: you upload a program that starts instantly. Single-board computers (Raspberry Pi 4 or 5) carry an ARM SoC and DRAM and run Linux, with networking, USB, and video output.",
     "Arduino, launched in Italy in the mid-2000s, popularized a simple programming environment. The Raspberry Pi, released in 2012, was aimed at teaching computer science. Espressif's ESP32 made microcontrollers with built-in Wi-Fi and Bluetooth commonplace for a few euros."
    ],
-   "inRequest": "Such a board can be either end of the request: an ESP32 can send HTTP requests or serve a small web page itself, and a Raspberry Pi can host a real web server (nginx, for example) behind a home router.",
+   "focus": "Such a board can be either end of the request: an ESP32 can send HTTP requests or serve a small web page itself, and a Raspberry Pi can host a real web server (nginx, for example) behind a home router.",
    "inside": [
     "Main chip: microcontroller (ATmega328P, ESP32, RP2040) or SoC (Broadcom for Raspberry Pi)",
     "Voltage regulator and protection",
@@ -3784,9 +3784,9 @@
     "id": "s01",
     "phase": "client",
     "title": "The Enter key closes a contact",
-    "time": "≈ a few milliseconds (matrix scanning and debouncing)",
+    "tag": "≈ a few milliseconds (matrix scanning and debouncing)",
     "body": "Under the key, a contact closes a circuit at the intersection of a row and a column of the keyboard matrix. The laptop's embedded controller scans this matrix continuously, detects the key and waits a few milliseconds to ignore mechanical bounce. It then translates the position into a scan code.",
-    "hw": [
+    "cards": [
      "keyboard",
      "embedded-controller"
     ],
@@ -3800,9 +3800,9 @@
     "id": "s02",
     "phase": "client",
     "title": "The scan code travels up to the processor",
-    "time": "≈ a few microseconds",
+    "tag": "≈ a few microseconds",
     "body": "The embedded controller passes the code to the chipset over an internal bus (eSPI or LPC on many PCs, sometimes I2C or USB HID depending on the model). It raises an interrupt: the interrupt controller routes it to a CPU core, which suspends what it was doing to run the keyboard driver.",
-    "hw": [
+    "cards": [
      "embedded-controller",
      "chipset",
      "interrupt-controller",
@@ -3819,9 +3819,9 @@
     "id": "s03",
     "phase": "client",
     "title": "The OS passes the event to the browser",
-    "time": "≈ a few microseconds to under a millisecond",
+    "tag": "≈ a few microseconds to under a millisecond",
     "body": "The operating system turns the code into an \"Enter key pressed\" event and places it in the browser's queue. The CPU core runs these instructions at several billion cycles per second, translating each virtual address into a physical address using the MMU and its translation cache, the TLB.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "mmu-tlb"
@@ -3835,9 +3835,9 @@
     "id": "s04",
     "phase": "client",
     "title": "The browser decides to fetch the page",
-    "time": "≈ on the order of a nanosecond per L1 cache access, a few tens of nanoseconds per DRAM access",
+    "tag": "≈ on the order of a nanosecond per L1 cache access, a few tens of nanoseconds per DRAM access",
     "body": "The browser's code and data live in RAM, but the CPU reads them mostly from its L1, L2 and L3 caches, made of much faster SRAM. When data is missing from every cache, the memory controller fetches it from DRAM, which takes tens of times longer than an L1 cache access. The browser parses the typed address and finds that it needs the server's IP address.",
-    "hw": [
+    "cards": [
      "cpu-cache",
      "sram",
      "ram",
@@ -3853,9 +3853,9 @@
     "id": "s05",
     "phase": "client",
     "title": "The name is not cached: a DNS query is prepared",
-    "time": "≈ a few microseconds of computation",
+    "tag": "≈ a few microseconds of computation",
     "body": "The system looks up the site's name in its local DNS cache and does not find it. So it builds a small DNS query, a packet of a few dozen bytes, addressed to the resolver the home gateway advertised. The CPU writes this packet to RAM, ready to go.",
-    "hw": [
+    "cards": [
      "cpu",
      "ram"
     ],
@@ -3868,9 +3868,9 @@
     "id": "s06",
     "phase": "client",
     "title": "The Wi-Fi chip fetches the packet via DMA",
-    "time": "≈ a few microseconds",
+    "tag": "≈ a few microseconds",
     "body": "The network driver writes a descriptor to RAM indicating where the packet is, then notifies the Wi-Fi chip. The chip, connected over a PCI Express link, reads the packet from RAM itself via DMA, without the CPU having to copy the bytes one by one.",
-    "hw": [
+    "cards": [
      "wifi",
      "pcie",
      "dma",
@@ -3886,9 +3886,9 @@
     "id": "s07",
     "phase": "client",
     "title": "The packet becomes a radio wave",
-    "time": "≈ a few tens of microseconds to a few milliseconds (waiting for a clear channel and transmitting)",
+    "tag": "≈ a few tens of microseconds to a few milliseconds (waiting for a clear channel and transmitting)",
     "body": "The Wi-Fi chip waits for the channel to be clear, then modulates the bits onto a 2.4, 5 or 6 GHz carrier and sends them through the antennas built into the chassis. The wave covers the few meters to the home gateway in a few tens of nanoseconds: most of the time is spent waiting for a turn and transmitting the frame.",
-    "hw": [
+    "cards": [
      "wifi"
     ],
     "layers": [
@@ -3901,9 +3901,9 @@
     "id": "s08",
     "phase": "local",
     "title": "The gateway's access point receives the frame",
-    "time": "≈ a few tens of microseconds",
+    "tag": "≈ a few tens of microseconds",
     "body": "The access point built into the home gateway picks up the wave, demodulates it, checks that the frame is not corrupted and sends an acknowledgment back to the laptop. If the acknowledgment does not arrive, the laptop's Wi-Fi chip retransmits the frame.",
-    "hw": [
+    "cards": [
      "access-point",
      "internet-box"
     ],
@@ -3916,9 +3916,9 @@
     "id": "s09",
     "phase": "local",
     "title": "The gateway routes the packet outward",
-    "time": "≈ a few microseconds to a few tens of microseconds",
+    "tag": "≈ a few microseconds to a few tens of microseconds",
     "body": "The gateway's SoC acts as a router: it checks its routing table, replaces the laptop's private address with the gateway's public address (NAT) and records the mapping so it can recognize the reply. The packet is then handed to the gateway's optical section.",
-    "hw": [
+    "cards": [
      "internet-box",
      "router",
      "soc"
@@ -3932,9 +3932,9 @@
     "id": "s10",
     "phase": "local",
     "title": "The ONT turns bits into light",
-    "time": "≈ on the order of a microsecond, plus waiting for its transmit slot",
+    "tag": "≈ on the order of a microsecond, plus waiting for its transmit slot",
     "body": "The ONT, built into the gateway or in a small separate box, drives a laser that encodes the bits as pulses of light in the fiber. On a fiber shared by several homes (PON), each ONT transmits in the time slots assigned by the ISP's equipment, and upstream traffic uses a different wavelength from downstream traffic.",
-    "hw": [
+    "cards": [
      "internet-box",
      "fiber"
     ],
@@ -3948,9 +3948,9 @@
     "id": "s11",
     "phase": "local",
     "title": "The light leaves the home through the fiber",
-    "time": "≈ 5 microseconds per kilometer",
+    "tag": "≈ 5 microseconds per kilometer",
     "body": "The light travels through the fiber's glass core at about two-thirds of the speed of light in a vacuum. It passes through passive splitters, which need no power and combine the fibers of several homes, until it reaches the ISP's central office.",
-    "hw": [
+    "cards": [
      "fiber"
     ],
     "layers": [
@@ -3963,9 +3963,9 @@
     "id": "s12",
     "phase": "internet",
     "title": "The ISP's DNS resolver answers",
-    "time": "≈ a few milliseconds round trip",
+    "tag": "≈ a few milliseconds round trip",
     "body": "At the central office, the optical line terminal hands the packet to the ISP's network, which carries it to the ISP's DNS resolver. This server already knows the name because another subscriber asked for it recently: it returns the IP address immediately, along the same path in reverse. The browser can now contact the site's server.",
-    "hw": [
+    "cards": [
      "router",
      "server",
      "fiber"
@@ -3979,9 +3979,9 @@
     "id": "s13",
     "phase": "internet",
     "title": "The ISP's routers forward the packets",
-    "time": "≈ a few microseconds to a few tens of microseconds per router, excluding congestion",
+    "tag": "≈ a few microseconds to a few tens of microseconds per router, excluding congestion",
     "body": "Each router receives the light through an optical transceiver and converts it into an electrical signal, then a specialized chip looks up the best output for the destination address in its table. The packet leaves right away through another transceiver. These chips handle millions of packets per second without involving a general-purpose CPU.",
-    "hw": [
+    "cards": [
      "router",
      "fiber",
      "switch"
@@ -3995,9 +3995,9 @@
     "id": "s14",
     "phase": "internet",
     "title": "Crossing the internet",
-    "time": "≈ a few milliseconds to a few tens of milliseconds one way, depending on distance",
+    "tag": "≈ a few milliseconds to a few tens of milliseconds one way, depending on distance",
     "body": "The packet moves from the ISP's network to other networks through interconnection points, then takes long-distance fiber links, sometimes undersea. Ten or more routers may follow one another. Along this path, the delay is set mostly by the distance the light travels.",
-    "hw": [
+    "cards": [
      "router",
      "fiber"
     ],
@@ -4011,9 +4011,9 @@
     "id": "s15",
     "phase": "internet",
     "title": "Two round trips before the real request",
-    "time": "≈ 2 full round trips between the laptop and the server",
+    "tag": "≈ 2 full round trips between the laptop and the server",
     "body": "Before sending the page request, the laptop opens a TCP connection (one round trip) and then negotiates TLS 1.3 encryption (another round trip). During this handshake, the CPUs on both sides perform public-key cryptography to agree on a secret key. Each round trip repeats the entire path described here, which is why distance matters so much.",
-    "hw": [
+    "cards": [
      "cpu",
      "router",
      "nic"
@@ -4027,9 +4027,9 @@
     "id": "s16",
     "phase": "datacenter",
     "title": "Arriving at the datacenter",
-    "time": "≈ a few microseconds",
+    "tag": "≈ a few microseconds",
     "body": "The carriers' fibers enter the building and terminate on the datacenter's edge routers. These routers announce the addresses hosted here to the rest of the internet and direct the packet to the internal network.",
-    "hw": [
+    "cards": [
      "datacenter",
      "router",
      "fiber"
@@ -4042,9 +4042,9 @@
     "id": "s17",
     "phase": "datacenter",
     "title": "Switches and load balancer",
-    "time": "≈ on the order of a microsecond per switch",
+    "tag": "≈ on the order of a microsecond per switch",
     "body": "The packet goes down through several tiers of switches. A load balancer, either software on servers or a dedicated appliance, chooses which of the site's many identical servers will handle this connection. It remembers this choice so that every packet of the connection goes to the same place.",
-    "hw": [
+    "cards": [
      "switch",
      "server",
      "smartnic"
@@ -4058,9 +4058,9 @@
     "id": "s18",
     "phase": "datacenter",
     "title": "The last meter to the server",
-    "time": "≈ a few nanoseconds of propagation",
+    "tag": "≈ a few nanoseconds of propagation",
     "body": "At the top of the rack, a top-of-rack switch connects all the servers in the rack. The packet leaves it through a short cable, copper or fiber, plugged into the chosen server's network interface card.",
-    "hw": [
+    "cards": [
      "rack",
      "switch",
      "copper-cable",
@@ -4075,9 +4075,9 @@
     "id": "s19",
     "phase": "datacenter",
     "title": "What runs continuously in the datacenter",
-    "time": "continuously, 24 hours a day",
+    "tag": "continuously, 24 hours a day",
     "body": "Throughout all this, the servers' power supplies convert mains power, UPS units and generators stand ready to take over during an outage, and cooling removes the heat produced by thousands of machines. Without this foundation, none of the equipment above would work.",
-    "hw": [
+    "cards": [
      "psu",
      "ups",
      "cooling",
@@ -4092,9 +4092,9 @@
     "id": "s20",
     "phase": "server",
     "title": "The server's NIC receives and stores the packet",
-    "time": "≈ a few microseconds",
+    "tag": "≈ a few microseconds",
     "body": "The NIC's PHY turns the received signal into bits, the card checks the frame and then writes it directly to RAM via DMA over the PCI Express link. Server NICs spread connections across several queues so that several CPU cores can work in parallel.",
-    "hw": [
+    "cards": [
      "nic",
      "ethernet-phy",
      "pcie",
@@ -4111,9 +4111,9 @@
     "id": "s21",
     "phase": "server",
     "title": "Interrupt and the server's network stack",
-    "time": "≈ a few microseconds",
+    "tag": "≈ a few microseconds",
     "body": "The NIC signals that packets have arrived with an interrupt sent over the PCI Express bus. A CPU core runs the driver and the system's network stack, which identify the connection and hand the data to the web server software. Under heavy load, the system batches packets or polls the card directly to limit the number of interrupts.",
-    "hw": [
+    "cards": [
      "interrupt-controller",
      "cpu",
      "nic"
@@ -4128,9 +4128,9 @@
     "id": "s22",
     "phase": "server",
     "title": "The server software decrypts and parses the request",
-    "time": "≈ a few microseconds to a few milliseconds, depending on the work involved",
+    "tag": "≈ a few microseconds to a few milliseconds, depending on the work involved",
     "body": "The server software decrypts the request with the negotiated key, reads the address of the requested page and determines what to send back. The CPU core runs billions of instructions per second through its pipeline, relying on its caches and on the server's RAM, often several hundred gigabytes.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "cpu-cache",
@@ -4146,9 +4146,9 @@
     "id": "s23",
     "phase": "server",
     "title": "The page is in RAM, or the SSD must be read",
-    "time": "≈ tens of nanoseconds if in RAM, ≈ a few tens to a hundred microseconds from an NVMe SSD",
+    "tag": "≈ tens of nanoseconds if in RAM, ≈ a few tens to a hundred microseconds from an NVMe SSD",
     "body": "If the page was served recently, it is already in RAM and reading it is nearly instant. Otherwise, the system sends a command to the NVMe SSD over PCI Express: its controller reads the NAND flash memory cells and returns the data to RAM via DMA. Even a fast SSD is hundreds of times slower than RAM, which is why caches matter.",
-    "hw": [
+    "cards": [
      "ram",
      "ssd",
      "nand-flash",
@@ -4165,9 +4165,9 @@
     "id": "s24",
     "phase": "server",
     "title": "The CPU encrypts the response",
-    "time": "≈ microseconds for a few tens of kilobytes",
+    "tag": "≈ microseconds for a few tens of kilobytes",
     "body": "Before it leaves, the response is encrypted with AES. Modern CPUs have dedicated instructions that perform one AES encryption round in a single instruction, which lets a single core encrypt several gigabytes per second. Encrypting all web traffic therefore costs the server almost nothing.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core"
     ],
@@ -4180,9 +4180,9 @@
     "id": "s25",
     "phase": "server",
     "title": "The response heads back to the laptop",
-    "time": "≈ a few microseconds to leave the server",
+    "tag": "≈ a few microseconds to leave the server",
     "body": "The system splits the response into packets and places them in RAM. The NIC reads them via DMA, the PHY turns them into a signal on the cable, and then the datacenter's switches and routers send them back out to the internet.",
-    "hw": [
+    "cards": [
      "nic",
      "dma",
      "ethernet-phy",
@@ -4198,9 +4198,9 @@
     "id": "s26",
     "phase": "back",
     "title": "The reverse path back to the home",
-    "time": "≈ the same delay as the outbound trip, a few milliseconds to a few tens of milliseconds",
+    "tag": "≈ the same delay as the outbound trip, a few milliseconds to a few tens of milliseconds",
     "body": "The packets cross the internet, the ISP's routers and the fiber again, on a downstream wavelength. The ONT converts the light back into an electrical signal, the home gateway uses NAT to determine that the packets are meant for the laptop, and the access point transmits them over the air.",
-    "hw": [
+    "cards": [
      "router",
      "fiber",
      "internet-box",
@@ -4215,9 +4215,9 @@
     "id": "s27",
     "phase": "back",
     "title": "The laptop receives and decrypts",
-    "time": "≈ a few microseconds per packet",
+    "tag": "≈ a few microseconds per packet",
     "body": "The Wi-Fi chip demodulates the frames and writes them to RAM via DMA, then raises an interrupt. The CPU runs the network stack and hands the data to the browser, which in turn decrypts it using the processor's AES instructions.",
-    "hw": [
+    "cards": [
      "wifi",
      "dma",
      "ram",
@@ -4234,9 +4234,9 @@
     "id": "s28",
     "phase": "back",
     "title": "The CPU parses and lays out the page",
-    "time": "≈ a few milliseconds to a few hundred milliseconds, depending on the page",
+    "tag": "≈ a few milliseconds to a few hundred milliseconds, depending on the page",
     "body": "The browser parses the HTML and CSS, runs the JavaScript and computes the position of every element. Along the way it discovers images, fonts and scripts to download, and each one makes a trip comparable to this one. This work uses several CPU cores, their caches and RAM.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "cpu-cache",
@@ -4252,9 +4252,9 @@
     "id": "s29",
     "phase": "back",
     "title": "The GPU draws the image",
-    "time": "≈ a few milliseconds per frame",
+    "tag": "≈ a few milliseconds per frame",
     "body": "The browser hands the drawing of the page's text, images and layers to the GPU, which on a laptop is often integrated into the same SoC or chip as the CPU. The GPU's thousands of compute units fill in the pixels of an image in memory, the framebuffer, in parallel; it sits in shared RAM for an integrated GPU or in video memory for a discrete graphics card.",
-    "hw": [
+    "cards": [
      "gpu",
      "soc",
      "ram"
@@ -4269,9 +4269,9 @@
     "id": "s30",
     "phase": "back",
     "title": "The display refreshes its pixels",
-    "time": "≈ 16.7 ms per frame at 60 Hz",
+    "tag": "≈ 16.7 ms per frame at 60 Hz",
     "body": "The display controller rereads the framebuffer at a fixed rate and sends the pixels to the panel over an internal link (often eDP). Inside the display, thin-film transistors drive each red, green and blue subpixel. The new image appears at the next refresh: the page is displayed.",
-    "hw": [
+    "cards": [
      "display",
      "gpu",
      "soc"
@@ -4286,9 +4286,9 @@
     "id": "s31",
     "phase": "back",
     "title": "What runs continuously in the laptop",
-    "time": "continuously, at frequencies from 32 kHz to several GHz",
+    "tag": "continuously, at frequencies from 32 kHz to several GHz",
     "body": "A quartz crystal provides a very stable reference frequency, which multiplier circuits turn into multi-gigahertz clocks for the CPU and various other rates for the buses. The battery and the PMIC distribute power, voltage regulators continuously adjust the CPU and GPU voltage to match the load, and the fan or a simple heatsink removes the heat produced by all this computation.",
-    "hw": [
+    "cards": [
      "clock",
      "battery-pmic",
      "vrm",

@@ -32,6 +32,18 @@ export function initStack() {
     void import('../hardware/client.ts').then((m) => m.initHardware(lang))
     return
   }
+  if (view === 'infra') {
+    void import('../infra/client.ts').then((m) => m.initInfra(lang))
+    return
+  }
+  if (view === 'architecture') {
+    void import('../architecture/client.ts').then((m) => m.initArchitecture(lang))
+    return
+  }
+  if (view === 'testing') {
+    void import('../testing/client.ts').then((m) => m.initTesting(lang))
+    return
+  }
   if (view === 'embedded') {
     void import('../embedded/client.ts').then((m) => m.initEmbedded(lang))
     return

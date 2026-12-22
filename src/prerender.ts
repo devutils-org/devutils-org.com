@@ -46,6 +46,9 @@ import { sysdesignHtml } from './sysdesign/render.ts'
 import { uxHtml } from './ux/render.ts'
 import { aiHtml } from './ai/render.ts'
 import { embeddedHtml } from './embedded/render.ts'
+import { infraHtml } from './infra/render.ts'
+import { architectureHtml } from './architecture/render.ts'
+import { testingHtml } from './testing/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
@@ -106,6 +109,12 @@ const content: Record<string, Record<string, string>> = {
   'library-ai-fr': aiHtml('fr'),
   'library-embedded': embeddedHtml('en'),
   'library-embedded-fr': embeddedHtml('fr'),
+  'library-infra': infraHtml('en'),
+  'library-infra-fr': infraHtml('fr'),
+  'library-architecture': architectureHtml('en'),
+  'library-architecture-fr': architectureHtml('fr'),
+  'library-testing': testingHtml('en'),
+  'library-testing-fr': testingHtml('fr'),
   'library-hardware': hardwareHtml('en'),
   'library-hardware-fr': hardwareHtml('fr'),
 }

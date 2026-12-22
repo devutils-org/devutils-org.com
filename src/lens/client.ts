@@ -3,7 +3,7 @@
 // cards one at a time, and the orientation ranking. Same graph as the maker's
 // portfolio. The page reads without it; only the graph needs it.
 
-import hwNames from '../hardware/names.json' with { type: 'json' }
+import docNames from '../doc/names.json' with { type: 'json' }
 import { initPage } from '../page.ts'
 import type { Lang } from '../i18n.ts'
 import { allLayers, rails, stack } from '../stack/layers.ts'
@@ -167,6 +167,12 @@ class LensView {
       e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')!); fromHash()
     })
     if (!fromHash()) show(this.d.specs[0].id)
+    // a node named in the journey opens its card on the graph
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest?.('#journey a[href^="#n-"]') as HTMLAnchorElement | null
+      if (!a) return
+      e.preventDefault(); this.toMap(); this.select(a.getAttribute('href')!.slice(3))
+    })
   }
   showSpec(id: string) {
     const a = document.querySelector<HTMLAnchorElement>(`.sp-list a[data-spec="${CSS.escape(id)}"]`)
@@ -546,7 +552,7 @@ class LensView {
     if (n.hw?.length) {
       this.sub(this.t('On the Hardware page', 'Sur la page Matériel'))
       const ul = el('ul', { class: 'tags' }, pn)
-      for (const h of n.hw) el('a', { class: 'layer-tag', href: `${this.fr ? '/fr' : ''}/library/hardware/#hw-${h}` }, el('li', {}, ul), hwNames[this.fr ? 'fr' : 'en'][h as keyof typeof hwNames.en] ?? h)
+      for (const h of n.hw) el('a', { class: 'layer-tag', href: `${this.fr ? '/fr' : ''}/library/hardware/#hw-${h}` }, el('li', {}, ul), (docNames.hardware[this.fr ? 'fr' : 'en'] as Record<string, string>)[h] ?? h)
     }
     if (n.train) { this.sub(this.t('Where to practise', 'S’entraîner')); el('p', {}, pn, n.train) }
   }

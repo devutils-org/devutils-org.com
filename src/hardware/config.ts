@@ -2,9 +2,9 @@
 // and how the page was made.
 
 import type { Lang } from '../i18n.ts'
-import type { Family } from './types.ts'
+import type { DocConfig, DocWords, Family, Zone } from '../doc/types.ts'
 
-export const FAMILIES: { id: Family; color: string; name: readonly [string, string]; line: readonly [string, string] }[] = [
+export const FAMILIES: Family[] = [
   { id: 'compute', color: '#a9abff', name: ['Compute', 'Calcul'], line: ['The chips that run instructions.', 'Les puces qui exécutent les instructions.'] },
   { id: 'memory', color: '#82e9ff', name: ['Memory', 'Mémoire'], line: ['Where running programs keep their data, fast and volatile.', 'Là où les programmes en cours gardent leurs données, vite et sans les garder hors tension.'] },
   { id: 'storage', color: '#5fe0b5', name: ['Storage', 'Stockage'], line: ['Where data stays when the power goes.', 'Là où les données restent quand le courant s’en va.'] },
@@ -18,15 +18,17 @@ export const FAMILIES: { id: Family; color: string; name: readonly [string, stri
 ]
 
 // the anatomy of a laptop or a desktop: zones, and in each the parts with the link that wires them
-export const ANATOMY: { zone: readonly [string, string]; note: readonly [string, string]; parts: [string, string][] }[] = [
+export const ANATOMY: Zone[] = [
   { zone: ['The processor package', 'Le boîtier du processeur'], note: ['One chip, several cores sharing caches; it holds the memory controller and the main PCIe lanes.', 'Une puce, plusieurs cœurs qui partagent des caches ; elle contient le contrôleur mémoire et les principales lignes PCIe.'], parts: [['cpu', ''], ['cpu-core', ''], ['cpu-cache', ''], ['mmu-tlb', ''], ['memory-controller', '']] },
   { zone: ['Wired straight to the processor', 'Branché directement au processeur'], note: ['The fastest links on the board, a few centimetres long.', 'Les liens les plus rapides de la carte, longs de quelques centimètres.'], parts: [['ram', 'DDR'], ['gpu', 'PCIe ×16'], ['ssd', 'PCIe ×4 · NVMe'], ['chipset', 'DMI / PCIe']] },
-  { zone: ['Behind the chipset', 'Derrière le chipset'], note: ['Slower devices, gathered by the chipset and passed on to the processor.', 'Les périphériques plus lents, rassemblés par le chipset et relayés au processeur.'], parts: [['wifi', 'PCIe'], ['nic', 'PCIe'], ['usb', ''], ['keyboard', 'USB / EC'], ['pointing', 'USB / I²C'], ['camera', 'USB / MIPI'], ['sata', ''], ['hdd', 'SATA'], ['audio', 'HDA'], ['firmware-flash', 'SPI'], ['tpm', 'SPI / LPC'], ['embedded-controller', 'eSPI / LPC']] },
+  { zone: ['Behind the chipset', 'Derrière le chipset'], note: ['Slower devices, gathered by the chipset and passed on to the processor.', 'Les périphériques plus lents, rassemblés par le chipset et relayés au processeur.'], parts: [['wifi', 'PCIe'], ['nic', 'PCIe'], ['usb', ''], ['keyboard', 'USB / EC'], ['pointing', 'USB / I²C'], ['camera', 'USB / MIPI'], ['sata', ''], ['hdd', 'SATA'], ['audio', 'HDA'], ['firmware-flash', 'SPI'], ['tpm', 'SPI / LPC'], ['embedded-controller', 'eSPI / LPC']], wide: true },
   { zone: ['Everywhere at once', 'Partout à la fois'], note: ['What every other part needs to run at all.', 'Ce dont chaque autre pièce a besoin pour fonctionner.'], parts: [['motherboard', ''], ['psu', ''], ['battery-pmic', ''], ['vrm', ''], ['clock', ''], ['dma', ''], ['interrupt-controller', ''], ['uefi', ''], ['cooling', '']] },
   { zone: ['Outside the box', 'Hors du boîtier'], note: ['Where the request leaves the machine, and where it is shown.', 'Là où la requête quitte la machine, et là où elle s’affiche.'], parts: [['display', 'HDMI / DP / eDP'], ['access-point', 'radio'], ['internet-box', ''], ['fiber', ''], ['router', ''], ['server', '']] },
 ]
 
-export function hardwareWords(lang: Lang) {
+export const hardwareConfig: DocConfig = { page: 'hardware', prefix: 'hw', families: FAMILIES, zones: ANATOMY, words: (lang) => hardwareWords(lang) }
+
+export function hardwareWords(lang: Lang): DocWords & { t: (en: string, fr: string) => string } {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     t,
@@ -35,11 +37,11 @@ export function hardwareWords(lang: Lang) {
     aiNote: t('Written by Claude, to understand the hardware behind software.', 'Écrit par Claude pour comprendre le matériel derrière le logiciel.'),
     figs: { cards: t('components', 'composants'), families: t('families', 'familles'), steps: t('steps behind one request', 'étapes derrière une requête') },
     journeyTitle: t('Behind one request', 'Derrière une requête'),
-    anatomyTitle: t('Anatomy of a computer', 'Anatomie d’un ordinateur'),
-    anatomyIntro: t('Who is wired to what inside a laptop or a desktop. Each name leads to its card; the small label is the link that carries the data.', 'Qui est branché à quoi dans un portable ou un PC. Chaque nom mène à sa fiche ; la petite étiquette est le lien qui transporte les données.'),
+    mapTitle: t('Anatomy of a computer', 'Anatomie d’un ordinateur'),
+    mapIntro: t('Who is wired to what inside a laptop or a desktop. Each name leads to its card; the small label is the link that carries the data.', 'Qui est branché à quoi dans un portable ou un PC. Chaque nom mène à sa fiche ; la petite étiquette est le lien qui transporte les données.'),
     catalogTitle: t('Every component', 'Tous les composants'),
     catalogIntro: t('One card per component, by family: what it is, how it works, its part in a request, what is inside, a few orders of magnitude and what it is wired to.', 'Une fiche par composant, par famille : ce que c’est, comment ça marche, son rôle dans une requête, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi il est relié.'),
-    inRequest: t('In a request', 'Dans une requête'),
+    focus: t('In a request', 'Dans une requête'),
     inside: t('Inside', 'Dedans'),
     numbers: t('Orders of magnitude', 'Ordres de grandeur'),
     links: t('Wired to', 'Relié à'),
@@ -47,7 +49,11 @@ export function hardwareWords(lang: Lang) {
     examples: t('In real life', 'En vrai'),
     myth: t('Common belief', 'Idée reçue'),
     further: t('To go further', 'Pour aller plus loin'),
-    hw: t('Hardware at work', 'Matériel en jeu'),
+    chips: t('Hardware at work', 'Matériel en jeu'),
+    avoid: '',
+    code: '',
+    xref: t('On other pages', 'Sur d’autres pages'),
+    appliedTo: t('to the hardware behind an ordinary request', 'au matériel qui se cache derrière une requête banale'),
     openAll: t('Open every card', 'Ouvrir toutes les fiches'),
     closeAll: t('Close every card', 'Fermer toutes les fiches'),
     takeaways: t('What to remember', 'Ce qu’il faut retenir'),

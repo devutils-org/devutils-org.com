@@ -8,11 +8,12 @@ import { sysdesignData, sysdesignHtml, START as SD_START } from '../sysdesign/re
 import { uxData, uxHtml, START as UX_START } from '../ux/render.ts'
 import { aiData, aiHtml, START as AI_START } from '../ai/render.ts'
 import { embeddedData, embeddedHtml, START as EMB_START } from '../embedded/render.ts'
-import hwNames from '../hardware/names.json' with { type: 'json' }
+import { infraData, infraHtml, START as INFRA_START } from '../infra/render.ts'
 import { hardwareData } from '../hardware/render.ts'
 import { esc } from '../html.ts'
 import type { Lang } from '../i18n.ts'
 import type { LensData } from './types.ts'
+import { pages } from '../pages.ts'
 
 const lenses: [string, (l: Lang) => LensData, (l: Lang) => Record<string, string>, string[]][] = [
   ['security', securityData, securityHtml, [SEC_PROMPT]],
@@ -21,6 +22,7 @@ const lenses: [string, (l: Lang) => LensData, (l: Lang) => Record<string, string
   ['ux', uxData, uxHtml, []],
   ['ai', aiData, aiHtml, []],
   ['embedded', embeddedData, embeddedHtml, []],
+  ['infra', infraData, infraHtml, []],
 ]
 
 for (const [name, data, render, prompts] of lenses) {
@@ -98,6 +100,16 @@ test('embedded: the graph starts on a node that exists, and its Hardware links p
   for (const lang of ['en', 'fr'] as const) for (const n of embeddedData(lang).nodes) for (const h of n.hw ?? []) assert.ok(cards.has(h), `${n.id}: no Hardware card ${h}`)
 })
 
-test('the Hardware card names used by the lenses match the Hardware data', () => {
-  for (const lang of ['en', 'fr'] as const) assert.deepEqual(hwNames[lang], Object.fromEntries(hardwareData(lang).cards.map((c) => [c.id, c.name])))
+
+test('infra: the graph starts on a node that exists, and every journey step names nodes that exist, the same in both languages', () => {
+  assert.ok(infraData('en').nodes.some((n) => n.id === INFRA_START))
+  const ids = new Set(infraData('en').nodes.map((n) => n.id))
+  const j = infraData('en').journey!, jf = infraData('fr').journey!
+  assert.ok(j.steps.length > 10)
+  assert.deepEqual(j.steps.map((s) => [s.id, s.phase, s.cards]), jf.steps.map((s) => [s.id, s.phase, s.cards]))
+  for (const s of j.steps) for (const c of s.cards) assert.ok(ids.has(c), `${s.id}: no node ${c}`)
+})
+
+test('every link from a specialty card to another view of the library points to a page that exists', () => {
+  for (const [, data] of lenses) for (const s of data('en').specs) if (s.see) assert.ok(pages.some((p) => `/${p.file.replace(/index\.html$/, '')}` === s.see), s.see)
 })

@@ -35,6 +35,13 @@ LENSES = {
         "rails": ["foundations", "security"],
         "hw": "src/hardware/data.fr.json",
     },
+    "infra": {
+        "kinds": ["outil", "probleme", "technique", "pratique", "concept"],
+        "sides": ["build", "run"],
+        "disc": ["sysadmin", "endpoint", "network-eng", "datacenter", "virt-storage", "cloud-eng", "devops", "release-eng",
+                 "kubernetes", "platform", "sre", "observability", "devsecops", "dba-ops", "finops"],
+        "rails": ["foundations", "security"],
+    },
     "ai": {
         "kinds": ["modele", "probleme", "technique", "pratique", "concept"],
         "sides": ["build", "measure"],
@@ -144,6 +151,21 @@ for lid in LAYERS:
 keep = ["id", "label", "layer", "type", "desc", "disc", "deps", "counters", "tools", "hw", "train", "level", "examples"]
 out_nodes = [{k: n[k] for k in keep if n.get(k) not in (None, "", [])} for n in nodes.values()]
 data = {"layers": out_layers, "nodes": out_nodes, "specs": spec_list, "guide": specs.get("guide", {})}
+# an optional journey whose steps name nodes
+jp = os.path.join(SRC, "journey.json")
+if os.path.exists(jp):
+    j = json.load(open(jp))
+    phases = {p["id"] for p in j["phases"]}
+    for s in j["steps"]:
+        bad = [c for c in s.get("cards", []) if c not in nodes]
+        if bad:
+            warn.append(f"journey {s['id']}: dropped unknown nodes {bad}")
+        s["cards"] = [c for c in s.get("cards", []) if c in nodes]
+        s["layers"] = [l for l in s.get("layers", []) if l in LAYERS]
+        s.setdefault("tag", "")
+        if s["phase"] not in phases:
+            warn.append(f"journey {s['id']}: unknown phase {s['phase']}")
+    data["journey"] = {k: j[k] for k in ["scenario", "phases", "steps", "takeaways"]}
 json.dump(data, open(OUT, "w"), ensure_ascii=False, indent=1)
 
 by_layer = {}

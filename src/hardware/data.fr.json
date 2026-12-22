@@ -10,7 +10,7 @@
     "Un processeur moderne contient plusieurs cœurs, chacun capable d'exécuter son propre flux d'instructions, plus des caches pour éviter d'attendre la RAM, un contrôleur mémoire qui parle à la DRAM via le bus DDR, et des lignes PCI Express qui le relient directement au GPU, aux SSD NVMe ou à la carte réseau. Le reste (USB, SATA, audio) passe souvent par le chipset.",
     "Le rythme est donné par une horloge de quelques gigahertz : quelques milliards de cycles par seconde, avec plusieurs instructions traitées par cycle. Mais la vitesse réelle dépend surtout de la capacité à garder les cœurs alimentés en données : un accès à la RAM coûte des centaines de cycles, d'où toute la hiérarchie de caches."
    ],
-   "inRequest": "Côté client, il exécute le navigateur, la pile TCP/IP du système, le chiffrement TLS, le parsing HTML et le JavaScript. Côté serveur, il exécute le serveur web, le code applicatif, la base de données et chiffre la réponse.",
+   "focus": "Côté client, il exécute le navigateur, la pile TCP/IP du système, le chiffrement TLS, le parsing HTML et le JavaScript. Côté serveur, il exécute le serveur web, le code applicatif, la base de données et chiffre la réponse.",
    "inside": [
     "Plusieurs cœurs (unités d'exécution, registres)",
     "Caches L1/L2 par cœur et L3 partagé",
@@ -74,7 +74,7 @@
     "Pour aller vite, le cœur découpe chaque instruction en étapes (chercher, décoder, exécuter, accéder à la mémoire, écrire le résultat) et les enchaîne comme sur une chaîne de montage : pendant qu'une instruction s'exécute, la suivante est décodée. Les cœurs modernes vont plus loin : ils lancent plusieurs instructions par cycle (superscalaire), les réordonnent pour ne pas attendre (exécution dans le désordre) et devinent l'issue des branchements (prédiction de branchement).",
     "Quand la prédiction est fausse, le travail spéculatif est jeté et le pipeline repart : c'est une pénalité de plusieurs cycles. Cette spéculation est aussi à l'origine des failles Spectre et Meltdown (2018), qui exploitent les traces laissées dans les caches par des instructions exécutées spéculativement. Beaucoup de cœurs exécutent aussi deux fils d'exécution à la fois (SMT, « Hyper-Threading » chez Intel) pour mieux occuper leurs unités."
    ],
-   "inRequest": "Chaque étape de la requête (appel système pour envoyer un paquet, calcul AES et SHA du TLS, exécution du JavaScript, requête SQL côté serveur) devient un flux d'instructions qu'un cœur exécute dans son pipeline.",
+   "focus": "Chaque étape de la requête (appel système pour envoyer un paquet, calcul AES et SHA du TLS, exécution du JavaScript, requête SQL côté serveur) devient un flux d'instructions qu'un cœur exécute dans son pipeline.",
    "inside": [
     "Registres généraux et vectoriels (SIMD : SSE/AVX, NEON, SVE)",
     "Étage de chargement et décodage des instructions",
@@ -136,7 +136,7 @@
     "Ils sont organisés en niveaux : L1 minuscule et quasi instantané, propre à chaque cœur (souvent séparé en instructions et données) ; L2 plus grand ; L3 encore plus grand, partagé entre les cœurs. Les données circulent par blocs fixes appelés lignes de cache, en général de 64 octets : lire un octet ramène toute sa ligne, d'où l'intérêt de parcourir la mémoire de façon contiguë.",
     "Comme plusieurs cœurs ont chacun leurs copies, un protocole de cohérence (de type MESI) garantit qu'ils ne voient pas des valeurs contradictoires. C'est ce qui rend le « faux partage » coûteux : deux cœurs qui écrivent des variables différentes situées sur la même ligne se la renvoient sans cesse."
    ],
-   "inRequest": "Le code chaud du serveur web, les clés de session TLS et les structures de la pile réseau tiennent en grande partie dans les caches ; un serveur qui sert vite est souvent un serveur dont les données utiles restent en cache plutôt que d'aller en RAM.",
+   "focus": "Le code chaud du serveur web, les clés de session TLS et les structures de la pile réseau tiennent en grande partie dans les caches ; un serveur qui sert vite est souvent un serveur dont les données utiles restent en cache plutôt que d'aller en RAM.",
    "inside": [
     "Lignes de cache (≈ 64 octets) avec leur étiquette d'adresse",
     "Organisation associative par ensembles (sets, ways)",
@@ -199,7 +199,7 @@
     "Parcourir ces tables (4 niveaux en x86-64 classique) à chaque accès serait ruineux. Le TLB (Translation Lookaside Buffer) mémorise les traductions récentes ; un succès TLB rend la traduction quasi gratuite, un échec déclenche un parcours de table en mémoire. Les grandes pages (2 Mio, 1 Gio) réduisent la pression sur le TLB pour les bases de données ou les machines virtuelles.",
     "Si la page n'est pas présente, la MMU lève une faute de page et le noyau prend la main : il peut charger la page depuis le disque, allouer de la mémoire à la demande ou tuer le processus fautif (le fameux « segmentation fault »). Un cousin, l'IOMMU, fait la même chose pour les périphériques qui accèdent à la RAM par DMA."
    ],
-   "inRequest": "Chaque lecture ou écriture mémoire du navigateur, de chacun de ses onglets isolés et du serveur web passe par la traduction MMU ; c'est elle qui empêche un onglet malveillant ou un processus compromis d'aller lire la mémoire des autres.",
+   "focus": "Chaque lecture ou écriture mémoire du navigateur, de chacun de ses onglets isolés et du serveur web passe par la traduction MMU ; c'est elle qui empêche un onglet malveillant ou un processus compromis d'aller lire la mémoire des autres.",
    "inside": [
     "Registre pointant vers la table des pages courante (CR3 en x86, TTBR en ARM)",
     "Unité de parcours de table (page walker)",
@@ -260,7 +260,7 @@
     "Un GPU dédié est une carte branchée sur un port PCI Express x16, avec sa propre mémoire rapide (GDDR, ou HBM sur les modèles datacenter) et son alimentation. Un GPU intégré partage la puce et la RAM du processeur, comme dans les SoC Apple ou les processeurs Intel et AMD pour portables. Le CPU lui envoie des commandes et des données par PCIe ; le GPU calcule puis renvoie les images à l'écran (HDMI, DisplayPort) ou les résultats au CPU.",
     "Depuis CUDA (NVIDIA, 2007) et OpenCL, les GPU servent au calcul général. L'entraînement et l'inférence des grands modèles d'IA reposent aujourd'hui massivement sur des GPU datacenter dotés d'unités dédiées aux produits de matrices (Tensor Cores chez NVIDIA)."
    ],
-   "inRequest": "Côté client, les navigateurs modernes délèguent au GPU la composition de la page, une partie du rendu, le défilement fluide et le décodage vidéo. Côté serveur, un site classique ne l'utilise pas ; il intervient seulement si la page appelle un service d'IA ou de traitement d'images.",
+   "focus": "Côté client, les navigateurs modernes délèguent au GPU la composition de la page, une partie du rendu, le défilement fluide et le décodage vidéo. Côté serveur, un site classique ne l'utilise pas ; il intervient seulement si la page appelle un service d'IA ou de traitement d'images.",
    "inside": [
     "Des dizaines de multiprocesseurs (SM chez NVIDIA, CU chez AMD), chacun avec de nombreuses unités de calcul",
     "Unités spécialisées : textures, rasterisation, ray tracing, matrices",
@@ -324,7 +324,7 @@
     "Beaucoup utilisent une matrice systolique : une grille de petites unités de multiplication-addition où les données circulent de voisin en voisin, ce qui évite de relire la mémoire à chaque opération. C'est l'architecture des TPU de Google, utilisés dans ses datacenters depuis 2015.",
     "On en trouve à deux échelles : intégrés dans les SoC de téléphones et les processeurs de PC récents pour faire tourner localement la reconnaissance vocale, le flou d'arrière-plan en visio ou la photo computationnelle ; et sous forme de puces datacenter reliées en grappes pour entraîner et servir de grands modèles."
    ],
-   "inRequest": "Pour une page web ordinaire, aucun rôle. Il intervient si la page déclenche de l'IA : côté serveur pour une recommandation, une traduction ou un chatbot exécuté sur TPU ou accélérateur ; côté client pour des traitements locaux (caméra, voix).",
+   "focus": "Pour une page web ordinaire, aucun rôle. Il intervient si la page déclenche de l'IA : côté serveur pour une recommandation, une traduction ou un chatbot exécuté sur TPU ou accélérateur ; côté client pour des traitements locaux (caméra, voix).",
    "inside": [
     "Grille d'unités multiplication-addition (matrice systolique ou équivalent)",
     "Mémoire SRAM locale pour les poids et activations",
@@ -382,7 +382,7 @@
     "On obtient ainsi du vrai parallélisme matériel et une latence très prévisible, sans le coût et les délais de fabrication d'une puce sur mesure (ASIC). En contrepartie, à fonction égale, un FPGA est plus lent et plus gourmand qu'un ASIC, et plus difficile à programmer qu'un CPU.",
     "La configuration est volatile : à chaque mise sous tension, le FPGA recharge son bitstream depuis une petite mémoire flash SPI. On les trouve dans le prototypage de puces, les équipements réseau et télécoms, le traitement du signal, la finance à basse latence, et certaines cartes réseau intelligentes de datacenter."
    ],
-   "inRequest": "Sur le trajet d'une requête ordinaire, généralement aucun rôle visible. Il peut toutefois être présent dans certains équipements réseau, stations de base mobiles ou SmartNIC de datacenter (Microsoft l'a déployé à grande échelle dans Azure et Bing) qui traitent les paquets au passage.",
+   "focus": "Sur le trajet d'une requête ordinaire, généralement aucun rôle visible. Il peut toutefois être présent dans certains équipements réseau, stations de base mobiles ou SmartNIC de datacenter (Microsoft l'a déployé à grande échelle dans Azure et Bing) qui traitent les paquets au passage.",
    "inside": [
     "Blocs logiques : LUT et bascules",
     "Réseau d'interconnexions programmable",
@@ -441,7 +441,7 @@
     "C'est l'architecture de tous les smartphones, tablettes, montres, box internet, et désormais de nombreux ordinateurs (Apple Silicon, PC sous Snapdragon). La RAM est souvent soudée juste à côté ou empilée sur le SoC et partagée entre CPU, GPU et NPU (mémoire unifiée), ce qui évite des copies entre mémoires séparées.",
     "Un SoC regroupe typiquement des cœurs CPU de tailles différentes (performants et économes), un GPU, un NPU, un processeur d'image pour la caméra, des codecs vidéo, un contrôleur de stockage (UFS, NVMe), une enclave de sécurité, et dans les téléphones le modem cellulaire, parfois sur une puce voisine."
    ],
-   "inRequest": "Sur un téléphone, presque toute la requête côté client se passe dans le SoC : le CPU exécute le navigateur et TLS, le modem ou la puce Wi-Fi émet les paquets, le GPU affiche la page. Côté réseau, la box internet et les routeurs sont eux aussi construits autour de SoC.",
+   "focus": "Sur un téléphone, presque toute la requête côté client se passe dans le SoC : le CPU exécute le navigateur et TLS, le modem ou la puce Wi-Fi émet les paquets, le GPU affiche la page. Côté réseau, la box internet et les routeurs sont eux aussi construits autour de SoC.",
    "inside": [
     "Cœurs CPU (souvent ARM, hétérogènes)",
     "GPU intégré",
@@ -502,7 +502,7 @@
     "Dans une DRAM, chaque bit est stocké sous forme de charge électrique dans un minuscule condensateur, accompagné d'un transistor (cellule « 1T1C »). Ce condensateur fuit : chaque ligne doit être relue et réécrite (rafraîchie) en permanence, d'où le D de « Dynamic ». Les cellules sont organisées en bancs, lignes et colonnes ; lire une donnée revient à ouvrir une ligne entière puis y choisir une colonne.",
     "Les barrettes (DIMM sur PC fixe et serveur, SO-DIMM sur portable) sont reliées au contrôleur mémoire du processeur par un bus parallèle dédié, le bus DDR. Sur les téléphones et beaucoup de portables, la mémoire (LPDDR) est soudée sur la carte ou empilée sur le SoC lui-même."
    ],
-   "inRequest": "Partout : côté client, le navigateur y garde le DOM, le JavaScript et les images décodées ; côté serveur, le code de l'application, les connexions, le cache des requêtes et les pages de la base de données vivent en RAM. Un serveur qui manque de RAM se met à utiliser le disque et devient très lent.",
+   "focus": "Partout : côté client, le navigateur y garde le DOM, le JavaScript et les images décodées ; côté serveur, le code de l'application, les connexions, le cache des requêtes et les pages de la base de données vivent en RAM. Un serveur qui manque de RAM se met à utiliser le disque et devient très lent.",
    "inside": [
     "Puces DRAM organisées en bancs, lignes et colonnes",
     "Cellules 1T1C (un transistor + un condensateur par bit)",
@@ -567,7 +567,7 @@
     "Il joue aussi le rôle d'ordonnanceur : il regroupe et réordonne les requêtes pour profiter d'une ligne déjà ouverte, répartit le trafic entre les canaux et intercale les rafraîchissements. Sur les serveurs, il calcule et vérifie les codes ECC qui corrigent les erreurs d'un bit.",
     "Longtemps placé dans le chipset (le « northbridge »), il est intégré au processeur depuis l'AMD Athlon 64 (2003) et l'Intel Core de génération Nehalem (2008), ce qui a nettement réduit la latence. Dans un SoC de téléphone ou un Apple M, il est partagé entre CPU, GPU et NPU (mémoire « unifiée »)."
    ],
-   "inRequest": "Chaque défaut de cache du CPU pendant le traitement de la requête (parsing HTTP, exécution du code, accès aux structures de la base) passe par lui. Les octets reçus par la carte réseau y transitent aussi, car la NIC écrit les paquets en RAM par DMA.",
+   "focus": "Chaque défaut de cache du CPU pendant le traitement de la requête (parsing HTTP, exécution du code, accès aux structures de la base) passe par lui. Les octets reçus par la carte réseau y transitent aussi, car la NIC écrit les paquets en RAM par DMA.",
    "inside": [
     "Logique de traduction d'adresses (canal, rang, banc, ligne, colonne)",
     "Files d'attente et ordonnanceur de requêtes",
@@ -625,7 +625,7 @@
     "Comme elle est fabriquée avec le même procédé que la logique, on la grave directement sur la puce du processeur : registres, caches L1/L2/L3, tampons des cartes réseau et des SSD, mémoires internes des GPU et NPU. C'est la raison pour laquelle les caches restent petits : chaque Mo de SRAM coûte une surface de silicium importante.",
     "Dans un microcontrôleur, la SRAM est souvent la seule mémoire vive disponible : quelques Ko à quelques centaines de Ko, où tiennent la pile, les variables et les tampons du programme."
    ],
-   "inRequest": "Elle sert à chaque instruction exécutée : le code chaud du serveur web, la pile TCP du noyau et les données les plus utilisées restent dans les caches en SRAM. Les cartes réseau et les switchs utilisent aussi de la SRAM pour leurs files de paquets.",
+   "focus": "Elle sert à chaque instruction exécutée : le code chaud du serveur web, la pile TCP du noyau et les données les plus utilisées restent dans les caches en SRAM. Les cartes réseau et les switchs utilisent aussi de la SRAM pour leurs files de paquets.",
    "inside": [
     "Cellule 6T : deux inverseurs croisés + deux transistors d'accès",
     "Lignes de mot (word lines) et lignes de bit (bit lines)",
@@ -684,7 +684,7 @@
     "Au lieu d'aller vite sur un bus étroit comme la DDR ou la GDDR, la HBM utilise un bus extrêmement large (1024 bits par pile) à une fréquence plus modérée. Résultat : un débit très élevé avec une consommation par bit transféré plus faible.",
     "Elle est chère et complexe à assembler (packaging avancé de type CoWoS chez TSMC), donc réservée aux accélérateurs où la bande passante mémoire limite tout : entraînement et inférence de grands modèles d'IA, calcul scientifique."
    ],
-   "inRequest": "Aucun rôle pour une page web classique. Elle intervient seulement si le serveur appelle un modèle d'IA (chatbot, recommandation, traduction) qui tourne sur des GPU de datacenter : les poids du modèle sont alors lus en HBM à chaque token généré.",
+   "focus": "Aucun rôle pour une page web classique. Elle intervient seulement si le serveur appelle un modèle d'IA (chatbot, recommandation, traduction) qui tourne sur des GPU de datacenter : les poids du modèle sont alors lus en HBM à chaque token généré.",
    "inside": [
     "Pile de 4 à 12 (voire 16) puces DRAM",
     "Puce de base (base die) qui gère l'interface",
@@ -746,7 +746,7 @@
     "On peut stocker 1 bit par cellule (SLC), 2 (MLC), 3 (TLC) ou 4 (QLC) en distinguant de plus en plus de niveaux de charge : plus dense et moins cher, mais plus lent et moins endurant. Depuis le milieu des années 2010, les cellules sont empilées verticalement en centaines de couches (3D NAND).",
     "La flash a des contraintes fortes : on lit et on écrit par pages (quelques Ko), mais on ne peut effacer que par blocs entiers (plusieurs Mo), et chaque effacement use un peu la cellule. Il faut donc toujours un contrôleur qui répartit l'usure, corrige les erreurs et cache ces contraintes au système."
    ],
-   "inRequest": "Côté serveur, la base de données, les fichiers statiques et les logs sont stockés sur de la NAND (via un SSD). Côté client, le cache du navigateur et le système du téléphone ou du PC y résident aussi.",
+   "focus": "Côté serveur, la base de données, les fichiers statiques et les logs sont stockés sur de la NAND (via un SSD). Côté client, le cache du navigateur et le système du téléphone ou du PC y résident aussi.",
    "inside": [
     "Cellules à grille flottante ou à piégeage de charge (charge trap)",
     "Chaînes de cellules en série (structure « NAND »)",
@@ -808,7 +808,7 @@
     "NVMe est le protocole conçu pour la flash : le SSD est branché directement sur des lignes PCIe (souvent 4 lignes, au format M.2), et le système dépose ses commandes dans de nombreuses files parallèles en mémoire. Le SSD lit ces files et transfère les données en RAM par DMA, sans passer par le processeur. Les anciens SSD utilisaient l'interface SATA et le protocole AHCI, pensés pour les disques durs et limités à ≈ 550 Mo/s.",
     "Le SSD exploite le parallélisme : il lit et écrit sur plusieurs puces et plusieurs plans en même temps, ce qui donne des débits de plusieurs Go/s et des centaines de milliers d'opérations par seconde."
    ],
-   "inRequest": "Sur le serveur, il sert les lectures de la base de données et des fichiers absents du cache mémoire, et reçoit les écritures des journaux (logs, WAL). Grâce au cache de pages du système, beaucoup de requêtes ne le touchent pas du tout ; côté client, il stocke le cache du navigateur.",
+   "focus": "Sur le serveur, il sert les lectures de la base de données et des fichiers absents du cache mémoire, et reçoit les écritures des journaux (logs, WAL). Grâce au cache de pages du système, beaucoup de requêtes ne le touchent pas du tout ; côté client, il stocke le cache du navigateur.",
    "inside": [
     "Puces de flash NAND (souvent TLC ou QLC)",
     "Contrôleur avec cœurs ARM et firmware (FTL)",
@@ -871,7 +871,7 @@
     "Pour lire une donnée, il faut déplacer le bras (temps de recherche) puis attendre que le bon secteur passe sous la tête (latence de rotation) : quelques millisecondes, une éternité pour un processeur. En revanche, une fois la tête bien placée, la lecture séquentielle est correcte.",
     "Le disque dur reste roi du coût par To : les datacenters l'utilisent massivement pour le stockage objet, les sauvegardes et les données froides. Il se branche en SATA sur les PC et en SAS sur les serveurs."
    ],
-   "inRequest": "Rarement sur le chemin d'une page web moderne : les bases de données actives sont sur SSD. Il intervient quand on télécharge un fichier ancien depuis un stockage objet, ou pour l'archivage des logs et des sauvegardes.",
+   "focus": "Rarement sur le chemin d'une page web moderne : les bases de données actives sont sur SSD. Il intervient quand on télécharge un fichier ancien depuis un stockage objet, ou pour l'archivage des logs et des sauvegardes.",
    "inside": [
     "Plateaux en aluminium ou en verre recouverts de matériau magnétique",
     "Moteur de broche (spindle) qui fait tourner les plateaux",
@@ -936,7 +936,7 @@
     "L'UFS l'a remplacé sur les smartphones : liaison série rapide et full-duplex (couches MIPI M-PHY et UniPro), file de commandes comme sur un SSD. Les cartes SD et microSD suivent la même idée en amovible : une flash, un contrôleur, et une interface normalisée par la SD Association.",
     "Ces formats ont tous un contrôleur interne qui gère l'usure et les erreurs, mais plus modeste que celui d'un SSD : performances aléatoires faibles et endurance limitée, surtout pour les cartes SD bon marché."
    ],
-   "inRequest": "Sur un smartphone, l'UFS contient le système, le navigateur et son cache : les ressources déjà visitées sont relues depuis là. Sur un Raspberry Pi qui héberge un petit site, la carte microSD sert de disque système et c'est souvent elle le goulot d'étranglement.",
+   "focus": "Sur un smartphone, l'UFS contient le système, le navigateur et son cache : les ressources déjà visitées sont relues depuis là. Sur un Raspberry Pi qui héberge un petit site, la carte microSD sert de disque système et c'est souvent elle le goulot d'étranglement.",
    "inside": [
     "Puces de flash NAND",
     "Contrôleur avec firmware (répartition de l'usure, correction d'erreurs)",
@@ -997,7 +997,7 @@
     "La flash NOR permet de lire n'importe quel octet directement, ce qui autorise l'exécution du code sur place (XIP, execute in place). Elle est moins dense et plus chère que la NAND, mais très fiable, d'où son usage pour du code critique de petite taille.",
     "On en trouve partout : sur les cartes réseau, les SSD, les BMC des serveurs, les contrôleurs embarqués, les box Internet, et les microcontrôleurs comme l'ESP32 qui y stocke tout son programme. Modifier ce contenu est un point sensible pour la sécurité, d'où les mécanismes de démarrage vérifié."
    ],
-   "inRequest": "Aucun rôle pendant la requête elle-même : elle sert au démarrage des machines (client, routeurs, serveurs). Mais tout le reste dépend de ce qu'elle a chargé, et les firmwares des cartes réseau ou des box qu'elle contient conditionnent leur comportement.",
+   "focus": "Aucun rôle pendant la requête elle-même : elle sert au démarrage des machines (client, routeurs, serveurs). Mais tout le reste dépend de ce qu'elle a chargé, et les firmwares des cartes réseau ou des box qu'elle contient conditionnent leur comportement.",
    "inside": [
     "Cellules flash NOR (lecture aléatoire rapide, effacement par secteurs)",
     "Interface SPI (horloge, sélection, données ; souvent en mode Quad SPI)",
@@ -1058,7 +1058,7 @@
     "À haute fréquence, une piste se comporte comme une ligne de transmission et plus seulement comme un simple fil. Les pistes DDR et PCIe ont donc une impédance contrôlée, des longueurs ajustées au dixième de millimètre près et des paires différentielles, sinon les signaux arrivent déformés ou décalés. C'est l'une des raisons pour lesquelles une carte mère compte souvent 6 à plus de 10 couches.",
     "Elle accueille aussi plusieurs puces discrètes mais indispensables : le chipset, les régulateurs de tension (VRM) qui alimentent le CPU, la puce flash qui contient le firmware UEFI, le quartz et les générateurs d'horloge, la pile du RTC et souvent un contrôleur réseau et un codec audio. Sur un smartphone ou un Raspberry Pi, la plupart de ces fonctions sont intégrées dans le SoC, mais il reste toujours une carte qui le relie à la mémoire, à l'alimentation et aux connecteurs."
    ],
-   "inRequest": "Chaque octet d'une requête web traverse ses pistes : de la carte réseau vers le chipset ou le CPU via PCIe, du contrôleur mémoire vers la RAM via le bus DDR. Elle est le support physique de tous les échanges, côté client comme côté serveur.",
+   "focus": "Chaque octet d'une requête web traverse ses pistes : de la carte réseau vers le chipset ou le CPU via PCIe, du contrôleur mémoire vers la RAM via le bus DDR. Elle est le support physique de tous les échanges, côté client comme côté serveur.",
    "inside": [
     "Socket CPU (LGA chez Intel, AM5 chez AMD) ou CPU soudé",
     "Emplacements DIMM et pistes du bus DDR",
@@ -1117,7 +1117,7 @@
     "Le chipset joue le rôle d'un concentrateur. Il est relié au CPU par un seul lien rapide (DMI chez Intel, une liaison PCIe x4 chez AMD) et répartit cette bande passante entre de nombreux périphériques : ports USB et SATA, lignes PCIe supplémentaires pour un deuxième SSD ou une carte réseau, codec audio, bus SPI ou eSPI vers la flash du firmware et l'EC. C'est comme une multiprise : pratique, mais tout ce qui y est branché se partage le même câble d'arrivée.",
     "Chez Intel, il héberge aussi le moteur de gestion (Intel ME / CSME), un petit processeur autonome qui tourne dès que la carte est alimentée. Sur les SoC (smartphones, Apple M, Raspberry Pi), il n'y a plus de chipset séparé : ses fonctions sont intégrées dans la puce principale."
    ],
-   "inRequest": "Si la carte réseau ou le SSD est branché derrière le chipset et pas directement sur le CPU, chaque paquet et chaque lecture passent par lui avant de remonter par le lien DMI ou PCIe. Sur la plupart des cartes grand public, c'est le cas de la puce Ethernet intégrée.",
+   "focus": "Si la carte réseau ou le SSD est branché derrière le chipset et pas directement sur le CPU, chaque paquet et chaque lecture passent par lui avant de remonter par le lien DMI ou PCIe. Sur la plupart des cartes grand public, c'est le cas de la puce Ethernet intégrée.",
    "inside": [
     "Contrôleurs USB (xHCI) et SATA (AHCI)",
     "Commutateur PCIe fournissant des lignes supplémentaires",
@@ -1174,7 +1174,7 @@
     "PCIe fonctionne comme un petit réseau à commutation de paquets. Les transactions (lecture ou écriture mémoire, messages, interruptions MSI) sont encapsulées dans des TLP, avec contrôle d'erreur (CRC) et retransmission au niveau de la couche liaison. On y trouve un root complex (dans le CPU), d'éventuels switches (dans le chipset ou sur une carte) et des endpoints. Vu du logiciel, chaque appareil expose des registres projetés en mémoire (BAR) que le pilote lit et écrit.",
     "Chaque génération double à peu près le débit par ligne. Le protocole reste rétrocompatible : une carte PCIe 3.0 fonctionne dans un slot 5.0, à la vitesse la plus basse des deux. NVMe, CXL et Thunderbolt réutilisent tous la couche physique ou le protocole PCIe."
    ],
-   "inRequest": "Les paquets reçus par la carte réseau remontent en RAM par PCIe (en DMA), et sur le serveur, les fichiers lus sur un SSD NVMe empruntent aussi PCIe. C'est l'autoroute interne de presque toutes les entrées-sorties rapides.",
+   "focus": "Les paquets reçus par la carte réseau remontent en RAM par PCIe (en DMA), et sur le serveur, les fichiers lus sur un SSD NVMe empruntent aussi PCIe. C'est l'autoroute interne de presque toutes les entrées-sorties rapides.",
    "inside": [
     "Lignes : paires différentielles émission et réception",
     "Couche physique (encodage 128b/130b, puis PAM4 et FLIT en 6.0)",
@@ -1236,7 +1236,7 @@
     "Sur PCIe, c'est le périphérique qui émet des TLP d'écriture ou de lecture mémoire : on parle de bus mastering. Les cartes réseau utilisent des anneaux circulaires (ring buffers) de descripteurs ; les SSD NVMe utilisent des files de soumission et de complétion. Sur les microcontrôleurs, un contrôleur DMA intégré déplace les données entre UART, SPI, ADC et SRAM pendant que le cœur dort ou calcule.",
     "Le revers : un appareil capable d'écrire n'importe où en mémoire est dangereux. L'IOMMU (Intel VT-d, AMD-Vi, SMMU chez ARM) traduit et filtre les adresses utilisées par chaque périphérique, comme la MMU le fait pour les processus. Elle protège contre les attaques DMA par Thunderbolt ou PCIe et sert à attribuer un périphérique à une machine virtuelle."
    ],
-   "inRequest": "Quand la page arrive, la carte réseau écrit chaque paquet directement dans un tampon en RAM par DMA, puis lève une interruption. Sur le serveur, le fichier lu sur le SSD et la réponse envoyée par la carte réseau suivent le même chemin, sans copie octet par octet par le CPU.",
+   "focus": "Quand la page arrive, la carte réseau écrit chaque paquet directement dans un tampon en RAM par DMA, puis lève une interruption. Sur le serveur, le fichier lu sur le SSD et la réponse envoyée par la carte réseau suivent le même chemin, sans copie octet par octet par le CPU.",
    "inside": [
     "Descripteurs : adresse, longueur, drapeaux",
     "Anneaux (rings) ou files de soumission et de complétion",
@@ -1294,7 +1294,7 @@
     "Sur PC, le PIC 8259 des années 1980 a laissé la place à l'APIC : un APIC local dans chaque cœur et un ou plusieurs I/O APIC. Aujourd'hui, les périphériques PCIe signalent surtout leurs interruptions par MSI et MSI-X : ils écrivent simplement un message à une adresse spéciale, sans fil dédié. Une carte réseau peut ainsi avoir une interruption par file, chacune envoyée à un cœur différent. Sur ARM, le GIC (Generic Interrupt Controller) joue ce rôle ; sur les microcontrôleurs Cortex-M, c'est le NVIC.",
     "Une interruption a un coût : changement de contexte, caches et pipeline perturbés. À très haut débit, les noyaux regroupent les événements (interrupt coalescing) ou passent temporairement en polling ; c'est le principe de NAPI sous Linux. Le timer local qui déclenche l'ordonnanceur du système est lui-même une interruption."
    ],
-   "inRequest": "Quand un paquet de la réponse arrive, la carte réseau lève une interruption MSI-X ; le noyau traite alors les paquets reçus et réveille le navigateur. Une frappe au clavier pour taper l'URL suit le même chemin.",
+   "focus": "Quand un paquet de la réponse arrive, la carte réseau lève une interruption MSI-X ; le noyau traite alors les paquets reçus et réveille le navigateur. Une frappe au clavier pour taper l'URL suit le même chemin.",
    "inside": [
     "APIC local par cœur (avec son timer) et I/O APIC",
     "Vecteurs d'interruption et table des gestionnaires (IDT sur x86)",
@@ -1351,7 +1351,7 @@
     "Ces fréquences de référence sont ensuite multipliées par des PLL (boucles à verrouillage de phase) pour atteindre plusieurs GHz dans le CPU, ou produire l'horloge de 100 MHz du PCIe, celle de la DDR et celles de l'USB et de l'Ethernet. Un deuxième quartz, à 32 768 Hz (2^15, facile à diviser jusqu'à 1 Hz), alimente l'horloge temps réel (RTC), qui continue de tourner sur pile quand la machine est éteinte.",
     "Aucun quartz n'est parfait : il dérive de quelques dizaines de ppm selon la température, soit de l'ordre d'une à quelques secondes par jour. C'est pour cela que les systèmes se resynchronisent avec NTP ou PTP. Une machine dont l'heure est fausse ne peut pas valider correctement les certificats TLS."
    ],
-   "inRequest": "Toutes les puces impliquées cadencent leur travail sur ces horloges. L'heure du système, dérivée du RTC puis corrigée par NTP, sert aussi à vérifier que le certificat HTTPS du site n'est pas expiré.",
+   "focus": "Toutes les puces impliquées cadencent leur travail sur ces horloges. L'heure du système, dérivée du RTC puis corrigée par NTP, sert aussi à vérifier que le certificat HTTPS du site n'est pas expiré.",
    "inside": [
     "Cristal de quartz et circuit oscillateur",
     "PLL et diviseurs de fréquence",
@@ -1413,7 +1413,7 @@
     "Il faut distinguer le connecteur (USB-A, Micro-B, USB-C) et le protocole (USB 2.0, 3.x, USB4). L'USB-C est réversible et peut transporter USB, DisplayPort, Thunderbolt et de la puissance via USB Power Delivery. USB4 est fondé sur Thunderbolt 3 et peut tunnelliser PCIe et DisplayPort.",
     "Le contrôleur USB est lui-même un périphérique PCIe, intégré au chipset ou au SoC, qui écrit en RAM par DMA. Dans l'embarqué, beaucoup de microcontrôleurs ont un contrôleur USB intégré, et l'USB sert aussi de port série virtuel pour programmer les cartes de développement."
    ],
-   "inRequest": "Si le clavier et la souris sont en USB, la saisie de l'URL et le clic passent par lui : l'hôte les interroge à intervalles réguliers et le contrôleur prévient le CPU. Une clé 4G ou un adaptateur Ethernet USB peuvent même transporter toute la requête.",
+   "focus": "Si le clavier et la souris sont en USB, la saisie de l'URL et le clic passent par lui : l'hôte les interroge à intervalles réguliers et le contrôleur prévient le CPU. Une clé 4G ou un adaptateur Ethernet USB peuvent même transporter toute la requête.",
    "inside": [
     "Contrôleur hôte (xHCI), relié en PCIe",
     "Hubs : répartiteurs, intégrés ou externes",
@@ -1471,7 +1471,7 @@
     "AHCI et SATA ont été conçus à l'époque des disques durs. Une seule file d'au plus 32 commandes (NCQ), qui permettait au disque de réordonner les accès pour limiter les déplacements de la tête. C'était largement suffisant pour un disque mécanique, mais cela devient un goulot pour la flash : un SSD SATA plafonne autour de 550 Mo/s. C'est pour cela que les SSD modernes passent par NVMe sur PCIe.",
     "Le SATA reste très répandu pour les disques durs de grande capacité, dans les NAS et dans les serveurs de stockage à bas coût par To. Dans les serveurs, le SAS, son cousin plus robuste, accepte aussi les disques SATA. Le format M.2 peut contenir un SSD SATA ou NVMe : le connecteur ne suffit pas à les distinguer."
    ],
-   "inRequest": "Côté client, rien en général : les machines récentes démarrent sur un SSD NVMe. Côté serveur, si le contenu demandé n'est pas en cache et repose sur des disques durs ou des SSD SATA (NAS, stockage objet), la lecture passe par ce lien.",
+   "focus": "Côté client, rien en général : les machines récentes démarrent sur un SSD NVMe. Côté serveur, si le contenu demandé n'est pas en cache et repose sur des disques durs ou des SSD SATA (NAS, stockage objet), la lecture passe par ce lien.",
    "inside": [
     "Contrôleur AHCI, dans le chipset ou sur carte PCIe",
     "Câble de données à 7 broches : 2 paires différentielles et des masses",
@@ -1526,7 +1526,7 @@
     "Son cœur est le contrôleur MAC : il assemble les trames Ethernet, calcule le code de contrôle (CRC) et décide quand émettre. Il ne parle pas directement au câble : il passe par un PHY, qui convertit les bits en signaux électriques ou optiques. Côté système, le pilote prépare des « anneaux » de descripteurs en RAM ; la carte y lit et écrit les paquets elle-même par DMA, puis prévient le processeur par une interruption (MSI-X).",
     "Les cartes modernes déchargent le processeur de tâches répétitives : calcul des sommes de contrôle, découpage des gros envois TCP (TSO), répartition des paquets reçus entre plusieurs cœurs (RSS), files multiples. Sous Linux, le mécanisme NAPI alterne interruptions et interrogation active pour tenir les débits élevés sans noyer le CPU sous les interruptions."
    ],
-   "inRequest": "Quand vous ouvrez une page en filaire, c'est elle qui pousse votre requête HTTP (découpée en paquets TCP/IP) vers la box, et qui reçoit la réponse ; côté serveur, une autre carte réseau reçoit la requête et la dépose en mémoire par DMA avant même que le CPU ne s'en occupe.",
+   "focus": "Quand vous ouvrez une page en filaire, c'est elle qui pousse votre requête HTTP (découpée en paquets TCP/IP) vers la box, et qui reçoit la réponse ; côté serveur, une autre carte réseau reçoit la requête et la dépose en mémoire par DMA avant même que le CPU ne s'en occupe.",
    "inside": [
     "Contrôleur MAC (trames, CRC, adresse MAC)",
     "PHY intégré ou externe, ou cage SFP pour la fibre",
@@ -1591,7 +1591,7 @@
     "En 1000BASE-T (Gigabit sur cuivre), il utilise les quatre paires du câble simultanément dans les deux sens, avec un codage à cinq niveaux (PAM-5) et une annulation d'écho et de diaphonie par traitement numérique du signal. C'est aussi lui qui mène l'autonégociation avec l'équipement d'en face pour choisir vitesse et mode duplex.",
     "Entre le PHY et la prise se trouvent des transformateurs d'isolation (les « magnetics »), souvent intégrés au connecteur RJ45 : ils isolent électriquement les deux machines. Le système configure et interroge le PHY par un petit bus de gestion (MDIO), par exemple pour savoir si le lien est monté."
    ],
-   "inRequest": "Chaque bit de votre requête passe par un PHY à chaque saut filaire (PC, switch, box) : c'est lui qui le transforme en tension sur le câble, et la LED du port qui clignote reflète son activité.",
+   "focus": "Chaque bit de votre requête passe par un PHY à chaque saut filaire (PC, switch, box) : c'est lui qui le transforme en tension sur le câble, et la LED du port qui clignote reflète son activité.",
    "inside": [
     "Interface côté MAC (MII, RGMII, SGMII)",
     "Encodeur/décodeur de ligne (PAM-5, PAM-16…)",
@@ -1650,7 +1650,7 @@
     "Contrairement au câble, l'air est partagé : tous les appareils d'un même canal se relaient, chacun écoute avant de parler et chaque trame est acquittée. Les normes récentes (Wi-Fi 6/802.11ax, Wi-Fi 7/802.11be) ajoutent l'OFDMA, qui découpe un canal entre plusieurs clients, et le MU-MIMO, qui sert plusieurs clients avec plusieurs antennes.",
     "Ces puces exécutent leur propre firmware, chargé par le pilote au démarrage. Elles gèrent aussi le chiffrement WPA2/WPA3 et la mise en veille fine pour économiser la batterie."
    ],
-   "inRequest": "Sur un portable ou un téléphone en Wi-Fi, c'est elle qui transmet votre requête par radio jusqu'au point d'accès (souvent intégré à la box) ; c'est souvent le maillon le plus lent et le plus variable du trajet.",
+   "focus": "Sur un portable ou un téléphone en Wi-Fi, c'est elle qui transmet votre requête par radio jusqu'au point d'accès (souvent intégré à la box) ; c'est souvent le maillon le plus lent et le plus variable du trajet.",
    "inside": [
     "Front-end radio : amplificateurs, filtres, commutateurs d'antenne",
     "Transceiver RF et synthétiseur de fréquence",
@@ -1716,7 +1716,7 @@
     "Les catégories (Cat5e, Cat6, Cat6A, Cat8) fixent la bande passante que le câble supporte et donc le débit maximal sur une longueur donnée. Le signal s'affaiblit et se déforme avec la distance : c'est pourquoi la plupart des normes Ethernet cuivre s'arrêtent à 100 m.",
     "Le même câble peut aussi transporter du courant : le Power over Ethernet (PoE) alimente des points d'accès Wi-Fi, des caméras IP ou des téléphones sans prise électrique séparée."
    ],
-   "inRequest": "C'est le support physique entre votre PC et la box ou le switch, et dans un datacenter entre les serveurs et le switch de haut de baie pour les liaisons courtes ; votre requête y circule sous forme de tensions.",
+   "focus": "C'est le support physique entre votre PC et la box ou le switch, et dans un datacenter entre les serveurs et le switch de haut de baie pour les liaisons courtes ; votre requête y circule sous forme de tensions.",
    "inside": [
     "4 paires de fils de cuivre torsadés",
     "Isolant de chaque fil et gaine extérieure",
@@ -1774,7 +1774,7 @@
     "Aux extrémités, un transceiver enfichable (SFP, SFP+, QSFP…) contient un laser qui émet et une photodiode qui reçoit. Il se branche dans une cage d'un switch, d'un routeur ou d'une carte réseau et dialogue avec la puce par des lignes série haut débit. On peut aussi faire passer plusieurs longueurs d'onde dans une même fibre (multiplexage WDM) pour multiplier la capacité.",
     "La fibre est insensible aux perturbations électromagnétiques et s'atténue très peu ; c'est elle qui forme l'ossature d'Internet, les câbles sous-marins et, de plus en plus, l'arrivée chez les particuliers (FTTH)."
    ],
-   "inRequest": "Dès que votre requête quitte votre logement (si vous êtes en FTTH) et tout au long du réseau de l'opérateur, des points d'échange et jusqu'au datacenter, elle voyage presque entièrement en lumière dans de la fibre.",
+   "focus": "Dès que votre requête quitte votre logement (si vous êtes en FTTH) et tout au long du réseau de l'opérateur, des points d'échange et jusqu'au datacenter, elle voyage presque entièrement en lumière dans de la fibre.",
    "inside": [
     "Cœur et gaine en verre de silice, revêtement protecteur",
     "Connecteurs (LC, SC, MPO)",
@@ -1837,7 +1837,7 @@
     "Le travail se fait dans une puce spécialisée (ASIC) capable de traiter tous les ports à pleine vitesse en parallèle, avec des tampons mémoire pour absorber les rafales. Un petit processeur annexe gère la configuration, les VLAN et les protocoles de contrôle comme le Spanning Tree, qui évite les boucles.",
     "Dans un datacenter, on trouve un switch en haut de chaque baie (top-of-rack) relié à des switches d'agrégation en fibre ; beaucoup de ces switches font aussi du routage IP (niveau 3) directement dans l'ASIC."
    ],
-   "inRequest": "Votre requête traverse au moins un switch chez vous (souvent intégré à la box) puis plusieurs dans le datacenter, du switch de bordure jusqu'au switch de la baie où se trouve le serveur.",
+   "focus": "Votre requête traverse au moins un switch chez vous (souvent intégré à la box) puis plusieurs dans le datacenter, du switch de bordure jusqu'au switch de la baie où se trouve le serveur.",
    "inside": [
     "ASIC de commutation (forwarding à débit plein)",
     "Table d'adresses MAC (souvent en mémoire CAM)",
@@ -1901,7 +1901,7 @@
     "Un routeur a deux étages. Le plan de contrôle, sur un processeur classique, discute avec les routeurs voisins (OSPF à l'intérieur d'un opérateur, BGP entre opérateurs) pour construire la table. Le plan de données, sur des ASIC ou des processeurs réseau spécialisés, applique cette table à chaque paquet à très haut débit.",
     "Chez vous, la box joue le rôle de routeur, mais très simple : elle envoie tout vers l'opérateur et traduit vos adresses privées en une adresse publique (NAT). Les routeurs de cœur d'Internet, eux, connaissent environ un million de préfixes IPv4."
    ],
-   "inRequest": "Entre votre box et le serveur, votre requête passe par typiquement une dizaine à une vingtaine de routeurs (visibles avec traceroute) : celui de la box, ceux de votre opérateur, des points d'échange et du datacenter.",
+   "focus": "Entre votre box et le serveur, votre requête passe par typiquement une dizaine à une vingtaine de routeurs (visibles avec traceroute) : celui de la box, ceux de votre opérateur, des points d'échange et du datacenter.",
    "inside": [
     "Processeur de contrôle (plan de contrôle, OS réseau)",
     "ASIC ou processeurs réseau (plan de données)",
@@ -1959,7 +1959,7 @@
     "À la maison, il est intégré à la box. En entreprise, on installe de nombreux points d'accès au plafond, alimentés en PoE par le câble réseau et pilotés par un contrôleur central qui gère les canaux, la puissance et le passage d'un point d'accès à l'autre quand on se déplace. Les systèmes « mesh » domestiques reprennent cette idée avec plusieurs bornes coopérantes.",
     "Le point d'accès décide de l'efficacité de tout le réseau sans fil : choix du canal pour éviter les voisins, largeur de canal, nombre de flux MIMO."
    ],
-   "inRequest": "En Wi-Fi, c'est le premier équipement que touche votre requête : il la reçoit par radio et la transmet en Ethernet au routeur, puis renvoie la réponse par radio.",
+   "focus": "En Wi-Fi, c'est le premier équipement que touche votre requête : il la reçoit par radio et la transmet en Ethernet au routeur, puis renvoie la réponse par radio.",
    "inside": [
     "Radios Wi-Fi (2,4 / 5 / 6 GHz) et antennes",
     "SoC réseau (processeur, accélérateurs de paquets)",
@@ -2015,7 +2015,7 @@
     "En fibre FTTH, la technologie la plus répandue est le PON : une même fibre de l'opérateur est séparée par des coupleurs passifs entre plusieurs abonnés, et l'ONT ne garde que ce qui lui est destiné. L'ONT peut être un boîtier séparé ou un module SFP glissé dans la box.",
     "Toutes ces fonctions tournent sur un SoC réseau, généralement sous Linux, avec des accélérateurs matériels pour le routage et le NAT, de la RAM et une mémoire flash pour le firmware que l'opérateur met à jour à distance."
    ],
-   "inRequest": "C'est la frontière entre chez vous et Internet : votre requête y est traduite en adresse publique (NAT), puis envoyée sur la ligne de l'opérateur ; la box fait souvent aussi la résolution DNS pour vous.",
+   "focus": "C'est la frontière entre chez vous et Internet : votre requête y est traduite en adresse publique (NAT), puis envoyée sur la ligne de l'opérateur ; la box fait souvent aussi la résolution DNS pour vous.",
    "inside": [
     "Modem xDSL / câble ou ONT fibre (PON)",
     "SoC réseau avec accélération du routage et du NAT",
@@ -2080,7 +2080,7 @@
     "Dans un smartphone, le modem est soit intégré au SoC, soit une puce séparée reliée par des liens dédiés (souvent dérivés de PCIe). Dans un PC portable ou un routeur 4G, c'est généralement un module M.2 en PCIe ou USB. Pour l'IoT, il existe des variantes peu gourmandes (LTE-M, NB-IoT) qui sacrifient le débit pour tenir des années sur pile.",
     "Le modem exécute son propre système temps réel, indépendant de l'OS du téléphone, et c'est un des plus gros consommateurs d'énergie quand le signal est faible, car il doit émettre plus fort."
    ],
-   "inRequest": "En 4G ou 5G, votre requête part par radio du modem vers une antenne relais, puis traverse le réseau cœur de l'opérateur mobile avant de rejoindre Internet ; c'est lui qui ajoute l'essentiel de la latence du premier kilomètre.",
+   "focus": "En 4G ou 5G, votre requête part par radio du modem vers une antenne relais, puis traverse le réseau cœur de l'opérateur mobile avant de rejoindre Internet ; c'est lui qui ajoute l'essentiel de la latence du premier kilomètre.",
    "inside": [
     "Processeur de bande de base (DSP et cœurs dédiés)",
     "Transceiver RF",
@@ -2141,7 +2141,7 @@
     "Le DPU (Data Processing Unit) pousse l'idée plus loin : c'est un petit ordinateur complet sur la carte, avec ses cœurs, sa mémoire et son OS, branché en PCIe sur le serveur. Il peut présenter au serveur des cartes réseau et des disques NVMe virtuels tout en les réalisant lui-même via le réseau.",
     "Les clouds s'en servent aussi pour l'isolation : l'infrastructure du fournisseur (réseau, stockage, sécurité) tourne sur la carte, séparée du serveur loué au client. Le système Nitro d'AWS est l'exemple le plus connu de cette approche."
    ],
-   "inRequest": "Si le site est hébergé dans un grand cloud, votre requête arrive souvent d'abord sur une SmartNIC ou un DPU qui déchiffre l'encapsulation du réseau virtuel, applique les règles de pare-feu et la remet à la bonne machine virtuelle.",
+   "focus": "Si le site est hébergé dans un grand cloud, votre requête arrive souvent d'abord sur une SmartNIC ou un DPU qui déchiffre l'encapsulation du réseau virtuel, applique les règles de pare-feu et la remet à la bonne machine virtuelle.",
    "inside": [
     "Ports réseau haut débit (25 à 400 Gb/s)",
     "Cœurs ARM programmables ou FPGA",
@@ -2202,7 +2202,7 @@
     "Sur un PC de bureau, elle suit le format ATX : un gros connecteur 24 broches pour la carte mère, des connecteurs 8 broches pour le processeur (EPS) et la carte graphique, et des câbles SATA pour les disques. La tendance (ATX12VO, alimentations de serveurs) est de ne fournir que du 12 V et de laisser la carte mère fabriquer le reste.",
     "Dans un serveur, on trouve souvent deux alimentations redondantes échangeables à chaud : si l'une tombe en panne, l'autre prend le relais sans coupure. Sur un portable ou un téléphone, le rôle est tenu par le chargeur externe (souvent USB-C Power Delivery) complété par la gestion de batterie interne."
    ],
-   "inRequest": "Côté serveur comme côté client, aucune instruction ne s'exécute sans elle : chaque watt consommé par le CPU, la RAM, le SSD et la carte réseau pendant la requête est passé par l'alimentation. Une coupure ou une tension instable, et la machine redémarre ou plante.",
+   "focus": "Côté serveur comme côté client, aucune instruction ne s'exécute sans elle : chaque watt consommé par le CPU, la RAM, le SSD et la carte réseau pendant la requête est passé par l'alimentation. Une coupure ou une tension instable, et la machine redémarre ou plante.",
    "inside": [
     "Filtre d'entrée (EMI) et redresseur",
     "Correcteur de facteur de puissance (PFC actif)",
@@ -2265,7 +2265,7 @@
     "Pour répartir la chaleur et la charge, le VRM est multiphase : plusieurs convertisseurs identiques travaillent en décalé, chacun fournissant une part du courant. C'est pour cela qu'on voit une rangée de bobines (chokes) et de transistors autour du socket CPU, souvent sous un petit dissipateur.",
     "Le CPU pilote lui-même son VRM : via un bus numérique dédié (SVID chez Intel, SVI2/SVI3 chez AMD), il demande en permanence une tension adaptée à sa fréquence du moment. Le VRM doit réagir en quelques microsecondes quand la charge bondit, sinon la tension chute et le processeur plante. Le même principe existe pour la carte graphique et la mémoire."
    ],
-   "inRequest": "Quand le serveur reçoit la requête et que ses cœurs passent du repos au travail, le VRM doit fournir instantanément des dizaines d'ampères supplémentaires sans laisser la tension s'effondrer ; c'est invisible tant que ça marche.",
+   "focus": "Quand le serveur reçoit la requête et que ses cœurs passent du repos au travail, le VRM doit fournir instantanément des dizaines d'ampères supplémentaires sans laisser la tension s'effondrer ; c'est invisible tant que ça marche.",
    "inside": [
     "Contrôleur PWM multiphase (reçoit les consignes du CPU)",
     "Étages de puissance : transistors MOSFET et leur driver (DrMOS, smart power stages)",
@@ -2329,7 +2329,7 @@
     "Le PMIC (Power Management Integrated Circuit) est un concentré de régulateurs : il produit sur une seule puce les nombreuses tensions d'un téléphone ou d'une carte embarquée (cœurs du SoC, mémoire, radio, capteurs), gère la charge, le bouton marche et souvent l'horloge temps réel. Le SoC lui parle par un bus série (I2C, SPMI) pour allumer, éteindre ou ajuster chaque rail selon les besoins.",
     "C'est grâce à ce découpage fin que l'autonomie est possible : un téléphone écran éteint coupe l'alimentation de la plupart de ses blocs et ne garde que le strict minimum. Sur un portable, la batterie dite « smart battery » dialogue en SMBus avec le contrôleur embarqué."
    ],
-   "inRequest": "Sur un téléphone ou un portable, le PMIC réveille la radio Wi-Fi ou cellulaire et les cœurs du SoC le temps de la requête, puis les rendort ; sans lui, la batterie serait vide en quelques heures.",
+   "focus": "Sur un téléphone ou un portable, le PMIC réveille la radio Wi-Fi ou cellulaire et les cœurs du SoC le temps de la requête, puis les rendort ; sans lui, la batterie serait vide en quelques heures.",
    "inside": [
     "Cellules lithium-ion et circuit de protection",
     "Jauge de charge (fuel gauge)",
@@ -2391,7 +2391,7 @@
     "La chaîne thermique part de la puce : pâte thermique pour combler les micro-aspérités, dissipateur en cuivre ou aluminium, caloducs ou chambre à vapeur qui transportent la chaleur par évaporation-condensation d'un fluide, puis ailettes et ventilateurs pilotés en PWM. Le watercooling remplace l'air par un liquide, plus efficace pour transporter la chaleur vers un radiateur éloigné.",
     "En datacenter, le problème change d'échelle : il faut sortir de la salle des mégawatts de chaleur. On organise allées chaudes et froides, puis de plus en plus de refroidissement liquide direct sur les puces (direct-to-chip) voire l'immersion, car les baies de serveurs IA dépassent ce que l'air peut évacuer. Sur un téléphone, il n'y a aucun ventilateur : la coque elle-même sert de radiateur, d'où des performances qui baissent quand il chauffe."
    ],
-   "inRequest": "Les serveurs qui répondent tournent en continu, et une part importante de l'électricité d'un datacenter sert uniquement à évacuer la chaleur ; un ventilateur en panne peut faire ralentir un serveur et donc la réponse.",
+   "focus": "Les serveurs qui répondent tournent en continu, et une part importante de l'électricité d'un datacenter sert uniquement à évacuer la chaleur ; un ventilateur en panne peut faire ralentir un serveur et donc la réponse.",
    "inside": [
     "Pâte ou pad thermique (interface thermique)",
     "Dissipateur à ailettes, caloducs, chambre à vapeur",
@@ -2457,7 +2457,7 @@
     "UEFI a remplacé l'ancien BIOS des PC IBM à partir des années 2000-2010. Il démarre en phases (SEC, PEI, DXE, BDS), sait lire une partition FAT32 dédiée (l'EFI System Partition) pour y lancer un fichier comme grubx64.efi ou bootmgfw.efi, et propose Secure Boot : il ne lance que des chargeurs signés par une clé de confiance.",
     "Avant de partir, il transmet à l'OS une description du matériel : tables ACPI (gestion d'énergie, liste des périphériques) et SMBIOS (modèle, numéro de série). Une partie reste résidente (services runtime, mode SMM) pendant que l'OS tourne. Sur l'embarqué et les téléphones, le même rôle est tenu par U-Boot, le bootloader du SoC ou des chaînes propriétaires."
    ],
-   "inRequest": "Aucun rôle direct pendant la requête : il a fini son travail au démarrage. Mais sans lui, ni le serveur ni ta machine n'auraient de RAM configurée ni de système d'exploitation lancé.",
+   "focus": "Aucun rôle direct pendant la requête : il a fini son travail au démarrage. Mais sans lui, ni le serveur ni ta machine n'auraient de RAM configurée ni de système d'exploitation lancé.",
    "inside": [
     "Code d'initialisation du CPU et entraînement de la mémoire",
     "Pilotes UEFI (stockage, réseau, USB, affichage)",
@@ -2516,7 +2516,7 @@
     "Au démarrage, chaque étape (firmware, bootloader, noyau) est mesurée — on calcule son empreinte — et ajoutée dans des registres spéciaux, les PCR, qu'on ne peut qu'étendre, jamais réécrire. Une clé peut être « scellée » à ces valeurs : BitLocker ou systemd-cryptenroll ne libèrent la clé du disque que si la chaîne de démarrage est identique à celle attendue. Le TPM peut aussi signer ces mesures pour prouver à distance l'état de la machine (attestation).",
     "D'autres puces jouent un rôle voisin : Secure Enclave d'Apple, Titan chez Google, Microsoft Pluton intégré aux processeurs, ou secure elements des cartes bancaires et téléphones. Leur point commun : un domaine isolé du processeur principal, conçu pour résister même à un OS compromis."
    ],
-   "inRequest": "Rarement sollicité pendant une requête web ordinaire : le chiffrement TLS est fait par le CPU. Le TPM intervient avant, en garantissant que le serveur a démarré un système sain et en protégeant la clé de son disque chiffré.",
+   "focus": "Rarement sollicité pendant une requête web ordinaire : le chiffrement TLS est fait par le CPU. Le TPM intervient avant, en garantissant que le serveur a démarré un système sain et en protégeant la clé de son disque chiffré.",
    "inside": [
     "Générateur de nombres aléatoires matériel",
     "Moteurs cryptographiques (RSA, ECC, SHA-256, HMAC)",
@@ -2578,7 +2578,7 @@
     "Il lit en permanence les capteurs (températures, tensions, vitesse des ventilateurs, état des alimentations), pilote les ventilateurs, journalise les pannes matérielles et permet d'allumer, éteindre ou redémarrer la machine. Il offre aussi un écran et un clavier à distance (KVM sur IP) et peut monter une image ISO comme si c'était un DVD, pour réinstaller un système sans être sur place.",
     "On lui parle via IPMI (ancien protocole) ou Redfish (API REST moderne du DMTF). Il est relié au serveur par des bus internes (PCIe, LPC/eSPI, I2C) et au réseau par un port dédié ou partagé avec la carte réseau principale (NC-SI). C'est un composant très sensible : qui contrôle le BMC contrôle le serveur, d'où la règle de ne jamais l'exposer sur Internet."
    ],
-   "inRequest": "Il ne traite pas la requête, mais il veille en arrière-plan sur le serveur qui y répond : il ajuste les ventilateurs selon la charge et, si le serveur se fige, c'est par lui que l'équipe d'exploitation le redémarre.",
+   "focus": "Il ne traite pas la requête, mais il veille en arrière-plan sur le serveur qui y répond : il ajuste les ventilateurs selon la charge et, si le serveur se fige, c'est par lui que l'équipe d'exploitation le redémarre.",
    "inside": [
     "SoC ARM dédié avec sa RAM et sa flash",
     "Contrôleur graphique pour la console distante",
@@ -2635,7 +2635,7 @@
     "Il scanne la matrice du clavier interne (et la transmet comme un clavier classique), dialogue avec la batterie intelligente en SMBus pour suivre sa charge, régule les ventilateurs selon les températures et séquence l'allumage des différents rails d'alimentation. Il est relié au chipset par le bus LPC ou son successeur eSPI.",
     "Le système d'exploitation lui parle via l'interface ACPI « Embedded Controller » (deux ports d'E/S historiques, 0x62 et 0x66) : c'est ainsi que Windows ou Linux connaissent le niveau de batterie ou réagissent aux touches de luminosité. Sur PC de bureau, une puce voisine, le Super I/O, gère capteurs et ventilateurs ; sur serveur, ce rôle passe au BMC."
    ],
-   "inRequest": "Côté client sur un portable, il transmet les frappes du clavier interne quand tu tapes l'adresse, et maintient la batterie et le refroidissement pendant le chargement ; il ne touche jamais aux données réseau.",
+   "focus": "Côté client sur un portable, il transmet les frappes du clavier interne quand tu tapes l'adresse, et maintient la batterie et le refroidissement pendant le chargement ; il ne touche jamais aux données réseau.",
    "inside": [
     "Cœur microcontrôleur (souvent ARM Cortex-M ou 8051 sur les anciens modèles)",
     "Flash et petite RAM pour son firmware",
@@ -2690,7 +2690,7 @@
     "Le clavier n'envoie pas des lettres mais des scancodes, c'est-à-dire des numéros de position physique. C'est le système d'exploitation qui applique la disposition (AZERTY, QWERTY…) pour en faire des caractères. C'est pour cela qu'on peut changer de disposition sans changer de clavier.",
     "Un clavier externe parle généralement le protocole USB HID (Human Interface Device), standardisé et reconnu sans pilote spécifique. Sur un portable, le clavier interne est souvent lu par le contrôleur embarqué (EC) de la carte mère, ou relié en I2C/SPI ; en Bluetooth, il utilise HID au-dessus du lien radio."
    ],
-   "inRequest": "C'est le point de départ : taper l'URL puis Entrée génère des scancodes, une interruption côté machine, et le navigateur reçoit l'événement clavier qui déclenche la navigation.",
+   "focus": "C'est le point de départ : taper l'URL puis Entrée génère des scancodes, une interruption côté machine, et le navigateur reçoit l'événement clavier qui déclenche la navigation.",
    "inside": [
     "Matrice de contacts (lignes × colonnes) avec diodes anti-ghosting sur les bons claviers",
     "Interrupteurs : membrane, ciseaux (portables) ou mécaniques",
@@ -2746,7 +2746,7 @@
     "Un pavé tactile ou un écran tactile capacitif est une grille d'électrodes transparentes ou cachées : le doigt, conducteur, modifie la capacité électrique aux croisements proches. Un contrôleur dédié mesure ces variations, en déduit la position (absolue) de un ou plusieurs doigts et reconnaît des gestes.",
     "Comme le clavier, ces appareils utilisent en général le protocole HID : par USB ou Bluetooth pour une souris, souvent par HID sur I2C pour un pavé tactile de portable, et par un bus interne (I2C, SPI) vers le SoC pour l'écran d'un smartphone."
    ],
-   "inRequest": "Cliquer sur un lien envoie un événement HID, qui remonte jusqu'au navigateur sous forme d'événement « click » ; c'est lui qui déclenche la requête HTTP.",
+   "focus": "Cliquer sur un lien envoie un événement HID, qui remonte jusqu'au navigateur sous forme d'événement « click » ; c'est lui qui déclenche la requête HTTP.",
    "inside": [
     "Souris : capteur d'image optique, LED ou laser, lentille, microcontrôleur, boutons et molette",
     "Pavé et écran tactiles : grille d'électrodes capacitives (souvent en ITO, oxyde d'indium-étain, pour les écrans)",
@@ -2801,7 +2801,7 @@
     "Un écran LCD ne produit pas de lumière lui-même : un rétroéclairage LED est filtré par des cristaux liquides qui laissent plus ou moins passer la lumière (technologies TN, IPS, VA). Un écran OLED, au contraire, a des pixels qui émettent leur propre lumière : le noir est vraiment éteint, mais l'usure des pixels est plus marquée.",
     "Dans l'écran, une carte (scaler ou contrôleur de timing, TCON) reçoit le flux vidéo et commande des pilotes de colonnes et de lignes qui adressent chaque pixel. Le taux de rafraîchissement (60, 120, 144 Hz…) dit combien d'images complètes l'écran peut afficher par seconde."
    ],
-   "inRequest": "Une fois la page reçue et analysée, le navigateur la dessine (souvent avec l'aide du GPU) dans un framebuffer que l'écran affiche au prochain rafraîchissement : c'est la toute dernière étape de la requête.",
+   "focus": "Une fois la page reçue et analysée, le navigateur la dessine (souvent avec l'aide du GPU) dans un framebuffer que l'écran affiche au prochain rafraîchissement : c'est la toute dernière étape de la requête.",
    "inside": [
     "Dalle : cristaux liquides + rétroéclairage (LCD) ou diodes organiques (OLED)",
     "Matrice de transistors en couches minces (TFT) qui adresse chaque sous-pixel",
@@ -2861,7 +2861,7 @@
     "Sur un PC, le codec est relié au chipset par le lien Intel High Definition Audio (HD Audio) ; sur les SoC mobiles et embarqués, on utilise plutôt le bus I2S, avec du I2C pour la configuration. Un casque USB ou Bluetooth embarque son propre DAC : le son voyage alors en numérique jusqu'au casque.",
     "Le traitement (mixage de plusieurs applications, égalisation, réduction de bruit) est fait par le système d'exploitation, par le CPU ou par un DSP intégré. Le codec, lui, s'occupe surtout de la frontière entre le monde numérique et le monde analogique."
    ],
-   "inRequest": "Aucun rôle pour une page ordinaire ; il n'intervient que si la page joue un son ou une vidéo, après décodage par le navigateur.",
+   "focus": "Aucun rôle pour une page ordinaire ; il n'intervient que si la page joue un son ou une vidéo, après décodage par le navigateur.",
    "inside": [
     "DAC (sortie) et ADC (entrée micro)",
     "Amplificateurs casque et éventuellement haut-parleurs",
@@ -2922,7 +2922,7 @@
     "Chaque photosite ne voit qu'une couleur grâce à un filtre (le plus souvent une mosaïque de Bayer : vert, rouge, bleu). Un processeur d'image (ISP) reconstitue les couleurs (dématriçage), corrige l'exposition, la balance des blancs et le bruit, puis l'image est compressée (JPEG, HEIF, H.264, HEVC…).",
     "Dans un téléphone, le capteur est relié au SoC par le bus série MIPI CSI-2 et l'ISP est intégré au SoC, souvent aidé par le NPU pour la photo « computationnelle ». Une webcam externe embarque son propre traitement et se présente en USB selon la classe standard UVC."
    ],
-   "inRequest": "Aucun rôle pour une page ordinaire ; il n'intervient que pour une visioconférence ou une capture, quand le navigateur demande l'accès à la caméra.",
+   "focus": "Aucun rôle pour une page ordinaire ; il n'intervient que pour une visioconférence ou une capture, quand le navigateur demande l'accès à la caméra.",
    "inside": [
     "Matrice de photosites CMOS et micro-lentilles",
     "Filtre coloré (mosaïque de Bayer)",
@@ -2978,7 +2978,7 @@
     "Il est pensé pour être géré sans être touché : un BMC (contrôleur de gestion) permet de l'allumer, l'éteindre, voir sa console ou réinstaller son système à distance, même si l'OS est planté. Alimentations et ventilateurs sont généralement redondants et remplaçables sans arrêt.",
     "Le format est standardisé pour la baie 19 pouces : 1U, 2U ou 4U de haut. Un serveur physique héberge souvent de nombreuses machines virtuelles ou conteneurs, si bien qu'une seule machine peut servir des milliers de sites."
    ],
-   "inRequest": "C'est la machine d'en face : sa carte réseau reçoit les paquets, son CPU exécute le serveur web et l'application, lit la RAM ou le SSD et renvoie la réponse.",
+   "focus": "C'est la machine d'en face : sa carte réseau reçoit les paquets, son CPU exécute le serveur web et l'application, lit la RAM ou le SSD et renvoie la réponse.",
    "inside": [
     "1 ou 2 sockets CPU (Intel Xeon, AMD EPYC, ARM comme Ampere ou AWS Graviton)",
     "Nombreux emplacements de RAM ECC (DDR4/DDR5)",
@@ -3040,7 +3040,7 @@
     "Une baie n'est pas qu'une étagère : elle contient des PDU (barres d'alimentation, souvent doubles pour deux circuits électriques indépendants), un ou deux switchs en haut (top-of-rack) qui relient tous les serveurs au réseau du datacenter, et un câblage organisé cuivre et fibre.",
     "Les baies sont alignées en rangées avec l'avant de chaque côté d'une allée froide et l'arrière vers une allée chaude : l'air frais entre par l'avant des serveurs et ressort chaud derrière. La puissance par baie est devenue un enjeu majeur avec les serveurs IA, qui imposent souvent le refroidissement liquide."
    ],
-   "inRequest": "Le serveur qui répond est rangé dans une baie : la requête arrive par la fibre jusqu'au switch top-of-rack, qui la passe au serveur par un câble de quelques mètres.",
+   "focus": "Le serveur qui répond est rangé dans une baie : la requête arrive par la fibre jusqu'au switch top-of-rack, qui la passe au serveur par un câble de quelques mètres.",
    "inside": [
     "Châssis avec montants perforés au pas de 1U",
     "PDU (distribution électrique) souvent redondantes",
@@ -3095,7 +3095,7 @@
     "Côté réseau, les baies sont reliées par une hiérarchie de switchs (souvent une topologie « leaf-spine ») et le site est raccordé à plusieurs opérateurs par fibre, parfois à un point d'échange Internet (IXP). Les grands acteurs répartissent leurs services entre plusieurs datacenters et régions pour survivre à la perte de l'un d'eux.",
     "L'efficacité énergétique se mesure par le PUE : énergie totale du site divisée par l'énergie consommée par les équipements informatiques. Un PUE de 1,5 signifie que pour 1 W de calcul, 0,5 W part dans le refroidissement et les pertes électriques."
    ],
-   "inRequest": "La requête quitte Internet par les liens fibre du datacenter, traverse ses routeurs et switchs jusqu'au serveur, qui n'existe qu'en étant alimenté et refroidi en permanence par le bâtiment.",
+   "focus": "La requête quitte Internet par les liens fibre du datacenter, traverse ses routeurs et switchs jusqu'au serveur, qui n'existe qu'en étant alimenté et refroidi en permanence par le bâtiment.",
    "inside": [
     "Salles informatiques avec rangées de baies et allées chaudes/froides",
     "Chaîne électrique : poste haute tension, transformateurs, onduleurs, groupes électrogènes",
@@ -3157,7 +3157,7 @@
     "Il en existe trois grands types (classés par la norme IEC 62040-3) : off-line (bascule sur batterie seulement en cas de coupure), line-interactive (corrige aussi les variations de tension) et on-line à double conversion, qui redresse en continu le courant alternatif puis le reconvertit : les équipements sont toujours alimentés par l'onduleur, ce qui supprime tout temps de bascule.",
     "Dans un datacenter, les batteries (plomb ou, de plus en plus, lithium-ion) ne tiennent que quelques minutes : leur rôle est de faire le pont jusqu'au démarrage des groupes électrogènes diesel, qui eux peuvent tenir des heures ou des jours tant qu'on les ravitaille. À la maison, un petit onduleur sert surtout à éteindre proprement un PC ou à garder la box allumée."
    ],
-   "inRequest": "Invisible tant que tout va bien ; mais si le courant saute dans le datacenter pendant ta requête, c'est lui qui évite que le serveur s'éteigne et que la réponse se perde.",
+   "focus": "Invisible tant que tout va bien ; mais si le courant saute dans le datacenter pendant ta requête, c'est lui qui évite que le serveur s'éteigne et que la réponse se perde.",
    "inside": [
     "Redresseur (alternatif vers continu) et onduleur proprement dit (continu vers alternatif)",
     "Banc de batteries (plomb-acide VRLA ou lithium-ion)",
@@ -3215,7 +3215,7 @@
     "Contrairement au processeur d'un PC, il n'a généralement ni MMU ni mémoire virtuelle, et n'exécute pas un système comme Linux : le programme (le firmware) tourne directement sur le matériel (« bare metal ») ou sur un petit système temps réel (FreeRTOS, Zephyr). Il démarre en quelques millisecondes et réagit de façon très prévisible, ce qui est essentiel pour piloter un moteur ou lire un capteur au bon moment.",
     "On en trouve des dizaines dans n'importe quel ordinateur ou voiture : dans le clavier, la souris, le contrôleur embarqué du portable, la jauge de batterie, l'alimentation numérique, les écrans, les chargeurs USB-C. Ils sont invisibles mais omniprésents."
    ],
-   "inRequest": "Aucun microcontrôleur ne traite la requête web elle-même, mais plusieurs travaillent autour : celui du clavier qui transmet votre frappe en USB, le contrôleur embarqué qui gère ventilateurs et batterie du portable, et côté serveur ceux des alimentations et des capteurs que surveille le BMC.",
+   "focus": "Aucun microcontrôleur ne traite la requête web elle-même, mais plusieurs travaillent autour : celui du clavier qui transmet votre frappe en USB, le contrôleur embarqué qui gère ventilateurs et batterie du portable, et côté serveur ceux des alimentations et des capteurs que surveille le BMC.",
    "inside": [
     "Cœur de processeur simple (ARM Cortex-M, AVR, RISC-V, Xtensa…)",
     "Mémoire flash interne pour le programme",
@@ -3279,7 +3279,7 @@
     "Les capteurs analogiques fournissent une tension qu'il faut numériser avec un ADC. Les capteurs dits numériques intègrent déjà cet ADC, un peu de calibration et une interface I2C ou SPI : le microcontrôleur leur demande simplement la valeur dans un registre.",
     "Les MEMS (microsystèmes électromécaniques) sont des structures mécaniques gravées dans le silicium avec les mêmes techniques que les puces ; ils ont rendu accéléromètres, gyroscopes, baromètres et microphones assez petits et bon marché pour équiper chaque téléphone."
    ],
-   "inRequest": "Pas de rôle direct dans la requête, mais les capteurs de température intégrés au CPU et à la carte mère pilotent les ventilateurs et la fréquence du processeur pendant qu'il travaille ; côté serveur, le BMC lit en continu températures, tensions et vitesses de ventilateurs.",
+   "focus": "Pas de rôle direct dans la requête, mais les capteurs de température intégrés au CPU et à la carte mère pilotent les ventilateurs et la fréquence du processeur pendant qu'il travaille ; côté serveur, le BMC lit en continu températures, tensions et vitesses de ventilateurs.",
    "inside": [
     "Élément sensible (thermistance, photodiode, structure MEMS, effet Hall…)",
     "Circuit de conditionnement (amplification, filtrage)",
@@ -3337,7 +3337,7 @@
     "Une broche de microcontrôleur délivre au mieux quelques dizaines de milliampères, alors qu'un moteur peut demander des ampères. On intercale donc un étage de puissance : transistor MOSFET, pont en H pour inverser le sens d'un moteur, ou circuit pilote dédié. Les charges inductives (moteurs, relais) exigent aussi une diode de roue libre pour absorber la surtension à la coupure.",
     "La vitesse ou la puissance se règle presque toujours par PWM (modulation de largeur d'impulsion) : on allume et éteint très vite le courant, et c'est le rapport cyclique qui fixe la puissance moyenne. Les moteurs pas-à-pas avancent par incréments précis, les servomoteurs de modélisme suivent une position codée par la durée d'une impulsion."
    ],
-   "inRequest": "Les ventilateurs du PC et du serveur, pilotés en PWM, évacuent la chaleur produite pendant le traitement ; si les données sont lues sur un disque dur, un moteur fait tourner les plateaux et un actionneur à bobine mobile positionne les têtes.",
+   "focus": "Les ventilateurs du PC et du serveur, pilotés en PWM, évacuent la chaleur produite pendant le traitement ; si les données sont lues sur un disque dur, un moteur fait tourner les plateaux et un actionneur à bobine mobile positionne les têtes.",
    "inside": [
     "Élément moteur : bobines et aimants, piézo, solénoïde ou résistance chauffante",
     "Étage de puissance : MOSFET, pont en H, driver dédié",
@@ -3397,7 +3397,7 @@
     "Il existe plusieurs architectures : à approximations successives (SAR, le cas courant dans les microcontrôleurs), sigma-delta (très précis, utilisé en audio et en mesure), flash (extrêmement rapide, pour les oscilloscopes ou la radio). Le DAC fait le chemin inverse, par exemple avec un réseau de résistances R-2R ou une architecture sigma-delta.",
     "Ces convertisseurs sont partout où le numérique touche le réel : capteurs, sortie audio, mais aussi au cœur des communications. Les PHY Ethernet gigabit et les puces Wi-Fi ou cellulaires numérisent le signal reçu avec des ADC rapides, puis le traitent par calcul (DSP)."
    ],
-   "inRequest": "Les ADC et DAC des puces Wi-Fi, des PHY Ethernet et des modems convertissent les signaux qui portent vos paquets ; si la page joue du son, le DAC de la puce audio transforme les échantillons en tension pour le casque.",
+   "focus": "Les ADC et DAC des puces Wi-Fi, des PHY Ethernet et des modems convertissent les signaux qui portent vos paquets ; si la page joue du son, le DAC de la puce audio transforme les échantillons en tension pour le casque.",
    "inside": [
     "Échantillonneur-bloqueur (capture la tension à un instant)",
     "Cœur de conversion : SAR, sigma-delta, flash ou réseau R-2R",
@@ -3454,7 +3454,7 @@
     "Des options complètent ce fonctionnement : résistances de tirage internes (pull-up, pull-down) pour qu'une entrée ne « flotte » pas, mode drain ouvert pour partager une ligne, déclenchement d'une interruption sur un front montant ou descendant. La plupart des broches peuvent aussi être confiées à un périphérique matériel (fonction alternative) : UART, SPI, PWM.",
     "Les GPIO travaillent à la tension logique de la puce (souvent 3,3 V, parfois 1,8 V ou 5 V) et ne fournissent qu'un faible courant. Un bouton mécanique produit des rebonds de quelques millisecondes qu'il faut filtrer (anti-rebond), en logiciel ou par un circuit."
    ],
-   "inRequest": "Rien de direct dans la requête, mais des GPIO du chipset et du contrôleur embarqué lisent le bouton d'alimentation, l'ouverture du capot et allument les LED ; côté serveur, le BMC utilise des GPIO pour allumer, éteindre ou redémarrer la machine à distance.",
+   "focus": "Rien de direct dans la requête, mais des GPIO du chipset et du contrôleur embarqué lisent le bouton d'alimentation, l'ouverture du capot et allument les LED ; côté serveur, le BMC utilise des GPIO pour allumer, éteindre ou redémarrer la machine à distance.",
    "inside": [
     "Registre de direction (entrée ou sortie)",
     "Registres de données en lecture et en écriture",
@@ -3511,7 +3511,7 @@
     "Le SPI emploie quatre fils (horloge, deux lignes de données, sélection de puce) et va beaucoup plus vite, en full-duplex : c'est le bus de la flash qui contient l'UEFI, des écrans, des cartes SD en mode simple. Le CAN, conçu par Bosch pour l'automobile dans les années 1980, utilise une paire différentielle robuste aux parasites et un arbitrage par priorité : il relie les calculateurs d'une voiture et sert aussi en industrie.",
     "Tous ces bus sont des protocoles de bas niveau entre puces voisines, à l'opposé de PCIe ou USB qui transportent de gros débits. Ils sont lents, mais simples, peu coûteux et présents dans presque toutes les puces."
    ],
-   "inRequest": "Au démarrage de la machine, l'UEFI est lu depuis une flash SPI et la configuration de la RAM via SMBus ; côté serveur, le BMC surveille alimentations et capteurs par I2C/SMBus (PMBus) et offre une console série à distance aux administrateurs.",
+   "focus": "Au démarrage de la machine, l'UEFI est lu depuis une flash SPI et la configuration de la RAM via SMBus ; côté serveur, le BMC surveille alimentations et capteurs par I2C/SMBus (PMBus) et offre une console série à distance aux administrateurs.",
    "inside": [
     "UART : TX, RX, éventuellement RTS/CTS",
     "I2C / SMBus : SDA, SCL, adressage 7 bits",
@@ -3573,7 +3573,7 @@
     "Bluetooth Low Energy (BLE, à 2,4 GHz) relie montres, souris, écouteurs et capteurs à un téléphone ou un PC sur quelques dizaines de mètres. Zigbee et Thread s'appuient sur la norme IEEE 802.15.4 (2,4 GHz) et forment des réseaux maillés domotiques ; Matter s'appuie notamment sur Thread. LoRa, une modulation à étalement de spectre développée par Semtech, utilise les bandes sub-GHz (868 MHz en Europe, 915 MHz aux États-Unis) pour porter à plusieurs kilomètres, au prix d'un débit très faible ; LoRaWAN est le protocole réseau construit dessus.",
     "Ces objets ne parlent pas directement à Internet : une passerelle (téléphone, hub domotique, routeur de bordure Thread, passerelle LoRaWAN) traduit leurs messages vers IP. Pour les longues distances avec un opérateur, il existe aussi des variantes cellulaires basse consommation (LTE-M, NB-IoT)."
    ],
-   "inRequest": "En général aucun : une page web ne passe pas par ces radios. Seule exception courante, une souris ou un clavier Bluetooth qui transmet vos clics ; et les objets connectés envoient leurs données vers des serveurs web via une passerelle.",
+   "focus": "En général aucun : une page web ne passe pas par ces radios. Seule exception courante, une souris ou un clavier Bluetooth qui transmet vos clics ; et les objets connectés envoient leurs données vers des serveurs web via une passerelle.",
    "inside": [
     "Émetteur-récepteur radio (synthétiseur de fréquence, amplificateurs)",
     "Modem numérique (modulation GFSK, O-QPSK ou LoRa)",
@@ -3635,7 +3635,7 @@
     "La basse consommation repose sur une idée simple : ne rien alimenter qui ne travaille pas. Un microcontrôleur coupe l'horloge des périphériques inutilisés (clock gating), baisse sa fréquence, puis passe en veille de plus en plus profonde, jusqu'à ne laisser tourner qu'une petite horloge temps réel (RTC) qui le réveillera. Un capteur sur pile passe ainsi l'essentiel de son temps endormi et ne s'éveille que quelques millisecondes pour mesurer et émettre.",
     "Les processeurs de PC et de serveurs appliquent le même principe à grande échelle : états de veille des cœurs (C-states), variation de fréquence et de tension (P-states), mise en veille des liens PCIe et USB."
    ],
-   "inRequest": "Côté serveur, un watchdog matériel peut redémarrer automatiquement une machine qui ne répond plus, ce qui limite la durée d'une panne ; côté client, les cœurs du processeur sortent de veille en une fraction de milliseconde pour traiter la page, puis s'y rendorment.",
+   "focus": "Côté serveur, un watchdog matériel peut redémarrer automatiquement une machine qui ne répond plus, ce qui limite la durée d'une panne ; côté client, les cœurs du processeur sortent de veille en une fraction de milliseconde pour traiter la page, puis s'y rendorment.",
    "inside": [
     "Compteur watchdog et son horloge indépendante",
     "Registre de rafraîchissement (« kick » ou « feed »)",
@@ -3696,7 +3696,7 @@
     "Il faut distinguer deux familles. Les cartes à microcontrôleur (Arduino Uno, ESP32 DevKit, Raspberry Pi Pico, STM32 Nucleo) n'ont pas de système d'exploitation : on y téléverse un programme qui démarre instantanément. Les ordinateurs monocartes (Raspberry Pi 4 ou 5) embarquent un SoC ARM, de la DRAM et font tourner Linux, avec réseau, USB et sortie vidéo.",
     "Arduino, lancé en Italie au milieu des années 2000, a popularisé un environnement de programmation simple. Le Raspberry Pi, apparu en 2012, visait l'enseignement de l'informatique. L'ESP32 d'Espressif a rendu courant le microcontrôleur avec Wi-Fi et Bluetooth intégrés pour quelques euros."
    ],
-   "inRequest": "Une telle carte peut être l'un ou l'autre bout de la requête : un ESP32 peut envoyer des requêtes HTTP ou servir lui-même une petite page web, et un Raspberry Pi peut héberger un vrai serveur web (nginx, par exemple) derrière une box.",
+   "focus": "Une telle carte peut être l'un ou l'autre bout de la requête : un ESP32 peut envoyer des requêtes HTTP ou servir lui-même une petite page web, et un Raspberry Pi peut héberger un vrai serveur web (nginx, par exemple) derrière une box.",
    "inside": [
     "Puce principale : microcontrôleur (ATmega328P, ESP32, RP2040) ou SoC (Broadcom pour les Raspberry Pi)",
     "Régulateur de tension et protections",
@@ -3784,9 +3784,9 @@
     "id": "s01",
     "phase": "client",
     "title": "La touche Entrée ferme un contact",
-    "time": "≈ quelques millisecondes (balayage de la matrice et anti-rebond)",
+    "tag": "≈ quelques millisecondes (balayage de la matrice et anti-rebond)",
     "body": "Sous la touche, un contact ferme un circuit à l'intersection d'une ligne et d'une colonne de la matrice du clavier. Le contrôleur embarqué du portable balaie cette matrice en permanence, repère la touche et attend quelques millisecondes pour ignorer les rebonds mécaniques. Il traduit alors la position en code de touche.",
-    "hw": [
+    "cards": [
      "keyboard",
      "embedded-controller"
     ],
@@ -3800,9 +3800,9 @@
     "id": "s02",
     "phase": "client",
     "title": "Le code de touche remonte jusqu'au processeur",
-    "time": "≈ quelques microsecondes",
+    "tag": "≈ quelques microsecondes",
     "body": "Le contrôleur embarqué transmet le code au chipset par un bus interne (eSPI ou LPC sur beaucoup de PC, parfois I2C ou USB en HID selon les modèles). Il lève une interruption : le contrôleur d'interruptions la dirige vers un cœur du CPU, qui suspend ce qu'il faisait pour exécuter le pilote du clavier.",
-    "hw": [
+    "cards": [
      "embedded-controller",
      "chipset",
      "interrupt-controller",
@@ -3819,9 +3819,9 @@
     "id": "s03",
     "phase": "client",
     "title": "Le système transmet l'événement au navigateur",
-    "time": "≈ quelques microsecondes à moins d'une milliseconde",
+    "tag": "≈ quelques microsecondes à moins d'une milliseconde",
     "body": "Le système d'exploitation transforme le code en événement « touche Entrée pressée » et le place dans la file du navigateur. Le cœur du CPU exécute ces instructions à raison de plusieurs milliards de cycles par seconde, en traduisant chaque adresse virtuelle en adresse physique grâce à la MMU et à son cache de traductions, le TLB.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "mmu-tlb"
@@ -3835,9 +3835,9 @@
     "id": "s04",
     "phase": "client",
     "title": "Le navigateur décide d'aller chercher la page",
-    "time": "≈ de l'ordre de la nanoseconde par accès en cache L1, quelques dizaines de nanosecondes par accès en DRAM",
+    "tag": "≈ de l'ordre de la nanoseconde par accès en cache L1, quelques dizaines de nanosecondes par accès en DRAM",
     "body": "Le code du navigateur et ses données vivent en RAM, mais le CPU les lit surtout depuis ses caches L1, L2 et L3 en SRAM, beaucoup plus rapides. Quand une donnée manque dans tous les caches, le contrôleur mémoire va la chercher dans la DRAM, ce qui coûte des dizaines de fois plus de temps qu'un accès au cache L1. Le navigateur analyse l'adresse tapée et constate qu'il lui faut l'adresse IP du serveur.",
-    "hw": [
+    "cards": [
      "cpu-cache",
      "sram",
      "ram",
@@ -3853,9 +3853,9 @@
     "id": "s05",
     "phase": "client",
     "title": "Le nom n'est pas en cache : une requête DNS est préparée",
-    "time": "≈ quelques microsecondes de calcul",
+    "tag": "≈ quelques microsecondes de calcul",
     "body": "Le système cherche le nom du site dans son cache DNS local et ne le trouve pas. Il fabrique donc une petite requête DNS, un paquet de quelques dizaines d'octets, destinée au résolveur que la box a indiqué. Ce paquet est écrit en RAM par le CPU, prêt à partir.",
-    "hw": [
+    "cards": [
      "cpu",
      "ram"
     ],
@@ -3868,9 +3868,9 @@
     "id": "s06",
     "phase": "client",
     "title": "La puce Wi-Fi récupère le paquet par DMA",
-    "time": "≈ quelques microsecondes",
+    "tag": "≈ quelques microsecondes",
     "body": "Le pilote réseau inscrit en RAM un descripteur qui indique où se trouve le paquet, puis prévient la puce Wi-Fi. Celle-ci, reliée par un lien PCI Express, lit elle-même le paquet en RAM par DMA, sans que le CPU ait à copier les octets un par un.",
-    "hw": [
+    "cards": [
      "wifi",
      "pcie",
      "dma",
@@ -3886,9 +3886,9 @@
     "id": "s07",
     "phase": "client",
     "title": "Le paquet devient une onde radio",
-    "time": "≈ de quelques dizaines de microsecondes à quelques millisecondes (attente du canal libre et émission)",
+    "tag": "≈ de quelques dizaines de microsecondes à quelques millisecondes (attente du canal libre et émission)",
     "body": "La puce Wi-Fi attend que le canal soit libre, puis module les bits sur une porteuse à 2,4, 5 ou 6 GHz et les envoie par les antennes logées dans le châssis. L'onde parcourt les quelques mètres jusqu'à la box en quelques dizaines de nanosecondes : l'essentiel du temps est passé à attendre son tour et à émettre la trame.",
-    "hw": [
+    "cards": [
      "wifi"
     ],
     "layers": [
@@ -3901,9 +3901,9 @@
     "id": "s08",
     "phase": "local",
     "title": "Le point d'accès de la box reçoit la trame",
-    "time": "≈ quelques dizaines de microsecondes",
+    "tag": "≈ quelques dizaines de microsecondes",
     "body": "Le point d'accès intégré à la box capte l'onde, la démodule, vérifie que la trame n'est pas corrompue et renvoie un accusé de réception au portable. Si l'accusé n'arrive pas, la puce Wi-Fi du portable réémet la trame.",
-    "hw": [
+    "cards": [
      "access-point",
      "internet-box"
     ],
@@ -3916,9 +3916,9 @@
     "id": "s09",
     "phase": "local",
     "title": "La box route le paquet vers l'extérieur",
-    "time": "≈ quelques microsecondes à quelques dizaines de microsecondes",
+    "tag": "≈ quelques microsecondes à quelques dizaines de microsecondes",
     "body": "Le SoC de la box joue le rôle de routeur : il consulte sa table de routage, remplace l'adresse privée du portable par l'adresse publique de la box (NAT) et mémorise la correspondance pour reconnaître la réponse. Le paquet est ensuite confié à la partie optique de la box.",
-    "hw": [
+    "cards": [
      "internet-box",
      "router",
      "soc"
@@ -3932,9 +3932,9 @@
     "id": "s10",
     "phase": "local",
     "title": "L'ONT transforme les bits en lumière",
-    "time": "≈ de l'ordre de la microseconde, plus l'attente de son créneau d'émission",
+    "tag": "≈ de l'ordre de la microseconde, plus l'attente de son créneau d'émission",
     "body": "L'ONT, intégré à la box ou dans un petit boîtier à part, commande un laser qui code les bits en impulsions de lumière dans la fibre. Sur une fibre partagée entre plusieurs logements (PON), chaque ONT émet dans les créneaux que lui attribue l'équipement du fournisseur, et le sens montant utilise une autre longueur d'onde que le sens descendant.",
-    "hw": [
+    "cards": [
      "internet-box",
      "fiber"
     ],
@@ -3948,9 +3948,9 @@
     "id": "s11",
     "phase": "local",
     "title": "La lumière quitte la maison par la fibre",
-    "time": "≈ 5 microsecondes par kilomètre",
+    "tag": "≈ 5 microsecondes par kilomètre",
     "body": "La lumière file dans le cœur de verre de la fibre, à environ deux tiers de la vitesse de la lumière dans le vide. Elle traverse des coupleurs passifs, sans alimentation, qui réunissent les fibres de plusieurs logements, jusqu'au central du fournisseur.",
-    "hw": [
+    "cards": [
      "fiber"
     ],
     "layers": [
@@ -3963,9 +3963,9 @@
     "id": "s12",
     "phase": "internet",
     "title": "Le résolveur DNS du fournisseur répond",
-    "time": "≈ quelques millisecondes pour l'aller-retour",
+    "tag": "≈ quelques millisecondes pour l'aller-retour",
     "body": "Au central, l'équipement de terminaison optique remet le paquet au réseau du fournisseur, qui l'achemine jusqu'à son résolveur DNS. Ce serveur connaît déjà le nom, car un autre abonné l'a demandé récemment : il renvoie l'adresse IP aussitôt, par le même chemin en sens inverse. Le navigateur peut maintenant contacter le serveur du site.",
-    "hw": [
+    "cards": [
      "router",
      "server",
      "fiber"
@@ -3979,9 +3979,9 @@
     "id": "s13",
     "phase": "internet",
     "title": "Les routeurs du fournisseur aiguillent les paquets",
-    "time": "≈ de quelques microsecondes à quelques dizaines de microsecondes par routeur, hors encombrement",
+    "tag": "≈ de quelques microsecondes à quelques dizaines de microsecondes par routeur, hors encombrement",
     "body": "Chaque routeur reçoit la lumière par un transceiver optique, la convertit en signal électrique, puis une puce spécialisée cherche dans sa table la meilleure sortie pour l'adresse de destination. Le paquet repart aussitôt par un autre transceiver. Ces puces traitent des millions de paquets par seconde sans faire intervenir de CPU généraliste.",
-    "hw": [
+    "cards": [
      "router",
      "fiber",
      "switch"
@@ -3995,9 +3995,9 @@
     "id": "s14",
     "phase": "internet",
     "title": "La traversée d'Internet",
-    "time": "≈ de quelques millisecondes à quelques dizaines de millisecondes pour un aller simple, selon la distance",
+    "tag": "≈ de quelques millisecondes à quelques dizaines de millisecondes pour un aller simple, selon la distance",
     "body": "Le paquet passe du réseau du fournisseur à d'autres réseaux par des points d'interconnexion, puis emprunte des liaisons longue distance en fibre, parfois sous-marines. Une dizaine de routeurs ou plus peuvent se succéder. Sur ce trajet, c'est surtout la distance parcourue par la lumière qui fixe le délai.",
-    "hw": [
+    "cards": [
      "router",
      "fiber"
     ],
@@ -4011,9 +4011,9 @@
     "id": "s15",
     "phase": "internet",
     "title": "Deux allers-retours avant la vraie requête",
-    "time": "≈ 2 allers-retours complets entre le portable et le serveur",
+    "tag": "≈ 2 allers-retours complets entre le portable et le serveur",
     "body": "Avant d'envoyer la demande de page, le portable ouvre une connexion TCP (un aller-retour) puis négocie le chiffrement TLS 1.3 (encore un aller-retour). Pendant cette négociation, les CPU des deux côtés font des calculs de cryptographie à clé publique pour se mettre d'accord sur une clé secrète. Chaque aller-retour refait tout le trajet décrit ici, ce qui explique pourquoi la distance pèse autant.",
-    "hw": [
+    "cards": [
      "cpu",
      "router",
      "nic"
@@ -4027,9 +4027,9 @@
     "id": "s16",
     "phase": "datacenter",
     "title": "Arrivée au datacenter",
-    "time": "≈ quelques microsecondes",
+    "tag": "≈ quelques microsecondes",
     "body": "Les fibres des opérateurs entrent dans le bâtiment et aboutissent sur les routeurs de bordure du datacenter. Ces routeurs annoncent au reste d'Internet les adresses hébergées ici et dirigent le paquet vers le réseau interne.",
-    "hw": [
+    "cards": [
      "datacenter",
      "router",
      "fiber"
@@ -4042,9 +4042,9 @@
     "id": "s17",
     "phase": "datacenter",
     "title": "Switchs et répartiteur de charge",
-    "time": "≈ de l'ordre de la microseconde par switch",
+    "tag": "≈ de l'ordre de la microseconde par switch",
     "body": "Le paquet descend à travers plusieurs étages de switchs. Un répartiteur de charge, logiciel sur des serveurs ou équipement dédié, choisit lequel des nombreux serveurs identiques du site va traiter cette connexion. Il retient ce choix pour que tous les paquets de la connexion aillent au même endroit.",
-    "hw": [
+    "cards": [
      "switch",
      "server",
      "smartnic"
@@ -4058,9 +4058,9 @@
     "id": "s18",
     "phase": "datacenter",
     "title": "Le dernier mètre jusqu'au serveur",
-    "time": "≈ quelques nanosecondes de propagation",
+    "tag": "≈ quelques nanosecondes de propagation",
     "body": "En haut de la baie, un switch dit « top of rack » relie tous les serveurs de la baie. Le paquet en ressort par un câble court, en cuivre ou en fibre, branché sur la carte réseau du serveur choisi.",
-    "hw": [
+    "cards": [
      "rack",
      "switch",
      "copper-cable",
@@ -4075,9 +4075,9 @@
     "id": "s19",
     "phase": "datacenter",
     "title": "Ce qui tourne en continu dans le datacenter",
-    "time": "en permanence, 24 h sur 24",
+    "tag": "en permanence, 24 h sur 24",
     "body": "Pendant tout ce temps, les alimentations des serveurs convertissent le courant du secteur, les onduleurs et les groupes électrogènes se tiennent prêts à prendre le relais en cas de coupure, et la climatisation évacue la chaleur produite par des milliers de machines. Sans ce socle, aucun des équipements précédents ne fonctionnerait.",
-    "hw": [
+    "cards": [
      "psu",
      "ups",
      "cooling",
@@ -4092,9 +4092,9 @@
     "id": "s20",
     "phase": "server",
     "title": "La carte réseau du serveur reçoit et range le paquet",
-    "time": "≈ quelques microsecondes",
+    "tag": "≈ quelques microsecondes",
     "body": "Le PHY de la carte réseau transforme le signal reçu en bits, la carte vérifie la trame puis l'écrit directement en RAM par DMA, à travers le lien PCI Express. Les cartes de serveur répartissent les connexions entre plusieurs files pour que plusieurs cœurs du CPU travaillent en parallèle.",
-    "hw": [
+    "cards": [
      "nic",
      "ethernet-phy",
      "pcie",
@@ -4111,9 +4111,9 @@
     "id": "s21",
     "phase": "server",
     "title": "Interruption et pile réseau du serveur",
-    "time": "≈ quelques microsecondes",
+    "tag": "≈ quelques microsecondes",
     "body": "La carte réseau signale l'arrivée de paquets par une interruption transmise sur le bus PCI Express. Un cœur du CPU exécute le pilote et la pile réseau du système, qui reconnaissent la connexion et remettent les données au logiciel serveur web. Sous forte charge, le système regroupe les paquets ou interroge la carte directement pour limiter le nombre d'interruptions.",
-    "hw": [
+    "cards": [
      "interrupt-controller",
      "cpu",
      "nic"
@@ -4128,9 +4128,9 @@
     "id": "s22",
     "phase": "server",
     "title": "Le logiciel serveur déchiffre et comprend la requête",
-    "time": "≈ de quelques microsecondes à quelques millisecondes selon le travail à faire",
+    "tag": "≈ de quelques microsecondes à quelques millisecondes selon le travail à faire",
     "body": "Le logiciel serveur déchiffre la requête avec la clé négociée, lit l'adresse de la page demandée et détermine quoi renvoyer. Le cœur du CPU enchaîne des milliards d'instructions par seconde dans son pipeline, en s'appuyant sur ses caches et sur la RAM du serveur, souvent de plusieurs centaines de gigaoctets.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "cpu-cache",
@@ -4146,9 +4146,9 @@
     "id": "s23",
     "phase": "server",
     "title": "La page est en RAM, ou il faut lire le SSD",
-    "time": "≈ dizaines de nanosecondes si en RAM, ≈ quelques dizaines à une centaine de microsecondes depuis un SSD NVMe",
+    "tag": "≈ dizaines de nanosecondes si en RAM, ≈ quelques dizaines à une centaine de microsecondes depuis un SSD NVMe",
     "body": "Si la page a été servie récemment, elle est déjà dans la RAM et la lecture est quasi immédiate. Sinon, le système envoie une commande au SSD NVMe par PCI Express : son contrôleur lit les cellules de mémoire flash NAND et renvoie les données en RAM par DMA. Même rapide, un SSD reste des centaines de fois plus lent que la RAM, d'où l'importance des caches.",
-    "hw": [
+    "cards": [
      "ram",
      "ssd",
      "nand-flash",
@@ -4165,9 +4165,9 @@
     "id": "s24",
     "phase": "server",
     "title": "La réponse est chiffrée par le CPU",
-    "time": "≈ microsecondes pour quelques dizaines de kilo-octets",
+    "tag": "≈ microsecondes pour quelques dizaines de kilo-octets",
     "body": "Avant de partir, la réponse est chiffrée avec AES. Les CPU modernes ont des instructions dédiées qui exécutent une étape de chiffrement AES en une seule instruction, ce qui permet de chiffrer plusieurs gigaoctets par seconde sur un seul cœur. Le chiffrement de tout le trafic web ne coûte donc presque rien au serveur.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core"
     ],
@@ -4180,9 +4180,9 @@
     "id": "s25",
     "phase": "server",
     "title": "La réponse repart vers le portable",
-    "time": "≈ quelques microsecondes pour quitter le serveur",
+    "tag": "≈ quelques microsecondes pour quitter le serveur",
     "body": "Le système découpe la réponse en paquets et les dépose en RAM. La carte réseau les lit par DMA, le PHY les transforme en signal sur le câble, puis les switchs et les routeurs du datacenter les renvoient vers Internet.",
-    "hw": [
+    "cards": [
      "nic",
      "dma",
      "ethernet-phy",
@@ -4198,9 +4198,9 @@
     "id": "s26",
     "phase": "back",
     "title": "Le chemin inverse jusqu'à la maison",
-    "time": "≈ le même délai qu'à l'aller, de quelques millisecondes à quelques dizaines de millisecondes",
+    "tag": "≈ le même délai qu'à l'aller, de quelques millisecondes à quelques dizaines de millisecondes",
     "body": "Les paquets retraversent Internet, les routeurs du fournisseur et la fibre, sur une longueur d'onde descendante. L'ONT reconvertit la lumière en signal électrique, la box retrouve grâce au NAT que les paquets sont destinés au portable, puis le point d'accès les émet par radio.",
-    "hw": [
+    "cards": [
      "router",
      "fiber",
      "internet-box",
@@ -4215,9 +4215,9 @@
     "id": "s27",
     "phase": "back",
     "title": "Le portable reçoit et déchiffre",
-    "time": "≈ quelques microsecondes par paquet",
+    "tag": "≈ quelques microsecondes par paquet",
     "body": "La puce Wi-Fi démodule les trames et les écrit en RAM par DMA, puis lève une interruption. Le CPU exécute la pile réseau, remet les données au navigateur, qui les déchiffre à son tour avec les instructions AES du processeur.",
-    "hw": [
+    "cards": [
      "wifi",
      "dma",
      "ram",
@@ -4234,9 +4234,9 @@
     "id": "s28",
     "phase": "back",
     "title": "Le CPU analyse et met en page",
-    "time": "≈ quelques millisecondes à quelques centaines de millisecondes selon la page",
+    "tag": "≈ quelques millisecondes à quelques centaines de millisecondes selon la page",
     "body": "Le navigateur analyse le HTML et le CSS, exécute le JavaScript et calcule la position de chaque élément. Il découvre au passage des images, des polices et des scripts à télécharger, et chacun refait un trajet comparable à celui-ci. Ce travail sollicite plusieurs cœurs du CPU, leurs caches et la RAM.",
-    "hw": [
+    "cards": [
      "cpu",
      "cpu-core",
      "cpu-cache",
@@ -4252,9 +4252,9 @@
     "id": "s29",
     "phase": "back",
     "title": "Le GPU dessine l'image",
-    "time": "≈ quelques millisecondes par image",
+    "tag": "≈ quelques millisecondes par image",
     "body": "Le navigateur confie au GPU, souvent intégré au même SoC ou à la même puce que le CPU sur un portable, le dessin des textes, images et couches de la page. Les milliers d'unités de calcul du GPU remplissent en parallèle les pixels d'une image en mémoire, le framebuffer, en RAM partagée pour un GPU intégré ou en mémoire vidéo pour une carte graphique dédiée.",
-    "hw": [
+    "cards": [
      "gpu",
      "soc",
      "ram"
@@ -4269,9 +4269,9 @@
     "id": "s30",
     "phase": "back",
     "title": "L'écran rafraîchit ses pixels",
-    "time": "≈ 16,7 ms par image à 60 Hz",
+    "tag": "≈ 16,7 ms par image à 60 Hz",
     "body": "Le contrôleur d'affichage relit le framebuffer à cadence fixe et envoie les pixels à la dalle par une liaison interne (souvent eDP). Dans l'écran, des transistors en couche mince commandent chaque sous-pixel rouge, vert et bleu. La nouvelle image apparaît au rafraîchissement suivant : la page est affichée.",
-    "hw": [
+    "cards": [
      "display",
      "gpu",
      "soc"
@@ -4286,9 +4286,9 @@
     "id": "s31",
     "phase": "back",
     "title": "Ce qui tourne en continu dans le portable",
-    "time": "en permanence, à des fréquences allant de 32 kHz à plusieurs GHz",
+    "tag": "en permanence, à des fréquences allant de 32 kHz à plusieurs GHz",
     "body": "Un quartz fournit une fréquence de référence très stable, que des circuits multiplicateurs transforment en horloges de plusieurs gigahertz pour le CPU et de valeurs variées pour les bus. La batterie et le PMIC distribuent l'énergie, les régulateurs de tension ajustent en continu la tension du CPU et du GPU selon la charge, et le ventilateur ou le simple dissipateur évacue la chaleur produite par tous ces calculs.",
-    "hw": [
+    "cards": [
      "clock",
      "battery-pmic",
      "vrm",
