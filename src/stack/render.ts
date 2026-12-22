@@ -195,7 +195,7 @@ export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string;
       <span class="crumb-sep">/</span>
       <a href="${href('map', lang)}">${w.library}</a>
     </div>
-    ${globalNavigation(lang, 'library')}
+    ${globalNavigation(lang, 'library', keys[view])}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${lw.other.title}">${lw.other.label}</a>
     <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
     main: linkToolMentions(html`

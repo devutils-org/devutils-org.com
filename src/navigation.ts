@@ -27,10 +27,13 @@ function entry(key: string, lang: Lang) {
 // The global navigation: each section is a link, and beside it a button that
 // opens every page of that section, so none is reachable only from the foot
 // of another page. Without JavaScript the links still lead to each section.
-export function globalNavigation(lang: Lang='en', active?:SiteSection) {
+// current is the key of the page itself: its entry is marked in the panel.
+export function globalNavigation(lang: Lang='en', active?:SiteSection, current?: string) {
   const fr = lang === 'fr', prefix = fr ? '/fr' : ''
   const t = (en: string, french: string) => (fr ? french : en)
-  const item = (href: string, name: string, text = '') => `<a href="${href}"><b>${name}</b>${text ? `<span>${text}</span>` : ''}</a>`
+  const here = pages.find((p) => p.key === current && p.lang === lang)
+  const mark = (href: string) => (here && route(here) === href ? ' aria-current="page"' : '')
+  const item = (href: string, name: string, text = '') => `<a href="${href}"${mark(href)}><b>${name}</b>${text ? `<span>${text}</span>` : ''}</a>`
   const group = (key: SiteSection, href: string, label: string, panel: string) => `<div class="nav-group"><a class="nav-top" href="${href}"${key === active ? ' aria-current="true"' : ''}>${label}</a><button class="nav-more" type="button" aria-expanded="false" aria-controls="nav-${key}" aria-label="${t(`${label}: all pages`, `${label} : toutes les pages`)}"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="nav-panel" id="nav-${key}">${panel}</div></div>`
 
   const toolItems = tools.map((tool) => {
@@ -53,9 +56,12 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection) {
     ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests']]],
     ['Maps of the trades', 'Cartes des métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-ai', 'AI', 'IA']]],
   ]
-  // under Hardware, one line of links to the components drawn level by level
-  const anatomies = `<p class="nav-sub"><span>${t('Anatomy', 'Anatomies')}</span>${COMPONENTS.map((c) => `<a href="${componentHref(c, lang)}">${c.name[lang]}</a>`).join('<i aria-hidden="true">·</i>')}</p>`
-  const libraryPanel = `<div class="nav-sections">${librarySections.map(([en, french, views]) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => { const e = entry(key, lang); return item(e.href, t(en, french), key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : e.text) + (key === 'library-hardware' ? anatomies : '') }).join('')}</div>`).join('')}</div>`
+  // the trades say what they are; the other pages get a line of explanation
+  const line = (key: string) => key === 'library' ? t('Seventeen layers, from physics to AI.', 'Dix-sept couches, de la physique à l’IA.') : entry(key, lang).text
+  const sections = librarySections.map(([en, french, views], i) => `<div><p class="nav-h">${t(en, french)}</p>${views.map(([key, en, french]) => item(entry(key, lang).href, t(en, french), i === 2 ? '' : line(key))).join('')}</div>`).join('')
+  // the components drawn level by level: a row of tiles under the columns
+  const anatomies = `<div class="nav-anatomy"><p class="nav-h">${t('Anatomy of the components', 'Anatomie des composants')}</p><div>${COMPONENTS.map((c) => { const href = componentHref(c, lang); return `<a href="${href}"${mark(href)}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="${c.icon}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${c.name[lang]}</b></a>` }).join('')}</div></div>`
+  const libraryPanel = `<div class="nav-sections">${sections}</div>${anatomies}`
 
   const design = entry('design', lang)
   const aboutPanel = `${item(entry('about', lang).href, t('About devutils', 'À propos de devutils'), t('Who makes it, and how the work is done.', 'Qui le fait, et comment le travail est fait.'))}${item(PORTFOLIO, t('About me', 'À propos de moi'), t('Who I am, what I build and how I learn.', 'Qui je suis, ce que je construis et comment j’apprends.'))}${item(design.href, design.name, design.text)}`

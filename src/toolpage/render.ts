@@ -305,7 +305,7 @@ export function toolPageHtml(page: Page) {
       <span class="crumb-sep">/</span>
       <a href="${route(here)}">${tool.name}</a>${tool.status ? `<span class="alpha">${tool.status}</span>` : ''}
     </div>
-    ${globalNavigation(tool.lang,siteSection(tool.id))}
+    ${globalNavigation(tool.lang,siteSection(tool.id),tool.id)}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${w.other.title}">${w.other.label}</a>
     ${repoLink(tool, '', `GitHub <span>${icon('arrow-up-right')}</span>`, 'github')}`,
 
