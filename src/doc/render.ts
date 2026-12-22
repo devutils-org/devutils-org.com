@@ -7,6 +7,7 @@ import { esc } from '../html.ts'
 import { layerOf } from '../stack/layers.ts'
 import { colorOf } from '../stack/render.ts'
 import names from './names.json' with { type: 'json' }
+import { expand, expander } from '../glossary/expand.ts'
 import type { Card, Code, DocConfig, DocData, Journey } from './types.ts'
 
 const html = String.raw
@@ -26,31 +27,31 @@ export const chip = (href: string, name: string, color: string, extra = '') =>
   `<a class="hw-chip" href="${href}" style="--fc:${color}"><i aria-hidden="true"></i>${esc(name)}${extra ? ` <small>${esc(extra)}</small>` : ''}</a>`
 export const layerTags = (ids: string[], lang: Lang) => ids.map((l) => `<a class="layer-tag" href="${root(lang)}/library/#${l}" style="--lc:${colorOf(l)}"><i aria-hidden="true"></i>${pick(layerOf(l).name, lang)}</a>`).join('')
 // text with `inline code` in backticks, as the agents wrote it
-export const rich = (s: string) => esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>')
-export const codeBlock = (c: Code) => html`<figure class="hw-code"><figcaption>${rich(c.caption)}</figcaption><pre><code class="language-ts">${esc(c.text)}</code></pre></figure>`
+export const codeBlock = (c: Code, x: (s: string) => string) => html`<figure class="hw-code"><figcaption>${x(c.caption)}</figcaption><pre><code class="language-ts">${esc(c.text)}</code></pre></figure>`
 
 // the running story: phases, numbered steps, the cards at work in each, what to remember
-export function journeySection(j: Journey, title: string, chipsLabel: string, takeaways: string, toChip: (id: string) => string) {
+// page: the glossary page key, for acronyms (src/glossary/expand.ts)
+export function journeySection(j: Journey, title: string, chipsLabel: string, takeaways: string, toChip: (id: string) => string, lang: Lang, page: string) {
   return html`<section class="sec-chapter" id="journey" aria-labelledby="journey-title">
-    <div class="sec-head"><h2 id="journey-title">${title}</h2><p>${esc(j.scenario)}</p></div>
+    <div class="sec-head"><h2 id="journey-title">${title}</h2><p>${expand(j.scenario, lang, page)}</p></div>
     <nav class="hw-phases" aria-label="${title}">${j.phases.map((p, i) => `<a href="#phase-${p.id}"><b>${i + 1}</b>${esc(p.name)}</a>`).join('')}</nav>
     ${j.phases.map((p, i) => {
       const steps = j.steps.filter((s) => s.phase === p.id)
       if (!steps.length) return ''
       return html`<div class="hw-phase" id="phase-${p.id}">
         <h3><span>${i + 1}</span>${esc(p.name)}</h3>
-        <ol class="hw-steps">${steps.map((s) => html`<li class="hw-step" id="step-${s.id}">
+        <ol class="hw-steps">${steps.map((s) => { const x = expander(lang, page); return html`<li class="hw-step" id="step-${s.id}">
           <span class="hw-num" aria-hidden="true">${j.steps.indexOf(s) + 1}</span>
           <div>
             <h4>${esc(s.title)} ${s.tag ? `<small class="hw-time">${esc(s.tag)}</small>` : ''}</h4>
-            <p>${rich(s.body)}</p>
-            ${s.code ? codeBlock(s.code) : ''}
+            <p>${x(s.body)}</p>
+            ${s.code ? codeBlock(s.code, x) : ''}
             ${s.cards.length ? `<p class="hw-chips"><span class="sr">${chipsLabel} :</span>${s.cards.map(toChip).join('')}</p>` : ''}
           </div>
-        </li>`).join('')}</ol>
+        </li>` }).join('')}</ol>
       </div>`
     }).join('')}
-    <div class="hw-takeaways"><h3>${takeaways}</h3><ul>${j.takeaways.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="hw-takeaways"><h3>${takeaways}</h3><ul>${j.takeaways.map((x) => `<li>${expand(x, lang, page)}</li>`).join('')}</ul></div>
   </section>`
 }
 
@@ -64,7 +65,7 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
     const [page, id] = ref.split(':') as [DocPage, string]
     return chip(docHref(page, id, lang), docName(page, id, lang), '#c9d1e8')
   }
-  const list = (xs: string[]) => `<ul>${xs.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>`
+  const list = (xs: string[], x: (s: string) => string) => `<ul>${xs.map((s) => `<li>${x(s)}</li>`).join('')}</ul>`
 
   const map = cfg.zones.length ? html`<section class="sec-chapter" id="map" aria-labelledby="map-title">
     <div class="sec-head"><h2 id="map-title">${w.mapTitle}</h2><p>${w.mapIntro}</p></div>
@@ -75,26 +76,26 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
     </div>`).join('')}</div>
   </section>` : ''
 
-  const card = (c: Card) => html`<details class="hw-card" id="${cfg.prefix}-${c.id}">
-    <summary><b>${esc(c.name)}</b><span>${rich(c.line)}</span></summary>
+  const card = (c: Card) => { const x = expander(lang, cfg.page, [c.name, ...c.what, c.line].join(' ')); return html`<details class="hw-card" id="${cfg.prefix}-${c.id}">
+    <summary><b>${esc(c.name)}</b><span>${x(c.line)}</span></summary>
     <div class="hw-body">
-      <div class="hw-what">${c.what.map((p) => `<p>${rich(p)}</p>`).join('')}
-        <p class="hw-req"><b>${w.focus}</b> ${rich(c.focus)}</p>
-        ${c.code ? codeBlock(c.code) : ''}
-        ${c.avoid ? `<p class="hw-avoid"><b>${w.avoid}</b> ${rich(c.avoid)}</p>` : ''}
-        ${c.myth ? `<p class="hw-myth"><b>${w.myth}</b> ${rich(c.myth)}</p>` : ''}
+      <div class="hw-what">${c.what.map((p) => `<p>${x(p)}</p>`).join('')}
+        <p class="hw-req"><b>${w.focus}</b> ${x(c.focus)}</p>
+        ${c.code ? codeBlock(c.code, x) : ''}
+        ${c.avoid ? `<p class="hw-avoid"><b>${w.avoid}</b> ${x(c.avoid)}</p>` : ''}
+        ${c.myth ? `<p class="hw-myth"><b>${w.myth}</b> ${x(c.myth)}</p>` : ''}
       </div>
       <div class="hw-side">
-        ${c.numbers.length ? `<h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${rich(n.v)}</dd></div>`).join('')}</dl>` : ''}
-        ${c.inside.length ? `<h4>${w.inside}</h4>${list(c.inside)}` : ''}
+        ${c.numbers.length ? `<h4>${w.numbers}</h4><dl class="hw-nums">${c.numbers.map((n) => `<div><dt>${esc(n.k)}</dt><dd>${x(n.v)}</dd></div>`).join('')}</dl>` : ''}
+        ${c.inside.length ? `<h4>${w.inside}</h4>${list(c.inside, x)}` : ''}
         ${c.links.length ? `<h4>${w.links}</h4><p class="hw-chips">${c.links.filter((id) => byId.has(id)).map((id) => cardChip(id)).join('')}</p>` : ''}
         ${c.xref?.length ? `<h4>${w.xref}</h4><p class="hw-chips">${c.xref.map(xrefChip).join('')}</p>` : ''}
         ${c.layers.length ? `<h4>${w.layers}</h4><p class="sec-tags">${layerTags(c.layers, lang)}</p>` : ''}
-        ${c.examples.length ? `<h4>${w.examples}</h4>${list(c.examples)}` : ''}
-        ${c.further.length ? `<h4>${w.further}</h4>${list(c.further)}` : ''}
+        ${c.examples.length ? `<h4>${w.examples}</h4>${list(c.examples, x)}` : ''}
+        ${c.further.length ? `<h4>${w.further}</h4>${list(c.further, x)}` : ''}
       </div>
     </div>
-  </details>`
+  </details>` }
 
   const catalog = html`<section class="sec-chapter" id="catalog" aria-labelledby="catalog-title">
     <div class="sec-head"><h2 id="catalog-title">${w.catalogTitle}</h2><p>${w.catalogIntro}</p></div>
@@ -123,5 +124,5 @@ export function docMain(cfg: DocConfig, d: DocData, lang: Lang) {
   const figs = [[d.cards.length, w.figs.cards], [cfg.families.filter((f) => d.cards.some((c) => c.family === f.id)).length, w.figs.families], [d.journey.steps.length, w.figs.steps]] as const
   return html`<p class="ai-note"><b>${t('Generated by AI', 'Généré par IA')}</b> ${w.aiNote} <a href="#how-made">${t('The method', 'La méthode')}</a> · ${promptLink(lang)}</p>
     <ul class="sec-figs">${figs.map(([n, l]) => `<li><b>${n}</b><span>${l}</span></li>`).join('')}</ul>
-    ${journeySection(d.journey, w.journeyTitle, w.chips, w.takeaways, (id) => cardChip(id))}${map}${catalog}${made}`
+    ${journeySection(d.journey, w.journeyTitle, w.chips, w.takeaways, (id) => cardChip(id), lang, cfg.page)}${map}${catalog}${made}`
 }
