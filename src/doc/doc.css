@@ -64,9 +64,12 @@
   .hwf:not([hidden]) + .hwf-stack { display: grid; overflow: visible; margin-bottom: 22px; padding: 0; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-fill); box-shadow: var(--glass-edge); }
   .hwf:not([hidden]) + .hwf-stack > .hw-step { grid-area: 1 / 1; border-color: transparent; background: none; box-shadow: none; }
   .hwf:not([hidden]) + .hwf-stack > .hw-step:not(.hwf-current) { visibility: hidden; }
-  .hwf-stack > .hwf-current > div > * { animation: step-in .42s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .hwf-stack > .hwf-current > div > * { animation: step-side .42s cubic-bezier(.16, 1, .3, 1) backwards; }
   .hwf-stack > .hwf-current > div > :nth-child(2) { animation-delay: .04s; }
   .hwf-stack > .hwf-current > div > :nth-child(n + 3) { animation-delay: .08s; }
+  /* how many texts the section holds, and which one this is */
+  .hwf:not([hidden]) + .hwf-stack > .hw-step { padding-bottom: 38px; }
+  .hwf-stack::after { content: ''; grid-area: 1 / 1; align-self: end; height: 3px; margin: 0 20px 18px; pointer-events: none; background: linear-gradient(90deg, var(--fg) calc(100% * var(--at) / var(--steps)), #ffffff2b 0); --seg: calc((100% + 5px) / var(--steps)); -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(var(--seg) - 5px) 100% space; mask: linear-gradient(#000 0 0) 0 0 / calc(var(--seg) - 5px) 100% space; }
 }
 
 /* the sections of an illustrated journey, one at a time (src/figures/deck.ts) */
@@ -95,6 +98,7 @@
   .hwf + .hw-steps .hw-step .hw-chips { margin-top: 0; }
   .hw-steps + .hwf-caption { margin-top: 14px; }
 }
+@keyframes step-side { from { opacity: 0; transform: translateX(var(--from, 28px)); } }
 /* past the last card, the next section */
 @media (max-width: 1099px) {
   .hwf-onward { flex: none; display: flex; width: 132px; scroll-snap-align: end; }

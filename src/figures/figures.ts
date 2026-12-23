@@ -21,6 +21,9 @@ interface Hooks { phaseShow: ((index: number, step: Step) => void) | null; phase
 
 const STEP_TIME = 7
 
+// the sideways gesture under way; shared, for it may carry on over the next section
+let pushed = 0, spent = false, heard = 0
+
 // the figure's controls, drawn like public/icons.svg
 const draw = (d: string) => `<svg class="hwf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const ICONS = {
@@ -184,13 +187,13 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   }, { passive: false })
   const pointers = new Map<number, { x: number; y: number }>()
   let pinch = 0, dragged = false
-  // a finger drawn across the whole figure turns to the next step, or the previous one
+  // drawn sideways, by a finger or the mouse, the figure turns to the next step or the previous one
   let swipe: { x: number; y: number } | null = null
   stage.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y) }
     dragged = false
-    swipe = e.pointerType === 'touch' && pointers.size === 1 && zoomOf() <= 1.001 ? { x: e.clientX, y: e.clientY } : null
+    swipe = e.button === 0 && pointers.size === 1 && zoomOf() <= 1.001 ? { x: e.clientX, y: e.clientY } : null
   })
   stage.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId)
@@ -201,6 +204,8 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
       const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y)
       if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2)
       pinch = d
+    } else if (swipe && e.pointerType === 'mouse' && Math.abs(next.x - swipe.x) > 8) {
+      if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId)
     } else if (zoomOf() > 1.001) {
       if (!dragged && Math.hypot(next.x - prev.x, next.y - prev.y) < 1) return
       if (!dragged) { dragged = true; stage.setPointerCapture(e.pointerId) }
@@ -208,6 +213,23 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
       setView({ ...view, x: view.x - (next.x - prev.x) * u, y: view.y - (next.y - prev.y) * u })
     }
   })
+  // two fingers sideways on a trackpad, or shift and the wheel, over the text as over the
+  // drawing: one step a gesture, whatever its momentum
+  const sideways = (e: WheelEvent) => {
+    if (e.ctrlKey || e.metaKey || zoomOf() > 1.001) return
+    // a new gesture starts after a pause; until then its momentum changes nothing more
+    if (e.timeStamp - heard > 220) { pushed = 0; spent = false }
+    heard = e.timeStamp
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || (e.target as Element).closest('pre')) return
+    if (rail && e.currentTarget === rail && rail.scrollWidth > rail.clientWidth + 1) return
+    e.preventDefault()
+    pushed += e.deltaX * (e.deltaMode ? 30 : 1)
+    if (spent || Math.abs(pushed) < 40) return
+    spent = true
+    move(pushed > 0 ? 1 : -1)
+  }
+  stage.addEventListener('wheel', sideways, { passive: false })
+  rail?.addEventListener('wheel', sideways, { passive: false })
   const lift = (e: PointerEvent) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0 }
   stage.addEventListener('pointerup', (e) => {
     lift(e)
@@ -256,16 +278,18 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   fullBtn.addEventListener('click', toggleFull)
 
   function show(index: number) {
+    rail?.style.setProperty('--from', index < current ? '-28px' : '28px')
     current = (index + STEPS.length) % STEPS.length
     clock = 0; travel = 0
     const s = STEPS[current]
     for (const el of cards) el.toggleAttribute('data-on', el.dataset.card!.split(' ').some((id) => s.cards.includes(id)))
-    readout.textContent = `${w.step} ${s.n}${s.read ? ' · ' + s.read : ''}`
+    readout.textContent = `${current + 1}/${STEPS.length}${s.read ? ' · ' + s.read : ''}`
+    rail?.style.setProperty('--at', String(current + 1))
     items.forEach((li, i) => li?.classList.toggle('hwf-current', i === current))
     prev.setAttribute('aria-disabled', String(!current && !deck?.has(slot, -1)))
     next.setAttribute('aria-disabled', String(current === STEPS.length - 1 && !deck?.has(slot, 1)))
     stage.setAttribute('aria-valuenow', String(current + 1))
-    stage.setAttribute('aria-valuetext', `${w.step} ${s.n}`)
+    stage.setAttribute('aria-valuetext', `${w.step} ${current + 1}`)
     layoutTags()
     hooks.phaseShow?.(current, s)
     run()
@@ -322,6 +346,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   if (rail) {
     let settle = 0
     rail.classList.add('hwf-stack')
+    rail.style.setProperty('--steps', String(STEPS.length))
     rail.tabIndex = 0
     // nothing between the drawing and its card: the caption goes under the rail
     const caption = slot.querySelector<HTMLElement>('.iso-caption')!
