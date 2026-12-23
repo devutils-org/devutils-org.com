@@ -17,8 +17,8 @@ export function performanceWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     title: t('Finding out why it is slow.', 'Trouver pourquoi c’est lent.'),
-    lede: t('Performance engineering is an investigation: a complaint, measurements, a cause, a fix, and the proof that it worked. Here is one from start to finish, then what you need to lead your own.', 'La performance est une enquête : une plainte, des mesures, une cause, une correction, et la preuve que ça a marché. En voici une du début à la fin, puis de quoi mener les siennes.'),
-    journeyTitle: t('An investigation', 'Une enquête'),
+    lede: t('Performance engineering is an investigation: a complaint, measurements, a cause, a fix, and the proof that it worked. Here are three, measured for real, then what you need to lead your own.', 'La performance est une enquête : une plainte, des mesures, une cause, une correction, et la preuve que ça a marché. En voici trois, mesurées pour de vrai, puis de quoi mener les siennes.'),
+    journeyTitle: t('Three investigations', 'Trois enquêtes'),
     catalogTitle: t('Methods, tools and traps', 'Méthodes, outils et pièges'),
     catalogIntro: t('To be opened when needed. The methods owe much to Brendan Gregg and his book <i>Systems Performance</i>, the reference on the subject.', 'À ouvrir au besoin. Les méthodes doivent beaucoup à Brendan Gregg et à son livre <i>Systems Performance</i>, la référence sur le sujet.'),
     focus: t('What it is for', 'À quoi ça sert'),

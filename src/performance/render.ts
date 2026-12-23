@@ -1,6 +1,7 @@
-// The performance page at build time: one investigation, the bend that explains
-// it, where to look on a machine, how long things take, then one card per notion
-// through the doc page renderer.
+// The performance page at build time: three investigations, the bend that explains
+// the first, four requests taken apart, where to look on a machine, settings whose
+// effect was measured (Omniscient, docs/scenarios/vertical.md and advice.md), how
+// long things take, then one card per notion through the doc page renderer.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
@@ -59,6 +60,9 @@ export function performanceHtml(lang: Lang) {
     t(`Each request asked for the same nine milliseconds of work all along. What grew is the ${card('queueing', 'queue', '')}: the busier the thread, the more often a newcomer finds it taken. The median hardly moves, the p99 takes off.`, `Chaque requête demandait depuis le début les mêmes neuf millisecondes de travail. Ce qui a grandi, c’est la ${card('queueing', '', 'file d’attente')} : plus le thread est occupé, plus souvent celui qui arrive le trouve pris. La médiane bouge à peine, le p99 décolle.`), bend(lang))
 
   const c = (s: string) => `<code>${s}</code>`
+  const omn = `<a href="${lang === 'fr' ? '/fr' : ''}/tools/omn/">Omniscient</a>`
+  const n = (v: number) => v.toLocaleString(lang, { maximumFractionDigits: 1 })
+  const ms = (v: number) => `${n(v)} ms`, pc = (v: number) => `${n(v)}${lang === 'fr' ? ' ' : ''}%`
   const where = section('where', t('Where to look on a Linux machine', 'Où regarder sur une machine Linux'),
     t(`One row per resource, three questions each: this is the ${card('use-method', 'USE method', '')}. Start with errors, then with what waits.`, `Une ligne par ressource, trois questions pour chacune : c’est la ${card('use-method', '', 'méthode USE')}. Commencer par les erreurs, puis par ce qui attend.`),
     table('perf-use', [t('Resource', 'Ressource'), t('How full is it?', 'Est-elle pleine ?'), t('Is anyone waiting?', 'Quelqu’un attend-il ?'), t('Any errors?', 'Des erreurs ?')], [
@@ -71,6 +75,27 @@ export function performanceHtml(lang: Lang) {
       [card('connection-pool', 'Connection pool', 'Pool de connexions'), t('Connections in use out of the total', 'Connexions prises sur le total'), t('Time spent getting one', 'Temps passé à en obtenir une'), t('Refusals, timeouts', 'Refus, délais dépassés')],
     ]))
 
+  const same = section('same', t('Four slow requests, four causes', 'Quatre requêtes lentes, quatre causes'),
+    t(`Four requests to the same server, each delayed on purpose in its own way. From outside, all anyone sees is a wait. ${omn} follows each one through the kernel and finds where its time went. This is what tells you which card to open next.`, `Quatre requêtes au même serveur, chacune retardée exprès à sa façon. De l’extérieur, on ne voit qu’une attente. ${omn} suit chacune dans le noyau et retrouve où son temps est passé. C’est ce qui dit quelle fiche ouvrir ensuite.`),
+    table('perf-same', [t('What was done to it', 'Ce qu’on lui a fait'), t('Duration', 'Durée'), t('Where the time was found', 'Où le temps a été retrouvé')], [
+      [t('Another thread holds a lock for 40 ms', 'Un autre thread garde un verrou 40 ms'), ms(40.12), `${pc(99.8)} ${t(`waiting for the ${card('locks', 'lock', '')}`, `à attendre le ${card('locks', '', 'verrou')}`)}`],
+      [t('It reads 64 pages missing from memory', 'Elle lit 64 pages absentes de la mémoire'), ms(9.86), `${pc(91.1)} ${t(`waiting for the ${card('disk-io', 'disk', '')}`, `à attendre le ${card('disk-io', '', 'disque')}`)}, ${pc(6.8)} ${t('computing', 'à calculer')}`],
+      [t('The client pauses for 30 ms while sending it', 'Le client s’arrête 30 ms en l’envoyant'), ms(30.11), `${pc(99.9)} ${t(`receiving, on the ${card('network', 'network', '')} side`, `à la recevoir, côté ${card('network', '', 'réseau')}`)}`],
+      [t('The client reads the answer slowly', 'Le client lit la réponse lentement'), ms(33.2), `${pc(99)} ${t('sending the answer: the server can do nothing about it', 'à envoyer la réponse : le serveur n’y peut rien')}`],
+    ]))
+
+  const settings = section('settings', t('Linux settings: what they really change', 'Réglages Linux : ce qu’ils changent vraiment'),
+    t(`Lists of “magic” settings go round without measurements. These were measured while building ${omn}, on a desktop or in virtual machines, each in the situation where it matters. Outside that situation, leave them alone.`, `Des listes de réglages « magiques » circulent sans mesure. Ceux-ci ont été mesurés en construisant ${omn}, sur une machine de bureau ou dans des machines virtuelles, chacun dans la situation où il compte. En dehors, ne pas y toucher.`),
+    table('perf-set', [t('The situation', 'La situation'), t('The setting', 'Le réglage'), t('Before → after', 'Avant → après')], [
+      [t('Four threads confined to one processor', 'Quatre threads enfermés sur un processeur'), `${c('taskset -c 0-3')} ${t('instead of', 'au lieu de')} 0`, '768 → 193 ms'],
+      [t('The network card interrupts the processor doing the work', 'La carte réseau interrompt le processeur qui travaille'), `${c('/proc/irq/N/smp_affinity')} ${t('to another processor', 'vers un autre processeur')}`, '889 → 386 ms'],
+      [t('Files read in order, readahead turned off', 'Fichiers lus dans l’ordre, lecture anticipée coupée'), `${c('read_ahead_kb')} ${t('back to its default', 'remis à sa valeur d’origine')}`, `334 → 50 ms <small>btrfs</small><br>354 → 164 ms <small>ext4</small>`],
+      [t('A slow client, and data piling up in the kernel', 'Un client lent, et des données qui s’entassent dans le noyau'), `${c('tcp_notsent_lowat')} ${t('at 128 KiB', 'à 128 Kio')}`, t('220 → 31 ms of waiting; same total duration', '220 → 31 ms d’attente ; même durée totale')],
+      [t('A container short of memory for a moment', 'Un conteneur à court de mémoire un instant'), `${c('memory.swap.max')} ${t('above 0', 'au-dessus de 0')}`, t('killed in 0.1 s → finishes in 0.7 s', 'tué en 0,1 s → termine en 0,7 s')],
+      [t('Huge pages, on fragmented memory', 'Pages géantes, sur une mémoire morcelée'), `${c('transparent_hugepage/defrag')} ${t('at madvise', 'à madvise')}`, `166 → 17 ms <small>Arch</small><br>170 → 203 ms <small>Debian</small>`],
+      [t('Keeping a program out of swap', 'Garder un programme hors du swap'), c('vm.swappiness'), t('no steady effect with the memory management now enabled by default', 'aucun effet régulier avec la gestion de mémoire activée par défaut aujourd’hui')],
+    ]))
+
   const rows = [...LADDER, { ns: PARIS_NEW_YORK, en: 'Paris to New York and back, at best', fr: 'Paris – New York et retour, au mieux' }]
   const ladder = section('ladder', t('How long things take', 'Combien de temps prennent les choses'),
     t('A nanosecond means nothing to anyone. So let one last a second. Measured on the same machine as the investigation, except the last row, computed from the speed of light in fibre.', 'Une nanoseconde ne parle à personne. Faisons-la donc durer une seconde. Mesuré sur la même machine que l’enquête, sauf la dernière ligne, calculée d’après la vitesse de la lumière dans la fibre.'),
@@ -79,5 +104,5 @@ export function performanceHtml(lang: Lang) {
   // the story and the cards come from one renderer; the page's own sections go between them
   const doc = docMain(performanceConfig, performanceData(lang), lang)
   const at = doc.indexOf('<section class="sec-chapter" id="catalog"')
-  return stackHtml('performance', lang, { title: w.title, lede: w.lede, main: doc.slice(0, at) + queue + where + ladder + doc.slice(at) })
+  return stackHtml('performance', lang, { title: w.title, lede: w.lede, main: doc.slice(0, at) + queue + same + where + settings + ladder + doc.slice(at) })
 }

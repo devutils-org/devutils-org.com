@@ -11,7 +11,16 @@
    ],
    "focus": "Decide which of the two you are improving before starting. A page someone is looking at needs latency; a nightly import needs throughput.",
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Written one by one",
+     "v": "1,650 orders/s, 9.6 ms each, with 16 threads"
+    },
+    {
+     "k": "Written in groups",
+     "v": "12,500 orders/s, 1.2 ms each: here both improve"
+    }
+   ],
    "links": [
     "queueing",
     "littles-law",
@@ -42,7 +51,12 @@
     "text": "1 - 0.99 ** 100   // 0.634"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Shop, 90 requests/s",
+     "v": "average 30 ms, p50 20 ms, p99 123 ms"
+    }
+   ],
    "links": [
     "heatmap",
     "tail-at-scale",
@@ -56,7 +70,9 @@
     "applications",
     "distributed"
    ],
-   "examples": [],
+   "examples": [
+    "Google’s SRE book shows a service that answers in about 50 ms, while 5% of its requests are 20 times slower."
+   ],
    "further": [
     "Dean and Barroso, “The Tail at Scale”, Communications of the ACM, 2013"
    ]
@@ -72,6 +88,10 @@
    ],
    "focus": "Explains a server that is “only at 80%” and already slow, and why a small saving on the work removes a great deal of waiting.",
    "avoid": "The formula describes one server with one queue. With several servers sharing a queue, the bend comes later; with work of very uneven length, earlier.",
+   "code": {
+    "caption": "Average time in milliseconds for 9 ms of work",
+    "text": "const total = (work, u) => work + work * u / (2 * (1 - u))\n\ntotal(9, 0.50)   // 13.5\ntotal(9, 0.80)   // 27\ntotal(9, 0.95)   // 94.5"
+   },
    "inside": [],
    "numbers": [
     {
@@ -97,7 +117,9 @@
     "distributed",
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "Google’s SRE book advises queues that are short compared with the number of threads, 50% or less: a queue ten times longer than the pool turns 100 ms of work into 1.1 s of waiting."
+   ],
    "further": []
   },
   {
@@ -115,7 +137,16 @@
     "text": "200 requests/s × 0.050 s = 10 connections in use"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Predicted",
+     "v": "16 threads, 9.6 ms per order: 1,667 orders/s"
+    },
+    {
+     "k": "Measured",
+     "v": "1,649 orders/s"
+    }
+   ],
    "links": [
     "queueing",
     "connection-pool",
@@ -146,7 +177,16 @@
     "text": "speedup = 1 / ((1 - p) + p / s)\n\np = 0.95, s = 1000   → 19.6\np = 0.10, s = 2      → 1.05"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "1 thread",
+     "v": "1,613 orders/s, with the journal written under a lock"
+    },
+    {
+     "k": "16 threads",
+     "v": "1,649 orders/s: the single-file part decides everything"
+    }
+   ],
    "links": [
     "cpu-profiling",
     "locks",
@@ -174,6 +214,10 @@
    ],
    "focus": "Test with the size of data expected in a year, not with today’s.",
    "avoid": "For small sizes, the simplest method is often the fastest: going through 30 values that sit side by side in memory is hard to beat.",
+   "code": {
+    "caption": "Finding the duplicates in a list",
+    "text": "// each item compared with all the others: 63,000 items, 2 billion comparisons\nitems.filter((x, i) => items.indexOf(x) !== i)\n\n// each item looked up once\nconst seen = new Set()\nitems.filter((x) => seen.has(x) || !seen.add(x))"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -189,7 +233,9 @@
     "data",
     "languages"
    ],
-   "examples": [],
+   "examples": [
+    "GTA Online took 6 minutes to load. In 2021 a player found why: a 10 MB file reread from the start for each value, and 63,000 items compared with one another. With both removed: 1 min 50. Rockstar shipped a fix and paid them $10,000."
+   ],
    "further": []
   },
   {
@@ -219,7 +265,9 @@
    "layers": [
     "applications"
    ],
-   "examples": [],
+   "examples": [
+    "At Indeed, the answer to “what changed?” was the Linux kernel: since version 4.18, containers were being held back although their CPU use looked normal. In one application, the worst response time fell from over 2 s to 30 ms."
+   ],
    "further": [
     "Brendan Gregg, “Performance Analysis Methodology”, brendangregg.com"
    ]
@@ -239,7 +287,16 @@
     "One change at a time.",
     "Undo what brought nothing."
    ],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "An obvious idea",
+     "v": "sorting 20,000 disk reads before making them"
+    },
+    {
+     "k": "Its effect",
+     "v": "1.02 s before, 1.00 s after: nothing, on this SSD"
+    }
+   ],
    "links": [
     "problem-statement",
     "use-method",
@@ -334,6 +391,10 @@
     "Google’s SRE book adds saturation and speaks of four golden signals. Count the duration of errors separately: a page that fails in 2 ms makes the average look better."
    ],
    "focus": "Says which service is slow. USE then says why.",
+   "code": {
+    "caption": "The three charts, in Prometheus",
+    "text": "sum(rate(http_requests_total[5m]))                          # requests/s\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))           # errors/s\nhistogram_quantile(0.99, sum by (le) (\n  rate(http_request_duration_seconds_bucket[5m])))          # p99"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -368,7 +429,12 @@
     "text": "offcputime -df -p <pid> 10 > off.stacks\nflamegraph.pl --color=io --countname=us off.stacks > off.svg"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Cost of watching",
+     "v": "6% of throughput with eBPF summaries, 9% when perf writes down every event, at 102,000 switches per second (Gregg)"
+    }
+   ],
    "links": [
     "cpu-profiling",
     "locks",
@@ -379,7 +445,10 @@
    "layers": [
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "Gregg times a `tar`: 50.8 s in all, 12.6 s of it computing. The other 38.2 s are invisible to a CPU profile.",
+    "The two shorter cases of this page: 86% of the time behind a lock, then 72% behind a disk."
+   ],
    "further": [
     "Brendan Gregg, “Off-CPU Analysis” and “The TSA Method”, brendangregg.com"
    ]
@@ -412,7 +481,9 @@
     "os",
     "languages"
    ],
-   "examples": [],
+   "examples": [
+    "Roblox, October 2021: 73 hours down. A `perf` report showed most of the time going into kernel spin locks, on the path of a feature recently switched on in Consul. Turning it off was a large part of the fix."
+   ],
    "further": []
   },
   {
@@ -430,7 +501,16 @@
     "text": "mpstat -P ALL 1    # one CPU at 100% among idle ones?\nvmstat 1           # r above the number of CPUs = queue\nrunqlat 10 1       # how long threads wait for a CPU (bcc)"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "4 threads on 1 CPU",
+     "v": "6.8 ms of waiting for a turn, on average"
+    },
+    {
+     "k": "4 threads on 4 CPUs",
+     "v": "5.6 µs"
+    }
+   ],
    "links": [
     "queueing",
     "cpu-quota",
@@ -444,7 +524,9 @@
     "os",
     "architecture"
    ],
-   "examples": [],
+   "examples": [
+    "Cloudflare, 2 July 2019: one badly written regular expression took the processors that serve web traffic to nearly 100% everywhere in the world, for 27 minutes."
+   ],
    "further": []
   },
   {
@@ -463,7 +545,24 @@
     "text": "$ perf stat -p <pid> -- sleep 3\n 8,139,795,808   cpu-cycles\n22,287,442,280   instructions   #  2.7 insn per cycle\n\n# 2.7: it really computes. Reading a whole table is work."
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "First cache",
+     "v": "1 ns"
+    },
+    {
+     "k": "Second",
+     "v": "3.6 ns"
+    },
+    {
+     "k": "Third",
+     "v": "9.3 ns"
+    },
+    {
+     "k": "RAM",
+     "v": "75 ns"
+    }
+   ],
    "links": [
     "false-sharing",
     "perf",
@@ -498,7 +597,16 @@
     "text": "atomic_long counters[2];                    // same line:  1.6 s\n\nstruct { _Alignas(64) atomic_long v; } c[2]; // own line:   0.4 s"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Cost",
+     "v": "4 times slower, for the same calculation"
+    },
+    {
+     "k": "Cache line",
+     "v": "64 bytes on x86; 128 on some ARM processors"
+    }
+   ],
    "links": [
     "cpu-stalls",
     "locks",
@@ -529,7 +637,16 @@
     "text": "free -m                        # the \"available\" column\nvmstat 1                       # si, so: swap in and out\ncat /proc/pressure/memory      # time lost waiting\ndmesg | grep -i 'killed process'"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Without swap",
+     "v": "a program that needs 300 MiB in a 128 MiB container is killed in 0.1 s"
+    },
+    {
+     "k": "With swap",
+     "v": "it finishes, in 0.7 s"
+    }
+   ],
    "links": [
     "pressure",
     "disk-io",
@@ -574,6 +691,14 @@
     {
      "k": "Durable write",
      "v": "460 µs with `fdatasync`"
+    },
+    {
+     "k": "One at a time",
+     "v": "20,000 reads in 1.02 s"
+    },
+    {
+     "k": "32 together",
+     "v": "the same reads in 0.05 s"
     }
    ],
    "links": [
@@ -607,8 +732,17 @@
     "caption": "Connection, first byte, end: where does the time go?",
     "text": "curl -so /dev/null -w '%{time_connect} %{time_starttransfer} %{time_total}\\n' https://example.com\n\nss -ti                 # rtt and retransmissions per connection\nsar -n TCP,ETCP 1      # retransmissions per second\nip -s link             # errors, dropped packets"
    },
-   "inside": [],
-   "numbers": [],
+   "inside": [
+    "Separate the connection, the wait for the first byte and the transfer.",
+    "Compare with the round trip: many times more means many exchanges.",
+    "Keep connections open, group requests, bring content closer."
+   ],
+   "numbers": [
+    {
+     "k": "Data waiting to be sent",
+     "v": "about 220 ms at worst towards a slow reader; 31 ms with `tcp_notsent_lowat` at 128 KiB"
+    }
+   ],
    "links": [
     "n-plus-one",
     "batching",
@@ -636,13 +770,26 @@
     "The symptom: throughput stops rising, the processors are not full, and response times climb."
    ],
    "focus": "Explains a ceiling that no hardware moves. The same holds for a row locked in a database.",
+   "code": {
+    "caption": "The slow part leaves the lock",
+    "text": "// before: everyone waits for the disk\nlock(m); write(fd, line); fdatasync(fd); unlock(m);\n\n// after: one thread writes for all those who are waiting\nlock(m); append(batch, line);\nif (!writing) {\n  writing = true; mine = take(batch); unlock(m);\n  write(fd, mine); fdatasync(fd);\n  lock(m); writing = false; wake_all();\n} else wait_until_written();\nunlock(m);"
+   },
    "inside": [
     "Find the lock: the stack at the moment threads fall asleep.",
     "Hold it for less time: compute before, write during, notify after.",
     "Split it: one lock per customer rather than one for all.",
     "Do without: a copy per thread, added up at the end."
    ],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "8 threads, before",
+     "v": "1,680 orders/s, p99 6.7 ms"
+    },
+    {
+     "k": "8 threads, after",
+     "v": "6,590 orders/s, p99 1.5 ms"
+    }
+   ],
    "links": [
     "on-off-cpu",
     "amdahl",
@@ -655,7 +802,10 @@
     "languages",
     "data"
    ],
-   "examples": [],
+   "examples": [
+    "PostgreSQL does the same with its own journal: several transactions waiting for the disk leave in a single write.",
+    "The Roblox outage of 2021 came down largely to contention: many tasks fighting over the same channel."
+   ],
    "further": []
   },
   {
@@ -688,7 +838,9 @@
     "os",
     "distributed"
    ],
-   "examples": [],
+   "examples": [
+    "Indeed, 2019: a change in Linux 4.18 was holding back containers that had not used up their quota. One application’s worst response time fell from over 2 s to 30 ms."
+   ],
    "further": []
   },
   {
@@ -712,7 +864,10 @@
    "layers": [
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "Gregg takes apart a load of 1.19 during a `tar`: 0.33 of computing and 0.67 of waiting for the disk. The figure alone would have suggested a busy processor.",
+    "He also mentions a mail server with two processors that ran well at a load of 11 to 16. There is no universal threshold."
+   ],
    "further": [
     "Brendan Gregg, “Linux Load Averages: Solving the Mystery”, 2017"
    ]
@@ -743,7 +898,9 @@
    "layers": [
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "Facebook’s `oomd` uses it to stop a greedy task before the whole machine seizes up."
+   ],
    "further": []
   },
   {
@@ -803,7 +960,9 @@
     "os",
     "languages"
    ],
-   "examples": [],
+   "examples": [
+    "The MySQL database behind the first flame graph: the text report pointed to status functions; the image showed that nearly all the time went into joins."
+   ],
    "further": [
     "Brendan Gregg, “The Flame Graph”, ACM Queue, 2016"
    ]
@@ -855,7 +1014,16 @@
     "text": "omn latency --objective latency -- ./build.sh    # where did the time go?\nomn saturate --objective throughput -- ./build.sh # what is it queueing for?\nomn diff before.folded after.folded              # which function changed?"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Injected delay",
+     "v": "40.06 ms under a lock"
+    },
+    {
+     "k": "Found",
+     "v": "40.06 ms, and the thread that held it"
+    }
+   ],
    "links": [
     "on-off-cpu",
     "use-method",
@@ -880,6 +1048,10 @@
    ],
    "focus": "Find which service holds up a request, before profiling that one.",
    "avoid": "Keeping one trace in a thousand at random loses the slow ones, which are the rarest. Decide at the end of the request, once its duration is known.",
+   "code": {
+    "caption": "A step in a trace, with OpenTelemetry",
+    "text": "import { trace } from '@opentelemetry/api'\n\nconst tracer = trace.getTracer('shop')\n\nconst orders = await tracer.startActiveSpan('last orders', async (span) => {\n  try { return await lastOrders(customer) }\n  finally { span.end() }\n})"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -918,7 +1090,9 @@
     "applications",
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "On a disk studied by Gregg, the average moved between 3 and 9 ms. The map showed most requests under 2 ms, and a few above 50."
+   ],
    "further": []
   },
   {
@@ -951,7 +1125,9 @@
    "layers": [
     "applications"
    ],
-   "examples": [],
+   "examples": [
+    "The three cases on this page, in the order of the list: the index does less work, the grouped journal does it once for several, the 32 reads do it at the same time. No hardware was added."
+   ],
    "further": []
   },
   {
@@ -970,7 +1146,20 @@
     "text": "EXPLAIN (ANALYZE, BUFFERS)\nSELECT id, created_at, total FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 20;"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Without an index",
+     "v": "8.9 ms per request, 200,000 rows read"
+    },
+    {
+     "k": "With",
+     "v": "under 1 ms, 20 rows read"
+    },
+    {
+     "k": "Price",
+     "v": "a file 27% larger"
+    }
+   ],
    "links": [
     "n-plus-one",
     "complexity",
@@ -1013,7 +1202,10 @@
     "data",
     "applications"
    ],
-   "examples": [],
+   "examples": [
+    "Shopify describes it in its own API: fifty authors, fifty-one round trips. The company wrote a library that groups them.",
+    "At Facebook, in 2013, loading one of its popular pages meant fetching 521 different items on average: hence the care taken to ask for them together."
+   ],
    "further": []
   },
   {
@@ -1027,6 +1219,10 @@
    ],
    "focus": "Answers asked for often, that change little, and that may be slightly out of date.",
    "avoid": "Do not put one over a query that lacks an index: fix the query first. And settle from the start when an entry stops being valid.",
+   "code": {
+    "caption": "When an entry expires, one request does the work and the others wait for it",
+    "text": "const pending = new Map()\n\nasync function cached(key, compute) {\n  const hit = await cache.get(key)\n  if (hit !== undefined) return hit\n  if (!pending.has(key)) pending.set(key, compute()\n    .then(async (v) => { await cache.set(key, v, { ttl: 60 }); return v })\n    .finally(() => pending.delete(key)))\n  return pending.get(key)\n}"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -1043,7 +1239,9 @@
     "distributed",
     "data"
    ],
-   "examples": [],
+   "examples": [
+    "At Facebook, letting only one server refill a missing entry cut the peak load on the databases from 17,000 to 1,300 queries per second, on the keys most prone to it."
+   ],
    "further": []
   },
   {
@@ -1056,8 +1254,17 @@
    ],
    "focus": "Imports, logs, metrics, message queues.",
    "avoid": "The first in the batch waits for the last. Set a maximum size and a maximum wait.",
+   "code": {
+    "caption": "One order for a hundred rows",
+    "text": "-- 100 round trips, 100 durable writes\nINSERT INTO events VALUES (1, 'open');\nINSERT INTO events VALUES (2, 'close');\n...\n\n-- one of each\nINSERT INTO events VALUES (1, 'open'), (2, 'close'), ...;"
+   },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Measured",
+     "v": "from 1,650 to 12,500 orders/s with 16 threads, without making anyone wait longer"
+    }
+   ],
    "links": [
     "latency-throughput",
     "n-plus-one",
@@ -1088,7 +1295,12 @@
     "Put a limit on that wait, and refuse beyond it.",
     "Count the total: 20 servers × 20 connections are 400 for the database."
    ],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "Starting point",
+     "v": "cores × 2 + number of hard disks, a rule from the PostgreSQL project"
+    }
+   ],
    "links": [
     "littles-law",
     "locks",
@@ -1102,7 +1314,9 @@
     "data",
     "applications"
    ],
-   "examples": [],
+   "examples": [
+    "The HikariCP documentation relates an Oracle demonstration: reducing the pool, and nothing else, brought response times from about 100 ms to about 2."
+   ],
    "further": []
   },
   {
@@ -1155,7 +1369,12 @@
     "text": "node --trace-gc server.mjs\njava -Xlog:gc -jar app.jar\nGODEBUG=gctrace=1 ./server"
    },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "V8",
+     "v": "collecting in parallel cut the time taken from the main thread by 20 to 50% for young objects"
+    }
+   ],
    "links": [
     "heatmap",
     "memory-pressure",
@@ -1166,7 +1385,9 @@
     "languages",
     "memory"
    ],
-   "examples": [],
+   "examples": [
+    "Discord, 2020: one of its services in Go slowed down about every two minutes, when the collector went through a cache of millions of entries. Rewritten in Rust, which has no collector, the spikes disappeared."
+   ],
    "further": []
   },
   {
@@ -1179,6 +1400,10 @@
     "A developer’s computer proves nothing here: the same JavaScript takes several times longer on an ordinary phone."
    ],
    "focus": "A site that is slow for its visitors although the server answers quickly.",
+   "code": {
+    "caption": "Measured at real visitors",
+    "text": "import { onLCP, onINP, onCLS } from 'web-vitals'\n\nconst send = (m) => navigator.sendBeacon('/vitals', JSON.stringify({ name: m.name, value: m.value }))\nonLCP(send); onINP(send); onCLS(send)"
+   },
    "inside": [
     "LCP: an image of the right size, announced early, and nothing blocking before it.",
     "INP: less JavaScript, cut into short tasks.",
@@ -1208,7 +1433,9 @@
     "applications",
     "networks"
    ],
-   "examples": [],
+   "examples": [
+    "Vodafone, 2021: the same page in two versions, half of the visitors each. The one whose LCP was 31% better brought 8% more sales."
+   ],
    "further": []
   },
   {
@@ -1221,6 +1448,10 @@
     "Share it out between the steps: if the database already takes 150 ms of the 200, everyone knows where to look before writing any code."
    ],
    "focus": "Decide whether a slowness deserves attention, and alert only when it does.",
+   "code": {
+    "caption": "The share of requests within the target, in Prometheus",
+    "text": "sum(rate(http_request_duration_seconds_bucket{route=\"/orders\", le=\"0.2\"}[30d]))\n/\nsum(rate(http_request_duration_seconds_count{route=\"/orders\"}[30d]))"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -1235,7 +1466,9 @@
     "applications",
     "distributed"
    ],
-   "examples": [],
+   "examples": [
+    "Google’s lock service, Chubby, did so well that others came to depend on it never failing. When it is ahead of its target, its team now causes a short planned outage."
+   ],
    "further": []
   },
   {
@@ -1265,7 +1498,9 @@
    "layers": [
     "applications"
    ],
-   "examples": [],
+   "examples": [
+    "The author of wrk2 pauses a server for 1.4 s during a test. Counted properly, the p99 is about 200 times higher than the figure given by the client that waits."
+   ],
    "further": []
   },
   {
@@ -1279,6 +1514,10 @@
    ],
    "focus": "Compare two ways of writing a function that the profile has already pointed out.",
    "avoid": "Three times faster in isolation can mean 1% in the application. Check there too.",
+   "code": {
+    "caption": "In C: the result must leave the loop",
+    "text": "void *volatile sink;\n\nfor (long i = 0; i < N; i++) p = *p;   // 0.00 ns: removed by the compiler\n\nfor (long i = 0; i < N; i++) p = *p;   // 0.98 ns: it runs\nsink = p;"
+   },
    "inside": [],
    "numbers": [],
    "links": [
@@ -1315,7 +1554,12 @@
     "Fix the frequency and turn off turbo if a few percent matter.",
     "Measure the same version twice: the difference found is the noise."
    ],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "The shop’s p99, three times",
+     "v": "123, 119 and 110 ms, with nothing changed"
+    }
+   ],
    "links": [
     "microbenchmarks",
     "regression"
@@ -1333,7 +1577,7 @@
   {
    "id": "benchmark-checklist",
    "family": "prove",
-   "name": "Six questions for a benchmark",
+   "name": "Seven questions for a benchmark",
    "line": "Before believing a figure, including your own.",
    "what": [
     "A tool always gives a number. It does not say whether it measured the disk or the cache, the server or the client. Watch the machine while the test is running: what limits it must be what you meant to test."
@@ -1341,6 +1585,7 @@
    "focus": "Read a comparison published by someone else, or check one’s own before showing it.",
    "inside": [
     "Why not twice as much? What is the limit?",
+    "Was it properly tuned?",
     "Did it go past the limits of the network, the disk, the client?",
     "Were there errors?",
     "Does it give the same result again?",
@@ -1438,9 +1683,22 @@
     "Making every server perfect is impossible. It is better to live with it: send the question again to a second server when the first is late, answer without the missing block, spread heavy work out."
    ],
    "focus": "Decide what a page does when one of its services is late.",
-   "avoid": "Asking twice doubles the load if done too early. Wait for the p95 before the second request: only about 5% more are sent.",
+   "avoid": "Asking twice doubles the load if done too early. Wait for the p95 before the second request: only about 5% more are sent. The example above still sends the second request even if the first has answered: cancel it in real code.",
+   "code": {
+    "caption": "Ask a second server when the first is late",
+    "text": "const later = (ms) => new Promise((ok) => setTimeout(ok, ms))\n\nconst hedged = (ask, p95) => Promise.any([\n  ask(serverA),\n  later(p95).then(() => ask(serverB)),\n])"
+   },
    "inside": [],
-   "numbers": [],
+   "numbers": [
+    {
+     "k": "One server",
+     "v": "p99 of 10 ms, at Google"
+    },
+    {
+     "k": "All of them",
+     "v": "p99 of 140 ms for the complete answer"
+    }
+   ],
    "links": [
     "percentiles",
     "tracing",
@@ -1453,14 +1711,16 @@
    "layers": [
     "distributed"
    ],
-   "examples": [],
+   "examples": [
+    "On Google’s BigTable, reading 1,000 values spread over 100 servers: asking again after 10 ms took the slowest thousandth from 1,800 to 74 ms, for 2% more requests."
+   ],
    "further": [
     "Dean and Barroso, “The Tail at Scale”, Communications of the ACM, 2013"
    ]
   }
  ],
  "journey": {
-  "scenario": "A shop’s page showing a customer’s last orders is slow at rush hour, and the server looks idle. The shop is a small program written for this page, with a fault left in on purpose; the measurements are real, taken on a 24-thread desktop machine under Linux.",
+  "scenario": "A shop’s page showing a customer’s last orders is slow at rush hour, and the server looks idle. The shop is a small program written for this page, with a fault left in on purpose; the measurements are real, taken on a 24-thread desktop machine under Linux. Two shorter cases follow, where the program waits instead of computing.",
   "phases": [
    {
     "id": "problem",
@@ -1481,6 +1741,14 @@
    {
     "id": "proof",
     "name": "The proof"
+   },
+   {
+    "id": "lock",
+    "name": "Another case: a lock"
+   },
+   {
+    "id": "disk",
+    "name": "Another case: a disk"
    }
   ],
   "steps": [
@@ -1639,6 +1907,104 @@
      "capacity"
     ],
     "layers": []
+   },
+   {
+    "id": "lock-symptom",
+    "phase": "lock",
+    "title": "Sixteen threads, no faster than one",
+    "tag": "1,650 orders/s",
+    "body": "Orders are recorded by several threads, and each leaves a line in a journal that has to survive a power cut. Adding threads changes nothing about the throughput, and each order takes longer and longer. The program uses less than half of one processor out of 24.",
+    "code": {
+     "caption": "Throughput and median duration",
+     "text": "threads   orders/s       p50\n      1      1,613    0.6 ms\n      4      1,623    2.5 ms\n     16      1,649    9.6 ms"
+    },
+    "cards": [
+     "amdahl",
+     "littles-law"
+    ],
+    "layers": []
+   },
+   {
+    "id": "lock-cause",
+    "phase": "lock",
+    "title": "Behind whom is it waiting?",
+    "tag": "86% behind a lock",
+    "body": "A CPU profile would show nearly nothing: this thread computes 6% of the time. Its waiting time has to be cut up instead. 86% is spent in front of one lock, always the same. Whoever holds it is writing to the disk, for about 0.6 ms, and the seven others wait for their turn.",
+    "code": {
+     "caption": "`omn latency --objective latency -- ./journal held 8 3`, excerpt",
+     "text": "STATE                      AMOUNT   SHARE\non-cpu                   178.54ms   5.9 %\nblocked: sleeping          2.598s  86.1 %\n  -> 2.598s waiting in pthread_mutex_lock\n     over 597 acquisition(s)\nblocked: uninterruptible 244.39ms   8.1 %"
+    },
+    "cards": [
+     "on-off-cpu",
+     "locks",
+     "omniscient"
+    ],
+    "layers": []
+   },
+   {
+    "id": "lock-fix",
+    "phase": "lock",
+    "title": "Write for everybody at once",
+    "tag": "7.6 times more",
+    "body": "The first to arrive writes, without holding the lock. In the meantime the others put their lines down, and the next one takes them all in a single write. Each order is still safely on the disk before being confirmed. With 16 threads: 12,539 orders per second instead of 1,649, and 1.2 ms each instead of 9.6.",
+    "code": {
+     "caption": "Orders per second, before and after",
+     "text": "threads    before     after\n      1     1,613     1,577\n      4     1,623     3,301\n     16     1,649    12,539"
+    },
+    "cards": [
+     "batching",
+     "locks",
+     "mantras"
+    ],
+    "layers": []
+   },
+   {
+    "id": "disk-symptom",
+    "phase": "disk",
+    "title": "A second to read 80 MB",
+    "tag": "disk “74% busy”",
+    "body": "An export reads 20,000 product sheets scattered through a 2 GB file. It takes a second, on an SSD sold for several gigabytes per second. `iostat` shows it busy 74% of the time, which looks like a disk near its limit. But the queue holds less than one request.",
+    "code": {
+     "caption": "`iostat -xz 1`, columns shortened",
+     "text": "Device       r/s     rkB/s  r_await  aqu-sz  %util\nnvme0n1    18864     75456     0.04    0.75   74.1"
+    },
+    "cards": [
+     "disk-io",
+     "use-method"
+    ],
+    "layers": []
+   },
+   {
+    "id": "disk-cause",
+    "phase": "disk",
+    "title": "It asks for one thing at a time",
+    "tag": "72% waiting",
+    "body": "The program asks for a sheet, waits 50 µs, asks for the next. 72% of its time is spent there, always on the same call. The disk is not slow: it is given one job at a time, when it could take dozens. The first idea, sorting the reads, brought nothing: 1.00 s instead of 1.02.",
+    "code": {
+     "caption": "`omn latency --objective latency -- ./export`, excerpt",
+     "text": "STATE                      AMOUNT   SHARE\non-cpu                   787.36ms  30.1 %\nblocked: uninterruptible   1.891s  72.3 %\n  -> 100 % of it from one stack: pread64 <- main"
+    },
+    "cards": [
+     "on-off-cpu",
+     "anti-methods"
+    ],
+    "layers": []
+   },
+   {
+    "id": "disk-fix",
+    "phase": "disk",
+    "title": "Ask for 32 at once",
+    "tag": "20 times faster",
+    "body": "The same reads, shared between 32 threads that spend their time waiting: 0.05 s instead of 1.02. The disk serves them together. An asynchronous interface such as io_uring can do the same with a single thread. Run a second time, with the file still in memory, the export takes 15 ms even one by one: always check which of the two you are measuring.",
+    "code": {
+     "caption": "20,000 reads of 4 KiB, file not in memory",
+     "text": "at once    duration    reads/s\n       1     1,019 ms     19,618\n       4       287 ms     69,808\n      16        88 ms    227,377\n      32        50 ms    400,962"
+    },
+    "cards": [
+     "disk-io",
+     "benchmark-checklist"
+    ],
+    "layers": []
    }
   ],
   "takeaways": [
@@ -1646,7 +2012,8 @@
    "Read percentiles. The average hid the problem, and so did the machine’s overall CPU figure.",
    "Find out first whether the program computes or waits: it halves the search.",
    "The time saved comes from the work removed. Waiting falls by itself afterwards.",
-   "Measure before and after in the same way, or you will not know what you changed."
+   "Measure before and after in the same way, or you will not know what you changed.",
+   "A busy disk or processor is not always a full one: look at the queue."
   ]
  }
 }

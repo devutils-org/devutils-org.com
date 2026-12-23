@@ -507,8 +507,8 @@ const written: Page[] = [
   {
     key: 'library-performance', file: 'library/performance/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/performance/performance.css'], view: 'performance',
     title: 'Performance engineering — Why is it slow? · devutils',
-    description: 'A real performance investigation from complaint to proof, then the methods, Linux tools and traps: USE, percentiles, queues, flame graphs, load tests.',
-    fr: { title: 'Performance — Trouver pourquoi c’est lent · devutils', description: 'Une vraie enquête de performance, de la plainte à la preuve, puis les méthodes, outils Linux et pièges : USE, percentiles, files, flame graphs, tests de charge.' },
+    description: 'Three real performance investigations from complaint to proof, then the methods, Linux tools and traps: USE, percentiles, queues, flame graphs, load tests.',
+    fr: { title: 'Performance — Trouver pourquoi c’est lent · devutils', description: 'Trois vraies enquêtes de performance, de la plainte à la preuve, puis les méthodes, outils Linux et pièges : USE, percentiles, files, flame graphs, tests de charge.' },
   },
   {
     key: 'library-embedded', file: 'library/embedded/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css'], view: 'embedded',
