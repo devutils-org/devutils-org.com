@@ -154,8 +154,6 @@
 .hwf-caption { display: block; max-width: 110ch; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .hwf:has(+ .hw-steps) { margin-bottom: 14px; }
 .hwf:has(+ .hw-steps) .hwf-hold { height: calc(min(60vh, 520px) + 124px); }
-/* on a phone the drawing takes the width: its height follows, plus two rows of buttons */
-@media (max-width: 560px) { .hwf:has(+ .hw-steps) .hwf-hold { height: auto; aspect-ratio: var(--ar); margin-bottom: 129px; } }
 /* zoom, pan and full screen */
 .hwf .iso-stage[data-zoomed] { cursor: grab; touch-action: none; }
 .hwf .iso-stage[data-zoomed]:active { cursor: grabbing; }
@@ -182,3 +180,26 @@ html.hwf-lock { overflow: hidden; }
 /* beside its text the plate is narrower: the hint gives way to the step's reading */
 @media (min-width: 1100px) { .hwf:has(+ .hw-steps) .iso-plate-corner[data-corner="hint"] { letter-spacing: .03em; } }
 @media (min-width: 1100px) and (max-width: 1279px) { .hwf:has(+ .hw-steps) .iso-plate-corner[data-corner="hint"] { display: none; } }
+
+/* Where the cards are swiped under the drawing (src/doc/doc.css), they are the steps:
+   two icons are left on the plate, and full screen gets its arrows back. */
+.hwf-nav .hwf-icon { display: none; }
+@media (max-width: 1099px) {
+  .hwf:is(:has(+ .hw-steps), .hwf-full) :is([data-step], .hwf-zoom, .hwf-sep, [data-corner="hint"], [data-corner="title"], [data-corner="fig"], [data-all] span, [data-full] span) { display: none; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav .hwf-icon { display: block; }
+  .hwf-full .hwf-icon .hwf-open, .hwf-figure:fullscreen .hwf-icon .hwf-open, .hwf:not(.hwf-full) .hwf-figure:not(:fullscreen) .hwf-close { display: none; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-figure { position: relative; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-legend { position: absolute; top: 4px; right: 4px; margin: 0; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav { flex-wrap: nowrap; gap: 0; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav :is([data-prev], [data-next], [data-all], [data-full]) { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav [aria-pressed="true"] { background: #ffffff17; }
+  .hwf:has(+ .hw-steps) .hwf-figure:not(:fullscreen) .hwf-nav :is([data-prev], [data-next]) { display: none; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-plate { padding: 52px 8px 14px; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-plate-corners { inset: 12px 104px auto 16px; }
+  .hwf:is(:has(+ .hw-steps), .hwf-full) [data-corner="readout"] { position: static; display: block; line-height: 1.4; white-space: normal; text-wrap: balance; }
+  .hwf.hwf-full { display: flex; flex-direction: column; justify-content: center; }
+  .hwf-figure.iso:fullscreen .iso-legend, .hwf.hwf-full .iso-figure .iso-legend { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; }
+  .hwf-figure:fullscreen .iso-plate-corners, .hwf.hwf-full .iso-plate-corners { right: 16px; }
+  .hwf:has(+ .hw-steps) .hwf-hold { height: calc(min(60vh, 520px) + 66px); }
+}
+@media (max-width: 560px) { .hwf:has(+ .hw-steps) .hwf-hold { height: auto; aspect-ratio: var(--ar); } }

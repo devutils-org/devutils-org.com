@@ -168,7 +168,7 @@ export function explore(s: Section, lang: Lang): ((test: (item: HTMLElement) => 
 }
 
 // the links to the groups, folded into a menu that says which one is on show
-function groupPicker(nav: HTMLElement) {
+export function groupPicker(nav: HTMLElement) {
   const box = document.createElement('div'), button = document.createElement('button')
   box.className = 'xp-pick'
   button.type = 'button'

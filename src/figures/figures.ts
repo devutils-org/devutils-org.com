@@ -21,6 +21,14 @@ interface Hooks { phaseShow: ((index: number, step: Step) => void) | null; phase
 
 const STEP_TIME = 7
 
+// the controls of a narrow screen, drawn like public/icons.svg
+const draw = (d: string) => `<svg class="hwf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const ICONS = {
+  names: draw('<path d="M3.5 11V4.5a1 1 0 0 1 1-1H11a2 2 0 0 1 1.4.6l7.5 7.5a2 2 0 0 1 0 2.8l-5.5 5.5a2 2 0 0 1-2.8 0l-7.5-7.5A2 2 0 0 1 3.5 11Z"/><circle cx="8" cy="8" r="1.1"/>'),
+  full: draw('<path class="hwf-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="hwf-close" d="m6 6 12 12M18 6 6 18"/>'),
+  next: draw('<path d="M5 12h14m-6-6 6 6-6 6"/>'),
+}
+
 const words = (lang: Lang) => {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
@@ -81,7 +89,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
       <div class="iso-stage" tabindex="0" role="slider" aria-label="${esc(w.stage(F.title))}" aria-valuemin="1" aria-valuemax="${F.steps.length}" aria-valuenow="1">${F.svg}</div>
     </div>
     <figcaption class="iso-legend">
-      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button><button type="button" data-next aria-label="${w.next}">→</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" title="N">${w.all}</button><button type="button" data-full aria-pressed="false" title="F">${w.full}</button></div>
+      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button><button type="button" data-next aria-label="${w.next}">→</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" aria-label="${w.all}" title="N">${ICONS.names}<span>${w.all}</span></button><button type="button" data-full aria-label="${w.full}" title="F">${ICONS.full}<span>${w.full}</span></button></div>
       <span class="iso-caption">${spaced(esc(F.caption), lang)}</span>
     </figcaption>
   </figure>`
@@ -123,7 +131,8 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     const on = new Set(showAll ? F.tags.map((t) => t.id) : STEPS[current].cards)
     if (hovered) on.add(hovered)
     const boxes: { x: number; y: number; w: number; h: number }[] = []
-    const vb = svg.viewBox.baseVal, u = unit(), font = 12 * u
+    // smaller on a phone, where they would hide the drawing
+    const vb = svg.viewBox.baseVal, u = unit() * (svg.clientWidth < 460 ? .88 : 1), font = 12 * u
     for (const t of F.tags.filter((t) => on.has(t.id)).sort((a, b) => a.at[1] - b.at[1])) {
       const el = tagEls[t.id], rect = el.querySelector('rect')!, text = el.querySelector('text')!
       text.style.fontSize = `${font.toFixed(3)}px`
@@ -179,10 +188,13 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   }, { passive: false })
   const pointers = new Map<number, { x: number; y: number }>()
   let pinch = 0, dragged = false
+  // a finger drawn across the whole figure turns to the next step, or the previous one
+  let swipe: { x: number; y: number } | null = null
   stage.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y) }
     dragged = false
+    swipe = e.pointerType === 'touch' && pointers.size === 1 && zoomOf() <= 1.001 ? { x: e.clientX, y: e.clientY } : null
   })
   stage.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId)
@@ -201,7 +213,12 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     }
   })
   const lift = (e: PointerEvent) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = 0 }
-  stage.addEventListener('pointerup', lift)
+  stage.addEventListener('pointerup', (e) => {
+    lift(e)
+    const dx = swipe ? e.clientX - swipe.x : 0, dy = swipe ? e.clientY - swipe.y : 0
+    swipe = null
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+  })
   stage.addEventListener('pointercancel', lift)
   stage.addEventListener('dblclick', (e) => { if (zoomOf() > 1.001) setView({ ...home }); else zoomAt(2.5, e.clientX, e.clientY) })
 
@@ -227,7 +244,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   }
   function syncFull() {
     const on = isFull()
-    fullBtn.setAttribute('aria-pressed', String(on)); fullBtn.textContent = on ? w.exit : w.full
+    fullBtn.toggleAttribute('data-on', on); fullBtn.setAttribute('aria-label', on ? w.exit : w.full); fullBtn.querySelector('span')!.textContent = on ? w.exit : w.full
     if (!on) setView({ ...home })
     requestAnimationFrame(() => layoutTags())
   }
@@ -302,11 +319,12 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   // once the reader has scrolled the current card out of sight, the figure takes the nearest one in view
   function fromRail() {
     const from = rail!.scrollLeft, to = from + rail!.clientWidth
-    const hidden = (li: HTMLElement) => Math.max(0, from - li.offsetLeft, li.offsetLeft + li.offsetWidth - to) > li.offsetWidth / 5
+    const out = (li: HTMLElement) => Math.max(0, from - li.offsetLeft, li.offsetLeft + li.offsetWidth - to)
     const now = items[current]
-    if (!now || !hidden(now)) return
-    const seen = items.flatMap((li, i) => (li && !hidden(li) ? [i] : []))
-    if (seen.length) pick(seen.reduce((a, b) => (Math.abs(b - current) < Math.abs(a - current) ? b : a)), false)
+    if (!now || out(now) <= now.offsetWidth / 5) return
+    // at the very end no card may be whole: the one that shows most, then the closest to the last step
+    const best = items.flatMap((li, i) => (li ? [{ i, out: out(li) <= li.offsetWidth / 5 ? 0 : out(li) }] : [])).sort((a, b) => a.out - b.out || Math.abs(a.i - current) - Math.abs(b.i - current))[0]
+    if (best && best.i !== current) pick(best.i, false)
   }
   if (rail) {
     let settle = 0
@@ -316,6 +334,15 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     const caption = slot.querySelector<HTMLElement>('.iso-caption')!
     caption.classList.add('hwf-caption')
     rail.after(caption)
+    // where the cards are swiped, the last one opens on the next section
+    const onward = deck?.name(slot, 1)
+    if (onward) {
+      const li = document.createElement('li')
+      li.className = 'hwf-onward'
+      li.innerHTML = `<button type="button"><span>${esc(onward)}</span>${ICONS.next}</button>`
+      li.firstElementChild!.addEventListener('click', () => deck!.past(slot, 1, true))
+      rail.append(li)
+    }
     rail.addEventListener('scroll', () => { clearTimeout(settle); settle = window.setTimeout(fromRail, 120) }, { passive: true })
   }
 

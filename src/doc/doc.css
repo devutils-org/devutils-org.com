@@ -77,12 +77,17 @@
 /* the sections of an illustrated journey, one at a time (src/figures/deck.ts) */
 @media (scripting: enabled) { #journey:not(.hw-deck) .hw-phase:has(> .hwf) ~ .hw-phase { display: none; } }
 .hw-deck { margin-inline: -2px; padding-inline: 2px; overflow-x: clip; }
-.hw-deck .hw-phases { position: relative; flex-wrap: nowrap; gap: 2px; margin-bottom: 14px; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--glass-line); border-radius: var(--radius-control); background: #ffffff08; }
-.hw-deck .hw-phases a { flex: 1 0 auto; justify-content: center; padding: 7px 12px; border: 0; border-radius: 9px; color: var(--muted); transition: background-color .2s, color .2s; }
-.hw-deck .hw-phases a b { width: auto; height: auto; background: none; color: inherit; }
-.hw-deck .hw-phases a:hover { color: var(--fg); }
-.hw-deck .hw-phases a[aria-current] { background: #ffffff17; color: var(--fg); }
-.hw-deck .hw-phases a[aria-current] b { color: #82e9ff; }
+@media (min-width: 701px) {
+.hw-deck .xp-pick { position: static; width: auto; margin: 0; }
+.hw-deck .xp-pick > button { display: none; }
+.hw-deck .xp-pick > .hw-phases { position: relative; top: auto; display: flex; flex-wrap: nowrap; gap: 2px; width: auto; max-width: none; max-height: none; margin: 0 0 14px; box-shadow: none; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--glass-line); border-radius: var(--radius-control); background: #ffffff08; }
+.hw-deck .xp-pick > .hw-phases a { flex: 1 0 auto; justify-content: center; gap: 8px; width: auto; font-size: 14px; font-weight: 400; line-height: inherit; padding: 7px 12px; border: 0; border-radius: 9px; color: var(--muted); transition: background-color .2s, color .2s; }
+.hw-deck .xp-pick > .hw-phases a b { min-width: 0; width: auto; height: auto; background: none; color: inherit; }
+.hw-deck .xp-pick > .hw-phases a:hover { color: var(--fg); }
+.hw-deck .xp-pick > .hw-phases a[aria-current] { background: #ffffff17; color: var(--fg); }
+.hw-deck .xp-pick > .hw-phases a[aria-current] b { color: #82e9ff; }
+}
+.hwf-onward { display: none; }
 /* the lit link above already says it */
 .hw-deck .hw-phase > h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hw-phase[hidden] { margin: 0; }
@@ -90,8 +95,19 @@
 @media print { .hw-phase[hidden] { display: block !important; content-visibility: visible; } .hwf-stack > .hw-step { grid-area: auto !important; visibility: visible !important; } }
 @media (max-width: 700px) {
   .hwf + .hw-steps { gap: 10px; scroll-snap-type: x mandatory; }
-  .hwf + .hw-steps > .hw-step { flex-basis: 88%; padding: 16px 16px 18px; }
-  .hwf + .hw-steps > .hw-step:before { left: 58px; right: -12px; top: 30px; }
+  .hwf + .hw-steps { scrollbar-width: none; padding-bottom: 2px; }
+  .hwf + .hw-steps > .hw-step { flex-basis: 90%; padding: 16px 16px 18px; }
+  /* the drawing says which step it is */
+  .hwf + .hw-steps > .hw-step:is(*, :last-child):before, .hwf + .hw-steps .hw-num { display: none; }
+  .hwf + .hw-steps .hw-step .hw-chips { margin-top: 0; }
+  .hw-steps + .hwf-caption { margin-top: 14px; }
+}
+/* past the last card, the next section */
+@media (max-width: 1099px) {
+  .hwf-onward { flex: none; display: flex; width: 132px; scroll-snap-align: end; }
+  .hwf-onward button { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; padding: 16px; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: none; color: var(--fg); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.35; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  .hwf-onward button:hover { border-color: #ffffff40; }
+  .hwf-onward button:focus-visible { outline-offset: -3px; }
 }
 @media (prefers-reduced-motion: reduce) { .hwf + .hw-steps > .hw-step, .hwf + .hw-steps .hw-num { transition: none; } .hwf-stack > .hwf-current > .hw-num, .hwf-stack > .hwf-current > div > * { animation: none; } }
 
