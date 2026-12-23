@@ -87,6 +87,8 @@ export default {
       text: 'The ranking, gaming, servers, energy, the kernel version and the project phase by phase, with sources for every number.',
       small: 'Experimental: not for production machines · source code, scripts and paper on GitHub',
       actions: `<a class="primary" href="${AEGIS}">Open the Aegis site ${icon('arrow-up-right')}</a>
+        <a class="secondary" href="https://hal.science/hal-05921149">Read the paper (HAL) ${icon('arrow-up-right')}</a>
+        <a class="secondary" href="https://doi.org/10.5281/zenodo.25564604">Raw data (Zenodo) ${icon('arrow-up-right')}</a>
         <a class="secondary" href="/#tools">All tools</a>`,
     },
   ],

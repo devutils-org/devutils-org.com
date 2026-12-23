@@ -80,6 +80,8 @@ export default {
       text: 'Le classement, les jeux, les serveurs, l’énergie, la version noyau et le projet phase par phase, avec la source de chaque chiffre.',
       small: 'Expérimental : pas pour des machines de production · code, scripts et article sur GitHub',
       actions: `<a class="primary" href="${AEGIS}">Ouvrir le site d’Aegis ${icon('arrow-up-right')}</a>
+        <a class="secondary" href="https://hal.science/hal-05921149">Lire l’article (HAL) ${icon('arrow-up-right')}</a>
+        <a class="secondary" href="https://doi.org/10.5281/zenodo.25564604">Données brutes (Zenodo) ${icon('arrow-up-right')}</a>
         <a class="secondary" href="/fr/#tools">Tous les outils</a>`,
     },
   ],
