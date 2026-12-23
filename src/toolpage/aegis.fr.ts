@@ -78,7 +78,7 @@ export default {
       scene: 'start',
       title: ['Chaque campagne.', 'Chaque graphique.'],
       text: 'Le classement, les jeux, les serveurs, l’énergie, la version noyau et le projet phase par phase, avec la source de chaque chiffre.',
-      small: 'Expérimental : pas pour des machines de production · dépôt source privé pour l’instant',
+      small: 'Expérimental : pas pour des machines de production · code, scripts et article sur GitHub',
       actions: `<a class="primary" href="${AEGIS}">Ouvrir le site d’Aegis ${icon('arrow-up-right')}</a>
         <a class="secondary" href="/fr/#tools">Tous les outils</a>`,
     },

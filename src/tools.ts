@@ -21,6 +21,8 @@ export interface Tool {
   command: string | null
   repo: string
   repoPrivate?: boolean
+  // full repository URL, when the repository is not under the devutils-org account
+  repoHref?: string
   // the same words in French
   fr: Translated
 }
@@ -108,7 +110,7 @@ export const tools: Tool[] = [
     license: '',
     command: null,
     repo: 'AEGIS',
-    repoPrivate: true,
+    repoHref: 'https://github.com/moha-bekh/AEGIS',
     fr: {
       verb: 'Ordonnancer',
       line: 'Votre fenêtre reste fluide, même à pleine charge.',
@@ -270,7 +272,7 @@ export const tools: Tool[] = [
   },
 ]
 
-export const repoUrl = (t: Tool) => `${ORG_URL}/${t.repo}`
+export const repoUrl = (t: Tool) => t.repoHref ?? `${ORG_URL}/${t.repo}`
 
 // the tool as a page in that language describes it
 export const inLang = (t: Tool, lang: Lang): Tool => (lang === 'fr' ? { ...t, ...t.fr } : t)
