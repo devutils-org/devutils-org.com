@@ -32,22 +32,18 @@
 .hw-takeaways li { margin-bottom: 8px; break-inside: avoid; }
 @media (max-width: 900px) { .hw-takeaways ul { columns: 1; } }
 
-/* next to a figure, the steps are a rail of cards read from left to right: the
-   vertical line of the journey becomes the thread that runs through their
-   numbers. src/figures/figures.ts keeps the card and the drawing on one step. */
+/* next to a figure, the steps are a rail of cards read from left to right. src/figures/figures.ts keeps the card and the drawing on one step. */
 .hwf + .hw-steps { position: relative; display: flex; gap: 14px; max-width: none; padding: 2px 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 2px; scrollbar-width: thin; scrollbar-color: #ffffff2e transparent; border-radius: 12px; outline: none; }
 .hwf + .hw-steps:focus-visible { box-shadow: 0 0 0 2px #82e9ff66; }
 .hwf + .hw-steps > .hw-step { flex: 0 0 clamp(300px, 36%, 420px); display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-fill); box-shadow: var(--glass-edge); scroll-snap-align: center; transition: border-color .3s, background-color .3s; }
-.hwf + .hw-steps > .hw-step:before { left: 70px; right: -16px; top: 34px; bottom: auto; width: auto; height: 1px; }
-.hwf + .hw-steps > .hw-step:last-child:before { display: block; right: 20px; background: linear-gradient(90deg, var(--line-strong), transparent); }
-.hwf + .hw-steps .hw-num { flex: none; transition: color .3s, border-color .3s; }
 .hwf + .hw-steps > .hw-step > div { flex: 1; display: flex; flex-direction: column; }
+/* the drawing says which step it is */
+.hwf + .hw-steps > .hw-step:before, .hwf + .hw-steps > .hw-step > .hw-num { display: none; }
 .hwf + .hw-steps h4 { margin: 0 0 10px; text-wrap: balance; }
 .hwf + .hw-steps .hw-step p { font-size: 15px; line-height: 1.6; }
 .hwf + .hw-steps .hw-step .hw-code { max-width: 100%; }
 .hwf + .hw-steps .hw-step .hw-chips { margin-top: auto; padding-top: 16px; }
 .hwf + .hw-steps > .hwf-current { border-color: #ffffff3d; background: linear-gradient(135deg, #ffffff1a, #ffffff08 60%); }
-.hwf + .hw-steps > .hwf-current > .hw-num { border-color: #82e9ff73; color: #9cf5ff; box-shadow: none; }
 .hwf + .hw-steps > .hw-step:not(.hwf-current):hover { border-color: #ffffff40; }
 @media (min-width: 701px) {
   /* an acronym's bubble takes the width of its card: the rail would cut one that sticks out */
@@ -63,13 +59,12 @@
   .hwf:not([hidden]) { grid-area: 2 / 2; }
   .hwf:not([hidden]) + .hw-steps { grid-area: 2 / 1; min-width: 0; margin: 7px 0 14px; padding: 1px 1px 8px; scroll-snap-type: x mandatory; }
   .hwf:not([hidden]) + .hw-steps > .hw-step { flex-basis: 100%; }
-  .hwf:not([hidden]) + .hw-steps > .hw-step:before { right: 20px; }
   .hwf:not([hidden]) + .hw-steps .hw-step p:not(.hw-chips) { font-size: 16px; line-height: 1.65; }
   /* driven by the figure, the cards share one still frame: only the text is renewed */
   .hwf:not([hidden]) + .hwf-stack { display: grid; overflow: visible; margin-bottom: 22px; padding: 0; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-fill); box-shadow: var(--glass-edge); }
   .hwf:not([hidden]) + .hwf-stack > .hw-step { grid-area: 1 / 1; border-color: transparent; background: none; box-shadow: none; }
   .hwf:not([hidden]) + .hwf-stack > .hw-step:not(.hwf-current) { visibility: hidden; }
-  .hwf-stack > .hwf-current > .hw-num, .hwf-stack > .hwf-current > div > * { animation: step-in .42s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .hwf-stack > .hwf-current > div > * { animation: step-in .42s cubic-bezier(.16, 1, .3, 1) backwards; }
   .hwf-stack > .hwf-current > div > :nth-child(2) { animation-delay: .04s; }
   .hwf-stack > .hwf-current > div > :nth-child(n + 3) { animation-delay: .08s; }
 }
@@ -97,8 +92,6 @@
   .hwf + .hw-steps { gap: 10px; scroll-snap-type: x mandatory; }
   .hwf + .hw-steps { scrollbar-width: none; padding-bottom: 2px; }
   .hwf + .hw-steps > .hw-step { flex-basis: 90%; padding: 16px 16px 18px; }
-  /* the drawing says which step it is */
-  .hwf + .hw-steps > .hw-step:is(*, :last-child):before, .hwf + .hw-steps .hw-num { display: none; }
   .hwf + .hw-steps .hw-step .hw-chips { margin-top: 0; }
   .hw-steps + .hwf-caption { margin-top: 14px; }
 }
@@ -109,7 +102,7 @@
   .hwf-onward button:hover { border-color: #ffffff40; }
   .hwf-onward button:focus-visible { outline-offset: -3px; }
 }
-@media (prefers-reduced-motion: reduce) { .hwf + .hw-steps > .hw-step, .hwf + .hw-steps .hw-num { transition: none; } .hwf-stack > .hwf-current > .hw-num, .hwf-stack > .hwf-current > div > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hwf + .hw-steps > .hw-step { transition: none; } .hwf-stack > .hwf-current > div > * { animation: none; } }
 
 /* ----- the catalogue ----- */
 .hw-fams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 28px; }

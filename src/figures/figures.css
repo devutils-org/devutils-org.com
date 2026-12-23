@@ -87,9 +87,6 @@
 .iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
 .iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
 .iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
-.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
-.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
-.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
 .iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
 .iso-plate .iso-svg{margin:0 auto}
 .iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
@@ -106,7 +103,7 @@
 .iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
 .iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
 .iso-swatch-crease{stroke:var(--anatomy-lo)!important}
-@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}}
 @media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
 
 .hwf { margin: 8px 0 28px; }
@@ -134,36 +131,15 @@
 .hwf .iso-stage { touch-action: pan-y; }
 .hwf .iso-stage:focus { outline: none; }
 .hwf .iso-stage:focus-visible { outline: 1px solid var(--anatomy-muted); outline-offset: 6px; }
-.hwf-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.hwf-nav button { font: 12px var(--mono); color: var(--anatomy-text); background: transparent; border: 1px solid #ffffff1c; border-radius: 6px; min-width: 30px; height: 30px; padding: 0 8px; cursor: pointer; }
-.hwf-nav button[aria-current], .hwf-nav button[aria-pressed="true"] { color: var(--anatomy-strong); border-color: var(--anatomy-muted); }
-.hwf-nav :is([data-prev], [data-next]) { font: 17px/1 system-ui, sans-serif; }
-@media (pointer: coarse) { .hwf-nav button { min-width: 40px; height: 40px; } }
-.hwf-nav button:hover { border-color: var(--anatomy-muted); }
-.hwf-sep { flex: 1; }
 .iso-caption small { color: var(--anatomy-muted); }
-.hw-step.hwf-current > .hw-num { box-shadow: 0 0 0 2px #82e9ff66; }
 .hw-step { cursor: default; }
 .hwf .hwf-hold { aspect-ratio: var(--ar); border-radius: var(--radius-panel, 14px); box-shadow: 0 0 0 1px #ffffff12; }
-/* a figure fits in one screen with its buttons, even on a small laptop */
-.hwf .iso-plate { padding: 40px 16px 44px; }
-.hwf .iso-svg { width: 100%; height: auto; max-height: min(60vh, 520px); }
-.hwf .hwf-hold { aspect-ratio: auto; height: calc(min(60vh, 520px) + 150px); }
-.hwf .iso-legend { margin-top: 10px; }
-@media (max-width: 560px) { .hwf .iso-plate { padding: 40px 8px 60px; } }
 .hwf-caption { display: block; max-width: 110ch; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .hwf:has(+ .hw-steps) { margin-bottom: 14px; }
-.hwf:has(+ .hw-steps) .hwf-hold { height: calc(min(60vh, 520px) + 124px); }
 /* zoom, pan and full screen */
 .hwf .iso-stage[data-zoomed] { cursor: grab; touch-action: none; }
 .hwf .iso-stage[data-zoomed]:active { cursor: grabbing; }
 .hwf .iso-stage { overflow: hidden; }
-.hwf-zoom { display: inline-flex; gap: 4px; }
-.hwf-nav button:disabled, .hwf-nav button[aria-disabled="true"] { opacity: .35; cursor: default; }
-.hwf-figure:fullscreen { background: #050507; padding: 16px 24px; overflow: auto; display: flex; flex-direction: column; justify-content: center; }
-.hwf-figure:fullscreen .iso-svg, .hwf.hwf-full .iso-svg { max-height: calc(100vh - 240px); max-height: calc(100dvh - 240px); }
-.hwf.hwf-full .iso-plate { padding-top: 34px; padding-bottom: 38px; }
-.hwf-figure:fullscreen .iso-plate { flex: 0 1 auto; }
 .hwf.hwf-full { position: fixed; inset: 0; z-index: 2147483000; margin: 0; background: #050507; padding: 12px; overflow: auto; }
 .hwf.hwf-full .iso-figure { max-width: none; }
 html.hwf-lock { overflow: hidden; }
@@ -177,29 +153,41 @@ html.hwf-lock { overflow: hidden; }
   --anatomy-lit: #d9f6ff; --anatomy-lit-top: #2f7389; --anatomy-lit-shade: #1d4a5a;
 }
 
-/* beside its text the plate is narrower: the hint gives way to the step's reading */
-@media (min-width: 1100px) { .hwf:has(+ .hw-steps) .iso-plate-corner[data-corner="hint"] { letter-spacing: .03em; } }
-@media (min-width: 1100px) and (max-width: 1279px) { .hwf:has(+ .hw-steps) .iso-plate-corner[data-corner="hint"] { display: none; } }
-
-/* Where the cards are swiped under the drawing (src/doc/doc.css), they are the steps:
-   two icons are left on the plate, and full screen gets its arrows back. */
-.hwf-nav .hwf-icon { display: none; }
+/* The plate says which step it is; its few controls are icons in the other corner.
+   The rest needs no button: zoom is the pinch, the wheel or a double click. */
+.hwf-figure.iso { position: relative; --tools: 4; }
+.hwf-figure:has([data-zoom-reset]:not([hidden])) { --more: 1; }
+.hwf .iso-plate { padding: 54px 16px 16px; }
+.hwf .iso-plate-corners { inset: 14px calc(12px + 40px * (var(--tools) + var(--more, 0))) auto 20px; }
+.hwf [data-corner="readout"] { position: static; display: block; line-height: 1.4; white-space: normal; text-wrap: balance; }
+.hwf .iso-legend { position: absolute; top: 6px; right: 6px; margin: 0; }
+.hwf-nav { display: flex; }
+.hwf-nav button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--anatomy-text); cursor: pointer; transition: background-color .15s, color .15s; }
+.hwf-nav button[hidden] { display: none; }
+.hwf-nav button:hover { color: var(--anatomy-strong); background: #ffffff0d; }
+.hwf-nav [aria-pressed="true"] { color: var(--anatomy-strong); background: #ffffff17; }
+.hwf-nav [aria-disabled="true"] { opacity: .3; cursor: default; }
+.hwf-nav [aria-disabled="true"]:hover { background: none; }
+.hwf-nav button:focus-visible { outline: 1px solid var(--anatomy-muted); outline-offset: -2px; }
+.hwf-figure :is([data-full]:not([data-on]) .hwf-close, [data-full][data-on] .hwf-open) { display: none; }
+/* the figure fits in one screen with its tabs, even on a small laptop */
+.hwf .iso-svg { width: 100%; height: auto; max-height: min(66vh, 580px); }
+.hwf .hwf-hold { max-height: calc(min(66vh, 580px) + 70px); }
+/* under the drawing the cards are swiped: they are the steps (src/doc/doc.css) */
 @media (max-width: 1099px) {
-  .hwf:is(:has(+ .hw-steps), .hwf-full) :is([data-step], .hwf-zoom, .hwf-sep, [data-corner="hint"], [data-corner="title"], [data-corner="fig"], [data-all] span, [data-full] span) { display: none; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav .hwf-icon { display: block; }
-  .hwf-full .hwf-icon .hwf-open, .hwf-figure:fullscreen .hwf-icon .hwf-open, .hwf:not(.hwf-full) .hwf-figure:not(:fullscreen) .hwf-close { display: none; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-figure { position: relative; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-legend { position: absolute; top: 4px; right: 4px; margin: 0; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav { flex-wrap: nowrap; gap: 0; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav :is([data-prev], [data-next], [data-all], [data-full]) { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .hwf-nav [aria-pressed="true"] { background: #ffffff17; }
-  .hwf:has(+ .hw-steps) .hwf-figure:not(:fullscreen) .hwf-nav :is([data-prev], [data-next]) { display: none; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-plate { padding: 52px 8px 14px; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) .iso-plate-corners { inset: 12px 104px auto 16px; }
-  .hwf:is(:has(+ .hw-steps), .hwf-full) [data-corner="readout"] { position: static; display: block; line-height: 1.4; white-space: normal; text-wrap: balance; }
-  .hwf.hwf-full { display: flex; flex-direction: column; justify-content: center; }
-  .hwf-figure.iso:fullscreen .iso-legend, .hwf.hwf-full .iso-figure .iso-legend { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; }
-  .hwf-figure:fullscreen .iso-plate-corners, .hwf.hwf-full .iso-plate-corners { right: 16px; }
-  .hwf:has(+ .hw-steps) .hwf-hold { height: calc(min(60vh, 520px) + 66px); }
+  .hwf .iso-svg { max-height: min(60vh, 520px); }
+  .hwf .hwf-hold { max-height: calc(min(60vh, 520px) + 66px); }
+  .hwf .iso-plate { padding: 52px 8px 14px; }
+  .hwf .iso-plate-corners { top: 12px; left: 16px; }
+  .hwf .iso-legend { top: 4px; right: 4px; }
+  .hwf-nav button { width: 44px; height: 44px; }
+  .hwf:has(+ .hw-steps) .hwf-figure:not(:fullscreen) { --tools: 2; }
+  .hwf:has(+ .hw-steps) .hwf-figure:not(:fullscreen) :is([data-prev], [data-next]) { display: none; }
 }
-@media (max-width: 560px) { .hwf:has(+ .hw-steps) .hwf-hold { height: auto; aspect-ratio: var(--ar); } }
+/* full screen: the drawing in the middle, the controls in the corner of the screen */
+.hwf-figure:fullscreen, .hwf.hwf-full { display: flex; flex-direction: column; justify-content: center; background: #050507; overflow: auto; }
+.hwf-figure:fullscreen { padding: 60px 24px 16px; }
+.hwf-figure:fullscreen .iso-plate { flex: 0 1 auto; }
+.hwf-figure:fullscreen .iso-svg, .hwf.hwf-full .iso-svg { max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); }
+.hwf-figure.iso:fullscreen .iso-legend, .hwf.hwf-full .iso-legend { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; }
+.hwf .hwf-figure:fullscreen .iso-plate-corners, .hwf.hwf-full .iso-plate-corners { right: 16px; }

@@ -21,18 +21,19 @@ interface Hooks { phaseShow: ((index: number, step: Step) => void) | null; phase
 
 const STEP_TIME = 7
 
-// the controls of a narrow screen, drawn like public/icons.svg
+// the figure's controls, drawn like public/icons.svg
 const draw = (d: string) => `<svg class="hwf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const ICONS = {
   names: draw('<path d="M3.5 11V4.5a1 1 0 0 1 1-1H11a2 2 0 0 1 1.4.6l7.5 7.5a2 2 0 0 1 0 2.8l-5.5 5.5a2 2 0 0 1-2.8 0l-7.5-7.5A2 2 0 0 1 3.5 11Z"/><circle cx="8" cy="8" r="1.1"/>'),
   full: draw('<path class="hwf-open" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="hwf-close" d="m6 6 12 12M18 6 6 18"/>'),
+  whole: draw('<circle cx="10.5" cy="10.5" r="6"/><path d="M8 10.5h5M15 15l5 5"/>'),
+  prev: draw('<path d="M19 12H5m6 6-6-6 6-6"/>'),
   next: draw('<path d="M5 12h14m-6-6 6 6-6 6"/>'),
 }
 
 const words = (lang: Lang) => {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
-    hint: t('← → steps · pinch or ctrl + scroll: zoom', '← → étapes · pincer ou ctrl + molette : zoom'),
     all: t('All names', 'Tous les noms'),
     step: t('Step', 'Étape'),
     prev: t('Previous step', 'Étape précédente'),
@@ -40,8 +41,6 @@ const words = (lang: Lang) => {
     stage: (title: string) => t(`${title}, step by step: left and right arrows change the step, N shows every name, + and − zoom, F full screen`, `${title} étape par étape : flèches gauche et droite pour changer d’étape, N pour afficher tous les noms, + et − pour zoomer, F pour le plein écran`),
     full: t('Full screen', 'Plein écran'),
     exit: t('Exit full screen', 'Quitter le plein écran'),
-    zoomIn: t('Zoom in', 'Zoomer'),
-    zoomOut: t('Zoom out', 'Dézoomer'),
     zoomReset: t('Whole figure', 'Figure entière'),
   }
 }
@@ -85,11 +84,11 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
   slot.innerHTML = `${F.css ? `<style>${F.css}</style>` : ''}<figure class="iso iso-figure hwf-figure"${slot.dataset.rest ? ` data-rest="${slot.dataset.rest}"` : ''}>
     <div class="iso-plate">
-      <div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">${esc(F.fig)}</span><span class="iso-plate-corner" data-corner="title">${esc(F.title)}</span><span class="iso-plate-corner" data-corner="hint">${w.hint}</span><span class="iso-plate-corner" data-corner="readout" data-readout></span></div>
+      <div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="readout" data-readout></span></div>
       <div class="iso-stage" tabindex="0" role="slider" aria-label="${esc(w.stage(F.title))}" aria-valuemin="1" aria-valuemax="${F.steps.length}" aria-valuenow="1">${F.svg}</div>
     </div>
     <figcaption class="iso-legend">
-      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}">←</button><button type="button" data-next aria-label="${w.next}">→</button>${F.steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${w.step} ${s.n}">${s.n}</button>`).join('')}<span class="hwf-sep"></span><span class="hwf-zoom"><button type="button" data-zoom-out aria-label="${w.zoomOut}" title="−" disabled>−</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="0" disabled>1:1</button><button type="button" data-zoom-in aria-label="${w.zoomIn}" title="+">+</button></span><button type="button" data-all aria-pressed="false" aria-label="${w.all}" title="N">${ICONS.names}<span>${w.all}</span></button><button type="button" data-full aria-label="${w.full}" title="F">${ICONS.full}<span>${w.full}</span></button></div>
+      <div class="hwf-nav"><button type="button" data-prev aria-label="${w.prev}" title="${w.prev} (←)">${ICONS.prev}</button><button type="button" data-next aria-label="${w.next}" title="${w.next} (→)">${ICONS.next}</button><button type="button" data-zoom-reset aria-label="${w.zoomReset}" title="${w.zoomReset} (0)" hidden>${ICONS.whole}</button><button type="button" data-all aria-pressed="false" aria-label="${w.all}" title="${w.all} (N)">${ICONS.names}</button><button type="button" data-full aria-label="${w.full}" title="${w.full} (F)">${ICONS.full}</button></div>
       <span class="iso-caption">${spaced(esc(F.caption), lang)}</span>
     </figcaption>
   </figure>`
@@ -100,10 +99,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   const pulse = svg.querySelector<SVGGElement>('[data-part="pulse"]')!
   const tagEls: Record<string, SVGGElement> = Object.fromEntries([...svg.querySelectorAll<SVGGElement>('.hwf-tag')].map((el) => [el.dataset.tag!, el]))
   const readout = slot.querySelector<HTMLElement>('[data-readout]')!
-  const chips = [...slot.querySelectorAll<HTMLButtonElement>('[data-step]')]
   const allBtn = slot.querySelector<HTMLButtonElement>('[data-all]')!
-  const zoomIn = slot.querySelector<HTMLButtonElement>('[data-zoom-in]')!
-  const zoomOut = slot.querySelector<HTMLButtonElement>('[data-zoom-out]')!
   const reset = slot.querySelector<HTMLButtonElement>('[data-zoom-reset]')!
   const fullBtn = slot.querySelector<HTMLButtonElement>('[data-full]')!
   const prev = slot.querySelector<HTMLButtonElement>('[data-prev]')!
@@ -155,7 +151,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   }
   new ResizeObserver(() => layoutTags()).observe(svg)
 
-  // zoom and pan: pinch, ctrl + wheel, the + − buttons or keys; drag to move once zoomed
+  // zoom and pan: pinch, ctrl + wheel, a double click or the + − keys; drag to move once zoomed
   const home = { x: svg.viewBox.baseVal.x, y: svg.viewBox.baseVal.y, w: svg.viewBox.baseVal.width, h: svg.viewBox.baseVal.height }
   let view = { ...home }
   const zoomOf = () => home.w / view.w
@@ -166,7 +162,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     view = { x, y, w, h }
     svg.setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`)
     stage.toggleAttribute('data-zoomed', z > 1.001)
-    zoomOut.disabled = z <= 1.001; reset.disabled = z <= 1.001; zoomIn.disabled = z >= 7.999
+    reset.hidden = z <= 1.001
     layoutTags()
   }
   // the drawing point under a screen point
@@ -244,7 +240,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   }
   function syncFull() {
     const on = isFull()
-    fullBtn.toggleAttribute('data-on', on); fullBtn.setAttribute('aria-label', on ? w.exit : w.full); fullBtn.querySelector('span')!.textContent = on ? w.exit : w.full
+    fullBtn.toggleAttribute('data-on', on); fullBtn.setAttribute('aria-label', on ? w.exit : w.full); fullBtn.title = `${on ? w.exit : w.full} (F)`
     if (!on) setView({ ...home })
     requestAnimationFrame(() => layoutTags())
   }
@@ -256,9 +252,7 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
   })
   svg.addEventListener('pointerleave', () => { hovered = null; cards.forEach((c) => c.removeAttribute('data-hover')); layoutTags() })
   allBtn.addEventListener('click', () => { showAll = !showAll; allBtn.setAttribute('aria-pressed', String(showAll)); layoutTags() })
-  zoomIn.addEventListener('click', () => zoomAt(1.6))
-  zoomOut.addEventListener('click', () => zoomAt(1 / 1.6))
-  reset.addEventListener('click', () => setView({ ...home }))
+  reset.addEventListener('click', () => { setView({ ...home }); stage.focus({ preventScroll: true }) })
   fullBtn.addEventListener('click', toggleFull)
 
   function show(index: number) {
@@ -267,7 +261,6 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     const s = STEPS[current]
     for (const el of cards) el.toggleAttribute('data-on', el.dataset.card!.split(' ').some((id) => s.cards.includes(id)))
     readout.textContent = `${w.step} ${s.n}${s.read ? ' · ' + s.read : ''}`
-    chips.forEach((c, i) => c.toggleAttribute('aria-current', i === current))
     items.forEach((li, i) => li?.classList.toggle('hwf-current', i === current))
     prev.setAttribute('aria-disabled', String(!current && !deck?.has(slot, -1)))
     next.setAttribute('aria-disabled', String(current === STEPS.length - 1 && !deck?.has(slot, 1)))
@@ -360,7 +353,6 @@ function mount(slot: HTMLElement, F: Figure, makeHooks: MakeHooks, lang: Lang, d
     if (to === null) return
     e.preventDefault(); pick(to)
   })
-  chips.forEach((c, i) => c.addEventListener('click', () => pick(i)))
   prev.addEventListener('click', () => move(-1))
   next.addEventListener('click', () => move(1))
   // a click on a step of the text shows it in the figure (links keep working)
