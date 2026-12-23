@@ -12,6 +12,8 @@ import { architectureConfig } from '../architecture/config.ts'
 import { architectureData, architectureHtml } from '../architecture/render.ts'
 import { testingConfig } from '../testing/config.ts'
 import { testingData, testingHtml } from '../testing/render.ts'
+import { performanceConfig } from '../performance/config.ts'
+import { performanceData, performanceHtml } from '../performance/render.ts'
 import { sysarchConfig } from '../sysarch/config.ts'
 import { sysarchData, sysarchHtml } from '../sysarch/render.ts'
 import { productConfig } from '../product/config.ts'
@@ -63,6 +65,7 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [hardwareConfig, hardwareData, hardwareHtml],
   [architectureConfig, architectureData, architectureHtml],
   [testingConfig, testingData, testingHtml],
+  [performanceConfig, performanceData, performanceHtml],
   [sysarchConfig, sysarchData, sysarchHtml],
   [productConfig, productData, productHtml],
   [cpuConfig, cpuData, cpuHtml],
@@ -160,7 +163,7 @@ test('every library page that shows a journey or cards loads the doc page styles
   const renders: Record<string, (l: Lang) => Record<string, string>> = {
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
     'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-product-owner': productHtml, 'library-ai': aiHtml,
-    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
+    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-performance': performanceHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
     'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml, 'library-hardware-audio': audioHtml, 'library-hardware-mouse': mouseHtml, 'library-hardware-hdd': hddHtml, 'library-hardware-cooling': coolingHtml, 'library-hardware-tpm': tpmHtml, 'library-hardware-camera': cameraHtml, 'library-hardware-usb': usbHtml, 'library-hardware-battery': batteryHtml, 'library-hardware-touch': touchHtml, 'library-hardware-gps': gpsHtml,
   }
   for (const [key, render] of Object.entries(renders)) {

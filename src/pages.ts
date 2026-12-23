@@ -37,7 +37,7 @@ interface Page extends Words {
   // the brand on its social visuals
   brand?: string
   // a library view (src/stack/render.ts), instead of a content module
-  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
   fr: Words
 }
 
@@ -503,6 +503,12 @@ const written: Page[] = [
     title: 'Testing — Far beyond unit and end-to-end tests · devutils',
     description: 'Every kind of software test: scopes, property-based and mutation testing, fuzzing, performance, accessibility, TDD, and testing in the age of AI.',
     fr: { title: 'Tests — Bien au-delà de l’unitaire et de l’E2E · devutils', description: 'Tous les tests logiciels : portées, property-based, mutation testing, fuzzing, performance, accessibilité, TDD, et les tests à l’ère de l’IA.' },
+  },
+  {
+    key: 'library-performance', file: 'library/performance/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/performance/performance.css'], view: 'performance',
+    title: 'Performance engineering — Why is it slow? · devutils',
+    description: 'A real performance investigation from complaint to proof, then the methods, Linux tools and traps: USE, percentiles, queues, flame graphs, load tests.',
+    fr: { title: 'Performance — Trouver pourquoi c’est lent · devutils', description: 'Une vraie enquête de performance, de la plainte à la preuve, puis les méthodes, outils Linux et pièges : USE, percentiles, files, flame graphs, tests de charge.' },
   },
   {
     key: 'library-embedded', file: 'library/embedded/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css'], view: 'embedded',

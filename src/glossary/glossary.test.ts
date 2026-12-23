@@ -13,6 +13,7 @@ import { infraData } from '../infra/render.ts'
 import { hardwareData } from '../hardware/render.ts'
 import { architectureData } from '../architecture/render.ts'
 import { testingData } from '../testing/render.ts'
+import { performanceData } from '../performance/render.ts'
 import { sysarchData } from '../sysarch/render.ts'
 import { cpuData } from '../cpu/render.ts'
 import { ramData } from '../ram/render.ts'
@@ -42,7 +43,7 @@ import { figures } from '../stack/figures.ts'
 import { eventStories, lives } from '../stack/stories.ts'
 
 const g = glossary as Glossary
-const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, 'product-owner': productData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData, 'hardware/ram': ramData, 'hardware/ssd': ssdData, 'hardware/nic': nicData, 'hardware/gpu': gpuData, 'hardware/motherboard': motherboardData, 'hardware/display': displayData, 'hardware/psu': psuData, 'hardware/wifi': wifiData, 'hardware/keyboard': keyboardData, 'hardware/npu': npuData, 'hardware/audio': audioData, 'hardware/mouse': mouseData, 'hardware/hdd': hddData, 'hardware/cooling': coolingData, 'hardware/tpm': tpmData, 'hardware/camera': cameraData, 'hardware/usb': usbData, 'hardware/battery': batteryData, 'hardware/touch': touchData, 'hardware/gps': gpsData }
+const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, 'product-owner': productData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, performance: performanceData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData, 'hardware/ram': ramData, 'hardware/ssd': ssdData, 'hardware/nic': nicData, 'hardware/gpu': gpuData, 'hardware/motherboard': motherboardData, 'hardware/display': displayData, 'hardware/psu': psuData, 'hardware/wifi': wifiData, 'hardware/keyboard': keyboardData, 'hardware/npu': npuData, 'hardware/audio': audioData, 'hardware/mouse': mouseData, 'hardware/hdd': hddData, 'hardware/cooling': coolingData, 'hardware/tpm': tpmData, 'hardware/camera': cameraData, 'hardware/usb': usbData, 'hardware/battery': batteryData, 'hardware/touch': touchData, 'hardware/gps': gpsData }
 // the computing stack, its history and its figures: [en, fr] pairs, prose only
 const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
 const stackPages: Record<string, (l: Lang) => unknown> = {

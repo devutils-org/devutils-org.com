@@ -1,0 +1,1652 @@
+{
+ "cards": [
+  {
+   "id": "latency-throughput",
+   "family": "foundations",
+   "name": "Latence et débit",
+   "line": "Combien de temps prend une demande, et combien passent par seconde.",
+   "what": [
+    "La latence, c’est ce qu’une personne attend. Le débit, c’est ce que le système produit. Un car transporte plus de monde à l’heure qu’une moto, et chacun arrive plus tard.",
+    "Les deux sont liés par l’attente. Grouper le travail augmente le débit et fait attendre le premier du groupe. Remplir une machine augmente le débit jusqu’à ce que la file se forme ; ensuite la latence s’envole et le débit ne monte plus."
+   ],
+   "focus": "Choisir lequel des deux on améliore avant de commencer. Une page regardée par quelqu’un demande de la latence ; un import de nuit demande du débit.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "queueing",
+    "littles-law",
+    "percentiles",
+    "batching"
+   ],
+   "xref": [],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "percentiles",
+   "family": "foundations",
+   "name": "Percentiles",
+   "line": "p99 = 120 ms : quatre-vingt-dix-neuf requêtes sur cent prennent moins que ça.",
+   "what": [
+    "Les temps de réponse ne se répartissent jamais sagement autour d’une moyenne : la plupart sont courts, quelques-uns très longs. La moyenne mélange les deux et ne décrit personne. La médiane, ou p50, dit ce que vit une requête ordinaire ; le p99, ce que vivent les malchanceuses.",
+    "Les malchanceux sont plus nombreux qu’il n’y paraît. Une page qui fait 100 requêtes, chacune avec une chance sur cent d’être lente, a 63 % de chances d’en croiser au moins une."
+   ],
+   "focus": "Suivre p50 et p99 côte à côte. Si les deux montent, tout a ralenti. Si seul le p99 monte, chercher une file, un verrou, une pause.",
+   "avoid": "Les percentiles ne se moyennent pas. La moyenne des p99 de dix serveurs n’est pas le p99 de l’ensemble : il faut fusionner les histogrammes, puis calculer. Et un p99 sur 50 requêtes repose sur une seule.",
+   "code": {
+    "caption": "Cent appels qui ont 1 % de chances d’être lents",
+    "text": "1 - 0.99 ** 100   // 0.634"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "heatmap",
+    "tail-at-scale",
+    "targets",
+    "open-closed"
+   ],
+   "xref": [
+    "system-architecture:sla-slo"
+   ],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [
+    "Dean et Barroso, « The Tail at Scale », Communications of the ACM, 2013"
+   ]
+  },
+  {
+   "id": "queueing",
+   "family": "foundations",
+   "name": "Taux d’occupation et files d’attente",
+   "line": "Pourquoi tout ralentit bien avant 100 %.",
+   "what": [
+    "Les visiteurs n’arrivent pas un par un à intervalles réguliers. Même quand un serveur est libre la moitié du temps, il en vient parfois deux ensemble, et le second attend. Plus le serveur est plein, plus les creux où la file peut se vider sont rares.",
+    "Avec des arrivées au hasard et un travail de durée constante, l’attente moyenne vaut `u / (2 (1 − u))` fois ce travail, où `u` est le taux d’occupation. À 50 %, c’est une demi-requête. À 80 %, deux. À 95 %, près de dix."
+   ],
+   "focus": "Explique un serveur « seulement à 80 % » et déjà lent, et pourquoi une petite économie sur le travail supprime beaucoup d’attente.",
+   "avoid": "La formule décrit un serveur avec une file. Avec plusieurs serveurs sur la même file, le coude arrive plus tard ; avec des travaux de durées très inégales, plus tôt.",
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Formule",
+     "v": "9 ms de travail à 80 % : 27 ms en moyenne"
+    },
+    {
+     "k": "Mesuré",
+     "v": "28 à 30 ms, sur la boutique de cette page"
+    }
+   ],
+   "links": [
+    "latency-throughput",
+    "littles-law",
+    "cpu-saturation",
+    "capacity"
+   ],
+   "xref": [
+    "system-architecture:backpressure"
+   ],
+   "layers": [
+    "applications",
+    "distributed",
+    "os"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "littles-law",
+   "family": "foundations",
+   "name": "La loi de Little",
+   "line": "Nombre de requêtes présentes = arrivées par seconde × temps passé par chacune.",
+   "what": [
+    "Elle vaut pour un magasin, une autoroute ou une base de données, quel que soit l’ordre des arrivées, tant que le système est stable. John Little l’a démontrée en 1961.",
+    "Elle sert à dimensionner et à vérifier des chiffres. Si une API reçoit 200 requêtes par seconde et que chacune garde une connexion à la base pendant 50 ms, dix connexions sont prises en moyenne. Un pool de cinq ne tiendra pas, et un pool de deux cents cache quelque chose."
+   ],
+   "focus": "Deux des trois chiffres donnent le troisième : un moyen rapide de repérer un tableau de bord qui se contredit.",
+   "code": {
+    "caption": "L = λ × W",
+    "text": "200 requêtes/s × 0,050 s = 10 connexions occupées"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "queueing",
+    "connection-pool",
+    "capacity"
+   ],
+   "xref": [
+    "system-architecture:back-of-envelope"
+   ],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "amdahl",
+   "family": "foundations",
+   "name": "La loi d’Amdahl",
+   "line": "La partie qu’on n’accélère pas finit par fixer la limite.",
+   "what": [
+    "Si 5 % d’un programme doit s’exécuter seul, mille processeurs ne le rendront jamais plus de vingt fois plus rapide. Le même raisonnement vaut pour toute optimisation : rendre deux fois plus rapide ce qui prend 10 % du temps fait gagner 5 %.",
+    "En pratique, ajouter des travailleurs peut même ralentir, parce qu’ils doivent se mettre d’accord. La loi universelle de Neil Gunther ajoute ce coût : le débit monte, plafonne, puis redescend."
+   ],
+   "focus": "Avant d’optimiser, calculer le meilleur gain possible. S’il est petit, chercher ailleurs.",
+   "code": {
+    "caption": "p : la part accélérée ; s : combien de fois plus vite",
+    "text": "speedup = 1 / ((1 - p) + p / s)\n\np = 0.95, s = 1000   → 19.6\np = 0.10, s = 2      → 1.05"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "cpu-profiling",
+    "locks",
+    "false-sharing",
+    "mantras"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [
+    "Neil Gunther, *Guerrilla Capacity Planning*"
+   ]
+  },
+  {
+   "id": "complexity",
+   "family": "foundations",
+   "name": "Croissance avec la taille",
+   "line": "Ce qui marche avec 100 lignes et s’effondre avec 200 000.",
+   "what": [
+    "Une recherche qui lit tout prend mille fois plus de temps quand il y a mille fois plus de données. Un index ou une structure triée n’a besoin que de quelques pas de plus. Sur la machine d’un développeur, avec dix lignes, impossible de voir la différence.",
+    "C’est la cause la plus fréquente d’un programme qui était rapide et ne l’est plus alors que personne n’y a touché : les données ont grandi."
+   ],
+   "focus": "Tester avec la taille de données attendue dans un an, pas celle d’aujourd’hui.",
+   "avoid": "Pour de petites tailles, la méthode la plus simple est souvent la plus rapide : parcourir 30 valeurs rangées côte à côte en mémoire est difficile à battre.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "query-plan",
+    "regression",
+    "cpu-stalls"
+   ],
+   "xref": [
+    "system-architecture:indexes"
+   ],
+   "layers": [
+    "foundations",
+    "data",
+    "languages"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "problem-statement",
+   "family": "methods",
+   "name": "L’énoncé du problème",
+   "line": "Six questions à poser avant d’ouvrir un outil.",
+   "what": [
+    "« C’est lent » ne dit pas quoi chercher. Les premières réponses règlent souvent l’affaire : une version déployée la veille, un seul client touché, une page qui n’a jamais été rapide."
+   ],
+   "focus": "Donne un chiffre à améliorer et un moment auquel se comparer.",
+   "inside": [
+    "Qu’est-ce qui fait penser qu’il y a un problème ?",
+    "Est-ce que ça a déjà bien marché ?",
+    "Qu’est-ce qui a changé récemment : code, données, trafic, matériel ?",
+    "Peut-on l’exprimer en durée ?",
+    "Qui d’autre est touché ?",
+    "Sur quoi ça tourne : versions, machine, réglages ?"
+   ],
+   "numbers": [],
+   "links": [
+    "anti-methods",
+    "sixty-seconds",
+    "targets"
+   ],
+   "xref": [],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « Performance Analysis Methodology », brendangregg.com"
+   ]
+  },
+  {
+   "id": "anti-methods",
+   "family": "methods",
+   "name": "Ce qu’il ne faut pas faire",
+   "line": "Les réflexes qui donnent l’impression d’avancer et ne trouvent rien.",
+   "what": [
+    "Le lampadaire : chercher là où on sait chercher, parce que c’est l’outil qu’on connaît. Le changement au hasard : tourner des réglages jusqu’à ce que quelque chose bouge, puis tous les garder. Accuser quelqu’un d’autre : « ça doit être le réseau », sans mesure.",
+    "Leur défaut commun : aucune question n’a été posée avant, donc aucun résultat ne peut y répondre. Le remède : écrire une hypothèse et ce qui la contredirait, puis mesurer."
+   ],
+   "focus": "Reconnaître le moment où l’on tourne en rond, et revenir à l’énoncé.",
+   "inside": [
+    "Une hypothèse à la fois.",
+    "Un changement à la fois.",
+    "Défaire ce qui n’a rien apporté."
+   ],
+   "numbers": [],
+   "links": [
+    "problem-statement",
+    "use-method",
+    "benchmark-checklist"
+   ],
+   "xref": [],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "sixty-seconds",
+   "family": "methods",
+   "name": "Les soixante premières secondes",
+   "line": "Dix commandes pour savoir dans quel état est une machine Linux.",
+   "what": [
+    "La liste a été publiée par l’équipe performance de Netflix en 2015. Elle ne trouve pas la cause ; elle écarte vite ce qui n’y est pour rien, et montre les erreurs déjà écrites dans le journal du noyau.",
+    "La première ligne de `vmstat` est une moyenne depuis le démarrage de la machine : l’ignorer."
+   ],
+   "focus": "Une machine qu’on n’a jamais vue, une lenteur en cours, et aucune idée d’où commencer.",
+   "code": {
+    "caption": "Dans cet ordre",
+    "text": "uptime                 # la charge monte ou descend ?\ndmesg | tail           # erreurs, processus tués faute de mémoire\nvmstat 1               # r au-dessus du nombre de CPU ? du swap ?\nmpstat -P ALL 1        # un seul CPU plein ?\npidstat 1              # qui consomme ?\niostat -xz 1           # les disques font-ils attendre ?\nfree -m                # la mémoire qui reste\nsar -n DEV 1           # le débit du réseau\nsar -n TCP,ETCP 1      # connexions, retransmissions\ntop                    # la vue d’ensemble, pour finir"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "use-method",
+    "load-average",
+    "cpu-saturation",
+    "memory-pressure"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [
+    "Netflix, « Linux Performance Analysis in 60,000 Milliseconds », 2015"
+   ]
+  },
+  {
+   "id": "use-method",
+   "family": "methods",
+   "name": "La méthode USE",
+   "line": "Pour chaque ressource : à quel point elle est pleine, combien attendent, combien d’erreurs.",
+   "what": [
+    "La méthode de Brendan Gregg part de la liste des ressources, pas des outils qu’on a sous la main : processeurs, mémoire, disques, réseau, mais aussi verrous, pools de connexions et descripteurs de fichiers. Trois questions pour chacune, et aucune n’est oubliée.",
+    "Elle montre aussi ce qu’on ne voit pas. Une case du tableau qu’aucun outil ne remplit est déjà un résultat."
+   ],
+   "focus": "Trouve la ressource qui limite le système. Ne trouve pas un programme mal écrit qui ne sature rien.",
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Occupation",
+     "v": "À partir d’environ 70 %, l’attente peut commencer à se sentir"
+    },
+    {
+     "k": "Saturation",
+     "v": "Tout ce qui dépasse zéro mérite un regard"
+    },
+    {
+     "k": "Erreurs",
+     "v": "À lire en premier : ce sont les plus rapides à interpréter"
+    }
+   ],
+   "links": [
+    "sixty-seconds",
+    "red-golden",
+    "on-off-cpu",
+    "queueing"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « Thinking Methodically about Performance », ACM Queue, 2012"
+   ]
+  },
+  {
+   "id": "red-golden",
+   "family": "methods",
+   "name": "RED et les signaux dorés",
+   "line": "Pour chaque service : combien de requêtes, combien d’erreurs, combien de temps.",
+   "what": [
+    "USE regarde les machines, RED regarde les services, tels que leurs utilisateurs les voient. Tom Wilkie l’a proposé en 2015 pour les microservices : les trois mêmes courbes pour chacun, pour que n’importe qui sache lire celles d’un service qu’il ne connaît pas.",
+    "Le livre SRE de Google ajoute la saturation et parle de quatre signaux dorés. Compter à part la durée des erreurs : une page qui échoue en 2 ms embellit la moyenne."
+   ],
+   "focus": "Dit quel service est lent. USE dit ensuite pourquoi.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "use-method",
+    "percentiles",
+    "targets",
+    "tracing"
+   ],
+   "xref": [
+    "system-architecture:observability"
+   ],
+   "layers": [
+    "distributed",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "on-off-cpu",
+   "family": "methods",
+   "name": "Calculer ou attendre",
+   "line": "Découper le temps d’un thread pour savoir de quelle lenteur il s’agit.",
+   "what": [
+    "À chaque instant, un thread est dans un de ces trois états : sur un processeur, prêt mais en attente d’un processeur, ou endormi jusqu’à ce que quelque chose arrive (un disque, un verrou, une réponse du réseau). La somme des trois fait tout son temps.",
+    "La plus grande part dit quoi faire ensuite. Sur le processeur : un profil CPU. Prêt et en attente : trop de threads pour les processeurs, ou un quota. Endormi : trouver ce qu’il attend, avec la pile au moment où il s’est endormi."
+   ],
+   "focus": "Le premier embranchement d’une enquête. Un profil CPU ne montre rien d’un programme qui passe son temps à attendre.",
+   "avoid": "Un serveur qui n’a rien à faire dort aussi. Seule compte l’attente qui tombe pendant une requête.",
+   "code": {
+    "caption": "Ce qu’il attendait, pendant dix secondes (bcc)",
+    "text": "offcputime -df -p <pid> 10 > off.stacks\nflamegraph.pl --color=io --countname=us off.stacks > off.svg"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "cpu-profiling",
+    "locks",
+    "cpu-saturation",
+    "omniscient"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « Off-CPU Analysis » et « The TSA Method », brendangregg.com"
+   ]
+  },
+  {
+   "id": "cpu-profiling",
+   "family": "methods",
+   "name": "Le profil CPU",
+   "line": "Regarder cent fois par seconde quelle fonction tourne.",
+   "what": [
+    "Le profileur interrompt le programme à intervalles réguliers et note la pile d’appels. Une fonction vue dans 30 % des relevés prend à peu près 30 % du temps. Le coût reste faible parce qu’il prend des relevés au lieu de suivre chaque appel.",
+    "99 fois par seconde plutôt que 100 : pour ne pas tomber au même rythme qu’un travail qui revient lui aussi tous les centièmes de seconde."
+   ],
+   "focus": "Un thread occupé, et la question « occupé à quoi ? ».",
+   "avoid": "Des piles illisibles veulent souvent dire qu’il manque les pointeurs de pile ou les symboles. Ubuntu compile ses paquets avec les pointeurs de pile depuis la 24.04 ; pour Node.js, `--perf-basic-prof` donne leur nom aux fonctions JavaScript.",
+   "code": {
+    "caption": "Toute la machine, puis un programme Node.js",
+    "text": "perf record -F 99 -a -g -- sleep 30\nperf report --no-children\n\nnode --cpu-prof server.mjs   # .cpuprofile, opens in Chrome DevTools"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "flame-graphs",
+    "perf",
+    "on-off-cpu",
+    "amdahl"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "languages"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "cpu-saturation",
+   "family": "resources",
+   "name": "Un processeur plein",
+   "line": "Plus de threads prêts à tourner que de places pour les faire tourner.",
+   "what": [
+    "Le pourcentage global trompe dans les deux sens. Sur 24 CPU, un programme bloqué sur un seul thread affiche 4 %. Et une machine à 100 % fait peut-être exactement ce qu’on lui demande, sans que personne attende.",
+    "Ce qui fait mal, c’est la file : le temps qu’un thread prêt passe à attendre un processeur. C’est lui qu’il faut mesurer."
+   ],
+   "focus": "Distinguer une machine trop petite d’un programme qui n’en utilise qu’un thread.",
+   "code": {
+    "caption": "De la vue globale à la file",
+    "text": "mpstat -P ALL 1    # un CPU à 100 % parmi des CPU libres ?\nvmstat 1           # r au-dessus du nombre de CPU = file\nrunqlat 10 1       # combien de temps on attend un CPU (bcc)"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "queueing",
+    "cpu-quota",
+    "event-loop",
+    "cpu-stalls"
+   ],
+   "xref": [
+    "hardware:cpu-core"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "cpu-stalls",
+   "family": "resources",
+   "name": "Un processeur qui attend la mémoire",
+   "line": "Affiché « occupé », il est souvent à l’arrêt.",
+   "what": [
+    "Pendant que des données arrivent de la RAM, un cœur ne peut presque rien faire, et le système compte quand même ce temps comme du travail. Sur la machine utilisée pour cette page, une lecture prend 1 ns dans le premier cache, et 75 ns en RAM.",
+    "Le nombre d’instructions par cycle distingue les deux. Élevé, le programme calcule vraiment : lui donner moins à faire. Bas, il attend des données : les rapprocher, les parcourir dans l’ordre, en garder moins."
+   ],
+   "focus": "Choisit entre réécrire le calcul et réorganiser les données.",
+   "avoid": "Beaucoup de machines virtuelles ne donnent pas accès à ces compteurs. Et le seuil de 1 instruction par cycle est une règle empirique de Brendan Gregg, pas une loi.",
+   "code": {
+    "caption": "La boutique de cette page, avant la correction",
+    "text": "$ perf stat -p <pid> -- sleep 3\n 8,139,795,808   cpu-cycles\n22,287,442,280   instructions   #  2.7 insn per cycle\n\n# 2,7 : il calcule vraiment. Lire toute une table est du travail."
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "false-sharing",
+    "perf",
+    "cpu-saturation"
+   ],
+   "xref": [
+    "hardware:cpu-cache",
+    "hardware:ram",
+    "hardware:mmu-tlb"
+   ],
+   "layers": [
+    "architecture",
+    "memory"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « CPU Utilization is Wrong », 2017"
+   ]
+  },
+  {
+   "id": "false-sharing",
+   "family": "resources",
+   "name": "Le faux partage",
+   "line": "Deux threads qui ne partagent rien, et se gênent quand même.",
+   "what": [
+    "Les caches ne déplacent pas une variable, mais une ligne de 64 octets. Si deux compteurs tombent sur la même ligne, chaque cœur qui écrit le sien prend la ligne à l’autre. Le programme est juste, et lent.",
+    "Il suffit d’écarter les compteurs de 64 octets."
+   ],
+   "focus": "Un programme qui ralentit quand on ajoute des threads, sans aucun verrou.",
+   "code": {
+    "caption": "Deux threads, 100 millions d’incréments chacun, sur deux cœurs",
+    "text": "atomic_long counters[2];                    // même ligne :      1,6 s\n\nstruct { _Alignas(64) atomic_long v; } c[2]; // chacun la sienne : 0,4 s"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "cpu-stalls",
+    "locks",
+    "amdahl"
+   ],
+   "xref": [
+    "hardware:cpu-cache"
+   ],
+   "layers": [
+    "architecture",
+    "languages"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "memory-pressure",
+   "family": "resources",
+   "name": "Manquer de mémoire",
+   "line": "La lenteur arrive avant le plantage.",
+   "what": [
+    "Quand la mémoire manque, Linux abandonne d’abord des fichiers gardés en cache, puis envoie des pages dans le swap, et finit par tuer un processus. Entre le début et la fin, des programmes qui n’ont rien à se reprocher attendent que leur propre mémoire revienne du disque.",
+    "Un petit chiffre « free » est normal : Linux utilise la mémoire libre pour garder des fichiers. Lire plutôt « available »."
+   ],
+   "focus": "Explique une lenteur soudaine, partout à la fois, disques compris.",
+   "code": {
+    "caption": "Quelqu’un attend-il de la mémoire ?",
+    "text": "free -m                        # la colonne « available »\nvmstat 1                       # si, so : retours et départs du swap\ncat /proc/pressure/memory      # temps perdu à attendre\ndmesg | grep -i 'killed process'"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "pressure",
+    "disk-io",
+    "gc-pauses",
+    "sixty-seconds"
+   ],
+   "xref": [
+    "hardware:ram"
+   ],
+   "layers": [
+    "os",
+    "memory"
+   ],
+   "examples": [],
+   "myth": "« Il faut désactiver le swap sur les serveurs. » → Sans swap, la mémoire qu’un programme n’utilise plus ne peut jamais être mise de côté, et l’arrêt forcé arrive plus tôt. Ce qui fait mal, c’est le va-et-vient permanent, pas l’existence du swap.",
+   "further": []
+  },
+  {
+   "id": "disk-io",
+   "family": "resources",
+   "name": "Les disques",
+   "line": "Regarder combien de temps les requêtes attendent, pas le pourcentage.",
+   "what": [
+    "`iostat` affiche un disque occupé à 100 % dès qu’il a toujours au moins une requête en main. Pour un disque dur, cela veut dire plein. Un SSD en sert des dizaines à la fois : il lui reste peut-être beaucoup de marge.",
+    "Des lectures qui reviennent en 50 µs ne sont pas le problème, quel que soit le pourcentage. Et beaucoup de lectures lentes ne viennent pas du disque : le fichier n’était pas en cache, ou il était lu par tout petits morceaux."
+   ],
+   "focus": "Distinguer un disque lent d’un programme qui lui en demande trop.",
+   "code": {
+    "caption": "Attente et file, puis la répartition",
+    "text": "iostat -xz 1       # r_await, w_await (ms), aqu-sz (file)\nbiolatency 10 1    # histogramme des durées (bcc)\nbiosnoop           # requête par requête : qui, où, combien"
+   },
+   "inside": [],
+   "numbers": [
+    {
+     "k": "SSD NVMe",
+     "v": "50 µs pour lire 4 Kio, mesuré sur cette machine"
+    },
+    {
+     "k": "En cache",
+     "v": "0,6 µs pour la même lecture"
+    },
+    {
+     "k": "Écriture durable",
+     "v": "460 µs avec `fdatasync`"
+    }
+   ],
+   "links": [
+    "heatmap",
+    "caching",
+    "batching",
+    "memory-pressure"
+   ],
+   "xref": [
+    "hardware:ssd",
+    "hardware:hdd"
+   ],
+   "layers": [
+    "os",
+    "devices"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "network",
+   "family": "resources",
+   "name": "Le réseau",
+   "line": "Souvent accusé, rarement mesuré. La distance ne s’optimise pas ; le nombre d’allers-retours, si.",
+   "what": [
+    "Dans une fibre, la lumière met au mieux 58 ms pour aller de Paris à New York et revenir. Une connexion plus grosse n’y change rien. Cinq requêtes faites l’une après l’autre coûtent cinq fois ce temps ; faites ensemble, une seule fois.",
+    "Sur la machine elle-même, regarder les retransmissions : chaque paquet perdu fait attendre la connexion, souvent bien plus longtemps qu’un aller-retour."
+   ],
+   "focus": "Décider, chiffres en main, si le temps part dans le réseau, dans le serveur, ou dans trop d’échanges entre les deux.",
+   "code": {
+    "caption": "Connexion, premier octet, fin : où part le temps ?",
+    "text": "curl -so /dev/null -w '%{time_connect} %{time_starttransfer} %{time_total}\\n' https://example.com\n\nss -ti                 # rtt et retransmissions par connexion\nsar -n TCP,ETCP 1      # retransmissions par seconde\nip -s link             # erreurs, paquets jetés"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "n-plus-one",
+    "batching",
+    "tail-at-scale",
+    "web-vitals"
+   ],
+   "xref": [
+    "hardware:nic",
+    "system-architecture:cdn"
+   ],
+   "layers": [
+    "networks",
+    "distributed"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "locks",
+   "family": "resources",
+   "name": "Les verrous",
+   "line": "Des threads en file indienne, sur une machine qui paraît libre.",
+   "what": [
+    "Prendre un verrou libre coûte environ 5 ns. Prendre un verrou que quelqu’un tient coûte le temps que prend ce quelqu’un. Si chaque requête tient le même verrou pendant 2 ms, le programme ne dépassera jamais 500 requêtes par seconde, quel que soit le nombre de processeurs.",
+    "Le symptôme : le débit ne monte plus, les processeurs ne sont pas pleins, et les temps de réponse grimpent."
+   ],
+   "focus": "Explique un plafond qu’aucun matériel ne déplace. Pareil pour une ligne verrouillée dans une base.",
+   "inside": [
+    "Trouver le verrou : la pile au moment où les threads s’endorment.",
+    "Le tenir moins longtemps : calculer avant, écrire pendant, prévenir après.",
+    "Le découper : un verrou par client plutôt qu’un pour tous.",
+    "S’en passer : une copie par thread, additionnées à la fin."
+   ],
+   "numbers": [],
+   "links": [
+    "on-off-cpu",
+    "amdahl",
+    "false-sharing",
+    "connection-pool"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "languages",
+    "data"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "cpu-quota",
+   "family": "resources",
+   "name": "La limite CPU des conteneurs",
+   "line": "Figé plusieurs fois par seconde, alors que la moyenne reste sous la limite.",
+   "what": [
+    "Une limite de 1 CPU ne veut pas dire « un processeur ». Elle veut dire 100 ms de calcul par période de 100 ms, tous threads confondus. Huit threads lancés ensemble l’épuisent en 12 ms, puis sont tous arrêtés jusqu’à la période suivante.",
+    "La consommation moyenne ne le montre pas. Les compteurs du noyau, si."
+   ],
+   "focus": "Un p99 élevé dans un conteneur qui « n’utilise que 80 % de sa limite ».",
+   "code": {
+    "caption": "8 threads × 20 ms toutes les 200 ms : 0,8 CPU en moyenne, limite à 1",
+    "text": "sans limite       p50 20 ms   p99 20 ms\navec la limite    p50 84 ms   p99 93 ms\n\n$ cat /sys/fs/cgroup/<groupe>/cpu.stat\nnr_periods 80\nnr_throttled 40"
+   },
+   "inside": [
+    "Surveiller `nr_throttled` rapporté à `nr_periods`.",
+    "Accorder le nombre de threads à la limite : beaucoup de runtimes comptent les processeurs de la machine.",
+    "Relever la limite, ou ne garder qu’une réservation si la plateforme le permet."
+   ],
+   "numbers": [],
+   "links": [
+    "cpu-saturation",
+    "percentiles",
+    "pressure"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "distributed"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "load-average",
+   "family": "tools",
+   "name": "La charge moyenne",
+   "line": "Trois nombres pour savoir si ça empire.",
+   "what": [
+    "La charge sur environ 1, 5 et 15 minutes. La première au-dessus de la troisième : ça monte. C’est son meilleur usage.",
+    "Sous Linux, elle compte les threads qui calculent ou voudraient calculer, et aussi ceux en sommeil ininterruptible, le plus souvent en attente d’un disque. C’est ainsi depuis 1993. Une charge de 30 peut donc vouloir dire trente processeurs occupés, ou trente threads coincés sur un disque réseau."
+   ],
+   "focus": "Un premier coup d’œil. Pour savoir ce qui attend, préférer la pression.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "pressure",
+    "sixty-seconds",
+    "cpu-saturation"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « Linux Load Averages: Solving the Mystery », 2017"
+   ]
+  },
+  {
+   "id": "pressure",
+   "family": "tools",
+   "name": "La pression",
+   "line": "La part du temps perdue à attendre le processeur, la mémoire ou les disques.",
+   "what": [
+    "PSI se présente comme trois fichiers dans `/proc/pressure`, un par ressource. « some » est la part du temps où au moins une tâche était retenue ; « full », où toutes l’étaient. Contrairement à un taux d’occupation, le chiffre mesure directement le tort causé.",
+    "Les mêmes chiffres existent pour chaque groupe de contrôle, donc pour chaque conteneur."
+   ],
+   "focus": "Une bonne alerte : elle se tait quand une machine est pleine et que personne n’en souffre.",
+   "code": {
+    "caption": "Moyennes sur 10 s, 60 s et 300 s, en %",
+    "text": "$ cat /proc/pressure/io\nsome avg10=0.00 avg60=0.00 avg300=0.00 total=32033926\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5172352"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "load-average",
+    "memory-pressure",
+    "use-method",
+    "cpu-quota"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "perf",
+   "family": "tools",
+   "name": "perf",
+   "line": "Le profileur livré avec le noyau Linux.",
+   "what": [
+    "Il lit les compteurs du processeur (cycles, instructions, défauts de cache) et prend des relevés des piles d’appels, dans les programmes comme dans le noyau. `perf stat` compte, `perf record` prend des relevés, `perf report` les classe."
+   ],
+   "focus": "Le code natif, et ce qui se passe dans le noyau pour le compte d’un programme.",
+   "avoid": "Sans droits, il ne voit que vos propres programmes, ou rien : le réglage est `kernel.perf_event_paranoid`.",
+   "code": {
+    "caption": "Les quatre plus utiles",
+    "text": "perf stat -a -- sleep 10                 # instructions par cycle\nperf record -F 99 -a -g -- sleep 30      # piles, toute la machine\nperf report --no-children                # classées par fonction\nperf top                                 # en direct"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "cpu-profiling",
+    "flame-graphs",
+    "ebpf",
+    "cpu-stalls"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "flame-graphs",
+   "family": "tools",
+   "name": "Les flame graphs",
+   "line": "Des milliers de piles d’appels en une image.",
+   "what": [
+    "Chaque boîte est une fonction ; celle du dessous l’a appelée. La largeur est la part des relevés où elle apparaît, donc du temps. Lire les plateaux du haut : c’est là que le processeur se trouvait vraiment.",
+    "De gauche à droite, l’ordre est alphabétique, pour fusionner les piles identiques. Ce n’est pas le temps qui passe. Les couleurs ne veulent en général rien dire.",
+    "Brendan Gregg les a inventés en 2011, en cherchant pourquoi une base MySQL consommait trop de processeur."
+   ],
+   "focus": "Trouver en quelques secondes ce qui est large, et comparer deux versions.",
+   "code": {
+    "caption": "Avec les scripts FlameGraph",
+    "text": "perf record -F 99 -a -g -- sleep 30\nperf script | ./stackcollapse-perf.pl | ./flamegraph.pl > cpu.svg"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "cpu-profiling",
+    "on-off-cpu",
+    "perf"
+   ],
+   "xref": [],
+   "layers": [
+    "os",
+    "languages"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « The Flame Graph », ACM Queue, 2016"
+   ]
+  },
+  {
+   "id": "ebpf",
+   "family": "tools",
+   "name": "eBPF, bcc et bpftrace",
+   "line": "De petits programmes exécutés dans le noyau, pour lui poser des questions précises.",
+   "what": [
+    "Le noyau vérifie chaque programme avant de l’accepter, puis l’exécute à l’événement choisi : une requête disque, un thread qui se réveille, une connexion. Le comptage se fait sur place, et seul le résumé en sort. C’est ce qui le rend utilisable en production.",
+    "bcc fournit des outils tout faits. bpftrace permet d’écrire sa propre question en une ligne."
+   ],
+   "focus": "Quand les compteurs habituels disent « ça attend » sans dire qui, ni quoi.",
+   "avoid": "Demande en général les droits d’administrateur. Et un événement qui se produit des millions de fois par seconde finit par coûter, même si chaque fois coûte peu.",
+   "code": {
+    "caption": "Quelques outils bcc, et une ligne de bpftrace",
+    "text": "execsnoop      # chaque programme lancé\nopensnoop      # chaque fichier ouvert\nbiolatency     # durée des requêtes disque\ntcpretrans     # paquets renvoyés\ncachestat      # réussite du cache de fichiers\n\nbpftrace -e 'tracepoint:raw_syscalls:sys_enter { @[comm] = count(); }'"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "perf",
+    "omniscient",
+    "on-off-cpu",
+    "disk-io"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, *BPF Performance Tools*"
+   ]
+  },
+  {
+   "id": "omniscient",
+   "family": "tools",
+   "name": "Omniscient",
+   "line": "Notre outil d’observation : chaque chiffre arrive avec sa source et ce qui s’est perdu.",
+   "what": [
+    "Il lit le noyau directement, par ses compteurs, eBPF et ses fichiers, et réunit en une commande ce qui en demande d’habitude plusieurs. `omn latency` découpe le temps d’un thread entre calcul, attente de son tour et sommeil, et dit ce qui domine.",
+    "Ce que les parts n’expliquent pas est affiché comme un reste. Et quand aucune source ne peut répondre, il refuse et donne la raison. En développement."
+   ],
+   "focus": "« Pourquoi est-ce lent ? », quand on ne sait pas encore quel outil sortir.",
+   "code": {
+    "caption": "Trois questions",
+    "text": "omn latency --objective latency -- ./build.sh    # où est passé le temps ?\nomn saturate --objective throughput -- ./build.sh # qu’est-ce qui fait la queue ?\nomn diff avant.folded apres.folded               # quelle fonction a changé ?"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "on-off-cpu",
+    "use-method",
+    "ebpf",
+    "flame-graphs"
+   ],
+   "xref": [],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "tracing",
+   "family": "tools",
+   "name": "Suivre une requête",
+   "line": "Un chronomètre à chaque service, reliés par un même numéro.",
+   "what": [
+    "Quand une page appelle dix services, les courbes de chacun disent peu de chose d’une page donnée. Une trace donne à chaque requête un identifiant transmis de service en service ; chacun note son début et sa fin. Le résultat se lit comme une frise.",
+    "Deux motifs sautent aux yeux : un escalier, des appels faits l’un après l’autre qui auraient pu partir ensemble ; et une longue barre sans rien dessous, du temps passé dans le service lui-même."
+   ],
+   "focus": "Trouver quel service retient une requête, avant de profiler celui-là.",
+   "avoid": "Garder une trace sur mille au hasard perd les lentes, qui sont les plus rares. Décider à la fin de la requête, quand on connaît sa durée.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "red-golden",
+    "n-plus-one",
+    "tail-at-scale"
+   ],
+   "xref": [
+    "system-architecture:observability"
+   ],
+   "layers": [
+    "distributed",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "heatmap",
+   "family": "tools",
+   "name": "Les cartes de chaleur",
+   "line": "Toute la répartition au fil du temps, pas une seule ligne.",
+   "what": [
+    "Le temps de gauche à droite, la durée de bas en haut, et une couleur qui dit combien de requêtes sont tombées là. Deux bandes horizontales veulent dire deux populations : trouvé dans le cache, ou cherché sur le disque. Une courbe aurait tracé une ligne entre les deux, là où il n’y a personne."
+   ],
+   "focus": "Montre ce qu’un p99 cache : deux modes, une pause qui revient chaque minute, une poignée de valeurs extrêmes.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "percentiles",
+    "disk-io",
+    "gc-pauses"
+   ],
+   "xref": [],
+   "layers": [
+    "applications",
+    "os"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "mantras",
+   "family": "improve",
+   "name": "L’ordre dans lequel essayer",
+   "line": "Ne pas faire le travail bat toujours le faire plus vite.",
+   "what": [
+    "Les premiers points de la liste rapportent le plus et coûtent le moins. Le nouveau matériel arrive en dernier : il multiplie la vitesse par deux quand supprimer une requête inutile la multiplie par cent.",
+    "La liste vient de Craig Hanson et Pat Crain, et c’est Brendan Gregg qui l’a fait connaître."
+   ],
+   "focus": "Ranger les idées une fois la cause connue.",
+   "inside": [
+    "Ne pas le faire.",
+    "Le faire, mais pas deux fois.",
+    "Le faire moins.",
+    "Le faire plus tard.",
+    "Le faire quand personne ne regarde.",
+    "Le faire en même temps qu’autre chose.",
+    "Le faire à moindre coût."
+   ],
+   "numbers": [],
+   "links": [
+    "caching",
+    "batching",
+    "query-plan",
+    "amdahl"
+   ],
+   "xref": [],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "query-plan",
+   "family": "improve",
+   "name": "Plans de requête et index",
+   "line": "Demander à la base comment elle s’y prend pour trouver les lignes.",
+   "what": [
+    "La même requête peut lire vingt lignes ou deux cent mille, et le SQL ne le montre pas. Le plan, si. Chercher la lecture complète d’une grande table, un tri en mémoire et, dans PostgreSQL, un grand écart entre les lignes prévues et les lignes lues : la base a choisi sur de mauvaises estimations.",
+    "L’ordre des colonnes d’un index compte : d’abord celles qu’on compare à l’égalité, puis celle qui sert à trier."
+   ],
+   "focus": "Dans une application web, le premier endroit où regarder quand on sait que le temps part côté base.",
+   "avoid": "Chaque index ralentit les écritures et prend de la place. Sur une petite table, ou quand on renvoie la plupart des lignes, tout lire est plus rapide.",
+   "code": {
+    "caption": "PostgreSQL : exécute vraiment la requête",
+    "text": "EXPLAIN (ANALYZE, BUFFERS)\nSELECT id, created_at, total FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 20;"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "n-plus-one",
+    "complexity",
+    "caching"
+   ],
+   "xref": [
+    "system-architecture:indexes"
+   ],
+   "layers": [
+    "data"
+   ],
+   "examples": [],
+   "further": [
+    "Markus Winand, use-the-index-luke.com"
+   ]
+  },
+  {
+   "id": "n-plus-one",
+   "family": "improve",
+   "name": "La requête N+1",
+   "line": "Une requête pour la liste, puis une par élément.",
+   "what": [
+    "Chaque requête est rapide, donc rien ne ressort dans la liste des requêtes lentes. Mais une page de 100 commandes fait 101 allers-retours ; à 0,5 ms chacun, 50 ms partent sur la route. Les ORM le rendent facile à écrire sans s’en rendre compte : il suffit de lire un objet lié dans une boucle."
+   ],
+   "focus": "Compter les requêtes faites par une page, pas seulement leur durée.",
+   "code": {
+    "caption": "Avant, après",
+    "text": "// 1 + N allers-retours\nfor (const order of orders) order.items = await itemsOf(order.id)\n\n// 2 allers-retours\nconst items = await sql`SELECT * FROM items\n  WHERE order_id = ANY(${orders.map((o) => o.id)})`"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "query-plan",
+    "network",
+    "batching",
+    "tracing"
+   ],
+   "xref": [],
+   "layers": [
+    "data",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "caching",
+   "family": "improve",
+   "name": "Les caches",
+   "line": "Garder une réponse pour ne pas la recalculer.",
+   "what": [
+    "Ce qui compte, ce sont les échecs. Passer de 90 à 99 % de réponses trouvées paraît modeste : cela divise par dix le travail qui reste à la base.",
+    "Un cache cache aussi la lenteur qu’il recouvre. Le jour où il est vidé, toutes les requêtes arrivent d’un coup sur quelque chose que personne n’a surveillé depuis un an."
+   ],
+   "focus": "Des réponses souvent demandées, qui changent peu, et qu’on accepte légèrement périmées.",
+   "avoid": "Ne pas en poser un sur une requête à laquelle il manque un index : corriger d’abord la requête. Et décider dès le départ quand une entrée cesse d’être valable.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "mantras",
+    "query-plan",
+    "disk-io"
+   ],
+   "xref": [
+    "system-architecture:cache",
+    "system-architecture:cache-invalidation"
+   ],
+   "layers": [
+    "applications",
+    "distributed",
+    "data"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "batching",
+   "family": "improve",
+   "name": "Les lots",
+   "line": "Payer le coût fixe une fois pour plusieurs.",
+   "what": [
+    "Aller voir le noyau, le réseau ou le disque a un coût qui dépend à peine de la quantité transportée. Une écriture durable prend environ une demi-milliseconde sur la machine utilisée ici : une par une, pas plus de 2 000 lignes par seconde ; par lots de 100, ce coût est partagé en cent."
+   ],
+   "focus": "Imports, journaux, métriques, files de messages.",
+   "avoid": "Le premier du lot attend le dernier. Fixer une taille maximale et une attente maximale.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "latency-throughput",
+    "n-plus-one",
+    "disk-io",
+    "mantras"
+   ],
+   "xref": [],
+   "layers": [
+    "applications",
+    "data",
+    "networks"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "connection-pool",
+   "family": "improve",
+   "name": "La taille des pools",
+   "line": "Plus de connexions ne rendent pas une base plus rapide.",
+   "what": [
+    "Une base fait son travail avec quelques processeurs et quelques disques. Au-delà de ce qu’ils savent faire en même temps, chaque connexion de plus partage le même temps en tranches plus fines, et ajoute des verrous. Une courte file devant le pool sert mieux tout le monde qu’une foule à l’intérieur.",
+    "La loi de Little donne un point de départ ; le test de charge tranche."
+   ],
+   "focus": "Régler les pools de threads, les connexions à une base, les tâches de fond.",
+   "inside": [
+    "Mesurer l’attente pour obtenir une connexion, à part de la requête.",
+    "Limiter cette attente, et refuser au-delà.",
+    "Compter le total : 20 serveurs × 20 connexions font 400 pour la base."
+   ],
+   "numbers": [],
+   "links": [
+    "littles-law",
+    "locks",
+    "queueing"
+   ],
+   "xref": [
+    "system-architecture:bulkhead",
+    "system-architecture:timeouts"
+   ],
+   "layers": [
+    "data",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "event-loop",
+   "family": "improve",
+   "name": "La boucle d’événements",
+   "line": "Un seul thread pour tout le monde : celui qui calcule fait attendre les autres.",
+   "what": [
+    "Node.js tient des milliers de connexions sur un thread parce qu’elles passent leur temps à attendre autre chose. Une requête qui calcule pendant 9 ms suspend toutes les autres pendant 9 ms, y compris celles qui n’avaient que « ok » à répondre.",
+    "Les suspects habituels : un appel synchrone, un gros JSON, une expression régulière qui s’égare, une boucle sur toute une liste."
+   ],
+   "focus": "Explique des réponses lentes sur des routes qui ne font rien.",
+   "code": {
+    "caption": "Mesurer le retard de la boucle, dans Node.js",
+    "text": "import { monitorEventLoopDelay } from 'node:perf_hooks'\n\nconst delay = monitorEventLoopDelay({ resolution: 10 })\ndelay.enable()\nsetInterval(() => {\n  console.log('p99', delay.percentile(99) / 1e6, 'ms')\n  delay.reset()\n}, 10_000)"
+   },
+   "inside": [
+    "Supprimer le travail, ou le faire une fois.",
+    "Le déplacer dans un worker.",
+    "Le couper en morceaux qui rendent la main.",
+    "Lancer un processus par processeur."
+   ],
+   "numbers": [],
+   "links": [
+    "cpu-saturation",
+    "cpu-profiling",
+    "queueing",
+    "gc-pauses"
+   ],
+   "xref": [],
+   "layers": [
+    "languages",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "gc-pauses",
+   "family": "improve",
+   "name": "Les pauses du ramasse-miettes",
+   "line": "Le programme s’arrête pendant qu’on range sa mémoire.",
+   "what": [
+    "En Java, Go, JavaScript ou C#, personne ne libère la mémoire à la main. Le runtime s’en charge, et une partie de ce travail arrête le programme. La plupart des pauses sont courtes, mais elles tombent sur des requêtes qui n’y étaient pour rien : le p99 les voit, la médiane non.",
+    "Moins d’objets créés, c’est moins de pauses. Donner plus de mémoire les espace."
+   ],
+   "focus": "Des lenteurs à intervalles réguliers, qui ne correspondent à rien dans les requêtes.",
+   "code": {
+    "caption": "Rendre les pauses visibles",
+    "text": "node --trace-gc server.mjs\njava -Xlog:gc -jar app.jar\nGODEBUG=gctrace=1 ./server"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "heatmap",
+    "memory-pressure",
+    "event-loop"
+   ],
+   "xref": [],
+   "layers": [
+    "languages",
+    "memory"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "web-vitals",
+   "family": "improve",
+   "name": "Dans le navigateur",
+   "line": "Ce que ressent le visiteur, une fois que le serveur a répondu.",
+   "what": [
+    "Trois mesures définies par Google : LCP, le temps avant que l’élément principal apparaisse ; INP, le délai entre un geste et sa suite à l’écran ; CLS, le contenu qui saute. Elles se jugent au 75e percentile des visites réelles, mobile et ordinateur séparés.",
+    "L’ordinateur d’un développeur ne prouve rien ici : le même JavaScript prend plusieurs fois plus de temps sur un téléphone ordinaire."
+   ],
+   "focus": "Un site lent pour ses visiteurs alors que le serveur répond vite.",
+   "inside": [
+    "LCP : une image à la bonne taille, annoncée tôt, et rien de bloquant avant elle.",
+    "INP : moins de JavaScript, coupé en tâches courtes.",
+    "CLS : réserver la place des images et des publicités."
+   ],
+   "numbers": [
+    {
+     "k": "LCP",
+     "v": "2,5 s ou moins"
+    },
+    {
+     "k": "INP",
+     "v": "200 ms ou moins"
+    },
+    {
+     "k": "CLS",
+     "v": "0,1 ou moins"
+    }
+   ],
+   "links": [
+    "network",
+    "percentiles",
+    "targets"
+   ],
+   "xref": [],
+   "layers": [
+    "applications",
+    "networks"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "targets",
+   "family": "prove",
+   "name": "Se fixer un objectif",
+   "line": "Sans chiffre à atteindre, aucune raison de s’arrêter.",
+   "what": [
+    "« 99 % des pages de commandes en moins de 200 ms, sur 30 jours » se vérifie, et dit quand le travail est fini. L’objectif vient des gens qui attendent, pas de ce que le système fait aujourd’hui.",
+    "Le répartir entre les étapes : si la base prend déjà 150 ms sur les 200, tout le monde sait où regarder avant d’écrire du code."
+   ],
+   "focus": "Décider si une lenteur mérite qu’on s’en occupe, et n’alerter que dans ce cas.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "percentiles",
+    "red-golden",
+    "regression"
+   ],
+   "xref": [
+    "system-architecture:sla-slo"
+   ],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "open-closed",
+   "family": "prove",
+   "name": "Le client qui attend",
+   "line": "Beaucoup de tests de charge arrêtent de demander dès que le serveur ralentit.",
+   "what": [
+    "Un client de test qui attend chaque réponse avant d’envoyer la suivante s’adapte au serveur : quand celui-ci cale, plus aucune requête ne part, et celles qui auraient souffert ne sont pas comptées. Les vrais visiteurs ne se connaissent pas et continuent d’arriver.",
+    "Envoyer plutôt à cadence fixe, et compter le temps à partir du moment où la requête aurait dû partir. Gil Tene a nommé cette erreur « coordinated omission »."
+   ],
+   "focus": "Douter d’un test de charge trop beau.",
+   "code": {
+    "caption": "La boutique avant la correction, 100 requêtes/s les deux fois",
+    "text": "                         p50        p99\nattend la réponse     8,9 ms     9,4 ms\nn’attend pas         25,3 ms   141,2 ms\n\nwrk2 -t4 -c100 -d60s -R100 --latency http://localhost:8099/orders"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "percentiles",
+    "queueing",
+    "benchmark-checklist"
+   ],
+   "xref": [
+    "testing:load-testing"
+   ],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "microbenchmarks",
+   "family": "prove",
+   "name": "Les microbenchmarks",
+   "line": "Chronométrer une fonction, et souvent mesurer autre chose.",
+   "what": [
+    "Le compilateur supprime un calcul dont personne n’utilise le résultat. C’est arrivé en préparant cette page : une boucle de lecture en mémoire chronométrée à 0,00 ns. Il faut se servir du résultat pour que la boucle existe.",
+    "Autres pièges : les premiers tours, avant que le runtime ait compilé le code ; des données si petites qu’elles tiennent dans le cache ; toujours la même entrée, que le processeur apprend par cœur."
+   ],
+   "focus": "Comparer deux façons d’écrire une fonction que le profil a déjà désignée.",
+   "avoid": "Trois fois plus rapide isolément peut faire 1 % dans l’application. Vérifier là aussi.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "noise",
+    "benchmark-checklist",
+    "amdahl"
+   ],
+   "xref": [
+    "testing:performance"
+   ],
+   "layers": [
+    "languages",
+    "architecture"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "noise",
+   "family": "prove",
+   "name": "Le bruit",
+   "line": "Le même programme, deux fois, ne donne jamais le même temps.",
+   "what": [
+    "Le processeur change de vitesse en chauffant, un autre programme se réveille, la mémoire se range autrement. Un gain de 2 % sur un seul essai ne veut rien dire.",
+    "Répéter, alterner les deux versions plutôt que les lancer l’une après l’autre, et comparer les écarts autant que les médianes. Si les deux se recouvrent, il n’y a rien à conclure."
+   ],
+   "focus": "Connaître la plus petite différence qu’un test peut montrer.",
+   "code": {
+    "caption": "Comparer deux programmes, sur un processeur réservé",
+    "text": "hyperfine --warmup 3 'taskset -c 2 ./old' 'taskset -c 2 ./new'\n\ncpupower frequency-set -g performance   # steady frequency"
+   },
+   "inside": [
+    "Fermer le reste, brancher le portable.",
+    "Fixer la fréquence et couper le turbo si quelques pour cent comptent.",
+    "Mesurer deux fois la même version : la différence trouvée est le bruit."
+   ],
+   "numbers": [],
+   "links": [
+    "microbenchmarks",
+    "regression"
+   ],
+   "xref": [
+    "hardware:cooling"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "benchmark-checklist",
+   "family": "prove",
+   "name": "Six questions à un benchmark",
+   "line": "Avant de croire un chiffre, y compris le sien.",
+   "what": [
+    "Un outil donne toujours un nombre. Il ne dit pas s’il a mesuré le disque ou le cache, le serveur ou le client. Regarder la machine pendant que le test tourne : ce qui la limite doit être ce qu’on voulait tester."
+   ],
+   "focus": "Lire une comparaison publiée par quelqu’un d’autre, ou vérifier la sienne avant de la montrer.",
+   "inside": [
+    "Pourquoi pas le double ? Qu’est-ce qui limite ?",
+    "A-t-on dépassé les limites du réseau, du disque, du client ?",
+    "Y a-t-il eu des erreurs ?",
+    "Retrouve-t-on le même résultat ?",
+    "Est-ce que ça ressemble à un usage réel ?",
+    "Est-ce que ça a vraiment eu lieu ?"
+   ],
+   "numbers": [],
+   "links": [
+    "open-closed",
+    "microbenchmarks",
+    "noise",
+    "use-method"
+   ],
+   "xref": [],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": [
+    "Brendan Gregg, « Evaluating the Evaluation: A Benchmarking Checklist », 2018"
+   ]
+  },
+  {
+   "id": "regression",
+   "family": "prove",
+   "name": "Attraper ce qui ralentit",
+   "line": "La lenteur s’installe 1 % à la fois.",
+   "what": [
+    "Un ralentissement brutal se remarque. Dix petits, en dix semaines, deviennent la normale. Garder la mesure de chaque version et regarder la tendance sur des mois.",
+    "Sur des machines de test partagées, les durées varient trop pour un seuil serré. Compter plutôt ce qui ne varie pas : le nombre de requêtes par page, d’instructions, d’octets envoyés."
+   ],
+   "focus": "Savoir quel changement a ralenti, le jour où il arrive.",
+   "code": {
+    "caption": "Un test qui ne dépend pas de la machine",
+    "text": "test('la page des commandes fait au plus 3 requêtes', async () => {\n  const before = db.queryCount\n  await get('/orders?customer=7')\n  assert.ok(db.queryCount - before <= 3)\n})"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "noise",
+    "targets",
+    "n-plus-one"
+   ],
+   "xref": [
+    "testing:ci-testing",
+    "testing:flaky-tests"
+   ],
+   "layers": [
+    "applications",
+    "languages"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "capacity",
+   "family": "prove",
+   "name": "Prévoir la capacité",
+   "line": "Savoir combien il reste avant que la file se forme.",
+   "what": [
+    "Monter la charge par paliers et noter, à chacun, le débit, le p99 et l’occupation de la ressource la plus rare. La limite utile est là où le p99 sort de l’objectif, bien avant que la machine soit pleine.",
+    "Puis garder une marge : pour la pointe de l’année, et pour le jour où un serveur sur trois manque et où les deux autres reprennent sa part."
+   ],
+   "focus": "Décider quand ajouter des machines, avant que les clients le demandent.",
+   "code": {
+    "caption": "Trois serveurs, dont un peut tomber",
+    "text": "3 serveurs à 60 %  →  2 serveurs à 90 %   trop tard\n3 serveurs à 45 %  →  2 serveurs à 68 %   ça tient"
+   },
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "queueing",
+    "littles-law",
+    "amdahl",
+    "open-closed"
+   ],
+   "xref": [
+    "system-architecture:back-of-envelope",
+    "testing:stress-soak"
+   ],
+   "layers": [
+    "distributed",
+    "applications"
+   ],
+   "examples": [],
+   "further": []
+  },
+  {
+   "id": "tail-at-scale",
+   "family": "prove",
+   "name": "Le plus lent décide",
+   "line": "Une page qui interroge vingt services attend le dernier.",
+   "what": [
+    "Plus on fait d’appels en parallèle, plus la réponse ordinaire de l’ensemble ressemble à la pire réponse de chacun. Avec vingt services qui dépassent chacun la seconde une fois sur cent, 18 % des pages dépassent la seconde.",
+    "Rendre chaque serveur parfait est impossible. Mieux vaut vivre avec : reposer la question à un deuxième serveur quand le premier tarde, répondre sans le bloc manquant, étaler les gros travaux."
+   ],
+   "focus": "Décider ce que fait une page quand un de ses services est en retard.",
+   "avoid": "Demander deux fois double la charge si on le fait trop tôt. Attendre le p95 avant la deuxième demande : on n’en envoie qu’environ 5 % de plus.",
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "percentiles",
+    "tracing",
+    "network"
+   ],
+   "xref": [
+    "system-architecture:timeouts",
+    "system-architecture:retries-backoff"
+   ],
+   "layers": [
+    "distributed"
+   ],
+   "examples": [],
+   "further": [
+    "Dean et Barroso, « The Tail at Scale », Communications of the ACM, 2013"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "Dans une boutique, la page des dernières commandes d’un client traîne aux heures de pointe, et pourtant le serveur a l’air de dormir. La boutique est un petit programme écrit pour cette page, avec un défaut laissé exprès ; les mesures sont vraies, prises sur une machine de bureau à 24 threads sous Linux.",
+  "phases": [
+   {
+    "id": "problem",
+    "name": "La plainte"
+   },
+   {
+    "id": "look",
+    "name": "Où regarder"
+   },
+   {
+    "id": "cause",
+    "name": "La cause"
+   },
+   {
+    "id": "fix",
+    "name": "La correction"
+   },
+   {
+    "id": "proof",
+    "name": "La preuve"
+   }
+  ],
+  "steps": [
+   {
+    "id": "statement",
+    "phase": "problem",
+    "title": "Transformer « c’est lent » en question",
+    "tag": "avant tout outil",
+    "body": "Quelle page, pour qui, depuis quand, par rapport à quoi ? Ici : la page des commandes, pour tout le monde, seulement aux heures de pointe, vers 90 requêtes par seconde. Tôt le matin, la même page va bien. C’est déjà un indice : le travail n’a pas changé, seul le nombre de demandes a changé.",
+    "cards": [
+     "problem-statement",
+     "anti-methods"
+    ],
+    "layers": []
+   },
+   {
+    "id": "measure",
+    "phase": "problem",
+    "title": "Reproduire, et regarder plus loin que la moyenne",
+    "tag": "p99 : 120 ms",
+    "body": "Un client envoie des requêtes à des instants aléatoires, comme des visiteurs indépendants, sans attendre la réponse précédente. La médiane passe de 10 à 20 ms, personne ne s’en plaindrait. Le centième le plus lent passe de 19 à 123 ms : ce sont eux qui se plaignent.",
+    "code": {
+     "caption": "Latence en millisecondes, quand la charge monte",
+     "text": "requêtes/s    p50     p90     p99\n        10   10,4    11,5    18,7\n        50   10,9    23,2    43,5\n        90   20,3    66,0   123,3\n       100   26,7    94,5   204,4"
+    },
+    "cards": [
+     "percentiles",
+     "open-closed"
+    ],
+    "layers": []
+   },
+   {
+    "id": "sixty",
+    "phase": "look",
+    "title": "Le tour de la machine en une minute",
+    "tag": "96 % libre",
+    "body": "Processeur libre à 96 %, pas de swap, aucun processus en attente d’un disque. Le réseau et la mémoire ne montrent rien non plus. S’arrêter là mènerait à « le serveur va bien », puis à accuser le réseau. Mais une moyenne sur 24 threads peut en cacher un qui est plein.",
+    "code": {
+     "caption": "`vmstat 1`, colonnes raccourcies",
+     "text": " r  b   si   so    bi    bo   us sy id wa\n 2  0    0    0     0     0    3  1 97  0\n 2  0    0    0     0     0    3  1 96  0\n 3  0    0    0     0     0    3  1 97  0"
+    },
+    "cards": [
+     "sixty-seconds",
+     "use-method",
+     "load-average"
+    ],
+    "layers": []
+   },
+   {
+    "id": "thread",
+    "phase": "look",
+    "title": "Regarder thread par thread",
+    "tag": "1 thread à 79 %",
+    "body": "Un seul thread fait presque tout, et il est occupé 79 % du temps. Les 23 autres ne peuvent pas l’aider : ce programme répond à ses requêtes sur un seul thread. Occupé quatre fois sur cinq, il fait donc attendre la plupart de ceux qui arrivent.",
+    "code": {
+     "caption": "`pidstat -t -p <pid> 1 4`, moyennes",
+     "text": " %usr %system    %CPU   Command\n62.25   16.00   78.25   node-MainThread\n 0.00    0.00    0.00   node-V8Worker\n 0.00    0.00    0.00   node-V8Worker"
+    },
+    "cards": [
+     "cpu-saturation",
+     "event-loop",
+     "queueing"
+    ],
+    "layers": []
+   },
+   {
+    "id": "oncpu",
+    "phase": "cause",
+    "title": "Il travaille, ou il attend ?",
+    "tag": "87 % sur le processeur",
+    "body": "Un thread lent calcule, ou attend quelque chose, et les deux ne se soignent pas pareil. Omniscient découpe son temps : 87 % sur le processeur pendant ces cinq secondes, presque rien à attendre son tour, le reste à dormir entre deux requêtes. Inutile donc de chercher un verrou ou un disque : quelque chose calcule trop.",
+    "code": {
+     "caption": "`omn latency --objective latency --pid <pid> -d 5s`, extrait",
+     "text": "STATE               SOURCE           AMOUNT   SHARE\non-cpu              cpu.profile      4.358s  87.2 %\nrunnable            sched.runqlat  477.76us   0.0 %\nblocked: sleeping   sched.offcpu   687.84ms  13.8 %\nwhole               window           5.000s 100.0 %"
+    },
+    "cards": [
+     "on-off-cpu",
+     "omniscient"
+    ],
+    "layers": []
+   },
+   {
+    "id": "profile",
+    "phase": "cause",
+    "title": "Quelle ligne ?",
+    "tag": "75 % dans une fonction",
+    "body": "Le profileur note environ mille fois par seconde quelle fonction tourne. Les trois quarts du temps tombent dans la fonction qui répond aux requêtes, la seule à interroger la base. Le reste est du temps libre. Rien d’autre ne mérite un regard : accélérer ce qui prend 0,2 % ne changerait rien.",
+    "code": {
+     "caption": "`node --cpu-prof shop.mjs`, temps par fonction",
+     "text": "75,3 %  shop.mjs:8        la réponse aux requêtes\n23,5 %  (idle)\n 0,2 %  writeUtf8String\n 0,1 %  (garbage collector)"
+    },
+    "cards": [
+     "cpu-profiling",
+     "flame-graphs",
+     "amdahl"
+    ],
+    "layers": []
+   },
+   {
+    "id": "plan",
+    "phase": "cause",
+    "title": "Demander à la base comment elle s’y prend",
+    "tag": "200 000 lignes lues pour 20",
+    "body": "SCAN : pour trouver les vingt dernières commandes d’un client, SQLite lit la table entière, puis trie. Environ 9 ms à chaque fois. Avec les cent commandes du premier jour, cela ne se voyait pas, et cela grandit à chaque commande passée.",
+    "code": {
+     "caption": "Le plan, avant",
+     "text": "EXPLAIN QUERY PLAN\nSELECT id, created_at, total FROM orders\nWHERE customer_id = 7\nORDER BY created_at DESC LIMIT 20;\n\nSCAN orders\nUSE TEMP B-TREE FOR ORDER BY"
+    },
+    "cards": [
+     "query-plan",
+     "complexity"
+    ],
+    "layers": []
+   },
+   {
+    "id": "index",
+    "phase": "fix",
+    "title": "Faire moins de travail",
+    "tag": "une ligne de SQL",
+    "body": "L’index garde les commandes de chaque client côte à côte, déjà rangées par date. La base y va directement et s’arrête après vingt. Le prix : un fichier 27 % plus gros, et une structure de plus à tenir à jour à chaque commande. Un deuxième serveur aurait coûté plus cher et laissé les neuf millisecondes en place.",
+    "code": {
+     "caption": "La correction, et le plan après",
+     "text": "CREATE INDEX orders_by_customer\nON orders (customer_id, created_at);\n\nSEARCH orders USING INDEX orders_by_customer (customer_id=?)"
+    },
+    "cards": [
+     "mantras",
+     "query-plan"
+    ],
+    "layers": []
+   },
+   {
+    "id": "again",
+    "phase": "proof",
+    "title": "Remesurer, de la même façon",
+    "tag": "p99 : 2,4 ms",
+    "body": "Même client, même cadence, même machine. À 90 requêtes par seconde, le centième le plus lent passe d’environ 120 à 2,4 ms, et le thread de 79 % à 2 %. Le p99 gagne bien plus qu’une requête isolée, parce que la file d’attente a disparu avec le travail qui la nourrissait.",
+    "code": {
+     "caption": "Avant et après, en millisecondes",
+     "text": "requêtes/s            p50     p99\n  90   avant         20,3   123,3\n  90   après          0,9     2,4\n3000   après          0,9     1,7"
+    },
+    "cards": [
+     "benchmark-checklist",
+     "queueing"
+    ],
+    "layers": []
+   },
+   {
+    "id": "keep",
+    "phase": "proof",
+    "title": "Éviter que ça revienne",
+    "tag": "et s’arrêter là",
+    "body": "Il reste trois choses à poser : une courbe du p99 plutôt que de la moyenne, une alerte quand il sort de l’objectif, et un test avec une table de taille réaliste. Puis s’arrêter. À 3 000 requêtes par seconde, la page répond en moins de 2 ms : aller plus loin ne servirait à personne.",
+    "cards": [
+     "targets",
+     "regression",
+     "capacity"
+    ],
+    "layers": []
+   }
+  ],
+  "takeaways": [
+   "Demander ce qui est lent, pour qui et depuis quand, avant d’ouvrir un outil.",
+   "Lire les percentiles. La moyenne cachait le problème, et le chiffre global du processeur aussi.",
+   "Savoir d’abord si le programme calcule ou attend : la recherche est réduite de moitié.",
+   "Le temps gagné vient du travail supprimé. L’attente baisse ensuite toute seule.",
+   "Mesurer avant et après de la même façon, sinon on ne sait pas ce qu’on a changé."
+  ]
+ }
+}

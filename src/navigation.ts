@@ -50,7 +50,7 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   // show them all at once. The components fill two columns beside the others.
   const librarySections: [string, string, [string, string, string][]][] = [
     ['Overview', 'Vue d’ensemble', [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-making-of', 'How it is made', 'Comment c’est fait']]],
-    ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests']]],
+    ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests'], ['library-performance', 'Performance', 'Performance']]],
     ['Trades', 'Métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-product-owner', 'Product Owner', 'Product Owner'], ['library-ai', 'AI', 'IA']]],
   ]
   const section = (title: string, items: string, cls = '') => `<div class="nav-section${cls}"><p class="nav-h">${title}</p><div class="nav-list">${items}</div></div>`

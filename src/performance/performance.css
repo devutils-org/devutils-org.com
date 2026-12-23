@@ -1,0 +1,35 @@
+/* the performance page: the measured bend, and its two tables (.po-table, product.css) */
+.perf-bend { margin: 0; padding: 22px 22px 18px; border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-fill); }
+.perf-bend svg { display: block; width: 100%; max-width: 860px; height: auto; margin-inline: auto; overflow: visible; }
+.perf-bend text { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.perf-bend path { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.perf-bend path.grid { stroke: var(--line); stroke-width: 1; }
+.perf-bend path.p50 { stroke: var(--muted); }
+.perf-bend path.p99 { stroke: var(--cyan); }
+.perf-bend circle.p50 { fill: var(--muted); }
+.perf-bend circle.p99, .perf-bend text.p99 { fill: var(--cyan); }
+.perf-bend text:is(.p50, .p99) { font-size: 14px; }
+.perf-bend figcaption { max-width: 860px; margin: 12px auto 0; color: var(--muted); font-size: 14px; }
+.perf-use tbody th { width: 17%; }
+.perf-use td:last-child { color: var(--fg); }
+.perf-use code { display: block; width: fit-content; margin-bottom: 3px; white-space: nowrap; }
+.perf-ladder :is(td, thead th:not(:first-child)) { width: 22%; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.perf-ladder tbody th { width: auto; }
+.perf-ladder :is(th, td) { padding-block: 11px; }
+.perf-ladder td:last-child { color: var(--fg); }
+.perf-ladder td:nth-child(2) { color: var(--muted); }
+@media (max-width: 720px) {
+  .perf-bend { padding: 16px 12px; }
+  .perf-bend text, .perf-bend text:is(.p50, .p99) { font-size: 23px; }
+  .perf-bend path { stroke-width: 3; }
+  .perf-use tbody th { width: auto; }
+  .perf-use td { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 6px 18px; }
+  .perf-use td::before { padding-top: 3px; }
+  .perf-ladder tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .perf-ladder tbody tr:last-child { border-bottom: 0; }
+  .perf-ladder tbody th { grid-row: 1 / 3; padding: 0; font-size: 15px; }
+  .perf-ladder td, .perf-ladder td:last-child { width: auto; padding: 0; border: 0; }
+  .perf-ladder td:nth-child(2) { grid-area: 2 / 2; font-size: 13px; }
+  .perf-ladder td:last-child { grid-area: 1 / 2; }
+  .perf-ladder td::before { display: none; }
+}

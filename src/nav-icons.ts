@@ -9,6 +9,7 @@ export const NAV_ICONS: Record<string, string> = {
   'library-architecture': 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',
   'library-system-architecture': 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
   'library-testing': 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
+  'library-performance': 'M4.5 18a9 9 0 1 1 15 0M12 14l4-5M12 14a1.2 1.2 0 1 0 .01 0',
   'library-security': 'M12 3l8 3v5.5c0 4.5-3.3 8-8 9.5-4.7-1.5-8-5-8-9.5V6zM8.5 12l2.5 2.5 4.5-5',
   'library-embedded': 'M4 6h16v12H4zM9 10h6v4H9zM7 6V3.5M12 6V3.5M17 6V3.5M7 20.5V18M12 20.5V18M17 20.5V18',
   'library-systems': 'M3 4.5h18v15H3zM6.5 9l3 3-3 3M12 15h5',

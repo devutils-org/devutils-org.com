@@ -8,7 +8,7 @@ import json, os
 
 out = {}
 DIRS = {"system-architecture": "sysarch", "product-owner": "product", "hardware/cpu": "cpu", "hardware/ram": "ram", "hardware/ssd": "ssd", "hardware/nic": "nic", "hardware/gpu": "gpu", "hardware/motherboard": "motherboard", "hardware/display": "display", "hardware/psu": "psu", "hardware/wifi": "wifi", "hardware/keyboard": "keyboard", "hardware/npu": "npu", "hardware/audio": "audio", "hardware/mouse": "mouse", "hardware/hdd": "hdd", "hardware/cooling": "cooling", "hardware/tpm": "tpm", "hardware/camera": "camera", "hardware/usb": "usb", "hardware/battery": "battery", "hardware/touch": "touch", "hardware/gps": "gps"}
-for page in ["hardware", "architecture", "testing", "system-architecture", "product-owner", "hardware/cpu", "hardware/ram", "hardware/ssd", "hardware/nic", "hardware/gpu", "hardware/motherboard", "hardware/display", "hardware/psu", "hardware/wifi", "hardware/keyboard", "hardware/npu", "hardware/audio", "hardware/mouse", "hardware/hdd", "hardware/cooling", "hardware/tpm", "hardware/camera", "hardware/usb", "hardware/battery", "hardware/touch", "hardware/gps"]:
+for page in ["hardware", "architecture", "testing", "performance", "system-architecture", "product-owner", "hardware/cpu", "hardware/ram", "hardware/ssd", "hardware/nic", "hardware/gpu", "hardware/motherboard", "hardware/display", "hardware/psu", "hardware/wifi", "hardware/keyboard", "hardware/npu", "hardware/audio", "hardware/mouse", "hardware/hdd", "hardware/cooling", "hardware/tpm", "hardware/camera", "hardware/usb", "hardware/battery", "hardware/touch", "hardware/gps"]:
     out[page] = {}
     for lang in ["en", "fr"]:
         p = f"src/{DIRS.get(page, page)}/data.{lang}.json"

@@ -73,6 +73,7 @@ import { batteryHtml } from './battery/render.ts'
 import { touchHtml } from './touch/render.ts'
 import { gpsHtml } from './gps/render.ts'
 import { testingHtml } from './testing/render.ts'
+import { performanceHtml } from './performance/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
@@ -145,6 +146,8 @@ const content: Record<string, Record<string, string>> = {
   'library-system-architecture-fr': sysarchHtml('fr'),
   'library-testing': testingHtml('en'),
   'library-testing-fr': testingHtml('fr'),
+  'library-performance': performanceHtml('en'),
+  'library-performance-fr': performanceHtml('fr'),
   'library-hardware': hardwareHtml('en'),
   'library-hardware-fr': hardwareHtml('fr'),
   'library-hardware-cpu': cpuHtml('en'),

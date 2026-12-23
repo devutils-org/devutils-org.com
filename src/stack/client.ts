@@ -141,6 +141,10 @@ export async function initStack() {
     void import('../testing/client.ts').then((m) => m.initTesting(lang))
     return
   }
+  if (view === 'performance') {
+    void import('../performance/client.ts').then((m) => m.initPerformance(lang))
+    return
+  }
   if (view === 'embedded') {
     void import('../embedded/client.ts').then((m) => m.initEmbedded(lang))
     return
