@@ -100,11 +100,11 @@ export const tools: Tool[] = [
     line: 'Your window stays smooth, even at full load.',
     body:
       'An experimental Linux CPU scheduler: it recognizes the tasks that must respond and lets them go first. ' +
-      'Measured against EEVDF on three machines, with its gains and its costs.',
+      'Measured against EEVDF on five machines, with its gains and its costs.',
     step: 'Keep the machine responsive under load: interactive tasks go ahead of computation, and the kernel falls back to EEVDF if Aegis stops.',
     flowDetail: 'Observe each task with eBPF counters, classify it as interactive, CPU-bound or I/O, then act on wakeup. One machine, Linux 6.12 or later, root required.',
     status: 'Experimental',
-    statusNote: 'p99 ÷106 beside a kernel compile · 1st of 9 schedulers',
+    statusNote: 'p99 ÷98 beside a kernel compile · 1st of 9 schedulers',
     license: '',
     command: null,
     repo: 'AEGIS',
@@ -114,11 +114,11 @@ export const tools: Tool[] = [
       line: 'Votre fenêtre reste fluide, même à pleine charge.',
       body:
         'Un ordonnanceur CPU Linux expérimental : il reconnaît les tâches qui doivent répondre et les fait passer d’abord. ' +
-        'Mesuré face à EEVDF sur trois machines, avec ses gains et ses coûts.',
+        'Mesuré face à EEVDF sur cinq machines, avec ses gains et ses coûts.',
       step: 'Garder la machine réactive sous charge : les tâches interactives passent devant le calcul, et le noyau revient à EEVDF si Aegis s’arrête.',
       flowDetail: 'Observer chaque tâche avec des compteurs eBPF, la classer interactive, calcul ou E/S, puis agir au réveil. Une machine, Linux 6.12 ou plus récent, droits root nécessaires.',
       status: 'Expérimental',
-      statusNote: 'p99 ÷106 à côté d’une compilation du noyau · 1er sur 9 ordonnanceurs',
+      statusNote: 'p99 ÷98 à côté d’une compilation du noyau · 1er sur 9 ordonnanceurs',
     },
   },
   {
