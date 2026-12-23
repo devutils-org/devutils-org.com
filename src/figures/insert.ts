@@ -9,7 +9,7 @@ export type Manifest = Record<string, { file: string; width: number; height: num
 type Rest = 'bright'
 
 const slot = (base: string, f: Manifest[string], rest?: Rest) =>
-  `<div class="hwf" data-base="${base}" data-file="${f.file}"${rest ? ` data-rest="${rest}"` : ''}><div class="hwf-hold" style="--ar:${f.width} / ${f.height + 110}"></div></div>`
+  `<div class="hwf" data-base="${base}" data-file="${f.file}"${rest ? ` data-rest="${rest}"` : ''}><div class="hwf-hold" style="--ar:${f.width} / ${f.height}"></div></div>`
 
 export function withFigures(html: string, manifest: Manifest, page: string, rest?: Rest) {
   const base = `/library/${page}/figures/`

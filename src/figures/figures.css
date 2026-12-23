@@ -133,7 +133,7 @@
 .hwf .iso-stage:focus-visible { outline: 1px solid var(--anatomy-muted); outline-offset: 6px; }
 .iso-caption small { color: var(--anatomy-muted); }
 .hw-step { cursor: default; }
-.hwf .hwf-hold { aspect-ratio: var(--ar); border-radius: var(--radius-panel, 14px); box-shadow: 0 0 0 1px #ffffff12; }
+.hwf .hwf-hold { border-radius: var(--radius-panel, 14px); box-shadow: 0 0 0 1px #ffffff12; }
 .hwf-caption { display: block; max-width: 110ch; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .hwf:has(+ .hw-steps) { margin-bottom: 14px; }
 /* zoom, pan and full screen */
@@ -157,7 +157,7 @@ html.hwf-lock { overflow: hidden; }
    The rest needs no button: zoom is the pinch, the wheel or a double click. */
 .hwf-figure.iso { position: relative; --tools: 4; }
 .hwf-figure:has([data-zoom-reset]:not([hidden])) { --more: 1; }
-.hwf .iso-plate { padding: 54px 16px 16px; }
+:is(.hwf .iso-plate, .hwf .hwf-hold) { padding: 54px 16px 16px; }
 .hwf .iso-plate-corners { inset: 14px calc(12px + 40px * (var(--tools) + var(--more, 0))) auto 20px; }
 .hwf [data-corner="readout"] { position: static; display: block; line-height: 1.4; white-space: normal; text-wrap: balance; }
 .hwf .iso-legend { position: absolute; top: 6px; right: 6px; margin: 0; }
@@ -171,13 +171,14 @@ html.hwf-lock { overflow: hidden; }
 .hwf-nav button:focus-visible { outline: 1px solid var(--anatomy-muted); outline-offset: -2px; }
 .hwf-figure :is([data-full]:not([data-on]) .hwf-close, [data-full][data-on] .hwf-open) { display: none; }
 /* the figure fits in one screen with its tabs, even on a small laptop */
-.hwf .iso-svg { width: 100%; height: auto; max-height: min(66vh, 580px); }
-.hwf .hwf-hold { max-height: calc(min(66vh, 580px) + 70px); }
+.hwf .iso-svg { width: 100%; height: auto; }
+.hwf .iso-svg, .hwf .hwf-hold::before { max-height: min(66vh, 580px); }
+/* the same room, held until the drawing arrives */
+.hwf .hwf-hold::before { content: ''; display: block; aspect-ratio: var(--ar); }
 /* under the drawing the cards are swiped: they are the steps (src/doc/doc.css) */
 @media (max-width: 1099px) {
-  .hwf .iso-svg { max-height: min(60vh, 520px); }
-  .hwf .hwf-hold { max-height: calc(min(60vh, 520px) + 66px); }
-  .hwf .iso-plate { padding: 52px 8px 14px; }
+  .hwf .iso-svg, .hwf .hwf-hold::before { max-height: min(60vh, 520px); }
+  :is(.hwf .iso-plate, .hwf .hwf-hold) { padding: 52px 8px 14px; }
   .hwf .iso-plate-corners { top: 12px; left: 16px; }
   .hwf .iso-legend { top: 4px; right: 4px; }
   .hwf-nav button { width: 44px; height: 44px; }
