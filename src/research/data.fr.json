@@ -1097,7 +1097,7 @@
     "file": "library/research-methodology/files/lab/analyze.py",
     "text": "def bootstrap(xs, draws=10_000, seed=1):\n    rng = random.Random(seed)\n    means = sorted(statistics.fmean(rng.choices(xs, k=len(xs))) for _ in range(draws))\n    return means[int(.025 * draws)], means[int(.975 * draws)]"
    },
-   "avoid": "L’intervalle ne couvre que le hasard. Un facteur de confusion, une sonde mal placée ou un échantillon biaisé n’y sont pas : `batch-half` a un bel intervalle étroit, autour d’un nombre qui ne veut rien dire.",
+   "avoid": "L’intervalle ne couvre que le hasard. Un facteur de confusion, une sonde mal placée ou un échantillon biaisé n’y sont pas : `batch-half` a un intervalle loin de 1, autour d’un nombre qui ne veut rien dire.",
    "myth": "« Les deux intervalles se chevauchent, donc pas de différence. » Deux groupes peuvent se chevaucher et différer quand même. Calcule l’intervalle de la différence elle-même.",
    "exercises": [
     {
@@ -2004,7 +2004,7 @@
    "line": "Être en ligne, être citable et avoir été évalué sont trois choses différentes.",
    "what": [
     "« Publié sur Zenodo, avec un DOI. » Ça sonne comme un verdict. Pourtant n’importe qui peut y déposer un fichier et recevoir un numéro en quelques minutes. Le numéro dit où est le fichier, et rien de sa valeur.",
-    "Un **DOI** est un identifiant permanent. Une **archive** (Zenodo, ou HAL en France) garde un fichier et lui donne un identifiant. Une **prépublication** est un article rendu public avant son évaluation, souvent sur arXiv, qui vérifie que le dépôt y a sa place sans l’évaluer. Dans l’**évaluation par les pairs**, des chercheurs du domaine lisent l’article, posent des questions, et recommandent de l’accepter, de le réviser ou de le refuser.",
+    "Un **DOI** est un identifiant permanent. Une **archive** (Zenodo, ou HAL en France) garde un fichier et lui donne un identifiant permanent : un DOI chez Zenodo, un numéro propre à HAL chez HAL. Une **prépublication** est un article rendu public avant son évaluation, souvent sur arXiv, qui vérifie que le dépôt y a sa place sans l’évaluer. Dans l’**évaluation par les pairs**, des chercheurs du domaine lisent l’article, posent des questions, et recommandent de l’accepter, de le réviser ou de le refuser.",
     "En systèmes, les résultats importants sortent surtout dans des conférences à comité de lecture. Les relecteurs jugent le texte, avec quelques heures chacun. Ils exécutent rarement le code. Un article accepté a passé un filtre sérieux, et peut encore se tromper."
    ],
    "inside": [],
@@ -2267,7 +2267,7 @@
     "status": "run",
     "steps": [
      "Confirmatoire : H1, H2, H3, écrites dans `protocol.md` avant la campagne.",
-     "Avec une réserve : la règle de départ a été appliquée après avoir vu la première campagne. L’amendement le dit. La règle elle-même existait avant.",
+     "Avec une réserve : la règle de départ a été appliquée après avoir vu la première campagne. L’amendement ne donne que la charge comme raison et n’en parle pas ; cette page le dit. La règle elle-même existait avant.",
      "Exploratoire : le balayage de la charge. Il suggère une nouvelle hypothèse : « le gain demande plus de threads que de CPU, et s’efface à quatre fois plus ».",
      "Pour la confirmer : une nouvelle campagne, avec 24, 48 et 96 threads, 14 tours, et la règle de verdict écrite d’abord."
     ]
@@ -2744,7 +2744,7 @@
     "phase": "measure",
     "title": "Une campagne écartée, et conservée",
     "tag": "charge 7,8",
-    "body": "Le protocole demandait une charge inférieure à 3 au départ. La première campagne a commencé à 7,8. Elle donnait une victoire nette à `SCHED_BATCH` : p99 multiplié par 0,39, intervalle [0,19 ; 0,79]. La règle était écrite avant, donc la campagne a été écartée, ses données gardées, et tout a été refait.",
+    "body": "Le protocole demandait une charge inférieure à 3 au départ. La première campagne a commencé à 7,8. Elle donnait une victoire nette à `SCHED_BATCH` : p99 multiplié par 0,39, intervalle [0,19 ; 0,79]. La condition était écrite avant, mais pas comme règle d’exclusion ; la campagne a été écartée, ses données gardées, et tout a été refait.",
     "cards": [
      "integrity",
      "lab-notebook",
