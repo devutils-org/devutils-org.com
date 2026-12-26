@@ -66,11 +66,11 @@ export default {
         'Aegis est un travail de recherche. La plupart des campagnes ont tourné sur un Ryzen 9 3900X, avec 2 à 10 tours par scénario ; les différences dans le bruit sont signalées comme telles, pas comme des gains.',
       ],
       facts: [
-        ['Débit', '−3 à −4 % sur un client/serveur saturé, intervalle de confiance à 95 % : le coût du passage par sched_ext. Environ 1 % pour la version noyau, en machine virtuelle.'],
+        ['Débit', '−3 à −4 % sur un client/serveur saturé, intervalle de confiance à 95 % : le coût du passage par sched_ext. La version noyau perd 1,7 à 3,2 % sur la vraie machine (5 tours).'],
         ['Ping-pong saturé', '85 à 93 % d’allers-retours en moins sur l’EPYC et les deux Intel. C’est le seul test où Aegis est loin derrière, surtout à cause de sched_ext lui-même : lavd, rusty, flash et cosmos perdent autant sur les machines Intel.'],
         ['Réponse médiane', '0,5 à 3 µs de plus qu’EEVDF quand tout va bien.'],
         ['Faible charge', 'Un petit serveur presque inactif consommait 9 % d’énergie en plus par requête ; depuis le 19 novembre, le défaut est au niveau d’EEVDF (une campagne).'],
-        ['Exige', 'Linux 6.12 ou plus récent avec sched_ext, et les droits root. Un patch de l’ordonnanceur du noyau se passe de sched_ext ; il démarre la vraie machine depuis le 5 décembre et ses mesures sont encore peu nombreuses.'],
+        ['Exige', 'Linux 6.12 ou plus récent avec sched_ext, et les droits root. Un patch de l’ordonnanceur du noyau se passe de sched_ext ; il démarre la vraie machine depuis le 5 décembre et a passé des suites de 5 tours face au Linux standard et à BORE. BORE reste devant sur les jeux et le bureau chargé.'],
       ],
     },
     {

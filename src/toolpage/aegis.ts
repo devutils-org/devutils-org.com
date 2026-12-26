@@ -73,11 +73,11 @@ export default {
         'Aegis is research. Most campaigns ran on one Ryzen 9 3900X, with 2 to 10 rounds per scenario; differences inside the noise are reported as such, not as wins.',
       ],
       facts: [
-        ['Throughput', '−3 to −4% on a saturated client/server, 95% confidence interval: the cost of going through sched_ext. About 1% for the kernel version, in a virtual machine.'],
+        ['Throughput', '−3 to −4% on a saturated client/server, 95% confidence interval: the cost of going through sched_ext. The kernel version loses 1.7 to 3.2% on the real machine (5 rounds).'],
         ['Saturated ping-pong', '85 to 93% fewer round trips on the EPYC and both Intel machines. It is the one test where Aegis is far behind, and mostly sched_ext itself: lavd, rusty, flash and cosmos lose as much on the Intel machines.'],
         ['Median response', '0.5 to 3 µs later than EEVDF when all is well.'],
         ['Low load', 'A small, nearly idle server used 9% more energy per request; since November 19 the default is level with EEVDF (one campaign).'],
-        ['Requires', 'Linux 6.12 or later with sched_ext, and root. A patch to the kernel’s own scheduler does without sched_ext; it has booted the real machine since 5 December and its measurements are still few.'],
+        ['Requires', 'Linux 6.12 or later with sched_ext, and root. A patch to the kernel’s own scheduler does without sched_ext; it has booted the real machine since 5 December and ran 5-round suites against stock Linux and BORE. BORE stays ahead on games and the busy desktop.'],
       ],
     },
     {
