@@ -74,6 +74,11 @@ import { touchHtml } from './touch/render.ts'
 import { gpsHtml } from './gps/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { performanceHtml } from './performance/render.ts'
+import { mathematicsHtml } from './mathematics/render.ts'
+import { theoryHtml } from './theory/render.ts'
+import { algorithmsHtml } from './algorithms/render.ts'
+import { researchHtml } from './research/render.ts'
+import { formalHtml } from './formal/render.ts'
 import { hardwareHtml } from './hardware/render.ts'
 import { privacyPage } from './privacy/content.ts'
 
@@ -148,6 +153,16 @@ const content: Record<string, Record<string, string>> = {
   'library-testing-fr': testingHtml('fr'),
   'library-performance': performanceHtml('en'),
   'library-performance-fr': performanceHtml('fr'),
+  'library-mathematics': mathematicsHtml('en'),
+  'library-mathematics-fr': mathematicsHtml('fr'),
+  'library-theoretical-cs': theoryHtml('en'),
+  'library-theoretical-cs-fr': theoryHtml('fr'),
+  'library-algorithms': algorithmsHtml('en'),
+  'library-algorithms-fr': algorithmsHtml('fr'),
+  'library-research-methodology': researchHtml('en'),
+  'library-research-methodology-fr': researchHtml('fr'),
+  'library-formal-methods': formalHtml('en'),
+  'library-formal-methods-fr': formalHtml('fr'),
   'library-hardware': hardwareHtml('en'),
   'library-hardware-fr': hardwareHtml('fr'),
   'library-hardware-cpu': cpuHtml('en'),

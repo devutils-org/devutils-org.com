@@ -1,0 +1,76 @@
+{
+ "cards": [
+  {
+   "id": "induction",
+   "family": "logic",
+   "name": "Récurrence",
+   "line": "Prouver une infinité de cas avec deux arguments.",
+   "what": [
+    "Un test vérifie un tableau. Mille tests vérifient mille tableaux. Il en reste une infinité, et le bug est peut-être dans l’un d’eux. La récurrence comble ce trou : elle couvre toutes les tailles d’un coup.",
+    "On montre que la propriété est vraie pour le plus petit cas. Puis que, chaque fois qu’elle est vraie pour une taille $n$, elle l’est pour $n+1$. À partir de là, la taille 0 donne la taille 1, qui donne la taille 2, et ainsi de suite, aussi loin qu’on veut.",
+    "Parfois, la taille $n+1$ s’appuie sur des tailles bien plus petites, comme quand le tri fusion coupe un tableau en deux. La **récurrence forte** permet alors à l’étape d’utiliser toutes les tailles plus petites, et pas seulement la précédente."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [],
+   "focus": "Un invariant de boucle est une récurrence sur le nombre de tours, et une fonction récursive se prouve par récurrence sur la taille de son argument.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Récurrence sur les entiers naturels",
+     "text": "Soit $P(n)$ un énoncé sur un entier naturel $n$ (0, 1, 2…). Si $P(0)$ est vrai, et si $P(n)$ implique $P(n+1)$ pour tout $n$, alors $P(n)$ est vrai pour tout $n$. $$\\bigl(P(0) \\land \\forall n\\,(P(n) \\Rightarrow P(n+1))\\bigr) \\Rightarrow \\forall n\\, P(n)$$"
+    }
+   ],
+   "proof": {
+    "title": "La boucle qui cherche la plus grande valeur est correcte",
+    "steps": [
+     "Énoncé $P(i)$ : après $i$ tours, la variable `max` contient la plus grande des $i+1$ premières valeurs.",
+     "Départ, $P(0)$ : avant le premier tour, `max` est la première valeur, la plus grande d’une seule.",
+     "Étape : supposons $P(i)$. Le tour suivant compare `max` à la valeur numéro $i+2$ et garde la plus grande. C’est la plus grande des $i+2$ premières valeurs : $P(i+1)$.",
+     "Un tableau de $n$ valeurs demande $n-1$ tours. $P(n-1)$ dit que `max` est la plus grande de toutes."
+    ]
+   },
+   "worked": {
+    "title": "La somme des premiers entiers",
+    "status": "computed",
+    "steps": [
+     "Énoncé : $1 + 2 + \\dots + n = \\frac{n(n+1)}{2}$.",
+     "Pour $n = 1$ : la somme vaut 1, et $\\frac{1 \\times 2}{2} = 1$.",
+     "$\\frac{n(n+1)}{2} + (n+1) = \\frac{(n+1)(n+2)}{2}$",
+     "Vérification sur un cas : pour 4, la somme vaut 10, et 4 × 5 / 2 = 10."
+    ]
+   },
+   "avoid": "La récurrence prouve ce qu’on lui demande : avec un mauvais invariant, l’étape échoue ou la conclusion ne sert à rien. Et elle ne dit rien des entiers machine, où $n(n+1)$ peut déborder.",
+   "myth": "« Ça marche pour 1, 2, 3 et 1 000, donc toujours. » $n^2 + n + 41$ est premier pour tout $n$ de 0 à 39, et $n = 40$ donne $41^2$.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Prouver que $2^n > n$ pour tout entier naturel $n$.",
+     "a": [
+      "Départ : $2^0 = 1 > 0$.",
+      "Étape : si $2^n > n$, alors $2^n \\ge n+1$, puisque ce sont des entiers. Donc $2^{n+1} = 2^n + 2^n \\ge (n+1) + 1 > n+1$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "",
+  "phases": [],
+  "steps": [],
+  "takeaways": []
+ }
+}

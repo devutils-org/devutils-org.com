@@ -222,7 +222,7 @@ export function initExplorers(lang: Lang) {
     explore({
       root: catalog, nav: catalog.querySelector<HTMLElement>('.hw-fams'), groups: all(catalog, '.hw-family'), items: all(catalog, '.hw-card'), after: '.hw-famline',
       name: (i) => i.querySelector('summary b')!.innerHTML,
-      views: [['how', t('How it works', 'Fonctionnement')], ['code', t('Example', 'Exemple')], ['facts', t('Numbers and limits', 'Chiffres et limites')], ['links', t('Links', 'Liens')]],
+      views: [['how', t('How it works', 'Fonctionnement')], ['formal', t('Statement and proof', 'Énoncé et preuve')], ['code', t('Example', 'Exemple')], ['facts', t('Numbers and limits', 'Chiffres et limites')], ['practice', t('Exercises', 'Exercices')], ['links', catalog.querySelector('.fx-sources') ? t('Links and sources', 'Liens et sources') : t('Links', 'Liens')]],
     }, lang)
   }
 

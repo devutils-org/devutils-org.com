@@ -14,6 +14,11 @@ import { hardwareData } from '../hardware/render.ts'
 import { architectureData } from '../architecture/render.ts'
 import { testingData } from '../testing/render.ts'
 import { performanceData } from '../performance/render.ts'
+import { mathematicsData } from '../mathematics/render.ts'
+import { theoryData } from '../theory/render.ts'
+import { algorithmsData } from '../algorithms/render.ts'
+import { researchData } from '../research/render.ts'
+import { formalData } from '../formal/render.ts'
 import { sysarchData } from '../sysarch/render.ts'
 import { cpuData } from '../cpu/render.ts'
 import { ramData } from '../ram/render.ts'
@@ -43,7 +48,7 @@ import { figures } from '../stack/figures.ts'
 import { eventStories, lives } from '../stack/stories.ts'
 
 const g = glossary as Glossary
-const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, 'product-owner': productData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, performance: performanceData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData, 'hardware/ram': ramData, 'hardware/ssd': ssdData, 'hardware/nic': nicData, 'hardware/gpu': gpuData, 'hardware/motherboard': motherboardData, 'hardware/display': displayData, 'hardware/psu': psuData, 'hardware/wifi': wifiData, 'hardware/keyboard': keyboardData, 'hardware/npu': npuData, 'hardware/audio': audioData, 'hardware/mouse': mouseData, 'hardware/hdd': hddData, 'hardware/cooling': coolingData, 'hardware/tpm': tpmData, 'hardware/camera': cameraData, 'hardware/usb': usbData, 'hardware/battery': batteryData, 'hardware/touch': touchData, 'hardware/gps': gpsData }
+const pages: Record<string, (l: Lang) => unknown> = { security: securityData, systems: systemsData, sysdesign: sysdesignData, ux: uxData, 'product-owner': productData, ai: aiData, embedded: embeddedData, infra: infraData, hardware: hardwareData, architecture: architectureData, testing: testingData, performance: performanceData, 'mathematics': mathematicsData, 'theoretical-cs': theoryData, 'algorithms': algorithmsData, 'research-methodology': researchData, 'formal-methods': formalData, 'system-architecture': sysarchData, 'hardware/cpu': cpuData, 'hardware/ram': ramData, 'hardware/ssd': ssdData, 'hardware/nic': nicData, 'hardware/gpu': gpuData, 'hardware/motherboard': motherboardData, 'hardware/display': displayData, 'hardware/psu': psuData, 'hardware/wifi': wifiData, 'hardware/keyboard': keyboardData, 'hardware/npu': npuData, 'hardware/audio': audioData, 'hardware/mouse': mouseData, 'hardware/hdd': hddData, 'hardware/cooling': coolingData, 'hardware/tpm': tpmData, 'hardware/camera': cameraData, 'hardware/usb': usbData, 'hardware/battery': batteryData, 'hardware/touch': touchData, 'hardware/gps': gpsData }
 // the computing stack, its history and its figures: [en, fr] pairs, prose only
 const side = (l: Lang) => (pair: readonly [string, string]) => pair[l === 'fr' ? 1 : 0]
 const stackPages: Record<string, (l: Lang) => unknown> = {
@@ -52,7 +57,7 @@ const stackPages: Record<string, (l: Lang) => unknown> = {
   figures: (l) => [figures.map((f) => side(l)(f.gave)), Object.values(lives).map((s) => s[l])],
 }
 // fields that hold ids, not prose
-const IDS = new Set(['id', 'deps', 'disc', 'layer', 'type', 'links', 'cards', 'family', 'phase', 'xref', 'layers', 'neighbors', 'counters', 'hw', 'see', 'points', 'tools', 'text'])
+const IDS = new Set(['id', 'deps', 'disc', 'layer', 'type', 'links', 'cards', 'family', 'phase', 'xref', 'layers', 'neighbors', 'counters', 'hw', 'see', 'points', 'tools', 'text', 'prereqs', 'u', 'figure', 'file', 'sources'])
 const TOK = /(?<![\p{L}\p{N}_-])((?:[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*)|(?:[a-z][A-Z]{2,}[A-Za-z0-9]*))(?![\p{L}\p{N}_-])/gu
 
 function words(x: unknown, out: Set<string>) {

@@ -14,6 +14,16 @@ import { testingConfig } from '../testing/config.ts'
 import { testingData, testingHtml } from '../testing/render.ts'
 import { performanceConfig } from '../performance/config.ts'
 import { performanceData, performanceHtml } from '../performance/render.ts'
+import { mathematicsConfig } from '../mathematics/config.ts'
+import { mathematicsData, mathematicsHtml } from '../mathematics/render.ts'
+import { theoryConfig } from '../theory/config.ts'
+import { theoryData, theoryHtml } from '../theory/render.ts'
+import { algorithmsConfig } from '../algorithms/config.ts'
+import { algorithmsData, algorithmsHtml } from '../algorithms/render.ts'
+import { researchConfig } from '../research/config.ts'
+import { researchData, researchHtml } from '../research/render.ts'
+import { formalConfig } from '../formal/config.ts'
+import { formalData, formalHtml } from '../formal/render.ts'
 import { sysarchConfig } from '../sysarch/config.ts'
 import { sysarchData, sysarchHtml } from '../sysarch/render.ts'
 import { productConfig } from '../product/config.ts'
@@ -66,6 +76,11 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [architectureConfig, architectureData, architectureHtml],
   [testingConfig, testingData, testingHtml],
   [performanceConfig, performanceData, performanceHtml],
+  [mathematicsConfig, mathematicsData, mathematicsHtml],
+  [theoryConfig, theoryData, theoryHtml],
+  [algorithmsConfig, algorithmsData, algorithmsHtml],
+  [researchConfig, researchData, researchHtml],
+  [formalConfig, formalData, formalHtml],
   [sysarchConfig, sysarchData, sysarchHtml],
   [productConfig, productData, productHtml],
   [cpuConfig, cpuData, cpuHtml],
@@ -136,7 +151,7 @@ for (const [cfg, data, render] of pages) {
   })
 
   test(`${name}: the card names other pages use match the data (python3 scripts/doc-names.py)`, () => {
-    for (const lang of ['en', 'fr'] as const) assert.deepEqual(names[cfg.page][lang], Object.fromEntries(data(lang).cards.map((c) => [c.id, c.name])))
+    for (const lang of ['en', 'fr'] as const) assert.deepEqual((names as Record<string, Record<Lang, unknown>>)[cfg.page][lang], Object.fromEntries(data(lang).cards.map((c) => [c.id, c.name])))
   })
 }
 
@@ -163,7 +178,7 @@ test('every library page that shows a journey or cards loads the doc page styles
   const renders: Record<string, (l: Lang) => Record<string, string>> = {
     'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
     'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-product-owner': productHtml, 'library-ai': aiHtml,
-    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-performance': performanceHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
+    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-performance': performanceHtml, 'library-mathematics': mathematicsHtml, 'library-theoretical-cs': theoryHtml, 'library-algorithms': algorithmsHtml, 'library-research-methodology': researchHtml, 'library-formal-methods': formalHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
     'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml, 'library-hardware-audio': audioHtml, 'library-hardware-mouse': mouseHtml, 'library-hardware-hdd': hddHtml, 'library-hardware-cooling': coolingHtml, 'library-hardware-tpm': tpmHtml, 'library-hardware-camera': cameraHtml, 'library-hardware-usb': usbHtml, 'library-hardware-battery': batteryHtml, 'library-hardware-touch': touchHtml, 'library-hardware-gps': gpsHtml,
   }
   for (const [key, render] of Object.entries(renders)) {

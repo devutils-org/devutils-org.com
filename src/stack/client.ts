@@ -145,6 +145,26 @@ export async function initStack() {
     void import('../performance/client.ts').then((m) => m.initPerformance(lang))
     return
   }
+  if (view === 'mathematics') {
+    void import('../mathematics/client.ts').then((m) => m.initMathematics(lang))
+    return
+  }
+  if (view === 'theory') {
+    void import('../theory/client.ts').then((m) => m.initTheory(lang))
+    return
+  }
+  if (view === 'algorithms') {
+    void import('../algorithms/client.ts').then((m) => m.initAlgorithms(lang))
+    return
+  }
+  if (view === 'research') {
+    void import('../research/client.ts').then((m) => m.initResearch(lang))
+    return
+  }
+  if (view === 'formal') {
+    void import('../formal/client.ts').then((m) => m.initFormal(lang))
+    return
+  }
   if (view === 'embedded') {
     void import('../embedded/client.ts').then((m) => m.initEmbedded(lang))
     return
