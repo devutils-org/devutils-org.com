@@ -819,7 +819,7 @@
    "label": "Commuter une charge (MOSFET)",
    "layer": "devices",
    "type": "technique",
-   "desc": "Une broche de microcontrôleur ne fournit que quelques milliampères : pour piloter un moteur, une bande de LED ou un relais, on lui fait commander la grille d'un MOSFET canal N placé entre la charge et la masse. Il faut un MOSFET dont la tension de seuil est compatible avec 3,3 V (logic level) et une résistance de tirage pour fixer l'état au démarrage.",
+   "desc": "Une broche de microcontrôleur ne fournit que quelques milliampères : pour piloter un moteur, une bande de LED ou un relais, on lui fait commander la grille d'un MOSFET canal N placé entre la charge et la masse. Il faut un MOSFET « logic level », dont la résistance à l'état passant est spécifiée pour une tension de grille de 3,3 V ou moins, et une résistance de tirage pour fixer l'état au démarrage.",
    "disc": [
     "mcu-firmware",
     "pcb-hardware",
@@ -1059,7 +1059,7 @@
     "c-process-node"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "Magic",
     "KLayout",
     "Xschem",
@@ -1087,7 +1087,7 @@
     "Netgen",
     "Calibre"
    ],
-   "train": "Lancer DRC et LVS sur un petit design SKY130 avec Magic et Netgen, ou via le flot OpenLane ; projets Tiny Tapeout.",
+   "train": "Lancer DRC et LVS sur un petit design SKY130 avec Magic et Netgen, ou via le flot LibreLane ; projets Tiny Tapeout.",
    "level": 3
   },
   {
@@ -1106,7 +1106,7 @@
     "c-synthesis"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "KLayout"
    ],
    "train": "Tiny Tapeout : concevoir un petit circuit numérique et le faire fabriquer sur une puce partagée ; cours Zero To ASIC.",
@@ -1881,7 +1881,7 @@
    "label": "Certification CE / FCC",
    "layer": "circuits",
    "type": "pratique",
-   "desc": "Pour vendre un produit électronique en Europe il faut le marquage CE (directive CEM 2014/30/UE, et directive RED 2014/53/UE s'il émet par radio) ; aux États-Unis, la FCC (Part 15). On fait des pré-tests au labo de l'entreprise avant les essais officiels, coûteux, en laboratoire accrédité.",
+   "desc": "Pour vendre un produit électronique en Europe il faut le marquage CE (directive CEM 2014/30/UE, ou, s'il émet par radio, la directive RED 2014/53/UE à la place, qui a ses propres exigences CEM) ; aux États-Unis, la FCC (Part 15). On fait des pré-tests au labo de l'entreprise avant les essais officiels, coûteux, en laboratoire accrédité.",
    "disc": [
     "pcb-hardware",
     "iot",
@@ -1906,7 +1906,7 @@
    "label": "Décharge électrostatique (ESD)",
    "layer": "circuits",
    "type": "probleme",
-   "desc": "En touchant un connecteur, un utilisateur peut injecter une décharge de plusieurs kilovolts pendant quelques nanosecondes : la puce peut être détruite net, ou abîmée et tomber en panne plus tard. Les produits sont testés selon la norme IEC 61000-4-2.",
+   "desc": "En touchant un connecteur, un utilisateur peut injecter une décharge de plusieurs kilovolts, avec un pic d'environ une nanoseconde et une traîne de quelques dizaines de nanosecondes : la puce peut être détruite net, ou abîmée et tomber en panne plus tard. Les produits sont testés selon la norme IEC 61000-4-2.",
    "disc": [
     "pcb-hardware",
     "test-validation"
@@ -2888,7 +2888,7 @@
     "Cadence Tempus",
     "Vivado"
    ],
-   "train": "OpenSTA dans le flot OpenLane ; livre « Static Timing Analysis for Nanometer Designs » de Bhasker et Chadha.",
+   "train": "OpenSTA dans le flot LibreLane ; livre « Static Timing Analysis for Nanometer Designs » de Bhasker et Chadha.",
    "level": 3
   },
   {
@@ -2913,7 +2913,7 @@
     "KLayout",
     "Magic"
    ],
-   "train": "Suivre le flot OpenLane jusqu'au GDSII avec le PDK SKY130 ; cours Zero To ASIC de Matt Venn.",
+   "train": "Suivre le flot LibreLane jusqu'au GDSII avec le PDK SKY130 ; cours Zero To ASIC de Matt Venn.",
    "level": 3
   },
   {
@@ -2941,10 +2941,10 @@
   },
   {
    "id": "chip-design-openlane",
-   "label": "OpenLane & PDK ouverts",
+   "label": "LibreLane & PDK ouverts",
    "layer": "chip-design",
    "type": "composant",
-   "desc": "OpenLane enchaîne des outils libres (Yosys, OpenROAD, Magic, KLayout, Netgen) pour aller du Verilog jusqu'au GDSII. Il s'appuie sur des PDK ouverts, comme SKY130 de SkyWater ou GF180MCU de GlobalFoundries, qui décrivent les règles et les cellules d'un procédé réel. Pour la première fois, un étudiant peut voir et faire tout le flot ASIC sans licence commerciale.",
+   "desc": "LibreLane, le successeur d'OpenLane, enchaîne des outils libres (Yosys, OpenROAD, Magic, KLayout, Netgen) pour aller du Verilog jusqu'au GDSII. Il s'appuie sur des PDK ouverts, comme SKY130 de SkyWater ou GF180MCU de GlobalFoundries, qui décrivent les règles et les cellules d'un procédé réel. Pour la première fois, un étudiant peut voir et faire tout le flot ASIC sans licence commerciale.",
    "disc": [
     "physical-design",
     "asic-design"
@@ -2953,13 +2953,13 @@
     "chip-design-rtl-gdsii"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "OpenROAD",
     "Yosys",
     "Magic",
     "KLayout"
    ],
-   "train": "Documentation et exemples d'OpenLane ; cours Zero To ASIC ; projet Tiny Tapeout.",
+   "train": "Documentation et exemples de LibreLane ; cours Zero To ASIC ; projet Tiny Tapeout.",
    "level": 3,
    "examples": "Google et SkyWater publient en 2020 le PDK open source SKY130 (procédé 130 nm)."
   },
@@ -2977,7 +2977,7 @@
     "chip-design-openlane"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "Yosys",
     "cocotb",
     "Wokwi"
@@ -4921,7 +4921,7 @@
    "label": "Analyse du WCET",
    "layer": "firmware",
    "type": "pratique",
-   "desc": "Le WCET est la durée maximale qu'un bout de code peut prendre : c'est lui, pas la moyenne, qui dit si une échéance temps réel dur est garantie. On l'estime par mesure (GPIO + oscilloscope, compteur de cycles DWT) ou par analyse statique du binaire, exigée dans l'aéronautique.",
+   "desc": "Le WCET est la durée maximale qu'un bout de code peut prendre : c'est lui, pas la moyenne, qui dit si une échéance temps réel dur est garantie. On l'estime par mesure (GPIO + oscilloscope, compteur de cycles DWT) ou par analyse statique du binaire. La certification aéronautique exige de justifier le WCET, sans imposer de méthode.",
    "disc": [
     "rtos",
     "safety-critical"
@@ -6503,7 +6503,7 @@
    "label": "SPI",
    "layer": "networks",
    "type": "concept",
-   "desc": "Le SPI est un bus série synchrone rapide : le maître fournit l'horloge et échange un bit à chaque front sur deux fils de données (MOSI, MISO), un fil de sélection par esclave indiquant à qui il parle. Il sert pour les écrans, la mémoire flash externe ou les convertisseurs rapides.",
+   "desc": "Le SPI est un bus série synchrone rapide : le maître fournit l'horloge et échange un bit dans chaque sens par cycle d'horloge sur deux fils de données (MOSI, MISO), un fil de sélection par esclave indiquant à qui il parle. Il sert pour les écrans, la mémoire flash externe ou les convertisseurs rapides.",
    "disc": [
     "mcu-firmware",
     "pcb-hardware"
@@ -7657,7 +7657,7 @@
    "label": "Synchroniser les horloges",
    "layer": "distributed",
    "type": "technique",
-   "desc": "Chaque objet a son propre quartz qui dérive de quelques secondes par jour ; pour comparer leurs mesures, on les recale sur une référence. NTP suffit pour la milliseconde sur Internet, PTP (IEEE 1588) atteint la microseconde ou mieux avec de l'horodatage matériel.",
+   "desc": "Chaque objet a son propre quartz qui dérive de quelques secondes par jour ; pour comparer leurs mesures, on les recale sur une référence. NTP donne en général une précision de quelques millisecondes à quelques dizaines de millisecondes sur Internet, PTP (IEEE 1588) atteint la microseconde ou mieux avec de l'horodatage matériel.",
    "disc": [
     "iot",
     "embedded-linux",
@@ -10091,7 +10091,7 @@
    "label": "Cyber Resilience Act (UE)",
    "layer": "security",
    "type": "composant",
-   "desc": "Règlement européen (UE) 2024/2847 qui impose des exigences de cybersécurité à presque tout produit avec des éléments numériques vendu dans l'UE : pas de vulnérabilité connue à la sortie, mises à jour de sécurité, signalement des failles exploitées. Les obligations principales s'appliquent fin 2027.",
+   "desc": "Règlement européen (UE) 2024/2847 qui impose des exigences de cybersécurité à presque tout produit avec des éléments numériques vendu dans l'UE : pas de vulnérabilité exploitable connue à la sortie, mises à jour de sécurité, signalement des failles exploitées. Le signalement est obligatoire depuis le 11 septembre 2026 ; les obligations principales s'appliquent le 11 décembre 2027.",
    "disc": [
     "embedded-security",
     "iot",
@@ -10109,7 +10109,7 @@
    "label": "PSA Certified",
    "layer": "security",
    "type": "composant",
-   "desc": "Programme de certification de sécurité pour puces et objets connectés lancé par Arm et des partenaires, avec des niveaux 1 à 3 de plus en plus exigeants (le niveau 3 inclut des attaques physiques). Il s'appuie sur une API de sécurité standard implémentée par Trusted Firmware-M.",
+   "desc": "Programme de certification de sécurité pour puces et objets connectés lancé par Arm et des partenaires, avec des niveaux 1 à 4 de plus en plus exigeants (les attaques physiques sont couvertes à partir du niveau 3). Il s'appuie sur une API de sécurité standard implémentée par Trusted Firmware-M.",
    "disc": [
     "embedded-security",
     "iot",
@@ -10178,7 +10178,7 @@
    "label": "IEC 61508 et SIL",
    "layer": "security",
    "type": "composant",
-   "desc": "Norme mère de la sûreté fonctionnelle des systèmes électriques et électroniques programmables, déclinée ensuite par secteur (ISO 26262 pour l'auto, EN 50128 pour le ferroviaire…). Elle définit les niveaux SIL 1 à 4 à partir d'objectifs de probabilité de défaillance dangereuse.",
+   "desc": "Norme mère de la sûreté fonctionnelle des systèmes électriques et électroniques programmables, déclinée ensuite par secteur (ISO 26262 pour l'auto, EN 50716, ex-EN 50128, pour le ferroviaire…). Elle définit les niveaux SIL 1 à 4 à partir d'objectifs de probabilité de défaillance dangereuse.",
    "disc": [
     "safety-critical",
     "pcb-hardware",
@@ -10450,7 +10450,7 @@
    ],
    "certs": [
     "Pas de certification de référence : le domaine recrute surtout sur diplôme d'ingénieur en électronique ou systèmes embarqués, et sur portfolio",
-    "Les formations AMD/Xilinx ou Intel sont appréciées mais non indispensables"
+    "Les formations AMD/Xilinx ou Altera (ex-Intel) sont appréciées mais non indispensables"
    ],
    "jobs": [
     "Ingénieur FPGA",
@@ -10508,7 +10508,7 @@
     "Zero To ASIC (Matt Venn)",
     "Tiny Tapeout",
     "HDLBits",
-    "Outils libres : OpenLane / OpenROAD, Yosys, Verilator, PDK SkyWater 130"
+    "Outils libres : LibreLane / OpenROAD, Yosys, Verilator, PDK SkyWater 130"
    ],
    "certs": [
     "Pas de certification de référence : le domaine recrute presque exclusivement sur diplôme d'ingénieur ou master en microélectronique, plus projets"
@@ -10615,13 +10615,13 @@
    ],
    "from42": "L'aisance en shell, en scripts et en automatisation acquise à 42 est utile, car le métier repose beaucoup sur l'outillage. Il manque l'essentiel : logique numérique, physique des circuits CMOS, timing statique et la connaissance des outils industriels, enseignés en école d'ingénieurs ou en master de microélectronique.",
    "projects42": [
-    "projet perso : faire passer un petit design de bout en bout dans OpenLane (RTL vers GDSII) et commenter les rapports de timing",
+    "projet perso : faire passer un petit design de bout en bout dans LibreLane (RTL vers GDSII) et commenter les rapports de timing",
     "projet perso : un design Tiny Tapeout, en suivant toutes les étapes jusqu'à la fabrication"
    ],
    "start": [
     "Apprendre la logique numérique (Harris & Harris, HDLBits)",
     "Comprendre le transistor CMOS et le timing (CMOS VLSI Design)",
-    "Installer OpenLane/OpenROAD et implémenter un petit design sur le PDK SkyWater 130",
+    "Installer LibreLane (successeur d'OpenLane)/OpenROAD et implémenter un petit design sur le PDK SkyWater 130",
     "Suivre Zero To ASIC et participer à Tiny Tapeout",
     "Viser un master de microélectronique ou une alternance si le métier se confirme"
    ],
@@ -10630,7 +10630,7 @@
     "Static Timing Analysis for Nanometer Designs, Bhasker & Chadha",
     "Zero To ASIC (Matt Venn)",
     "Tiny Tapeout",
-    "OpenROAD / OpenLane (documentation)",
+    "OpenROAD / LibreLane (documentation)",
     "VLSI System Design (cours en ligne)"
    ],
    "certs": [
@@ -11006,7 +11006,7 @@
    ],
    "platforms": [
     "Embedded Software Development for Safety-Critical Systems, Chris Hobbs",
-    "MISRA C:2023 (guide officiel)",
+    "MISRA C:2025 (guide officiel)",
     "Frama-C (documentation et tutoriels, CEA)",
     "Test Driven Development for Embedded C, James Grenning",
     "Safeware, Nancy Leveson",
@@ -11682,7 +11682,7 @@
     "phase": "dans-le-mcu",
     "title": "Le code en flash, les données en SRAM",
     "tag": "≈ ns par accès · 1 Mo de flash, 256 ko de SRAM",
-    "body": "Pendant tout ce temps, le cœur lit ses instructions directement dans la flash interne, et ses variables, sa pile et les files du RTOS vivent en SRAM. Le fichier de liaison (linker script) a fixé avant la compilation où va chaque section dans cette carte mémoire. Il n'y a ni disque ni mémoire virtuelle : chaque tâche a une pile de taille fixe, et un débordement écrase silencieusement sa voisine si rien ne le garde.",
+    "body": "Pendant tout ce temps, le cœur lit ses instructions directement dans la flash interne, et ses variables, sa pile et les files du RTOS vivent en SRAM. Le fichier de liaison (linker script) a fixé à la construction du programme où va chaque section dans cette carte mémoire. Il n'y a ni disque ni mémoire virtuelle : chaque tâche a une pile de taille fixe, et un débordement écrase silencieusement sa voisine si rien ne le garde.",
     "cards": [
      "c-flash",
      "c-sram",
@@ -11758,8 +11758,8 @@
     "id": "budget-energie",
     "phase": "par-la-radio",
     "title": "Le budget d'énergie se joue ici",
-    "tag": "≈ 6 mA en pointe · ≈ 10 µA en moyenne",
-    "body": "Branché à la place de la pile, un analyseur de consommation montre la forme du courant : un plateau de quelques microampères, puis un pic de quelques milliampères pendant la mesure et l'émission, toutes les 30 secondes. C'est la moyenne qui compte : avec une dizaine de microampères, une pile de 1 000 mAh tient des années. Une seule erreur, comme une broche oubliée en entrée flottante, peut multiplier cette moyenne par dix.",
+    "tag": "≈ 6 mA en pointe · ≈ 3 µA en moyenne",
+    "body": "Branché à la place de la pile, un analyseur de consommation montre la forme du courant : un plateau de quelques microampères, puis un pic de quelques milliampères pendant la mesure et l'émission, toutes les 30 secondes. C'est la moyenne qui compte : avec environ trois microampères, une pile de 1 000 mAh tient des années. Une seule erreur, comme une broche oubliée en entrée flottante, peut multiplier cette moyenne par dix.",
     "cards": [
      "applications-battery-life",
      "foundations-power-budget",

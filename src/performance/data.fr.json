@@ -1551,7 +1551,7 @@
    "line": "Le même programme, deux fois, ne donne jamais le même temps.",
    "what": [
     "Le processeur change de vitesse en chauffant, un autre programme se réveille, la mémoire se range autrement. Un gain de 2 % sur un seul essai ne veut rien dire.",
-    "Répéter, alterner les deux versions plutôt que les lancer l’une après l’autre, et comparer les écarts autant que les médianes. Si les deux se recouvrent, il n’y a rien à conclure."
+    "Répéter, alterner les deux versions plutôt que les lancer l’une après l’autre, et comparer les écarts autant que les médianes. Si les deux se recouvrent, ne pas conclure à l’œil : répéter davantage, ou tester la différence elle-même."
    ],
    "focus": "Connaître la plus petite différence qu’un test peut montrer.",
    "code": {
@@ -1814,8 +1814,8 @@
     "id": "thread",
     "phase": "look",
     "title": "Regarder thread par thread",
-    "tag": "1 thread à 79 %",
-    "body": "Un seul thread fait presque tout, et il est occupé 79 % du temps. Les 23 autres ne peuvent pas l’aider : ce programme répond à ses requêtes sur un seul thread. Occupé quatre fois sur cinq, il fait donc attendre la plupart de ceux qui arrivent.",
+    "tag": "1 thread à 78 %",
+    "body": "Un seul thread fait presque tout, et il est occupé 78 % du temps. Les 23 autres ne peuvent pas l’aider : ce programme répond à ses requêtes sur un seul thread. Occupé quatre fois sur cinq, il fait donc attendre la plupart de ceux qui arrivent.",
     "code": {
      "caption": "`pidstat -t -p <pid> 1 4`, moyennes",
      "text": " %usr %system    %CPU   Command\n62.25   16.00   78.25   node-MainThread\n 0.00    0.00    0.00   node-V8Worker\n 0.00    0.00    0.00   node-V8Worker"
@@ -1897,7 +1897,7 @@
     "phase": "proof",
     "title": "Remesurer, de la même façon",
     "tag": "p99 : 2,4 ms",
-    "body": "Même client, même cadence, même machine. À 90 requêtes par seconde, le centième le plus lent passe d’environ 120 à 2,4 ms, et le thread de 79 % à 2 %. Le p99 gagne bien plus qu’une requête isolée, parce que la file d’attente a disparu avec le travail qui la nourrissait.",
+    "body": "Même client, même cadence, même machine. À 90 requêtes par seconde, le centième le plus lent passe d’environ 120 à 2,4 ms, et le thread de 78 % à 2 %. Le p99 gagne bien plus qu’une requête isolée, parce que la file d’attente a disparu avec le travail qui la nourrissait.",
     "code": {
      "caption": "Avant et après, en millisecondes",
      "text": "requêtes/s            p50     p99\n  90   avant         20,3   123,3\n  90   après          0,9     2,4\n3000   après          0,9     1,7"
@@ -1994,7 +1994,7 @@
     "tag": "72 % à attendre",
     "body": "Le programme demande une fiche, attend 50 µs, demande la suivante. 72 % de son temps se passent là, toujours sur le même appel. Le disque n’est pas lent : on lui donne un travail à la fois, alors qu’il pourrait en prendre des dizaines. La première idée, trier les lectures, n’a rien donné : 1,00 s au lieu de 1,02.",
     "code": {
-     "caption": "`omn latency --objective latency -- ./export`, extrait",
+     "caption": "`omn latency --objective latency -- ./export`, extrait. Les parts portent sur environ 2,6 s, plus que l’exécution seule, et leur somme dépasse un peu 100 %",
      "text": "STATE                      AMOUNT   SHARE\non-cpu                   787.36ms  30.1 %\nblocked: uninterruptible   1.891s  72.3 %\n  -> 100 % of it from one stack: pread64 <- main"
     },
     "cards": [

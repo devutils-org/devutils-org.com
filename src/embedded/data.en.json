@@ -819,7 +819,7 @@
    "label": "Switching a load (MOSFET)",
    "layer": "devices",
    "type": "technique",
-   "desc": "A microcontroller pin can only supply a few milliamps: to drive a motor, an LED strip or a relay, you have it control the gate of an N-channel MOSFET placed between the load and ground. You need a MOSFET whose threshold voltage works with 3.3 V (logic level) and a pull resistor to set the state at power-up.",
+   "desc": "A microcontroller pin can only supply a few milliamps: to drive a motor, an LED strip or a relay, you have it control the gate of an N-channel MOSFET placed between the load and ground. You need a logic-level MOSFET, whose on-resistance is specified for a gate voltage of 3.3 V or less, and a pull resistor to set the state at power-up.",
    "disc": [
     "mcu-firmware",
     "pcb-hardware",
@@ -1059,7 +1059,7 @@
     "c-process-node"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "Magic",
     "KLayout",
     "Xschem",
@@ -1087,7 +1087,7 @@
     "Netgen",
     "Calibre"
    ],
-   "train": "Run DRC and LVS on a small SKY130 design with Magic and Netgen, or through the OpenLane flow; Tiny Tapeout projects.",
+   "train": "Run DRC and LVS on a small SKY130 design with Magic and Netgen, or through the LibreLane flow; Tiny Tapeout projects.",
    "level": 3
   },
   {
@@ -1106,7 +1106,7 @@
     "c-synthesis"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "KLayout"
    ],
    "train": "Tiny Tapeout: design a small digital circuit and have it fabricated on a shared chip; the Zero To ASIC course.",
@@ -1881,7 +1881,7 @@
    "label": "CE / FCC certification",
    "layer": "circuits",
    "type": "pratique",
-   "desc": "To sell an electronic product in Europe you need the CE marking (EMC Directive 2014/30/EU, plus the Radio Equipment Directive 2014/53/EU if it transmits); in the United States, FCC (Part 15). Pre-tests are run in the company's own lab before the expensive official tests in an accredited lab.",
+   "desc": "To sell an electronic product in Europe you need the CE marking (EMC Directive 2014/30/EU, or instead the Radio Equipment Directive 2014/53/EU, which includes its own EMC requirements, if it transmits); in the United States, FCC (Part 15). Pre-tests are run in the company's own lab before the expensive official tests in an accredited lab.",
    "disc": [
     "pcb-hardware",
     "iot",
@@ -1906,7 +1906,7 @@
    "label": "Electrostatic discharge (ESD)",
    "layer": "circuits",
    "type": "probleme",
-   "desc": "By touching a connector, a user can inject a discharge of several kilovolts lasting a few nanoseconds: the chip can be destroyed outright, or damaged and fail later. Products are tested according to IEC 61000-4-2.",
+   "desc": "By touching a connector, a user can inject a discharge of several kilovolts, with a peak in about a nanosecond and a tail of tens of nanoseconds: the chip can be destroyed outright, or damaged and fail later. Products are tested according to IEC 61000-4-2.",
    "disc": [
     "pcb-hardware",
     "test-validation"
@@ -2888,7 +2888,7 @@
     "Cadence Tempus",
     "Vivado"
    ],
-   "train": "OpenSTA in the OpenLane flow; the book “Static Timing Analysis for Nanometer Designs” by Bhasker and Chadha.",
+   "train": "OpenSTA in the LibreLane flow; the book “Static Timing Analysis for Nanometer Designs” by Bhasker and Chadha.",
    "level": 3
   },
   {
@@ -2913,7 +2913,7 @@
     "KLayout",
     "Magic"
    ],
-   "train": "Follow the OpenLane flow down to GDSII with the SKY130 PDK; Matt Venn's Zero To ASIC course.",
+   "train": "Follow the LibreLane flow down to GDSII with the SKY130 PDK; Matt Venn's Zero To ASIC course.",
    "level": 3
   },
   {
@@ -2941,10 +2941,10 @@
   },
   {
    "id": "chip-design-openlane",
-   "label": "OpenLane & open PDKs",
+   "label": "LibreLane & open PDKs",
    "layer": "chip-design",
    "type": "composant",
-   "desc": "OpenLane chains open source tools (Yosys, OpenROAD, Magic, KLayout, Netgen) to go from Verilog to GDSII. It relies on open PDKs, such as SkyWater's SKY130 or GlobalFoundries' GF180MCU, which describe the rules and cells of a real process. For the first time, a student can see and run the entire ASIC flow without a commercial license.",
+   "desc": "LibreLane, OpenLane's successor, chains open source tools (Yosys, OpenROAD, Magic, KLayout, Netgen) to go from Verilog to GDSII. It relies on open PDKs, such as SkyWater's SKY130 or GlobalFoundries' GF180MCU, which describe the rules and cells of a real process. For the first time, a student can see and run the entire ASIC flow without a commercial license.",
    "disc": [
     "physical-design",
     "asic-design"
@@ -2953,13 +2953,13 @@
     "chip-design-rtl-gdsii"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "OpenROAD",
     "Yosys",
     "Magic",
     "KLayout"
    ],
-   "train": "OpenLane documentation and examples; the Zero To ASIC course; a Tiny Tapeout project.",
+   "train": "LibreLane documentation and examples; the Zero To ASIC course; a Tiny Tapeout project.",
    "level": 3,
    "examples": "In 2020, Google and SkyWater released the open source SKY130 PDK (130 nm process)."
   },
@@ -2977,7 +2977,7 @@
     "chip-design-openlane"
    ],
    "tools": [
-    "OpenLane",
+    "LibreLane",
     "Yosys",
     "cocotb",
     "Wokwi"
@@ -4921,7 +4921,7 @@
    "label": "WCET analysis",
    "layer": "firmware",
    "type": "pratique",
-   "desc": "The WCET is the maximum time a piece of code can take: it, not the average, tells you whether a hard real-time deadline is guaranteed. It is estimated by measurement (GPIO + oscilloscope, DWT cycle counter) or by static analysis of the binary, which is required in avionics.",
+   "desc": "The WCET is the maximum time a piece of code can take: it, not the average, tells you whether a hard real-time deadline is guaranteed. It is estimated by measurement (GPIO + oscilloscope, DWT cycle counter) or by static analysis of the binary. Avionics certification requires the WCET to be justified, without imposing a method.",
    "disc": [
     "rtos",
     "safety-critical"
@@ -6503,7 +6503,7 @@
    "label": "SPI",
    "layer": "networks",
    "type": "concept",
-   "desc": "SPI is a fast synchronous serial bus: the master provides the clock and exchanges one bit per edge on two data wires (MOSI, MISO), with one select line per slave indicating which one it is talking to. It is used for displays, external flash memory, and fast converters.",
+   "desc": "SPI is a fast synchronous serial bus: the master provides the clock and exchanges one bit each way per clock cycle on two data wires (MOSI, MISO), with one select line per slave indicating which one it is talking to. It is used for displays, external flash memory, and fast converters.",
    "disc": [
     "mcu-firmware",
     "pcb-hardware"
@@ -7657,7 +7657,7 @@
    "label": "Clock synchronization",
    "layer": "distributed",
    "type": "technique",
-   "desc": "Each device has its own crystal that drifts by a few seconds a day; to compare their measurements, they are aligned to a reference. NTP is enough for millisecond accuracy over the Internet; PTP (IEEE 1588) reaches a microsecond or better with hardware timestamping.",
+   "desc": "Each device has its own crystal that drifts by a few seconds a day; to compare their measurements, they are aligned to a reference. NTP typically gives an accuracy of a few to a few tens of milliseconds over the Internet; PTP (IEEE 1588) reaches a microsecond or better with hardware timestamping.",
    "disc": [
     "iot",
     "embedded-linux",
@@ -10091,7 +10091,7 @@
    "label": "Cyber Resilience Act (EU)",
    "layer": "security",
    "type": "composant",
-   "desc": "European Regulation (EU) 2024/2847, which imposes cybersecurity requirements on almost every product with digital elements sold in the EU: no known vulnerabilities at release, security updates, reporting of exploited vulnerabilities. The main obligations apply from late 2027.",
+   "desc": "European Regulation (EU) 2024/2847, which imposes cybersecurity requirements on almost every product with digital elements sold in the EU: no known exploitable vulnerabilities at release, security updates, reporting of exploited vulnerabilities. Reporting has been mandatory since 11 September 2026; the main obligations apply from 11 December 2027.",
    "disc": [
     "embedded-security",
     "iot",
@@ -10109,7 +10109,7 @@
    "label": "PSA Certified",
    "layer": "security",
    "type": "composant",
-   "desc": "A security certification program for chips and connected devices launched by Arm and partners, with increasingly demanding levels 1 to 3 (level 3 includes physical attacks). It builds on a standard security API implemented by Trusted Firmware-M.",
+   "desc": "A security certification program for chips and connected devices launched by Arm and partners, with increasingly demanding levels 1 to 4 (physical attacks are covered from level 3). It builds on a standard security API implemented by Trusted Firmware-M.",
    "disc": [
     "embedded-security",
     "iot",
@@ -10178,7 +10178,7 @@
    "label": "IEC 61508 and SIL",
    "layer": "security",
    "type": "composant",
-   "desc": "The umbrella standard for functional safety of electrical and programmable electronic systems, later adapted by sector (ISO 26262 for automotive, EN 50128 for rail, etc.). It defines SIL 1 to 4 from target probabilities of dangerous failure.",
+   "desc": "The umbrella standard for functional safety of electrical and programmable electronic systems, later adapted by sector (ISO 26262 for automotive, EN 50716, formerly EN 50128, for rail, etc.). It defines SIL 1 to 4 from target probabilities of dangerous failure.",
    "disc": [
     "safety-critical",
     "pcb-hardware",
@@ -10450,7 +10450,7 @@
    ],
    "certs": [
     "No reference certification: hiring is mostly based on an electronics or embedded systems engineering degree, and on portfolio",
-    "AMD/Xilinx or Intel training is valued but not essential"
+    "AMD/Xilinx or Altera (formerly Intel) training is valued but not essential"
    ],
    "jobs": [
     "FPGA engineer",
@@ -10508,7 +10508,7 @@
     "Zero To ASIC (Matt Venn)",
     "Tiny Tapeout",
     "HDLBits",
-    "Open source tools: OpenLane / OpenROAD, Yosys, Verilator, SkyWater 130 PDK"
+    "Open source tools: LibreLane / OpenROAD, Yosys, Verilator, SkyWater 130 PDK"
    ],
    "certs": [
     "No reference certification: hiring is almost exclusively based on an engineering degree or master's in microelectronics, plus projects"
@@ -10615,13 +10615,13 @@
    ],
    "from42": "The fluency with shell, scripting, and automation gained at 42 is useful, since the job relies heavily on tooling. Missing: the essentials: digital logic, CMOS circuit physics, static timing, and knowledge of industrial tools, taught in engineering schools or microelectronics master's programs.",
    "projects42": [
-    "personal project: take a small design end to end through OpenLane (RTL to GDSII) and comment on the timing reports",
+    "personal project: take a small design end to end through LibreLane (RTL to GDSII) and comment on the timing reports",
     "personal project: a Tiny Tapeout design, following every step through fabrication"
    ],
    "start": [
     "Learn digital logic (Harris & Harris, HDLBits)",
     "Understand the CMOS transistor and timing (CMOS VLSI Design)",
-    "Install OpenLane/OpenROAD and implement a small design on the SkyWater 130 PDK",
+    "Install LibreLane (OpenLane's successor)/OpenROAD and implement a small design on the SkyWater 130 PDK",
     "Take Zero To ASIC and join Tiny Tapeout",
     "Aim for a microelectronics master's or a work-study program if the job still appeals"
    ],
@@ -10630,7 +10630,7 @@
     "Static Timing Analysis for Nanometer Designs, Bhasker & Chadha",
     "Zero To ASIC (Matt Venn)",
     "Tiny Tapeout",
-    "OpenROAD / OpenLane (documentation)",
+    "OpenROAD / LibreLane (documentation)",
     "VLSI System Design (online courses)"
    ],
    "certs": [
@@ -11006,7 +11006,7 @@
    ],
    "platforms": [
     "Embedded Software Development for Safety-Critical Systems, Chris Hobbs",
-    "MISRA C:2023 (official guidelines)",
+    "MISRA C:2025 (official guidelines)",
     "Frama-C (documentation and tutorials, CEA)",
     "Test Driven Development for Embedded C, James Grenning",
     "Safeware, Nancy Leveson",
@@ -11682,7 +11682,7 @@
     "phase": "dans-le-mcu",
     "title": "Code in flash, data in SRAM",
     "tag": "≈ ns per access · 1 MB flash, 256 kB SRAM",
-    "body": "All along, the core reads its instructions straight from the internal flash, and its variables, its stack and the RTOS queues live in SRAM. The linker script decided before compilation where each section goes in that memory map. There is no disk and no virtual memory: each task has a fixed-size stack, and an overflow silently overwrites its neighbour unless something guards it.",
+    "body": "All along, the core reads its instructions straight from the internal flash, and its variables, its stack and the RTOS queues live in SRAM. The linker script decided at build time where each section goes in that memory map. There is no disk and no virtual memory: each task has a fixed-size stack, and an overflow silently overwrites its neighbour unless something guards it.",
     "cards": [
      "c-flash",
      "c-sram",
@@ -11758,8 +11758,8 @@
     "id": "budget-energie",
     "phase": "par-la-radio",
     "title": "The energy budget is decided here",
-    "tag": "≈ 6 mA peak · ≈ 10 µA average",
-    "body": "Plugged in instead of the battery, a power analyser shows the shape of the current: a floor of a few microamperes, then a peak of a few milliamperes during the measurement and the transmission, every 30 seconds. The average is what counts: at about ten microamperes, a 1,000 mAh cell lasts years. One mistake, such as a pin left as a floating input, can multiply that average by ten.",
+    "tag": "≈ 6 mA peak · ≈ 3 µA average",
+    "body": "Plugged in instead of the battery, a power analyser shows the shape of the current: a floor of a few microamperes, then a peak of a few milliamperes during the measurement and the transmission, every 30 seconds. The average is what counts: at about three microamperes, a 1,000 mAh cell lasts years. One mistake, such as a pin left as a floating input, can multiply that average by ten.",
     "cards": [
      "applications-battery-life",
      "foundations-power-budget",

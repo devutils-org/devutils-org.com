@@ -34,7 +34,7 @@
     },
     {
      "k": "Transistors",
-     "v": "on the order of several billion to a few tens of billions"
+     "v": "from several billion on a PC to over 100 billion on the largest server processors"
     }
    ],
    "links": [
@@ -71,7 +71,7 @@
    "name": "Core, pipeline & registers",
    "line": "A core is the unit that actually executes an instruction stream; it works like an assembly line (pipeline) on tiny internal memories called registers.",
    "what": [
-    "Registers are a few dozen ultra-fast storage slots at the heart of the processor: this is where computation happens. A typical instruction reads two registers, computes, and writes the result to a third; loading or storing data in memory is a separate instruction.",
+    "Registers are a few dozen ultra-fast storage slots at the heart of the processor: this is where computation happens. A typical instruction reads two registers, computes, and writes the result to a third; on ARM or RISC-V, loading or storing data in memory is a separate instruction (x86 can combine the two).",
     "To go fast, the core splits each instruction into stages (fetch, decode, execute, memory access, write back) and chains them like an assembly line: while one instruction executes, the next one is being decoded. Modern cores go further: they issue several instructions per cycle (superscalar), reorder them to avoid waiting (out-of-order execution), and guess the outcome of branches (branch prediction).",
     "When a prediction is wrong, the speculative work is thrown away and the pipeline restarts: a penalty of several cycles. This speculation is also behind the Spectre and Meltdown vulnerabilities (2018), which exploit traces left in the caches by speculatively executed instructions. Many cores also run two threads at once (SMT, “Hyper-Threading” at Intel) to keep their units busier."
    ],
@@ -95,7 +95,7 @@
     },
     {
      "k": "Instructions per cycle",
-     "v": "up to ≈ 4 to 8 at peak on the widest cores, often much less on average"
+     "v": "up to ≈ 8 to 10 at peak on the widest cores, often much less on average"
     },
     {
      "k": "Branch misprediction",
@@ -264,7 +264,7 @@
    "line": "A specialized processor that performs the same operation on thousands of data items in parallel, designed for graphics and now central to scientific computing and AI.",
    "what": [
     "Where a CPU has a few highly sophisticated cores optimized to run varied tasks quickly in sequence, a GPU has thousands of simple compute units that execute the same instruction on different data. Computing the color of millions of pixels or multiplying large matrices fits this model perfectly.",
-    "A discrete GPU is a card plugged into a PCI Express x16 slot, with its own fast memory (GDDR, or HBM on datacenter models) and its own power supply. An integrated GPU shares the processor's die and RAM, as in Apple SoCs or Intel and AMD laptop processors. The CPU sends it commands and data over PCIe; the GPU computes, then sends images to the display (HDMI, DisplayPort) or results back to the CPU.",
+    "A discrete GPU is a card plugged into a PCI Express x16 slot, with its own fast memory (GDDR, or HBM on datacenter models) and its own voltage regulators. An integrated GPU shares the processor's die and RAM, as in Apple SoCs or Intel and AMD laptop processors. The CPU sends it commands and data over PCIe; the GPU computes, then sends images to the display (HDMI, DisplayPort) or results back to the CPU.",
     "Since CUDA (NVIDIA, 2007) and OpenCL, GPUs have been used for general-purpose computing. Training and inference of large AI models now rely heavily on datacenter GPUs with dedicated matrix-multiply units (Tensor Cores at NVIDIA)."
    ],
    "focus": "On the client, modern browsers offload page compositing, part of the rendering, smooth scrolling, and video decoding to the GPU. On the server, a typical website does not use it; it only comes into play if the page calls an AI or image processing service.",
@@ -283,7 +283,7 @@
     },
     {
      "k": "Memory bandwidth",
-     "v": "≈ several hundred GB/s to about 1 TB/s for consumer cards; several TB/s with HBM in the datacenter"
+     "v": "≈ several hundred GB/s to about 1.8 TB/s for consumer cards; several TB/s with HBM in the datacenter"
     },
     {
      "k": "PCIe x16 link",
@@ -351,7 +351,7 @@
     },
     {
      "k": "Datacenter chip",
-     "v": "on the order of hundreds of TFLOPS at low precision, with HBM memory"
+     "v": "on the order of thousands of TFLOPS (a few petaFLOPS) at 8 bits, with HBM memory"
     }
    ],
    "links": [
@@ -428,10 +428,10 @@
    ],
    "examples": [
     "AMD (formerly Xilinx) Artix, Kintex, Virtex, Zynq, Versal",
-    "Intel/Altera Cyclone, Stratix, Agilex",
+    "Altera (formerly part of Intel) Cyclone, Stratix, Agilex",
     "Lattice iCE40 and ECP5",
     "Microsoft Project Catapult",
-    "AWS EC2 F1 instances"
+    "AWS EC2 F2 instances"
    ],
    "myth": "“Programming an FPGA is writing software” → you describe a circuit, not a sequence of instructions: everything runs in parallel on every cycle, and you have to reason in terms of signals, clocks, and chip area.",
    "further": [
@@ -618,7 +618,7 @@
    ],
    "examples": [
     "Integrated memory controller (IMC) in Intel Core and AMD Ryzen",
-    "AMD EPYC (12 DDR5 channels) and Intel Xeon (8 DDR5 channels)",
+    "AMD EPYC (12 DDR5 channels) and Intel Xeon (8 or 12 DDR5 channels)",
     "Apple M1/M2/M3: unified LPDDR memory shared by CPU/GPU"
    ],
    "myth": "“RAM speed depends only on the module” → the processor's memory controller determines what is actually achievable; a fast module on a limited controller will run slower.",
@@ -695,7 +695,7 @@
    "line": "DRAM stacked in towers placed right next to a GPU or AI accelerator, to deliver enormous bandwidth.",
    "what": [
     "HBM stacks several DRAM dies on top of each other and connects them with thousands of vertical conductors running through the silicon (TSVs, through-silicon vias). Each stack sits a few millimeters from the compute die, on a silicon interposer.",
-    "Instead of running fast on a narrow bus like DDR or GDDR, HBM uses an extremely wide bus (1024 bits per stack) at a more moderate frequency. The result: very high bandwidth with lower energy per bit transferred.",
+    "Instead of running fast on a narrow bus like DDR or GDDR, HBM uses an extremely wide bus (1024 bits per stack, 2048 with HBM4) at a more moderate frequency. The result: very high bandwidth with lower energy per bit transferred.",
     "It is expensive and complex to assemble (advanced packaging such as TSMC's CoWoS), so it is reserved for accelerators where memory bandwidth is the main bottleneck: training and inference of large AI models, scientific computing."
    ],
    "focus": "No role for a typical web page. It only comes into play if the server calls an AI model (chatbot, recommendation, translation) running on datacenter GPUs: the model weights are then read from HBM for every generated token.",
@@ -704,16 +704,16 @@
     "Base die that handles the interface",
     "TSVs: vertical conductors running through the dies",
     "Silicon interposer connecting the stacks to the GPU",
-    "1024-bit bus per stack"
+    "1024-bit bus per stack (2048-bit with HBM4)"
    ],
    "numbers": [
     {
      "k": "Bandwidth per stack",
-     "v": "≈ 400 GB/s (HBM2E) to ≈ 1 TB/s and more (HBM3E)"
+     "v": "≈ 400 GB/s (HBM2E) to ≈ 1 TB/s and more (HBM3E), ≈ 2 TB/s (HBM4)"
     },
     {
      "k": "Total bandwidth of an accelerator",
-     "v": "≈ 3 to 8 TB/s on recent datacenter GPUs"
+     "v": "≈ 3 to 8 TB/s on HBM3/HBM3E datacenter GPUs, ≈ 20 TB/s with HBM4"
     },
     {
      "k": "Capacity per stack",
@@ -721,7 +721,7 @@
     },
     {
      "k": "Bus width",
-     "v": "1024 bits per stack (versus 64 for a DDR channel)"
+     "v": "1024 bits per stack, 2048 with HBM4 (versus 64 for a DDR channel)"
     }
    ],
    "links": [
@@ -914,7 +914,7 @@
     },
     {
      "k": "Capacity",
-     "v": "≈ 20 to 30 TB for recent datacenter models"
+     "v": "≈ 20 to 44 TB for recent datacenter models"
     }
    ],
    "links": [
@@ -1563,7 +1563,7 @@
     },
     {
      "k": "Speed on a server",
-     "v": "≈ 10 to 100 Gb/s commonly, up to 400 Gb/s at the high end"
+     "v": "≈ 10 to 100 Gb/s commonly, up to 800 Gb/s at the high end"
     },
     {
      "k": "MAC address",
@@ -1876,7 +1876,7 @@
     },
     {
      "k": "Data center ASIC",
-     "v": "≈ 12.8 to 51.2 Tb/s of total capacity in recent generations"
+     "v": "≈ 12.8 to 102.4 Tb/s of total capacity in recent generations"
     },
     {
      "k": "Per-hop latency",
@@ -1935,7 +1935,7 @@
    "numbers": [
     {
      "k": "Internet routing table",
-     "v": "≈ 1 million IPv4 prefixes and ≈ 200,000 IPv6"
+     "v": "≈ 1 million IPv4 prefixes and ≈ 250,000 IPv6"
     },
     {
      "k": "Typical hops",
@@ -3151,7 +3151,7 @@
     },
     {
      "k": "Target availability",
-     "v": "from ≈ 99.67% (Tier I) to ≈ 99.995% (Tier IV) in the Uptime Institute classification"
+     "v": "from ≈ 99.67% (Tier I) to ≈ 99.995% (Tier IV), often associated with the Uptime Institute's Tiers, which have not officially set a figure since 2009"
     }
    ],
    "links": [
@@ -3753,7 +3753,7 @@
     },
     {
      "k": "Price",
-     "v": "≈ from a few euros (Raspberry Pi Pico, ESP32 boards) to about a hundred euros"
+     "v": "≈ from a few euros (Raspberry Pi Pico, ESP32 boards) to several hundred euros for a Raspberry Pi 5 with 16 GB of RAM (late 2026 prices)"
     }
    ],
    "links": [
@@ -4337,7 +4337,7 @@
   "takeaways": [
    "A single press of Enter involves dozens of different components: keyboard, embedded controller, CPU, caches, RAM, Wi-Fi chip, home gateway, ONT, fiber, many routers and switches, network interface card, SSD, GPU and display.",
    "The timescales span six orders of magnitude: nanoseconds in the CPU caches, microseconds for a NIC or an SSD, milliseconds and more to cross the internet and refresh the display.",
-   "The biggest cost is almost always distance: each network round trip (DNS, TCP connection, TLS handshake, then the request) repeats the whole path, while computation in the server and AES encryption take only microseconds.",
+   "The biggest cost is almost always distance: each network round trip (DNS, TCP connection, TLS handshake, then the request) repeats the whole path, while AES encryption takes only microseconds and simple server work often a few milliseconds at most; on heavy pages, the browser's own work can cost as much as the network.",
    "DMA and interrupts are everywhere: NICs, the Wi-Fi chip and the SSD place data in RAM themselves and notify the CPU only when it is ready.",
    "Caches exist at every level to avoid slow trips: CPU caches in front of RAM, RAM in front of the SSD, the DNS cache in front of the resolver, servers close to users in front of distant servers.",
    "None of this would work without the invisible foundation: quartz clocks, voltage regulators, batteries and power supplies, UPS units and cooling, running continuously on both ends."

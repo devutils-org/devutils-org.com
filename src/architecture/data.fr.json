@@ -1562,7 +1562,7 @@
     "L'accès global cache les dépendances et complique les tests.",
     "Un module ES est déjà évalué une seule fois.",
     "Préférer « une seule instance, créée et injectée au démarrage ».",
-    "Attention au code multi-thread ou multi-workers : « unique » ne l'est que par processus."
+    "Attention au code multi-thread ou multi-workers : « unique » ne l'est que par processus, voire par worker thread en Node.js."
    ],
    "numbers": [
     {
@@ -2418,7 +2418,7 @@
    "line": "Ne pas stocker l'état actuel des données, mais la liste de tout ce qui leur est arrivé, et recalculer l'état en rejouant cette liste.",
    "what": [
     "Dans un système classique, on stocke l'état courant : le solde d'un compte est une colonne qu'on écrase. Avec l'event sourcing, on stocke uniquement les événements, dans l'ordre et sans jamais les modifier : compte ouvert, dépôt de 100, retrait de 30. L'état (solde = 70) est obtenu en rejouant les événements.",
-    "C'est le fonctionnement d'un grand livre comptable, ou de Git, qui stocke des commits et non des fichiers « actuels ». Martin Fowler a décrit le pattern en 2005 ; Greg Young l'a popularisé à partir de la fin des années 2000, en lien avec DDD et CQRS.",
+    "C'est le fonctionnement d'un grand livre comptable, ou, en partie, de Git, qui garde tout son historique (mais sous forme d'un instantané complet par commit, pas d'événements à rejouer). Martin Fowler a décrit le pattern en 2005 ; Greg Young l'a popularisé à partir de la fin des années 2000, en lien avec DDD et CQRS.",
     "Le journal d'événements devient la source de vérité. On en tire des projections (vues de lecture) qu'on peut reconstruire à tout moment, y compris de nouvelles vues sur l'historique passé. On obtient un audit complet, la possibilité de répondre à « quel était l'état au 3 mars ? », et de rejouer un bug.",
     "Pour éviter de rejouer des millions d'événements, on utilise des snapshots (instantanés périodiques de l'état). Et comme les événements ne s'effacent pas, leur format doit être versionné avec soin."
    ],
@@ -2462,7 +2462,7 @@
    ],
    "examples": [
     "Les grands livres comptables, modèle historique du principe",
-    "Git, qui reconstruit l'arbre de fichiers à partir de l'historique des commits",
+    "Un relevé bancaire, où le solde découle de la liste des opérations",
     "EventStoreDB, base conçue spécifiquement pour ce style"
    ],
    "myth": "« Event sourcing et architecture événementielle, c'est pareil » → on peut publier des événements entre services sans les utiliser comme source de vérité ; l'event sourcing concerne la manière de stocker l'état.",
@@ -3058,7 +3058,7 @@
    "what": [
     "Un monorepo est un dépôt unique qui contient plusieurs projets : applications, bibliothèques partagées, outils. Le contraire est le polyrepo, un dépôt par projet. Un monorepo n'est pas un monolithe : les projets qu'il contient peuvent être déployés séparément.",
     "Les bénéfices : un changement qui touche une bibliothèque et ses utilisateurs se fait en un seul commit atomique ; tout le monde utilise la même version des dépendances internes ; le refactoring à travers les projets est simple ; la visibilité du code est totale. Google a décrit son dépôt unique géant dans un article de 2016 (Potvin et Levenberg).",
-    "Les coûts apparaissent avec la taille : build et CI lents si on reconstruit tout, droits d'accès plus difficiles à gérer, et frontières entre projets à faire respecter. D'où des outils spécialisés qui calculent le graphe de dépendances entre projets, ne reconstruisent que ce qui est affecté et mettent les résultats en cache : Bazel, Nx, Turborepo, et les workspaces de pnpm, npm ou Yarn.",
+    "Les coûts apparaissent avec la taille : build et CI lents si on reconstruit tout, droits d'accès plus difficiles à gérer, et frontières entre projets à faire respecter. D'où des outils spécialisés qui calculent le graphe de dépendances entre projets, ne reconstruisent que ce qui est affecté et mettent les résultats en cache : Bazel, Nx, Turborepo, souvent par-dessus les workspaces de pnpm, npm ou Yarn, qui relient les paquets entre eux.",
     "Le monorepo est une décision d'organisation du code source, pas d'architecture d'exécution ; mais il rend les dépendances entre modules très faciles, donc il exige des règles de frontières explicites."
    ],
    "focus": "Avec un dépôt par paquet, modifier une bibliothèque partagée demande de publier une version, puis d'ouvrir une pull request dans chaque dépôt consommateur ; les versions divergent, et certaines équipes restent bloquées des mois sur une ancienne version incompatible.",
@@ -3234,7 +3234,7 @@
    "numbers": [
     {
      "k": "Origine",
-     "v": "Neal Ford, Rebecca Parsons & Patrick Kua, Building Evolutionary Architectures (O'Reilly, 2017 ; 2e édition avec Pramod Sadalage, 2023)"
+     "v": "Neal Ford, Rebecca Parsons & Patrick Kua, Building Evolutionary Architectures (O'Reilly, 2017 ; 2e édition avec Pramod Sadalage, 2022)"
     },
     {
      "k": "Outils réels",
@@ -3261,7 +3261,7 @@
     "Spring Modulith fournit une vérification de la structure des modules exécutable comme test"
    ],
    "further": [
-    "Neal Ford, Rebecca Parsons, Patrick Kua & Pramod Sadalage, Building Evolutionary Architectures, 2e éd. (2023)",
+    "Neal Ford, Rebecca Parsons, Patrick Kua & Pramod Sadalage, Building Evolutionary Architectures, 2e éd. (2022)",
     "Documentation d'ArchUnit (archunit.org)",
     "Documentation de dependency-cruiser"
    ]
@@ -3437,7 +3437,7 @@
    "examples": [
     "Rename Symbol et Extract Function dans VS Code, fournis par le service de langage TypeScript.",
     "jscodeshift (Meta) pour appliquer des codemods à une grande base de code.",
-    "Le kata Gilded Rose d'Emily Bache, exercice classique de refactoring."
+    "Le kata Gilded Rose (Terry Hughes, popularisé par Emily Bache), exercice classique de refactoring."
    ],
    "myth": "« On prendra une semaine de refactoring plus tard » → le refactoring est le plus efficace par petites touches, au moment où l'on modifie le code concerné ; les grands chantiers reportés arrivent rarement.",
    "further": [
@@ -3551,7 +3551,7 @@
     "languages"
    ],
    "examples": [
-    "Le kata Gilded Rose (Emily Bache), exercice de reprise de code legacy.",
+    "Le kata Gilded Rose (Terry Hughes, popularisé par Emily Bache), exercice de reprise de code legacy.",
     "Les outils d'approval testing (ApprovalTests) pour figer la sortie d'un vieux code.",
     "La modernisation progressive des systèmes COBOL dans la banque et l'assurance."
    ],
@@ -4028,7 +4028,7 @@
     "phase": "domain",
     "title": "Une commande qui protège ses règles",
     "tag": "agrégat + objet-valeur",
-    "body": "Les règles étaient vérifiées dans les cas d’usage, et un nouveau script d’import les avait contournées en modifiant directement les lignes. On fait de Order un agrégat qui garde ses invariants : on ne peut ajouter de ligne qu’à une commande en brouillon, et une quantité est toujours positive. Le montant devient un objet-valeur Money, immuable et en centimes, ce qui règle définitivement les erreurs d’arrondi du début. On demande à la commande d’agir au lieu de lire ses champs pour décider à sa place.",
+    "body": "Les règles étaient vérifiées dans les cas d’usage, et un nouveau script d’import les avait contournées en modifiant directement les lignes. On fait de Order un agrégat qui garde ses invariants : on ne peut ajouter de ligne qu’à une commande en brouillon, et une quantité est toujours positive. Le montant devient un objet-valeur Money, immuable et en centimes, ce qui garantit désormais partout les montants en centimes entiers introduits avec la fonction de prix. On demande à la commande d’agir au lieu de lire ses champs pour décider à sa place.",
     "code": {
      "caption": "orders/domain/order.ts",
      "text": "export class Order {\n  private constructor(\n    readonly id: OrderId,\n    private readonly lines: OrderLine[],\n    private status: 'draft' | 'placed' | 'paid',\n  ) {}\n\n  addLine(sku: Sku, qty: number, unitPrice: Money): void {\n    if (this.status !== 'draft') throw new OrderAlreadyPlaced(this.id);\n    if (!Number.isInteger(qty) || qty <= 0) throw new InvalidQuantity(qty);\n    this.lines.push(new OrderLine(sku, qty, unitPrice));\n  }\n\n  total(discount: Discount): Money {\n    return discount.applyTo(Money.sum(this.lines.map((l) => l.subtotal())));\n  }\n}"

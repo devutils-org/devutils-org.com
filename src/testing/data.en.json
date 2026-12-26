@@ -143,7 +143,7 @@
     },
     {
      "k": "Trophy",
-     "v": "Kent C. Dodds, “The Testing Trophy and Testing Classifications” (2018)"
+     "v": "Kent C. Dodds, “The Testing Trophy and Testing Classifications” (2021; idea from 2018)"
     },
     {
      "k": "Honeycomb",
@@ -327,7 +327,7 @@
    "numbers": [
     {
      "k": "FIRST",
-     "v": "Fast, Independent, Repeatable, Self-validating, Timely: Tim Ottinger and Jeff Langr, taken up in Robert C. Martin, Clean Code (2008), chapter 9"
+     "v": "Fast, Independent, Repeatable, Self-validating, Timely: Brett Schuchert and Tim Ottinger, taken up in Robert C. Martin, Clean Code (2008), chapter 9"
     },
     {
      "k": "Tools",
@@ -1040,11 +1040,11 @@
    "focus": "They catch errors in validation, serialization, status codes, access control and deviations from the specification. They do not see user interface problems, nor, if they run against an empty database, performance problems at real volumes.",
    "avoid": "Hand-writing hundreds of requests that check every field of every response creates a suite that is heavy to maintain on every API change. Assertions should focus on what matters, and exhaustive cases are better generated.",
    "code": {
-    "caption": "API tests with supertest: successful creation, rejected validation and missing resource, without opening a real network port.",
+    "caption": "API tests with supertest: successful creation, rejected validation and missing resource, without having to choose or manage a port.",
     "text": "import request from 'supertest';\nimport { it, expect } from 'vitest';\nimport { createApp } from './app';\nimport { inMemoryDb } from './testing/in-memory-db';\n\nconst app = createApp({ db: inMemoryDb() });\n\nit('POST /todos creates a task and returns 201', async () => {\n  const res = await request(app)\n    .post('/todos')\n    .send({ title: 'Write the tests' })\n    .expect(201);\n  expect(res.body).toMatchObject({ title: 'Write the tests', done: false });\n  expect(typeof res.body.id).toBe('string');\n});\n\nit('POST /todos rejects an empty title (400)', async () => {\n  await request(app).post('/todos').send({ title: '' }).expect(400);\n});\n\nit('GET /todos/unknown returns 404', async () => {\n  await request(app).get('/todos/unknown').expect(404);\n});"
    },
    "inside": [
-    "Start the service (in memory with supertest, or deployed to a test environment).",
+    "Start the service (started by supertest, or deployed to a test environment).",
     "Send requests covering both the happy path and the error cases.",
     "Check status, headers and body, preferably against the API schema.",
     "Check side effects when they matter (row created, message published).",
@@ -1098,7 +1098,7 @@
    "focus": "It catches edge cases nobody thought of: empty collection, extreme values, special characters, duplicates, rare combinations. It lets through bugs that satisfy the written property: a property that is too weak (“the result is an array”) protects against almost nothing.",
    "avoid": "Properties take longer to design than examples, and code tightly coupled to I/O is a poor fit. Random runs lengthen the suite; set a reasonable number of runs and record the seed to replay a failure.",
    "code": {
-    "caption": "With fast-check and Vitest, we check that a sort preserves length and produces an ordered sequence, for hundreds of generated lists.",
+    "caption": "With fast-check and Vitest, we check that a sort preserves length and produces an ordered sequence, for a hundred generated lists per property.",
     "text": "import { describe, it, expect } from 'vitest';\nimport fc from 'fast-check';\n\nfunction sortNumbers(xs: number[]): number[] {\n  return [...xs].sort((a, b) => a - b);\n}\n\ndescribe('sortNumbers', () => {\n  it('produces an ordered list of the same length', () => {\n    fc.assert(\n      fc.property(fc.array(fc.integer()), (xs) => {\n        const sorted = sortNumbers(xs);\n        expect(sorted).toHaveLength(xs.length);\n        for (let i = 1; i < sorted.length; i++) {\n          expect(sorted[i - 1]).toBeLessThanOrEqual(sorted[i]);\n        }\n      }),\n    );\n  });\n\n  it('is idempotent', () => {\n    fc.assert(fc.property(fc.array(fc.integer()), (xs) =>\n      expect(sortNumbers(sortNumbers(xs))).toEqual(sortNumbers(xs))));\n  });\n});"
    },
    "inside": [
@@ -1220,7 +1220,7 @@
    "what": [
     "Fuzzing means automatically generating millions of inputs, often nonsensical, and feeding them to a program (a parser, an image decoder, an API) while watching for crashes, hangs, memory leaks or unexpected exceptions. You do not check a specific answer: you look for what should never happen.",
     "Modern fuzzers are coverage-guided: they instrument the program, keep the inputs that reach code never seen before, and mutate them (flipping bytes, inserting, recombining). Little by little, they “learn” the shape of valid inputs and reach deep into the code, without a hand-written grammar.",
-    "The term comes from an experiment by Barton Miller at the University of Wisconsin in the late 1980s: sending random noise to Unix utilities crashed a significant share of them. AFL (Michał Zalewski, 2013) and then libFuzzer made coverage-guided fuzzing accessible, and OSS-Fuzz (Google, 2016) applies it continuously to hundreds of open source projects.",
+    "The term comes from an experiment by Barton Miller at the University of Wisconsin in the late 1980s: sending random noise to Unix utilities crashed a significant share of them. AFL (Michał Zalewski, 2013) and then libFuzzer made coverage-guided fuzzing accessible, and OSS-Fuzz (Google, 2016) applies it continuously to about a thousand open source projects.",
     "It is a relative of property-based testing: fuzzing mainly targets robustness and security on raw inputs (bytes), whereas PBT checks business properties on structured data."
    ],
    "focus": "It finds crashes, memory overflows, infinite loops, unhandled exceptions and denial of service on hostile inputs: exactly what an attacker exploits. It does not detect a wrong but plausible result unless you add an assertion or an oracle (comparison with another implementation).",
@@ -1742,7 +1742,7 @@
    "what": [
     "Tests, however many, explore only part of the possible executions. As Edsger Dijkstra put it, testing can show the presence of bugs, never their absence. Formal verification aims instead for a complete guarantee, based on a specification written in a mathematical language.",
     "There are two main families. Model checking automatically explores every state of a model (often of a design, not the code): Leslie Lamport's TLA+, or Alloy, are used to verify distributed algorithms. Program proof shows that the code itself meets preconditions, postconditions and invariants, using proof assistants such as Coq (renamed Rocq), Isabelle, Lean, or verified languages such as Dafny.",
-    "The foundations go back to Hoare logic (1969). Long confined to railways, aerospace and microkernels, it has spread into the software industry: in 2015 Amazon published its use of TLA+ on services such as S3 and DynamoDB, and projects such as seL4 and CompCert have been proven correct end to end."
+    "The foundations go back to Hoare logic (1969). Long confined to railways, aerospace and microkernels, it has spread into the software industry: in 2015 Amazon published its use of TLA+ on services such as S3 and DynamoDB, and projects such as seL4 and CompCert have had their core proven correct, under explicit assumptions."
    ],
    "focus": "It finds the most subtle design bugs, especially in concurrency and distributed systems: race conditions, deadlocks, invariant violations that only appear after dozens of unlikely steps. It does not protect against a wrong specification, or against the gap between the verified model and the code actually deployed.",
    "avoid": "It is demanding: you have to learn a new language and a new way of reasoning, and proving real code costs far more than writing it. For most applications, reserve it for a critical core (protocol, consensus algorithm, financial rules engine); elsewhere, property-based testing and strong typing give a better return on effort.",
@@ -2011,7 +2011,7 @@
     "Dependabot or `npm audit` for vulnerable dependencies.",
     "ZAP in “baseline scan” mode in a pipeline against staging."
    ],
-   "myth": "“The scanner finds nothing, so it's secure” → scanners see known classes of flaws; broken access control, the top category of the OWASP Top 10 2021, is mostly tested by hand.",
+   "myth": "“The scanner finds nothing, so it's secure” → scanners see known classes of flaws; broken access control, the top category of the OWASP Top 10 (2021 and 2025), is mostly tested by hand.",
    "further": [
     "OWASP, Web Security Testing Guide (WSTG)",
     "OWASP, Application Security Verification Standard (ASVS)",
@@ -2031,7 +2031,7 @@
    "focus": "Automated tools catch mechanical errors (contrast, labels, ARIA roles, heading structure). They miss what requires judgment: alt text that is present but useless, an illogical keyboard path, a confusing screen reader announcement.",
    "avoid": "An empty axe report does not mean “accessible”: it means “no automatically detectable errors”. Manual audits take time and require specific skills. Adding accessibility at the end of a project costs far more than testing it from the component level.",
    "code": {
-    "caption": "Playwright with @axe-core/playwright: automated WCAG A/AA analysis, plus a hand-written keyboard check.",
+    "caption": "Playwright with @axe-core/playwright: automated WCAG 2.0 A/AA analysis (add wcag21a, wcag21aa and wcag22aa for 2.2), plus a hand-written keyboard check.",
     "text": "import { test, expect } from '@playwright/test'\nimport AxeBuilder from '@axe-core/playwright'\n\ntest('the login page has no detectable WCAG A/AA violations', async ({ page }) => {\n  await page.goto('/login')\n  const results = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa'])\n    .analyze()\n  expect(results.violations).toEqual([])\n})\n\ntest('the form can be navigated with the keyboard', async ({ page }) => {\n  await page.goto('/login')\n  await page.keyboard.press('Tab')\n  await expect(page.getByLabel('Email')).toBeFocused()\n  await page.keyboard.press('Tab')\n  await expect(page.getByLabel('Password')).toBeFocused()\n})"
    },
    "inside": [
@@ -2151,7 +2151,7 @@
    "numbers": [
     {
      "k": "Origin",
-     "v": "Netflix, Chaos Monkey (introduced in 2011 in the post “The Netflix Simian Army”, open-sourced in 2012)."
+     "v": "Netflix, Chaos Monkey (unveiled in December 2010, extended in 2011 in the post “The Netflix Simian Army”, open-sourced in 2012)."
     },
     {
      "k": "Principles",
@@ -2351,7 +2351,7 @@
    "further": [
     "Dan North, “Introducing BDD” (2006)",
     "Gojko Adzic, Specification by Example (Manning, 2011)",
-    "Seb Rose, Gáspár Nagy, The BDD Books: Discovery (2017)"
+    "Seb Rose, Gáspár Nagy, The BDD Books: Discovery (2018)"
    ]
   },
   {
@@ -3080,7 +3080,7 @@
     "phase": "clavier",
     "title": "A property finds the empty cart",
     "tag": "caught in 30 s",
-    "body": "Instead of hand-picked examples, Léa states a property: \"for any cart, the fee is a whole number of cents, zero or positive\". fast-check generates hundreds of random carts, quickly hits a counterexample, then shrinks it to the simplest case: items: []. Weight 0, so kg = 0, so GRILLE[-1], so undefined. The empty cart really exists: it belongs to a customer who removed everything, or who only bought an e-book.",
+    "body": "Instead of hand-picked examples, Léa states a property: \"for any cart, the fee is a whole number of cents, zero or positive\". fast-check generates a hundred random carts, quickly hits a counterexample, then shrinks it to the simplest case: items: []. Weight 0, so kg = 0, so GRILLE[-1], so undefined. The empty cart really exists: it belongs to a customer who removed everything, or who only bought an e-book.",
     "code": {
      "caption": "Property-based testing with fast-check",
      "text": "import fc from 'fast-check';\nimport { it, expect } from 'vitest';\n\nconst item = fc.record({\n  sku: fc.string(),\n  priceCents: fc.integer({ min: 0, max: 20_000 }),\n  weightGrams: fc.option(fc.integer({ min: 0, max: 30_000 }), { nil: undefined }),\n});\nconst cart = fc.array(item).map((items) => ({\n  items,\n  subtotalCents: items.reduce((s, i) => s + i.priceCents, 0),\n}));\n\nit('the fee is always a non-negative integer', () => {\n  fc.assert(fc.property(cart, (c) => {\n    const fee = shippingCents(c);\n    expect(Number.isInteger(fee) && fee >= 0).toBe(true);\n  }));\n});\n// Counterexample: [{\"items\":[],\"subtotalCents\":0}]  (shrunk 5 time(s))"
@@ -3099,7 +3099,7 @@
     "body": "On the marketplace, the fee is split between sellers pro rata: Math.round(fee * part) for each one. The property \"the sum of the parts always equals the total\" fails immediately: 1000 cents split between three equal sellers gives 333 + 333 + 333 = 999. One cent is nothing, except when multiplied by thousands of orders and held against accounting books that must balance. The fix: compute in whole cents and distribute the remainder (largest remainder method).",
     "code": {
      "caption": "An invariant rather than an example",
-     "text": "it('the split adds up exactly to the total', () => {\n  const sellers = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 8 });\n  fc.assert(fc.property(fc.nat(100_000), sellers, (fee, subtotals) => {\n    const parts = splitFee(fee, subtotals);\n    expect(parts.every(Number.isInteger)).toBe(true);\n    expect(parts.reduce((a, b) => a + b, 0)).toBe(fee);\n  }));\n});\n// Counterexample: [1000, [1, 1, 1]]  -> sum 999"
+     "text": "it('the split adds up exactly to the total', () => {\n  const sellers = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 8 });\n  fc.assert(fc.property(fc.nat(100_000), sellers, (fee, subtotals) => {\n    const parts = splitFee(fee, subtotals);\n    expect(parts.every(Number.isInteger)).toBe(true);\n    expect(parts.reduce((a, b) => a + b, 0)).toBe(fee);\n  }));\n});\n// e.g. 1000 cents over [1, 1, 1] -> sum 999 (fast-check shrinks to a smaller case)"
     },
     "cards": [
      "property-based"
@@ -3197,10 +3197,10 @@
     "phase": "preprod",
     "title": "The shipping selector is silent",
     "tag": "caught in staging",
-    "body": "The new \"Standard / Express\" choice is a row of clickable divs, with no role and no label. With a mouse, everything works; with a keyboard, it cannot be reached; a screen reader announces nothing. An axe-core check wired into the Playwright test flags it right away. The automated tool only catches part of the problems: a pass with the keyboard and a screen reader is still necessary.",
+    "body": "The new \"Standard / Express\" choice is a div with role=\"listbox\", unlabeled, holding plain clickable divs. With a mouse, everything works; with a keyboard, it cannot be reached; a screen reader announces nothing. An axe-core check wired into the Playwright test flags it right away. The automated tool only catches part of the problems: a pass with the keyboard and a screen reader is still necessary.",
     "code": {
      "caption": "axe-core in a Playwright test",
-     "text": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('the shipping choice is accessible', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .include('#shipping-options')\n    .analyze();\n  expect(results.violations).toEqual([]);\n});\n// Failure: violations 'aria-required-children', 'label'..."
+     "text": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('the shipping choice is accessible', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .include('#shipping-options')\n    .analyze();\n  expect(results.violations).toEqual([]);\n});\n// Failure: violations 'aria-required-children', 'aria-input-field-name'"
     },
     "cards": [
      "accessibility-testing",

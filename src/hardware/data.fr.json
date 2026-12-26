@@ -34,7 +34,7 @@
     },
     {
      "k": "Transistors",
-     "v": "de l'ordre de plusieurs milliards à quelques dizaines de milliards"
+     "v": "de plusieurs milliards sur un PC à plus de 100 milliards sur les plus gros processeurs de serveur"
     }
    ],
    "links": [
@@ -71,7 +71,7 @@
    "name": "Cœur, pipeline & registres",
    "line": "Un cœur est l'unité qui exécute réellement un flux d'instructions ; il travaille à la chaîne (pipeline) sur de toutes petites mémoires internes, les registres.",
    "what": [
-    "Les registres sont quelques dizaines de cases mémoire ultra-rapides au cœur du processeur : c'est là que se font les calculs. Une instruction typique lit deux registres, calcule, et écrit le résultat dans un troisième ; charger ou ranger une donnée en mémoire est une instruction à part.",
+    "Les registres sont quelques dizaines de cases mémoire ultra-rapides au cœur du processeur : c'est là que se font les calculs. Une instruction typique lit deux registres, calcule, et écrit le résultat dans un troisième ; sur ARM ou RISC-V, charger ou ranger une donnée en mémoire est une instruction à part (x86 peut combiner les deux).",
     "Pour aller vite, le cœur découpe chaque instruction en étapes (chercher, décoder, exécuter, accéder à la mémoire, écrire le résultat) et les enchaîne comme sur une chaîne de montage : pendant qu'une instruction s'exécute, la suivante est décodée. Les cœurs modernes vont plus loin : ils lancent plusieurs instructions par cycle (superscalaire), les réordonnent pour ne pas attendre (exécution dans le désordre) et devinent l'issue des branchements (prédiction de branchement).",
     "Quand la prédiction est fausse, le travail spéculatif est jeté et le pipeline repart : c'est une pénalité de plusieurs cycles. Cette spéculation est aussi à l'origine des failles Spectre et Meltdown (2018), qui exploitent les traces laissées dans les caches par des instructions exécutées spéculativement. Beaucoup de cœurs exécutent aussi deux fils d'exécution à la fois (SMT, « Hyper-Threading » chez Intel) pour mieux occuper leurs unités."
    ],
@@ -95,7 +95,7 @@
     },
     {
      "k": "Instructions par cycle",
-     "v": "jusqu'à ≈ 4 à 8 en pointe sur les cœurs les plus larges, souvent bien moins en moyenne"
+     "v": "jusqu'à ≈ 8 à 10 en pointe sur les cœurs les plus larges, souvent bien moins en moyenne"
     },
     {
      "k": "Erreur de prédiction de branchement",
@@ -264,7 +264,7 @@
    "line": "Un processeur spécialisé qui fait la même opération sur des milliers de données en parallèle, conçu pour l'affichage et devenu central pour le calcul scientifique et l'IA.",
    "what": [
     "Là où un CPU a quelques cœurs très sophistiqués optimisés pour enchaîner vite des tâches variées, un GPU a des milliers d'unités de calcul simples qui exécutent la même instruction sur des données différentes. Calculer la couleur de millions de pixels ou multiplier de grandes matrices se prête parfaitement à ce modèle.",
-    "Un GPU dédié est une carte branchée sur un port PCI Express x16, avec sa propre mémoire rapide (GDDR, ou HBM sur les modèles datacenter) et son alimentation. Un GPU intégré partage la puce et la RAM du processeur, comme dans les SoC Apple ou les processeurs Intel et AMD pour portables. Le CPU lui envoie des commandes et des données par PCIe ; le GPU calcule puis renvoie les images à l'écran (HDMI, DisplayPort) ou les résultats au CPU.",
+    "Un GPU dédié est une carte branchée sur un port PCI Express x16, avec sa propre mémoire rapide (GDDR, ou HBM sur les modèles datacenter) et ses propres régulateurs de tension. Un GPU intégré partage la puce et la RAM du processeur, comme dans les SoC Apple ou les processeurs Intel et AMD pour portables. Le CPU lui envoie des commandes et des données par PCIe ; le GPU calcule puis renvoie les images à l'écran (HDMI, DisplayPort) ou les résultats au CPU.",
     "Depuis CUDA (NVIDIA, 2007) et OpenCL, les GPU servent au calcul général. L'entraînement et l'inférence des grands modèles d'IA reposent aujourd'hui massivement sur des GPU datacenter dotés d'unités dédiées aux produits de matrices (Tensor Cores chez NVIDIA)."
    ],
    "focus": "Côté client, les navigateurs modernes délèguent au GPU la composition de la page, une partie du rendu, le défilement fluide et le décodage vidéo. Côté serveur, un site classique ne l'utilise pas ; il intervient seulement si la page appelle un service d'IA ou de traitement d'images.",
@@ -283,7 +283,7 @@
     },
     {
      "k": "Bande passante mémoire",
-     "v": "≈ plusieurs centaines de Go/s à environ 1 To/s en grand public ; plusieurs To/s avec HBM en datacenter"
+     "v": "≈ plusieurs centaines de Go/s à environ 1,8 To/s en grand public ; plusieurs To/s avec HBM en datacenter"
     },
     {
      "k": "Lien PCIe x16",
@@ -351,7 +351,7 @@
     },
     {
      "k": "Puce datacenter",
-     "v": "de l'ordre de centaines de TFLOPS en basse précision, avec mémoire HBM"
+     "v": "de l'ordre de milliers de TFLOPS (quelques pétaFLOPS) en 8 bits, avec mémoire HBM"
     }
    ],
    "links": [
@@ -428,10 +428,10 @@
    ],
    "examples": [
     "AMD (ex-Xilinx) Artix, Kintex, Virtex, Zynq, Versal",
-    "Intel/Altera Cyclone, Stratix, Agilex",
+    "Altera (ex-Intel) Cyclone, Stratix, Agilex",
     "Lattice iCE40 et ECP5",
     "Microsoft Project Catapult",
-    "Instances AWS EC2 F1"
+    "Instances AWS EC2 F2"
    ],
    "myth": "« Programmer un FPGA, c'est écrire du logiciel » → on y décrit un circuit, pas une suite d'instructions : tout s'exécute en parallèle à chaque cycle, et il faut raisonner en signaux, en horloges et en surface de puce.",
    "further": [
@@ -618,7 +618,7 @@
    ],
    "examples": [
     "Contrôleur intégré (IMC) des Intel Core et AMD Ryzen",
-    "AMD EPYC (12 canaux DDR5) et Intel Xeon (8 canaux DDR5)",
+    "AMD EPYC (12 canaux DDR5) et Intel Xeon (8 ou 12 canaux DDR5)",
     "Apple M1/M2/M3 : mémoire unifiée LPDDR partagée CPU/GPU"
    ],
    "myth": "« La fréquence de la RAM ne dépend que de la barrette » → c'est le contrôleur mémoire du processeur qui fixe ce qui est réellement atteignable ; une barrette rapide sur un contrôleur limité tournera moins vite.",
@@ -695,7 +695,7 @@
    "line": "De la DRAM empilée en tours collées juste à côté d'un GPU ou d'un accélérateur IA, pour fournir un débit énorme.",
    "what": [
     "La HBM empile plusieurs puces de DRAM les unes sur les autres et les relie par des milliers de conducteurs verticaux traversant le silicium (TSV, Through-Silicon Vias). Chaque pile est posée à quelques millimètres de la puce de calcul, sur un interposeur en silicium.",
-    "Au lieu d'aller vite sur un bus étroit comme la DDR ou la GDDR, la HBM utilise un bus extrêmement large (1024 bits par pile) à une fréquence plus modérée. Résultat : un débit très élevé avec une consommation par bit transféré plus faible.",
+    "Au lieu d'aller vite sur un bus étroit comme la DDR ou la GDDR, la HBM utilise un bus extrêmement large (1024 bits par pile, 2048 avec la HBM4) à une fréquence plus modérée. Résultat : un débit très élevé avec une consommation par bit transféré plus faible.",
     "Elle est chère et complexe à assembler (packaging avancé de type CoWoS chez TSMC), donc réservée aux accélérateurs où la bande passante mémoire limite tout : entraînement et inférence de grands modèles d'IA, calcul scientifique."
    ],
    "focus": "Aucun rôle pour une page web classique. Elle intervient seulement si le serveur appelle un modèle d'IA (chatbot, recommandation, traduction) qui tourne sur des GPU de datacenter : les poids du modèle sont alors lus en HBM à chaque token généré.",
@@ -704,16 +704,16 @@
     "Puce de base (base die) qui gère l'interface",
     "TSV : conducteurs verticaux traversant les puces",
     "Interposeur en silicium reliant les piles au GPU",
-    "Bus de 1024 bits par pile"
+    "Bus de 1024 bits par pile (2048 avec la HBM4)"
    ],
    "numbers": [
     {
      "k": "Débit par pile",
-     "v": "≈ 400 Go/s (HBM2E) à ≈ 1 To/s et plus (HBM3E)"
+     "v": "≈ 400 Go/s (HBM2E) à ≈ 1 To/s et plus (HBM3E), ≈ 2 To/s (HBM4)"
     },
     {
      "k": "Débit total d'un accélérateur",
-     "v": "≈ 3 à 8 To/s sur les GPU de datacenter récents"
+     "v": "≈ 3 à 8 To/s sur les GPU de datacenter en HBM3/HBM3E, ≈ 20 To/s avec la HBM4"
     },
     {
      "k": "Capacité par pile",
@@ -721,7 +721,7 @@
     },
     {
      "k": "Largeur du bus",
-     "v": "1024 bits par pile (contre 64 pour un canal DDR)"
+     "v": "1024 bits par pile, 2048 avec la HBM4 (contre 64 pour un canal DDR)"
     }
    ],
    "links": [
@@ -914,7 +914,7 @@
     },
     {
      "k": "Capacité",
-     "v": "≈ 20 à 30 To pour les modèles datacenter récents"
+     "v": "≈ 20 à 44 To pour les modèles datacenter récents"
     }
    ],
    "links": [
@@ -1563,7 +1563,7 @@
     },
     {
      "k": "Débit sur un serveur",
-     "v": "≈ 10 à 100 Gb/s courants, jusqu'à 400 Gb/s sur le haut de gamme"
+     "v": "≈ 10 à 100 Gb/s courants, jusqu'à 800 Gb/s sur le haut de gamme"
     },
     {
      "k": "Adresse MAC",
@@ -1876,7 +1876,7 @@
     },
     {
      "k": "ASIC de datacenter",
-     "v": "≈ 12,8 à 51,2 Tb/s de capacité totale sur les générations récentes"
+     "v": "≈ 12,8 à 102,4 Tb/s de capacité totale sur les générations récentes"
     },
     {
      "k": "Latence par saut",
@@ -1935,7 +1935,7 @@
    "numbers": [
     {
      "k": "Table de routage Internet",
-     "v": "≈ 1 million de préfixes IPv4 et ≈ 200 000 IPv6"
+     "v": "≈ 1 million de préfixes IPv4 et ≈ 250 000 IPv6"
     },
     {
      "k": "Sauts typiques",
@@ -3151,7 +3151,7 @@
     },
     {
      "k": "Disponibilité visée",
-     "v": "de ≈ 99,67 % (Tier I) à ≈ 99,995 % (Tier IV) dans la classification Uptime Institute"
+     "v": "de ≈ 99,67 % (Tier I) à ≈ 99,995 % (Tier IV), valeurs souvent associées aux Tiers de l'Uptime Institute, qui n'en fixe plus officiellement depuis 2009"
     }
    ],
    "links": [
@@ -3753,7 +3753,7 @@
     },
     {
      "k": "Prix",
-     "v": "≈ de quelques euros (Raspberry Pi Pico, cartes ESP32) à une centaine d'euros"
+     "v": "≈ de quelques euros (Raspberry Pi Pico, cartes ESP32) à plusieurs centaines d'euros pour un Raspberry Pi 5 avec 16 Go de RAM (prix de fin 2026)"
     }
    ],
    "links": [
@@ -4337,7 +4337,7 @@
   "takeaways": [
    "Une simple pression sur Entrée met en jeu des dizaines de composants différents : clavier, contrôleur embarqué, CPU, caches, RAM, puce Wi-Fi, box, ONT, fibre, de nombreux routeurs et switchs, carte réseau, SSD, GPU et écran.",
    "Les échelles de temps s'étalent sur six ordres de grandeur : la nanoseconde dans les caches du CPU, la microseconde pour une carte réseau ou un SSD, la milliseconde et plus pour traverser Internet et rafraîchir l'écran.",
-   "Ce qui coûte le plus cher, c'est presque toujours la distance : chaque aller-retour réseau (DNS, connexion TCP, négociation TLS, puis la requête) refait tout le trajet, alors que le calcul dans le serveur et le chiffrement AES ne prennent que des microsecondes.",
+   "Ce qui coûte le plus cher, c'est presque toujours la distance : chaque aller-retour réseau (DNS, connexion TCP, négociation TLS, puis la requête) refait tout le trajet, alors que le chiffrement AES ne prend que des microsecondes et un traitement simple dans le serveur souvent quelques millisecondes au plus ; sur les pages lourdes, le travail du navigateur peut coûter autant que le réseau.",
    "Le DMA et les interruptions sont partout : les cartes réseau, la puce Wi-Fi et le SSD déposent eux-mêmes les données en RAM et ne préviennent le CPU que lorsque c'est prêt.",
    "Les caches existent à tous les niveaux pour éviter les trajets lents : caches du CPU devant la RAM, RAM devant le SSD, cache DNS devant le résolveur, serveurs proches des utilisateurs devant les serveurs lointains.",
    "Rien de tout cela ne fonctionnerait sans le socle invisible : horloges à quartz, régulateurs de tension, batteries et alimentations, onduleurs et refroidissement, qui travaillent en continu de chaque côté."

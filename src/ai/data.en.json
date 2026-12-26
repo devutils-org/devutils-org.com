@@ -543,7 +543,7 @@
    "label": "2.5D packaging (CoWoS)",
    "layer": "fabrication",
    "type": "technique",
-   "desc": "To get huge bandwidth, the compute die and several HBM stacks are placed side by side on a silicon interposer that links them with thousands of connections. This assembly step is as complex as the lithography itself.",
+   "desc": "To get huge bandwidth, the compute die and several HBM stacks are placed side by side on a silicon interposer that links them with thousands of connections. This assembly step is delicate, and its limited capacity has held back GPU production.",
    "disc": [
     "ml-infra"
    ],
@@ -1099,7 +1099,7 @@
    "label": "Underutilized GPU",
    "layer": "architecture",
    "type": "probleme",
-   "desc": "A very expensive GPU can spend much of its time waiting: data loading too slow, batch too small, too many small kernels, synchronizations with the CPU. The symptom is slow training while nvidia-smi does not show 100%.",
+   "desc": "A very expensive GPU can spend much of its time waiting: data loading too slow, batch too small, too many small kernels, synchronizations with the CPU. The symptom is slow training; nvidia-smi may show under 100%, but 100% proves nothing: it only means that a kernel was running.",
    "disc": [
     "ml-engineer",
     "ml-infra",
@@ -2215,7 +2215,7 @@
    "label": "Pickle weights & code exec",
    "layer": "languages",
    "type": "probleme",
-   "desc": "Older PyTorch weight files (.pt, .bin) use pickle, which can execute code at load time. Downloading a model from an unknown source and loading it amounts to running its code.",
+   "desc": "Older PyTorch weight files (.pt, .bin) use pickle, which can execute code at load time. Before PyTorch 2.6, or with weights_only=False, loading a model from an unknown source amounts to running its code.",
    "disc": [
     "ai-safety",
     "mlops",
@@ -4868,7 +4868,7 @@
    "label": "Positional encoding",
    "layer": "ai",
    "type": "technique",
-   "desc": "Attention alone does not know token order: \"the cat eats the mouse\" and its reverse would look alike. So each embedding gets an added vector that encodes its position (sinusoids in the original paper, learned positions or RoPE in more recent models).",
+   "desc": "Attention alone does not know token order: \"the cat eats the mouse\" and its reverse would look alike. So position has to be injected: a vector added to each embedding (sinusoids in the original paper, or learned positions), or, in more recent models, a rotation of the queries and keys (RoPE).",
    "disc": [
     "nlp-llm",
     "ml-research"
@@ -5385,7 +5385,7 @@
    "label": "LoRA",
    "layer": "ai",
    "type": "technique",
-   "desc": "Instead of updating all the weights, LoRA freezes the model and adds small low-rank matrices that are trained on their own. You can fine-tune a large model with a fraction of the memory, and the resulting adapter weighs a few megabytes.",
+   "desc": "Instead of updating all the weights, LoRA freezes the model and adds small low-rank matrices that are trained on their own. You can fine-tune a large model with a fraction of the memory, and the resulting adapter weighs from a few megabytes to a few hundred.",
    "disc": [
     "ml-engineer",
     "nlp-llm",
@@ -6403,7 +6403,7 @@
    "label": "Stable softmax (log-sum-exp)",
    "layer": "foundations",
    "type": "technique",
-   "desc": "Computing a softmax naively makes exp() overflow as soon as scores exceed a few hundred. The trick is to subtract the maximum score before exponentiating, which does not change the mathematical result but avoids overflow; frameworks also fuse softmax and log for the same reason.",
+   "desc": "Computing a softmax naively makes exp() overflow as soon as a score exceeds about 88 in FP32, or 11 in FP16. The trick is to subtract the maximum score before exponentiating, which does not change the mathematical result but avoids overflow; frameworks also fuse softmax and log for the same reason.",
    "disc": [
     "ml-engineer",
     "ml-research",
@@ -6645,7 +6645,7 @@
     "NumPy",
     "PyTorch"
    ],
-   "train": "Go back to \"Attention Is All You Need\" (2017) and reimplement the attention equation; Papers with Code site; \"The Annotated Transformer\" (Harvard NLP).",
+   "train": "Go back to \"Attention Is All You Need\" (2017) and reimplement the attention equation; Hugging Face Papers; \"The Annotated Transformer\" (Harvard NLP).",
    "level": 3,
    "examples": "\"Attention Is All You Need\" (Vaswani et al., 2017): the attention equation fits on one line and takes a few lines of NumPy."
   },
@@ -6970,12 +6970,12 @@
     "3Blue1Brown: linear algebra and neural network series",
     "Kaggle (Learn and competitions)",
     "Made With ML (Goku Mohandas)",
-    "Papers with Code"
+    "Hugging Face Papers"
    ],
    "certs": [
-    "AWS Certified Machine Learning – Specialty (or its successor, ML Engineer – Associate)",
+    "AWS Certified Machine Learning Engineer – Associate (the older Specialty exam closed in March 2026)",
     "Google Cloud Professional Machine Learning Engineer",
-    "Azure AI Engineer Associate",
+    "Azure AI Apps and Agents Developer Associate",
     "These certifications mostly help at IT consulting firms and integrators; product teams hire on projects and experience first"
    ],
    "jobs": [
@@ -7043,7 +7043,7 @@
    ],
    "certs": [
     "No must-have certification: the field hires mostly on projects, portfolio and technical interviews",
-    "Cloud certifications (Google Professional Data Engineer, Azure Data Scientist Associate) can help at IT consulting firms"
+    "Cloud certifications (for example Google Professional Data Engineer) can help at IT consulting firms"
    ],
    "jobs": [
     "Data Scientist",
@@ -7102,7 +7102,7 @@
     "Understanding Deep Learning by Simon Prince (free)",
     "Karpathy « Neural Networks: Zero to Hero »",
     "CS231n and CS224n (Stanford, online)",
-    "Papers with Code and arXiv",
+    "Hugging Face Papers and arXiv",
     "Machine Learnia videos (la carte de l'IA) for an overview"
    ],
    "certs": [
@@ -7166,7 +7166,7 @@
     "Computer Vision: Algorithms and Applications by Richard Szeliski (free)",
     "OpenCV and PyTorch documentation",
     "Kaggle (image competitions)",
-    "Papers with Code"
+    "Hugging Face Papers"
    ],
    "certs": [
     "No reference certification: hiring is based on projects, demos and sometimes publications",
@@ -7292,7 +7292,7 @@
     "Machine Learnia videos (la carte de l'IA) for the foundations"
    ],
    "certs": [
-    "AI-focused cloud certifications (Azure AI Engineer Associate, AWS Certified AI Practitioner) exist but carry little weight: hiring is mostly based on shipped products and demos"
+    "AI-focused cloud certifications (Azure AI Apps and Agents Developer Associate, AWS Certified AI Practitioner) exist but carry little weight: hiring is mostly based on shipped products and demos"
    ],
    "jobs": [
     "AI Engineer",
@@ -7666,7 +7666,7 @@
     "Think DSP (Allen Downey, free)",
     "Speech and Language Processing by Jurafsky and Martin",
     "3Blue1Brown on the Fourier transform",
-    "Papers with Code (speech and audio)"
+    "Hugging Face Papers and arXiv (speech and audio)"
    ],
    "certs": [
     "No recognized certification: the field hires on projects, publications and often a specialized master's or PhD"
@@ -7714,13 +7714,13 @@
    ],
    "start": [
     "Follow Karpathy's \"Zero to Hero\" to understand models from the inside",
-    "Take the AI Safety Fundamentals curriculum (BlueDot Impact)",
+    "Take the Technical AI Safety course (BlueDot Impact, formerly AI Safety Fundamentals)",
     "Build and publish a small reproducible evaluation",
     "Study interpretability with the TransformerLens library and the ARENA tutorials",
     "Read the AI Act and the evaluation frameworks published by AI safety institutes"
    ],
    "platforms": [
-    "AI Safety Fundamentals (BlueDot Impact)",
+    "Technical AI Safety (BlueDot Impact)",
     "ARENA (interpretability and evaluation exercises)",
     "OWASP Top 10 for LLM Applications",
     "MITRE ATLAS",
