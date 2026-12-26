@@ -5,6 +5,13 @@ import type { DocConfig, DocData } from '../doc/types.ts'
 import type { Lang } from '../i18n.ts'
 import { BRIDGES, PATHS } from './list.ts'
 import { tex } from './math.ts'
+import { EVENT_CARDS, FIGURE_CARDS, NODE_CARDS } from './from.ts'
+import { events } from '../stack/events.ts'
+import { figures } from '../stack/figures.ts'
+import { securityData } from '../security/render.ts'
+import { systemsData } from '../systems/render.ts'
+import { embeddedData } from '../embedded/render.ts'
+import { aiData } from '../ai/render.ts'
 import { mathematicsConfig } from '../mathematics/config.ts'
 import { mathematicsData, mathematicsHtml } from '../mathematics/render.ts'
 import { theoryConfig } from '../theory/config.ts'
@@ -78,6 +85,13 @@ test('foundations: what to read first exists and never goes round in a circle', 
 
 test('foundations: the bridges and the reading orders name cards that exist', () => {
   for (const ref of [...BRIDGES.flatMap((b) => [b.from, b.to]), ...PATHS.flatMap((p) => p.steps)]) assert.ok(all.has(ref) || known(ref), ref)
+})
+
+test('foundations: the events, people and nodes that lead here exist, and so do their cards', () => {
+  const ids = { event: new Set(events.map((e) => e.id)), figure: new Set(figures.map((f) => f.id)) }
+  for (const [kind, map] of [['event', EVENT_CARDS], ['figure', FIGURE_CARDS]] as const) for (const [id, refs] of Object.entries(map)) { assert.ok(ids[kind].has(id), `no ${kind} ${id}`); for (const r of refs) assert.ok(all.has(r), `${id}: no card ${r}`) }
+  const lenses: Record<string, (l: Lang) => { nodes: { id: string }[] }> = { security: securityData, systems: systemsData, embedded: embeddedData, ai: aiData }
+  for (const [view, map] of Object.entries(NODE_CARDS)) { const nodes = new Set(lenses[view]('en').nodes.map((n) => n.id)); for (const [id, refs] of Object.entries(map)) { assert.ok(nodes.has(id), `${view}: no node ${id}`); for (const r of refs) assert.ok(all.has(r), `${id}: no card ${r}`) } }
 })
 
 test('foundations: a formula becomes MathML', () => {

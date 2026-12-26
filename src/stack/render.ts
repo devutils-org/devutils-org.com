@@ -13,6 +13,9 @@ import { words } from '../i18n.ts'
 import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.ts'
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
+import { FOUNDATIONS } from '../foundations/list.ts'
+import { EVENT_CARDS, FIGURE_CARDS } from '../foundations/from.ts'
+import { docHref, docName, type DocPage } from '../doc/render.ts'
 import { eventStories, lives, type Three } from './stories.ts'
 
 export type View = 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
@@ -72,6 +75,19 @@ function layerTag(id: string, lang: Lang) {
   return `<a class="layer-tag" href="${href('map', lang, id)}" style="--lc:${colorOf(id)}"><i aria-hidden="true"></i>${tx(layer.name, lang)}</a>`
 }
 
+// the cards of the scientific foundations that explain an event or a person's work
+function deeper(refs: string[] | undefined, lang: Lang, w: ReturnType<typeof words2>) {
+  if (!refs) return ''
+  const link = (ref: string) => { const [page, id] = ref.split(':') as [DocPage, string]; return `<li><a href="${docHref(page, id, lang)}">${esc(docName(page, id, lang))}</a></li>` }
+  return `<h4>${w.t('Understand it in depth', 'Le comprendre en profondeur')}</h4><ul class="ties">${refs.map(link).join('')}</ul>`
+}
+
+// the five pages under every layer, on the map
+const foundationsBand = (lang: Lang, w: ReturnType<typeof words2>) => html`<nav class="found-band" aria-labelledby="found-title">
+  <h2 id="found-title">${w.t('Scientific foundations', 'Fondements scientifiques')}</h2>
+  <ul>${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/"><b>${tx(f.name, lang)}</b><span>${tx(f.line, lang)}</span></a></li>`).join('')}</ul>
+</nav>`
+
 // ----- the map -----
 
 function diagram(lang: Lang, w: ReturnType<typeof words2>) {
@@ -97,6 +113,7 @@ function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
     </dl>
     <h3 class="sr">${w.ideas}</h3>
     <dl class="ideas">${l.concepts.map(([term, line]) => `<div><dt>${x(tx(term, lang))}</dt><dd>${x(tx(line, lang))}</dd></div>`).join('')}</dl>
+    ${l.id === 'foundations' ? html`<ul class="to-security to-found">${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/">${tx(f.name, lang)} ${icon('arrow-right')}</a></li>`).join('')}</ul>` : ''}
     ${l.id === 'security' ? html`<p class="to-security"><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')} ${icon('arrow-right')}</a></p>` : ''}
   </section>`
 }
@@ -109,7 +126,8 @@ function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
       <h2 class="beside">${w.beside}</h2>
       ${rails.map((l) => layerSection(l, lang, w)).join('')}
     </div>
-  </div>`
+  </div>
+  ${foundationsBand(lang, w)}`
 }
 
 // three titled paragraphs, side by side when there is room
@@ -131,6 +149,7 @@ function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
       <p>${x(tx(e.line, lang))}</p>
       ${story([w.t('Before', 'Avant'), w.t('What happens', 'Ce qui se passe'), w.t('What it changes', 'Ce que ça change')], eventStories[e.id][lang], x)}
       ${e.figures.length ? `<h4>${w.people}</h4><ul class="ties">${e.figures.map((id) => `<li><a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a> <span>${x(tx(figureOf(id).gave, lang))}</span></li>`).join('')}</ul>` : ''}
+      ${deeper(EVENT_CARDS[e.id], lang, w)}
       <p class="meta">${layerTag(e.layer, lang)}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
     </div>
   </li>`
@@ -160,6 +179,7 @@ function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
     <p>${x(tx(f.gave, lang))}</p>
     ${story([w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
     ${seen.length ? `<h4>${w.milestones}</h4><ul class="ties">${seen.map((e) => `<li><a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a> <span>${x(tx(e.line, lang))}</span></li>`).join('')}</ul>` : ''}
+    ${deeper(FIGURE_CARDS[f.id], lang, w)}
     <p class="meta"><a class="src" href="${lives[f.id].source}">${w.source} ${icon('arrow-up-right')}</a></p>
   </li>`
 }

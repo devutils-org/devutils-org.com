@@ -27,7 +27,7 @@ export function algorithmsWords(lang: Lang) {
   return foundationWords(lang, {
     title: t('Choosing an algorithm, and proving it right.', 'Choisir un algorithme, et le prouver correct.'),
     lede: t('A task queue starts as an array and ends up shared between processors. At each step something breaks, and a new structure answers it. Each one comes with its invariant, its cost, and Rust or C that was run.', 'Une file de tâches commence en tableau et finit partagée entre processeurs. À chaque étape quelque chose casse, et une nouvelle structure y répond. Chacune vient avec son invariant, son coût, et du Rust ou du C exécuté.'),
-    journeyTitle: t('A task queue, rebuilt eight times', 'Une file de tâches, reconstruite pas à pas'),
+    journeyTitle: t('A task queue, rebuilt step by step', 'Une file de tâches, reconstruite pas à pas'),
     catalogTitle: t('Structures and methods', 'Structures et méthodes'),
     catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
   })

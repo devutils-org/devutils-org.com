@@ -1,0 +1,37 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 96 and seed 2293519996077517587 with 1 worker on 24 cores with 14268MB heap and 64MB offheap memory [pid: 1] (Linux 7.3.7-arch1-1 amd64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /w/RacyQueue.tla
+Parsing file /tmp/tlc-14815514476030222595/Naturals.tla (jar:file:/j/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-14815514476030222595/Sequences.tla (jar:file:/j/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module RacyQueue
+Linting of module RacyQueue
+Starting... (2026-12-26 20:01:40)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-26 20:01:40.
+Error: Invariant NeverTooFull is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ buf = <<>>
+/\ pc = (p1 :> "check" @@ p2 :> "check")
+
+State 2: <Check(p1) line 11, col 13 to line 14, col 28 of module RacyQueue>
+/\ buf = <<>>
+/\ pc = (p1 :> "push" @@ p2 :> "check")
+
+State 3: <Check(p2) line 11, col 13 to line 14, col 28 of module RacyQueue>
+/\ buf = <<>>
+/\ pc = (p1 :> "push" @@ p2 :> "push")
+
+State 4: <Push(p1) line 16, col 12 to line 18, col 46 of module RacyQueue>
+/\ buf = <<p1>>
+/\ pc = (p1 :> "check" @@ p2 :> "push")
+
+State 5: <Push(p2) line 16, col 12 to line 18, col 46 of module RacyQueue>
+/\ buf = <<p1, p2>>
+/\ pc = (p1 :> "check" @@ p2 :> "check")
+
+13 states generated, 9 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-26 20:01:40)

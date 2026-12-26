@@ -1,0 +1,36 @@
+== coordinated omission (simulated): one request due every 10 ms for 10 s, service 1 ms, one 1 s freeze
+polite client: 901 requests, mean 2.1 ms, p50 1 ms, p99 1 ms, max 1001 ms
+from the plan: 1000 requests, mean 51.5 ms, p50 1 ms, p99 901 ms, max 1001 ms
+
+== repeated tests with no effect at all
+1 tests at 5%: 0.050 chance of at least one false alarm; Bonferroni threshold 0.0500
+5 tests at 5%: 0.226 chance of at least one false alarm; Bonferroni threshold 0.0100
+10 tests at 5%: 0.401 chance of at least one false alarm; Bonferroni threshold 0.0050
+20 tests at 5%: 0.642 chance of at least one false alarm; Bonferroni threshold 0.0025
+
+== repetitions per group for a 5% two-sided test with 80% power, normal approximation
+spread 5%, effect 5%: 16
+spread 5%, effect 2%: 99
+spread 5%, effect 1%: 393
+spread 1%, effect 1%: 16
+
+== samples and high quantiles
+p99: 299 independent samples for a 95% chance of seeing at least one value above it
+p99.9: 2995 independent samples for a 95% chance of seeing at least one value above it
+p99.99: 29956 independent samples for a 95% chance of seeing at least one value above it
+n = 2400, p99: between the 35th and the 15th largest value
+n = 100000, p99.9: between the 121th and the 81th largest value
+
+== drift: the machine slows by 1% per run, A and B are identical, true time 100
+AAAABBBB: B looks +3.94% slower
+ABABABAB: B looks +0.97% slower
+ABBABAAB: B looks +0.00% slower
+
+== average of ratios: two programs, times in seconds
+mean of A/B 2.60, mean of B/A 2.60
+geometric mean of A/B 1.00, of B/A 1.00
+
+== choosing the best of k metrics afterwards (simulated): no effect, 14 paired rounds, t-test at 5%
+best of 1: 0.049 of the studies find 'something'
+best of 5: 0.230 of the studies find 'something'
+best of 10: 0.402 of the studies find 'something'

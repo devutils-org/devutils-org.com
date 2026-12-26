@@ -1,61 +1,115 @@
 {
  "cards": [
   {
-   "id": "induction",
+   "id": "propositions",
    "family": "logic",
-   "name": "Induction",
-   "line": "Proving infinitely many cases with two arguments.",
+   "name": "Propositions and implication",
+   "line": "Sentences that are true or false, and how they combine.",
    "what": [
-    "A test checks one array. A thousand tests check a thousand arrays. There is an infinity of arrays left, and the bug may sit in one of them. Induction closes that gap: it covers every size at once.",
-    "Show that the property holds for the smallest case. Then show that whenever it holds for some size $n$, it holds for $n+1$. From these two, size 0 gives size 1, which gives size 2, and so on, as far as anyone cares to go.",
-    "Sometimes size $n+1$ relies on much smaller sizes, as when merge sort cuts an array in half. **Strong induction** then lets the step use every smaller size, and not just the one before."
+    "“If the queue is empty, the consumer sleeps.” A colleague reads it as “if the consumer sleeps, the queue is empty”, and writes the wrong wake-up test. The two sentences look alike and do not say the same thing. Logic exists to tell them apart without arguing.",
+    "A **proposition** is a sentence that is either true or false. Call two of them $P$ and $Q$. Five signs combine them: $\\lnot P$ (not), $P \\land Q$ (and), $P \\lor Q$ (or, possibly both), $P \\Rightarrow Q$ (if $P$ then $Q$), $P \\Leftrightarrow Q$ (both true or both false).",
+    "A truth table lists every case. The implication deserves a second look: it promises something only when $P$ is true. When $P$ is false, the promise is kept whatever $Q$ is worth."
    ],
    "inside": [],
    "numbers": [],
-   "links": [],
-   "xref": [],
+   "links": [
+    "quantifiers",
+    "proof-methods",
+    "boolean-algebra"
+   ],
+   "xref": [
+    "theoretical-cs:propositional-logic"
+   ],
    "layers": [
     "foundations"
    ],
    "examples": [],
    "further": [],
-   "prereqs": [],
-   "focus": "A loop invariant is an induction on the number of turns, and a recursive function is proved by induction on the size of its argument.",
+   "table": {
+    "caption": "T for true, F for false. The last two columns are equal line by line; the converse $Q \\Rightarrow P$ is not.",
+    "head": [
+     "$P$",
+     "$Q$",
+     "$Q \\Rightarrow P$",
+     "$P \\Rightarrow Q$",
+     "$\\lnot Q \\Rightarrow \\lnot P$"
+    ],
+    "rows": [
+     [
+      "T",
+      "T",
+      "T",
+      "T",
+      "T"
+     ],
+     [
+      "T",
+      "F",
+      "T",
+      "F",
+      "F"
+     ],
+     [
+      "F",
+      "T",
+      "F",
+      "T",
+      "T"
+     ],
+     [
+      "F",
+      "F",
+      "T",
+      "T",
+      "T"
+     ]
+    ]
+   },
+   "focus": "Compilers use these equivalences to simplify conditions, and a review of a lock or a wake-up is mostly a matter of not swapping an implication with its converse.",
    "statements": [
     {
+     "kind": "definition",
+     "name": "Implication",
+     "text": "$P \\Rightarrow Q$ is false in a single case: $P$ true and $Q$ false. It therefore means the same as $\\lnot P \\lor Q$."
+    },
+    {
      "kind": "theorem",
-     "name": "Induction on the naturals",
-     "text": "Let $P(n)$ be a statement about a natural number $n$ (0, 1, 2…). If $P(0)$ is true, and if $P(n)$ implies $P(n+1)$ for every $n$, then $P(n)$ is true for every $n$. $$\\bigl(P(0) \\land \\forall n\\,(P(n) \\Rightarrow P(n+1))\\bigr) \\Rightarrow \\forall n\\, P(n)$$"
+     "name": "Contrapositive",
+     "text": "$P \\Rightarrow Q$ and $\\lnot Q \\Rightarrow \\lnot P$ are equivalent."
     }
    ],
    "proof": {
-    "title": "The loop that finds the largest value is correct",
+    "title": "The contrapositive says the same thing",
     "steps": [
-     "Claim $P(i)$: after $i$ turns, the variable `max` holds the largest of the first $i+1$ values.",
-     "Start, $P(0)$: before any turn, `max` is the first value, the largest of a single one.",
-     "Step: suppose $P(i)$. The next turn compares `max` with the value number $i+2$ and keeps the larger. That is the largest of the first $i+2$ values: $P(i+1)$.",
-     "An array of $n$ values takes $n-1$ turns. $P(n-1)$ says that `max` is the largest of all of them."
+     "Rewrite $\\lnot Q \\Rightarrow \\lnot P$ with the definition: $\\lnot(\\lnot Q) \\lor \\lnot P$.",
+     "Two negations cancel out: $Q \\lor \\lnot P$, that is $\\lnot P \\lor Q$, which is $P \\Rightarrow Q$."
     ]
    },
    "worked": {
-    "title": "The sum of the first integers",
+    "title": "A wake-up condition",
     "status": "computed",
     "steps": [
-     "Claim: $1 + 2 + \\dots + n = \\frac{n(n+1)}{2}$.",
-     "For $n = 1$: the sum is 1, and $\\frac{1 \\times 2}{2} = 1$.",
-     "$\\frac{n(n+1)}{2} + (n+1) = \\frac{(n+1)(n+2)}{2}$",
-     "Check on a case: for 4, the sum is 10, and 4 × 5 / 2 = 10."
+     "Rule: “if the queue is empty ($E$), the consumer sleeps ($D$)”, $E \\Rightarrow D$.",
+     "Contrapositive, always safe to use: “if it is awake, the queue is not empty”, $\\lnot D \\Rightarrow \\lnot E$.",
+     "Converse, not granted: “if it sleeps, the queue is empty”. A task has just been added and the wake-up has not arrived yet: $D$ true, $E$ false."
     ]
    },
-   "avoid": "Induction proves what it is told to prove: with the wrong invariant, the step fails or the conclusion is useless. It also says nothing of machine integers, where $n(n+1)$ can overflow.",
-   "myth": "“It works for 1, 2, 3 and 1,000, so it always works.” $n^2 + n + 41$ is prime for every $n$ from 0 to 39, and $n = 40$ gives $41^2$.",
+   "avoid": "A proposition has one value. “The queue is empty” changes from one instant to the next: concurrent programs need to say when it holds, which is the work of temporal logic.",
+   "myth": "Reading $P \\Rightarrow Q$ as “$P$ causes $Q$”. It only rules out one case; it says nothing of a cause.",
    "exercises": [
     {
      "level": 1,
-     "q": "Prove that $2^n > n$ for every natural $n$.",
+     "q": "Give the contrapositive and the converse of: “if the lock is held, the counter is 1”.",
      "a": [
-      "Start: $2^0 = 1 > 0$.",
-      "Step: if $2^n > n$, then $2^n \\ge n+1$, since these are integers. So $2^{n+1} = 2^n + 2^n \\ge (n+1) + 1 > n+1$."
+      "Contrapositive, equivalent: “if the counter is not 1, the lock is not held”.",
+      "Converse, which would have to be shown separately: “if the counter is 1, the lock is held”."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write the negation of $P \\Rightarrow Q$ without an arrow.",
+     "a": [
+      "$P \\Rightarrow Q$ is $\\lnot P \\lor Q$, so its negation is $P \\land \\lnot Q$: exactly the counterexample to look for."
      ]
     }
    ],
@@ -65,12 +119,4054 @@
      "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
     }
    ]
+  },
+  {
+   "id": "quantifiers",
+   "family": "logic",
+   "name": "Quantifiers",
+   "line": "“For every” and “there exists”, and the order they come in.",
+   "what": [
+    "“Every task runs within a delay.” One delay for all of them, or one each? The first is a guarantee that can be sold, the second is almost empty. English and French hide the difference; two signs bring it out.",
+    "$\\forall x \\in T$ reads “for every $x$ in $T$”, and $\\exists x \\in T$ “there is at least one $x$ in $T$”. A sentence with a variable, such as “$x$ is waiting”, is a **predicate**: it becomes true or false once $x$ is chosen, or once a quantifier handles it.",
+    "Think of a game read from left to right. At $\\forall$ an opponent picks, at $\\exists$ you answer. In $\\forall x\\, \\exists d$ your answer $d$ may depend on $x$. In $\\exists d\\, \\forall x$ you commit first, and the opponent then attacks with full knowledge."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "propositions",
+    "proof-methods",
+    "sets"
+   ],
+   "xref": [
+    "formal-methods:models-satisfaction",
+    "theoretical-cs:first-order-logic"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositions"
+   ],
+   "focus": "Specifications live on this. “Each request is eventually served” is $\\forall \\exists$; “each request is served within 10 ms” is $\\exists \\forall$ with its bound given. A real-time system needs the second. In SQL, `EXISTS` and `NOT EXISTS` are the same signs.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Negating",
+     "text": "$$\\lnot(\\forall x\\, P(x)) \\Leftrightarrow \\exists x\\, \\lnot P(x) \\qquad \\lnot(\\exists x\\, P(x)) \\Leftrightarrow \\forall x\\, \\lnot P(x)$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Swapping",
+     "text": "$\\exists d\\, \\forall x\\, P(x,d)$ implies $\\forall x\\, \\exists d\\, P(x,d)$. The other direction is false in general."
+    }
+   ],
+   "proof": {
+    "title": "Why only one direction holds",
+    "steps": [
+     "Suppose a single $d_0$ works for every $x$. Given any $x$, answer $d_0$: so there is a $d$ for that $x$.",
+     "For the other direction, a counterexample is enough. Over the integers, $P(x,d)$: “$d > x$”. Each $x$ has a larger number, $x+1$; no number is larger than all."
+    ]
+   },
+   "worked": {
+    "title": "Three tasks and their delays",
+    "status": "illustrative",
+    "steps": [
+     "Tasks $T = \\{a, b, c\\}$ waited 2, 7 and 4 ms. $\\forall x \\in T$, the wait of $x$ is at most 5 ms: false.",
+     "Its negation gives the witness to show: $\\exists x \\in T$ whose wait exceeds 5 ms. It is $b$.",
+     "$\\exists d\\, \\forall x \\in T$, the wait is at most $d$: true with $d = 7$. On a finite set, such a bound always exists; it is over all possible runs that it becomes a real promise."
+    ]
+   },
+   "avoid": "On an empty set, $\\forall x\\, P(x)$ is always true: a test suite that ran no test “passes”. Check that there is something to quantify over.",
+   "myth": "The opposite of “all are fast” is “all are slow”. It is “at least one is slow”.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Negate: $\\forall t\\, \\exists n\\, (n > t)$.",
+     "a": [
+      "$\\exists t\\, \\forall n\\, (n \\le t)$: each quantifier flips, and the inequality is negated at the end."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write with quantifiers: “two threads are never in the critical section at the same time”.",
+     "a": [
+      "Let $C(i,t)$ mean “thread $i$ is inside at time $t$”. $\\forall t\\, \\forall i\\, \\forall j\\, (i \\ne j \\Rightarrow \\lnot(C(i,t) \\land C(j,t)))$.",
+      "Without $i \\ne j$ the formula would forbid anyone from entering, by taking $i = j$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "proof-methods",
+   "family": "logic",
+   "name": "Ways of proving",
+   "line": "Direct, by contrapositive, by contradiction, or with one counterexample.",
+   "what": [
+    "Tests run on the inputs someone thought of. A proof covers the ones nobody thought of. It starts from what is granted and reaches the claim by steps that each hold on their own.",
+    "To prove $P \\Rightarrow Q$ there are three common ways. **Direct**: assume $P$, derive $Q$. **Contrapositive**: assume $\\lnot Q$, derive $\\lnot P$, handy when $\\lnot Q$ says more than $P$. **Contradiction**: assume $P$ and $\\lnot Q$ together, and reach something impossible.",
+    "To refute “for every $x$”, one **counterexample** is enough. That is why a test can kill a claim, and a thousand passing tests cannot establish it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "propositions",
+    "induction",
+    "relations-orders"
+   ],
+   "xref": [
+    "testing:property-based",
+    "algorithms:correctness-invariants"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositions",
+    "quantifiers"
+   ],
+   "focus": "The correctness of a sort, of a lock or of a scheduler’s bound is a proof of this kind. Lockdep, in the Linux kernel, applies the argument of the example below to locks as they are taken.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Contradiction",
+     "text": "If assuming $\\lnot Q$ leads to a statement and its negation, then $Q$ is true."
+    },
+    {
+     "kind": "theorem",
+     "name": "Ordered locks",
+     "text": "Number the locks. If every thread only takes a lock whose number is larger than all those it already holds, there is never a circle of threads each waiting for a lock the next one holds."
+    }
+   ],
+   "proof": {
+    "title": "Ordered locks cannot deadlock (by contradiction)",
+    "steps": [
+     "Suppose there is a circle: thread $T_1$ waits for lock $v_1$ held by $T_2$, which waits for $v_2$ held by $T_3$, and so on up to $T_k$, which waits for $v_k$ held by $T_1$.",
+     "$T_2$ holds $v_1$ and asks for $v_2$, so by the rule $v_1 < v_2$. In the same way $v_2 < v_3 < \\dots < v_k$.",
+     "$T_1$ holds $v_k$ and asks for $v_1$, so $v_k < v_1$. Put together: $v_1 < v_1$, impossible. The circle does not exist."
+    ]
+   },
+   "worked": {
+    "title": "Contrapositive: an odd square",
+    "status": "computed",
+    "steps": [
+     "Claim: if $n^2$ is odd, then $n$ is odd ($n$ an integer).",
+     "Contrapositive: if $n$ is even, $n^2$ is even. Write $n = 2k$ with $k$ an integer.",
+     "$n^2 = 4k^2 = 2(2k^2)$, an even number. The claim is proved."
+    ]
+   },
+   "avoid": "A proof is worth its hypotheses. The theorem on locks forgets anything that waits without a lock: a full queue, a thread to join, a page to read. A program can still freeze there.",
+   "myth": "Starting from the conclusion and reaching something true. From “1 = 2” one gets “0 = 0” by multiplying by zero: that proves nothing about 1 and 2.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "True or false: for every natural $n \\ge 1$, $2^n \\ge n^2$?",
+     "a": [
+      "False. $n = 3$ gives $8 < 9$. It is the only failure: from $n = 4$ on it holds."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Prove that $\\sqrt 2$ is not a fraction.",
+     "a": [
+      "Suppose $\\sqrt 2 = a/b$, with $a$ and $b$ integers that share no divisor. Then $a^2 = 2b^2$ is even, so $a$ is even: $a = 2c$.",
+      "So $4c^2 = 2b^2$, $b^2 = 2c^2$, and $b$ is even too. Both are divisible by 2, which contradicts the hypothesis."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Linux kernel, Runtime locking correctness validator",
+     "u": "https://docs.kernel.org/locking/lockdep-design.html"
+    }
+   ]
+  },
+  {
+   "id": "induction",
+   "family": "logic",
+   "name": "Induction",
+   "line": "Proving infinitely many cases with two arguments.",
+   "what": [
+    "A test checks one array. A thousand tests check a thousand arrays. There is an infinity of arrays left, and the bug may sit in one of them. Induction covers every size at once.",
+    "Show that the property holds for the smallest case. Then show that whenever it holds for some size $n$, it holds for $n+1$. Size 0 gives size 1, which gives size 2, and so on, as far as anyone cares to go.",
+    "Sometimes size $n+1$ relies on much smaller sizes, as when merge sort cuts an array in half. **Strong induction** then lets the step use every smaller size, and not just the one before."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "recurrences",
+    "proof-methods",
+    "trees"
+   ],
+   "xref": [
+    "formal-methods:loop-invariants",
+    "algorithms:correctness-invariants"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "quantifiers"
+   ],
+   "figure": "max-frames",
+   "focus": "A loop invariant is an induction on the number of turns, and a recursive function is proved by induction on the size of its argument. Proof assistants such as Lean and Rocq generate an induction rule for each data type.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Induction on the naturals",
+     "text": "Let $P(n)$ be a statement about a natural number $n$ (0, 1, 2…). If $P(0)$ is true, and if $P(n)$ implies $P(n+1)$ for every $n$, then $P(n)$ is true for every $n$. $$\\bigl(P(0) \\land \\forall n\\,(P(n) \\Rightarrow P(n+1))\\bigr) \\Rightarrow \\forall n\\, P(n)$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Strong form",
+     "text": "If $P(n)$ follows from $P(k)$ for all $k < n$ together, for every $n$, then $P(n)$ is true for every $n$."
+    }
+   ],
+   "proof": {
+    "title": "The loop that finds the largest value is correct",
+    "steps": [
+     "Claim $P(i)$: after $i$ turns, the variable `max` holds the largest of the first $i+1$ values.",
+     "Start, $P(0)$: before any turn, `max` is the first value, the largest of a single one.",
+     "Step: suppose $P(i)$. The next turn compares `max` with the value number $i+2$ and keeps the larger. That is the largest of the first $i+2$ values: $P(i+1)$.",
+     "An array of $n \\ge 1$ values takes $n-1$ turns. $P(n-1)$ says that `max` is the largest of all of them."
+    ]
+   },
+   "worked": {
+    "title": "The sum of the first integers",
+    "status": "computed",
+    "steps": [
+     "Claim: $1 + 2 + \\dots + n = \\frac{n(n+1)}{2}$. For $n = 1$: the sum is 1, and $\\frac{1 \\times 2}{2} = 1$.",
+     "Suppose it holds for $n$ and add $n+1$: $\\frac{n(n+1)}{2} + (n+1) = \\frac{(n+1)(n+2)}{2}$, the formula for $n+1$.",
+     "Check on a case: for 4, the sum is 10, and $\\frac{4 \\times 5}{2} = 10$. This check proves nothing by itself; it catches a formula copied wrong."
+    ]
+   },
+   "avoid": "Induction proves what it is told to prove: with a badly chosen statement, the step fails or the conclusion is useless. It says nothing either of machine integers, where $n(n+1)$ can overflow.",
+   "myth": "“It works for 1, 2, 3 and 1,000, so it always works.” $n^2 + n + 41$ is prime for every $n$ from 0 to 39, and $n = 40$ gives $41^2$.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Prove that $2^n > n$ for every natural $n$.",
+     "a": [
+      "Start: $2^0 = 1 > 0$.",
+      "Step: if $2^n > n$, then $2^n \\ge n+1$ since these are integers, and $2^n \\ge 1$. So $2^{n+1} = 2^n + 2^n \\ge (n+1) + 1 > n+1$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "“All threads have the same priority.” One thread: true. Suppose it holds for any n threads; take n+1, remove the first, then the last: both groups of n are uniform, so all are equal. Where is the mistake?",
+     "a": [
+      "The step needs the two groups to share a thread. Going from 1 to 2, the groups are the first alone and the second alone: nothing links them. The step fails exactly there, and nothing after it holds."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "sets",
+   "family": "sets",
+   "name": "Sets",
+   "line": "Collections without order or repetition: tasks, states, permissions.",
+   "what": [
+    "A measurement report says “the tasks”. Which ones? Those created, those ready to run, those that ran at least once? Naming each group as a set, and saying how they overlap, settles it.",
+    "$x \\in A$ reads “$x$ is in $A$”. $A \\cup B$ is what is in one or the other (union), $A \\cap B$ what is in both (intersection), $A \\setminus B$ what is in $A$ and not in $B$. $A \\subseteq B$ says that all of $A$ is in $B$. $\\varnothing$ is the empty set, and $|A|$ the number of elements of $A$, its **cardinality**.",
+    "Pairs come from the **Cartesian product**: $A \\times B$ holds every $(a, b)$ with $a \\in A$ and $b \\in B$. The state of a program with two variables is a pair, so the set of its states is a product. That is how state spaces grow."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "functions",
+    "relations-orders",
+    "counting"
+   ],
+   "xref": [
+    "theoretical-cs:alphabets-languages",
+    "formal-methods:state-explosion"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositions"
+   ],
+   "focus": "A Rust `struct` is a product, an `enum` a union of separate cases: counting their values is a product, then a sum. An affinity mask is a set of CPUs, and the kernel’s `cpumask_and` an intersection.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Equality",
+     "text": "$A = B$ when $A \\subseteq B$ and $B \\subseteq A$: this is how two sets are proved equal."
+    },
+    {
+     "kind": "theorem",
+     "name": "Sizes, for finite sets",
+     "text": "$$|A \\times B| = |A| \\cdot |B| \\qquad |A \\cup B| = |A| + |B| - |A \\cap B|$$"
+    }
+   ],
+   "proof": {
+    "title": "The size of a union",
+    "steps": [
+     "Counting $|A| + |B|$ counts each element of $A \\cup B$ at least once.",
+     "An element of $A \\cap B$ is counted twice, the others once. Taking away $|A \\cap B|$ leaves each of them counted exactly once."
+    ]
+   },
+   "worked": {
+    "title": "How many states",
+    "status": "computed",
+    "steps": [
+     "Three tasks, each ready, running or asleep: 3 × 3 × 3 = 27 combinations.",
+     "One processor allows at most one running task. None running: 2 × 2 × 2 = 8. Exactly one: 3 choices, then 2 × 2 for the others, so 12.",
+     "These two sets do not overlap: 8 + 12 = 20 states allowed, 7 forbidden."
+    ]
+   },
+   "avoid": "A set forgets order and repetition. A queue where the same task appears twice is a sequence. The set of all naturals is infinite, and $|A| + |B|$ no longer says much there.",
+   "myth": "Mixing up $\\in$ and $\\subseteq$. The task $a$ is in the set of tasks: $a \\in T$. The set that holds only $a$ is a part of it: $\\{a\\} \\subseteq T$.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Out of 40 tasks, 25 use the disk, 18 the network, and 10 both. How many use neither?",
+     "a": [
+      "25 + 18 − 10 = 33, 40 − 33 = 7."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "How many values does `Option<bool>` have? And `(Option<bool>, bool)`?",
+     "a": [
+      "`None`, `Some(true)`, `Some(false)`: 1 + 2 = 3. The pair: 3 × 2 = 6."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "The Rust Reference, Enumerated types",
+     "u": "https://doc.rust-lang.org/reference/types/enum.html"
+    }
+   ]
+  },
+  {
+   "id": "functions",
+   "family": "sets",
+   "name": "Functions",
+   "line": "To each input, one output. Can one go back?",
+   "what": [
+    "A program compresses a file, hashes a key, maps a virtual address to a physical one. The question that matters each time is the same: from the result, can the input be found again?",
+    "$f : A \\to B$ gives each element of $A$ exactly one element of $B$. It is **injective** when two different inputs never give the same output, **surjective** when every element of $B$ is reached, and **bijective** when it is both. A bijection can be undone: its inverse $f^{-1}$ goes back from $B$ to $A$.",
+    "Functions chain: $(g \\circ f)(x) = g(f(x))$, first $f$, then $g$. A pipeline of lossless steps is a composition of injections, and it stays injective."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "sets",
+    "pigeonhole",
+    "modular-arithmetic"
+   ],
+   "xref": [
+    "hardware/tpm:hash-function"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sets"
+   ],
+   "table": {
+    "caption": "The same word, function, and three different promises.",
+    "head": [
+     "Function",
+     "Injective",
+     "Surjective"
+    ],
+    "rows": [
+     [
+      "`x XOR key` on 8 bits",
+      "yes",
+      "yes"
+     ],
+     [
+      "`u8 as u16`",
+      "yes",
+      "no, 256 out of 65,536"
+     ],
+     [
+      "`x % 16` on `u32`",
+      "no",
+      "yes, onto 0 to 15"
+     ],
+     [
+      "A page table that shares a library",
+      "no",
+      "depends on what is mapped"
+     ]
+    ]
+   },
+   "focus": "Lossless compression must be injective, a block cipher is a bijection for each key, and a hash function cannot be injective when it shortens its input. Each of these facts decides what the system may promise.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Injective",
+     "text": "$$\\forall x, y \\in A,\\ f(x) = f(y) \\Rightarrow x = y$$"
+    },
+    {
+     "kind": "definition",
+     "name": "Surjective",
+     "text": "$$\\forall b \\in B,\\ \\exists a \\in A,\\ f(a) = b$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Same finite size",
+     "text": "If $A$ and $B$ are finite and $|A| = |B|$, then $f : A \\to B$ is injective exactly when it is surjective."
+    }
+   ],
+   "proof": {
+    "title": "A chain of injections is an injection",
+    "steps": [
+     "Suppose $g(f(x)) = g(f(y))$.",
+     "$g$ is injective, so $f(x) = f(y)$. $f$ is injective, so $x = y$."
+    ]
+   },
+   "worked": {
+    "title": "Shuffling numbers without losing any",
+    "status": "computed",
+    "steps": [
+     "On the numbers 0 to 7, take $f(x) = 5x \\bmod 8$, the remainder of $5x$ divided by 8.",
+     "Outputs in order: 0, 5, 2, 7, 4, 1, 6, 3. Eight different values: it is a bijection.",
+     "Its inverse is itself: $5 \\times 5 = 25$, whose remainder is 1.",
+     "With $6x \\bmod 8$: 0, 6, 4, 2, 0, 6, 4, 2. Half of the slots are never used."
+    ]
+   },
+   "avoid": "A function of a program is a mathematical one only if it depends on nothing but its arguments. With a clock, a global variable or a file, the same call can give two answers.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Is $x \\mapsto x^2$ injective on the integers? On the naturals?",
+     "a": [
+      "On all integers no: $(-2)^2 = 2^2$. On the naturals yes: two different naturals have different squares."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "$g \\circ f$ is injective. Must $f$ be? Must $g$ be?",
+     "a": [
+      "$f$ yes: if $f(x) = f(y)$, then $g(f(x)) = g(f(y))$, so $x = y$.",
+      "$g$ no. $A = \\{0\\}$, $f(0) = 0$, and $g$ sends both 0 and 1 to 0: the only input of the chain has no rival."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "relations-orders",
+   "family": "sets",
+   "name": "Relations and orders",
+   "line": "“Same as” and “before”: equivalences and partial orders.",
+   "what": [
+    "Two events happen on two processors. Which came first? Sometimes there is no answer, and code that assumes one is wrong. Saying which pairs are ordered, and which are not, takes a precise notion of “before”.",
+    "A **relation** on a set $A$ is a set of pairs of its elements; $x \\mathrel{R} y$ says that $(x, y)$ is one of them. Two families matter most.",
+    "An **equivalence** says “same as” and cuts the set into separate classes: addresses of one cache line, processes of one group. An **order** says “before or equal”. It is **total** when any two elements compare, as numbers do, and **partial** when some do not, as tasks that do not depend on each other."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "dags",
+    "sets",
+    "multiobjective"
+   ],
+   "xref": [
+    "theoretical-cs:partial-order-time",
+    "performance:false-sharing"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sets"
+   ],
+   "focus": "Memory models of C, Rust and CPUs are stated with a partial order, “happens before”. Rust splits `PartialOrd` from `Ord` because of floating-point numbers: `NaN` compares with nothing.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Equivalence",
+     "text": "Reflexive ($x \\mathrel{R} x$), symmetric ($x \\mathrel{R} y \\Rightarrow y \\mathrel{R} x$), transitive ($x \\mathrel{R} y$ and $y \\mathrel{R} z$ give $x \\mathrel{R} z$)."
+    },
+    {
+     "kind": "definition",
+     "name": "Partial order",
+     "text": "Reflexive, transitive, and antisymmetric: $x \\mathrel{R} y$ and $y \\mathrel{R} x$ give $x = y$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Classes",
+     "text": "The classes of an equivalence cover the set and never overlap."
+    }
+   ],
+   "proof": {
+    "title": "Two classes that touch are the same",
+    "steps": [
+     "Let $z$ be in the class of $x$ and in the class of $y$: $x \\mathrel{R} z$ and $y \\mathrel{R} z$. By symmetry $z \\mathrel{R} y$, by transitivity $x \\mathrel{R} y$.",
+     "Anything linked to $y$ is then linked to $x$, and the other way round: the two classes hold the same elements.",
+     "Each element is in its own class, by reflexivity: the whole set is covered."
+    ]
+   },
+   "worked": {
+    "title": "Which addresses share a cache line",
+    "status": "computed",
+    "steps": [
+     "Lines of 64 bytes: two addresses are equivalent when dividing by 64 gives the same whole number.",
+     "130 / 64 gives 2, 180 / 64 gives 2, 200 / 64 gives 3. So 130 and 180 share a line, 200 is elsewhere.",
+     "“Less than 64 bytes apart” would not do: 130 and 180 are close, 180 and 200 too, 130 and 200 are not. The relation is not transitive."
+    ]
+   },
+   "avoid": "A comparison function that is not a consistent order breaks a sort: C’s `qsort` then has undefined behaviour, and Rust’s sort may panic or leave the items in an unspecified order.",
+   "myth": "“Not before” would mean “after”. In a partial order there is a third case: the two do not compare.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Is “divides” a partial order on 1, 2, 3, 4, 6, 12? Is it total?",
+     "a": [
+      "Partial order, yes: each divides itself; if a divides b and b divides c, a divides c; if each divides the other, they are equal. Not total: 4 and 6 do not divide each other."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Is “can wait for a lock held by” transitive between threads? Why does it matter?",
+     "a": [
+      "No: A waits for B and B for C, yet A does not directly wait for C. One takes its transitive closure, all the chains; a deadlock is a thread related to itself in that closure."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Rust standard library, PartialOrd",
+     "u": "https://doc.rust-lang.org/std/cmp/trait.PartialOrd.html"
+    }
+   ]
+  },
+  {
+   "id": "bases",
+   "family": "numbers",
+   "name": "Bases and machine integers",
+   "line": "The same number in 2, 10 or 16, and what fits in 8 bits.",
+   "what": [
+    "A counter goes from 127 to −128. Nothing is broken: eight bits hold 256 patterns, and someone had to decide which number each pattern stands for.",
+    "In base $b$, the digits $d_{k} \\dots d_1 d_0$ stand for $d_k b^k + \\dots + d_1 b + d_0$, each digit between 0 and $b-1$. Base 2 suits switches. Base 16 is a short way of writing it: one hexadecimal digit for four bits.",
+    "For negative numbers, machines use **two’s complement**: on $w$ bits, the top bit counts for $-2^{w-1}$ instead of $+2^{w-1}$. The same adder then serves signed and unsigned numbers, because both agree up to a multiple of $2^w$."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "32 bits",
+     "v": "−2,147,483,648 to 2,147,483,647"
+    },
+    {
+     "k": "Milliseconds in a signed 32-bit integer",
+     "v": "overflow after 24.8 days"
+    }
+   ],
+   "links": [
+    "modular-arithmetic",
+    "floating-point",
+    "logarithms"
+   ],
+   "xref": [
+    "hardware/cpu:adder"
+   ],
+   "layers": [
+    "foundations",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "focus": "In C, signed overflow is undefined behaviour and the compiler may assume it never happens. In Rust, `+` panics on overflow in debug builds and wraps in release builds by default; `checked_add` and `wrapping_add` say which one is meant.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Writing in base b",
+     "text": "For a whole number $b \\ge 2$, every natural number above 0 has exactly one writing in base $b$ without a leading zero."
+    },
+    {
+     "kind": "definition",
+     "name": "Two’s complement on w bits",
+     "text": "Bits $a_{w-1} \\dots a_0$ stand for $$-a_{w-1} 2^{w-1} + \\sum_{i=0}^{w-2} a_i 2^i$$ where $\\sum$ adds the terms for $i$ from 0 to $w-2$. The range is $-2^{w-1}$ to $2^{w-1}-1$."
+    }
+   ],
+   "proof": {
+    "title": "Flip the bits and add one: the opposite",
+    "steps": [
+     "A pattern plus its flipped copy gives only ones, which stands for $-2^{w-1} + (2^{w-1} - 1) = -1$.",
+     "So $x + \\text{flip}(x) = -1$, and $\\text{flip}(x) + 1 = -x$. The smallest value is the exception: its opposite does not fit."
+    ]
+   },
+   "worked": {
+    "title": "45, then −5",
+    "status": "computed",
+    "steps": [
+     "$45 = 32 + 8 + 4 + 1$, so `101101` in binary. Grouped by four: `10 1101`, that is `0x2D`.",
+     "−5 on 8 bits: 5 is `00000101`, flipped `11111010`, plus one `11111011`.",
+     "Check: −128 + 64 + 32 + 16 + 8 + 2 + 1 = −5. Read as unsigned, the same bits give 251 = 256 − 5."
+    ]
+   },
+   "avoid": "The range is not symmetric: `abs(INT_MIN)` has no answer on the same width. Mixing signed and unsigned in C turns −1 into the largest value: `-1 < 1u` is false.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which signed 8-bit number is `0xF0`?",
+     "a": [
+      "`11110000`: −128 + 64 + 32 + 16 = −16."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two indices `lo` and `hi` are `i32`. Why can `(lo + hi) / 2` fail, and what to write?",
+     "a": [
+      "Their sum can exceed $2^{31}-1$ although each one fits. With $0 \\le lo \\le hi$, `lo + (hi - lo) / 2` never leaves the range between them."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "The Rust Reference, Operator expressions",
+     "u": "https://doc.rust-lang.org/reference/expressions/operator-expr.html"
+    }
+   ]
+  },
+  {
+   "id": "modular-arithmetic",
+   "family": "numbers",
+   "name": "Modular arithmetic",
+   "line": "Counting on a clock: only the remainder matters.",
+   "what": [
+    "A ring buffer of 16 slots: after slot 15 comes slot 0. A hash table picks a slot out of 16. A 32-bit counter starts again at zero. In all three, numbers that differ by a multiple of the size are the same place.",
+    "$a \\equiv b \\pmod n$ reads “$a$ and $b$ are congruent modulo $n$”: $n$ divides $a - b$, so both leave the same remainder. One can add, subtract and multiply, and reduce at any moment: the remainder at the end is the same.",
+    "Division is the delicate one. Dividing by $a$ means multiplying by a number $x$ with $a x \\equiv 1$. It exists only when $a$ and $n$ share no divisor other than 1."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "primes-gcd",
+    "bases",
+    "functions"
+   ],
+   "xref": [
+    "algorithms:ring-buffer",
+    "algorithms:rolling-hash"
+   ],
+   "layers": [
+    "foundations",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "bases",
+    "relations-orders"
+   ],
+   "focus": "Unsigned integers of $w$ bits compute modulo $2^w$. When the size is a power of two, `x % 16` is `x & 15`, one instruction, which is why ring buffers and hash tables of the kernel like those sizes.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Reducing along the way",
+     "text": "If $a \\equiv a' \\pmod n$ and $b \\equiv b' \\pmod n$, then $a + b \\equiv a' + b'$ and $ab \\equiv a'b' \\pmod n$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Inverse",
+     "text": "There is an $x$ with $a x \\equiv 1 \\pmod n$ exactly when the greatest common divisor of $a$ and $n$ is 1."
+    }
+   ],
+   "proof": {
+    "title": "The product keeps the remainder",
+    "steps": [
+     "Write $a = a' + kn$ and $b = b' + ln$, with $k$ and $l$ integers.",
+     "$ab = a'b' + n(a'l + b'k + kln)$: the difference $ab - a'b'$ is a multiple of $n$."
+    ]
+   },
+   "worked": {
+    "title": "A large power, with small numbers",
+    "status": "computed",
+    "steps": [
+     "Find $3^{13} \\bmod 7$ without computing $3^{13} = 1\\,594\\,323$.",
+     "Square again and again: $3^2 = 9 \\equiv 2$, $3^4 \\equiv 2^2 = 4$, $3^8 \\equiv 16 \\equiv 2$.",
+     "$13 = 8 + 4 + 1$, so $3^{13} \\equiv 2 \\times 4 \\times 3 = 24 \\equiv 3$.",
+     "Five multiplications instead of twelve. For an exponent of 2,048 bits, about 3,000 instead of a number no machine could count to."
+    ]
+   },
+   "avoid": "In C and Rust, `%` takes the sign of the left side: `-1 % 16` is `-1`, not 15. Use `rem_euclid` in Rust, or unsigned numbers. And a modulo spreads keys only as well as the keys themselves: multiples of 16 all land in slot 0.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A ring buffer has 16 slots, and 12,345 items have been written since the start (the first in slot 0). Where does the next one go?",
+     "a": [
+      "Its number is 12,345: $12345 = 16 \\times 771 + 9$, so slot 9."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Unsigned 32-bit counters `head` and `tail` never stop increasing. Why is `head - tail` still the number of items after an overflow?",
+     "a": [
+      "The machine computes modulo $2^{32}$, and the true difference is congruent to the computed one. The queue holds far fewer than $2^{32}$ items, so the only possible value between 0 and $2^{32}-1$ is the true one."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "primes-gcd",
+   "family": "numbers",
+   "name": "Primes and common divisors",
+   "line": "Euclid’s algorithm, and why a padlock can be published.",
+   "what": [
+    "Two strangers want to exchange a secret over a network everyone listens to. RSA answers with a question thousands of years old: how do whole numbers break into factors? Multiplying two large primes takes no time; finding them back from the product is out of reach today for well-chosen sizes.",
+    "A **prime** has exactly two divisors, 1 and itself. $\\gcd(a, b)$ is the greatest common divisor of $a$ and $b$. When it is 1, the two are **coprime**.",
+    "Euclid finds it without factoring: replace $(a, b)$ by $(b, a \\bmod b)$ until the second is zero. Written backwards, the same calculation gives $x$ and $y$ with $ax + by = \\gcd(a, b)$. When the gcd is 1, $x$ is the inverse of $a$ modulo $b$: that is the private exponent of an RSA key."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Euclid’s algorithm",
+     "v": "a number of divisions proportional to $\\log b$ at worst"
+    }
+   ],
+   "links": [
+    "modular-arithmetic",
+    "proof-methods",
+    "functions"
+   ],
+   "xref": [
+    "hardware/tpm:public-key-engine"
+   ],
+   "layers": [
+    "foundations",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "modular-arithmetic",
+    "induction"
+   ],
+   "focus": "TLS certificates still often carry RSA keys of 2,048 bits or more. The toy key below shows the mechanism and protects nothing: real RSA adds random padding, described in RFC 8017.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Unique factorization",
+     "text": "Every integer above 1 is a product of primes, in one way only, order aside."
+    },
+    {
+     "kind": "theorem",
+     "name": "Bézout",
+     "text": "For integers $a, b$ not both zero, there are integers $x, y$ with $ax + by = \\gcd(a, b)$."
+    },
+    {
+     "kind": "assumption",
+     "name": "RSA",
+     "text": "The security of RSA rests on the difficulty of factoring, which nobody has proved. A large enough quantum computer would break it with Shor’s algorithm."
+    }
+   ],
+   "proof": {
+    "title": "Each step of Euclid keeps the gcd",
+    "steps": [
+     "Write $a = qb + r$, with $r = a \\bmod b$. A number that divides $a$ and $b$ divides $a - qb = r$.",
+     "A number that divides $b$ and $r$ divides $qb + r = a$. The pairs $(a, b)$ and $(b, r)$ have the same common divisors, so the same greatest one.",
+     "The second number strictly decreases and stays at least 0: the algorithm stops, on $(g, 0)$, whose gcd is $g$."
+    ]
+   },
+   "worked": {
+    "title": "A gcd, then a toy RSA key",
+    "status": "computed",
+    "steps": [
+     "$\\gcd(252, 198)$: $252 = 198 + 54$, $198 = 3 \\times 54 + 36$, $54 = 36 + 18$, $36 = 2 \\times 18 + 0$. The answer is 18.",
+     "Going back up: $18 = 54 - 36 = 54 - (198 - 3 \\times 54) = 4 \\times 54 - 198 = 4 \\times 252 - 5 \\times 198$.",
+     "Key: primes 3 and 11, $n = 33$, and $(3-1)(11-1) = 20$. Public exponent 3; private exponent 7, since $3 \\times 7 = 21 \\equiv 1 \\pmod{20}$.",
+     "Message 4: encrypted, $4^3 = 64 \\equiv 31 \\pmod{33}$. Decrypted, $31^7 \\equiv (-2)^7 = -128 \\equiv 4 \\pmod{33}$."
+    ]
+   },
+   "avoid": "Never write one’s own cryptography from this card: padding, key generation and constant-time code matter as much as the formula.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Two timers fire every 12 ms and every 18 ms, together at time 0. When do they next coincide?",
+     "a": [
+      "At the least common multiple: $\\frac{12 \\times 18}{\\gcd(12, 18)} = \\frac{216}{6} = 36$ ms."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Prove that there are infinitely many primes.",
+     "a": [
+      "Suppose the list $p_1, \\dots, p_k$ is complete. Let $N = p_1 p_2 \\cdots p_k + 1$. It is above 1, so some prime divides it.",
+      "Each $p_i$ leaves remainder 1, so that prime is not in the list: contradiction."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Rivest, Shamir, Adleman, A Method for Obtaining Digital Signatures (1978)",
+     "u": "https://people.csail.mit.edu/rivest/Rsapaper.pdf"
+    },
+    {
+     "t": "RFC 8017, PKCS #1: RSA Cryptography",
+     "u": "https://www.rfc-editor.org/rfc/rfc8017"
+    }
+   ]
+  },
+  {
+   "id": "logarithms",
+   "family": "numbers",
+   "name": "Exponentials and logarithms",
+   "line": "How many times can it be halved?",
+   "what": [
+    "Finding a name among a billion sorted ones takes 30 comparisons. Doubling the list adds a single one. This calm growth is the logarithm, and its mirror, the exponential, is the one that ruins programs.",
+    "$\\log_2 n$ is the power to which 2 must be raised to get $n$: $2^{\\log_2 n} = n$. For a program, it is about the number of times $n$ can be halved before reaching 1. $\\ln$ is the same with base $e \\approx 2.718$, natural for growth in continuous time.",
+    "A logarithm turns products into sums. That is what makes it handy for ratios: a chart in logarithmic scale gives the same height to “twice as slow” from 1 to 2 ms and from 100 to 200 ms."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "2^10, 2^20, 2^30",
+     "v": "about a thousand, a million, a billion"
+    }
+   ],
+   "links": [
+    "bases",
+    "recurrences",
+    "entropy"
+   ],
+   "xref": [
+    "algorithms:binary-search",
+    "algorithms:b-trees"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "focus": "Depth of a balanced tree, passes of a merge sort, bits of an address: all logarithms. Latency histograms such as those of eBPF tools use power-of-two buckets for the same reason.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Logarithm",
+     "text": "For $b > 0$, $b \\ne 1$ and $x > 0$, $\\log_b x$ is the only number $y$ with $b^y = x$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Rules",
+     "text": "$$\\log_b(xy) = \\log_b x + \\log_b y \\qquad \\log_b(x^k) = k \\log_b x \\qquad \\log_b x = \\frac{\\ln x}{\\ln b}$$"
+    }
+   ],
+   "proof": {
+    "title": "A product becomes a sum",
+    "steps": [
+     "Let $u = \\log_b x$ and $v = \\log_b y$: $b^u = x$ and $b^v = y$.",
+     "$xy = b^u b^v = b^{u+v}$, so $\\log_b(xy) = u + v$."
+    ]
+   },
+   "worked": {
+    "title": "A billion, halved",
+    "status": "computed",
+    "steps": [
+     "$2^{10} = 1024$, close to a thousand. So $2^{30} \\approx 10^9$ and $\\log_2 10^9 \\approx 29.9$: 30 halvings.",
+     "A B-tree with 256 children a node: $\\log_{256} 10^9 = 29.9 / 8 \\approx 3.7$, so 4 levels to read instead of 30."
+    ]
+   },
+   "avoid": "Changing the base only multiplies by a constant, so $O(\\log n)$ does not name one. That constant is real on a machine: 4 disk reads are not 30.",
+   "myth": "$\\log(x + y) = \\log x + \\log y$. The rule is for a product; a sum has none.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "How many bits to number 1,000,000 objects from 0?",
+     "a": [
+      "$\\log_2 10^6 \\approx 19.93$, rounded up: 20 bits, since $2^{19} = 524\\,288$ is too small."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A log grows by 5% a week. After how many weeks has it doubled?",
+     "a": [
+      "Solve $1.05^k = 2$: $k = \\ln 2 / \\ln 1.05 \\approx 0.693 / 0.0488 \\approx 14.2$, so during the 15th week."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "OpenStax, Calculus Volume 1",
+     "u": "https://openstax.org/details/books/calculus-volume-1"
+    }
+   ]
+  },
+  {
+   "id": "floating-point",
+   "family": "numbers",
+   "name": "Floating point",
+   "line": "A few well-placed values standing in for all the others.",
+   "what": [
+    "`0.1 + 0.2 == 0.3` is false in C, Rust, Python and JavaScript. The machine is not miscalculating: 0.1 has no finite writing in binary, just as 1/3 has none in decimal. What is stored is its closest neighbour.",
+    "A floating-point number is $\\pm\\, m \\times 2^e$: a **significand** $m$ with a fixed number of bits (53 in `f64`), and an exponent $e$ that slides the point. The values are therefore dense near zero and sparse far away. The gap doubles at each power of two.",
+    "Each basic operation returns the exact result rounded to the nearest value. One rounding is tiny. A long sum piles them up, and a subtraction between two close numbers can bring them to the front."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "f64",
+     "v": "53 bits of significand, 15 to 17 decimal digits"
+    },
+    {
+     "k": "f32",
+     "v": "24 bits, 6 to 9 digits"
+    },
+    {
+     "k": "First integer lost by f64",
+     "v": "$2^{53} + 1$"
+    }
+   ],
+   "links": [
+    "numerical-stability",
+    "bases"
+   ],
+   "xref": [
+    "hardware/gpu:floating-point",
+    "hardware/npu:bfloat16"
+   ],
+   "layers": [
+    "foundations",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "bases"
+   ],
+   "figure": "float-line",
+   "focus": "Money is counted in whole cents. Times are kept in integer nanoseconds, as the kernel’s `ktime_t` does. Machine learning goes the other way and accepts `bfloat16`, 8 bits of significand, because it computes more per second.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "One operation, IEEE 754, rounding to nearest",
+     "text": "Without overflow or underflow, the computed result of $+, -, \\times, /$ or a square root is $(\\text{exact result}) \\times (1 + \\delta)$, with $|\\delta| \\le u$. For `f64`, $u = 2^{-53} \\approx 1.1 \\times 10^{-16}$."
+    }
+   ],
+   "proof": {
+    "title": "Why 0.1 is not there",
+    "steps": [
+     "A finite binary number is a fraction $k / 2^j$ with $k$ and $j$ whole.",
+     "If $\\frac{1}{10} = \\frac{k}{2^j}$, then $2^j = 10k$, so 5 divides $2^j$. The only prime in $2^j$ is 2: impossible."
+    ]
+   },
+   "worked": {
+    "title": "Ten million times 0.1",
+    "status": "run",
+    "steps": [
+     "The exact sum is 1,000,000.",
+     "Adding one after the other: `999999.9998389754`, off by 0.00016.",
+     "Keeping aside what each rounding loses (Kahan summation): `1000000.0`.",
+     "In whole tenths, with an integer: exactly 1,000,000. The integer costs nothing more."
+    ]
+   },
+   "code": {
+    "caption": "Adding what rounding lost at the previous turn",
+    "file": "library/mathematics/files/floats.rs",
+    "text": "fn kahan(values: &[f64]) -> f64 {\n    let (mut sum, mut lost) = (0.0, 0.0);\n    for v in values {\n        let y = v - lost;\n        let t = sum + y;\n        lost = (t - sum) - y;\n        sum = t;\n    }\n    sum\n}"
+   },
+   "avoid": "Addition is not associative: `(1e16 + 1) - 1e16` gives 0. A parallel sum that groups differently can therefore change in its last digits from one run to the next. Options such as `-ffast-math` allow the compiler to delete Kahan’s correction.",
+   "myth": "“Floats are approximate, so nothing can be said.” Whole numbers up to 2^53, halves and quarters are exact, and each operation has a proven error bound.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which of these are exact in f64: 0.5, 0.75, 0.3, 1/3, 1,000,000?",
+     "a": [
+      "0.5 = 1/2, 0.75 = 3/4 and 1,000,000 are. 0.3 = 3/10 and 1/3 are not: their reduced denominators hold a 5 or a 3."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A clock counts seconds in an f32 since the machine started. After 97 days, what is the smallest step it can show?",
+     "a": [
+      "97 days are 8,380,800 s, between $2^{22}$ and $2^{23} = 8\\,388\\,608$. With 24 bits of significand, the gap there is $2^{22-23} = 0.5$ s. From $2^{23}$ s on, it is a whole second."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+     "u": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html"
+    }
+   ]
+  },
+  {
+   "id": "recurrences",
+   "family": "discrete",
+   "name": "Recurrences",
+   "line": "A value defined from smaller ones, and how to unroll it.",
+   "what": [
+    "Merge sort cuts an array in two, sorts each half, and merges. How long does it take? The honest answer refers to itself: twice the time for half the size, plus the merge. A recurrence is that sentence in writing.",
+    "A sequence $T(0), T(1), T(2), \\dots$ is defined by a starting value and a rule giving $T(n)$ from earlier terms. One wants a **closed form**, a formula that gives $T(n)$ directly.",
+    "To find it, unroll the rule a few times, look at what appears, guess, then prove the guess by induction. Unrolling suggests; only induction establishes."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "induction",
+    "logarithms",
+    "trees"
+   ],
+   "xref": [
+    "algorithms:recurrences-master",
+    "algorithms:comparison-sorts"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "induction",
+    "logarithms"
+   ],
+   "focus": "The cost of any recursive program is a recurrence. Exponential backoff, compound growth of a log and the size of a full tree are others.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Geometric sum",
+     "text": "For $q \\ne 1$: $$1 + q + q^2 + \\dots + q^k = \\frac{q^{k+1} - 1}{q - 1}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Merge sort’s recurrence",
+     "text": "If $T(1) = 0$ and $T(n) = 2T(n/2) + n$ for $n$ a power of two, then $T(n) = n \\log_2 n$."
+    }
+   ],
+   "proof": {
+    "title": "T(n) = n log₂ n",
+    "steps": [
+     "Write $n = 2^k$. Claim: $T(2^k) = k\\, 2^k$. For $k = 0$: $T(1) = 0$.",
+     "Suppose it for $k$. $T(2^{k+1}) = 2\\,T(2^k) + 2^{k+1} = 2 k\\, 2^k + 2^{k+1} = (k+1)\\, 2^{k+1}$.",
+     "Since $k = \\log_2 n$, this is $n \\log_2 n$."
+    ]
+   },
+   "worked": {
+    "title": "Unrolling it for 8 items",
+    "status": "computed",
+    "steps": [
+     "$T(8) = 2T(4) + 8 = 4T(2) + 8 + 8 = 8T(1) + 8 + 8 + 8 = 24$.",
+     "Each level costs 8, and there are $\\log_2 8 = 3$ of them: $8 \\times 3 = 24$.",
+     "For 1,024 items: $1024 \\times 10 = 10\\,240$. Comparing every pair would take $\\frac{1024 \\times 1023}{2} = 523\\,776$."
+    ]
+   },
+   "avoid": "These units count steps, not nanoseconds. The formula above assumes a power of two; for other sizes one rounds up and down, and the growth stays the same.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A client retries after 1 s, 2 s, 4 s, 8 s, 16 s. How long has it waited after the fifth pause?",
+     "a": [
+      "Geometric sum with $q = 2$ and $k = 4$: $\\frac{2^5 - 1}{2 - 1} = 31$ s."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Solve $T(1) = 1$, $T(n) = T(n/2) + 1$ for powers of two. Which algorithm is it?",
+     "a": [
+      "Each halving adds 1: $T(n) = \\log_2 n + 1$. It is binary search."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Erickson, Algorithms",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/"
+    }
+   ]
+  },
+  {
+   "id": "counting",
+   "family": "discrete",
+   "name": "Counting",
+   "line": "How many orders, how many choices, without listing them.",
+   "what": [
+    "Two threads of ten instructions each. How many ways can they interleave? 184,756. A test that ran a thousand times has seen at most half a percent of them. Counting tells you what testing can hope for.",
+    "Independent choices multiply: 3 options, then 4, make 12. Separate cases add up. Putting $n$ different items in order gives $n! = n \\times (n-1) \\times \\dots \\times 1$ **permutations**, read “$n$ factorial”.",
+    "Choosing $k$ items among $n$ without caring for order gives $\\binom{n}{k}$ **combinations**, read “$n$ choose $k$”. An interleaving of two threads is exactly such a choice: which of the 20 positions go to the first."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "pigeonhole",
+    "sets",
+    "conditional-bayes"
+   ],
+   "xref": [
+    "formal-methods:interleavings",
+    "formal-methods:state-explosion"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sets"
+   ],
+   "focus": "This is why concurrent bugs hide from tests, why model checkers fight a “state explosion”, and how long a random key has to be.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Combinations",
+     "text": "For $0 \\le k \\le n$: $$\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Inclusion–exclusion, three sets",
+     "text": "$$|A \\cup B \\cup C| = |A|+|B|+|C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$$"
+    }
+   ],
+   "proof": {
+    "title": "The formula for combinations",
+    "steps": [
+     "Put the $n$ items in order: $n!$ ways. Take the first $k$ as the choice.",
+     "The same choice appears once for each order of the $k$ chosen ones ($k!$) and of the $n-k$ others ($(n-k)!$).",
+     "Each choice is thus counted $k!\\,(n-k)!$ times: divide."
+    ]
+   },
+   "worked": {
+    "title": "Two threads, two instructions each",
+    "status": "computed",
+    "steps": [
+     "Four positions, two for thread A: $\\binom{4}{2} = \\frac{24}{2 \\times 2} = 6$.",
+     "AABB, ABAB, ABBA, BAAB, BABA, BBAA.",
+     "Ten instructions each: $\\binom{20}{10} = 184\\,756$. Three threads of ten: $\\frac{30!}{10!\\,10!\\,10!} \\approx 5.55 \\times 10^{12}$."
+    ]
+   },
+   "avoid": "Interleaving whole instructions already assumes a simple memory. On a real CPU, each core may see writes in another order, and there are more behaviours than these.",
+   "myth": "Counting ordered choices when order does not matter, or the reverse. Before the formula, ask whether (A, B) and (B, A) are the same case.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "How many ways to pin 3 different threads to 3 of 8 cores, one per core?",
+     "a": [
+      "The threads are different, so order counts: $8 \\times 7 \\times 6 = 336$. If the threads were alike: $\\binom{8}{3} = 56$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "How many integers from 1 to 100 are multiples of 2 or 3?",
+     "a": [
+      "50 multiples of 2, 33 of 3, 16 of both (multiples of 6): 50 + 33 − 16 = 67."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Levin, Discrete Mathematics: An Open Introduction",
+     "u": "https://discrete.openmathbooks.org/dmoi3.html"
+    }
+   ]
+  },
+  {
+   "id": "pigeonhole",
+   "family": "discrete",
+   "name": "Pigeonhole principle",
+   "line": "More keys than slots: two will meet.",
+   "what": [
+    "Someone sells a compressor that shrinks every file by at least one byte. No need to try it: it cannot exist. The argument fits in a line and settles many such claims.",
+    "Put $n$ objects in $m$ drawers with $n > m$: some drawer holds at least two. In terms of functions: from a larger finite set to a smaller one, no function is injective.",
+    "The principle says that a collision exists. Probability says how soon to expect one, and it is much sooner: among $m$ equally likely values, about $1.18 \\sqrt{m}$ random draws are enough for one chance in two. This is the birthday problem."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "functions",
+    "counting",
+    "coding-compression"
+   ],
+   "xref": [
+    "algorithms:hash-tables",
+    "theoretical-cs:pumping-lemma"
+   ],
+   "layers": [
+    "foundations",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "functions",
+    "counting"
+   ],
+   "focus": "Every hash table has to handle collisions, even with a perfect hash function. To resist deliberate collisions, a hash needs twice as many bits as the security aimed for: 256 bits for a strength of 128.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Pigeonhole",
+     "text": "If $n$ objects are put in $m$ drawers, one of them holds at least $\\lceil n/m \\rceil$ objects, $n/m$ rounded up."
+    },
+    {
+     "kind": "approximation",
+     "name": "Birthdays",
+     "text": "For $n$ independent, uniform draws among $m$ values, with $n$ small compared with $m$: $$P(\\text{collision}) \\approx 1 - e^{-n(n-1)/2m}$$ where $P$ is a probability and $e \\approx 2.718$."
+    }
+   ],
+   "proof": {
+    "title": "No compressor shrinks everything",
+    "steps": [
+     "There are $2^n$ files of $n$ bits. Shorter files, from 0 to $n-1$ bits, number $1 + 2 + 4 + \\dots + 2^{n-1} = 2^n - 1$.",
+     "One fewer: two different files would give the same compressed file, and decompression could not tell which one it was."
+    ]
+   },
+   "worked": {
+    "title": "Hashes of 32 bits",
+    "status": "computed",
+    "steps": [
+     "$m = 2^{32} \\approx 4.3$ billion values. A collision is certain from $m + 1$ keys.",
+     "One chance in two: $1.18 \\times \\sqrt{2^{32}} = 1.18 \\times 65\\,536 \\approx 77\\,000$ keys.",
+     "The classic case: with 365 days, 23 people give 50.7%."
+    ]
+   },
+   "avoid": "The birthday formula assumes independent and uniform values. Sequential identifiers never collide, and a poor hash function collides far sooner.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "100 connections are spread over 12 network queues. What can be said for sure about the fullest one?",
+     "a": [
+      "It holds at least $\\lceil 100/12 \\rceil = \\lceil 8.33 \\rceil = 9$ of them. It could hold all 100: the principle gives a lower bound only."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Identifiers are random on 64 bits. About how many can be drawn before a 50% risk of a repeat?",
+     "a": [
+      "$1.18 \\times \\sqrt{2^{64}} = 1.18 \\times 2^{32} \\approx 5.1$ billion."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "boolean-algebra",
+   "family": "boolean",
+   "name": "Boolean algebra",
+   "line": "Rules for rewriting a condition or a circuit.",
+   "what": [
+    "`if (!(ready && !stopped))`: what does it say, exactly? The rules of Boolean algebra rewrite it as `!ready || stopped`, which can be read. The same rules save gates in a chip.",
+    "Variables are worth 0 (false) or 1 (true). $xy$ stands for “$x$ and $y$”, $x + y$ for “$x$ or $y$”, and $\\overline{x}$ for “not $x$”. Most rules look like those of numbers. Two do not: $x + x = x$, and $x + yz = (x+y)(x+z)$.",
+    "Claude Shannon showed in his 1937 master’s thesis that relay circuits obey this algebra. Since then, designing a circuit has meant writing an expression and simplifying it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "propositions",
+    "normal-forms-sat",
+    "bases"
+   ],
+   "xref": [
+    "hardware/cpu:logic-gate",
+    "hardware/gpu:full-adder",
+    "formal-methods:rtl-verification"
+   ],
+   "layers": [
+    "foundations",
+    "logic"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositions"
+   ],
+   "focus": "Logic synthesis for a chip or an FPGA applies these rules on a large scale. On words of 64 bits, the same operators work on 64 variables at a time: that is what masks and bitsets use.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "De Morgan",
+     "text": "$$\\overline{xy} = \\overline{x} + \\overline{y} \\qquad \\overline{x + y} = \\overline{x}\\;\\overline{y}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "NAND is enough",
+     "text": "Every Boolean function can be built from the single gate $\\overline{xy}$ (NAND)."
+    }
+   ],
+   "proof": {
+    "title": "NAND is enough",
+    "steps": [
+     "Not: $\\overline{xx} = \\overline{x}$. And: the NOT of a NAND, $\\overline{\\overline{xy}} = xy$.",
+     "Or, by De Morgan: $\\overline{\\overline{x}\\;\\overline{y}} = x + y$, the NAND of two negations.",
+     "Any truth table can be written with and, or, not: for each line that gives 1, the “and” of its variables, negated when they are worth 0; then the “or” of these lines. A table without any 1 is $x\\overline{x}$."
+    ]
+   },
+   "worked": {
+    "title": "A shorter condition",
+    "status": "computed",
+    "steps": [
+     "A wake-up fires when $ab + a\\overline{b} + \\overline{a}b$.",
+     "Factor the first two: $a(b + \\overline{b}) = a$. There remains $a + \\overline{a}b$.",
+     "Distribute: $(a + \\overline{a})(a + b) = a + b$. Three products become a single “or”."
+    ]
+   },
+   "avoid": "In C and Rust, `&&` does not evaluate its right side when the left is false. `p != NULL && p->n` cannot be swapped, although $xy = yx$. And a circuit simplified on paper can still glitch while its inputs change.",
+   "myth": "$\\overline{xy} = \\overline{x}\\;\\overline{y}$. “Not both” allows one of the two; “neither” allows none.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Simplify `!(a || !b)`.",
+     "a": [
+      "De Morgan: `!a && b`."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A full adder outputs a carry when at least two of $a, b, c$ are 1. Write it with three products, then check the case 1, 1, 1.",
+     "a": [
+      "$ab + ac + bc$. For 1, 1, 1: $1 + 1 + 1 = 1$, since “or” does not count."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Levin, Discrete Mathematics: An Open Introduction",
+     "u": "https://discrete.openmathbooks.org/dmoi3.html"
+    }
+   ]
+  },
+  {
+   "id": "normal-forms-sat",
+   "family": "boolean",
+   "name": "Normal forms and satisfiability",
+   "line": "One shape for every formula, and one question: can it be true?",
+   "what": [
+    "A package needs version 2 of a library, another refuses it, a third wants one of the two. Is there an installation that suits everyone? Written with yes/no variables, it becomes a general question: is there a choice that makes this formula true?",
+    "Solvers want one shape. A **literal** is a variable or its negation. A **clause** is an “or” of literals. A formula in **conjunctive normal form** (CNF) is an “and” of clauses: a list of constraints, all to be met. The other form, an “or” of “and”s, lists the solutions instead.",
+    "Trying every choice costs $2^n$ for $n$ variables. Nobody knows an algorithm that is fast on every formula, and the question is a famous one (P versus NP). Yet modern solvers handle many industrial formulas with very many variables."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "boolean-algebra",
+    "proof-methods"
+   ],
+   "xref": [
+    "formal-methods:sat-solving",
+    "theoretical-cs:np-completeness"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "boolean-algebra"
+   ],
+   "focus": "Libsolv, behind the dnf and zypper package managers, resolves dependencies with a SAT solver. Equivalence between two versions of a circuit is checked the same way: ask whether some input makes them differ.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Satisfiable",
+     "text": "A formula is satisfiable when at least one assignment of its variables makes it true. It is valid when all do. F is valid exactly when “not F” is not satisfiable."
+    },
+    {
+     "kind": "theorem",
+     "name": "CNF",
+     "text": "Every Boolean formula is equivalent to a formula in CNF."
+    }
+   ],
+   "proof": {
+    "title": "Every formula has a CNF",
+    "steps": [
+     "Take its truth table. For each line that gives 0, write the clause that forbids it: for $x=1, y=0$, the clause $\\overline{x} + y$, false on that line only.",
+     "The “and” of these clauses is false on exactly the lines that give 0: it is the same function. If no line gives 0, the empty list of clauses, always true, does it."
+    ]
+   },
+   "worked": {
+    "title": "Three constraints, eight choices",
+    "status": "computed",
+    "steps": [
+     "$(a + b)(\\overline{a} + c)(\\overline{b} + \\overline{c})$: one of $a, b$; $a$ requires $c$; $b$ and $c$ are incompatible.",
+     "Try $a = 1$: then $c = 1$, then $b = 0$. The first clause holds: solution $(1, 0, 1)$.",
+     "Try $a = 0$: then $b = 1$, then $c = 0$: solution $(0, 1, 0)$. Those are the only two, out of 8."
+    ]
+   },
+   "avoid": "The table method can blow up: a formula of n variables may need a number of clauses exponential in n. Solvers add helper variables instead (Tseitin’s transformation), which keeps the formula short and preserves satisfiability.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Is $(a + b)(\\overline{a} + b)(\\overline{b})$ satisfiable?",
+     "a": [
+      "No. The last clause forces $b = 0$; the first then forces $a = 1$, the second $a = 0$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write in CNF: “exactly one of a, b, c is on”.",
+     "a": [
+      "At least one: $a + b + c$. No two together: $(\\overline{a} + \\overline{b})(\\overline{a} + \\overline{c})(\\overline{b} + \\overline{c})$. All four clauses together."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "libsolv, dependency solver using a satisfiability algorithm",
+     "u": "https://github.com/openSUSE/libsolv"
+    }
+   ]
+  },
+  {
+   "id": "graphs",
+   "family": "graphs",
+   "name": "Graphs",
+   "line": "Points and links: networks, calls, dependencies.",
+   "what": [
+    "Can this service still reach the database if that switch fails? Does this lock ever wait for itself? Once the details are gone, both questions are about points and the links between them.",
+    "A **graph** $G = (V, E)$ has a set $V$ of **vertices** and a set $E$ of **edges**. In an undirected graph an edge links two vertices both ways, as a cable does. In a directed graph it goes from one to the other, as a call does.",
+    "A **path** follows edges from one vertex to another. A **cycle** is a path that comes back to its start without reusing an edge. The graph is **connected** when a path joins any two vertices. The **degree** of a vertex is the number of edges that touch it."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Adjacency matrix",
+     "v": "$n^2$ entries, a neighbour checked at once"
+    },
+    {
+     "k": "Adjacency lists",
+     "v": "$n + 2|E|$ entries, better when edges are few"
+    }
+   ],
+   "links": [
+    "trees",
+    "dags",
+    "relations-orders"
+   ],
+   "xref": [
+    "algorithms:graph-traversal",
+    "algorithms:shortest-paths"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sets"
+   ],
+   "figure": "small-graph",
+   "focus": "Lockdep, in the Linux kernel, builds a graph of the order in which locks are taken and reports a cycle before the deadlock happens. Routing, garbage collection and compilers’ control flow are also graph problems.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Handshakes",
+     "text": "In an undirected graph, the degrees add up to twice the number of edges: $$\\sum_{v \\in V} \\deg(v) = 2\\,|E|$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Enough edges to connect",
+     "text": "A connected graph with $n$ vertices has at least $n - 1$ edges."
+    }
+   ],
+   "proof": {
+    "title": "At least n − 1 edges",
+    "steps": [
+     "Start from the $n$ vertices without any edge: $n$ separate pieces.",
+     "Add the edges one at a time. Each one joins at most two pieces, so it lowers their number by at most 1.",
+     "To get from $n$ pieces to 1, at least $n - 1$ edges are needed."
+    ]
+   },
+   "worked": {
+    "title": "Reading the drawing",
+    "status": "computed",
+    "steps": [
+     "Degrees: A 2, B 3, C 3, D 2, E 2. Their sum is 12, for 6 edges.",
+     "From A to E: A–B–D–E or A–C–E. The second has two edges, and none has fewer since A and E are not neighbours.",
+     "Remove C: A–B–D–E still holds. Remove both B and C: A is cut off."
+    ]
+   },
+   "avoid": "A graph keeps the links and drops the rest. Two paths of three hops can have latencies ten times apart: weights have to be added when they matter.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Can a network of 7 machines have each one linked to exactly 3 others?",
+     "a": [
+      "No. The degrees would add up to 21, an odd number, while the sum is always twice the edges."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "In a directed graph, everyone can reach X. Can X reach everyone?",
+     "a": [
+      "Not necessarily: A → X, and nothing leaves X. When every vertex can reach every other, the graph is called strongly connected."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Linux kernel, Runtime locking correctness validator",
+     "u": "https://docs.kernel.org/locking/lockdep-design.html"
+    },
+    {
+     "t": "Erickson, Algorithms",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/"
+    }
+   ]
+  },
+  {
+   "id": "trees",
+   "family": "graphs",
+   "name": "Trees",
+   "line": "Connected, without a cycle: one path between any two points.",
+   "what": [
+    "Files in folders, processes and their children, tags in a page, a parsed expression. In each, everything hangs from one root and there is one way only to reach a given item. That shape has remarkable properties, and nearly every fast index relies on them.",
+    "A **tree** is a connected graph without a cycle. Choosing a **root** gives a direction: each other vertex has one parent, those without children are **leaves**, and the **height** is the largest number of edges from the root to a leaf.",
+    "In a **binary** tree each vertex has at most two children. Each level can then be twice as wide as the one above: a small height is enough for a great many leaves."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "graphs",
+    "logarithms",
+    "coding-compression"
+   ],
+   "xref": [
+    "algorithms:balanced-trees",
+    "algorithms:sorting-bound"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "graphs",
+    "induction",
+    "logarithms"
+   ],
+   "focus": "The Linux kernel keeps timers, memory areas or runnable tasks in balanced trees, red-black or maple, to keep the height near the logarithm of the size. File systems and databases use trees with hundreds of children, to read fewer blocks.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Edges of a tree",
+     "text": "A tree with $n$ vertices has exactly $n - 1$ edges, and exactly one path between any two vertices."
+    },
+    {
+     "kind": "theorem",
+     "name": "Leaves and height",
+     "text": "A binary tree of height $h$ has at most $2^h$ leaves. With $f$ leaves, its height is therefore at least $\\log_2 f$."
+    }
+   ],
+   "proof": {
+    "title": "At most 2ʰ leaves",
+    "steps": [
+     "Height 0: a single vertex, one leaf, and $2^0 = 1$.",
+     "Suppose the claim for all heights up to $h$. In a tree of height $h+1$, the root has one or two subtrees of height at most $h$, each with at most $2^h$ leaves.",
+     "In total at most $2 \\times 2^h = 2^{h+1}$."
+    ]
+   },
+   "worked": {
+    "title": "Twenty questions",
+    "status": "computed",
+    "steps": [
+     "A program that sorts by comparing asks yes/no questions: its behaviour is a binary tree, with one leaf per possible order.",
+     "Three items have $3! = 6$ orders. The height is at least $\\log_2 6 \\approx 2.58$, so 3 comparisons in the worst case.",
+     "Ten items: $10! = 3\\,628\\,800$ and $\\log_2 10! \\approx 21.8$, so at least 22, whatever the algorithm."
+    ]
+   },
+   "avoid": "A binary tree filled with sorted keys and never rebalanced becomes a list of height n − 1. The logarithm belongs to balanced trees only.",
+   "myth": "“The file system is a tree.” Symbolic links to a parent folder add cycles, and hard links give a file two parents.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A tree has 50 vertices. Add one edge between two of them: how many edges, and how many cycles?",
+     "a": [
+      "49 + 1 = 50 edges. Exactly one cycle: the new edge plus the only path that already joined its two ends."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Prove that a tree with at least two vertices has at least two vertices of degree 1.",
+     "a": [
+      "Take a longest path, from u to v; u and v differ since there is at least one edge.",
+      "If u had another neighbour w, either w is on the path, which closes a cycle, or it is not, which lengthens the path. Both are impossible, so u has degree 1. The same goes for v."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Linux kernel, Red-black Trees",
+     "u": "https://docs.kernel.org/core-api/rbtree.html"
+    }
+   ]
+  },
+  {
+   "id": "dags",
+   "family": "graphs",
+   "name": "Directed acyclic graphs",
+   "line": "Dependencies that can be put in order, and the longest chain.",
+   "what": [
+    "To show a frame, a program reads the input, computes the layout, prepares the text, draws, displays. Some of it can run at the same time, some has to wait. Two questions follow: in what order, and how fast at best with as many processors as one likes?",
+    "Draw an arrow from each task to those that wait for it. If there is no cycle, the graph is a **DAG**, a directed acyclic graph. A **topological order** lists the tasks so that every arrow goes forward.",
+    "To build it, take a task that waits for nothing, write it down, remove it with its arrows, and start again. If at some point every remaining task waits for another one, there is a cycle."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "graphs",
+    "relations-orders",
+    "objective-constraints"
+   ],
+   "xref": [
+    "algorithms:topological-sort",
+    "hardware/cpu:out-of-order",
+    "performance:amdahl"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "graphs",
+    "relations-orders"
+   ],
+   "figure": "task-frames",
+   "focus": "`make -j`, Cargo and Bazel work on such a graph. A CPU does it at the scale of instructions: those whose operands are ready start first. The longest chain, the **critical path**, tells which task is worth speeding up.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Order and cycles",
+     "text": "A finite directed graph has a topological order exactly when it has no cycle."
+    },
+    {
+     "kind": "theorem",
+     "name": "Lower bound on the time",
+     "text": "Let $W$ be the total work and $C$ the length of the longest chain. On $p$ identical processors, the total time is at least $\\max(C,\\ W/p)$."
+    }
+   ],
+   "proof": {
+    "title": "Without a cycle, there is an order",
+    "steps": [
+     "In a finite graph without a cycle, some vertex has no incoming arrow. Otherwise, go back from arrow to arrow: one never stops, so one meets a vertex twice, and that is a cycle.",
+     "Put that vertex first and remove it. What remains has no cycle either: by induction on the number of vertices, it has an order. Put it after.",
+     "Conversely, along a cycle every arrow would go forward and yet come back to the start: impossible in a list."
+    ]
+   },
+   "worked": {
+    "title": "One frame, six tasks",
+    "status": "run",
+    "steps": [
+     "Durations: input 1 ms, layout 4, text 2, draw 5, audio 3, show 1. Total: 16 ms on one processor.",
+     "Order found by the program: input, audio, layout, text, draw, show.",
+     "Longest chain: input, layout, draw, show, that is 1 + 4 + 5 + 1 = 11 ms. More processors will never do better.",
+     "Making the text twice as fast changes nothing. Saving 1 ms on drawing gives 10 ms."
+    ]
+   },
+   "code": {
+    "caption": "Take what waits for nothing, over and over",
+    "file": "library/mathematics/files/tasks.py",
+    "text": "def order(tasks):\n    left = {t: len(before) for t, (_, before) in tasks.items()}\n    ready = deque(t for t, n in left.items() if n == 0)\n    done = []\n    while ready:\n        t = ready.popleft()\n        done.append(t)\n        for other, (_, before) in tasks.items():\n            if t in before:\n                left[other] -= 1\n                if left[other] == 0:\n                    ready.append(other)\n    if len(done) < len(tasks):\n        raise ValueError(\"there is a cycle\")\n    return done"
+   },
+   "avoid": "The bound ignores the cost of moving from one processor to another, shared memory and durations that vary. It is a floor to compare with, and a real schedule stays above it.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "With 2 processors, what lower bound for the frame above? Is it reached?",
+     "a": [
+      "$\\max(11,\\ 16/2) = 11$ ms. Yes: the first runs input, layout, draw, show without a pause; the second runs audio from 0 to 3 ms, then text from 3 to 5 ms, just in time for drawing at 5 ms."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Is the topological order unique? Give a condition for it to be.",
+     "a": [
+      "No: audio can go anywhere before show. It is unique exactly when each task in the list has an arrow to the next one, that is, when a path goes through all the vertices."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    },
+    {
+     "t": "Erickson, Algorithms",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/"
+    }
+   ]
+  },
+  {
+   "id": "vectors-matrices",
+   "family": "linear",
+   "name": "Vectors and matrices",
+   "line": "Lists and tables of numbers, and one product that does it all.",
+   "what": [
+    "Which of a million documents is closest to this question? How do you turn a scene seen by a camera? What does a layer of a neural network compute? Three jobs, and a single operation: multiply pairs of numbers and add them up.",
+    "A **vector** $x = (x_1, \\dots, x_n)$ is a list of $n$ numbers. The **dot product** $x \\cdot y = x_1 y_1 + \\dots + x_n y_n$ is large when the two point the same way. The **norm** $\\|x\\| = \\sqrt{x \\cdot x}$ is the length.",
+    "A **matrix** is a table of numbers. The product $AB$ takes, for the entry in row $i$ and column $j$, the dot product of row $i$ of $A$ with column $j$ of $B$. $A$ therefore needs as many columns as $B$ has rows."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Product of two n × n matrices",
+     "v": "$n^3$ multiplications with the definition"
+    },
+    {
+     "k": "Parenthesis choice",
+     "v": "$A(Bx)$ costs $2n^2$, $(AB)x$ costs $n^3 + n^2$"
+    }
+   ],
+   "links": [
+    "linear-maps",
+    "eigenvalues",
+    "graphs"
+   ],
+   "xref": [
+    "hardware/npu:matrix-multiplication",
+    "hardware/npu:systolic-array",
+    "algorithms:cache-locality"
+   ],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "focus": "Search by embeddings ranks documents by the cosine below. Accelerators for AI are built around this product: a grid of cells, each doing one multiplication and one addition.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Matrix product",
+     "text": "For $A$ of size $m \\times k$ and $B$ of size $k \\times n$, $AB$ has size $m \\times n$ and $$(AB)_{ij} = \\sum_{l=1}^{k} A_{il}\\, B_{lj}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Angle",
+     "text": "For nonzero vectors, $\\cos\\theta = \\frac{x \\cdot y}{\\|x\\|\\,\\|y\\|}$, where $\\theta$ is the angle between them. It lies between −1 and 1."
+    },
+    {
+     "kind": "theorem",
+     "name": "What stays, what goes",
+     "text": "$(AB)C = A(BC)$ always. $AB = BA$ in general not."
+    }
+   ],
+   "worked": {
+    "title": "A product, both ways round",
+    "status": "computed",
+    "steps": [
+     "Multiply $A = \\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$ by $B = \\begin{pmatrix} 5 & 6 \\\\ 7 & 8 \\end{pmatrix}$. First row: $1 \\times 5 + 2 \\times 7 = 19$ and $1 \\times 6 + 2 \\times 8 = 22$.",
+     "Second row: $3 \\times 5 + 4 \\times 7 = 43$ and $3 \\times 6 + 4 \\times 8 = 50$. So $AB = \\begin{pmatrix} 19 & 22 \\\\ 43 & 50 \\end{pmatrix}$.",
+     "The other way round: $\\begin{pmatrix} 23 & 34 \\\\ 31 & 46 \\end{pmatrix}$. Order matters.",
+     "Cosine of $(1, 2, 2)$ and $(2, 1, 2)$: dot product $2 + 2 + 4 = 8$, norms 3 and 3, so $8/9 \\approx 0.89$: close directions."
+    ]
+   },
+   "avoid": "The definition says nothing about memory. Going down a column of a large C or Rust array jumps from cache line to cache line; swapping two loops, for the same sums, changes the time a lot.",
+   "myth": "Multiplying two matrices entry by entry. That product exists (Hadamard’s) and answers other questions.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "$A$ is $2 \\times 3$, $B$ is $3 \\times 4$. What are the sizes of $AB$ and $BA$?",
+     "a": [
+      "$AB$ is $2 \\times 4$. $BA$ does not exist: $B$ has 4 columns and $A$ has 2 rows."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "$A$ is the adjacency matrix of a graph: $A_{ij} = 1$ when there is an edge from $i$ to $j$, 0 otherwise. What does $(A^2)_{ij}$ count?",
+     "a": [
+      "$\\sum_l A_{il} A_{lj}$ adds 1 for each $l$ with an edge $i \\to l$ and an edge $l \\to j$: it counts the paths of two edges from $i$ to $j$. In the same way $A^k$ counts those of $k$ edges."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.06, Linear Algebra",
+     "u": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+    },
+    {
+     "t": "Goodfellow, Bengio, Courville, Deep Learning, chapter 2",
+     "u": "https://www.deeplearningbook.org/contents/linear_algebra.html"
+    }
+   ]
+  },
+  {
+   "id": "linear-maps",
+   "family": "linear",
+   "name": "Linear maps, bases, rank",
+   "line": "A matrix as a movement of space, and what it crushes.",
+   "what": [
+    "A table of numbers hardly speaks. Seen as a movement, it does: it turns, stretches, slants or flattens. And flattening is the case to watch, since what has been flattened cannot be recovered.",
+    "A function $f$ between vectors is **linear** when $f(x + y) = f(x) + f(y)$ and $f(cx) = c f(x)$ for any number $c$. Each matrix gives one, $x \\mapsto Ax$, and each linear map between finite-dimensional spaces comes from a matrix. Its columns are the images of the basis vectors $(1, 0, \\dots)$, $(0, 1, \\dots)$ and so on.",
+    "A **basis** is a set of vectors from which every other is obtained in one way only, by scaling and adding. Its number of vectors is the **dimension**. The **rank** of a matrix is the dimension of what comes out: how many truly different directions survive."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "vectors-matrices",
+    "eigenvalues",
+    "functions"
+   ],
+   "xref": [
+    "hardware/gpu:vertex-shader"
+   ],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "vectors-matrices",
+    "functions"
+   ],
+   "figure": "shear",
+   "focus": "A GPU applies $4 \\times 4$ matrices to each vertex of a scene; the fourth coordinate lets a translation be written as a product. LoRA, used to adapt language models, trains a correction of small rank: two thin matrices instead of a large one.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Rank and what is lost",
+     "text": "For a matrix with $n$ columns, $\\text{rank} + \\dim(\\text{kernel}) = n$, where the kernel is the set of vectors sent to zero."
+    },
+    {
+     "kind": "theorem",
+     "name": "Going back",
+     "text": "A square matrix $n \\times n$ has an inverse exactly when its rank is $n$. For $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$, that means $ad - bc \\ne 0$."
+    }
+   ],
+   "proof": {
+    "title": "Injective exactly when only zero goes to zero",
+    "steps": [
+     "$A0 = 0$. If $A$ is injective, no other vector goes to 0.",
+     "Conversely, if $Ax = Ay$, then $A(x - y) = 0$ by linearity. If only zero goes to zero, $x - y = 0$, so $x = y$."
+    ]
+   },
+   "worked": {
+    "title": "A shear and a flattening",
+    "status": "computed",
+    "steps": [
+     "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ sends $(1,0)$ to $(1,0)$ and $(0,1)$ to $(1,1)$: the drawing. $ad - bc = 1$: it can be undone, by $\\begin{pmatrix} 1 & -1 \\\\ 0 & 1 \\end{pmatrix}$.",
+     "$B = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\end{pmatrix}$: the second column is twice the first, $ad - bc = 0$, rank 1. Everything lands on the line through $(1, 2)$.",
+     "Lost by $B$: $(2, -1)$ goes to $(0, 0)$. Rank 1 plus kernel of dimension 1 make 2 columns."
+    ]
+   },
+   "avoid": "With floating-point numbers, “rank” is fragile: noise makes nearly every matrix full rank. One counts the singular values above a threshold. And to solve $Ax = b$, one factors $A$ (LU, QR) rather than computing its inverse, which costs more and is often less accurate.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Is $x \\mapsto 2x + 1$ linear?",
+     "a": [
+      "No: 0 goes to 1, and a linear map always sends 0 to 0. It is called affine: linear plus a constant."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A 1,000 × 1,000 matrix has rank 8. How many numbers are enough to store it?",
+     "a": [
+      "Its columns are combinations of 8 vectors: write it $UV$ with $U$ of size $1000 \\times 8$ and $V$ of size $8 \\times 1000$. That is 16,000 numbers instead of a million."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.06, Linear Algebra",
+     "u": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+    },
+    {
+     "t": "Hu et al., LoRA: Low-Rank Adaptation of Large Language Models",
+     "u": "https://arxiv.org/abs/2106.09685"
+    }
+   ]
+  },
+  {
+   "id": "eigenvalues",
+   "family": "linear",
+   "name": "Eigenvalues and decompositions",
+   "line": "The directions a matrix only stretches, and where repetition leads.",
+   "what": [
+    "A processor is idle or busy. From one millisecond to the next, it moves from one state to the other with known chances. After a thousand steps, what share of the time is it busy? Applying the same matrix a thousand times gives the answer; its eigenvalues give it at once.",
+    "An **eigenvector** of a square matrix $A$ is a nonzero $x$ that $A$ only stretches: $Ax = \\lambda x$. The number $\\lambda$ is its **eigenvalue**. Applied $k$ times, $A^k x = \\lambda^k x$: a direction with $|\\lambda| < 1$ fades away, one with $|\\lambda| > 1$ takes over, one with $\\lambda = 1$ stays.",
+    "A **decomposition** rewrites a matrix as a product of simpler ones. LU serves to solve equations. The singular value decomposition, $A = U \\Sigma V^T$, exists for every real matrix: a rotation, a stretch along the axes, another rotation. Keeping the largest stretches gives the best approximation of small rank."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "linear-maps",
+    "convexity-descent",
+    "random-variables"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "linear-maps"
+   ],
+   "focus": "The first PageRank ranked web pages with the eigenvector of a huge matrix of links. Principal component analysis, vibration of structures and the stability of a control loop all come down to eigenvalues.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Eigenvalue",
+     "text": "$\\lambda$ is an eigenvalue of $A$ when $Ax = \\lambda x$ for some $x \\ne 0$. That is the same as $\\det(A - \\lambda I) = 0$, where $I$ is the identity matrix and $\\det$, for size 2, is $ad - bc$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Symmetric matrices",
+     "text": "A real symmetric matrix has real eigenvalues and a basis of perpendicular eigenvectors."
+    }
+   ],
+   "worked": {
+    "title": "Idle or busy, in the long run",
+    "status": "computed",
+    "steps": [
+     "From idle: stays idle 90% of the time, becomes busy 10%. From busy: 50%, 50%. Invented figures.",
+     "Look for shares $(p, q)$ that no longer move, an eigenvector for $\\lambda = 1$: $p = 0.9p + 0.5q$, so $0.1p = 0.5q$ and $p = 5q$. With $p + q = 1$: $p = 5/6$, $q = 1/6$.",
+     "Step by step from idle, the busy share goes 0.10, 0.14, 0.156, and 0.1667 at step 20.",
+     "The other eigenvalue is $0.4$ (the two add up to $0.9 + 0.5$). The gap to the limit is multiplied by 0.4 at each step, hence the speed."
+    ]
+   },
+   "avoid": "Not every matrix has enough real eigenvectors: a quarter turn of the plane has none. Polynomials are used for 2 × 2 by hand; libraries such as LAPACK proceed by successive approximations.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Find the eigenvalues of $\\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$ and check $(1, 1)$.",
+     "a": [
+      "$(2 - \\lambda)^2 - 1 = 0$ gives $2 - \\lambda = \\pm 1$: 1 and 3. $A(1, 1) = (3, 3) = 3 \\times (1, 1)$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "An error is multiplied at each iteration by a matrix whose eigenvalues are 0.5 and 1.02. Does the method converge?",
+     "a": [
+      "No, except for an error with nothing along the second direction, which rounding will not leave alone. $1.02^{100} \\approx 7.2$: the drift is slow, and easily missed in a short test."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.06, Linear Algebra",
+     "u": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+    },
+    {
+     "t": "Goodfellow, Bengio, Courville, Deep Learning, chapter 2",
+     "u": "https://www.deeplearningbook.org/contents/linear_algebra.html"
+    }
+   ]
+  },
+  {
+   "id": "derivatives-gradient",
+   "family": "calculus",
+   "name": "Derivatives and gradient",
+   "line": "If this moves a little, how much does that move?",
+   "what": [
+    "A cache of 100 MB gives a 90% hit rate. Is it worth adding 10 MB? What matters is the slope at that point, and hardly the value. The derivative is that slope.",
+    "Move $x$ by a small $h$ and look at the ratio $\\frac{f(x+h) - f(x)}{h}$. What it approaches as $h$ gets close to zero is the **derivative** $f'(x)$. Near $x$, the function behaves almost like a straight line: $f(x + h) \\approx f(x) + f'(x)\\,h$.",
+    "With several inputs, take one derivative per input, the others held still: $\\frac{\\partial f}{\\partial x_1}$, and so on. Put together they form the **gradient** $\\nabla f$, a vector that points where $f$ climbs fastest."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "convexity-descent",
+    "limits-integrals",
+    "numerical-stability"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "functions",
+    "vectors-matrices"
+   ],
+   "focus": "Training a neural network computes the gradient of an error with respect to millions or billions of weights. Backpropagation is the chain rule below, applied from the output back to the input so that no intermediate product is computed twice.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Derivative",
+     "text": "$$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$ when this limit exists."
+    },
+    {
+     "kind": "theorem",
+     "name": "Chain rule",
+     "text": "If $f$ is differentiable at $x$ and $g$ at $f(x)$: $$(g \\circ f)'(x) = g'(f(x))\\, f'(x)$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Fastest climb",
+     "text": "Where $f$ is differentiable and $\\nabla f \\ne 0$, among directions of length 1, $f$ increases fastest along $\\nabla f$ and decreases fastest along $-\\nabla f$."
+    }
+   ],
+   "proof": {
+    "title": "Why the gradient points uphill",
+    "steps": [
+     "In a direction $d$ with $\\|d\\| = 1$, the slope is $\\nabla f \\cdot d$.",
+     "It is also $\\|\\nabla f\\| \\cos\\theta$, with $\\theta$ the angle between the two. The cosine is largest, 1, when $d$ points like $\\nabla f$, and smallest, −1, in the opposite direction."
+    ]
+   },
+   "worked": {
+    "title": "The slope of a parabola, then a gradient",
+    "status": "computed",
+    "steps": [
+     "$f(x) = x^2$: $\\frac{(x+h)^2 - x^2}{h} = 2x + h$, which approaches $2x$.",
+     "At $x = 3$, the slope is 6: from 3 to 3.01, $f$ should gain about 0.06. It gains 0.0601.",
+     "$f(x, y) = x^2 + 3y^2$: $\\nabla f = (2x, 6y)$. At $(4, 2)$, that is $(8, 12)$: moving $y$ pays more than moving $x$."
+    ]
+   },
+   "avoid": "A derivative is local: it says nothing about what happens far away. It does not exist at a corner, such as $|x|$ at 0. And a count of threads has no small $h$: compare neighbouring values instead.",
+   "myth": "“Slope zero, so it is the minimum.” It can be a maximum or a flat step: $x^3$ at 0.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Differentiate $f(x) = (3x + 1)^2$ with the chain rule.",
+     "a": [
+      "Outer: the square, slope $2(3x+1)$. Inner: slope 3. Product: $6(3x + 1) = 18x + 6$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A queue’s average wait is $W(u) = \\frac{u}{1-u}$ service times at utilization $u$. How much does one more point of utilization cost at 50%? At 90%?",
+     "a": [
+      "$W'(u) = \\frac{1}{(1-u)^2}$: 4 at 50%, 100 at 90%. A point is 0.01: about 0.04 service times, then 1."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "OpenStax, Calculus Volume 1",
+     "u": "https://openstax.org/details/books/calculus-volume-1"
+    },
+    {
+     "t": "Goodfellow, Bengio, Courville, Deep Learning, chapter 4",
+     "u": "https://www.deeplearningbook.org/contents/numerical.html"
+    }
+   ]
+  },
+  {
+   "id": "limits-integrals",
+   "family": "calculus",
+   "name": "Limits and integrals",
+   "line": "Adding up something that keeps changing.",
+   "what": [
+    "A processor draws 20 W, then 90, then 45. How much energy has it used in ten seconds? With constant power, a multiplication would do. Here power changes all the time: one has to add up many small slices.",
+    "The **limit** of a quantity is the value it gets as close to as one likes. $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$: name any distance, however small, and from some $n$ on the fraction stays within it.",
+    "Cut the time into slices of width $\\Delta t$, multiply each power by $\\Delta t$, add up. As the slices shrink, the sum approaches the **integral** $\\int_a^b f(t)\\,dt$: the area under the curve between $a$ and $b$."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "derivatives-gradient",
+    "distributions",
+    "numerical-stability"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "functions"
+   ],
+   "focus": "Energy is the integral of power, and an average load is an integral divided by a duration. A kernel’s load tracking does it with a sum that forgets the past gradually. In probability, areas under a density are chances.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Limit of a sequence",
+     "text": "$a_n$ tends to $\\ell$ when $\\forall \\varepsilon > 0,\\ \\exists N,\\ \\forall n \\ge N,\\ |a_n - \\ell| < \\varepsilon$. Here $\\varepsilon$ is the distance named, and $N$ the rank from which it holds."
+    },
+    {
+     "kind": "theorem",
+     "name": "Fundamental theorem of calculus",
+     "text": "If $f$ is continuous on $[a, b]$ and $F' = f$, then $$\\int_a^b f(t)\\,dt = F(b) - F(a)$$"
+    }
+   ],
+   "worked": {
+    "title": "The area under x², computed then approached",
+    "status": "computed",
+    "steps": [
+     "$F(x) = \\frac{x^3}{3}$ has derivative $x^2$, so $\\int_0^1 x^2\\,dx = \\frac13 - 0 \\approx 0.33333$.",
+     "With trapezoids, joining the points by straight lines: 2 slices give 0.375, 4 give 0.34375, 8 give 0.33594.",
+     "The error goes 0.0417, 0.0104, 0.0026: four times smaller each time the slices are halved."
+    ]
+   },
+   "avoid": "A measured curve is known only at its samples. A power peak of 1 ms between two readings a second apart does not exist for the sum. Slices that are too fine cost time and pile up rounding errors.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Power goes in a straight line from 20 W to 80 W over 10 s. What energy?",
+     "a": [
+      "A trapezoid: $\\frac{20 + 80}{2} \\times 10 = 500$ J. The average power is 50 W."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Compute $\\int_0^\\infty \\lambda e^{-\\lambda t}\\,dt$ for $\\lambda > 0$, knowing that $-e^{-\\lambda t}$ has derivative $\\lambda e^{-\\lambda t}$.",
+     "a": [
+      "Up to $b$: $-e^{-\\lambda b} + 1$. As $b$ grows, $e^{-\\lambda b}$ tends to 0, so the integral is 1. That is what makes it the density of a random duration."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "OpenStax, Calculus Volume 1",
+     "u": "https://openstax.org/details/books/calculus-volume-1"
+    }
+   ]
+  },
+  {
+   "id": "numerical-stability",
+   "family": "calculus",
+   "name": "Numerical stability",
+   "line": "Two formulas equal on paper, one of them wrong in the machine.",
+   "what": [
+    "The small root of $x^2 - 10^8 x + 1 = 0$ is close to $10^{-8}$. The school formula, in `f64`, answers $0.745 \\times 10^{-8}$: 25% off, although every operation was accurate to sixteen digits.",
+    "The culprit is a subtraction between two nearly equal numbers. Their first digits cancel out, and what remains is mostly the rounding made earlier. The name for it is **catastrophic cancellation**.",
+    "Two notions to keep apart. The **conditioning** belongs to the problem: does a small change in the data move the answer a lot? The **stability** belongs to the method: does it add errors beyond that? A well-conditioned problem can be ruined by an unstable formula, and another formula is enough to save it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "floating-point",
+    "derivatives-gradient"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "floating-point",
+    "derivatives-gradient"
+   ],
+   "focus": "Libraries offer rewritten functions for this reason: `ln_1p(x)` for $\\ln(1+x)$, `hypot` for a length. Machine learning frameworks compute the softmax and its logarithm in one go, to avoid $e^{1000}$.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Relative condition number",
+     "text": "For a differentiable $f$ with $f(x) \\ne 0$: $\\kappa = \\left| \\frac{x f'(x)}{f(x)} \\right|$. A relative error $\\varepsilon$ on $x$ becomes about $\\kappa \\varepsilon$ on the result."
+    },
+    {
+     "kind": "approximation",
+     "name": "Choosing a step",
+     "text": "For $\\frac{f(x+h) - f(x)}{h}$, the error is about $h$ (the formula) plus $u/h$ (the rounding, $u \\approx 10^{-16}$), up to factors that depend on $f$. The best $h$ is near $\\sqrt{u} \\approx 10^{-8}$."
+    }
+   ],
+   "proof": {
+    "title": "Rewriting the small root",
+    "steps": [
+     "For $x^2 - bx + 1 = 0$ with $b$ large, the small root is $\\frac{b - d}{2}$, where $d = \\sqrt{b^2 - 4}$ is nearly $b$: a dangerous subtraction.",
+     "Multiply top and bottom by $b + d$: $\\frac{b^2 - d^2}{2(b + d)} = \\frac{4}{2(b+d)} = \\frac{2}{b + d}$. The subtraction is gone, an addition is left."
+    ]
+   },
+   "worked": {
+    "title": "Both formulas, and a derivative with too small a step",
+    "status": "run",
+    "steps": [
+     "Subtracting: `7.450580596923828e-9`. Rewritten: `1e-8`.",
+     "Derivative of $x^2$ at 1, exactly 2. Error with $h = 10^{-4}$: $10^{-4}$. With $10^{-8}$: $1.2 \\times 10^{-8}$.",
+     "With $10^{-12}$ the error climbs back to $1.8 \\times 10^{-4}$. With $10^{-16}$, $1 + h$ is rounded to 1 and the answer is 0."
+    ]
+   },
+   "code": {
+    "caption": "The same root, computed two ways",
+    "file": "library/mathematics/files/floats.rs",
+    "text": "let b = 1e8_f64;\nlet d = (b * b - 4.0).sqrt();\nprintln!(\"subtracting: {:e}\", (b - d) / 2.0);\nprintln!(\"rewritten:   {:e}\", 2.0 / (b + d));"
+   },
+   "avoid": "More bits push the problem away without removing it. And a badly conditioned problem has no good formula: if the data are known to 1%, no method gives a result to 0.01%.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "For large $x$, $\\sqrt{x+1} - \\sqrt{x}$ loses digits. Rewrite it.",
+     "a": [
+      "$\\frac{(x+1) - x}{\\sqrt{x+1} + \\sqrt{x}} = \\frac{1}{\\sqrt{x+1} + \\sqrt{x}}$"
+     ]
+    },
+    {
+     "level": 2,
+     "q": "The variance can be computed as the mean of the squares minus the square of the mean. Why is it risky for timestamps in nanoseconds?",
+     "a": [
+      "Timestamps near $10^{18}$ have squares near $10^{36}$, known to about $10^{20}$ in `f64`. If they are spread over a microsecond, the variance is near $10^{6}$: it is drowned. Subtract the first timestamp beforehand, as integers, or use Welford’s method."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+     "u": "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html"
+    },
+    {
+     "t": "Goodfellow, Bengio, Courville, Deep Learning, chapter 4",
+     "u": "https://www.deeplearningbook.org/contents/numerical.html"
+    }
+   ]
+  },
+  {
+   "id": "conditional-bayes",
+   "family": "probability",
+   "name": "Conditional probability and Bayes",
+   "line": "The alarm rings. How likely is a real fault?",
+   "what": [
+    "A detector catches 99% of faults and rings by mistake 2% of the time. It rings. Most people answer “99% sure”. The right answer, if one request in a thousand has a fault, is under 5%.",
+    "An **event** is a set of possible outcomes, and $P(A)$ its probability, between 0 and 1. $P(A \\mid B)$ reads “probability of $A$ knowing $B$”: among the cases where $B$ happened, the share where $A$ did too. Knowing something shrinks the world to $B$.",
+    "$A$ and $B$ are **independent** when learning one changes nothing for the other: $P(A \\mid B) = P(A)$. Bayes’ rule turns the question round: from “how often does it ring when there is a fault”, which is measured, to “how often is there a fault when it rings”, which is what one wants to know."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "random-variables",
+    "counting",
+    "hypothesis-tests"
+   ],
+   "xref": [
+    "system-architecture:redundancy-failover",
+    "algorithms:bloom-filter"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sets"
+   ],
+   "figure": "bayes",
+   "focus": "Anomaly alerts, spam filters, medical tests and intrusion detection all watch for rare events, and all drown in false alarms for this reason. Independence is also what makes redundancy work, until both power supplies hang on the same socket.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Conditional probability",
+     "text": "If $P(B) > 0$: $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Bayes",
+     "text": "If $P(A)$ and $P(B)$ are nonzero, with $\\overline{A}$ the contrary of $A$: $$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\overline{A})\\,P(\\overline{A})}$$"
+    }
+   ],
+   "proof": {
+    "title": "Bayes",
+    "steps": [
+     "Write the definition twice: $P(A \\cap B) = P(A \\mid B)\\,P(B) = P(B \\mid A)\\,P(A)$. Divide by $P(B)$.",
+     "$B$ happens either with $A$ or without it, and never both: $P(B) = P(B \\mid A)P(A) + P(B \\mid \\overline{A})P(\\overline{A})$."
+    ]
+   },
+   "worked": {
+    "title": "The alarm, counted on 100,000 requests",
+    "status": "illustrative",
+    "steps": [
+     "One in a thousand has a fault: 100. The detector rings for 99 of them.",
+     "99,900 are fine. It rings by mistake for 2% of them: 1,998.",
+     "Out of $99 + 1998 = 2097$ alarms, 99 are real: $99 / 2097 \\approx 4.7\\%$.",
+     "The other way round, a silent detector is very reassuring: 1 fault missed among 97,903 silences."
+    ]
+   },
+   "avoid": "The result depends on the base rate, here one in a thousand. Without an estimate of it, “99% detection” says nothing about an alarm. And a second alarm from the same detector is rarely independent of the first.",
+   "myth": "Taking $P(A \\mid B)$ for $P(B \\mid A)$. Nearly all crashes happen in code that passed the tests; that does not make tests dangerous.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Same detector, but one request in 10 has a fault. What is an alarm worth?",
+     "a": [
+      "On 1,000: 100 faults, 99 alarms; 900 fine, 18 alarms. $99/117 \\approx 85\\%$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two disks each have a 2% chance of failing within the year. What is the chance of losing both, and what has been assumed?",
+     "a": [
+      "$0.02 \\times 0.02 = 0.0004$, one in 2,500, if the failures are independent. Same batch, same heat, same power supply: they are not, and the true risk is higher."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    },
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "random-variables",
+   "family": "probability",
+   "name": "Random variables, mean, variance",
+   "line": "A number that depends on chance, its centre and its spread.",
+   "what": [
+    "The same task waits 0 ms, then 7, then 2. Talking about “its wait” as one number is wrong; saying “it depends” is useless. A random variable is the middle way: a value that varies, with known chances.",
+    "A **random variable** $X$ gives a number to each outcome. Its **expectation** $E[X]$ is the average of its values weighted by their probabilities, and the value that the average of many draws approaches.",
+    "The **variance** $\\operatorname{Var}(X)$ is the expected squared distance to that centre. Its square root, the **standard deviation** $\\sigma$, is in the same unit as $X$. Two services with the same mean and different variances do not feel the same at all."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "distributions",
+    "conditional-bayes",
+    "limit-theorems"
+   ],
+   "xref": [
+    "algorithms:randomized-sampling",
+    "performance:latency-throughput"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "conditional-bayes",
+    "functions"
+   ],
+   "focus": "Expected cost is how one analyses hash tables and randomized quicksort. Variance is what a queue pays for: at the same mean, irregular service times make everyone wait longer.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "For a variable with finitely many values",
+     "text": "$$E[X] = \\sum_x x\\,P(X = x) \\qquad \\operatorname{Var}(X) = E\\bigl[(X - E[X])^2\\bigr] = E[X^2] - E[X]^2$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Sums",
+     "text": "$E[X + Y] = E[X] + E[Y]$ always. $\\operatorname{Var}(X + Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y)$ if $X$ and $Y$ are independent."
+    }
+   ],
+   "proof": {
+    "title": "The short formula of the variance",
+    "steps": [
+     "Let $m = E[X]$, a fixed number. $(X - m)^2 = X^2 - 2mX + m^2$.",
+     "Take the expectation of each term: $E[X^2] - 2m \\cdot m + m^2 = E[X^2] - m^2$."
+    ]
+   },
+   "worked": {
+    "title": "Same mean, two lives",
+    "status": "illustrative",
+    "steps": [
+     "Service A always answers in 10 ms. $E = 10$, variance 0.",
+     "Service B answers in 5 ms with probability 0.95, in 105 ms with probability 0.05. $E = 0.95 \\times 5 + 0.05 \\times 105 = 4.75 + 5.25 = 10$ ms.",
+     "Variance: $0.95 \\times 5^2 + 0.05 \\times 95^2 = 23.75 + 451.25 = 475$, so $\\sigma \\approx 21.8$ ms. Nobody ever waits 10 ms."
+    ]
+   },
+   "avoid": "“Mean ± two standard deviations” holds 95% of the values for a bell curve. For waits, which are skewed and never negative, that interval can go below zero and still miss the tail.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A lookup costs 1 ns on a hit (97%) and 80 ns on a miss. Expected cost?",
+     "a": [
+      "$0.97 \\times 1 + 0.03 \\times 80 = 0.97 + 2.4 = 3.37$ ns. The 3% of misses make up 71% of the time."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "1,000 keys fall at random, uniformly, into 1,000 slots. How many slots are empty, on average?",
+     "a": [
+      "A given slot stays empty with probability $(1 - \\frac{1}{1000})^{1000} \\approx 0.368$.",
+      "Expectations add up, even though the slots are not independent: $1000 \\times 0.368 \\approx 368$ empty slots."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    },
+    {
+     "t": "Lehman, Leighton, Meyer, Mathematics for Computer Science (MIT)",
+     "u": "https://courses.csail.mit.edu/6.042/spring18/mcs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "distributions",
+   "family": "probability",
+   "name": "Distributions",
+   "line": "The shape of chance: where the values fall, and how often.",
+   "what": [
+    "A histogram of waits is high on the left and drags a long tail to the right. A histogram of measurement errors is often a bell. The shape says which calculations are allowed: treating the first like the second is a common way of being wrong.",
+    "The **distribution function** $F(t) = P(X \\le t)$ gives the chance of being at or below $t$. For a continuous variable, the **density** $f$ spreads the chance along the axis, and $P(a \\le X \\le b)$ is the area under $f$ from $a$ to $b$.",
+    "A few shapes come back everywhere, each born from a story: independent trials, events at random times, many small effects added together. Knowing the story helps choose the shape; looking at the data tells whether it fits."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "random-variables",
+    "poisson-process",
+    "quantiles-tails"
+   ],
+   "xref": [
+    "performance:tail-at-scale"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "random-variables",
+    "limits-integrals"
+   ],
+   "table": {
+    "caption": "$p$: probability of a success. $\\lambda$: rate. $\\mu$, $\\sigma$: mean and standard deviation.",
+    "head": [
+     "Name",
+     "Story",
+     "Mean",
+     "Variance"
+    ],
+    "rows": [
+     [
+      "Binomial",
+      "successes in $n$ independent trials",
+      "$np$",
+      "$np(1-p)$"
+     ],
+     [
+      "Geometric",
+      "trials up to the first success",
+      "$1/p$",
+      "$(1-p)/p^2$"
+     ],
+     [
+      "Poisson",
+      "independent events counted over a time $t$",
+      "$\\lambda t$",
+      "$\\lambda t$"
+     ],
+     [
+      "Exponential",
+      "time until the next such event",
+      "$1/\\lambda$",
+      "$1/\\lambda^2$"
+     ],
+     [
+      "Normal",
+      "many small independent effects, added",
+      "$\\mu$",
+      "$\\sigma^2$"
+     ]
+    ]
+   },
+   "focus": "Losses in n packets: binomial, if they are independent. Arrivals from many users: often close to Poisson over a short time. Sizes of files and of connections often have tails far heavier than the exponential.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Exponential of rate λ",
+     "text": "$f(t) = \\lambda e^{-\\lambda t}$ for $t \\ge 0$, so $P(X > t) = e^{-\\lambda t}$."
+    },
+    {
+     "kind": "theorem",
+     "name": "No memory",
+     "text": "If $X$ is exponential, $P(X > s + t \\mid X > s) = P(X > t)$ for all $s, t \\ge 0$: having already waited gives no information."
+    }
+   ],
+   "proof": {
+    "title": "The exponential forgets",
+    "steps": [
+     "$X > s + t$ implies $X > s$, so the conditional probability is $\\frac{P(X > s+t)}{P(X > s)}$.",
+     "$\\frac{e^{-\\lambda(s+t)}}{e^{-\\lambda s}} = e^{-\\lambda t} = P(X > t)$"
+    ]
+   },
+   "worked": {
+    "title": "A hundred calls, one slow in a hundred",
+    "status": "computed",
+    "steps": [
+     "A page makes 100 calls, each slow with probability 0.01, independently. The number of slow ones is binomial, of mean $100 \\times 0.01 = 1$.",
+     "None slow: $0.99^{100} \\approx 0.366$. At least one: 63.4%.",
+     "Poisson with the same mean gives nearly the same: $e^{-1} \\approx 0.368$. It is a good stand-in for many rare trials."
+    ]
+   },
+   "avoid": "A named distribution is a hypothesis about the data. Some heavy-tailed ones have an infinite variance, or no mean at all: the average of the samples then never settles.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A link loses 0.1% of packets, independently. What is the chance that 1,000 packets all arrive?",
+     "a": [
+      "$0.999^{1000} \\approx 0.368$. About two transfers in three lose at least one."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "The time between two failures is exponential, of mean 1,000 h. What is the chance of a failure during the next 24 h, on a machine that has run for 5,000 h?",
+     "a": [
+      "The 5,000 h do not count: $1 - e^{-24/1000} \\approx 2.4\\%$.",
+      "For real hardware that wears out, the model fails: age matters."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    },
+    {
+     "t": "Statlect, Exponential distribution",
+     "u": "https://www.statlect.com/probability-distributions/exponential-distribution"
+    }
+   ]
+  },
+  {
+   "id": "limit-theorems",
+   "family": "probability",
+   "name": "Law of large numbers, central limit",
+   "line": "Why averaging helps, how fast, and when it does not.",
+   "what": [
+    "One measurement says 3 ms, the next 12. The average of a thousand barely moves from one series to another. This calm is a theorem, with conditions, and it has a price: ten times more precision takes a hundred times more measurements.",
+    "Take $n$ independent draws of the same variable, of mean $\\mu$ and standard deviation $\\sigma$. Their average is itself random, centred on $\\mu$, with standard deviation $\\sigma / \\sqrt{n}$. That number is called the **standard error**.",
+    "The **law of large numbers** says the average approaches the true mean. The **central limit theorem** adds the shape of the remaining gap: a bell, whatever the shape of the starting variable. That is what makes so many error bars possible."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "random-variables",
+    "confidence-intervals",
+    "distributions"
+   ],
+   "xref": [
+    "performance:cpu-profiling"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "distributions"
+   ],
+   "focus": "Sampling profilers rest on it: a function that takes 10% of the time appears in about 10% of the samples, give or take a known margin. So do Monte Carlo methods and minibatches in training.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Law of large numbers (weak)",
+     "text": "If $X_1, X_2, \\dots$ are independent, of the same distribution, with a finite mean $\\mu$, then for every $\\varepsilon > 0$ the probability that their average $\\bar X_n$ is further than $\\varepsilon$ from $\\mu$ tends to 0."
+    },
+    {
+     "kind": "theorem",
+     "name": "Central limit",
+     "text": "If in addition the variance $\\sigma^2$ is finite and nonzero, $\\frac{\\bar X_n - \\mu}{\\sigma / \\sqrt{n}}$ tends in distribution to the normal law of mean 0 and variance 1."
+    }
+   ],
+   "proof": {
+    "title": "The law of large numbers, when the variance is finite",
+    "steps": [
+     "Independence gives $\\operatorname{Var}(\\bar X_n) = \\frac{n \\sigma^2}{n^2} = \\frac{\\sigma^2}{n}$.",
+     "Chebyshev’s inequality: a variable is further than $\\varepsilon$ from its mean with probability at most its variance over $\\varepsilon^2$. Indeed, each such case adds at least $\\varepsilon^2$ to the expected squared distance.",
+     "So $P(|\\bar X_n - \\mu| > \\varepsilon) \\le \\frac{\\sigma^2}{n \\varepsilon^2}$, which tends to 0."
+    ]
+   },
+   "worked": {
+    "title": "Averages of waits of mean 1",
+    "status": "simulated",
+    "steps": [
+     "Exponential draws, $\\mu = \\sigma = 1$. Average of 10: 0.778. Expected gap: about $1/\\sqrt{10} \\approx 0.32$.",
+     "Average of 1,000: 1.042, for an expected gap of 0.032. Average of 100,000: 1.003, for 0.003.",
+     "A hundred times more draws, ten times closer, and each gap has the size foretold."
+    ]
+   },
+   "avoid": "Independence is the hypothesis that breaks first. Two successive waits in a same queue look alike: a thousand of them may be worth fifty independent ones. The theorem speaks of averages, and says nothing of a p99.",
+   "myth": "“With many measurements, the data become normal.” Their average does. The histogram of waits keeps its long tail, however many there are.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "With 100 measurements the standard error is 0.5 ms. How many to reach 0.1 ms?",
+     "a": [
+      "Five times smaller takes $5^2 = 25$ times more: 2,500."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A profiler takes 1,000 samples; a function appears in 100. What margin, at two standard errors?",
+     "a": [
+      "Each sample is 1 or 0, of variance $p(1-p) = 0.09$. Standard error: $\\sqrt{0.09/1000} \\approx 0.0095$. So $10\\% \\pm 1.9$ points, if the samples are independent of what the program does."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    }
+   ]
+  },
+  {
+   "id": "quantiles-tails",
+   "family": "statistics",
+   "name": "Median, quantiles and tails",
+   "line": "What an ordinary request sees, and what the unlucky one sees.",
+   "what": [
+    "“4 ms on average.” For the simulated queue of this page, one wait in five is zero, half are under 2.4 ms, and one in a thousand goes past 33. The average describes none of these three users.",
+    "The **quantile** of order $q$ is a value with a share $q$ of the data at or below it. The **median** is $q = 0.5$. The p99 is $q = 0.99$. To read one from $n$ measurements, sort them and take the one of rank $\\lceil qn \\rceil$, $qn$ rounded up.",
+    "The higher the quantile, the fewer values decide it. Among 1,000 measurements, one alone lies beyond the p99.9. And with probability $0.999^{1000} \\approx 37\\%$, none of the 1,000 comes from the slowest thousandth at all."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Values beyond the p99.9",
+     "v": "1 in 1,000 measurements, 10 in 10,000"
+    }
+   ],
+   "links": [
+    "distributions",
+    "confidence-intervals",
+    "mm1-saturation"
+   ],
+   "xref": [
+    "performance:percentiles",
+    "research-methodology:tail-uncertainty",
+    "research-methodology:coordinated-omission"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "distributions"
+   ],
+   "figure": "wait-tail",
+   "focus": "Service objectives are written in quantiles. A page made of a hundred calls lives with the p99 of its services, because it meets at least one slow call 63% of the time.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Quantile of a sample",
+     "text": "For $x_{(1)} \\le \\dots \\le x_{(n)}$ the sorted values and $0 < q \\le 1$, the quantile used here is $x_{(\\lceil qn \\rceil)}$. Tools differ: some interpolate between two neighbours."
+    },
+    {
+     "kind": "theorem",
+     "name": "Seeing the tail at least once",
+     "text": "With $n$ independent measurements, at least one exceeds the true quantile $q$ of a continuous distribution with probability $1 - q^n$. For 95% with $q = 0.999$: $n \\ge \\frac{\\ln 0.05}{\\ln 0.999}$, that is 2,995."
+    }
+   ],
+   "worked": {
+    "title": "The same queue, seen with 1,000 then 10,000 waits",
+    "status": "simulated",
+    "steps": [
+     "Median: true value 2.4 ms. Found 2.4 with 1,000 waits, 2.3 with 10,000. A small sample is enough.",
+     "p99: true 21.9 ms. Found 19.2, then 22.7.",
+     "p99.9: true 33.4 ms. Found 33.9, then 33.4. The first is a stroke of luck: the interval around it goes from 26.7 to infinity, since the sample cannot bound it above."
+    ]
+   },
+   "code": {
+    "caption": "A quantile, then the ranks that surround it",
+    "file": "library/mathematics/files/latency.py",
+    "text": "def quantile(values, q):\n    \"\"\"The smallest value with at least a share q of the values at or below it.\"\"\"\n    s = sorted(values)\n    return s[math.ceil(q * len(s)) - 1]"
+   },
+   "avoid": "Quantiles are not averaged: the mean of ten p99 is no p99. And a load generator that waits for each answer before asking again skips the worst moments, and so erases the tail it was meant to measure.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Ten waits, in ms: 0, 3, 1, 0, 12, 2, 5, 1, 0, 4. Median and p90?",
+     "a": [
+      "Sorted: 0, 0, 0, 1, 1, 2, 3, 4, 5, 12. Rank $\\lceil 5 \\rceil = 5$: 1 ms. Rank $\\lceil 9 \\rceil = 9$: 5 ms. The mean is 2.8 ms."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Server A handles 9,000 requests with p99 = 10 ms, server B 1,000 with p99 = 100 ms. Can the overall p99 be known?",
+     "a": [
+      "No, only that it lies between 10 and 100 ms. It depends on how B’s requests are spread below 100: the histograms have to be merged."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH e-Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    },
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    }
+   ]
+  },
+  {
+   "id": "confidence-intervals",
+   "family": "statistics",
+   "name": "Confidence intervals",
+   "line": "A result, and how far it could be from the truth.",
+   "what": [
+    "“Version B waits 3.2 ms.” Run it again: 3.0. And again: 3.5. A result without its margin leaves the reader to guess whether a difference of 0.3 means something.",
+    "From a sample, compute an estimate and an interval around it, by a recipe that captures the true value in 95% of repetitions. For a mean: $\\bar x \\pm 1.96\\, s / \\sqrt{n}$, where $\\bar x$ is the average of the $n$ measurements and $s$ their standard deviation.",
+    "For a quantile, the same idea works on ranks: how many of the n values fall below the true p99 is a binomial count, so the true p99 most likely sits between two ranks that can be computed. No shape needs to be assumed."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "limit-theorems",
+    "bootstrap",
+    "hypothesis-tests"
+   ],
+   "xref": [
+    "research-methodology:effect-size-intervals",
+    "performance:noise"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "limit-theorems"
+   ],
+   "figure": "intervals",
+   "focus": "A benchmark that prints its interval says when to stop measuring. Criterion, for Rust, reports one with each time.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "95% confidence",
+     "text": "A 95% interval comes from a procedure which, over many repetitions of the whole experiment, contains the true value at least 95 times in 100."
+    },
+    {
+     "kind": "approximation",
+     "name": "Mean, large sample",
+     "text": "$\\bar x \\pm 1.96\\, \\frac{s}{\\sqrt n}$, for independent measurements of finite variance and $n$ large. For small $n$ and nearly normal data, Student’s law gives a larger factor: 2.26 for $n = 10$."
+    }
+   ],
+   "proof": {
+    "title": "Where 1.96 comes from",
+    "steps": [
+     "By the central limit theorem, $\\frac{\\bar X - \\mu}{\\sigma/\\sqrt n}$ is close to a standard normal, which lies between −1.96 and 1.96 with probability 0.95.",
+     "$-1.96 \\le \\frac{\\bar X - \\mu}{\\sigma/\\sqrt n} \\le 1.96$ says the same as $\\bar X - 1.96\\frac{\\sigma}{\\sqrt n} \\le \\mu \\le \\bar X + 1.96\\frac{\\sigma}{\\sqrt n}$. Replace the unknown $\\sigma$ by $s$, which is close to it for large $n$."
+    ]
+   },
+   "worked": {
+    "title": "Ranks around a p99",
+    "status": "simulated",
+    "steps": [
+     "$n = 1000$, $q = 0.99$. About $990$ values lie below the true p99, give or take $1.96\\sqrt{1000 \\times 0.99 \\times 0.01} \\approx 6.2$.",
+     "So take the values of rank 983 and 998: 17.6 and 27.3 ms. The true p99, known here, is 21.9.",
+     "With 10,000 waits: 21.3 to 24.4 ms. Ten times more data, an interval three times narrower."
+    ]
+   },
+   "avoid": "The interval covers the luck of the draw only. A cold cache, a busy machine or a biased workload shift everything at once, and the interval stays narrow around a wrong value. Successive waits of a queue are not independent: take whole runs as units.",
+   "myth": "“95% of the waits are in the interval.” It frames the mean, or the p99. The waits themselves spread much wider.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "400 measurements, mean 20 ms, standard deviation 8 ms. The 95% interval of the mean?",
+     "a": [
+      "Standard error $8/\\sqrt{400} = 0.4$. $20 \\pm 0.78$: from 19.2 to 20.8 ms."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "The intervals of A and B overlap a little. Can one conclude that there is no difference?",
+     "a": [
+      "No. For independent samples, look at the interval of the difference: its standard error is $\\sqrt{e_A^2 + e_B^2}$, smaller than $e_A + e_B$. Two intervals can overlap while that of the difference excludes zero."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    },
+    {
+     "t": "NIST/SEMATECH e-Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    }
+   ]
+  },
+  {
+   "id": "bootstrap",
+   "family": "statistics",
+   "name": "Bootstrap",
+   "line": "Redrawing from one’s own data to see how much a result moves.",
+   "what": [
+    "The mean has a formula for its margin. The median, a ratio of two p95, a gain in percent? Often none that is handy. Brad Efron’s idea, in 1979: let the computer replay the experiment.",
+    "One would like to repeat the measurement a thousand times. One has a single sample of $n$ values. So use it in place of the world: draw $n$ values from it at random, **with replacement**, compute the statistic, and start again. The spread of the results imitates the spread between real repetitions.",
+    "Sort the thousands of results and keep the middle 95%: that is the simplest bootstrap interval, the percentile one."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "confidence-intervals",
+    "quantiles-tails"
+   ],
+   "xref": [
+    "research-methodology:effect-size-intervals"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "confidence-intervals",
+    "quantiles-tails"
+   ],
+   "focus": "Criterion, for Rust, and many papers in systems research use it, since it needs no formula for ratios, medians or speed-ups.",
+   "statements": [
+    {
+     "kind": "approximation",
+     "name": "Bootstrap principle",
+     "text": "The distribution of $\\hat\\theta^* - \\hat\\theta$ (redrawn estimate minus observed one) is close to that of $\\hat\\theta - \\theta$ (observed minus true), for independent data, a large enough sample and a statistic that is not too irregular."
+    }
+   ],
+   "worked": {
+    "title": "1,000 simulated waits, redrawn 5,000 times",
+    "status": "simulated",
+    "steps": [
+     "Mean: 3.93 ms. The formula gives 3.63 to 4.22, the bootstrap 3.64 to 4.22. They agree, and the true mean is 4.00.",
+     "Median: 2.39 ms, bootstrap interval 2.05 to 2.65 (2,000 redraws). The true one is 2.35.",
+     "Version B against A: −0.69 ms, interval −1.08 to −0.31. The true difference is −0.99."
+    ]
+   },
+   "code": {
+    "caption": "The whole method, for any statistic",
+    "file": "library/mathematics/files/latency.py",
+    "text": "def bootstrap(values, stat, times, rng):\n    \"\"\"95% percentile bootstrap: redraw n values with replacement, `times` times.\"\"\"\n    n = len(values)\n    s = sorted(stat(rng.choices(values, k=n)) for _ in range(times))\n    return s[int(0.025 * times)], s[int(0.975 * times) - 1]"
+   },
+   "avoid": "It invents nothing: a redraw never exceeds the largest value observed, so it is useless for a maximum and poor for a p99.9 on a thousand points. If measurements come in dependent runs, redraw whole runs, never single points.",
+   "myth": "“More redraws make up for few data.” They sharpen the calculation. The information stays that of the n measurements.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "What is the chance that a given measurement is absent from one redraw of size n = 1,000?",
+     "a": [
+      "$(1 - 1/1000)^{1000} \\approx 0.368$: each redraw leaves out about 37% of the points."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "10 runs of 1,000 requests each. How would you bootstrap the difference of p95 between two versions?",
+     "a": [
+      "For each version, draw 10 runs among its 10 with replacement, pool their requests, compute the p95, subtract; repeat thousands of times.",
+      "Drawing among the 10,000 requests would treat neighbours in time as independent and give an interval that is too narrow."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH e-Handbook, Bootstrap Plot",
+     "u": "https://www.itl.nist.gov/div898/handbook/eda/section3/bootplot.htm"
+    },
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    },
+    {
+     "t": "Criterion.rs, Analysis Process",
+     "u": "https://bheisler.github.io/criterion.rs/book/analysis.html"
+    }
+   ]
+  },
+  {
+   "id": "hypothesis-tests",
+   "family": "statistics",
+   "name": "Hypothesis tests",
+   "line": "Could chance alone have produced this difference?",
+   "what": [
+    "Version B seems 0.7 ms faster. Before celebrating, play the sceptic: suppose the two versions are identical, and ask how often luck would produce a gap at least this large.",
+    "That supposition is the **null hypothesis** $H_0$. The answer is the **p-value**. If it is under a threshold chosen in advance, often 0.05, one rejects $H_0$. Otherwise one has not been able to reject it, which is different from having shown that nothing changes.",
+    "A **permutation test** does it without any formula. If the versions are identical, the labels A and B mean nothing: shuffle them, recompute the gap, thousands of times, and count."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "20 tests at 5%, no real effect",
+     "v": "$1 - 0.95^{20} \\approx 64\\%$ chance of at least one false alarm"
+    }
+   ],
+   "links": [
+    "confidence-intervals",
+    "conditional-bayes",
+    "correlation-causation"
+   ],
+   "xref": [
+    "research-methodology:multiple-tests",
+    "performance:regression"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "confidence-intervals",
+    "conditional-bayes"
+   ],
+   "focus": "A continuous integration that watches performance, an A/B test, the screening of a regression: each must decide with a known rate of false alarms.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "p-value",
+     "text": "The probability, computed as if $H_0$ were true, of a result at least as extreme as the one observed."
+    },
+    {
+     "kind": "definition",
+     "name": "Two ways of being wrong",
+     "text": "Rejecting a true $H_0$ happens with probability at most the threshold $\\alpha$. Missing a real effect happens with probability $\\beta$; $1 - \\beta$ is the **power** of the test, and grows with the number of measurements and the size of the effect."
+    }
+   ],
+   "worked": {
+    "title": "5% less work, tested three times",
+    "status": "simulated",
+    "steps": [
+     "B does 5% less work per task, and its true mean wait is 0.99 ms shorter. The difference exists: the simulation was built that way.",
+     "1,000 waits a side: observed gap 0.69 ms, p = 0.0014 with 5,000 shuffles. Rejected.",
+     "With 30 waits a side, only 4 studies in 60 see it. With 100, 18 in 60. The others conclude “not significant” about an effect that is there."
+    ]
+   },
+   "code": {
+    "caption": "Shuffling the labels",
+    "file": "library/mathematics/files/latency.py",
+    "text": "def permutation_p(a, b, times, rng):\n    \"\"\"How often shuffled labels give a difference of means at least this large.\"\"\"\n    pool, n = a + b, len(a)\n    seen = abs(statistics.fmean(a) - statistics.fmean(b))\n    total, hits = sum(pool), 0\n    for _ in range(times):\n        rng.shuffle(pool)\n        left = sum(pool[:n])\n        hits += abs(left / n - (total - left) / len(b)) >= seen\n    return (hits + 1) / (times + 1)"
+   },
+   "avoid": "With enough data, a difference of 0.1% becomes “significant” and is still of no use. Always give the size of the effect and its interval. And looking at p after each batch, to stop as soon as it falls under 0.05, makes the threshold meaningless.",
+   "myth": "“p = 0.03, so there is a 97% chance that B is better.” The p-value assumes $H_0$; it does not give its probability. Going from one to the other takes Bayes, and a prior.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "The threshold is 5%, and 40 unchanged benchmarks are compared each night. How many false alarms to expect?",
+     "a": [
+      "$40 \\times 0.05 = 2$ a night. With Bonferroni’s correction, one tests each at $0.05/40 = 0.00125$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A team reports “no regression, p = 0.4” after 5 runs. What do you ask?",
+     "a": [
+      "The interval of the difference. If it goes from −8% to +12%, the study could not have seen a 10% regression, and concludes nothing. If it goes from −0.5% to +0.7%, the claim holds."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    }
+   ]
+  },
+  {
+   "id": "correlation-causation",
+   "family": "statistics",
+   "name": "Correlation and causation",
+   "line": "Two curves rise together. Which one pulls the other?",
+   "what": [
+    "On the dashboard, latency rises whenever the cache fills up. Someone doubles the cache; nothing changes. Both were rising with traffic, a third curve nobody had put on the screen.",
+    "The **correlation** $r$ measures how closely two variables follow a straight line together, from −1 (one rises, the other falls) to 1. 0 means no linear link, and there may be another one.",
+    "A correlation has four possible explanations: A acts on B, B on A, a third thing on both (a **confounder**), or chance. Observing more does not choose between them. Acting does: change A, chosen at random, everything else equal, and look at B."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "random-variables",
+    "hypothesis-tests"
+   ],
+   "xref": [
+    "research-methodology:validity-bias",
+    "product-owner:ab-test"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "random-variables"
+   ],
+   "focus": "This is the reason for A/B tests, for runs in random order when comparing two kernels, and for changing one setting at a time during an investigation.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Correlation coefficient",
+     "text": "For $X, Y$ of means $\\mu_X, \\mu_Y$ and nonzero standard deviations $\\sigma_X, \\sigma_Y$: $$r = \\frac{E[(X - \\mu_X)(Y - \\mu_Y)]}{\\sigma_X\\, \\sigma_Y}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Independence and r",
+     "text": "If $X$ and $Y$ are independent, $r = 0$. The converse is false: $X$ worth −1, 0 or 1 with equal chances, and $Y = X^2$."
+    }
+   ],
+   "worked": {
+    "title": "A comparison that flips over",
+    "status": "illustrative",
+    "steps": [
+     "Overall, version B answers under 100 ms for 72% of requests, version A for 78%. A seems better.",
+     "Small requests: A 90% (720 of 800), B 95% (380 of 400). Large ones: A 30% (60 of 200), B 57% (340 of 600). B is better on both.",
+     "B simply received more large requests: 600 of 1,000 against 200. The size is the confounder. This reversal is called Simpson’s paradox."
+    ]
+   },
+   "avoid": "Splitting by one more variable is not always right either: if the variable is itself a consequence of the change, the split creates a bias. One needs an idea of what acts on what.",
+   "myth": "“r = 0, so no link.” A curve in the shape of a U can give exactly 0. Look at the drawing before the number.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Servers with more memory crash more often. Give two explanations other than “memory causes crashes”.",
+     "a": [
+      "The heaviest workloads get the largest machines (confounder). Machines that crashed were given more memory afterwards (reverse direction)."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Check that $r = 0$ for $X \\in \\{-1, 0, 1\\}$ with equal chances and $Y = X^2$.",
+     "a": [
+      "$\\mu_X = 0$, $\\mu_Y = 2/3$. $E[X(Y - 2/3)] = E[X^3] - \\frac23 E[X] = 0 - 0 = 0$. Yet $Y$ is entirely decided by $X$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Hernán, Robins, Causal Inference: What If",
+     "u": "https://miguelhernan.org/whatifbook"
+    },
+    {
+     "t": "MIT 18.05, Introduction to Probability and Statistics",
+     "u": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/"
+    }
+   ]
+  },
+  {
+   "id": "objective-constraints",
+   "family": "optimization",
+   "name": "Objective and constraints",
+   "line": "Saying what “better” means before looking for it.",
+   "what": [
+    "“Make the server faster.” Lower average latency, a lower p99, more requests per second, on the same machine or on a larger one? Each reading leads to other choices. Writing the problem down forces the decision.",
+    "Three parts are enough. The **variables** $x$ are what can be chosen. The **objective** $f(x)$ is the number to make as small as possible (to maximize, take its opposite). The **constraints** say which $x$ are allowed; those are called feasible.",
+    "Variables can be **continuous**, as a frequency almost is, or **discrete**, as a number of threads or an order of tasks. The second kind often resists: there is no slope to follow, and the number of choices explodes."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "convexity-descent",
+    "multiobjective",
+    "dags"
+   ],
+   "xref": [
+    "algorithms:greedy",
+    "algorithms:dynamic-programming"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "functions"
+   ],
+   "focus": "A compiler allocates registers under the constraint of their number. The kernel’s energy-aware scheduling picks, for a waking task, the CPU expected to cost least energy among those that have room for it.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Optimization problem",
+     "text": "$$\\min_{x \\in X} f(x) \\quad \\text{such that} \\quad g_i(x) \\le 0,\\ i = 1, \\dots, m$$ $X$ is the set of possible choices, and each $g_i$ a constraint."
+    },
+    {
+     "kind": "definition",
+     "name": "Global and local minimum",
+     "text": "A feasible $x^*$ is a global minimum when $f(x^*) \\le f(x)$ for every feasible $x$; a local one when that holds only for those near it."
+    }
+   ],
+   "worked": {
+    "title": "How many requests per batch",
+    "status": "illustrative",
+    "steps": [
+     "A batch of $n$ requests costs $2 + 0.1n$ ms: 2 ms of fixed cost, 0.1 ms each. The cost per request is $c(n) = \\frac{2}{n} + 0.1$.",
+     "Without a constraint, larger is always better: there is no best n.",
+     "Constraint: the batch must end within 5 ms. $2 + 0.1n \\le 5$ gives $n \\le 30$.",
+     "$c$ decreases, so the best is at the edge: $n = 30$, for 0.167 ms each. The constraint decided; relaxing it is what would pay."
+    ]
+   },
+   "avoid": "A number that becomes a target is easily reached the wrong way: an average latency falls if the slowest requests are refused. Watch beside the objective what it does not count.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Same batch, but it must end within 2 ms. What happens?",
+     "a": [
+      "$2 + 0.1n \\le 2$ gives $n \\le 0$: no batch is feasible. The fixed cost has to come down first."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Tasks of 5, 4, 3, 3, 3 ms on two processors. Find the shortest possible total time and prove it is the best.",
+     "a": [
+      "5 + 4 on one, 3 + 3 + 3 on the other: 9 ms. The total work is 18 ms, so two processors need at least 9.",
+      "Placing the longest first on the least loaded gives 5 + 3 + 3 = 11 and 4 + 3 = 7: a fast rule, and not the best here."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Boyd, Vandenberghe, Convex Optimization",
+     "u": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf"
+    },
+    {
+     "t": "Linux kernel, Energy Aware Scheduling",
+     "u": "https://docs.kernel.org/scheduler/sched-energy.html"
+    }
+   ]
+  },
+  {
+   "id": "convexity-descent",
+   "family": "optimization",
+   "name": "Convexity and gradient descent",
+   "line": "Going down the slope, and when the bottom is the true one.",
+   "what": [
+    "In fog, on a hillside, one can still go down: feel the slope, take a step, start again. Will one reach the bottom of the valley or of a hole? It depends on the landscape, and convexity is the word for landscapes without traps.",
+    "A function is **convex** when the segment between two points of its curve never passes below the curve: a bowl. Any local minimum is then global.",
+    "**Gradient descent** repeats $x \\leftarrow x - \\eta\\, \\nabla f(x)$: a step against the gradient $\\nabla f$, of size set by the **learning rate** $\\eta$. Too small, it takes forever. Too large, it jumps over the bottom and lands higher up."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "derivatives-gradient",
+    "objective-constraints",
+    "eigenvalues"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "ai"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "objective-constraints",
+    "derivatives-gradient"
+   ],
+   "figure": "descent",
+   "focus": "Neural networks are trained this way, with a gradient estimated on a small batch of examples. Their error is not convex: nothing guarantees the best minimum, and in practice one that is good enough is found.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Convex",
+     "text": "For all $x, y$ and $0 \\le t \\le 1$: $f(tx + (1-t)y) \\le t f(x) + (1-t) f(y)$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Local is global",
+     "text": "Every local minimum of a convex function on a convex set is a global minimum."
+    },
+    {
+     "kind": "theorem",
+     "name": "Descent converges",
+     "text": "If $f$ is convex, has a minimum, and its gradient changes by at most $M$ times the distance between two points, gradient descent with $0 < \\eta < 2/M$ converges to a minimum."
+    }
+   ],
+   "proof": {
+    "title": "Local is global",
+    "steps": [
+     "Let $x$ be a local minimum, and suppose some $y$ is better: $f(y) < f(x)$.",
+     "On the segment, for $0 < t \\le 1$: $f((1-t)x + ty) \\le (1-t)f(x) + t f(y) < f(x)$.",
+     "With $t$ as small as one likes, there are better points as close to $x$ as one likes: $x$ was not a local minimum. Contradiction."
+    ]
+   },
+   "worked": {
+    "title": "Three steps in a bowl",
+    "status": "computed",
+    "steps": [
+     "$f(x, y) = x^2 + 3y^2$, gradient $(2x, 6y)$, $\\eta = 0.1$, start $(4, 2)$ where $f = 28$.",
+     "$(4, 2) - 0.1\\,(8, 12) = (3.2,\\ 0.8)$, $f = 12.16$.",
+     "Then $(2.56,\\ 0.32)$, $f = 6.86$, and $(2.048,\\ 0.128)$, $f = 4.24$.",
+     "Each step multiplies $y$ by $1 - 6\\eta$. With $\\eta = 0.35$ that is $-1.1$: after 20 steps $|y|$ has gone from 2 to 13.5. Here $M = 6$, and the limit $2/M \\approx 0.33$ is passed."
+    ]
+   },
+   "avoid": "A long narrow valley makes descent zigzag: the steepest direction sets the step, and the flat one hardly moves. Rescaling the variables, or methods such as momentum or Adam, help.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "$f(x) = (x - 3)^2$, start at 0, $\\eta = 0.5$. Where is one after one step?",
+     "a": [
+      "Gradient $2(0 - 3) = -6$; $0 + 0.5 \\times 6 = 3$: at the minimum at once. That luck comes from the choice of $\\eta$, equal here to 1 over the second derivative."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Is the sum of two convex functions convex? And the smaller of two?",
+     "a": [
+      "The sum yes: add the two inequalities.",
+      "The minimum no: $\\min\\bigl((x-1)^2, (x+1)^2\\bigr)$ has two bottoms, at 1 and −1, and a bump between them."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Boyd, Vandenberghe, Convex Optimization",
+     "u": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf"
+    },
+    {
+     "t": "Goodfellow, Bengio, Courville, Deep Learning, chapter 4",
+     "u": "https://www.deeplearningbook.org/contents/numerical.html"
+    }
+   ]
+  },
+  {
+   "id": "multiobjective",
+   "family": "optimization",
+   "name": "Several objectives",
+   "line": "Latency, throughput, energy: what can be ruled out, what must be chosen.",
+   "what": [
+    "One setting answers in 4 ms and draws 60 W. Another takes 6 ms and 35 W. Which one is better? Mathematics does not say, and that is an answer too. It can however discard a third that takes 7 ms and 50 W.",
+    "A choice **dominates** another when it is at least as good on every objective and strictly better on one. What nothing dominates forms the **Pareto front**: going from one of its points to another always costs something.",
+    "To decide among those points, one needs a preference from outside: a constraint (“under 5 ms, the least energy”) or weights. The constraint is usually easier to discuss, since it is written in units people know."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "objective-constraints",
+    "relations-orders"
+   ],
+   "xref": [
+    "research-methodology:fair-comparison"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "objective-constraints",
+    "relations-orders"
+   ],
+   "figure": "pareto",
+   "focus": "Batching raises throughput and latency together. A higher frequency lowers latency and costs energy. Compression levels trade time for size: comparing two compressors honestly takes their whole curves, and a single point can always be picked to flatter.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Domination, for objectives to minimize",
+     "text": "$a$ dominates $b$ when $f_i(a) \\le f_i(b)$ for every objective $i$, and $f_j(a) < f_j(b)$ for at least one $j$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Weights land on the front",
+     "text": "If $x$ minimizes $\\sum_i w_i f_i$ with all weights $w_i > 0$, then nothing dominates $x$. The converse is false: some points of the front are reached by no choice of weights."
+    }
+   ],
+   "proof": {
+    "title": "A weighted minimum is not dominated",
+    "steps": [
+     "Suppose $y$ dominates $x$: $f_i(y) \\le f_i(x)$ for each $i$, and strictly for one of them.",
+     "Multiply by $w_i > 0$ and add: $\\sum w_i f_i(y) < \\sum w_i f_i(x)$. So $x$ was not the minimum: contradiction."
+    ]
+   },
+   "worked": {
+    "title": "Five settings, invented figures",
+    "status": "illustrative",
+    "steps": [
+     "A (3 ms, 90 W), B (4 ms, 60 W), C (6 ms, 35 W), D (7 ms, 50 W), E (10 ms, 30 W).",
+     "C dominates D: faster and cheaper. No other pair is ordered, so the front is A, B, C, E.",
+     "With “at most 5 ms”, the least energy is B. With “at most 40 W”, the fastest is C. The rule chose, and the front showed the price."
+    ]
+   },
+   "avoid": "Measured points have margins: a point “dominated” by 1% may not be. And adding objectives until nothing dominates anything is a way of never deciding.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Add F (5 ms, 60 W). Is it on the front?",
+     "a": [
+      "No: B gives 4 ms for the same 60 W. Equal on one and better on the other is enough to dominate."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Points (0, 10), (6, 6), (10, 0), both to minimize. Show that no positive weights select (6, 6).",
+     "a": [
+      "With weights $w$ and $1 - w$, the sums are $10(1-w)$, $6$ and $10w$. The smaller of $10w$ and $10(1-w)$ is at most 5, always under 6. Yet nothing dominates (6, 6)."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Boyd, Vandenberghe, Convex Optimization",
+     "u": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf"
+    },
+    {
+     "t": "Linux kernel, Energy Aware Scheduling",
+     "u": "https://docs.kernel.org/scheduler/sched-energy.html"
+    }
+   ]
+  },
+  {
+   "id": "entropy",
+   "family": "information",
+   "name": "Entropy",
+   "line": "How many bits of surprise, on average, in a message.",
+   "what": [
+    "A log that writes “ok” all day long says almost nothing. The one “disk failure” line says a lot. A message informs in proportion to how unexpected it was, and Claude Shannon turned that remark into a unit of measurement in 1948.",
+    "An outcome of probability $p$ carries $\\log_2 \\frac{1}{p}$ bits. A fair coin: 1 bit. One chance in eight: 3 bits. A certainty: 0. The logarithm is there so that two independent pieces of news add up.",
+    "The **entropy** $H$ is the average of this over all outcomes. It is largest when everything is equally likely, and zero when the outcome is known in advance."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "coding-compression",
+    "channel-capacity",
+    "logarithms"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "random-variables",
+    "logarithms"
+   ],
+   "focus": "Entropy sets the limit of lossless compression, measures the strength of a randomly drawn password, and gives the cross-entropy that language models are trained to reduce. A nearly maximal entropy in part of a file suggests compressed or encrypted data.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Shannon entropy",
+     "text": "For outcomes of probabilities $p_1, \\dots, p_n$: $$H = \\sum_{i=1}^{n} p_i \\log_2 \\frac{1}{p_i}$$ in bits, a term with $p_i = 0$ counting for 0."
+    },
+    {
+     "kind": "theorem",
+     "name": "Bounds",
+     "text": "$0 \\le H \\le \\log_2 n$. The upper bound is reached only when the $n$ outcomes are equally likely."
+    }
+   ],
+   "proof": {
+    "title": "At most log₂ n",
+    "steps": [
+     "For every $t > 0$, $\\ln t \\le t - 1$: the curve of the logarithm stays under its tangent at 1.",
+     "Over the outcomes with $p_i > 0$: $H - \\log_2 n = \\sum p_i \\log_2 \\frac{1}{n p_i} \\le \\frac{1}{\\ln 2} \\sum p_i \\left(\\frac{1}{n p_i} - 1\\right)$.",
+     "The last sum is $\\sum \\left(\\frac1n - p_i\\right) \\le 1 - 1 = 0$. So $H \\le \\log_2 n$."
+    ]
+   },
+   "worked": {
+    "title": "States of a task",
+    "status": "illustrative",
+    "steps": [
+     "A trace records run 50% of the time, wait 25%, disk 12.5%, stop 12.5%.",
+     "$H = 0.5 \\times 1 + 0.25 \\times 2 + 0.125 \\times 3 + 0.125 \\times 3 = 1.75$ bits.",
+     "Four equally likely states would give $\\log_2 4 = 2$ bits. The imbalance is worth a quarter of a bit per record.",
+     "A 90/10 coin: 0.469 bit. A thousand such draws hold in about 469 bits."
+    ]
+   },
+   "avoid": "This entropy depends on the model. `abababab…` has 1 bit a letter if letters are counted one by one, and almost none once the pattern is seen. And a password chosen by a person has far less entropy than its length suggests.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A password of 12 characters drawn uniformly from 64 symbols. How many bits?",
+     "a": [
+      "$12 \\times \\log_2 64 = 12 \\times 6 = 72$ bits."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two independent draws have entropies 1.75 and 0.469. What about the pair? And if the second copies the first?",
+     "a": [
+      "Independent: $\\log_2 \\frac{1}{pq} = \\log_2 \\frac1p + \\log_2 \\frac1q$, so they add up: 2.219 bits.",
+      "A copy brings nothing: the pair stays at the entropy of the first."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Shannon, A Mathematical Theory of Communication (1948)",
+     "u": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+    }
+   ]
+  },
+  {
+   "id": "coding-compression",
+   "family": "information",
+   "name": "Coding and compression",
+   "line": "Short words for what is frequent, and a floor one cannot go below.",
+   "what": [
+    "Morse gave E a single dot and Q four signs. Compression runs on the same idea: spend few bits on what comes often. How far can this go? To the entropy, and no further.",
+    "For the words to be read without separators, none may be the beginning of another: a **prefix code**. Such a code is a binary tree with the symbols at its leaves; left is 0, right is 1.",
+    "**Huffman’s algorithm** (1952) builds the best tree: merge the two least frequent symbols into one, whose frequency is their sum, and start again until one remains."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "entropy",
+    "trees",
+    "pigeonhole"
+   ],
+   "xref": [
+    "algorithms:greedy",
+    "algorithms:heaps"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "entropy",
+    "trees"
+   ],
+   "figure": "huffman",
+   "focus": "DEFLATE, behind gzip, zip and PNG, first replaces repeated passages by references to the past, then codes the result with Huffman. Zstandard does the same with finite state entropy, which gets closer to the limit.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Kraft’s inequality",
+     "text": "A binary prefix code with word lengths $\\ell_1, \\dots, \\ell_n$ exists exactly when $\\sum_i 2^{-\\ell_i} \\le 1$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Shannon’s bound, one symbol at a time",
+     "text": "For symbols drawn with entropy $H$, the average length $\\bar\\ell$ of the best prefix code satisfies $H \\le \\bar\\ell < H + 1$."
+    }
+   ],
+   "proof": {
+    "title": "Within one bit of the entropy",
+    "steps": [
+     "Give symbol $i$ the length $\\ell_i = \\lceil \\log_2 \\frac{1}{p_i} \\rceil$, rounded up. Then $2^{-\\ell_i} \\le p_i$, and the sum is at most 1: by Kraft, the code exists.",
+     "Rounding adds less than 1: $\\sum p_i \\ell_i < \\sum p_i \\left(\\log_2 \\frac{1}{p_i} + 1\\right) = H + 1$. The best code does at least as well."
+    ]
+   },
+   "worked": {
+    "title": "Huffman on four states",
+    "status": "computed",
+    "steps": [
+     "Run 0.5, wait 0.25, disk 0.125, stop 0.125.",
+     "Merge disk and stop: 0.25. Merge with wait: 0.5. Merge with run: 1.",
+     "Codes: run `0`, wait `10`, disk `110`, stop `111`.",
+     "Average: $0.5 \\times 1 + 0.25 \\times 2 + 0.25 \\times 3 = 1.75$ bits, exactly the entropy, because every probability is a power of 1/2. A fixed code takes 2."
+    ]
+   },
+   "avoid": "The bound holds for a given model of the source. A compressor that knows more about the data (columns, images, code) beats a general one without breaking any theorem. And compress before encrypting: after, nothing repeats. Mixing secrets and text chosen by an attacker in the same compressed stream leaks through the size.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Decode `0101100` with the code above.",
+     "a": [
+      "`0` `10` `110` `0`: run, wait, disk, run."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A symbol comes 90% of the time, another 10%. What does Huffman give, and how to do better?",
+     "a": [
+      "1 bit each, against an entropy of 0.469: a word cannot be shorter than one bit.",
+      "Group by two: probabilities 0.81, 0.09, 0.09, 0.01, lengths 1, 2, 3, 3, so $0.81 + 0.18 + 0.27 + 0.03 = 1.29$ bits for two, 0.645 each. Longer groups, or arithmetic coding, get closer."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Shannon, A Mathematical Theory of Communication (1948)",
+     "u": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+    },
+    {
+     "t": "RFC 1951, DEFLATE",
+     "u": "https://www.rfc-editor.org/rfc/rfc1951"
+    }
+   ]
+  },
+  {
+   "id": "channel-capacity",
+   "family": "information",
+   "name": "Noise and channel capacity",
+   "line": "How much can get through a line that makes mistakes.",
+   "what": [
+    "A radio link flips one bit in a hundred. Repeating everything three times and voting helps, at the price of two thirds of the throughput. To make errors vanish, must one slow down to a crawl? People thought so until 1948.",
+    "Shannon showed that each channel has a **capacity** $C$. Below it, there are codes that make the error rate as small as one likes, at a rate that stays fixed. Above it, no code can.",
+    "The trick is to spread the redundancy over long blocks: each bit sent depends on many bits of the message, and each error is repaired by many others. The theorem says such codes exist without building them; it took decades to find practical ones that come close."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "entropy",
+    "coding-compression"
+   ],
+   "xref": [
+    "hardware/wifi:ldpc",
+    "hardware/wifi:constellation"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "entropy",
+    "conditional-bayes"
+   ],
+   "focus": "LDPC codes protect Wi-Fi, 5G and flash memory in SSDs. A Wi-Fi link lowers its rate when the signal weakens, to stay under a capacity that has just dropped.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Binary symmetric channel",
+     "text": "If each bit is flipped independently with probability $p$: $C = 1 - H(p)$ bits per bit sent, with $H(p) = p\\log_2\\frac1p + (1-p)\\log_2\\frac{1}{1-p}$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Shannon–Hartley",
+     "text": "For a band of width $B$ in hertz, white Gaussian noise and a ratio $S/N$ of signal power to noise power: $C = B \\log_2(1 + S/N)$ bits per second."
+    }
+   ],
+   "worked": {
+    "title": "One flip in a hundred, then a Wi-Fi channel",
+    "status": "computed",
+    "steps": [
+     "Three copies and a vote fail when 2 or 3 are flipped: $3 \\times 0.01^2 \\times 0.99 + 0.01^3 \\approx 0.000298$. Rate: 1/3.",
+     "Capacity: $1 - H(0.01) \\approx 0.919$. Good codes could therefore send 0.9 useful bit per bit, with fewer errors still.",
+     "Band of 20 MHz, signal 100 times the noise (20 dB): $20 \\times \\log_2 101 \\approx 133$ Mbit/s, for one antenna."
+    ]
+   },
+   "avoid": "The theorem allows blocks as long as one likes, hence unlimited delay. Short messages that must arrive at once cannot get as close. And real errors come in bursts, which the formula with independent flips does not describe.",
+   "myth": "“More power, proportionally more throughput.” Power is inside the logarithm: at a high ratio, doubling it adds about 1 bit per second and per hertz. Doubling the band does far more.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "What is the capacity of a channel that flips each bit half of the time? And always?",
+     "a": [
+      "$p = 1/2$: $1 - 1 = 0$, what arrives has no link with what left. $p = 1$: $1 - 0 = 1$, invert everything on arrival."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "At 20 MHz and a ratio of 100, compare doubling the power and doubling the band (which also doubles the noise received).",
+     "a": [
+      "Power: $20 \\log_2 201 \\approx 153$ Mbit/s. Band: $40 \\log_2 51 \\approx 227$ Mbit/s."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Shannon, A Mathematical Theory of Communication (1948)",
+     "u": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf"
+    }
+   ]
+  },
+  {
+   "id": "littles-law",
+   "family": "queues",
+   "name": "Little’s law",
+   "line": "How many are inside = how many arrive × how long they stay.",
+   "what": [
+    "A server receives 200 requests per second, and each one stays 50 ms. How many are inside at the same time? Ten. Nobody had to describe the traffic, the order of service or the number of threads: that is what makes this law so handy.",
+    "Draw a boundary around any system. $\\lambda$ is the average rate of arrivals, $W$ the average time spent inside, $L$ the average number inside. Then $L = \\lambda W$.",
+    "The boundary can be drawn wherever it helps: around the waiting line only, around one processor, around the whole site. Two of the three numbers are often easy to measure, and the third comes free. It is also a check: if the three do not agree, one of the measurements is wrong."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "mm1-saturation",
+    "poisson-process",
+    "random-variables"
+   ],
+   "xref": [
+    "performance:littles-law",
+    "performance:capacity"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "random-variables"
+   ],
+   "focus": "It sizes connection pools, thread pools and queue depths of disks. It also says why slower answers fill the memory: at a constant rate, twice the time means twice the requests held.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Little (1961)",
+     "text": "If the averages over a long time $\\lambda$ and $W$ exist and are finite, so does $L$, and $$L = \\lambda\\, W$$ whatever the distributions and the order of service. The system has to be stable: what enters ends up leaving."
+    }
+   ],
+   "proof": {
+    "title": "Counting the same area twice",
+    "steps": [
+     "Watch from 0 to $T$, a period that begins and ends with the system empty. $n$ requests come in; request $i$ stays $w_i$.",
+     "Let $A$ be the area under the curve “number inside”. Read over time, $A = L\\,T$, since $L$ is the average height.",
+     "Read request by request, each one adds a strip of height 1 and length $w_i$: $A = \\sum w_i = n\\,W$.",
+     "So $L\\,T = n\\,W$, that is $L = \\frac{n}{T} W = \\lambda W$. Over a long time, the edges stop mattering."
+    ]
+   },
+   "worked": {
+    "title": "Three requests on a ruler",
+    "status": "computed",
+    "steps": [
+     "Inside from 0 to 4 ms, from 1 to 3, from 6 to 10. Observed over 10 ms.",
+     "$\\lambda = 3/10 = 0.3$ per ms. $W = (4 + 2 + 4)/3 = 10/3$ ms. $\\lambda W = 1$.",
+     "Directly: 1 inside from 0 to 1, 2 from 1 to 3, 1 from 3 to 4, 0 from 4 to 6, 1 from 6 to 10: $(1 + 4 + 1 + 0 + 4)/10 = 1$."
+    ]
+   },
+   "avoid": "It speaks of averages only: it says nothing of a p99. In overload the number inside grows without end and there is no average to put in it. Requests refused at the door do not count in λ if W ignores them.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "An SSD serves 500,000 reads per second at 80 µs each. How many are in flight?",
+     "a": [
+      "$500\\,000 \\times 0.00008 = 40$. With a queue depth of 1, one could only reach $1/80\\,\\text{µs} = 12\\,500$ per second."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A pool has 20 connections, each query takes 25 ms. What maximum rate? What happens at 1,000 queries per second?",
+     "a": [
+      "$\\lambda = L/W = 20/0.025 = 800$ per second. At 1,000, 200 more pile up in front of the pool each second, until something times out or refuses."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Little, Little’s Law as Viewed on Its 50th Anniversary (2011)",
+     "u": "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf"
+    },
+    {
+     "t": "Harchol-Balter, Performance Modeling and Design of Computer Systems",
+     "u": "https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html"
+    }
+   ]
+  },
+  {
+   "id": "poisson-process",
+   "family": "queues",
+   "name": "Poisson process",
+   "line": "Arrivals at random, at a steady average rate.",
+   "what": [
+    "Requests from thousands of users who do not know each other arrive in clusters, then leave gaps. No one planned the clusters: chance alone makes them. A queue forms there, even when the server is fast enough on average.",
+    "Three hypotheses describe this chance. The average **rate** $\\lambda$ is constant. What happens in one interval says nothing about another that does not overlap it. Two arrivals never come at exactly the same instant.",
+    "Everything follows. The number of arrivals during $t$ is a Poisson variable of mean $\\lambda t$. The time between two of them is exponential, of mean $1/\\lambda$. And mixing several independent processes gives another one, whose rate is the sum."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "distributions",
+    "mm1-saturation",
+    "littles-law"
+   ],
+   "xref": [
+    "performance:open-closed"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "distributions"
+   ],
+   "figure": "arrivals",
+   "focus": "Load generators that send at exponential intervals imitate many independent users. It is the “open” model: arrivals do not wait for answers.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Number of arrivals",
+     "text": "In a Poisson process of rate $\\lambda$, the number $N$ of arrivals during a time $t$ satisfies $$P(N = k) = e^{-\\lambda t}\\, \\frac{(\\lambda t)^k}{k!}$$ with mean and variance $\\lambda t$."
+    },
+    {
+     "kind": "assumption",
+     "name": "For real traffic",
+     "text": "Reasonable over a short time for many independent users. False for scheduled jobs, retries, and requests that trigger others."
+    }
+   ],
+   "proof": {
+    "title": "The gaps are exponential",
+    "steps": [
+     "The next arrival comes after more than $t$ exactly when there is none during $t$.",
+     "With $k = 0$: $P(N = 0) = e^{-\\lambda t}$, the tail of an exponential of rate $\\lambda$."
+    ]
+   },
+   "worked": {
+    "title": "Five arrivals per millisecond on average",
+    "status": "computed",
+    "steps": [
+     "None during a given millisecond: $e^{-5} \\approx 0.0067$, 7 times in 1,000.",
+     "More than 10, twice the average: 0.0137, 14 times in 1,000. Over one second, about 14 such milliseconds.",
+     "A server sized for exactly 5 per ms would therefore be overrun many times a second, without any abnormal traffic."
+    ]
+   },
+   "avoid": "Real network traffic is often burstier than Poisson, and its bursts do not smooth out when one zooms out. Compare the variance of the counts with their mean: well above 1, the ratio rules the model out.",
+   "myth": "“Random means evenly spread.” Even spacing is the mark of a plan. Chance makes clusters.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A cluster has 3 failures a month on average, at random. What is the chance of a month without any?",
+     "a": [
+      "$e^{-3} \\approx 0.05$: one month in twenty. A quiet month proves nothing about the last fix."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Buses pass at random, every 10 minutes on average. One arrives at the stop. How long is the average wait, and why is it not 5?",
+     "a": [
+      "10 minutes: the exponential has no memory, so the time already elapsed since the last bus does not count.",
+      "Seen otherwise, one is more likely to arrive during a long gap than a short one. A sampling profiler has the same bias towards long intervals."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Statlect, Exponential distribution",
+     "u": "https://www.statlect.com/probability-distributions/exponential-distribution"
+    },
+    {
+     "t": "Harchol-Balter, Performance Modeling and Design of Computer Systems",
+     "u": "https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html"
+    }
+   ]
+  },
+  {
+   "id": "mm1-saturation",
+   "family": "queues",
+   "name": "One server, one queue",
+   "line": "Why the wait explodes well before 100%.",
+   "what": [
+    "At 50% load, everything is fine. At 80%, still. At 95%, people complain, and the graphs show “5% free”. The simplest model of a queue explains it, and its curve is worth remembering more than its formula.",
+    "The **M/M/1** model: arrivals at random (Poisson) at rate $\\lambda$, exponential service times of mean $s$, one server, first come first served. The two M stand for “memoryless”, the 1 for the server. The **utilization** $u = \\lambda s$ is the share of time it is busy.",
+    "The average wait before being served is then $\\frac{u}{1-u}$ times $s$. The $1 - u$ below is the idle time, the only thing that lets the queue empty after a cluster of arrivals. From 90 to 95%, it is halved, and the wait doubles."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "littles-law",
+    "poisson-process",
+    "quantiles-tails"
+   ],
+   "xref": [
+    "performance:queueing",
+    "algorithms:basic-policies",
+    "research-methodology:systems-claims"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "poisson-process",
+    "littles-law",
+    "quantiles-tails"
+   ],
+   "figure": "queue-curve",
+   "focus": "It is why capacity is planned with a margin, why a small gain in service time pays a lot on a busy machine, and why one shared queue beats one queue per server for the same load.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Waiting in an M/M/1 queue",
+     "text": "For $u = \\lambda s < 1$, in steady state, the mean wait $W_q$ before service and its distribution are $$W_q = \\frac{u}{1-u}\\, s$$ $$P(\\text{wait} > t) = u\\, e^{-(1-u)\\,t/s}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Other service times",
+     "text": "With Poisson arrivals and service times of any distribution, of variance $\\sigma^2$, the mean wait is that of M/M/1 multiplied by $\\frac{1 + \\sigma^2/s^2}{2}$ (Pollaczek–Khinchine)."
+    }
+   ],
+   "proof": {
+    "title": "The mean wait, with Little’s law",
+    "steps": [
+     "An arriving task finds $L$ tasks on average, the one being served included: random arrivals see the system as it is on average.",
+     "Each needs $s$, even the one in progress, since the exponential has no memory. So the wait is $W_q = L\\,s$.",
+     "Little on the whole system: $L = \\lambda(W_q + s)$. Hence $W_q = \\lambda s\\,(W_q + s) = u W_q + u s$, and $W_q = \\frac{u s}{1 - u}$."
+    ]
+   },
+   "worked": {
+    "title": "Formula and simulation, service of 1 ms",
+    "status": "simulated",
+    "steps": [
+     "Formula: 1 ms at 50%, 4 ms at 80%, 9 ms at 90%, 19 ms at 95%.",
+     "A million simulated tasks at each point: 1.00, 3.95, 8.87, 19.85 ms. The gap grows with the load, because consecutive waits resemble each other and a million of them count for fewer.",
+     "At 80%: one task in five does not wait, and the p99 solves $0.8\\,e^{-0.2t} = 0.01$, so $t = 5 \\ln 80 \\approx 21.9$ ms, more than five times the mean."
+    ]
+   },
+   "code": {
+    "caption": "Each wait follows from the previous one (Lindley’s recurrence)",
+    "file": "library/mathematics/files/queue_sim.py",
+    "text": "wait, out = 0.0, []\nfor i in range(tasks * every + warmup):\n    if i >= warmup and (i - warmup) % every == 0:\n        out.append(wait)\n    # the next task waits for what is left of this one when it arrives\n    wait = max(0.0, wait + rng.expovariate(1 / service) - rng.expovariate(rate))\nreturn out"
+   },
+   "avoid": "A CPU running Linux is not this queue. Its scheduler slices time between tasks and weighs them, there are several cores, tasks sleep and wake one another, and arrivals depend on answers. The formula gives the shape of the curve and an order of magnitude; the milliseconds have to be measured.",
+   "myth": "“95% busy, so there is 5% of margin.” In this model, going from 90 to 95% doubles the wait.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Service of 2 ms, 400 requests per second. Utilization, and mean wait according to M/M/1?",
+     "a": [
+      "$u = 400 \\times 0.002 = 0.8$. $W_q = \\frac{0.8}{0.2} \\times 2 = 8$ ms, then 2 ms of service: 10 ms in all."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "At 0.8 tasks per ms, the service goes from 1 to 0.95 ms. By how much does the mean wait fall?",
+     "a": [
+      "$u$ goes from 0.80 to 0.76. $\\frac{0.76}{0.24} \\times 0.95 \\approx 3.01$ ms instead of 4: 5% less work, 25% less waiting."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Harchol-Balter, Performance Modeling and Design of Computer Systems",
+     "u": "https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html"
+    },
+    {
+     "t": "Little, Little’s Law as Viewed on Its 50th Anniversary (2011)",
+     "u": "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf"
+    }
+   ]
   }
  ],
  "journey": {
-  "scenario": "",
-  "phases": [],
-  "steps": [],
-  "takeaways": []
+  "scenario": "A program shows images and sometimes stutters. Someone suspects the wait before each task gets the processor, and proposes a version that does 5% less work. Is it better, by how much, and how sure can one be? The waits here are simulated, with a queue simple enough for the exact answers to be known: each estimate can be compared with the truth, which a real measurement never allows.",
+  "phases": [
+   {
+    "id": "describe",
+    "name": "Describe"
+   },
+   {
+    "id": "connect",
+    "name": "Connect"
+   },
+   {
+    "id": "model",
+    "name": "Model the wait"
+   },
+   {
+    "id": "read",
+    "name": "Read the measurements"
+   },
+   {
+    "id": "decide",
+    "name": "Decide"
+   }
+  ],
+  "steps": [
+   {
+    "id": "name",
+    "phase": "describe",
+    "title": "Name what is being talked about",
+    "tag": "sets",
+    "body": "$T$ is the set of tasks of one image: input, layout, text, draw, audio, show. Each one is ready, running or asleep. The **wait** of a task goes from the moment it is ready to the moment it runs. The time it then takes is not counted in it. Without this sentence, two people would measure two different things.",
+    "cards": [
+     "sets",
+     "functions"
+    ],
+    "layers": []
+   },
+   {
+    "id": "claim",
+    "phase": "describe",
+    "title": "Write a claim that can be false",
+    "tag": "quantifiers",
+    "body": "“It never stutters” becomes: for every task, the wait is at most 20 ms. Its negation says what to look for: there is a task whose wait exceeds 20 ms. One such task settles the matter. A thousand good ones do not. As the claim will turn out false, it will have to be weakened: at most one task in a hundred.",
+    "cards": [
+     "quantifiers",
+     "proof-methods"
+    ],
+    "layers": []
+   },
+   {
+    "id": "order",
+    "phase": "connect",
+    "title": "Draw who waits for whom",
+    "tag": "graph",
+    "figure": "task-frames",
+    "body": "Drawing waits for the layout and the text; both wait for the input. The graph has no cycle, so an order exists, and the program finds one. If someone made the input wait for the display, it would answer “there is a cycle”.",
+    "cards": [
+     "graphs",
+     "dags",
+     "relations-orders"
+    ],
+    "layers": []
+   },
+   {
+    "id": "chain",
+    "phase": "connect",
+    "title": "Know the floor",
+    "tag": "11 ms",
+    "body": "The six tasks add up to 16 ms of work. The longest chain is worth 1 + 4 + 5 + 1 = 11 ms: no scheduler, on any number of processors, will show this image sooner. Everything above 11 ms is waiting, and that is what can be worked on.",
+    "cards": [
+     "dags",
+     "objective-constraints"
+    ],
+    "layers": []
+   },
+   {
+    "id": "arrivals",
+    "phase": "model",
+    "title": "Let tasks arrive at random",
+    "tag": "0.8 per ms",
+    "figure": "arrivals",
+    "body": "Many programs share the processor. As a first model, their tasks arrive independently, 0.8 per millisecond on average, each asking for 1 ms on average. The processor is busy 80% of the time. Tasks still arrive in clusters, and it is in the clusters that they wait.",
+    "cards": [
+     "poisson-process",
+     "distributions"
+    ],
+    "layers": []
+   },
+   {
+    "id": "curve",
+    "phase": "model",
+    "title": "Compute the average wait",
+    "tag": "4 ms",
+    "figure": "queue-curve",
+    "body": "The formula $\\frac{u}{1-u}$, with $u = 0.8$, gives 4 service times: 4 ms. A simulation of a million tasks gives 3.95. Little’s law adds the queue length: $0.8 \\times 4 = 3.2$ tasks waiting on average.",
+    "cards": [
+     "mm1-saturation",
+     "littles-law"
+    ],
+    "layers": []
+   },
+   {
+    "id": "shape",
+    "phase": "read",
+    "title": "Look at the whole shape",
+    "tag": "p50, p99, p99.9",
+    "figure": "wait-tail",
+    "body": "One wait in five is zero, half are under 2.4 ms, one in a hundred exceeds 21.9 and one in a thousand 33.4. The 4 ms average describes nobody in particular. The stutter lives on the right of the curve, and the claim “at most 20 ms” fails for a little more than one task in a hundred.",
+    "cards": [
+     "quantiles-tails",
+     "random-variables"
+    ],
+    "layers": []
+   },
+   {
+    "id": "samples",
+    "phase": "read",
+    "title": "Ask how many measurements it takes",
+    "tag": "1,000 or 10,000",
+    "figure": "intervals",
+    "body": "With 1,000 waits, the median is known to within half a millisecond, the p99 to within several, and the p99.9 has no upper bound at all. With 10,000, the last one becomes readable. One wait in 500 was kept, so that two successive ones say almost nothing about each other: otherwise the intervals would be too narrow.",
+    "cards": [
+     "confidence-intervals",
+     "limit-theorems",
+     "quantiles-tails"
+    ],
+    "layers": []
+   },
+   {
+    "id": "redraw",
+    "phase": "read",
+    "title": "Let the data give their own margin",
+    "tag": "bootstrap",
+    "body": "The mean of 1,000 waits is 3.93 ms. Redrawing the sample 5,000 times gives 3.64 to 4.22; the classic formula says 3.63 to 4.22. The true 4.00 is inside. For the median, where no simple formula is at hand, the same program gives 2.05 to 2.65.",
+    "code": {
+     "caption": "Redrawing with replacement",
+     "file": "library/mathematics/files/latency.py",
+     "text": "n = len(values)\ns = sorted(stat(rng.choices(values, k=n)) for _ in range(times))\nreturn s[int(0.025 * times)], s[int(0.975 * times) - 1]"
+    },
+    "cards": [
+     "bootstrap"
+    ],
+    "layers": []
+   },
+   {
+    "id": "compare",
+    "phase": "decide",
+    "title": "Compare the two versions",
+    "tag": "−0.69 ms",
+    "body": "Version B waits 3.24 ms on average, against 3.93 for A. The difference, −0.69 ms, has a 95% interval from −1.08 to −0.31, and shuffled labels do as well only 14 times in 10,000. B is better. Here the truth is known: −0.99 ms. With 30 waits a side, 4 studies in 60 would have seen it.",
+    "cards": [
+     "hypothesis-tests",
+     "confidence-intervals",
+     "correlation-causation"
+    ],
+    "layers": []
+   },
+   {
+    "id": "lever",
+    "phase": "decide",
+    "title": "Understand why 5% became 25%",
+    "tag": "saturation",
+    "body": "5% less work brings the load from 80 to 76%. The average wait goes from 4 to $\\frac{0.76}{0.24} \\times 0.95 \\approx 3.01$ ms: 25% less. On a machine loaded at 20%, the same change would hardly show. A gain announced without its load means little.",
+    "cards": [
+     "mm1-saturation",
+     "derivatives-gradient"
+    ],
+    "layers": []
+   },
+   {
+    "id": "price",
+    "phase": "decide",
+    "title": "Say what it costs, and what remains unknown",
+    "tag": "trade-offs",
+    "body": "A shorter wait can also be bought with a higher frequency, hence energy, or with smaller batches, hence throughput: choosing takes a rule written in advance. And this queue is a sketch. Linux slices time, weighs tasks and moves them between cores. The method carries over to a real trace; the milliseconds do not.",
+    "cards": [
+     "multiobjective",
+     "objective-constraints",
+     "mm1-saturation"
+    ],
+    "layers": []
+   }
+  ],
+  "takeaways": [
+   "Define the quantity before measuring it: two definitions give two results, both right.",
+   "One counterexample refutes a “for every”. No number of tests proves it.",
+   "The longest chain of dependencies sets the floor that no scheduler can beat.",
+   "The average hides the tail. The further out the quantile, the more measurements it takes.",
+   "A difference comes with its interval, and “not significant” often means “too few measurements”.",
+   "Close to saturation, a small gain in work saves a lot of waiting. The model gives the shape; the real machine gives the numbers."
+  ]
  }
 }

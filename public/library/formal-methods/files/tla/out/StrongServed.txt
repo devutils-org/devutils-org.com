@@ -1,0 +1,57 @@
+TLC2 Version 2026.12.24.201134 (rev: cc8aa01)
+Running breadth-first search Model-Checking with fp 15 and seed -3069976048517373176 with 1 worker on 24 cores with 14268MB heap and 64MB offheap memory [pid: 1] (Linux 7.3.7-arch1-1 amd64, Eclipse Adoptium 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /w/TwoCondvars.tla
+Parsing file /tmp/tlc-10751436797679179994/Naturals.tla (jar:file:/j/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-10751436797679179994/Sequences.tla (jar:file:/j/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-10751436797679179994/FiniteSets.tla (jar:file:/j/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TwoCondvars
+Linting of module TwoCondvars
+Starting... (2026-12-26 20:01:40)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-26 20:01:40.
+Progress(6) at 2026-12-26 20:01:40: 30 states generated, 14 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 14 total distinct states at (2026-12-26 20:01:40)
+Error: Temporal property EveryProducerServed was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ sleepC = {}
+/\ sleepP = {}
+/\ buf = <<>>
+
+State 2: <Put(p2) line 16, col 11 to line 20, col 44 of module TwoCondvars>
+/\ sleepC = {}
+/\ sleepP = {}
+/\ buf = <<p2>>
+
+State 3: <Put(p1) line 16, col 11 to line 20, col 44 of module TwoCondvars>
+/\ sleepC = {}
+/\ sleepP = {p1}
+/\ buf = <<p2>>
+
+State 4: <Put(p2) line 16, col 11 to line 20, col 44 of module TwoCondvars>
+/\ sleepC = {}
+/\ sleepP = {p1, p2}
+/\ buf = <<p2>>
+
+State 5: <Get(c) line 22, col 11 to line 26, col 44 of module TwoCondvars>
+/\ sleepC = {}
+/\ sleepP = {p1}
+/\ buf = <<>>
+
+State 6: <Put(p2) line 16, col 11 to line 20, col 44 of module TwoCondvars>
+/\ sleepC = {}
+/\ sleepP = {p1}
+/\ buf = <<p2>>
+
+Back to state 4: <Put(p2) line 16, col 11 to line 20, col 44 of module TwoCondvars>
+
+Finished checking temporal properties in 00s at 2026-12-26 20:01:40
+30 states generated, 14 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 6.
+Finished in 00s at (2026-12-26 20:01:40)

@@ -1,9 +1,2845 @@
 {
- "cards": [],
+ "cards": [
+  {
+   "id": "question-hypothesis",
+   "family": "process",
+   "name": "Question and hypothesis",
+   "line": "Turning “is it better?” into a sentence the data can contradict.",
+   "what": [
+    "A project starts with a hunch: this scheduler feels smoother. As it stands, no measurement can decide, because “smoother” fits any outcome. Weeks of benchmarks can pile up without anything being learnt.",
+    "A **hypothesis** is a proposed answer, precise enough to be wrong. A **prediction** is what it implies for one given experiment. If the prediction fails, and the experiment did what it was meant to do, something in the hypothesis has to give.",
+    "The work then goes round: question, what is already known, hypothesis, prediction, experiment, analysis, discussion, and a better question. The step people skip is the second one. An afternoon of reading often answers the question, or shows that it was badly put."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "science-engineering",
+    "variables-baseline",
+    "exploratory-confirmatory"
+   ],
+   "xref": [
+    "performance:problem-statement"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:propositions"
+   ],
+   "figure": "cycle",
+   "focus": "A pull request that says “should be faster” gains from the same treatment: which operation, on which load, by how much at least. It is fair to ask for that before accepting an optimization.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Falsifiable hypothesis",
+     "text": "A statement is falsifiable when at least one observation that could be made would contradict it. Karl Popper made this the mark of a scientific theory. In practice a single failure rarely settles things: it may come from the hypothesis, or from an auxiliary assumption, such as a probe that works."
+    }
+   ],
+   "worked": {
+    "title": "From a hunch to a prediction",
+    "status": "illustrative",
+    "steps": [
+     "Hunch: “background tasks make my editor lag”.",
+     "Question: beside a build that fills every CPU, does lowering the priority of the build shorten the time from key press to drawing?",
+     "Hypothesis: yes, because the editor waits behind the compiler for a CPU.",
+     "Prediction: the p99 of that time falls by at least 5 ms, and the build lasts at most 2% longer.",
+     "What would contradict it: a p99 that does not move, or a trace showing that the editor was waiting for the disk."
+    ]
+   },
+   "avoid": "Not all research tests a hypothesis. Describing a phenomenon nobody has measured, building a system to show that it can exist, or proving a theorem are contributions too. They call for other evidence.",
+   "myth": "“The experiment confirmed the hypothesis, so it is true.” It survived one attempt to refute it. Other hypotheses may predict the same result.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which of these can be contradicted by a measurement? (a) “This allocator is modern.” (b) “This allocator uses less memory than glibc’s on this server after one hour of this load.” (c) “This allocator can improve performance.”",
+     "a": [
+      "Only (b). (a) names no observation. (c) says “can”: a thousand failures leave open that it helps somewhere. Turned round, “it improves performance in none of these ten programs” can be tested."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "H2 of the running example says that `nice 19` lowers the p99. It was supported. Give another explanation than “the scheduler serves the probe sooner”, and an observation that would tell the two apart.",
+     "a": [
+      "For instance: the threads at nice 19 are spread differently, and the probe more often finds an idle CPU. A trace of `sched_wakeup` and `sched_switch` events would show whether the late wake-ups waited behind a computing thread on their CPU, and whether the probe preempts it. The experiment as run cannot say."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Karl Popper",
+     "u": "https://plato.stanford.edu/entries/popper/"
+    },
+    {
+     "t": "sched(7), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man7/sched.7.html"
+    }
+   ]
+  },
+  {
+   "id": "science-engineering",
+   "family": "process",
+   "name": "Science and engineering",
+   "line": "Making it work, and knowing why it works, are two different jobs.",
+   "what": [
+    "A programmer can ship a faster cache on Friday and be right to do so. Ask on Monday whether it would be faster elsewhere, or which of its five changes did the job, and the shipped code has no answer. It never had to.",
+    "**Engineering** aims at an object that meets a need under constraints. **Science** aims at knowledge that holds beyond the object. Computing mixes both all the time: a prototype is built in order to learn something, and the prototype is then thrown away while the finding stays.",
+    "The evidence changes with the kind of claim. A theoretical result rests on a proof, true wherever its hypotheses hold. An empirical one rests on observations, and holds as far as the conditions that were observed resemble yours."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "question-hypothesis",
+    "systems-claims",
+    "writing-paper"
+   ],
+   "xref": [
+    "formal-methods:what-each-guarantees"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis"
+   ],
+   "table": {
+    "caption": "Four kinds of claim about the same scheduler",
+    "head": [
+     "Claim",
+     "Kind",
+     "What supports it"
+    ],
+    "rows": [
+     [
+      "It loads on Linux 7.3 and unloads without a reboot",
+      "engineering",
+      "a demonstration, tests"
+     ],
+     [
+      "It lowers the p99 on this load",
+      "empirical",
+      "a controlled comparison"
+     ],
+     [
+      "No task waits longer than a bound B",
+      "theoretical",
+      "a proof, under stated hypotheses"
+     ],
+     [
+      "Users find it more pleasant",
+      "empirical, about people",
+      "a user study"
+     ]
+    ]
+   },
+   "focus": "A company’s experiments often stop at “ship it or not”. Moving to a paper takes more: other machines, other loads, the reason for the gain, and what others had already done.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Contribution",
+     "text": "What the community knows or can do after the work, and could not before. A contribution fits in one sentence, and names its evidence: a proof, a measurement, a system others can use, a data set."
+    }
+   ],
+   "worked": {
+    "title": "Reading three sentences of a project page",
+    "status": "illustrative",
+    "steps": [
+     "“Written in Rust, 12,000 lines”: a description. Nothing to prove, nothing learnt.",
+     "“Twice as fast as version 1 on our server”: an empirical claim about one place.",
+     "“The gain comes from fewer cache misses, and disappears when the table fits in the L2 cache”: this one can be used by someone who will never see the program. It is the contribution."
+    ]
+   },
+   "avoid": "The border is not a ranking. A finding without a working system can be sterile, and a system used by millions can teach nothing that is written down. What matters is to say which kind of claim is being made.",
+   "myth": "“It took two years to build, so it is research.” Effort is a cost. The contribution is what others can take away.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Take a project of yours. Write one engineering claim and one empirical claim about it, and what would support each.",
+     "a": [
+      "Example for a compression tool. Engineering: “it reads back every file it writes”, supported by tests on many files, including empty and huge ones. Empirical: “on source code, its files are 5% smaller than gzip -9’s”, supported by a named set of files, both versions, and the sizes one by one."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A proof shows that a queue never loses an item. Tests on the real program lose one. Which of the two is wrong?",
+     "a": [
+      "Perhaps neither. The proof is about a model, with hypotheses: atomic writes, for instance. The loss shows that the program does not match the model, or that a hypothesis is false on this processor, unless the proof has an error or the test miscounts. The first thing to look for is the hypothesis that breaks."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Levin, Redell, How (and How Not) to Write a Good Systems Paper",
+     "u": "https://www.usenix.org/conferences/author-resources/how-and-how-not-write-good-systems-paper"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    }
+   ]
+  },
+  {
+   "id": "reading-papers",
+   "family": "reading",
+   "name": "Reading a paper",
+   "line": "Three passes, and most papers stop at the first.",
+   "what": [
+    "Read from the first line to the last, a paper takes half a day and leaves little. There are hundreds on any subject. The aim is to spend ten minutes on most of them and a full day on the three that matter.",
+    "S. Keshav’s method goes in three passes. **First**, five to ten minutes: title, abstract, introduction, section titles, conclusion, and a glance at the references. **Second**, up to an hour: the text without the proofs, and above all the figures. **Third**, several hours: rebuild the work in your head, with the authors’ assumptions, and note where you would have done otherwise.",
+    "Each part has its role. The abstract says what is claimed. The introduction says why it matters and lists the contributions. Related work says what is new, seen by the authors. The method decides whether the results can be believed. The limits are sometimes a section, and sometimes three words in a caption."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "checking-claims",
+    "where-to-read",
+    "systems-claims"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis"
+   ],
+   "focus": "The same three passes serve for a kernel patch series, an RFC or a design document: what is proposed, what supports it, what would I test.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "The five questions of the first pass",
+     "text": "Keshav’s “five Cs”: what **category** of paper is it, in what **context**, are its assumptions **correct**, what are its **contributions**, is it **clear**? If they cannot be answered after ten minutes, either put the paper down or read what it relies on first."
+    }
+   ],
+   "worked": {
+    "title": "First pass on a real abstract: Benchmarking Crimes (2018)",
+    "status": "computed",
+    "steps": [
+     "Category: a survey of other papers, with a list of mistakes.",
+     "Claimed: 22 kinds of benchmarking mistakes, looked for in 50 papers on security defences.",
+     "Evidence announced: two readers went through everything separately, and seldom disagreed. That is a check on the measuring instrument, here a human being.",
+     "To check in the second pass: how the 50 papers were chosen, and whether the 22 mistakes weigh the same.",
+     "An idea to test: apply the list to the last five benchmarks I published."
+    ]
+   },
+   "avoid": "The first pass sorts, it does not judge. A badly written paper may hold the right idea, and a limpid one may rest on a comparison that does not stand. To say that a result is false, the third pass is needed.",
+   "myth": "“I read the abstract, so I can cite it.” Abstracts drop the conditions. The one that changes everything is often in the method.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A paper announces “up to 3.2× faster”. What three things do you look for in the second pass?",
+     "a": [
+      "On which load the 3.2 was obtained, and how representative it is. What happens on the others, including the ones that get slower: “up to” gives the maximum and hides the rest. What it is compared with: which version, tuned how."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Fill in the reading sheet of this page for a paper on scheduling, for instance “The Linux Scheduler: a Decade of Wasted Cores”. Finish with an experiment you could run in a day.",
+     "a": [
+      "There is no single answer. A good sheet has at least one claim with the place where it is supported, the kernel version (the paper is from 2016, before EEVDF), and a testable idea such as: “on my kernel, with one more thread than CPUs, do some CPUs stay idle for more than 10 ms while a thread waits elsewhere?”. A trace of scheduling events answers it."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "S. Keshav, How to Read a Paper, 2007",
+     "u": "https://web.stanford.edu/class/cs114/reading-keshav.pdf"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "Lozi et al., The Linux Scheduler: a Decade of Wasted Cores, EuroSys 2016",
+     "u": "https://doi.org/10.1145/2901318.2901326"
+    }
+   ]
+  },
+  {
+   "id": "checking-claims",
+   "family": "reading",
+   "name": "Checking a claim",
+   "line": "Following a sentence back to the data that carry it.",
+   "what": [
+    "A sentence in an abstract has travelled: from raw data to a table, from the table to a figure, from the figure to the text, from the text to the abstract. At each stop it loses a condition. At the end, “on one machine, for reads” has become “faster”.",
+    "To check it, go the other way. Write the claim as it stands. Find the figure that supports it. Read its axes, its units, its error bars. Then ask what the figure really covers, and compare it with the scope of the words: “all”, “typical”, “no overhead”.",
+    "Recompute at least one number. A percentage in the text that does not come out of the table points to a typing mistake or to a different set of data. Do the same with one reference: open it, and see whether it says what it is cited for."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-papers",
+    "systems-claims",
+    "integrity"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "mathematics:quantifiers"
+   ],
+   "focus": "A vendor’s benchmark, a blog post or the answer of a language model can be followed back in the same way. If the chain breaks before the data, the sentence is an opinion.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Sound and unsound claims",
+     "text": "A claim is sound when its evidence covers its whole scope. Among the ways to fail that Blackburn and his co-authors describe, two are common: ignoring evidence that was there (a slower case left out), and claiming beyond the evidence (one program measured, “programs” concluded)."
+    }
+   ],
+   "worked": {
+    "title": "A claim of the AEGIS project, followed back",
+    "status": "computed",
+    "steps": [
+     "A sentence one might write about it: “100 times less latency during a compilation”.",
+     "The table of the repository’s README: interactive latency p99, 4,091 µs with EEVDF and 41.6 µs with Aegis. 4,091 / 41.6 = 98: the number holds.",
+     "The conditions, beside the table: one machine (Ryzen 9 3900X, Linux 7.3.5), medians of 3 rounds, 23 December 2026, and “partial mode”, where only the measured tasks go through Aegis.",
+     "What the sentence lost: it is the p99, not the average; it takes a saturated machine; and the same README gives a cost, 2.5 to 4% of throughput on saturated servers.",
+     "The sentence that can be defended: “the p99 of interactive tasks beside a kernel build was divided by 98 on this machine”."
+    ]
+   },
+   "avoid": "Checking takes time, and nobody checks everything. Choose the claim your own work rests on. A chain without a break does not prove that the experiment was well designed either.",
+   "myth": "“It is cited 500 times, so it has been checked.” Citations are often copied from one bibliography to the next without the paper being opened.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A table gives 80 ms before and 60 ms after. The text says “33% faster”. Is it right?",
+     "a": [
+      "The time falls by 25%: (80 − 60) / 80. The speed rises by 33%: 80 / 60 = 1.33. Both are correct, and “faster” leaves the choice open. Write “the time falls by 25%, from 80 to 60 ms”."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A bar chart shows A twice as tall as B. The axis goes from 95 to 105 ms. A is worth 104. How much slower is A?",
+     "a": [
+      "A rises 9 above the bottom of the axis, B half as much, 4.5: B is worth 99.5 ms. A is slower by 4.5 / 99.5, about 4.5%. The drawing suggested 100%."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Blackburn et al., The Truth, the Whole Truth, and Nothing but the Truth, 2016",
+     "u": "https://doi.org/10.1145/2983574"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "variables-baseline",
+   "family": "design",
+   "name": "Variables and baseline",
+   "line": "What is changed, what is watched, what is held, and what it is compared with.",
+   "what": [
+    "You update the kernel, recompile with a new compiler, and the program gains 8%. Which of the two did it? Nothing in the data can say. The experiment was lost before the first run.",
+    "Sort everything that can move. The **independent variable** is what you change on purpose. The **dependent variable** is what you measure. **Controlled variables** are held: same machine, same data, same clock speed policy. What you can neither change nor hold, you **record**, such as the temperature or the load of the machine.",
+    "A **confounding factor** moves along with the independent variable and acts on the result too. In the lab of this page, one configuration used `SCHED_BATCH` and half as many threads. Its p99 was 14 times lower, and nobody can say whether the policy had any part in it.",
+    "The **baseline** is what you compare with. It answers “compared with doing what?”. A good one is what a competent person would use today, set up with care."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "randomization-repetition",
+    "fair-comparison",
+    "sweep-ablation",
+    "validity-bias"
+   ],
+   "xref": [
+    "product-owner:ab-test",
+    "mathematics:correlation-causation"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis",
+    "mathematics:functions"
+   ],
+   "figure": "confound",
+   "focus": "An A/B test on a website follows the same rule: two versions, the same week, visitors drawn at random. Comparing this week’s version with last week’s mixes the change with the weather and the holidays.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Controlled comparison",
+     "text": "Two configurations that differ by the independent variable alone, all other causes of variation being held equal, or shared out by chance. Only then can a difference be attributed to that variable, within the uncertainty of the measurement."
+    }
+   ],
+   "worked": {
+    "title": "The variables of the lab",
+    "status": "run",
+    "steps": [
+     "Changed: the policy of the 48 computing threads (default, `SCHED_BATCH`, `nice 19`).",
+     "Measured: p99 lateness of the probe, and rounds of computation per second.",
+     "Held: machine, kernel 7.3.7, binary, number of threads, period of 2 ms, timer slack of 1 ns.",
+     "Recorded: load before and after, clock speed driver, date, order of the runs.",
+     "Broken on purpose in `batch-half`: 24 threads instead of 48. Ratio of the p99: 0.070, interval [0.032, 0.165]. The number is accurate, and no conclusion about the policy follows."
+    ]
+   },
+   "avoid": "Changing one factor at a time misses interactions: two settings can each be useless and be excellent together. When this is likely, test the combinations (a factorial design): two factors with two values make four configurations.",
+   "myth": "“Everything else was the same.” Nobody holds everything. The size of the environment variables alone can shift a program in memory and change its speed, as Mytkowicz and his co-authors showed.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "You compare two hash functions. Version A is compiled with `-O2`, version B with `-O3`. Name the independent variable, the confounding factor, and the repair.",
+     "a": [
+      "Independent variable: the function. Confounding factor: the optimization level. Repair: compile both the same way. Better, measure the four combinations, which also shows whether the winner depends on the level."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Design the comparison that would tell whether the policy or the number of threads explains the gain of `batch-half`.",
+     "a": [
+      "A two by two design: default and `SCHED_BATCH`, each with 24 and 48 threads, the four in each round, in random order. The effect of the policy is read at a fixed number of threads. The lab already has three of the four boxes; default with 24 is missing from the main campaign."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "NIST/SEMATECH Handbook, Completely Randomized Designs",
+     "u": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri331.htm"
+    }
+   ]
+  },
+  {
+   "id": "randomization-repetition",
+   "family": "design",
+   "name": "Random order and repetitions",
+   "line": "Sharing bad luck out equally, and counting how much of it there is.",
+   "what": [
+    "Run A ten times, then B ten times. In between, the machine has warmed up, a cache has filled, a backup has started. B pays for all of it. The more carefully you repeat, the more convincing the error becomes.",
+    "**Blocking** groups the runs into rounds that hold every configuration once. What changes slowly hits a whole round, and the comparison is made inside it. **Randomization** draws the order within a round, so that being first or last does not always fall to the same one.",
+    "**Repetitions** measure the spread, without which no difference can be judged. What has to be repeated is what varies: starting the program again, sometimes the machine, sometimes the compilation. A million wake-ups inside one run remain one run."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Spread 5%, effect 5%",
+     "v": "16 runs per group"
+    },
+    {
+     "k": "Spread 5%, effect 1%",
+     "v": "393 runs per group"
+    },
+    {
+     "k": "Halving the interval",
+     "v": "4 times as many runs"
+    }
+   ],
+   "links": [
+    "variables-baseline",
+    "raw-data-variability",
+    "machine-noise",
+    "effect-size-intervals"
+   ],
+   "xref": [
+    "performance:noise"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline",
+    "mathematics:random-variables"
+   ],
+   "figure": "order",
+   "focus": "Benchmark tools for compilers interleave the two versions for this reason, and Stabilizer goes further: it moves code and data around in memory at random during the run, so that a lucky layout stops passing for an optimization.",
+   "statements": [
+    {
+     "kind": "approximation",
+     "name": "How many repetitions",
+     "text": "To see a difference $\\delta$ between two groups whose runs have a standard deviation $\\sigma$ (their usual distance from the mean), with a 5% risk of a false alarm and an 80% chance of not missing it, each group needs about $$n \\approx 2\\,(1.96 + 0.84)^2\\,\\frac{\\sigma^2}{\\delta^2} \\approx 16\\,\\frac{\\sigma^2}{\\delta^2}$$ This assumes independent runs and means that are close to a normal distribution."
+    }
+   ],
+   "worked": {
+    "title": "A machine that slows by 1% per run, and two identical programs",
+    "status": "computed",
+    "steps": [
+     "Order AAAABBBB. A gets places 0 to 3, slowed by 1.5% on average. B gets 4 to 7, slowed by 5.5%. B looks 3.9% slower.",
+     "Order ABABABAB. B always comes just after A: it still looks 1% slower.",
+     "Order ABBABAAB. The places of each add up to the same total: 0%.",
+     "A drawn order gives 0% on average, and its remaining error is counted in the interval."
+    ]
+   },
+   "code": {
+    "caption": "The rounds of the lab",
+    "file": "library/research-methodology/files/lab/run.py",
+    "text": "for r in range(rounds):\n    order = list(CONFIGS)\n    rng.shuffle(order)\n    for place, name in enumerate(order):"
+   },
+   "avoid": "Chance balances on average, not each time: a short campaign can draw a bad order. Runs that leave traces (a full disk, a fragmented memory) also call for a reset between them, which no order replaces.",
+   "myth": "“I add runs until the difference is significant.” Stopping when the result pleases inflates false alarms. The number is set beforehand, or the analysis is one made for it.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Your runs spread by 3% (standard deviation). You want to see a 2% gain. How many runs per group?",
+     "a": [
+      "$16 \\times 3^2 / 2^2 = 36$. With pairs made inside a round, it takes fewer if the two runs of a round share the same noise."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A run lasts 10 minutes, you have one night (8 h) and four configurations. What do you do?",
+     "a": [
+      "48 runs fit, so 12 rounds of four. The night is spent in rounds and not in 12 × A then 12 × B, so that an interruption at 4 a.m. leaves 7 or 8 complete rounds. If the pilot says that 12 is too few for the effect sought, give up a configuration or shorten the run. Do it before the night."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Completely Randomized Designs",
+     "u": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri331.htm"
+    },
+    {
+     "t": "Kalibera, Jones, Rigorous Benchmarking in Reasonable Time, ISMM 2013",
+     "u": "https://doi.org/10.1145/2464157.2464160"
+    },
+    {
+     "t": "Curtsinger, Berger, Stabilizer, ASPLOS 2013",
+     "u": "https://doi.org/10.1145/2451116.2451141"
+    }
+   ]
+  },
+  {
+   "id": "validity-bias",
+   "family": "design",
+   "name": "Validity and bias",
+   "line": "Is the conclusion right here, and does it hold elsewhere?",
+   "what": [
+    "A perfect experiment can answer the wrong question. The lab of this page was run with care, on a load that computes without ever sleeping, which no real program does. Its result is solid, and narrow.",
+    "**Internal validity**: did the thing changed really cause the difference, here? It falls to confounding factors and to order. **External validity**: would it hold with another machine, another load, another version? It falls to samples that are too special. The two pull against each other: the more you control, the less it looks like the real world.",
+    "**Selection bias** comes in through what is looked at. Only the programs that compile with the tool are measured. Only the servers still alive after the crash are asked. A third kind of validity is worth a check: does the metric measure what the word says? “Latency” of the server alone is not what the user feels."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "variables-baseline",
+    "micro-macro",
+    "systems-claims"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "focus": "A systems paper has a “threats to validity” section, or should. The AEGIS paper lists its own: one main machine, interactive loads that are models, and parameters tuned on the same benchmarks that judge it, with what was done about each.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Selection bias",
+     "text": "A systematic error that appears when the chance of being in the sample depends on the quantity studied, or on something linked to it. A larger sample does not remove it: it gives a more precise estimate of the wrong value."
+    }
+   ],
+   "worked": {
+    "title": "Timeouts thrown away",
+    "status": "illustrative",
+    "steps": [
+     "100 requests. 90 answer in 10 ms. 10 exceed the limit of 1,000 ms and end in an error.",
+     "The script computes the mean of the successful answers: 10 ms.",
+     "With each timeout counted for at least 1,000 ms: (90 × 10 + 10 × 1,000) / 100 = 109 ms, at least.",
+     "A change that turns slow answers into errors would “improve” the first mean. Give the error rate, and quantiles that count the timeouts."
+    ]
+   },
+   "avoid": "No experiment is valid everywhere. The answer is to say where it stops, and to try the most different case you can afford. Two machines that differ a lot teach more than ten that are alike.",
+   "myth": "“With a million samples, bias disappears.” Chance shrinks as the sample grows. Bias stays whole.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A compiler is compared on “all the open-source projects that build with both versions”. What has been selected?",
+     "a": [
+      "The projects that cause trouble to neither. Those the new version breaks are missing, along with those only it can build. The number of projects left out, and why, belongs to the result."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "For the claim “nice 19 on background tasks lowers p99 lateness”, name one threat to internal validity and two to external validity in the lab, and a cheap test for one of them.",
+     "a": [
+      "Internal: another program running during some rounds; blocks and random order limit it. External: threads that never sleep, and a single processor model with four L3 groups. Cheap test: replace the computing threads with a real build (`make -j48`) and see whether the ratio stays below 1."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "clocks-overhead",
+   "family": "measurement",
+   "name": "Clocks and the cost of measuring",
+   "line": "An instrument has a step, a delay, and a weight.",
+   "what": [
+    "Timing an addition with a clock that takes 23 ns to read is like weighing a letter while standing on the scales. The number comes out, precise, and it describes the scales.",
+    "Three properties count. **Resolution** is the smallest step shown. **Overhead** is what reading costs. **Stability** is whether the clock moves forward regularly: the wall clock, `CLOCK_REALTIME`, can jump when the date is corrected. For a duration, Linux offers `CLOCK_MONOTONIC`, which never goes backwards.",
+    "If the thing measured is short, repeat it a thousand times between two readings and divide. You then lose the spread between repetitions. And whatever the instrument adds, find it by measuring nothing: an empty loop, a machine without load."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "One reading",
+     "v": "23 to 25 ns, measured"
+    },
+    {
+     "k": "Largest gap in a million",
+     "v": "7 to 15 µs: an interruption"
+    },
+    {
+     "k": "Timer slack by default",
+     "v": "50 µs"
+    }
+   ],
+   "links": [
+    "machine-noise",
+    "coordinated-omission",
+    "micro-macro"
+   ],
+   "xref": [
+    "performance:microbenchmarks",
+    "theoretical-cs:partial-order-time"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "focus": "That is how the probe of the lab was caught. Without load, it reported 55 to 68 µs of lateness. The scheduler had nothing to do with it: Linux may delay the timers of an ordinary thread by 50 µs, the “timer slack”.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Cost of a clock reading",
+     "text": "On a Ryzen 9 3900X under Linux 7.3.7, `Instant::now()` in Rust took 23 to 25 ns over a million readings, four runs. The smallest step seen was 20 ns. Another processor, or a virtual machine without direct access to the counter, can give much more."
+    }
+   ],
+   "code": {
+    "caption": "Measure the clock before trusting it",
+    "file": "library/research-methodology/files/examples/clock.rs",
+    "text": "let start = Instant::now();\nfor _ in 0..N {\n    black_box(Instant::now());\n}\nlet cost = start.elapsed().as_nanos() as f64 / N as f64;"
+   },
+   "worked": {
+    "title": "Is the overhead negligible?",
+    "status": "computed",
+    "steps": [
+     "A function of about 200 ns, timed call by call: two readings, of which about one falls inside the interval, 23 ns. The error is about 23 / 200 = 11%.",
+     "With 1,000 calls between two readings: 23 / 200,000 = 0.01%.",
+     "A wait of 1 ms: 23 / 1,000,000 = 0.002%. Timing each one is fine, and it keeps the distribution."
+    ]
+   },
+   "avoid": "Subtracting the overhead is not enough when the instrument changes what it observes: printing in a loop, or tracing every event, slows the program down and can make a race disappear. Compare the run with and without the instrument.",
+   "myth": "“The clock gives nanoseconds, so I measure to the nanosecond.” The unit displayed is not the resolution, and still less the accuracy.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "You want an error below 1% on a 50 ns function, with a clock at 25 ns a reading. How many calls between two readings, at least?",
+     "a": [
+      "We need $25 / (50\\,n) < 0.01$, so $n > 50$. Take 1,000 to be at ease, and stop the compiler from removing the calls (`black_box`)."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two machines note the start and the end of a message. The computed duration is −3 ms. What happened, and what do you do?",
+     "a": [
+      "Their clocks do not agree, and the gap exceeds the travel time. Measure the round trip on one machine, with its monotonic clock. Half of it estimates the one-way time only if both directions are alike. Otherwise the clocks have to be synchronized, and the remaining error stated."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "clock_gettime(2), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man2/clock_gettime.2.html"
+    },
+    {
+     "t": "PR_SET_TIMERSLACK(2const), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man2/PR_SET_TIMERSLACK.2const.html"
+    }
+   ]
+  },
+  {
+   "id": "machine-noise",
+   "family": "measurement",
+   "name": "The noise of the machine",
+   "line": "Clock speed, caches, interruptions: what moves while you measure.",
+   "what": [
+    "The same program, launched twice in a row, does not take the same time. The processor has changed speed, the first run filled the caches for the second, and a network card has interrupted your core.",
+    "Two kinds of trouble must be told apart. **Noise** goes up and down by chance: repetitions tame it. A **systematic effect** always pushes the same way, such as a cold cache for the first run or a processor that slows as it heats: it has to be removed, shared out by the order of the runs, or measured.",
+    "Isolating the machine makes differences easier to see. It also makes the experiment less like real life. The two answers are legitimate, for two different questions: “does this code do less work?”, and “will the user notice?”."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "clocks-overhead",
+    "randomization-repetition",
+    "raw-data-variability"
+   ],
+   "xref": [
+    "performance:noise",
+    "hardware/cooling:throttling"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "randomization-repetition",
+    "clocks-overhead"
+   ],
+   "table": {
+    "caption": "What moves, and what can be done about it",
+    "head": [
+     "Source",
+     "Sign",
+     "What to do"
+    ],
+    "rows": [
+     [
+      "Clock speed, heat",
+      "early runs faster",
+      "record the policy and the frequency, warm up, mix the order"
+     ],
+     [
+      "Warm-up (caches, JIT, file cache)",
+      "first run slower",
+      "decide whether the start is part of the question; if not, discard a number fixed in advance"
+     ],
+     [
+      "Migration between cores",
+      "two separate humps",
+      "`taskset`, unless placement is what is studied"
+     ],
+     [
+      "Interruptions (IRQ)",
+      "rare peaks",
+      "send them to other cores, or count them"
+     ],
+     [
+      "NUMA",
+      "depends on where the memory landed",
+      "`numactl`, and say which nodes"
+     ],
+     [
+      "Other programs, contention",
+      "whole rounds slower",
+      "refuse to start above a set load, record it before and after"
+     ]
+    ]
+   },
+   "focus": "The lab ran with frequency scaling on (`amd-pstate-epp`, powersave policy), like any desktop of this kind, and says so. Freezing the frequency would have answered another question.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Layout alone can change a result",
+     "text": "Mytkowicz and his co-authors (2009) showed that the size of the environment variables, or the order in which files are linked, can be enough to reverse the verdict on an optimization. The code is the same; its place in memory is not."
+    }
+   ],
+   "worked": {
+    "title": "A busy machine at the start, seen in the lab",
+    "status": "run",
+    "steps": [
+     "First campaign, load 7.8 at the start. Throughput of the default policy: from 88,800 to 145,000 rounds per second depending on the round.",
+     "Second campaign, load 2.5. Same program: from 140,700 to 145,300.",
+     "The spread went from 39% to 3% of the maximum. The settings had not changed; the other programs had.",
+     "This is why `run.py` now refuses to start above a load of 3."
+    ]
+   },
+   "avoid": "Recipes to “prepare a benchmark machine” change what is measured: with one core isolated, frequency fixed and SMT off, a gain of 1% appears that no user will ever get. State each setting, and check the result once under ordinary settings.",
+   "myth": "“I keep the best time, the rest is noise.” The minimum is defensible for a short computation without waiting. For a scheduler or a server, the slow runs are the subject.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Times, in order: 90, 71, 70, 72, 70, 71. What do you suspect, and what do you do?",
+     "a": [
+      "A warm-up in the first run: a file read from the disk, then from memory. Check by emptying the cache and starting again. If the question is about steady state, plan to leave out the first run of each series, for both versions, and say so. If users start the program cold, 90 is the number that matters."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "The histogram of your times has two humps, at 40 and 55 ms. Why is “47 ms on average” a bad summary, and what do you look for?",
+     "a": [
+      "Hardly any run takes 47 ms. Two humps point to two states: two kinds of core, memory on one node or the other, cache hit or miss. Record the core and the frequency of each run, colour the points, and see which one separates the humps. Then report the two values with their shares."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "Linux kernel, CPU Performance Scaling",
+     "u": "https://docs.kernel.org/admin-guide/pm/cpufreq.html"
+    },
+    {
+     "t": "Linux kernel, SMP IRQ Affinity",
+     "u": "https://docs.kernel.org/core-api/irq/irq-affinity.html"
+    }
+   ]
+  },
+  {
+   "id": "coordinated-omission",
+   "family": "measurement",
+   "name": "Coordinated omission",
+   "line": "A load generator that politely waits hides the worst moments.",
+   "what": [
+    "A server freezes for one second. The tester sends a request, waits for its answer, then sends the next one. During the freeze it sends nothing. Out of 901 requests, one is slow, and the p99 reads 1 ms. Real users kept coming during that second.",
+    "Gil Tene called this **coordinated omission**: the instrument and the system agree, without meaning to, to skip the measurements that would have been bad. The remedy is a plan. Each request has a date at which it is due, and its latency is counted **from that date**, even if it left late.",
+    "It is tied to a wider choice. In a **closed** load, a fixed number of clients each wait for their answer: the pressure drops when the server slows. In an **open** load, arrivals ignore the state of the server. The **offered load** (what was planned) and the **achieved load** (what went through) must both be shown: when they part, the system is saturated."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-quantiles",
+    "clocks-overhead",
+    "fair-comparison"
+   ],
+   "xref": [
+    "performance:open-closed",
+    "performance:percentiles"
+   ],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "clocks-overhead",
+    "mathematics:quantiles-tails"
+   ],
+   "figure": "omission",
+   "focus": "`wrk2` keeps a constant rate and measures from the planned date for this reason. The probe of the lab does the same: its dates are fixed before the run, and a wake-up that comes 5 ms late also counts for the two dates it missed.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Latency from the plan",
+     "text": "For a request due at date $d$ and answered at date $r$, the latency is $r - d$. Measured from the real sending date $s \\ge d$, it becomes $r - s$, which leaves out the wait $s - d$ on the client’s side."
+    }
+   ],
+   "worked": {
+    "title": "One request every 10 ms for 10 s, 1 ms of service, one freeze of 1 s",
+    "status": "simulated",
+    "steps": [
+     "Polite client: 901 requests, one of them at 1,001 ms. Mean 2.1 ms, p99 1 ms.",
+     "From the plan: 100 requests were due during the freeze. They wait 1,001, 991, 981… down to 11 ms.",
+     "Over 1,000 requests, the 10 slowest are above the p99: 1,001 down to 911. The p99 is the next one, 901 ms. Mean 51.5 ms.",
+     "Same server, same freeze: 1 ms or 901 ms."
+    ]
+   },
+   "code": {
+    "caption": "The two ways of counting",
+    "file": "library/research-methodology/files/examples/checks.py",
+    "text": "while t < 10_000:\n    polite.append(answer(t) - t)\n    t = max(t + 10, answer(t))\n\nplanned = [answer(d) - d for d in due]   # measured from the date each request was due"
+   },
+   "avoid": "An open load is not always the right model. A batch program with 8 workers is a closed system, and measuring it as such is correct. Choose what resembles the real use, and name it. Also check that the generator itself keeps up with its plan.",
+   "myth": "“The maximum is right, so the test saw the freeze.” It saw it once, instead of a hundred times. The percentiles are false.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A tester with 10 connections, each waiting for its answer, meets a server that freezes for 2 s. How many slow requests will it record, at most?",
+     "a": [
+      "Ten: one per connection. If the real traffic is 500 requests per second, 1,000 were due during the freeze."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Modify `checks.py` so that the server handles requests one at a time: after the freeze, the late ones queue up, each needing 1 ms. What becomes of the p99 from the plan?",
+     "a": [
+      "Keep the date at which the server is free: `free = max(free, d, end of freeze if d falls in it) + 1`, and record `free - d`. The k-th request due in the freeze (k from 0) is answered at 6,001 + k, that is 1,001 − 9k after its due date.",
+      "The queue drains in about 11 more requests. The eleventh largest value, k = 10, is 1,001 − 90 = 911 ms: a little worse than 901."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gil Tene, wrk2",
+     "u": "https://github.com/giltene/wrk2"
+    },
+    {
+     "t": "Schroeder, Wierman, Harchol-Balter, Open Versus Closed: A Cautionary Tale, NSDI 2006",
+     "u": "https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale"
+    }
+   ]
+  },
+  {
+   "id": "reading-quantiles",
+   "family": "measurement",
+   "name": "Reading a quantile",
+   "line": "What a p99 says, about whom, and over how long.",
+   "what": [
+    "“p99 = 8 ms” looks complete. Yet 99% of what: requests, users, seconds? Over one minute or one month? Computed by run and then summarized, or on everything mixed? Two people can give two honest p99s of the same day, ten times apart.",
+    "The **quantile** of order 0.99 is the value that 99% of the observations do not exceed. The median is the quantile of order 0.5. Unlike the mean, it does not move when one extreme value doubles. That is its strength, and also what it hides: a p99 says nothing of the worst 1%.",
+    "In an experiment, always say the order of operations. The lab computes one p99 per run, then compares runs. Mixing the 33,600 wake-ups of 14 runs would answer another question, and one bad run could provide most of the tail."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "tail-uncertainty",
+    "coordinated-omission",
+    "raw-data-variability"
+   ],
+   "xref": [
+    "performance:percentiles",
+    "performance:tail-at-scale"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:quantiles-tails"
+   ],
+   "figure": "quantile",
+   "focus": "A page that sends 100 requests, each with one chance in 100 of exceeding its p99, meets at least one slow answer 63% of the time. The p99 of a component is the ordinary life of whoever sits above it.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Empirical quantile, nearest rank",
+     "text": "Sort the $n$ observations: $x_{(1)} \\le x_{(2)} \\le \\dots \\le x_{(n)}$. The quantile of order $q$ is $x_{(\\lceil qn \\rceil)}$, where $\\lceil\\ \\rceil$ rounds up. Other definitions interpolate between two neighbours. They differ when $n$ is small, so name the one you use."
+    }
+   ],
+   "worked": {
+    "title": "Twenty waits, in milliseconds",
+    "status": "illustrative",
+    "steps": [
+     "Sorted: 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 6, 8, 30, 90.",
+     "Median: rank $\\lceil 0.5 \\times 20 \\rceil = 10$, so 3 ms.",
+     "p95: rank 19, so 30 ms. p99: rank $\\lceil 19.8 \\rceil = 20$, the maximum, 90 ms.",
+     "Mean: 173 / 20 = 8.65 ms. Eighteen people out of twenty waited less.",
+     "Under 100 observations, this p99 is always the maximum: it carries no more information than it."
+    ]
+   },
+   "code": {
+    "caption": "The definition, as the lab applies it",
+    "file": "library/research-methodology/files/lab/analyze.py",
+    "text": "s = sorted(xs)\nreturn s[max(0, math.ceil(q * len(s)) - 1)]"
+   },
+   "avoid": "Quantiles do not add up and cannot be averaged: the p99 of two steps in a row is not the sum of their p99s, and the mean of ten servers’ p99s is not the p99 of the whole. Keep the data, or histograms that can be merged.",
+   "myth": "“The p99 fell, so everybody gains.” The median may have risen. Show several quantiles, or the whole curve.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "In the twenty waits above, the 90 becomes 900. What happens to the mean, the median and the p95?",
+     "a": [
+      "Mean: (173 + 810) / 20 = 49.15 ms. The median stays at 3 and the p95 at 30. Neither the median nor the p95 reveals that someone waited for 0.9 s."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Server A: 1,000 requests, p99 = 10 ms. Server B: 9,000 requests, p99 = 100 ms. Can the p99 of the whole be 91 ms? Can it be 5 ms?",
+     "a": [
+      "It always lies between the smallest and the largest of the two, here between 10 and 100. So 91 is possible, depending on the data, and 5 is not. Reason: below 10 ms there are fewer than 99% of the requests of each server, hence of the whole."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    }
+   ]
+  },
+  {
+   "id": "raw-data-variability",
+   "family": "statistics",
+   "name": "Raw data and spread",
+   "line": "Seeing every run before summing them up, and knowing what a “run” is.",
+   "what": [
+    "“358 against 8 µs” is the summary of the lab, median of the runs against median of the runs. It hides that one run of the slow configuration did 7.5 µs, and one run of the fast one 887. Whoever sees only the two numbers believes in two solid blocks.",
+    "There are two spreads. **Within a run**, the wake-ups differ from each other. **Between runs**, the runs differ as wholes. The second one decides whether the result would come back tomorrow, and it does not shrink when a run gets longer.",
+    "The **unit of analysis** is what was drawn or configured separately: here the run, inside its round. Counting the wake-ups as so many independent experiments is called **pseudoreplication**. It usually makes the uncertainty look smaller than it is."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "effect-size-intervals",
+    "randomization-repetition",
+    "tail-uncertainty"
+   ],
+   "xref": [
+    "performance:heatmap"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "randomization-repetition",
+    "mathematics:random-variables"
+   ],
+   "figure": "runs",
+   "focus": "Keep every raw value: it costs a few hundred kilobytes, and tomorrow’s question cannot be answered from yesterday’s averages. The whole lab, 134,400 wake-ups, fits in 230 KB once compressed.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Independence",
+     "text": "Observations are independent when knowing some says nothing about the others. The usual formula for the uncertainty of a mean, $\\sigma/\\sqrt{n}$ (standard deviation over the square root of the count), needs it. Two wake-ups 2 ms apart meet the same traffic jam: they are not independent."
+    }
+   ],
+   "worked": {
+    "title": "The trap, on the discarded campaign of the lab",
+    "status": "run",
+    "steps": [
+     "Quantity: share of wake-ups more than 1 ms late, `nice 19` minus default, in percentage points.",
+     "Counting 33,600 wake-ups per side as independent: −0.59, interval [−0.71, −0.47].",
+     "Counting 14 rounds: −0.59, interval [−1.03, −0.32]. Three times wider.",
+     "On the second campaign, on a quiet machine, the two intervals nearly coincide: [−0.43, −0.23] and [−0.43, −0.21]. The trap closes when rounds differ from each other, and nothing warns you from the wake-ups alone."
+    ]
+   },
+   "avoid": "A plot of every point becomes unreadable beyond a few hundred. Use a cumulative curve or a histogram, still one per run. And an odd point is not an error: it is thrown away under a rule written beforehand, or kept.",
+   "myth": "“Mean ± standard deviation is enough.” For waits, which are often short and sometimes huge, that can give 8 ± 20 ms, a range with negative times in it.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "You time 5 launches of a program, 10,000 requests each. How many independent observations do you have to compare two versions?",
+     "a": [
+      "Five per version, for anything that is decided at launch: memory layout, core, state of the cache. The 50,000 requests describe each launch well, and no more."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Spread within a run: 10 ms. Between runs: 4 ms. You have time for 100 requests in total. Is it better to do 1 run of 100, or 10 runs of 10? Use: variance of the mean = B²/runs + W²/requests, with B between, W within.",
+     "a": [
+      "One run: 16/1 + 100/100 = 17, or 4.1 ms of standard error. Ten runs: 16/10 + 100/100 = 2.6, or 1.6 ms. Ten short runs win, and they also let you see B. The warm-up of each run sets the limit."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Kalibera, Jones, Rigorous Benchmarking in Reasonable Time, ISMM 2013",
+     "u": "https://doi.org/10.1145/2464157.2464160"
+    },
+    {
+     "t": "Georges, Buytaert, Eeckhout, Statistically Rigorous Java Performance Evaluation, OOPSLA 2007",
+     "u": "https://doi.org/10.1145/1297027.1297033"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    }
+   ]
+  },
+  {
+   "id": "effect-size-intervals",
+   "family": "statistics",
+   "name": "Effect size and interval",
+   "line": "By how much, and between which limits.",
+   "what": [
+    "“Significant, p = 0.03.” By how much? Enough to change a decision? The sentence does not say. With enough runs a gain of 0.1% becomes significant, and with too few a gain of 30% does not.",
+    "The **effect size** is the difference itself, in a unit that means something: milliseconds, or a ratio. The **confidence interval** goes with it and says which sizes remain compatible with the data. Read its two ends. If both lead to the same decision, the experiment is enough. If not, more runs are needed, or the question has to be left open.",
+    "The **bootstrap** builds this interval without assuming the shape of the data. Draw 14 rounds among the 14, with replacement, recompute the mean, repeat 10,000 times, and keep the middle 95%. It imitates the experiment being done again, with the sample standing in for the world."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "raw-data-variability",
+    "multiple-tests",
+    "negative-results"
+   ],
+   "xref": [
+    "mathematics:hypothesis-tests"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "raw-data-variability",
+    "mathematics:confidence-intervals",
+    "mathematics:bootstrap"
+   ],
+   "figure": "forest",
+   "focus": "A project can turn this into a rule: a change is accepted if the whole interval of its slowdown stays under 1%. With “no significant difference” as the rule, a test with three noisy runs would accept anything.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "95% confidence interval",
+     "text": "The result of a procedure which, over many repetitions of the experiment, contains the true value 95 times out of 100, if its assumptions hold. A given interval contains it or does not; the 95% describes the procedure."
+    },
+    {
+     "kind": "assumption",
+     "name": "Percentile bootstrap",
+     "text": "The units drawn must be independent, and the sample must look like what it represents. With 14 rounds, the interval tends to be a little too narrow. Drawing rounds, instead of wake-ups, respects the way the experiment was run."
+    }
+   ],
+   "worked": {
+    "title": "Three verdicts from the lab",
+    "status": "run",
+    "steps": [
+     "`nice 19`, p99: ratio 0.087, interval [0.037, 0.212]. Every value in it is a large gain: supported.",
+     "`SCHED_BATCH`, p99: 0.99, [0.36, 2.68]. It holds large gains and large losses: uncertain.",
+     "`SCHED_BATCH`, throughput: 1.004, [0.999, 1.010]. All of it lies between 0.98 and 1.02, the margin set in advance: no difference that matters. This time it is shown.",
+     "The ratio is averaged on a logarithmic scale, so that “twice as fast” and “twice as slow” cancel out."
+    ]
+   },
+   "code": {
+    "caption": "The bootstrap of the lab, in full",
+    "file": "library/research-methodology/files/lab/analyze.py",
+    "text": "def bootstrap(xs, draws=10_000, seed=1):\n    rng = random.Random(seed)\n    means = sorted(statistics.fmean(rng.choices(xs, k=len(xs))) for _ in range(draws))\n    return means[int(.025 * draws)], means[int(.975 * draws)]"
+   },
+   "avoid": "The interval only covers chance. A confounding factor, a badly placed probe or a biased sample are not in it: `batch-half` has a fine narrow interval, around a number that means nothing.",
+   "myth": "“The two intervals overlap, so there is no difference.” Two groups can overlap and still differ. Compute the interval of the difference itself.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A change gives −3% of latency, interval [−7%, +1%]. You need at least 2% of gain for it to be worth its complexity. What do you write?",
+     "a": [
+      "“Uncertain: compatible with a gain of 7% as well as with a loss of 1%.” The data do not decide between keeping it and dropping it. The interval is 8 points wide. To bring it down to 4, count four times as many runs."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "In two rounds the ratio candidate / baseline is worth 0.5 then 2. Give the arithmetic mean and the geometric mean. Which one describes the result?",
+     "a": [
+      "Arithmetic: 1.25, “25% slower”. Swap the two roles and it still says 1.25, slower the other way round: absurd. Geometric: $\\sqrt{0.5 \\times 2} = 1$, no difference, whichever way it is read."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    },
+    {
+     "t": "NIST/SEMATECH Handbook, Bootstrap Plot",
+     "u": "https://www.itl.nist.gov/div898/handbook/eda/section3/bootplot.htm"
+    },
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    }
+   ]
+  },
+  {
+   "id": "multiple-tests",
+   "family": "statistics",
+   "name": "Many tests at once",
+   "line": "Look at twenty things, and one of them will shine by chance.",
+   "what": [
+    "A new allocator is tried on twenty programs. On one, it wins with p < 0.05. Good news for that program? With twenty tests and no real effect anywhere, there is a 64% chance of seeing at least one such win.",
+    "A test at the 5% level accepts one false alarm in twenty. The risk adds up with each metric, each load, each threshold looked at, including those looked at and then left out. Two families of corrections exist. **Bonferroni** divides the threshold by the number of tests and guards against a single false alarm. **Benjamini–Hochberg** tolerates a set share of false alarms among what is announced, which suits long lists.",
+    "The best protection costs nothing: name one primary metric before starting. The others describe."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "5 tests at 5%",
+     "v": "23% chance of a false alarm"
+    },
+    {
+     "k": "20 tests at 5%",
+     "v": "64%"
+    },
+    {
+     "k": "Bonferroni for 20",
+     "v": "threshold 0.0025"
+    }
+   ],
+   "links": [
+    "effect-size-intervals",
+    "exploratory-confirmatory",
+    "integrity"
+   ],
+   "xref": [
+    "performance:regression",
+    "testing:flaky-tests"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "effect-size-intervals",
+    "mathematics:hypothesis-tests"
+   ],
+   "figure": "alarms",
+   "focus": "A CI that compares 200 benchmarks on every commit at the 5% level rings ten times a day with nothing wrong. Require a larger effect, a second run of what rang, or a correction.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "At least one false alarm",
+     "text": "For $m$ independent tests at level $\\alpha$ with no real effect, the probability of at least one false alarm is $1 - (1-\\alpha)^m$. Whether they are independent or not, it never exceeds $m\\alpha$."
+    }
+   ],
+   "proof": {
+    "title": "Why Bonferroni works",
+    "steps": [
+     "Let $A_i$ be the event “test $i$ gives a false alarm”. Each has probability at most $\\alpha/m$, since that is the threshold used.",
+     "The probability that at least one occurs is at most the sum of the probabilities: overlaps are counted several times, which can only increase the sum.",
+     "That sum is at most $m \\times \\alpha/m = \\alpha$. Independence was never used."
+    ]
+   },
+   "worked": {
+    "title": "Choosing the metric afterwards",
+    "status": "simulated",
+    "steps": [
+     "4,000 studies with no effect at all, 14 rounds each, tested at 5%.",
+     "One metric set in advance: 4.9% of the studies “find” something.",
+     "The best of 5 metrics: 23.0%. The best of 10: 40.2%.",
+     "The formula gives $1 - 0.95^{10} = 0.401$ for ten."
+    ]
+   },
+   "avoid": "Correcting has a price: real effects are missed more often. With two hypotheses named in advance, as in the lab, many authors do not correct and say so. The lab does say so in its protocol.",
+   "myth": "“p < 0.05 means a 95% chance that the effect is real.” The p-value is computed by assuming that there is no effect. It is the chance of data at least this extreme in that case, and says nothing direct about the chance of the effect.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "12 loads are tested at 5%, with no real effect. Average number of false alarms? Probability of at least one, if they are independent?",
+     "a": [
+      "Average: $12 \\times 0.05 = 0.6$. At least one: $1 - 0.95^{12} = 0.46$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Five p-values: 0.001, 0.012, 0.020, 0.041, 0.30. What do Bonferroni at 5% and Benjamini–Hochberg at 5% keep? (B–H: sort them; find the largest rank k with p ≤ k × 0.05 / 5; keep the first k.)",
+     "a": [
+      "Bonferroni: threshold 0.01, so the first only. B–H: thresholds 0.01, 0.02, 0.03, 0.04, 0.05. 0.041 exceeds 0.04 and 0.30 exceeds 0.05; 0.020 is under 0.03. So k = 3: the first three are kept."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Benjamini, Hochberg, Controlling the False Discovery Rate, 1995",
+     "u": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"
+    },
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    },
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    }
+   ]
+  },
+  {
+   "id": "tail-uncertainty",
+   "family": "statistics",
+   "name": "Uncertainty of the tail",
+   "line": "A p99.9 on a thousand samples rests on one of them.",
+   "what": [
+    "A report says “p99.9 = 14 ms” after 1,000 requests. One request in a thousand is above the p99.9: the whole number hangs on a single observation. Do it again and you may read 6, or 40.",
+    "What counts is how many observations lie **beyond** the quantile: about n × (1 − q). With 2,400 wake-ups, a p99 has 24 above it, and a p99.9 has two or three. Rare events are the subject and are, by definition, few.",
+    "For independent samples, an interval can be built from ranks alone, whatever the shape of the distribution. For a p99 on 2,400 values, the true quantile lies between the 35th and the 15th largest, at 95%. In the tail, neighbours in rank can be very far apart in value."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-quantiles",
+    "raw-data-variability",
+    "effect-size-intervals"
+   ],
+   "xref": [
+    "performance:tail-at-scale",
+    "mathematics:quantiles-tails"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-quantiles",
+    "effect-size-intervals"
+   ],
+   "focus": "That is why the lab announces a p99 and no p99.9. The AEGIS paper lists the same limit among its own: its p99.9 rests on about ten samples per second of probe.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Seeing the tail at all",
+     "text": "For $n$ independent observations of a continuous quantity, the probability that at least one exceeds the quantile of order $q$ is $1 - q^n$. To reach 95%, it takes $n \\ge \\ln 0.05 / \\ln q \\approx 3/(1-q)$."
+    }
+   ],
+   "proof": {
+    "title": "Where 3/(1 − q) comes from",
+    "steps": [
+     "One observation stays at or below the quantile with probability $q$.",
+     "All $n$ do so with probability $q^n$, since they are independent. At least one exceeds it with probability $1 - q^n$.",
+     "$1 - q^n \\ge 0.95$ means $q^n \\le 0.05$, so $n \\ge \\ln 0.05 / \\ln q$ (dividing by $\\ln q$, which is negative, reverses the sign).",
+     "For $q$ close to 1, $\\ln q \\approx -(1-q)$, and $\\ln 0.05 \\approx -3.0$."
+    ]
+   },
+   "worked": {
+    "title": "What each quantile requires",
+    "status": "computed",
+    "steps": [
+     "p99: 299 samples to have a 95% chance of one value above it. p99.9: 2,995. p99.99: 29,956.",
+     "That is only seeing it once. To estimate it, aim for a hundred values beyond: 100,000 samples for a p99.9.",
+     "Even then, the 95% interval goes from the 121st to the 81st largest value.",
+     "At 500 wake-ups per second and per thread, with 4 threads, 100,000 samples take 50 s. For one run."
+    ]
+   },
+   "avoid": "These counts assume independence. Slow requests come in bursts: 24 values above the p99 may come from two incidents, and the real uncertainty is far larger. Repeating whole runs shows it, a longer run does not always.",
+   "myth": "“The maximum tells me the worst case.” It tells the worst seen so far. It goes on growing as long as you go on measuring.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A test lasts 30 s at 200 requests per second. How many observations are beyond the p99? the p99.9? Which one do you publish?",
+     "a": [
+      "6,000 requests: 60 above the p99, 6 above the p99.9. The p99, with its interval over several tests. The p99.9 would rest on six requests, perhaps from the same incident."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Over 5,000 independent requests, none exceeded 100 ms. What can be said of the proportion that exceed it, at 95%?",
+     "a": [
+      "If the proportion is $p$, seeing none has probability $(1-p)^{5000}$. It falls below 5% as soon as $p > 3/5000 = 0.06\\%$. So: at most about 6 in 10,000. This is the “rule of three”. “Never” is not among the conclusions."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "fair-comparison",
+   "family": "fairness",
+   "name": "A fair comparison",
+   "line": "Give the opponent the care you gave your own system.",
+   "what": [
+    "You spent three months tuning your database engine. The competitor was installed in ten minutes, with its default settings, which are meant for a machine with 1 GB of memory. Your graph is impressive, and measures three months against ten minutes.",
+    "Fairness is checked on four points. **The same work**: the same guarantees, for example data really written to disk. **The same care**: tuned settings on both sides, or defaults on both sides, and written down. **The same means**: memory, cores, energy. **Versions of the same period**.",
+    "Then show the price. A gain is nearly always bought: memory, throughput, energy, start-up time. A table with one column where you win and none where you lose is incomplete."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "variables-baseline",
+    "sweep-ablation",
+    "micro-macro",
+    "negative-results"
+   ],
+   "xref": [
+    "performance:benchmark-checklist"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "table": {
+    "caption": "Questions to ask of a comparison, your own first",
+    "head": [
+     "Question",
+     "Typical trap"
+    ],
+    "rows": [
+     [
+      "Does it do the same job?",
+      "one syncs to disk, the other does not"
+     ],
+     [
+      "Is the baseline the best known one?",
+      "compared with a version five years old"
+     ],
+     [
+      "Who tuned what, on which loads?",
+      "tuned on the loads used to judge"
+     ],
+     [
+      "Which loads are missing?",
+      "those where it loses"
+     ],
+     [
+      "What does it cost?",
+      "twice the memory, in a footnote"
+     ]
+    ]
+   },
+   "focus": "SPEC publishes rules for this: settings must be disclosed in full, and “base” results, with the same options for all programs, are told apart from “peak” ones, tuned program by program.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Two criteria",
+     "text": "After Gernot Heiser: an evaluation has to show that performance improves significantly where it was meant to (progressive criterion), **and** that it does not degrade significantly elsewhere (conservative criterion). One without the other proves little."
+    }
+   ],
+   "worked": {
+    "title": "A mean that picks its winner",
+    "status": "illustrative",
+    "steps": [
+     "Two programs. System A: 2 s and 50 s. System B: 10 s and 10 s.",
+     "Ratios A/B: 0.2 and 5. Mean 2.6: “A is 2.6 times slower”.",
+     "Ratios B/A: 5 and 0.2. Mean 2.6: “B is 2.6 times slower”. Same data.",
+     "Geometric mean: 1 both ways. And if the user runs both programs one after the other, only the total counts: 52 s against 20."
+    ]
+   },
+   "avoid": "Perfect fairness does not exist: systems have different aims. When the work is not the same, say so in the sentence that gives the number, not three pages further on.",
+   "myth": "“I used default settings on both sides, so it is fair.” Defaults suit a small machine or a cautious user. They are fair only if the question is about defaults.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A key-value store announces ten times the writes per second of another one. Which question comes first?",
+     "a": [
+      "What happens if the power is cut just after “written”? If one waits for the disk (`fsync`) and the other answers from memory, they are not doing the same work. Compare with the same guarantee, both with or both without."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Your scheduler has six parameters, tuned on eight benchmarks, and you want to announce its performance on those eight. What is wrong, and how do you repair it?",
+     "a": [
+      "The parameters have learnt these benchmarks: the result is optimistic. Keep some loads aside, never looked at while tuning, and announce those. Failing that, tune on seven and judge on the eighth, eight times over. And give the baseline the same tuning budget."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "sweep-ablation",
+   "family": "fairness",
+   "name": "Sweep and ablation",
+   "line": "Vary the load to find where it holds, remove a part to find what does the work.",
+   "what": [
+    "“Ten times better” at one load. And at half of it? At twice? One point does not draw a curve, and authors tend to show the point where the gap is widest.",
+    "A **sweep** repeats the comparison along one axis: load, size, number of cores. It shows where the effect begins, where it stops, and sometimes where the order reverses. Sweep past the point where the system breaks: this is where designs differ.",
+    "An **ablation** takes a system with several ideas and removes them one at a time. If nothing changes without idea number 3, it was decoration, or another idea makes up for it. A **sensitivity analysis** does the same with the constants: if the result holds only for a threshold of exactly 150 ms, that is worth knowing."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fair-comparison",
+    "variables-baseline",
+    "micro-macro"
+   ],
+   "xref": [
+    "performance:capacity",
+    "algorithms:basic-policies"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline",
+    "effect-size-intervals"
+   ],
+   "figure": "sweep",
+   "focus": "The AEGIS paper reports both. With one rule switched off, the p99 of a mixed load goes from 141 to 427 µs (virtual machine, version built into the kernel). With seven thresholds moved by ±50%, three rounds each, throughput stays within 2%, but the probe’s p99.9 worsens by 83% when the classification window is lengthened.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Contribution of a part",
+     "text": "For a system $S$ and a part $c$, the ablation measures $m(S) - m(S \\setminus c)$: the metric with everything, minus the metric without $c$. These differences do not add up to the total gain in general, because parts interact."
+    }
+   ],
+   "worked": {
+    "title": "The sweep of the lab",
+    "status": "run",
+    "steps": [
+     "Median p99 of 6 rounds, default policy, for 0, 12, 24, 48 and 96 computing threads: 9, 10, 8, 945 and 2,758 µs.",
+     "With `nice 19`: 9, 9, 7, 9 and 2,143 µs.",
+     "Up to 24 threads on 24 CPUs, there is a CPU for each: priority has nobody to choose between.",
+     "At 48 the gap is a factor of 100. At 96 it is a factor of 1.3. The article’s single point, 48, was the most flattering of the five.",
+     "Exploratory series: 6 rounds of 0.7 s, no interval computed. It shows where to look."
+    ]
+   },
+   "avoid": "The number of configurations explodes: 5 loads, 4 versions and 10 repetitions already make 200 runs. Choose the axes the hypothesis talks about, and space the points out (1, 2, 4, 8…) before refining around a bend.",
+   "myth": "“Removing A costs 10%, removing B costs 10%, so together they bring 20%.” They may do the same job twice, or be useful only together.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A cache is measured at 1,000 entries only. Which axis do you sweep, and where do you expect a change?",
+     "a": [
+      "The number of entries, by powers of two, until it exceeds the L1, L2 and L3 caches of the processor and then the memory allotted. A bend is expected at each of these limits. The hit rate deserves a sweep too."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Full system: 100 ms. Without A: 110. Without B: 110. Without both: 150. The baseline, without anything: 150. What does each part bring?",
+     "a": [
+      "Alone, B brings 40 ms (150 → 110), and so does A. The second to arrive brings only 10. They largely overlap. The ablation alone (10 and 10) would have suggested that each is minor. Give the four numbers."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "micro-macro",
+   "family": "fairness",
+   "name": "Micro and macrobenchmarks",
+   "line": "One explains, the other convinces. Both are needed.",
+   "what": [
+    "A lock becomes three times faster. The application gains 0.4%. Neither number is wrong: the application spent 0.6% of its time in that lock.",
+    "A **microbenchmark** isolates one operation. It shows a mechanism precisely and says nothing about its weight. A **macrobenchmark** runs a whole application on a realistic load. It tells what the user gains, and often not why. A **stress test** pushes until something breaks, to know where and how.",
+    "The chain to build goes through both: the small test predicts a gain, the share of time measured in the application says how much should come out, and the large test verifies. When the prediction and the measurement disagree, there is something to learn."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fair-comparison",
+    "validity-bias",
+    "sweep-ablation"
+   ],
+   "xref": [
+    "performance:amdahl",
+    "performance:microbenchmarks",
+    "testing:load-testing"
+   ],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "validity-bias",
+    "clocks-overhead"
+   ],
+   "focus": "A representative load is described by what it does: sizes, mix of reads and writes, arrivals, share of common keys. Replaying a recorded trace is close to reality, for the day on which it was recorded.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Amdahl’s law",
+     "text": "If an operation takes a share $p$ of the time and becomes $s$ times faster, with nothing else changing, the whole becomes $$\\frac{1}{(1-p) + p/s}$$ times faster. Even with $s$ infinite, the gain is capped at $1/(1-p)$."
+    }
+   ],
+   "worked": {
+    "title": "From the lock to the application",
+    "status": "computed",
+    "steps": [
+     "Measured in the application: $p = 0.006$. In the microbenchmark: $s = 3$.",
+     "Predicted gain: $1 / (0.994 + 0.002) = 1.004$, or 0.4%.",
+     "Ceiling, with a free lock: $1/0.994 = 1.006$.",
+     "If the application gains 15%, the lock’s own cost does not explain it. Perhaps threads were waiting for one another, a time that p did not count."
+    ]
+   },
+   "avoid": "A microbenchmark runs with warm caches and a branch predictor trained on a single case: often more favourable than real life. A macrobenchmark can drown a real gain in noise. State which of the two supports each sentence.",
+   "myth": "“It is a standard benchmark, so it is representative.” Standard means comparable. It represents the uses of those who built it, sometimes long ago.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "JSON parsing takes 30% of a request. A library makes it 5 times faster. What gain do you predict for the request?",
+     "a": [
+      "$1/(0.7 + 0.06) = 1.32$: the request lasts 24% less. At best, 30% less."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Is the lab of this page a micro or a macrobenchmark? Suggest the missing half.",
+     "a": [
+      "A microbenchmark: a synthetic task, a synthetic load, one mechanism. The missing half: a real compilation at nice 19 in the background, and the frame times of a real application, or the time between a key press and its display. The prediction: rare long frames disappear, the median does not move."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "negative-results",
+   "family": "fairness",
+   "name": "Negative results",
+   "line": "“It does not work” is knowledge, once it has been shown.",
+   "what": [
+    "A team spends two months on an idea, sees no gain, and moves on without a word. The next team has the same idea. If only successes are published, readers also come to believe that the idea works, from the one lucky try that got through.",
+    "Two situations look alike and must not be mixed up. **“We saw no effect”**: the interval is wide and allows nearly everything. **“There is no effect that matters”**: the interval is narrow and lies entirely within a margin set in advance. The second is a negative result. The first is an experiment that was too weak.",
+    "A useful negative result also says why the idea was reasonable, how it was tried, and under which conditions it failed. Someone can then see whether their own case differs."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "effect-size-intervals",
+    "integrity",
+    "fair-comparison"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "effect-size-intervals"
+   ],
+   "focus": "The AEGIS paper has a section for them: burst prediction, a learned decision tree, automatic tuning and others, measured then dropped. It also reports a whole scenario, game and streaming on one machine, where no scheduler had anything to repair.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Equivalence within a margin",
+     "text": "Set a margin $\\Delta$ in advance, the largest difference with no practical importance. The two configurations are declared equivalent if the whole confidence interval of the difference lies between $-\\Delta$ and $+\\Delta$. An interval that merely contains 0 does not establish it."
+    }
+   ],
+   "worked": {
+    "title": "SCHED_BATCH in the lab: three metrics, three readings",
+    "status": "run",
+    "steps": [
+     "Throughput: [0.999, 1.010], inside the margin of ±2% set in the protocol. Equivalent.",
+     "p99: [0.36, 2.68]. Neither gain, nor loss, nor equivalence is shown. Uncertain.",
+     "Share of wake-ups over 1 ms: −0.003 points, [−0.063, +0.057], for 0.62% in the baseline. A change greater than about a tenth of it is unlikely.",
+     "No margin had been set for that last metric. It is therefore a negative result to be confirmed by another campaign, with the margin written first."
+    ]
+   },
+   "avoid": "A failure can come from the implementation: a badly written version of a good idea proves nothing against the idea. Show that the code does what it was meant to, for instance with a case built for it to win.",
+   "myth": "“p > 0.05, so the two are the same.” Absence of proof. Three noisy runs would give p > 0.05 for almost anything.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Margin set in advance: ±1%. Sort these intervals of the difference: [−0.4%, +0.6%], [−3%, +2%], [+0.2%, +0.8%], [+2%, +5%].",
+     "a": [
+      "First: equivalent. Second: uncertain. Third: equivalent as well, although different from zero: a real difference, too small to matter. Fourth: a real difference that matters."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write in four sentences the negative result of an idea you dropped.",
+     "a": [
+      "A possible frame: “We expected X, because Y. We tried it by doing Z, on such a load, with n runs. The difference was D, interval [a, b], within the margin of m. It could still help if [the condition that was missing].” If you cannot fill in the interval, you have an abandoned attempt and not yet a result."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "provenance",
+   "family": "reproducibility",
+   "name": "Provenance",
+   "line": "For each number, what produced it.",
+   "what": [
+    "Six months later, a reviewer asks where the 41.6 in table 3 comes from. The folder holds `results.csv`, `results_final.csv` and `results_final2.csv`. Nobody remembers which kernel was running.",
+    "**Provenance** is the chain that links a number to its origin: figure ← table ← analysis script ← raw data ← run ← program, configuration, machine. Each link is recorded by the program that runs, at the time it runs. Memory and hand-copied notes break the chain.",
+    "What to record: the commit, and whether files were modified since; the versions of the kernel, the compiler and the libraries; the compilation options; the processor and its frequency policy; the load; the date; the exact command; the seed of the random draws. The raw data are never edited: a correction is a script that reads them and writes elsewhere."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "repeat-reproduce-replicate",
+    "lab-notebook",
+    "artifacts"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "machine-noise"
+   ],
+   "figure": "chain",
+   "focus": "A container or a Nix file fixes the libraries, and leaves out the kernel, the firmware and the processor, which are those of the host. For a measurement of performance, they have to be written down as well.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "The test of the chain",
+     "text": "Pick a number of the report at random. If one command, given with the report, brings it back from the raw data, the chain holds. If it takes a question to a colleague, a link is missing."
+    }
+   ],
+   "code": {
+    "caption": "The lab writes its provenance before the first run",
+    "file": "library/research-methodology/files/lab/run.py",
+    "text": "\"compiler\": sh(\"cc\", \"--version\").splitlines()[0], \"flags\": \"-O2 -pthread\", \"python\": platform.python_version(),\n\"probe_sha256\": sh(\"sha256sum\", os.path.join(HERE, \"probe.c\")).split()[0],\n\"seed\": SEED, \"rounds\": rounds, \"seconds_per_run\": SECONDS, \"configs\": CONFIGS, \"load_before\": os.getloadavg(),"
+   },
+   "worked": {
+    "title": "What the lab recorded",
+    "status": "run",
+    "steps": [
+     "Ryzen 9 3900X, 24 CPUs, kernel 7.3.7-arch1-1, `sched_ext` disabled, frequency driver `amd-pstate-epp` in powersave.",
+     "GCC 16.2.1 with `-O2 -pthread`, Python 3.14.10, seed 20261226, fingerprint (SHA-256) of the program.",
+     "Load before: 2.49. This single line was enough to rule out the first campaign, which began at 7.8.",
+     "Missing: the version of the firmware and the temperature. They should be added next time."
+    ]
+   },
+   "avoid": "Recording everything produces files nobody reads, and may publish a machine name, a path with a person’s name or a key left in an environment variable. Choose the fields, and reread the file before release.",
+   "myth": "“The code is on Git, so it is reproducible.” Git keeps the code. The result also depends on the data, the compiler, the machine and the command.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Your figure is made by hand in a spreadsheet from a CSV file. Which links are missing, and how do you repair it?",
+     "a": [
+      "The steps in the spreadsheet: sorting, deleted lines, formulas. Replace them with a script that reads the CSV and writes the figure, keep the CSV untouched, and note which run wrote it."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two compilations of the same commit give files that differ by a few bytes. Why does it matter, and what is the usual cause?",
+     "a": [
+      "Nobody can then check that a published binary comes from the published code. Usual causes: the date, the path of the folder, or the order of files written into the binary. The Reproducible Builds project defined `SOURCE_DATE_EPOCH`, a variable that tools read in place of the current date."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Reproducible Builds, SOURCE_DATE_EPOCH",
+     "u": "https://reproducible-builds.org/docs/source-date-epoch/"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "repeat-reproduce-replicate",
+   "family": "reproducibility",
+   "name": "Repeat, reproduce, replicate",
+   "line": "Three ways of doing it again, which do not check the same thing.",
+   "what": [
+    "“We could not reproduce your result.” Did they rerun your script on your data, or build the experiment again on their machine? The first failure points to a mistake or a missing file. The second may simply reveal a limit of the result.",
+    "**Repeat**: the same team, the same setup, again. That measures the noise. **Reproduce**: other people take your data and your code and find your numbers. That checks the analysis. **Replicate**: other people collect new data to answer the same question. That checks the claim itself.",
+    "In performance work, exact numbers do not come back on another machine, and nobody expects them to. What should come back is the direction of the effect, its order of magnitude, and the conditions under which it appears. State in advance what would count as a success."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "provenance",
+    "artifacts",
+    "validity-bias"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "provenance"
+   ],
+   "table": {
+    "caption": "Three words, with the definitions of the National Academies (2019) for the last two",
+    "head": [
+     "",
+     "Data",
+     "Who",
+     "What a failure suggests"
+    ],
+    "rows": [
+     [
+      "Repeat",
+      "new",
+      "same team, same setup",
+      "noise larger than thought"
+     ],
+     [
+      "Reproduce",
+      "the same",
+      "anyone",
+      "mistake, missing file or version"
+     ],
+     [
+      "Replicate",
+      "new",
+      "another study, same question",
+      "chance, hidden condition, or false claim"
+     ]
+    ]
+   },
+   "focus": "Collberg and Proebsting examined 601 papers from computer systems venues, and tried to obtain the code and build it when the results rested on it. For many of them they did not succeed. Before any question of science, the first obstacle is a build that fails.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Two terms that swap",
+     "text": "Reproducibility: consistent results with the same data, code and conditions of analysis. Replicability: consistent results across studies that answer the same question, each with its own data. These are the definitions of the National Academies. Other communities have used the two words the other way round: say which definition you follow."
+    }
+   ],
+   "worked": {
+    "title": "The three, with the lab",
+    "status": "run",
+    "steps": [
+     "Repeat: `run.py` a second time on the same machine. The p99 ratio of `nice 19` goes from 0.073 (loaded start) to 0.087 (quiet start). `SCHED_BATCH` goes from 0.385 to 0.988.",
+     "Reproduce: `python3 analyze.py` on the published data gives back `results.txt`, character for character. It was checked before publishing. The seed of the bootstrap is fixed for that.",
+     "Replicate: another person, another machine, `run.py` with their data. This has not been done. The result of the lab has been obtained on one computer."
+    ]
+   },
+   "avoid": "A successful reproduction confirms the calculation, including its mistakes: a biased experiment is perfectly reproducible. And one failed replication does not close the debate, since it has its own noise.",
+   "myth": "“They got ×8 and we announced ×11, so the replication failed.” Compare intervals. Ours went from 4.7 to 27.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Name each case. (a) You run your benchmark again after lunch. (b) A reviewer runs your notebook on your CSV files. (c) A student writes the algorithm again from your paper and measures it on an ARM machine.",
+     "a": [
+      "(a) repeat; (b) reproduce; (c) replicate, with new code and new hardware, the most demanding check of the three."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Download the lab, run it on your machine, and compare. Which criterion do you fix before looking?",
+     "a": [
+      "For instance: “the replication agrees if the 95% interval of the `nice 19` p99 ratio lies entirely below 0.5”. Set the number of computing threads to twice your CPUs, in `run.py`. If the interval straddles 1, first look at the baseline: a machine whose default p99 is already low leaves nothing to gain."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    }
+   ]
+  },
+  {
+   "id": "lab-notebook",
+   "family": "reproducibility",
+   "name": "The lab notebook",
+   "line": "Written the same day, never rewritten.",
+   "what": [
+    "In December you see that run 7 is missing from the data. A crash? A power cut? Or did you throw it away because it spoiled the average? If nobody wrote it down, all three answers are available, and the most comfortable one will win.",
+    "The notebook is a dated file, where each entry says what was expected, what was done (command, commit), what was seen, and what was decided. An entry is not corrected: a later one says “this was wrong, because”. A Git repository with a text file is enough, and its history proves the dates.",
+    "Writing the expectation **before** the result is what makes it useful. Afterwards, everything looks as if it had been foreseen."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "provenance",
+    "integrity",
+    "exploratory-confirmatory"
+   ],
+   "xref": [
+    "performance:problem-statement"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "provenance"
+   ],
+   "focus": "An incident log or an architecture decision record is a close relative: date, context, decision, reasons. A good commit message as well.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "A useful entry",
+     "text": "Someone else, or you in a year, can run the experiment again from the entry alone, and knows why it was run. If one of the two is missing, the entry is a souvenir."
+    }
+   ],
+   "worked": {
+    "title": "Three entries from the lab of this page",
+    "status": "run",
+    "steps": [
+     "Pilot. Expected: a few microseconds without load. Seen: median between 55 and 68 µs, for every policy. Suspected: a timer setting. With a slack of 1 ns: 5 to 18 µs. Decision: slack fixed at 1 ns in the protocol, pilot data kept.",
+     "21:02. First campaign. Load before: 7.8, the protocol said below 3. The result for `SCHED_BATCH` is flattering. Decision: set aside because of the load, the reason written with the result known, which is stated.",
+     "21:06. `run.py` now refuses to start above 3. Second campaign, load 2.49. This is the one that counts, whatever it says."
+    ]
+   },
+   "avoid": "A notebook kept for appearances, filled in on Fridays from memory, is worse than none: it looks like evidence. Personal data and secrets do not belong in it either, since it is meant to be shared.",
+   "myth": "“A Jupyter notebook is a lab notebook.” It keeps the last state of the calculation. Cells run out of order, and what was tried before is gone.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Rewrite this entry: “Tried the new allocator, much better, keeping it.”",
+     "a": [
+      "For instance: “14 March, 15:20, commit 3fa9c1. Expected: fewer page faults, build −3%. Command: `./bench.sh alloc 10`. Seen: build 41.2 s → 39.8 s, 10 runs per side, interval of the ratio [0.95, 0.98]; memory +12%. Decision: kept for the build only, because of the memory. To do: measure with 4 cores.”"
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A run gives a value ten times higher than the others. What do you write, and may you remove it?",
+     "a": [
+      "Write the value, the time, and what the system log says for that moment. It may be removed if a rule written beforehand covers the case (“a run during which an update starts is redone”), and the report says so. With no such rule, it stays, and the report shows the result with and without it."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    },
+    {
+     "t": "Nosek et al., The Preregistration Revolution, 2018",
+     "u": "https://doi.org/10.1073/pnas.1708274114"
+    }
+   ]
+  },
+  {
+   "id": "writing-paper",
+   "family": "publishing",
+   "name": "Writing the paper",
+   "line": "One contribution, its evidence, its limits.",
+   "what": [
+    "The first draft tells the story of the project in the order it happened: first we tried this, then that. The reader wants something else: what do I learn, and why should I believe it?",
+    "Start with the contribution, in one sentence. Then list the claims, and in front of each the figure or the proof that supports it. A claim without evidence goes, or becomes a limit. A figure that supports no claim goes too. This two-column table is the plan of the paper.",
+    "The usual sections answer questions in turn: why (introduction), what others did (related work), how it works (design), how it was tested (method), what came out (results), what it means and where it stops (discussion, limits). The abstract is written last: problem, idea, main result with its conditions."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "preprint-review",
+    "systems-claims",
+    "checking-claims",
+    "artifacts"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "science-engineering"
+   ],
+   "focus": "The same plan suits an internal report. A manager reads the first paragraph and the main figure; an engineer goes to the method. Both must find what they came for.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "A figure that stands alone",
+     "text": "Axes named with their units, the number of runs, what the bars mean (interval, minimum and maximum, standard deviation), a vertical axis that starts at zero for bars, and a caption that says what to see. A reader who opens the paper on that page must understand it."
+    }
+   ],
+   "worked": {
+    "title": "The claims table of the lab",
+    "status": "run",
+    "steps": [
+     "“nice 19 on the background threads lowers the p99 lateness.” Evidence: ratio 0.087 [0.037, 0.212], 14 rounds. Kept.",
+     "“SCHED_BATCH changes nothing.” Evidence: none for the p99, whose interval is wide. Rewritten: “we could not tell whether SCHED_BATCH changes the p99; the throughput stayed within 2%”.",
+     "“The effect appears once the CPUs are saturated.” Evidence: an exploratory sweep, five loads. Kept, with the word “exploratory”.",
+     "“This makes the desktop smoother.” Evidence: none. Moved to the perspectives."
+    ]
+   },
+   "avoid": "A well-made plan does not replace a result. If the claims column has nothing new in it, the paper is not ready, and rewriting the introduction will not change that.",
+   "myth": "“Admitting limits gives reviewers a weapon.” They see them anyway. The limits section shows that you had seen them too, and how far the result goes.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Correct this sentence: “Our approach dramatically outperforms the state of the art in all scenarios.”",
+     "a": [
+      "For instance: “On the six loads tested, the approach lowers p99 latency by 12 to 40% compared with X 3.2, except on the read-only load, where it raises it by 3%.” “Dramatically” has become a range, “the state of the art” a named version, and “all” a list with its exception."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Build the claims table of a report you have already written. How many claims have no evidence?",
+     "a": [
+      "Look first at the abstract and the conclusion, where they tend to gather. Words that give them away: “significantly”, “scalable”, “robust”, “real-time”, “negligible overhead”. For each, write the figure, or change the sentence."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Levin, Redell, How (and How Not) to Write a Good Systems Paper",
+     "u": "https://www.usenix.org/conferences/author-resources/how-and-how-not-write-good-systems-paper"
+    },
+    {
+     "t": "S. Keshav, How to Read a Paper, 2007",
+     "u": "https://web.stanford.edu/class/cs114/reading-keshav.pdf"
+    },
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    }
+   ]
+  },
+  {
+   "id": "preprint-review",
+   "family": "publishing",
+   "name": "Preprint, review, archive",
+   "line": "Being online, being citable and having been reviewed are three different things.",
+   "what": [
+    "“Published on Zenodo, with a DOI.” It sounds like a verdict. Yet anybody can put a file there and receive a number within minutes. The number says where the file is, and says nothing of its value.",
+    "A **DOI** is a permanent identifier. An **archive** (Zenodo, or HAL in France) keeps a file and gives it such an identifier. A **preprint** is a paper made public before its evaluation, often on arXiv, which checks that the submission belongs there without reviewing it. In **peer review**, researchers of the field read the paper, ask questions, and recommend accepting it, revising it or rejecting it.",
+    "In computer systems, the main results come out in conferences with peer review. The reviewers judge the text, with a few hours each. They rarely run the code. An accepted paper has passed a serious filter, and can still be wrong."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "writing-paper",
+    "artifacts",
+    "where-to-read"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "writing-paper"
+   ],
+   "figure": "paths",
+   "focus": "The AEGIS paper is an example of the first stage: preprint and code archived with a DOI, and no peer review announced by its README. It should be cited as such, “preprint”, and read with the checks of this page.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "What the archives say of themselves",
+     "text": "arXiv writes that its moderation is not a peer-review process. Zenodo provides its content “as-is”, and accepts work at any stage of the research lifecycle."
+    }
+   ],
+   "worked": {
+    "title": "Four references, four statuses",
+    "status": "illustrative",
+    "steps": [
+     "“arXiv:1801.02381, 2018”: preprint. Look for a later published version, which may differ.",
+     "“EuroSys 2016, doi:10.1145/2901318.2901326”: conference with peer review. The DOI serves to find it.",
+     "“doi:10.5281/zenodo.…”: archive. May hold data, code, a paper or a poster, reviewed or not: open the page.",
+     "“Project blog, 2024”: neither reviewed nor permanent. May be right. Note the date you read it."
+    ]
+   },
+   "avoid": "Peer review filters imperfectly: good work gets rejected, and errors get through. It improves the odds and replaces neither reading nor replication.",
+   "myth": "“It has a DOI, so it is validated.” A DOI is an address. A film or a photo can have one.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A colleague cites “a study published on arXiv shows that…”. How do you rewrite it?",
+     "a": [
+      "“A preprint (authors, year, not peer reviewed as far as I could find) reports that…, measured on…”. First check whether a reviewed version exists, and cite that one."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "You want to publish the lab of this page. What do you deposit, where, and in which order?",
+     "a": [
+      "First the code and the raw data, under a licence, in an archive that gives a DOI to a fixed version. Then the text, which cites this DOI, as a preprint if you want comments. Then a workshop or a conference, after reading its rules on preprints and on anonymity: some ask that nothing reveal the authors during the review."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "arXiv, Content Moderation",
+     "u": "https://info.arxiv.org/help/moderation/index.html"
+    },
+    {
+     "t": "Zenodo, General Policies",
+     "u": "https://about.zenodo.org/policies/"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "artifacts",
+   "family": "publishing",
+   "name": "Artifacts",
+   "line": "What goes with the paper so that others can start from it.",
+   "what": [
+    "“Code available on request.” Two years later the student has left, the address no longer answers, and the server has been wiped. The paper remains, and nobody can build on it.",
+    "An **artifact** gathers what the paper rests on: code, configurations, raw data, analysis scripts, instructions. Many systems conferences offer **artifact evaluation**: a committee looks at it after acceptance and awards badges. Depending on the venue and the year, they mean that the artifact is available, that it works, or that the main results were obtained again. Read the definition each time.",
+    "A good artifact serves three readers. The hurried one wants a first result within half an hour. The careful one wants the command behind each figure. The one who builds on it wants to know what can be changed, and under which licence."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "repeat-reproduce-replicate",
+    "provenance",
+    "preprint-review"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "repeat-reproduce-replicate"
+   ],
+   "focus": "OSDI ’26 asks for a README with two parts: a quick start of about 30 minutes, then the detailed instructions that give back the results of the paper. That year it awards a single badge, “available”, which promises nothing about correctness.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "The stranger’s test",
+     "text": "Give the archive to someone who has never seen the project, on a machine that is not yours, without answering questions. Everything they get stuck on is missing from the README."
+    }
+   ],
+   "code": {
+    "caption": "A table that links each result to its command",
+    "text": "| result            | command                | time  | expected                       |\n| quick check       | python3 run.py 2 t.gz  | 15 s  | 8 runs, no error               |\n| ratios, intervals | python3 analyze.py     | 5 s   | same text as data/results.txt  |\n| new campaign      | python3 run.py 14 m.gz | 2 min | nice19 p99 ratio well below 1  |"
+   },
+   "worked": {
+    "title": "The lab, looked at as an artifact",
+    "status": "run",
+    "steps": [
+     "Available: yes, a folder of small files, linked from this page. No DOI: a real publication would need an archive.",
+     "Works: checked on the machine that made it, with Python and a C compiler, without any other dependency. Not checked elsewhere.",
+     "Reproduces: the analysis gives back the published text exactly. The measurements vary, and the README says by how much.",
+     "Limit: `run.py` runs on Linux only."
+    ]
+   },
+   "avoid": "A badge says what was checked, on a given day. It does not say that the experiment was well designed. Some artifacts cannot be opened up entirely, such as private data or rare hardware: give what can be, and say what is missing.",
+   "myth": "“The repository is public, so people may reuse it.” Without a licence, copyright applies in full, and reuse is not allowed by default. Data need one too.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "The README says: “Install the dependencies and run the script.” List what is missing.",
+     "a": [
+      "Which dependencies and which versions; which script and with which arguments; the system and hardware needed; how long it takes and how much disk space; what should be seen at the end; which figure it corresponds to; the licence."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Your experiment takes 200 hours on 64 servers. What do you offer the person who evaluates it?",
+     "a": [
+      "A reduced version that runs in half an hour on one machine and shows the direction of the effect; the raw data of the full experiment, with the analysis that gives back every figure; possibly access to the cluster. And a sentence that says what the reduced version does not show."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "OSDI ’26, Call for Artifacts",
+     "u": "https://www.usenix.org/conference/osdi26/call-for-artifacts"
+    },
+    {
+     "t": "Systems Research Artifacts: calls, guides and results",
+     "u": "https://sysartifacts.github.io/"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    }
+   ]
+  },
+  {
+   "id": "integrity",
+   "family": "ethics",
+   "name": "Integrity",
+   "line": "Reporting what was found, including what gets in the way.",
+   "what": [
+    "Nobody wakes up intending to cheat. One removes an odd point, tries another metric, stops the campaign on a good day, forgets the machine where it did not work. Each step has its reason. At the end, the published result depends more on the author than on the system.",
+    "**Fabricating** data (inventing them), **falsifying** them (altering or removing them to change the result) and **plagiarism** are serious misconduct. **Cherry-picking**, showing only the favourable cases, is more ordinary and does as much harm. The defence is mechanical: rules written beforehand, raw data kept, exclusions counted and explained.",
+    "Integrity also covers what surrounds the data: who paid, who gains if the result is good, whose personal data were collected and with what consent, under which licence the code of others is reused. An interest is not a fault. Hiding it is one."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "exploratory-confirmatory",
+    "negative-results",
+    "ai-disclosure",
+    "multiple-tests"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "raw-data-variability"
+   ],
+   "focus": "A company that publishes a comparison with its competitors should write “we make product A” in the first paragraph, give the configurations, and invite the competitors to correct theirs.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Everything that was tried",
+     "text": "The report says how many runs were made, how many were excluded and by which rule, which metrics and which loads were tried, including those that show nothing. This is the core of what Simmons, Nelson and Simonsohn proposed in 2011, after showing how easily undisclosed choices turn chance into a discovery."
+    }
+   ],
+   "worked": {
+    "title": "The temptation of the first campaign",
+    "status": "run",
+    "steps": [
+     "First campaign of the lab: `SCHED_BATCH` multiplies the p99 by 0.39, interval [0.19, 0.79]. A publishable result.",
+     "Provenance file: load of 7.8 at the start. The protocol said below 3.",
+     "Second campaign, in order: 0.99 [0.36, 2.68]. Nothing.",
+     "Publishing the first alone would have been false. Deleting it would have hidden that the choice was made with the result in view. Both are published, with the reason."
+    ]
+   },
+   "avoid": "Publishing everything does not mean publishing anything: logs hold names, addresses, tokens. Removing them is an obligation, and the report says what was removed. An experiment on a system used by people may need their consent, and the opinion of an ethics committee.",
+   "myth": "“It is an outlier, so I remove it.” A value is not wrong for being far away. A cause is needed (the disk was full), and the same rule for all configurations.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "In 14 rounds, `nice 19` gave a p99 of 887 µs once, against about 8 for the others. You are defending `nice 19`. What do you do with it?",
+     "a": [
+      "It stays. No exclusion rule covers it, and it shows that `nice 19` does not guarantee anything. The interval already takes it into account. A trace during a new campaign may explain it."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "You want to publish the access log of a site as a data set. What do you check?",
+     "a": [
+      "IP addresses, account names and URLs with tokens are personal or secret data: remove them, or replace them with something that cannot be reversed (hashing an IPv4 address is not enough: there are only 4 billion, all can be tried). Then: do you have the right to publish it, what were users told, under which licence, and could crossing it with another file identify someone? If in doubt, publish aggregated counts."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    }
+   ]
+  },
+  {
+   "id": "exploratory-confirmatory",
+   "family": "ethics",
+   "name": "Exploring and confirming",
+   "line": "The data that suggested the idea cannot serve to prove it.",
+   "what": [
+    "You look through your measurements and notice that the gain is larger at night. You test “is the gain larger at night?” on the same measurements: yes, p = 0.01. Of course. The question was chosen because these data answered yes.",
+    "**Exploratory** work searches: all graphs are allowed, and it produces hypotheses. **Confirmatory** work tests one hypothesis, fixed beforehand, on new data. Both are needed, in that order. The fault is to present the first as if it were the second.",
+    "**Preregistration** makes the difference visible: the hypothesis, the metric, the number of runs and the analysis are filed with a date before the measurements. In computing, a protocol committed to the repository before the data does a good part of the job. Changing it remains possible, with a dated note."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "multiple-tests",
+    "question-hypothesis",
+    "integrity",
+    "lab-notebook"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis",
+    "multiple-tests"
+   ],
+   "focus": "Machine learning has the same rule under another name: the test set is opened once, at the end. A model chosen on the test set has a score that no longer means much.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Confirmatory analysis",
+     "text": "An analysis whose hypothesis, metric, exclusion rule and decision rule were all fixed before the data were seen. The announced error rate (5%, for example) is only right for this kind."
+    }
+   ],
+   "worked": {
+    "title": "Sorting the results of the lab",
+    "status": "run",
+    "steps": [
+     "Confirmatory: H1, H2, H3, written in `protocol.md` before the campaign.",
+     "With a reservation: the start rule was applied after seeing the first campaign. The amendment says so. The rule itself was there before.",
+     "Exploratory: the sweep over the load. It suggests a new hypothesis: “the gain requires more threads than CPUs, and vanishes at four times as many”.",
+     "To confirm it: a new campaign, with 24, 48 and 96 threads, 14 rounds, and the verdict rule written first."
+    ]
+   },
+   "avoid": "Preregistering does not make a bad experiment good, and sticking to a plan that the pilot proved absurd is no virtue. Change the plan before the campaign, and write down why.",
+   "myth": "“Exploratory means second-rate.” Most ideas come from there. The word tells the reader what kind of trust to grant.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Exploratory or confirmatory? (a) You plot 30 metrics to see what changed since last month. (b) You wrote “the p99 will fall by 10%” in the ticket, then measured once deployed. (c) You wrote (b), the p99 did not move, but the p95 fell by 10%, and you announce the p95.",
+     "a": [
+      "(a) exploratory. (b) confirmatory, although other things may have changed at the same time. (c) the hypothesis failed; the p95 is an exploratory observation, to be tested again. Announce both."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write the preregistration of an experiment of yours in six lines.",
+     "a": [
+      "Question; hypothesis with a direction and a size; primary metric; configurations and number of runs, with the reason for the number; exclusion and stopping rules; verdict rule (which interval leads to which sentence). Commit it. The commit must be older than the first line of data."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Nosek et al., The Preregistration Revolution, 2018",
+     "u": "https://doi.org/10.1073/pnas.1708274114"
+    },
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    }
+   ]
+  },
+  {
+   "id": "ai-disclosure",
+   "family": "ethics",
+   "name": "Saying what AI did",
+   "line": "A tool can write; the person who signs answers for it.",
+   "what": [
+    "A model writes the analysis script in thirty seconds, proposes ten references and rewrites the introduction. The script divides by the wrong total, two of the ten references do not exist, and the introduction promises more than the data. Everything reads well.",
+    "Two duties follow. **Check**, as you would for an unknown collaborator: run the script on a case whose answer is known, open each reference, compare each sentence with its figure. **Disclose** what the tool did, where the venue asks for it: in the method if it took part in the data or the analysis, elsewhere if it helped with the writing.",
+    "A program is not listed as an author, because it cannot answer for the work. Rules differ and change: read those of the venue you submit to, that year."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "integrity",
+    "checking-claims",
+    "writing-paper"
+   ],
+   "xref": [
+    "testing:verify-ai-code"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "integrity"
+   ],
+   "table": {
+    "caption": "Three policies, read in December 2026",
+    "head": [
+     "",
+     "What it asks"
+    ],
+    "rows": [
+     [
+      "ICMJE (medical journals)",
+      "disclose at submission and describe the use; no AI tool as an author; humans are responsible"
+     ],
+     [
+      "NeurIPS 2025",
+      "describe the use if it is an important or unusual part of the method; editing help need not be declared; authors answer for everything"
+     ],
+     [
+      "arXiv (2023 announcement)",
+      "report significant use of text-generating tools; no such tool as an author"
+     ]
+    ]
+   },
+   "focus": "The AEGIS paper states that AI agents produced most of its code, its test benches, its literature search and the editing of the text. It says what the author decided and checked, and that the author answers for the conclusions. A reader can take it into account.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "A useful statement",
+     "text": "Which tool and which version, for which tasks, on which parts, and how the result was checked. “We used AI” does not allow anyone to judge anything."
+    }
+   ],
+   "worked": {
+    "title": "Checking an analysis written by a tool",
+    "status": "illustrative",
+    "steps": [
+     "Case 1, known answer: two identical groups. The script must announce a ratio of 1 and an interval that contains 1.",
+     "Case 2: one group is the other multiplied by 2. It must announce 2, or 0.5 depending on the direction. That catches a reversed fraction.",
+     "Case 3: 1,000 pairs of groups drawn at random with no effect. About 5% of the 95% intervals should miss 1. Many more, and the method is too optimistic.",
+     "Statement: “The analysis script was drafted with [tool, version]. We checked it on three cases whose answer is known, provided with the artifact.”"
+    ]
+   },
+   "avoid": "Disclosing does not excuse an error. And sending a manuscript under review, or personal data, to an online service may break confidentiality: check before pasting.",
+   "myth": "“A detector will say whether the text comes from an AI.” Detectors make mistakes in both directions. What can be checked are the data, the code and the references.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A tool gives you a reference with a title, authors, a year and a DOI. How do you check it in two minutes?",
+     "a": [
+      "Open https://doi.org/ followed by the DOI: it must lead to that title and those authors. An existing DOI may point to another article. Then find in the text the passage that supports your sentence. If you have not opened it, do not cite it."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write the statement for a project where an assistant wrote the tests, suggested an optimization that you kept, and translated the abstract.",
+     "a": [
+      "For instance: “[Tool, version] was used to write the unit tests (reviewed, and run against a deliberately broken version), to suggest the optimization of section 3 (measured by us in section 5), and to translate the abstract (reread by an author). The authors answer for the whole.” The optimization deserves the most detailed line: it is part of the contribution."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "ICMJE, Use of AI by Authors",
+     "u": "https://www.icmje.org/recommendations/browse/artificial-intelligence/ai-use-by-authors.html"
+    },
+    {
+     "t": "NeurIPS 2025, Policy on the Use of Large Language Models",
+     "u": "https://neurips.cc/Conferences/2025/LLM"
+    },
+    {
+     "t": "arXiv, policy on ChatGPT and similar tools, 2023",
+     "u": "https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "systems-claims",
+   "family": "systems-research",
+   "name": "How each field supports its claims",
+   "line": "A proof, a simulator, a real machine or a week in production: to each its evidence.",
+   "what": [
+    "“We built a processor that is 20% faster.” Nobody has manufactured it: it exists in a simulator. “Our protocol tolerates failures.” It has been proved, on a model where messages arrive in the end. Each field has its ways, for good reasons, and each has its blind spot.",
+    "In **operating systems**, one builds and measures on a real machine: the difficulty is to compare fairly and to generalize. In **architecture**, one simulates: the difficulty is the gap between the model and the silicon. In **networks**, one mixes simulation, test benches and traces: the difficulty is to have realistic traffic. In **distributed systems**, one proves safety and measures speed: the difficulty is rare failures.",
+    "The strongest papers cross several kinds of evidence: a model that predicts, a measurement that confirms, a trace that explains."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "validity-bias",
+    "fair-comparison",
+    "where-to-read",
+    "science-engineering"
+   ],
+   "xref": [
+    "formal-methods:what-each-guarantees",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "architecture",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "validity-bias",
+    "fair-comparison"
+   ],
+   "table": {
+    "caption": "Usual evidence, and the question to ask",
+    "head": [
+     "Field",
+     "Usual evidence",
+     "Question to ask"
+    ],
+    "rows": [
+     [
+      "Operating systems",
+      "prototype in a kernel, benchmarks",
+      "which version, tuned how, on how many machines?"
+     ],
+     [
+      "Architecture",
+      "simulator, standard suites",
+      "was the simulator compared with a real chip?"
+     ],
+     [
+      "Networks",
+      "simulation, test bench, traces",
+      "where does the traffic come from, open or closed?"
+     ],
+     [
+      "Distributed systems",
+      "proof, model checking, injected failures",
+      "which failures are covered, which are assumed away?"
+     ],
+     [
+      "Security",
+      "working attack, defence and its cost",
+      "which attacker, and does the defence resist one who knows it?"
+     ]
+    ]
+   },
+   "focus": "Production data have a weight that a laboratory lacks, and a defect: nobody else can check them. A good paper from a company adds a small version of the experiment that others can redo.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Mistakes are common",
+     "text": "Van der Kouwe and his co-authors looked for 22 kinds of evaluation mistakes in 50 papers on system defences published at major venues. They report that these flaws are widespread, reputable venues included. Being accepted does not exempt from the questions above."
+    }
+   ],
+   "worked": {
+    "title": "A claim and its evidence: AEGIS",
+    "status": "computed",
+    "steps": [
+     "Claim: beside twice as many computing tasks as CPUs, the probe’s p99.9 wake-up lateness is divided by about 119 compared with EEVDF.",
+     "Evidence: ratio 0.0084, 95% interval [0.0058, 0.026], 10 paired rounds, bootstrap with 10,000 draws. Campaign of 24 November 2026, Ryzen 9 3900X. Between 38 and 172 times less, then.",
+     "Cost, same series: a saturated client/server test at 0.969 [0.968, 0.971] of the throughput.",
+     "Not covered: a synthetic probe, one main machine, parameters tuned on the same tests, no study with users. The paper says so."
+    ]
+   },
+   "avoid": "These habits are tendencies. A paper on operating systems may contain a proof, and one on architecture a real chip. Judge the evidence in front of you.",
+   "myth": "“A simulation is worth less than a measurement.” It allows what no machine can do, such as changing one latency and nothing else. Its value is that of its validation.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A paper simulates a new cache and announces +4% of performance. The simulator is, on average, within 10% of real machines. Is the +4% worthless?",
+     "a": [
+      "Not necessarily. Both configurations go through the same simulator, and part of its error cancels out in the comparison. But only part: if the error touches precisely the memory path, it may exceed 4%. Look for a validation on memory-bound programs, and for a sensitivity analysis."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "You propose a protocol where servers agree in one round trip. What evidence do you give for “never two different decisions”, and for “faster”?",
+     "a": [
+      "The first is a “for all” over every order of messages: tests cannot establish it. A proof or a model check of the design, with the assumptions on failures, then tests with injected failures on the real code. The second is empirical: latency and throughput against a recent protocol, properly tuned, with the same tolerance to failures, with and without a failure."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "where-to-read",
+   "family": "systems-research",
+   "name": "Where to read",
+   "line": "Venues of the field, and a few papers that are good exercises.",
+   "what": [
+    "A web search on “scheduler latency” gives blogs, a course, three preprints and a sales page. The paper that answers the question may be on page 4, under another vocabulary.",
+    "Start from a good recent paper and walk along its links. **Backwards**: its references, above all those cited in the introduction. **Forwards**: the papers that cite it, through a search engine for scientific articles. Two or three steps in each direction show the main names, words and venues.",
+    "Conferences with peer review often read for systems: OSDI, SOSP and EuroSys for operating systems, NSDI and SIGCOMM for networks, ASPLOS between hardware and software, ISCA and MICRO for architecture. USENIX opens its papers to everyone. For the rest, authors often leave a copy on their page."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-papers",
+    "systems-claims",
+    "preprint-review"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "preprint-review"
+   ],
+   "table": {
+    "caption": "Papers to practise on, chosen because each teaches a point of method",
+    "head": [
+     "Paper",
+     "Field",
+     "What to look at"
+    ],
+    "rows": [
+     [
+      "The Linux Scheduler: a Decade of Wasted Cores (2016)",
+      "operating systems",
+      "how tools were built to show that cores stayed idle"
+     ],
+     [
+      "Producing Wrong Data Without Doing Anything Obviously Wrong! (2009)",
+      "architecture",
+      "a factor nobody thought of controlling"
+     ],
+     [
+      "Open Versus Closed: A Cautionary Tale (2006)",
+      "networks",
+      "one modelling choice that changes the conclusions"
+     ],
+     [
+      "The Tail at Scale (2013)",
+      "distributed systems",
+      "an argument from probability, with production data"
+     ],
+     [
+      "Always Measure One Level Deeper (2018)",
+      "method",
+      "why a number without its cause is not enough"
+     ]
+    ]
+   },
+   "focus": "The Linux kernel is also discussed on its mailing lists and in its documentation. A series of patches with its measurements and its answers is worth reading like a paper, with the same questions.",
+   "statements": [
+    {
+     "kind": "approximation",
+     "name": "When to stop",
+     "text": "When new papers cite the ones you already have, and their introductions no longer teach you anything, the subject is covered well enough to start. This is a habit of work, with no proof behind it. Set a time limit all the same."
+    }
+   ],
+   "worked": {
+    "title": "From the question of the lab to four readings",
+    "status": "illustrative",
+    "steps": [
+     "Question: priority of background tasks and wake-up latency, under Linux.",
+     "Primary source on the mechanism: the kernel’s documentation of EEVDF, then `sched(7)` for the policies. This is what exists today.",
+     "Research: “A Decade of Wasted Cores” for scheduling faults, with the date in mind (2016, another scheduler). Backwards, its references; forwards, those who cite it.",
+     "Method: “Tales of the Tail”, which looks for the causes of slow requests one by one.",
+     "One reading sheet each, and one line of summary: what it changes for my experiment."
+    ]
+   },
+   "avoid": "This list reflects a choice, in English, and mostly from North America and Europe. A paper’s venue helps to sort. It does not replace reading it, and good work appears elsewhere.",
+   "myth": "“The most cited paper is the best one to read first.” It is often the oldest. A recent survey, or the related work of a recent paper, gives the map faster.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Take the last OSDI programme and do the first pass on three papers. How long, and how many do you keep?",
+     "a": [
+      "Allow about half an hour. Keeping one or none is normal: the pass is there to say no. Note in one line why you leave the others; you will come across them again."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A 2014 paper shows that a technique halves latency on Linux 3.10. May you cite it to justify using it today?",
+     "a": [
+      "It can be cited for what it shows: the technique worked on that kernel. The scheduler has changed since (EEVDF replaced CFS in 6.6), as has the hardware. Look at who cites it recently, check whether the kernel has absorbed the idea, and measure on your version."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "USENIX, OSDI Symposia",
+     "u": "https://www.usenix.org/conferences/byname/179"
+    },
+    {
+     "t": "Lozi et al., The Linux Scheduler: a Decade of Wasted Cores, EuroSys 2016",
+     "u": "https://doi.org/10.1145/2901318.2901326"
+    },
+    {
+     "t": "Schroeder, Wierman, Harchol-Balter, Open Versus Closed: A Cautionary Tale, NSDI 2006",
+     "u": "https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale"
+    },
+    {
+     "t": "Dean, Barroso, The Tail at Scale, 2013",
+     "u": "https://research.google/pubs/the-tail-at-scale/"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    },
+    {
+     "t": "Linux kernel, EEVDF Scheduler",
+     "u": "https://docs.kernel.org/scheduler/sched-eevdf.html"
+    }
+   ]
+  }
+ ],
  "journey": {
-  "scenario": "",
-  "phases": [],
-  "steps": [],
-  "takeaways": []
+  "scenario": "When does a scheduling strategy improve interactive latency without costing too much throughput? AEGIS, a Linux scheduler, asks this at full scale. Here it is cut down to a size anyone can redo in two minutes: a small task that wakes every 2 ms beside 48 threads that compute without a pause, on 24 CPUs. Every number below comes from that experiment, run for this page on 26 December 2026.",
+  "phases": [
+   {
+    "id": "ask",
+    "name": "Ask"
+   },
+   {
+    "id": "plan",
+    "name": "Plan"
+   },
+   {
+    "id": "measure",
+    "name": "Measure"
+   },
+   {
+    "id": "analyse",
+    "name": "Analyse"
+   },
+   {
+    "id": "publish",
+    "name": "Publish"
+   }
+  ],
+  "steps": [
+   {
+    "id": "question",
+    "phase": "ask",
+    "title": "Narrow the question",
+    "tag": "one sentence",
+    "body": "“Is this scheduler better?” cannot be answered: better at what, compared with what, on which machine? The version kept: with twice as many computing threads as CPUs, does changing the policy of these threads make the small task wake up sooner?",
+    "figure": "cycle",
+    "cards": [
+     "question-hypothesis",
+     "science-engineering"
+    ],
+    "layers": []
+   },
+   {
+    "id": "state",
+    "phase": "ask",
+    "title": "See what is already known",
+    "tag": "an afternoon",
+    "body": "The Linux manual says that `SCHED_BATCH` makes a thread “mildly disfavored” when it wakes. These threads never sleep, so they hardly ever wake: the effect may well be nil. `nice 19` cuts their share of the CPU, which should show. The reading has already produced two predictions.",
+    "cards": [
+     "reading-papers",
+     "checking-claims"
+    ],
+    "layers": []
+   },
+   {
+    "id": "hypotheses",
+    "phase": "plan",
+    "title": "Write down what would prove us wrong",
+    "tag": "before measuring",
+    "body": "H1: `SCHED_BATCH` lowers the p99 lateness, the one that 99% of wake-ups do not exceed. H2: `nice 19` lowers it. H3: neither changes the throughput by more than 2%. A hypothesis is supported if the whole 95% interval falls on its side; if the interval straddles “no change”, the verdict is “uncertain”.",
+    "cards": [
+     "question-hypothesis",
+     "exploratory-confirmatory"
+    ],
+    "layers": []
+   },
+   {
+    "id": "protocol",
+    "phase": "plan",
+    "title": "Fix everything except one thing",
+    "tag": "14 rounds",
+    "body": "Same machine, same program, same number of threads: the policy alone changes. Each round runs every configuration once, in an order drawn at random, so that a machine that warms up penalizes everyone equally. Fourteen rounds are what fits in a minute and a half.",
+    "cards": [
+     "variables-baseline",
+     "randomization-repetition",
+     "validity-bias"
+    ],
+    "layers": []
+   },
+   {
+    "id": "pilot",
+    "phase": "measure",
+    "title": "The first probe was measuring something else",
+    "tag": "50 µs",
+    "body": "In the pilot, without any load, the median lateness was 55 to 68 µs, whatever the policy. That is suspiciously close to a constant: by default Linux may delay a timer by 50 µs to group it with others. With this slack set to 1 ns, the median falls to between 5 and 18 µs. Without that check, the experiment would have compared a system setting with itself.",
+    "code": {
+     "caption": "The date is fixed in advance, so a late wake-up is counted in full",
+     "file": "library/research-methodology/files/lab/probe.c",
+     "text": "int64_t due = begin + me * (PERIOD_NS / PROBES) + (int64_t)k * PERIOD_NS;\nstruct timespec t = { due / 1000000000, due % 1000000000 };\nclock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &t, NULL);\nlate[me][k] = now_ns() - due;"
+    },
+    "cards": [
+     "clocks-overhead",
+     "machine-noise"
+    ],
+    "layers": []
+   },
+   {
+    "id": "discard",
+    "phase": "measure",
+    "title": "A campaign thrown away, and kept",
+    "tag": "load 7.8",
+    "body": "The protocol asked for a load below 3 at the start. The first campaign began at 7.8. It gave `SCHED_BATCH` a clear win: p99 multiplied by 0.39, interval [0.19, 0.79]. The rule had been written before, so the campaign was set aside, its data kept, and everything was run again.",
+    "cards": [
+     "integrity",
+     "lab-notebook",
+     "provenance"
+    ],
+    "layers": []
+   },
+   {
+    "id": "look",
+    "phase": "analyse",
+    "title": "Look at every run before any average",
+    "tag": "14 points each",
+    "body": "With the default policy, the p99 goes from 7.5 to 582 µs from one round to the next. A single run could have shown anything. With `nice 19`, twelve rounds out of fourteen stay under 20 µs, and one climbs to 887 µs.",
+    "figure": "runs",
+    "cards": [
+     "raw-data-variability",
+     "reading-quantiles",
+     "tail-uncertainty"
+    ],
+    "layers": []
+   },
+   {
+    "id": "effects",
+    "phase": "analyse",
+    "title": "Give the size of the effect, and its uncertainty",
+    "tag": "÷11, or unknown",
+    "body": "`nice 19` divides the p99 by about 11: ratio 0.087, interval [0.037, 0.212]. H2 is supported. For `SCHED_BATCH` the ratio is 0.99, interval [0.36, 2.68]: the data allow a gain by almost three as well as a loss by almost three. H1 is uncertain, and the fine win of the discarded campaign is gone.",
+    "figure": "forest",
+    "cards": [
+     "effect-size-intervals",
+     "multiple-tests",
+     "negative-results"
+    ],
+    "layers": []
+   },
+   {
+    "id": "cost",
+    "phase": "analyse",
+    "title": "Check the price",
+    "tag": "−0.6%, perhaps −2.3%",
+    "body": "With `nice 19` the throughput is multiplied by 0.994, interval [0.977, 1.006]. The promise was “within 2%”, and 0.977 falls just outside. H3 is therefore uncertain for `nice 19`, by a hair, and that is what has to be written. Moving the limit to 3% afterwards would make the sentence nicer and worthless.",
+    "cards": [
+     "fair-comparison",
+     "exploratory-confirmatory"
+    ],
+    "layers": []
+   },
+   {
+    "id": "conditions",
+    "phase": "analyse",
+    "title": "Find where it stops being true",
+    "tag": "5 loads",
+    "body": "The question was “under which conditions”. A second, exploratory series compares the two policies from 0 to 96 threads. Up to 24, one per CPU, nothing separates them. The gap opens when threads have to share a CPU, and at 96 even `nice 19` lets a p99 of 2.1 ms through.",
+    "figure": "sweep",
+    "cards": [
+     "sweep-ablation",
+     "micro-macro",
+     "validity-bias"
+    ],
+    "layers": []
+   },
+   {
+    "id": "claim",
+    "phase": "publish",
+    "title": "Write one sentence that holds",
+    "tag": "with its conditions",
+    "body": "“On a Ryzen 9 3900X under Linux 7.3.7, beside 48 CPU-bound threads, putting these threads at nice 19 divided the p99 wake-up lateness of a 2 ms periodic task by about 11 (95% interval: 4.7 to 27), over 14 rounds.” Long, and defensible. “nice makes Linux faster” is short, and wrong.",
+    "cards": [
+     "writing-paper",
+     "systems-claims",
+     "ai-disclosure"
+    ],
+    "layers": []
+   },
+   {
+    "id": "release",
+    "phase": "publish",
+    "title": "Give enough to be contradicted",
+    "tag": "one command",
+    "body": "Protocol, program, raw data of both campaigns, analysis script: everything can be downloaded further down. `python3 analyze.py` gives back the numbers of this page. `python3 run.py` will give others, on another machine, and that is the point.",
+    "code": {
+     "caption": "Redo the analysis, then the measurement",
+     "text": "python3 analyze.py\npython3 run.py 14 my-runs.jsonl.gz"
+    },
+    "cards": [
+     "artifacts",
+     "repeat-reproduce-replicate",
+     "preprint-review"
+    ],
+    "layers": []
+   }
+  ],
+  "takeaways": [
+   "A good question can be answered “no”. Write down which result would do it, before measuring.",
+   "Change one thing, mix the order, repeat whole rounds.",
+   "Suspect the probe first. A constant in the results often comes from it.",
+   "Show an effect with its interval. “Uncertain” is a result; “no difference” has to be shown.",
+   "A rule of exclusion is written before the results, and what is excluded is kept.",
+   "A claim carries its conditions: machine, load, version, number of runs."
+  ]
  }
 }

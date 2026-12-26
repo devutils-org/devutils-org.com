@@ -1,9 +1,3343 @@
 {
- "cards": [],
+ "cards": [
+  {
+   "id": "models-satisfaction",
+   "family": "logic",
+   "name": "Modèles et satisfaction",
+   "line": "Ce que veut dire, pour une formule, être vraie quelque part, partout ou nulle part.",
+   "what": [
+    "« La file n’est jamais trop pleine » est une phrase. Un outil ne vérifie pas une phrase. Il lui faut une formule, et une façon précise de décider si une situation donnée la rend vraie.",
+    "La formule, c’est la **syntaxe** : des symboles, comme $n \\le c$. La **sémantique**, c’est ce que les symboles désignent. Un **modèle** donne une valeur à chaque nom : par exemple $n = 1$ et $c = 1$. Dans ce modèle la formule est vraie, donc le modèle la **satisfait**. Avec $n = 2$ et $c = 1$, non.",
+    "Tous les outils de cette page répondent à l’une de deux questions. Existe-t-il un modèle qui satisfait la formule ? Ou bien tous la satisfont-ils ? La seconde est la première retournée : une formule est vraie partout quand sa négation n’est vraie nulle part."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "deduction",
+    "sat-solving",
+    "model-checking"
+   ],
+   "xref": [
+    "theoretical-cs:propositional-logic",
+    "theoretical-cs:first-order-logic"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:propositions",
+    "mathematics:quantifiers"
+   ],
+   "focus": "Un solveur SAT ou SMT cherche un modèle. Pour prouver une propriété, on lui donne sa négation : un modèle est alors un contre-exemple, et l’absence de modèle est une preuve. Un model checker fait de même avec les états d’un système.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Satisfaction",
+     "text": "$M \\models \\varphi$ se lit « le modèle $M$ satisfait la formule $\\varphi$ » : avec les valeurs que $M$ donne aux noms, $\\varphi$ est vraie."
+    },
+    {
+     "kind": "definition",
+     "name": "Satisfaisable, valide",
+     "text": "$\\varphi$ est **satisfaisable** si au moins un modèle la satisfait, et **valide** si tous la satisfont."
+    },
+    {
+     "kind": "theorem",
+     "text": "$\\varphi$ est valide si et seulement si $\\lnot\\varphi$ (non $\\varphi$) est insatisfaisable."
+    }
+   ],
+   "proof": {
+    "title": "Prouver en ne trouvant rien",
+    "steps": [
+     "Dans tout modèle, $\\lnot\\varphi$ est vraie exactement quand $\\varphi$ est fausse.",
+     "Donc « aucun modèle ne satisfait $\\lnot\\varphi$ » dit que $\\varphi$ n’est fausse dans aucun modèle.",
+     "Autrement dit, $\\varphi$ est vraie dans tous : elle est valide."
+    ]
+   },
+   "worked": {
+    "title": "Une formule, trois statuts",
+    "status": "computed",
+    "steps": [
+     "$n < c \\Rightarrow n + 1 \\le c$, sur les entiers : valide. Entre deux entiers voisins il n’y a rien.",
+     "La même formule sur les réels : satisfaisable, mais pas valide. $n = 0{,}5$, $c = 1$ la contredit, puisque $1{,}5 > 1$.",
+     "$n < c \\land n > c$ : insatisfaisable dans les deux cas."
+    ]
+   },
+   "avoid": "Une formule est valide pour un domaine et un sens donnés. Une preuve sur les entiers mathématiques ne dit rien des entiers de 32 bits, où n + 1 peut devenir négatif.",
+   "myth": "Prendre « satisfaisable » pour « vrai ». Cela veut seulement dire « possible » : le bug aussi est satisfaisable.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Sur les entiers, $(a \\le b \\land b \\le a) \\Rightarrow a = b$ est-elle valide, seulement satisfaisable, ou ni l’un ni l’autre ?",
+     "a": [
+      "Valide, donc satisfaisable aussi. Si $a \\ne b$, l’un est strictement plus petit et l’une des deux inégalités est fausse : l’implication est alors vraie parce que sa partie gauche est fausse."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "On demande à un solveur si « la file contient plus que sa capacité » est satisfaisable, et il répond oui. Que contient la réponse, et que vaut-elle ?",
+     "a": [
+      "Un modèle : une valeur concrète pour chaque variable, dont une longueur supérieure à la capacité. Si la formule décrit fidèlement le système, c’est un bug qu’on peut rejouer. Si elle oublie une contrainte du vrai système, c’est une fausse alerte, et il faut ajouter la contrainte oubliée."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Online Z3 Guide",
+     "u": "https://microsoft.github.io/z3guide/"
+    },
+    {
+     "t": "Benjamin Pierce et al., Software Foundations",
+     "u": "https://softwarefoundations.cis.upenn.edu/"
+    }
+   ]
+  },
+  {
+   "id": "deduction",
+   "family": "logic",
+   "name": "Déduction",
+   "line": "Atteindre le vrai par des règles, sans regarder tous les cas.",
+   "what": [
+    "Vérifier tous les modèles marche tant qu’il y en a peu. Pour une file de capacité quelconque, il y en a une infinité. Il faut un autre moyen : partir de ce qu’on sait, appliquer des règles qui ne changent jamais le vrai en faux, et s’arrêter à la conclusion.",
+    "Une règle s’écrit avec une barre : au-dessus, ce qu’il faut ; en dessous, ce qu’on gagne. Une preuve est un arbre de règles dont les feuilles sont des axiomes ou des hypothèses. La vérifier ne demande aucune imagination : chaque étape correspond à une règle, ou pas. Un petit programme peut le faire, et c’est là-dessus que reposent les assistants de preuve.",
+    "Deux mots relient les règles et la vérité. Un système est **correct** s’il ne prouve que des choses vraies. Il est **complet** s’il peut les prouver toutes."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "models-satisfaction",
+    "hoare-logic",
+    "proof-assistants"
+   ],
+   "xref": [
+    "theoretical-cs:proof-systems",
+    "theoretical-cs:decidable-recognizable"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "models-satisfaction",
+    "mathematics:proof-methods"
+   ],
+   "focus": "Lean et Rocq gardent les preuves sous forme de tels arbres et les vérifient avec un petit noyau. Certains solveurs SAT écrivent aussi les étapes derrière une réponse « unsat », pour qu’un programme indépendant les contrôle.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Modus ponens",
+     "text": "De $A$ et $A \\Rightarrow B$, on conclut $B$. $$\\dfrac{A \\qquad A \\Rightarrow B}{B}$$"
+    },
+    {
+     "kind": "definition",
+     "name": "Correction et complétude",
+     "text": "$\\vdash \\varphi$ : il existe une preuve de $\\varphi$. $\\models \\varphi$ : $\\varphi$ est vraie dans tout modèle. Correct : $\\vdash \\varphi$ implique $\\models \\varphi$. Complet : $\\models \\varphi$ implique $\\vdash \\varphi$."
+    }
+   ],
+   "worked": {
+    "title": "Un dépôt respecte la borne",
+    "status": "computed",
+    "steps": [
+     "On sait : (1) $n < c$, il y a de la place ; (2) pour tous entiers $a$, $b$ : $a < b \\Rightarrow a + 1 \\le b$.",
+     "On applique (2) à $a = n$ et $b = c$ : $n < c \\Rightarrow n + 1 \\le c$.",
+     "Modus ponens avec (1) : $n + 1 \\le c$. La borne tient après le dépôt, pour toutes les capacités à la fois."
+    ]
+   },
+   "avoid": "La logique du premier ordre a un jeu de règles complet, mais aucun programme qui s’arrête toujours en disant si une formule est valide. Et aucun jeu d’axiomes utilisable ne tranche toutes les questions sur les entiers : c’est le premier théorème d’incomplétude de Gödel.",
+   "myth": "De $A \\Rightarrow B$ et $B$, conclure $A$. « Si le verrou manque, le test échoue. Le test échoue, donc le verrou manque » : autre chose a pu le faire échouer.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "De $A \\Rightarrow B$, $B \\Rightarrow C$ et $A$, dériver $C$. Combien d’usages du modus ponens ?",
+     "a": [
+      "Deux. $A$ et $A \\Rightarrow B$ donnent $B$ ; puis $B$ et $B \\Rightarrow C$ donnent $C$."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Une règle imprudente dit : de $A \\lor B$, conclure $A$. Montrer qu’elle n’est pas correcte.",
+     "a": [
+      "Un modèle suffit. Prendre $A$ faux et $B$ vrai : $A \\lor B$ est vrai et $A$ est faux. La règle passe du vrai au faux."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Theorem Proving in Lean 4",
+     "u": "https://lean-lang.org/theorem_proving_in_lean4/"
+    },
+    {
+     "t": "Philip Wadler, Propositions as Types (2015)",
+     "u": "https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf"
+    }
+   ]
+  },
+  {
+   "id": "contracts",
+   "family": "specification",
+   "name": "Contrats",
+   "line": "Ce qu’une fonction demande, et ce qu’elle promet en échange.",
+   "what": [
+    "Une fonction plante sur une file vide. À qui la faute ? Sans accord écrit, l’appelant accuse la fonction, et l’auteur de la fonction accuse l’appelant.",
+    "Un contrat règle la question en deux phrases. La **précondition** dit ce qui doit être vrai avant l’appel : c’est le devoir de l’appelant. La **postcondition** dit ce qui sera vrai après : c’est celui de la fonction. Un **invariant** est ce qui reste vrai entre les appels, comme « la longueur ne dépasse jamais la capacité ».",
+    "Avec des contrats, chaque fonction se vérifie seule. On confronte une fois son corps à son contrat ; ses appelants ne regardent plus que le contrat."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "abstract-state",
+    "hoare-logic",
+    "fuzzing-properties"
+   ],
+   "xref": [
+    "testing:contract",
+    "architecture:lsp"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:propositions"
+   ],
+   "focus": "Dafny, Frama-C pour le C et Kani pour Rust lisent des contrats et tentent de les prouver. Un type est déjà un petit contrat : `&mut T` promet que personne d’autre ne touche à la valeur pendant l’appel.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Contrat",
+     "text": "Une paire $(P, Q)$. Si $P$ est vraie au départ de la fonction, alors $Q$ est vraie à son retour. Si $P$ est fausse, rien n’est promis."
+    },
+    {
+     "kind": "rule",
+     "name": "Remplacer une fonction par une autre",
+     "text": "La nouvelle peut demander moins et promettre plus, jamais l’inverse."
+    }
+   ],
+   "worked": {
+    "title": "Le contrat d’un dépôt qui n’attend pas",
+    "status": "computed",
+    "steps": [
+     "Avant, $P$ : la file $q$ contient moins de $c$ éléments.",
+     "Après, $Q$ : $q' = q \\cdot x$, où $q'$ est la nouvelle file et $q \\cdot x$ l’ancienne avec $x$ au bout.",
+     "$Q$ en dit plus que « la longueur a augmenté de un ». Cette phrase plus faible accepterait aussi un dépôt qui ajoute l’élément deux fois et en perd un autre."
+    ]
+   },
+   "code": {
+    "caption": "Le même contrat, vérifié pendant les tests",
+    "text": "fn put(q: &mut VecDeque<u32>, cap: usize, x: u32) {\n    debug_assert!(q.len() < cap, \"precondition: there is room\");\n    let before = q.clone();\n    q.push_back(x);\n    debug_assert!(q.iter().eq(before.iter().chain([&x])), \"postcondition\");\n}"
+   },
+   "avoid": "Un contrat peut être prouvé et inutile : « renvoie un nombre » est toujours tenu. Et une assertion ne vérifie que les exécutions qui ont lieu, pas celles qui pourraient avoir lieu.",
+   "myth": "Écrire la postcondition en lisant le code. Elle dit alors ce que fait la fonction, bug compris, et ne prouve rien de ce qu’on voulait.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Donner un contrat à une fonction de tri. « Le résultat est en ordre » suffit-il ?",
+     "a": [
+      "Non : renvoyer un tableau vide conviendrait. Le résultat doit aussi contenir les mêmes valeurs, chacune autant de fois qu’au départ. Autrement dit, c’est une permutation de l’entrée."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Une fonction de bibliothèque demande $n \\ge 0$. Une nouvelle version demande $n \\ge 1$ et va plus vite. Peut-elle remplacer l’ancienne ?",
+     "a": [
+      "Non. Les appelants qui passent 0 respectaient l’ancien contrat et violeraient le nouveau. Un remplaçant ne peut que demander moins."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "C. A. R. Hoare, An Axiomatic Basis for Computer Programming (1969)",
+     "u": "https://www.cs.cmu.edu/~crary/819-f09/Hoare69.pdf"
+    },
+    {
+     "t": "The Kani Rust Verifier",
+     "u": "https://model-checking.github.io/kani/"
+    },
+    {
+     "t": "Dafny",
+     "u": "https://dafny.org/"
+    }
+   ]
+  },
+  {
+   "id": "abstract-state",
+   "family": "specification",
+   "name": "État abstrait",
+   "line": "Décrire une chose par ce qu’elle est, avant la façon dont elle est rangée.",
+   "what": [
+    "Un tampon circulaire a un tableau, une tête, un compte. Expliquer « premier entré, premier sorti » avec ces trois-là demande un paragraphe plein de modulos. Pourtant tout le monde sait ce qu’est une file : des choses à la suite, dans l’ordre.",
+    "La spécification parle donc de cette suite, au sens mathématique. C’est l’**état abstrait**. Le tableau, la tête et le compte forment l’**état concret**. Une **fonction d’abstraction** les relie : elle lit le concret et dit quelle suite il représente.",
+    "Plusieurs états concrets peuvent représenter la même suite, par exemple quand la tête est ailleurs. Celui qui utilise la file ne peut pas les distinguer, et c’est ce qui laisse son auteur libre de la changer."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "refinement",
+    "contracts",
+    "tla-plus"
+   ],
+   "xref": [
+    "architecture:abstraction",
+    "algorithms:ring-buffer"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "contracts",
+    "mathematics:functions"
+   ],
+   "focus": "La preuve de seL4 part d’une spécification abstraite qui dit ce que fait le noyau sans ses structures de données, puis la relie au code C. Un système de fichiers peut se spécifier de la même façon, comme un arbre de noms, bien avant les blocs et les journaux.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Fonction d’abstraction de l’anneau",
+     "text": "Avec un tableau $slot$ de $c$ cases, une tête $h$ et un compte $k$, la file représentée est $$\\mathrm{abs}(slot, h, k) = \\langle slot[h],\\ slot[(h+1) \\bmod c],\\ \\dots,\\ slot[(h+k-1) \\bmod c] \\rangle$$ où $\\bmod c$ est le reste de la division par $c$."
+    },
+    {
+     "kind": "definition",
+     "name": "Invariant de représentation",
+     "text": "Les états concrets qui représentent quelque chose : ici $0 \\le h < c$ et $0 \\le k \\le c$."
+    }
+   ],
+   "worked": {
+    "title": "Deux tableaux, une file",
+    "status": "computed",
+    "steps": [
+     "Trois cases, $slot = [b, \\text{–}, a]$, $h = 2$, $k = 2$ : on lit la case 2, puis la case $(2+1) \\bmod 3 = 0$. La file est $\\langle a, b \\rangle$.",
+     "$slot = [a, b, z]$, $h = 0$, $k = 2$ : cases 0 et 1. La file est encore $\\langle a, b \\rangle$ ; le $z$ est un reste que personne ne lit."
+    ]
+   },
+   "avoid": "Une abstraction cache exprès, et ce qu’elle cache ne peut pas se prouver avec elle : le temps pris, la mémoire utilisée, ce qu’un voisin peut deviner par le cache.",
+   "myth": "Mettre la tête et le tableau dans la spécification. Elle interdit alors toute autre façon de construire la file, et personne ne peut dire si elle est juste.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Quel état abstrait donner à un ensemble rangé dans une table de hachage ? Et à un historique d’annulation ?",
+     "a": [
+      "Un ensemble mathématique : sans ordre, sans doublons, sans alvéoles. Pour l’historique, une suite d’états et une position dedans."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Pour l’anneau, quelle file représente $h = 1$, $k = 0$ ? Combien d’états concrets, avec 3 cases et 2 valeurs possibles, représentent la file vide ?",
+     "a": [
+      "La file vide, quoi que contienne le tableau. La tête peut être à 3 endroits et le tableau rempli de $2^3 = 8$ façons : 24 états."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Abadi, Lamport, The Existence of Refinement Mappings (1988)",
+     "u": "https://lamport.azurewebsites.net/pubs/abadi-existence.pdf"
+    },
+    {
+     "t": "Klein et al., seL4: Formal Verification of an OS Kernel (2009)",
+     "u": "https://trustworthy.systems/publications/nicta_full_text/1852.pdf"
+    }
+   ]
+  },
+  {
+   "id": "refinement",
+   "family": "specification",
+   "name": "Raffinement",
+   "line": "Montrer que la construction ne fait rien que la spécification interdise.",
+   "what": [
+    "Il y a maintenant deux descriptions de la file : une suite, facile à croire, et un anneau, rapide. Qu’est-ce qui rattache la seconde à la première ?",
+    "On les fait tourner côte à côte. À chaque pas de l’anneau, on regarde la suite qu’il représente. Soit cette suite a fait un pas permis par la spécification, soit elle n’a pas bougé. Si c’est vrai de chaque pas, tout ce qu’on voit de l’anneau aurait pu venir de la spécification : l’anneau la **raffine**.",
+    "Les raffinements s’empilent. Un protocole raffine un service, un algorithme raffine le protocole, du code raffine l’algorithme. Chaque étage ne se vérifie que contre celui du dessus."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "abstract-state",
+    "tla-plus",
+    "what-each-guarantees"
+   ],
+   "xref": [
+    "algorithms:ring-buffer",
+    "theoretical-cs:operational-semantics"
+   ],
+   "layers": [
+    "languages",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "abstract-state",
+    "mathematics:induction"
+   ],
+   "figure": "refinement",
+   "focus": "seL4 va ainsi de sa spécification abstraite au code C, sur 8 700 lignes de C. CompCert prouve que le code machine produit fait ce que dit le programme C. La plupart des utilisateurs de TLA+ s’arrêtent à l’algorithme : le lien avec le code se fait alors par relectures et tests.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Correspondance de raffinement",
+     "text": "Une fonction $f$ des états concrets vers les états abstraits telle que tout état concret initial donne un état abstrait initial, et que tout pas concret $s \\to s'$ donne soit un pas abstrait permis $f(s) \\to f(s')$, soit $f(s) = f(s')$."
+    },
+    {
+     "kind": "theorem",
+     "text": "Si une telle correspondance existe, toute propriété de sûreté de la spécification, lue à travers elle, est vraie de la construction. La vivacité demande un argument à part, puisque rester sur place est permis."
+    }
+   ],
+   "proof": {
+    "title": "Le dépôt de l’anneau est celui de la suite",
+    "steps": [
+     "Avant : compte $k < c$. L’anneau écrit $v$ dans la case $(h+k) \\bmod c$ et $k$ devient $k+1$.",
+     "Les cases lues jusque-là sont $(h+i) \\bmod c$ pour $0 \\le i < k$. Aucune n’est celle qu’on vient d’écrire, car $i$ et $k$ diffèrent de moins de $c$. Les $k$ premiers éléments ne changent pas.",
+     "La correspondance lit maintenant une case de plus, la $(h+k) \\bmod c$, qui contient $v$.",
+     "La suite est donc passée de $q$ à $q \\cdot v$, avec une longueur inférieure à $c$ avant : un dépôt permis."
+    ]
+   },
+   "code": {
+    "caption": "TLC vérifie la correspondance à chaque pas : 3 cases, 2 valeurs, 96 états, aucune erreur",
+    "file": "library/formal-methods/files/tla/RingQueue.tla",
+    "text": "Contents == [i \\in 1..count |-> slot[(head + i - 1) % Cap]]\nAbstract == INSTANCE AbstractQueue WITH q <- Contents\nRefines  == Abstract!Spec"
+   },
+   "avoid": "Une construction qui ne fait rien du tout raffine toute spécification sans vivacité. Et une preuve sur un modèle du code ne dit rien d’une ligne changée hier soir dans le code.",
+   "myth": "Croire que la construction doit faire tout ce que permet la spécification. Elle peut en faire moins : la spécification laisse un choix, et le code le fait.",
+   "exercises": [
+    {
+     "level": 2,
+     "q": "Quelqu’un écrit le prochain élément dans la case $k \\bmod c$ au lieu de $(h+k) \\bmod c$. Donner la plus courte suite d’opérations qui casse le raffinement.",
+     "a": [
+      "Déposer $a$, retirer, déposer $b$. Après le retrait $h = 1$ et $k = 0$. Le dépôt écrit $b$ dans la case 0, et la correspondance lit la case 1, qui ne contient pas $b$. Un test aléatoire trouve la même chose : voir [les tests de propriétés](fuzzing-properties)."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Prouver que le retrait de l’anneau raffine celui de la suite.",
+     "a": [
+      "Avant, $k > 0$ et la suite est $slot[h], slot[h+1], \\dots$ (indices modulo $c$). Le retrait pose $h' = (h+1) \\bmod c$, $k' = k-1$ et laisse le tableau.",
+      "La correspondance lit maintenant $slot[h+1], \\dots$ sur $k-1$ cases : l’ancienne suite sans son premier élément, comme le veut la spécification."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Abadi, Lamport, The Existence of Refinement Mappings (1988)",
+     "u": "https://lamport.azurewebsites.net/pubs/abadi-existence.pdf"
+    },
+    {
+     "t": "Klein et al., seL4: Formal Verification of an OS Kernel (2009)",
+     "u": "https://trustworthy.systems/publications/nicta_full_text/1852.pdf"
+    },
+    {
+     "t": "CompCert, a verified C compiler",
+     "u": "https://compcert.org/"
+    }
+   ]
+  },
+  {
+   "id": "hoare-logic",
+   "family": "programs",
+   "name": "Logique de Hoare",
+   "line": "Des règles pour prouver un programme instruction par instruction.",
+   "what": [
+    "Un contrat dit ce qui est vrai avant et après une fonction entière. Pour le prouver, il faut traverser le corps, et savoir à chaque ligne ce qui est vrai.",
+    "En 1969, Tony Hoare a donné une règle à chaque sorte d’instruction. La notation est un **triplet**, $\\{P\\}\\ C\\ \\{Q\\}$ : $P$ avant, le code $C$, $Q$ après. La preuve d’un programme s’assemble alors comme le programme.",
+    "La règle de l’affectation se lit à l’envers, et c’est la surprise. Pour avoir $Q$ après `x = e`, il suffit que $Q$ ait déjà été vraie de $e$. On part donc de ce qu’on veut à la fin et on remonte, ligne par ligne, jusqu’à ce qu’il faut au départ."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "loop-invariants",
+    "termination",
+    "smt"
+   ],
+   "xref": [
+    "algorithms:correctness-invariants",
+    "theoretical-cs:operational-semantics"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "contracts",
+    "deduction"
+   ],
+   "focus": "Dafny et Frama-C font cette remontée tout seuls. Ils transforment le programme et son contrat en formules, les conditions de vérification, et les passent à un solveur SMT. Le programmeur fournit les contrats et les invariants de boucle.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Triplet, correction partielle",
+     "text": "$\\{P\\}\\ C\\ \\{Q\\}$ : si $P$ est vraie, qu’on exécute $C$, et que $C$ se termine, alors $Q$ est vraie. La correction **totale** ajoute que $C$ se termine bien."
+    },
+    {
+     "kind": "rule",
+     "name": "Affectation",
+     "text": "$Q[e/x]$ est $Q$ où chaque $x$ est remplacé par $e$. $$\\dfrac{}{\\{Q[e/x]\\}\\ x := e\\ \\{Q\\}}$$"
+    },
+    {
+     "kind": "rule",
+     "name": "Séquence, et boucle",
+     "text": "$$\\dfrac{\\{P\\}\\ C_1\\ \\{R\\} \\qquad \\{R\\}\\ C_2\\ \\{Q\\}}{\\{P\\}\\ C_1 ; C_2\\ \\{Q\\}} \\qquad \\dfrac{\\{I \\land b\\}\\ C\\ \\{I\\}}{\\{I\\}\\ \\mathtt{while}\\ b\\ C\\ \\{I \\land \\lnot b\\}}$$"
+    }
+   ],
+   "worked": {
+    "title": "Échanger deux variables, de bas en haut",
+    "status": "computed",
+    "steps": [
+     "Programme : `t = a; a = b; b = t`. Voulu à la fin : $a = B \\land b = A$, où $A$ et $B$ sont les valeurs de départ.",
+     "Avant `b = t`, on remplace $b$ par $t$ : $a = B \\land t = A$.",
+     "Avant `a = b`, on remplace $a$ par $b$ : $b = B \\land t = A$.",
+     "Avant `t = a`, on remplace $t$ par $a$ : $b = B \\land a = A$. Vrai au départ, par définition de $A$ et $B$."
+    ]
+   },
+   "avoid": "La règle de l’affectation suppose qu’une variable n’a qu’un nom. Avec deux pointeurs vers la même case, écrire par l’un change l’autre : la logique de séparation est faite pour ça. Et ces règles décrivent un seul thread.",
+   "myth": "Lire $\\{P\\}\\ C\\ \\{Q\\}$ comme « le programme se termine ». `while true {}` satisfait toutes les postconditions, puisqu’il n’y arrive jamais.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Que faut-il avant `x = x + 1` pour avoir $x \\le c$ après ?",
+     "a": [
+      "On remplace $x$ par $x + 1$ dans ce qu’on veut : $x + 1 \\le c$, soit $x < c$ sur les entiers. C’est le test que fait une file avant un dépôt."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Prouver $\\{\\text{true}\\}$ `if a > b { m = a } else { m = b }` $\\{m \\ge a \\land m \\ge b\\}$.",
+     "a": [
+      "Première branche, sachant $a > b$ : avant `m = a` il faut $a \\ge a \\land a \\ge b$, ce qui en découle. Seconde branche, sachant $a \\le b$ : avant `m = b` il faut $b \\ge a \\land b \\ge b$, ce qui en découle aussi."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "C. A. R. Hoare, An Axiomatic Basis for Computer Programming (1969)",
+     "u": "https://www.cs.cmu.edu/~crary/819-f09/Hoare69.pdf"
+    },
+    {
+     "t": "Software Foundations, volume 2: Hoare Logic",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Hoare.html"
+    }
+   ]
+  },
+  {
+   "id": "loop-invariants",
+   "family": "programs",
+   "name": "Invariants de boucle",
+   "line": "Une phrase vraie à chaque tour, et qui suffit à la fin.",
+   "what": [
+    "Une boucle peut tourner trois fois ou un milliard de fois. Suivre chaque tour est sans espoir. Il faut une phrase vraie en haut de la boucle à chaque passage, quel que soit le tour.",
+    "Cette phrase, l’**invariant**, a trois devoirs. Elle est vraie en arrivant. Un tour la laisse vraie. Et une fois la boucle arrêtée, elle donne le résultat. Les deux premiers forment une récurrence sur le nombre de tours ; le troisième la rend utile.",
+    "Pour la trouver, se demander ce que veulent dire les variables à mi-parcours. « s est la somme de ce qu’on a lu jusqu’ici » est presque toujours un bon départ."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "hoare-logic",
+    "termination",
+    "interleavings"
+   ],
+   "xref": [
+    "algorithms:correctness-invariants",
+    "algorithms:binary-search"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "hoare-logic",
+    "mathematics:induction"
+   ],
+   "focus": "Un programme qui ne finit jamais a aussi des invariants : un serveur ou un noyau est une grande boucle. « La longueur vaut au plus la capacité » en est un, et sa preuve passe par les deux mêmes premières étapes.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Les trois obligations",
+     "text": "Soit $I$ une phrase sur les variables, $b$ la condition de la boucle, $C$ son corps. Si (1) $I$ est vraie en arrivant, (2) $\\{I \\land b\\}\\ C\\ \\{I\\}$, et (3) $I \\land \\lnot b$ implique $Q$, alors $Q$ est vraie chaque fois que la boucle se termine."
+    },
+    {
+     "kind": "definition",
+     "name": "Invariant inductif",
+     "text": "Une phrase que chaque pas laisse vraie, depuis n’importe quel état où elle l’est, même un état que le programme n’atteint jamais. Une phrase peut être toujours vraie sans être inductive : il faut alors la renforcer."
+    }
+   ],
+   "worked": {
+    "title": "Additionner 0, 1, …, n−1",
+    "status": "run",
+    "steps": [
+     "`i = 0; s = 0; while i < n { s += i; i += 1 }`, pour $n \\ge 0$. Voulu : $2s = n(n-1)$.",
+     "Essayons $2s = i(i-1)$. Vrai en arrivant : $0 = 0$. Gardé par un tour : $i(i-1) + 2i = (i+1)i$.",
+     "À la fin on sait $i \\ge n$, pas $i = n$. Z3 refuse, avec $n = -3$, $i = 0$ : la phrase ne dit pas que $i$ reste inférieur ou égal à $n$.",
+     "On ajoute $i \\le n$. Avec $i \\ge n$, cela donne $i = n$. Z3 prouve maintenant les trois obligations, pour tous les $n$ à la fois."
+    ]
+   },
+   "code": {
+    "caption": "Les trois obligations sous forme de formules (Python, Z3 5.5.0)",
+    "file": "library/formal-methods/files/z3/loop.py",
+    "text": "obligations = {\n    \"true at the start\": Implies(n >= 0, inv(0, 0)),\n    \"kept by a turn   \": Implies(And(inv(i, s), i < n), inv(i + 1, s + i)),\n    \"enough at the end\": Implies(And(inv(i, s), Not(i < n)), 2 * s == n * (n - 1)),\n}"
+   },
+   "avoid": "Rien ne trouve les invariants dans tous les cas : cela trancherait des questions indécidables. Les outils devinent beaucoup de cas simples, et les difficiles restent à l’auteur. La preuve ci-dessus porte aussi sur des entiers sans limite ; en 32 bits signés, s déborde à partir de n = 65 537.",
+   "myth": "Proposer « vrai » comme invariant. Il est vrai en arrivant et à chaque tour, et ne dit rien à la fin.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Donner un invariant pour `p = 1; k = 0; while k < n { p *= 2; k += 1 }`, avec $n \\ge 0$, qui prouve $p = 2^n$.",
+     "a": [
+      "$p = 2^k \\land k \\le n$. En arrivant $1 = 2^0$. Un tour : $2p = 2^{k+1}$, et $k < n$ donne $k + 1 \\le n$. À la fin $k \\ge n$ et $k \\le n$, donc $k = n$ et $p = 2^n$."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Dans une recherche dichotomique de x dans un tableau trié, sur l’intervalle [lo, hi), quel est l’invariant ? Pourquoi prouve-t-il que « introuvable » est juste ?",
+     "a": [
+      "Tout ce qui est avant lo est plus petit que x, et tout ce qui est à partir de hi est plus grand. En arrivant, les deux parties sont vides. Une comparaison déplace un des deux bouts au-delà de valeurs que l’ordre exclut.",
+      "La boucle s’arrête avec lo = hi : les deux parties couvrent alors tout le tableau, et x n’est dans aucune."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "C. A. R. Hoare, An Axiomatic Basis for Computer Programming (1969)",
+     "u": "https://www.cs.cmu.edu/~crary/819-f09/Hoare69.pdf"
+    },
+    {
+     "t": "Software Foundations, volume 2: Hoare Logic",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Hoare.html"
+    },
+    {
+     "t": "Dafny",
+     "u": "https://dafny.org/"
+    }
+   ]
+  },
+  {
+   "id": "termination",
+   "family": "programs",
+   "name": "Terminaison",
+   "line": "Une quantité qui baisse à chaque tour et ne peut pas baisser toujours.",
+   "what": [
+    "Un invariant promet une bonne réponse si la boucle finit. Un programme qui se fige tient parfaitement cette promesse. Il faut donc une seconde preuve : que la boucle finit.",
+    "On cherche un entier naturel, calculé à partir des variables, qui diminue strictement à chaque tour. On l’appelle un **variant**. Les entiers naturels ne descendent pas sous zéro, donc les tours finissent par manquer, et la valeur de départ borne leur nombre.",
+    "Un seul nombre ne suffit pas toujours. Une paire comparée comme les mots d’un dictionnaire convient aussi : la première partie peut rester la même tant que la seconde baisse."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "loop-invariants",
+    "safety-liveness",
+    "dependent-types"
+   ],
+   "xref": [
+    "theoretical-cs:halting-problem",
+    "mathematics:primes-gcd"
+   ],
+   "layers": [
+    "languages",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "loop-invariants",
+    "mathematics:relations-orders"
+   ],
+   "focus": "Lean et Rocq exigent que toute fonction récursive ordinaire se termine, car une fonction sans fin pourrait prouver n’importe quoi. Le vérificateur eBPF de Linux l’exige pour une autre raison : un programme chargé dans le noyau ne doit pas garder un processeur pour toujours.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Variant",
+     "text": "Soit $V$ une expression des variables. Si $I \\land b$ implique $V \\in \\mathbb{N}$ (un entier naturel), et si chaque tour diminue strictement $V$, alors la boucle fait au plus $V_0 + 1$ tours, $V_0$ étant la valeur de $V$ en arrivant."
+    },
+    {
+     "kind": "open",
+     "name": "Collatz",
+     "text": "Diviser $n$ par 2 s’il est pair, sinon prendre $3n + 1$, jusqu’à atteindre 1. Personne ne sait si cela finit pour tout $n \\ge 1$."
+    }
+   ],
+   "proof": {
+    "title": "Pourquoi ça s’arrête",
+    "steps": [
+     "Après $k$ tours, $V$ a baissé au moins $k$ fois, d’au moins 1 chacune : $V \\le V_0 - k$.",
+     "Commencer un autre tour demande $V \\ge 0$, donc $k \\le V_0$.",
+     "Il n’y a donc aucun tour après le numéro $V_0 + 1$."
+    ]
+   },
+   "worked": {
+    "title": "L’algorithme d’Euclide",
+    "status": "computed",
+    "steps": [
+     "`while b != 0 { (a, b) = (b, a % b) }`. Variant : $b$.",
+     "Le reste d’une division par $b$ est inférieur à $b$ : $0 \\le a \\bmod b < b$. Donc $b$ baisse à chaque tour.",
+     "Depuis $(48, 18)$ : $b$ vaut 18, puis 12, puis 6, puis 0. Trois tours, et la réponse est 6."
+    ]
+   },
+   "avoid": "Aucun programme ne décide de la terminaison de tous les autres : c’est le problème de l’arrêt. Les outils la prouvent pour beaucoup de boucles et renoncent pour d’autres. Et un serveur ne doit pas finir : pour lui, on prouve que chaque requête reçoit une réponse.",
+   "myth": "Prendre un nombre réel pour variant. $1, \\frac12, \\frac14, \\dots$ baisse toujours sans atteindre 0.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Donner un variant pour `while lo < hi { mid = lo + (hi - lo)/2; if a[mid] < x { lo = mid + 1 } else { hi = mid } }`.",
+     "a": [
+      "$hi - lo$. Comme $lo \\le mid < hi$, soit $lo$ monte à au moins $lo + 1$, soit $hi$ descend à $mid < hi$. Avec `lo = mid` à la place, un intervalle d’un seul élément ne rétrécirait jamais."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "`while i < n { if j < m { j += 1 } else { j = 0; i += 1 } }` : ni $n - i$ ni $m - j$ ne baissent à chaque tour. Qu’est-ce qui baisse ?",
+     "a": [
+      "La paire $(n - i,\\ m - j)$ dans l’ordre du dictionnaire. Dans le premier cas la première partie reste et la seconde baisse ; dans l’autre la première baisse. En un seul nombre, $(n - i)(m + 1) + (m - j)$ convient aussi."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "The Lean Language Reference",
+     "u": "https://lean-lang.org/doc/reference/latest/"
+    },
+    {
+     "t": "Linux kernel, eBPF verifier",
+     "u": "https://docs.kernel.org/bpf/verifier.html"
+    }
+   ]
+  },
+  {
+   "id": "concurrent-reasoning",
+   "family": "programs",
+   "name": "Prouver avec plusieurs threads",
+   "line": "Ce que je sais doit survivre à ce que font les autres.",
+   "what": [
+    "Dans un seul thread, ce qu’une ligne a établi reste vrai jusqu’à la suivante. Avec deux threads, un autre peut passer entre les deux. « Il y a de la place » est vrai au moment du test, et faux une nanoseconde plus tard.",
+    "La preuve de chaque thread demande donc une vérification de plus. Prendre chaque phrase sur laquelle il compte entre deux pas, et chaque pas des autres threads : ce pas laisse-t-il la phrase vraie ? C’est le test de **non-interférence** de Susan Owicki et David Gries.",
+    "Un verrou rend ce test facile. On lui attache une phrase sur les données qu’il protège. Qui prend le verrou peut compter sur la phrase, peut la casser un moment, et doit la rétablir avant de rendre le verrou. Entre les deux, personne d’autre ne regarde."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "interleavings",
+    "mutual-exclusion",
+    "memory-models"
+   ],
+   "xref": [
+    "performance:locks",
+    "algorithms:locks-contention"
+   ],
+   "layers": [
+    "os",
+    "languages"
+   ],
+   "examples": [],
+   "further": [
+    "Owicki et Gries, « An Axiomatic Proof Technique for Parallel Programs », Acta Informatica, 1976"
+   ],
+   "prereqs": [
+    "hoare-logic",
+    "algorithms:locks-contention"
+   ],
+   "focus": "Le `Mutex<T>` de Rust met une partie de cette règle dans les types : les données sont inaccessibles sans le verrou. La phrase elle-même, comme « la longueur vaut au plus la capacité », reste dans la tête du programmeur si personne ne l’écrit.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Non-interférence",
+     "text": "Un pas $a$ d’un autre thread, qui part quand $P_a$ est vraie, n’interfère pas avec une phrase $R$ si $\\{R \\land P_a\\}\\ a\\ \\{R\\}$."
+    },
+    {
+     "kind": "rule",
+     "name": "Invariant de verrou",
+     "text": "Soit $J$ une phrase sur des données qu’on n’atteint que sous un verrou. Si $J$ est vraie au départ et que chaque section critique transforme $J$ en $J$, alors $J$ est vraie chaque fois qu’on prend le verrou."
+    }
+   ],
+   "worked": {
+    "title": "Où casse la preuve de la première file",
+    "status": "computed",
+    "steps": [
+     "P1 a vérifié, et compte sur $R$ : $n < c$, où $n$ est la longueur et $c$ la capacité.",
+     "Le pas de l’autre producteur est $n := n + 1$, parti avec $n < c$. Pour garder $R$, il faut $n + 1 < c$.",
+     "Avec $c = 1$ et $n = 0$ : $0 < 1$, mais $1 \\not< 1$. Le pas interfère, et c’est le bug.",
+     "Sous un seul verrou, vérifier et déposer ne font qu’un pas. $R$ n’a plus à survivre à rien."
+    ]
+   },
+   "avoid": "Le nombre de vérifications croît comme le produit des tailles des threads. Les logiques modernes l’évitent en donnant à chaque thread la propriété d’une partie de la mémoire. Et tout cela suppose que les écritures sont vues dans l’ordre, ce que les vrais processeurs n’accordent pas par défaut.",
+   "myth": "« Chaque accès est sous le verrou, donc c’est correct. » Prendre le verrou pour regarder, le rendre, puis le reprendre pour déposer, c’est exactement le bug.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Le seul autre thread est un consommateur, qui fait $n := n - 1$ quand $n > 0$. Interfère-t-il avec $n < c$ ? Et avec $n > 0$, sur quoi compte un second consommateur ?",
+     "a": [
+      "Pas avec $n < c$ : retirer un élément la rend encore plus vraie. C’est pourquoi une file à un seul producteur peut regarder puis déposer. Avec $n > 0$, oui : depuis $n = 1$, le pas donne 0."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Après un réveil de `Condvar::wait`, pourquoi un producteur doit-il retester « est-ce plein ? » avec `while` et non `if` ?",
+     "a": [
+      "Entre le réveil et le moment où il récupère le verrou, un autre producteur a pu remplir la place. Au retour, seul l’invariant du verrou est connu, et il ne dit pas qu’il y a de la place. Un réveil peut aussi arriver sans raison."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Proving the Correctness of Multiprocess Programs (1977)",
+     "u": "https://lamport.azurewebsites.net/pubs/proving.pdf"
+    },
+    {
+     "t": "Leslie Lamport, The Temporal Logic of Actions (1994)",
+     "u": "https://lamport.azurewebsites.net/pubs/lamport-actions.pdf"
+    }
+   ]
+  },
+  {
+   "id": "transition-systems",
+   "family": "transitions",
+   "name": "Systèmes de transitions",
+   "line": "Des états, et les pas qui mènent de l’un à l’autre.",
+   "what": [
+    "Une file partagée par trois threads, un protocole réseau et un feu tricolore ont peu en commun. Mais tous trois sont, à chaque instant, dans un certain état, et en sortent par des pas. Cela suffit pour raisonner sur eux de la même façon.",
+    "Un **état** est une photo de tout ce qui compte : ici, où en est chaque producteur et combien d’éléments contient la file. Une **transition** est un pas. Depuis un état, plusieurs pas peuvent être possibles, et le système ne dit pas lequel vient : il est **non déterministe**, parce que c’est l’ordonnanceur, le réseau ou l’utilisateur qui décide.",
+    "Une **exécution**, ou trace, est un chemin depuis un état initial. Une propriété est vraie si elle l’est sur tous les chemins, y compris celui qu’aucun test n’a jamais pris."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "interleavings",
+    "model-checking",
+    "tla-plus"
+   ],
+   "xref": [
+    "theoretical-cs:turing-machines",
+    "architecture:state"
+   ],
+   "layers": [
+    "foundations",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "theoretical-cs:dfa",
+    "mathematics:graphs"
+   ],
+   "figure": "race-graph",
+   "focus": "Le noyau Linux peut comparer ses propres événements d’ordonnancement à de petits automates pendant qu’il tourne. C’est la vérification à l’exécution : le modèle est surveillé sur le vrai système, sur les exécutions qui ont lieu.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Système de transitions étiquetées",
+     "text": "$(S, S_0, A, \\to)$ : un ensemble $S$ d’états, ceux de départ $S_0 \\subseteq S$, un ensemble $A$ d’actions, et les pas $s \\xrightarrow{a} s'$ (depuis $s$, l’action $a$ mène à $s'$)."
+    },
+    {
+     "kind": "definition",
+     "name": "Atteignable",
+     "text": "Un état est atteignable si une exécution y mène. Un invariant est une phrase vraie dans tous les états atteignables."
+    }
+   ],
+   "worked": {
+    "title": "Compter les états de la première file",
+    "status": "run",
+    "steps": [
+     "Une place, deux producteurs qui regardent puis déposent, un consommateur. État : ce que chaque producteur va faire, et la longueur.",
+     "Sur le papier : 2 × 2 × 3 = 12 combinaisons, avec une longueur de 0 à 2.",
+     "Atteignables, comptés par le programme de la fiche [model checking](model-checking) : 8. La longueur atteint bien 2, et jamais 3."
+    ]
+   },
+   "avoid": "L’état ne contient que ce qu’on a choisi d’y mettre. Si le modèle oublie qu’un message peut se perdre, aucune exécution du modèle n’en perd, et la preuve ne couvre pas ce cas.",
+   "myth": "Lire « non déterministe » comme « aléatoire ». Aucune probabilité n’y est attachée : tous les choix doivent être bons, même celui qui sortirait une fois sur un milliard.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un verrou et deux threads, chacun au repos, en attente ou dedans. Combien d’états sur le papier ? Lesquels ne doivent pas être atteignables ?",
+     "a": [
+      "3 × 3 = 9 pour les threads, fois 2 si le verrou est une variable à part : 18. L’état où les deux sont dedans doit être inatteignable, de même que ceux où le verrou est libre avec quelqu’un dedans."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Sur le dessin, trouver un second chemin de LL0 à LL2.",
+     "a": [
+      "LL0, LP0, PP0, PL1, LL2 : P2 regarde en premier, puis P1 ; P2 dépose en premier, puis P1. En croisant les deux ordres, on obtient quatre chemins de quatre pas."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    },
+    {
+     "t": "Linux kernel, runtime verification",
+     "u": "https://docs.kernel.org/trace/rv/runtime-verification.html"
+    }
+   ]
+  },
+  {
+   "id": "interleavings",
+   "family": "transitions",
+   "name": "Entrelacements",
+   "line": "Tous les ordres dans lesquels les pas de plusieurs threads peuvent se mêler.",
+   "what": [
+    "Lance le même test mille fois : les threads se mêleront presque toujours des mêmes quelques façons. L’ordre qui casse le programme existe quand même, et attend une machine plus chargée.",
+    "Le modèle prend deux threads et permet à l’un ou à l’autre de faire le pas suivant, à chaque instant. Chaque façon de les mêler est un **entrelacement**. Un pas est **atomique** si rien ne peut passer au milieu. Choisir ce qui compte pour un pas est donc la décision la plus importante du modèle : trop gros, et le bug est caché dedans.",
+    "Dans la file, « regarder » et « déposer » sont deux pas, parce que le verrou est rendu entre les deux. Réunis en un seul, le bug disparaît du modèle, et il ne disparaît du programme que si le verrou est gardé tout du long."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "transition-systems",
+    "state-explosion",
+    "concurrent-reasoning"
+   ],
+   "xref": [
+    "algorithms:atomics-memory-models",
+    "theoretical-cs:partial-order-time"
+   ],
+   "layers": [
+    "os",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "transition-systems",
+    "mathematics:counting"
+   ],
+   "figure": "race-trace",
+   "focus": "Loom, pour Rust, rejoue un test selon les différents ordres que peuvent prendre ses threads. Il travaille sur le vrai code, pour de petits tests : le nombre d’ordres devient vite trop grand.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Combien",
+     "text": "Deux threads de $m$ et $n$ pas, dont aucun n’attend jamais, ont $\\binom{m+n}{m} = \\frac{(m+n)!}{m!\\,n!}$ entrelacements."
+    },
+    {
+     "kind": "empirical",
+     "name": "À quelle fréquence le bug se montre",
+     "text": "200 000 manches sur un Ryzen 9 3900X, deux threads, une file d’une place. Lancés par une barrière ordinaire, la file a débordé 333 fois à un essai et 118 au suivant. Lancés par attente active, donc plus près l’un de l’autre, environ 18 400 et 18 800 fois."
+    }
+   ],
+   "proof": {
+    "title": "Les compter",
+    "steps": [
+     "Un entrelacement est une suite de $m+n$ pas où chaque thread garde son propre ordre.",
+     "Choisir les places du premier thread fixe tout : ses pas s’y mettent dans l’ordre, ceux de l’autre remplissent le reste.",
+     "Il y a $\\binom{m+n}{m}$ façons de choisir $m$ places parmi $m+n$."
+    ]
+   },
+   "worked": {
+    "title": "De 6 à 184 756",
+    "status": "computed",
+    "steps": [
+     "Deux producteurs de deux pas chacun : $\\binom{4}{2} = 6$ ordres. Dans quatre d’entre eux, les deux regardent avant que l’un dépose.",
+     "Deux threads de dix pas : $\\binom{20}{10} = 184\\,756$.",
+     "Un test qui en exécute un, mille fois, a très bien pu exécuter mille fois le même."
+    ]
+   },
+   "code": {
+    "caption": "Les deux pas, avec un trou entre eux",
+    "file": "library/formal-methods/files/code/queue.rs",
+    "text": "if self.items.lock().unwrap().len() >= self.cap { return false; }\nself.items.lock().unwrap().push_back(x); // another thread may have pushed since"
+   },
+   "avoid": "L’entrelacement suppose un pas après l’autre, vus par tous. Sur de vrais processeurs, deux threads peuvent ne pas voir les écritures dans le même ordre : voir [les modèles mémoire](memory-models).",
+   "myth": "« Ça tourne en production depuis un an, donc cet ordre n’arrive jamais. » Un nouveau processeur, un cœur de plus ou une autre charge changent les ordres probables.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Deux threads exécutent chacun `r = x; x = r + 1` sur un $x = 0$ partagé. Quelles valeurs finales $x$ peut-il prendre ?",
+     "a": [
+      "2 quand l’un finit avant que l’autre commence : 2 ordres. 1 quand les deux lisent avant que l’un écrive : les 4 autres ordres. N’y voir qu’un seul pas cacherait le 1."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Trois threads de deux pas chacun : combien d’entrelacements ?",
+     "a": [
+      "$\\frac{6!}{2!\\,2!\\,2!} = \\frac{720}{8} = 90$ : on range six pas, puis on divise par les ordres à l’intérieur de chaque thread, puisqu’un seul est permis."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Proving the Correctness of Multiprocess Programs (1977)",
+     "u": "https://lamport.azurewebsites.net/pubs/proving.pdf"
+    },
+    {
+     "t": "Loom, every interleaving of a Rust test",
+     "u": "https://github.com/tokio-rs/loom"
+    }
+   ]
+  },
+  {
+   "id": "safety-liveness",
+   "family": "temporal",
+   "name": "Sûreté et vivacité",
+   "line": "Rien de mauvais n’arrive jamais ; quelque chose de bon finit par arriver.",
+   "what": [
+    "Une file qui refuse tout ne déborde jamais. Elle est parfaitement sûre, et ne sert à rien. Il faut deux sortes de promesses.",
+    "Une propriété de **sûreté** dit que quelque chose de mauvais n’arrive jamais : la file n’est jamais trop pleine, deux threads ne sont jamais dedans ensemble. Quand elle est violée, il y a un moment précis où c’est arrivé, et l’exécution jusque-là est la pièce à conviction.",
+    "Une propriété de **vivacité** dit que quelque chose de bon arrive tôt ou tard : chaque élément finit par être retiré. Aucune exécution finie ne peut la violer, puisque la bonne chose pourrait encore venir. Un contre-exemple doit montrer une boucle, où l’on peut tourner sans fin sans elle."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fairness",
+    "deadlock-starvation",
+    "ltl-ctl"
+   ],
+   "xref": [
+    "theoretical-cs:impossibility"
+   ],
+   "layers": [
+    "distributed",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "transition-systems"
+   ],
+   "figure": "two-shapes",
+   "focus": "Une assertion, un moniteur ou un vidage mémoire peuvent attraper un bug de sûreté. Pour la vivacité, un vrai système se rabat sur un délai : « pas de réponse en 30 secondes ». C’est une propriété de sûreté, et souvent celle qui intéresse l’utilisateur.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Sûreté",
+     "text": "Une propriété $\\Pi$ des exécutions infinies est une propriété de sûreté si toute exécution qui la viole a un début fini après lequel aucune suite ne peut satisfaire $\\Pi$."
+    },
+    {
+     "kind": "definition",
+     "name": "Vivacité",
+     "text": "$\\Pi$ est une propriété de vivacité si tout début fini peut se prolonger en une exécution qui satisfait $\\Pi$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Alpern et Schneider, 1985",
+     "text": "Toute propriété des exécutions infinies est la conjonction d’une propriété de sûreté et d’une propriété de vivacité."
+    }
+   ],
+   "worked": {
+    "title": "Trier les promesses de la file",
+    "status": "computed",
+    "steps": [
+     "« La longueur ne dépasse jamais 1. » Violée à l’instant où le second élément entre : sûreté.",
+     "« Les éléments sortent dans l’ordre d’entrée. » Violée à l’instant où le mauvais sort : sûreté.",
+     "« Chaque élément sort un jour. » Après n’importe quel début, on peut encore retirer les éléments : vivacité.",
+     "« Chaque élément sort en 100 pas au plus. » Violée au pas 100 : sûreté."
+    ]
+   },
+   "avoid": "La vivacité ne donne aucune date. Une réponse dans mille ans la satisfait. Une échéance doit s’écrire comme telle, avec une horloge dans le modèle.",
+   "myth": "Ne vérifier que la sûreté, voir tout vert, et livrer un système où rien n’avance. La file à une seule variable de condition n’est jamais trop pleine, et s’arrête pour de bon.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Sûreté ou vivacité : « un verrou pris est rendu un jour » ; « un verrou n’est rendu que par son propriétaire » ?",
+     "a": [
+      "La première est de la vivacité : quoi qu’il se soit passé, il peut encore être rendu. La seconde est de la sûreté : la mauvaise restitution est un instant précis."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "« Le programme rend la bonne réponse » (correction totale) : la découper en une part de sûreté et une part de vivacité.",
+     "a": [
+      "Sûreté : il ne rend jamais une mauvaise réponse, c’est la correction partielle. Vivacité : il rend un jour quelque chose, c’est la terminaison. Ce sont les deux preuves d’une boucle, invariant et variant."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Alpern, Schneider, Defining Liveness (1985)",
+     "u": "https://www.cs.cornell.edu/fbs/publications/DefLiveness.pdf"
+    },
+    {
+     "t": "Alpern, Schneider, Recognizing Safety and Liveness (1987)",
+     "u": "https://www.cs.cornell.edu/fbs/publications/RecSafeLive.pdf"
+    },
+    {
+     "t": "Leslie Lamport, Proving the Correctness of Multiprocess Programs (1977)",
+     "u": "https://lamport.azurewebsites.net/pubs/proving.pdf"
+    }
+   ]
+  },
+  {
+   "id": "fairness",
+   "family": "temporal",
+   "name": "Équité",
+   "line": "L’hypothèse qu’un thread capable d’avancer n’est pas oublié pour toujours.",
+   "what": [
+    "Demande à un model checker si les éléments finissent par être retirés. Il répond non, et montre une exécution où le consommateur ne bouge tout simplement jamais. Rien ne l’interdit : le modèle dit ce qu’un thread peut faire, pas qu’il le fait.",
+    "L’**équité** est l’hypothèse manquante. Équité **faible** : un pas qui reste possible sans interruption finit par être fait. Équité **forte** : un pas qui redevient possible encore et encore, même avec des trous, finit par être fait.",
+    "La différence se voit quand plusieurs threads veulent la même place. Un producteur la trouve libre, puis pleine, puis libre. Sa chance n’est jamais continue, donc l’équité faible ne lui promet rien."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "safety-liveness",
+    "deadlock-starvation",
+    "tla-plus"
+   ],
+   "xref": [
+    "algorithms:fairness-starvation"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "safety-liveness"
+   ],
+   "figure": "starvation",
+   "focus": "L’équité du modèle est une dette du vrai système. Un ordonnanceur qui finit par exécuter chaque thread prêt paie l’équité faible. L’équité forte doit en général se construire, par exemple avec un verrou qui sert les threads dans l’ordre d’arrivée.",
+   "statements": [
+    {
+     "kind": "assumption",
+     "name": "Équité faible",
+     "text": "$\\Diamond\\Box\\,\\text{possible}(A) \\Rightarrow \\Box\\Diamond\\,A$. Si, à partir d’un certain moment, le pas $A$ est toujours possible, alors $A$ est fait une infinité de fois. ($\\Box$ : toujours ; $\\Diamond$ : un jour.)"
+    },
+    {
+     "kind": "assumption",
+     "name": "Équité forte",
+     "text": "$\\Box\\Diamond\\,\\text{possible}(A) \\Rightarrow \\Box\\Diamond\\,A$. Si $A$ est possible une infinité de fois, alors $A$ est fait une infinité de fois. Elle implique la faible."
+    }
+   ],
+   "worked": {
+    "title": "Quatre questions à TLC, sur la file réparée",
+    "status": "run",
+    "steps": [
+     "Sans équité, « des éléments sont retirés encore et encore » : faux. Tout le monde peut s’arrêter.",
+     "Avec l’équité faible sur chaque thread : vrai, sur les 14 états.",
+     "« Chaque producteur repasse encore et encore », avec l’équité faible puis forte : faux les deux fois. Pendant que P1 dort, le consommateur peut toujours réveiller P2, et un thread endormi n’a aucun pas possible.",
+     "En réveillant celui qui dort depuis le plus longtemps, avec l’équité forte : vrai, sur 16 états."
+    ]
+   },
+   "code": {
+    "caption": "L’équité supposée, et la promesse qui tient alors",
+    "file": "library/formal-methods/files/tla/FifoWake.tla",
+    "text": "Spec == /\\ Init /\\ [][Next]_vars /\\ WF_vars(Get)\n        /\\ \\A p \\in Producers : WF_vars(Put(p)) /\\ SF_vars(Put(p) /\\ buf' # buf)\n\nEveryProducerServed == \\A p \\in Producers : []<>(\\E i \\in 1..Len(buf) : buf[i] = p)"
+   },
+   "avoid": "Une hypothèse d’équité injustifiée prouve des choses qui n’arriveront pas. Si le vrai verrou laisse n’importe qui passer devant, supposer l’équité forte cache une famine.",
+   "myth": "Lire « équitable » comme « à parts égales ». Un thread qui passe une fois quand son voisin passe un million de fois est traité équitablement en ce sens.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un pas est possible aux instants 1, 3, 5, 7… et jamais aux instants pairs. Quelle équité garantit qu’il sera fait ?",
+     "a": [
+      "Seulement la forte. Le pas est possible une infinité de fois, et jamais sans interruption."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Montrer que l’équité forte implique la faible.",
+     "a": [
+      "Supposons $A$ toujours possible à partir d’un moment. Après tout instant, il y en a alors un autre où il est possible : il l’est une infinité de fois. L’équité forte donne $A$ une infinité de fois, ce qu’affirme l’équité faible."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    },
+    {
+     "t": "Hillel Wayne, Weak and Strong Fairness",
+     "u": "https://www.hillelwayne.com/post/fairness/"
+    }
+   ]
+  },
+  {
+   "id": "deadlock-starvation",
+   "family": "temporal",
+   "name": "Interblocage et famine",
+   "line": "Tout le monde bloqué, ou un seul oublié pendant que les autres avancent.",
+   "what": [
+    "Un programme ne répond plus et n’utilise aucun processeur. Pas de plantage, pas d’erreur dans le journal. Chaque thread en attend un autre, poliment, et le dernier attend le premier.",
+    "C’est un **interblocage** : un état dont aucun pas ne sort. Dans la file à une seule salle d’attente, il vient d’un réveil donné au mauvais thread. P1 a déposé un élément et réveille P2, qui n’en fait rien, pendant que le consommateur dort toujours.",
+    "La **famine** est plus discrète. Le système avance, mais un thread est toujours laissé de côté. Les moyennes ont l’air saines : seules les requêtes les plus lentes la trahissent."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fairness",
+    "interleavings",
+    "mutual-exclusion"
+   ],
+   "xref": [
+    "algorithms:locks-contention",
+    "performance:locks"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "safety-liveness",
+    "mathematics:graphs"
+   ],
+   "figure": "sleep-trace",
+   "focus": "Le lockdep de Linux note l’ordre dans lequel les sortes de verrous sont prises, et signale un cycle dès qu’il devient possible, même si rien ne s’est figé. Pour la file, la réparation consiste à donner aux producteurs et aux consommateurs des salles d’attente séparées.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Interblocage",
+     "text": "Un état atteignable, autre qu’une fin voulue, d’où aucun pas n’est possible. C’est une question de sûreté : « un tel état n’est jamais atteint »."
+    },
+    {
+     "kind": "definition",
+     "name": "Famine",
+     "text": "Une exécution où un thread attend pour toujours pendant que d’autres font une infinité de pas. C’est une question de vivacité."
+    },
+    {
+     "kind": "theorem",
+     "name": "Verrous ordonnés",
+     "text": "Si chaque thread prend ses verrous dans un ordre croissant fixé pour tous, et n’attend rien d’autre pendant qu’il en tient un, aucun groupe de threads ne peut s’attendre en cercle."
+    }
+   ],
+   "proof": {
+    "title": "Pourquoi un ordre suffit",
+    "steps": [
+     "Supposons un cercle : $T_1$ attend un verrou $\\ell_1$ tenu par $T_2$, qui attend $\\ell_2$ tenu par $T_3$, et ainsi de suite jusqu’à $T_1$.",
+     "$T_2$ tient $\\ell_1$ et demande $\\ell_2$, donc $\\ell_1 < \\ell_2$. De même pour chacun : $\\ell_1 < \\ell_2 < \\dots < \\ell_k$.",
+     "$T_1$ tient $\\ell_k$ et demande $\\ell_1$ : $\\ell_k < \\ell_1$. Un verrou viendrait avant lui-même, ce qu’un ordre interdit."
+    ]
+   },
+   "worked": {
+    "title": "Deux threads, deux verrous",
+    "status": "computed",
+    "steps": [
+     "T1 prend A puis B. T2 prend B puis A.",
+     "T1 prend A. T2 prend B. T1 attend B, T2 attend A : personne ne peut bouger.",
+     "Avec l’ordre A avant B pour les deux, T2 commence par demander A. Il ne tient rien pendant qu’il attend, et T1 peut finir."
+    ]
+   },
+   "code": {
+    "caption": "Dans le modèle faux, un succès réveille n’importe qui",
+    "file": "library/formal-methods/files/tla/OneCondvar.tla",
+    "text": "WakeOne == IF asleep = {} THEN UNCHANGED asleep\n           ELSE \\E t \\in asleep : asleep' = asleep \\ {t}\n\nSomeoneAwake == asleep # Threads"
+   },
+   "avoid": "La règle de l’ordre couvre les verrous. Elle ne dit rien d’un thread qui attend un message ou un réveil, comme le montre l’exemple de la file.",
+   "myth": "« Il faut deux verrous pour un interblocage. » La file n’en a qu’un, et se fige à cause d’un réveil perdu. Réveiller tout le monde avec `notify_all` la répare aussi, au prix de réveils inutiles.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Trois threads prennent respectivement A puis B, B puis C, C puis A. Peuvent-ils se bloquer ? Changer un seul thread pour l’empêcher.",
+     "a": [
+      "Oui : chacun prend son premier verrou, puis attend celui du voisin. Faire prendre au troisième A puis C : tous suivent alors l’ordre A, B, C."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Dans la file réparée, avec un consommateur, pourquoi le consommateur et tous les producteurs ne peuvent-ils jamais dormir ensemble ?",
+     "a": [
+      "Deux phrases restent vraies à chaque pas : si le consommateur dort, la file est vide ; si tous les producteurs dorment, elle est pleine. La seconde survit à un retrait parce qu’un retrait réveille un producteur, et la première à un dépôt parce qu’un dépôt réveille le consommateur.",
+      "Tout le monde endormi rendrait la file vide et pleine à la fois, impossible avec une capacité d’au moins 1."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Markus Kuppe, BlockingQueue, a TLA+ tutorial",
+     "u": "https://github.com/lemmy/BlockingQueue"
+    },
+    {
+     "t": "Linux kernel, runtime locking correctness validator",
+     "u": "https://docs.kernel.org/locking/lockdep-design.html"
+    }
+   ]
+  },
+  {
+   "id": "ltl-ctl",
+   "family": "temporal",
+   "name": "Logique temporelle : LTL et CTL",
+   "line": "Écrire « toujours », « un jour » et « jusqu’à » sans ambiguïté.",
+   "what": [
+    "« Chaque requête reçoit une réponse. » Une seule pour toutes ? Une réponse avant la requête suivante ? La langue courante laisse le choix. La logique temporelle ajoute quelques signes à la logique ordinaire, pour que la phrase n’ait qu’un sens.",
+    "**LTL**, la logique temporelle linéaire, parle d’une exécution à la fois. $\\Box p$ : $p$ est vraie désormais. $\\Diamond p$ : $p$ sera vraie un jour. $\\bigcirc p$ : $p$ à l’instant suivant. $p\\ \\mathcal{U}\\ q$ : $p$ jusqu’à ce que $q$ arrive, et $q$ arrive. Un système satisfait la formule si toutes ses exécutions la satisfont.",
+    "**CTL**, la logique du temps arborescent, parle des choix depuis chaque état. $\\mathbf{A}$ : sur tous les chemins. $\\mathbf{E}$ : sur au moins un. Elle sait dire « de partout, une remise à zéro reste possible », ce que LTL ne sait pas."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "safety-liveness",
+    "fairness",
+    "model-checking"
+   ],
+   "xref": [
+    "theoretical-cs:first-order-logic"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [
+    "Baier et Katoen, Principles of Model Checking, MIT Press, 2008, chapitres 5 et 6"
+   ],
+   "prereqs": [
+    "safety-liveness",
+    "mathematics:quantifiers"
+   ],
+   "table": {
+    "caption": "$r$ : une requête est faite ; $a$ : elle reçoit une réponse.",
+    "head": [
+     "Phrase",
+     "Formule"
+    ],
+    "rows": [
+     [
+      "Jamais les deux dedans",
+      "$\\Box\\,\\lnot(in_0 \\land in_1)$"
+     ],
+     [
+      "Toute requête reçoit un jour une réponse",
+      "$\\Box(r \\Rightarrow \\Diamond a)$"
+     ],
+     [
+      "Ça marche encore et encore",
+      "$\\Box\\Diamond\\,p$"
+     ],
+     [
+      "Ça finit par se stabiliser",
+      "$\\Diamond\\Box\\,p$"
+     ],
+     [
+      "Une remise à zéro est toujours accessible (CTL)",
+      "$\\mathbf{AG}\\,\\mathbf{EF}\\,reset$"
+     ]
+    ]
+   },
+   "focus": "TLA+ utilise $\\Box$ et $\\Diamond$, tapés `[]` et `<>`. Les concepteurs de matériel écrivent les mêmes idées en assertions SystemVerilog, avec des délais comptés en cycles d’horloge.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Vérité sur une exécution",
+     "text": "Soit $\\sigma = s_0 s_1 s_2 \\dots$ une exécution, et $\\sigma^i$ la même à partir de $s_i$. $\\sigma \\models \\Box p$ si $\\sigma^i \\models p$ pour tout $i \\ge 0$ ; $\\sigma \\models \\Diamond p$ si $\\sigma^i \\models p$ pour au moins un $i \\ge 0$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Dualité",
+     "text": "$\\lnot\\Box p \\equiv \\Diamond\\lnot p$ : « pas toujours » veut dire « un jour non »."
+    }
+   ],
+   "worked": {
+    "title": "L’ordre des deux signes compte",
+    "status": "computed",
+    "steps": [
+     "Une lampe qui clignote : allumée, éteinte, allumée, éteinte, sans fin. Soit $p$ : « allumée ».",
+     "$\\Box\\Diamond p$, allumée encore et encore : vrai. Après tout instant, elle se rallume.",
+     "$\\Diamond\\Box p$, un jour allumée pour de bon : faux. Elle s’éteint toujours à nouveau."
+    ]
+   },
+   "avoid": "LTL et CTL ne sont pas comparables : chacune dit des choses que l’autre ne peut pas dire. Et une formule à trois signes emboîtés se lit souvent de travers, même par son auteur : l’essayer sur une exécution qui doit la satisfaire et sur une qui ne doit pas.",
+   "myth": "Écrire $\\Box(r \\Rightarrow \\Diamond a)$ et la voir passer parce que $r$ n’arrive jamais. Vérifier aussi qu’une requête se produit.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Écrire : « une fois que l’alarme $m$ a sonné, la porte $d$ reste fermée pour toujours ».",
+     "a": [
+      "$\\Box(m \\Rightarrow \\Box d)$, avec $d$ : la porte est fermée. $\\Box(m \\Rightarrow d)$ ne demanderait une porte fermée que pendant la sonnerie."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "$\\Box(r \\Rightarrow \\Diamond a)$ : une seule réponse peut-elle servir à trois requêtes ?",
+     "a": [
+      "Oui. Chacune des trois a une réponse plus tard, la même. Pour les distinguer, on numérote les requêtes et on écrit la formule pour chaque numéro."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, The Temporal Logic of Actions (1994)",
+     "u": "https://lamport.azurewebsites.net/pubs/lamport-actions.pdf"
+    },
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    }
+   ]
+  },
+  {
+   "id": "model-checking",
+   "family": "model-checking",
+   "name": "Model checking",
+   "line": "Visiter tous les états d’un modèle, et montrer le chemin du premier mauvais.",
+   "what": [
+    "Un test suit une exécution. Si les états sont assez peu nombreux, un ordinateur peut toutes les suivre : c’est un graphe, et explorer un graphe est un problème résolu.",
+    "Le vérificateur part des états initiaux. Il en prend un, vérifie la propriété, calcule tous les états suivants possibles, et garde ceux qu’il n’a jamais vus. Il s’arrête quand il ne reste rien à visiter, ou au premier mauvais état.",
+    "Visiter les plus proches d’abord a un effet agréable : le contre-exemple est le plus court possible. On lit quatre étapes, et pas le journal d’une nuit de tests. Pour une propriété de vivacité, il cherche plutôt une boucle, par une exploration du même genre."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Temps",
+     "v": "proportionnel aux états plus les transitions"
+    },
+    {
+     "k": "Mémoire",
+     "v": "chaque état vu, ou une empreinte de 64 bits dans TLC"
+    }
+   ],
+   "links": [
+    "state-explosion",
+    "tla-plus",
+    "safety-liveness"
+   ],
+   "xref": [
+    "testing:model-based",
+    "testing:formal-verification"
+   ],
+   "layers": [
+    "distributed",
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "transition-systems",
+    "algorithms:graph-traversal"
+   ],
+   "focus": "Des ingénieurs d’Amazon rapportent que TLC a trouvé, dans la conception de la réplication de DynamoDB, un bug dont la plus courte trace faisait 35 étapes. Il avait passé les revues de conception, les revues de code et les tests.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Ce que prouve une recherche complète",
+     "text": "Si l’ensemble des états atteignables est fini et que tous ont été visités sans violer la propriété, elle est un invariant de ce modèle. Si la recherche va en largeur et trouve un mauvais état, aucune exécution plus courte n’y mène."
+    }
+   ],
+   "proof": {
+    "title": "Rien n’est oublié",
+    "steps": [
+     "Supposons qu’un état atteignable n’ait jamais été visité. Prendre une exécution qui y mène, et sur elle le premier état non visité.",
+     "Il n’est pas initial, puisque ceux-là sont visités d’abord. Il suit donc un état visité.",
+     "Or visiter un état ajoute tous ses successeurs à la liste, et la recherche ne finit que sur une liste vide. Il a été visité : contradiction."
+    ]
+   },
+   "worked": {
+    "title": "La première file, une place",
+    "status": "run",
+    "steps": [
+     "Propriété « longueur ≤ 1 » : refusée, avec P1 regarde, P2 regarde, P1 dépose, P2 dépose. TLC donne les mêmes quatre étapes sur la version TLA+.",
+     "Propriété « longueur ≤ 2 » : vraie, les 8 états visités. La file déborde d’un élément au plus."
+    ]
+   },
+   "code": {
+    "caption": "Le cœur d’un model checker, en Rust",
+    "file": "library/formal-methods/files/code/checker.rs",
+    "text": "let mut from: HashMap<State, Option<(State, String)>> = HashMap::from([(init, None)]);\nlet mut todo = VecDeque::from([init]);\nwhile let Some(s) = todo.pop_front() {\n    if !ok(&s) {\n\n        trace.reverse();\n        return Err(trace);\n    }\n    for (action, t) in next(s, cap) {\n        from.entry(t).or_insert_with(|| { todo.push_back(t); Some((s, action)) });\n    }\n}\nOk(from.len())"
+   },
+   "avoid": "Le résultat vaut pour le modèle et ses bornes : deux producteurs et une place ne disent rien de certain sur trois. TLC garde des empreintes et non les états entiers ; deux états de même empreinte se cacheraient l’un l’autre, et il affiche une estimation de ce risque.",
+   "myth": "Se fier à une vérification qui passe du premier coup. Casser exprès le modèle et voir qu’il proteste : une propriété mal écrite est souvent toujours vraie.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Que changerait-il si la recherche prenait le dernier état ajouté et non le premier ?",
+     "a": [
+      "Elle irait d’abord en profondeur. Une recherche complète visite les mêmes états et rend le même verdict, mais un contre-exemple pourrait être bien plus long que nécessaire."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Dans le programme Rust, faire de « regarder et déposer » un seul pas. Que rend la vérification de « longueur ≤ 1 », et avec combien d’états ?",
+     "a": [
+      "La position des producteurs ne compte plus : il ne reste que la longueur. Depuis 0, un dépôt donne 1 ; depuis 1, seul un retrait est possible. Deux états, et la propriété est vraie."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Newcombe et al., Use of Formal Methods at Amazon Web Services (2014)",
+     "u": "https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf"
+    },
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    }
+   ]
+  },
+  {
+   "id": "state-explosion",
+   "family": "model-checking",
+   "name": "Explosion combinatoire",
+   "line": "Un thread de plus, et dix fois plus d’états.",
+   "what": [
+    "La file à deux producteurs et une place a 14 états. Une vraie a des dizaines de threads et des milliers de places. Suffit-il d’augmenter les nombres ?",
+    "Non. Chaque nouvelle pièce multiplie les états de toutes les autres. Dix interrupteurs indépendants font mille états, vingt en font un million, quarante mille milliards. C’est ce qui arrête le model checking, et l’essentiel de la recherche du domaine cherche à repousser cette limite.",
+    "Quatre issues. Garder de petites bornes : beaucoup de bugs se voient déjà avec deux ou trois threads. Fusionner ce qui se ressemble : échanger deux producteurs ne change rien (symétrie). Sauter les ordres sans effet (réduction d’ordre partiel). Oublier des détails (abstraction). Au-delà, on arrête de compter et on prouve."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "model-checking",
+    "sat-solving",
+    "abstract-interpretation"
+   ],
+   "xref": [
+    "theoretical-cs:complexity-classes"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "model-checking",
+    "mathematics:counting"
+   ],
+   "figure": "explosion",
+   "focus": "Le model checking borné déroule le système sur k pas et donne la formule à un solveur SAT ou SMT, sans énumérer les états. Il est courant pour les circuits. Il trouve les bugs jusqu’à la profondeur k, et ne prouve rien au-delà, sauf si une récurrence le complète.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Le produit",
+     "text": "$n$ composants de $k$ états chacun ont ensemble au plus $k^n$ états, et exactement autant s’ils sont indépendants et que chacun peut atteindre tous les siens."
+    },
+    {
+     "kind": "assumption",
+     "name": "Petite portée",
+     "text": "La plupart des bugs se montrent sur de petites instances. C’est une expérience du domaine et non un théorème : certains n’apparaissent qu’à partir d’une taille que personne n’a essayée."
+    }
+   ],
+   "worked": {
+    "title": "Mesuré sur la file réparée",
+    "status": "run",
+    "steps": [
+     "Cinq places, un consommateur. Avec 2, 3, 4 puis 5 producteurs, TLC trouve 192, 2 633, 21 014 puis 123 057 états.",
+     "Une bonne part vient du contenu de la file, qui retient qui a déposé chaque élément : avec 5 producteurs et 5 places, il y a 5⁵ = 3 125 façons de la remplir.",
+     "En ne gardant que la longueur, ces 3 125 remplissages n’en font qu’un. « Jamais trop pleine » se vérifie encore ; l’ordre des éléments, non."
+    ]
+   },
+   "avoid": "Une abstraction peut laisser passer des exécutions que le système n’a pas. Un bug trouvé ainsi doit être rejoué sur le modèle détaillé avant de s’alarmer.",
+   "myth": "« Vérifié par model checking », sans les bornes. La phrase n’a de sens qu’avec elles : quatre producteurs, six places, 84 054 états.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un modèle a huit processus de cinq états chacun. À un million d’états par seconde, combien de temps au pire ?",
+     "a": [
+      "$5^8 = 390\\,625$ états : moins d’une seconde. Avec seize processus, $5^{16} \\approx 1{,}5 \\times 10^{11}$ : environ 42 heures, et la mémoire manque avant."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Avec la symétrie entre cinq producteurs interchangeables, par combien le nombre d’états peut-il baisser au plus ?",
+     "a": [
+      "Par 5! = 120, le nombre de façons de les renommer. Les états où plusieurs producteurs sont dans la même situation ont moins de copies distinctes, donc le gain réel est plus petit."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    },
+    {
+     "t": "SBY, formal verification of hardware with Yosys",
+     "u": "https://yosyshq.readthedocs.io/projects/sby/en/latest/"
+    }
+   ]
+  },
+  {
+   "id": "sat-solving",
+   "family": "solvers",
+   "name": "Résolution SAT",
+   "line": "Existe-t-il un choix de vrai et de faux qui satisfait tout ?",
+   "what": [
+    "Deux circuits sont-ils identiques ? Cette règle et celle-là peuvent-elles tenir ensemble ? Ces questions se ramènent à une seule : une formule sur des variables vraies ou fausses étant donnée, trouver des valeurs qui la satisfont, ou montrer qu’il n’y en a pas.",
+    "Tout essayer demande 2ⁿ tentatives pour n variables. Les solveurs font mieux grâce à la **propagation**. La formule est une liste de clauses, chacune un « ou ». Quand tous les termes d’une clause sauf un sont faux, le dernier doit être vrai, sans aucun choix. Cela déclenche souvent une chaîne.",
+    "Quand la propagation s’arrête, le solveur choisit une variable et continue. Sur une contradiction, il revient en arrière. Les solveurs modernes apprennent aussi : ils retrouvent les choix responsables et ajoutent une clause qui interdit cette combinaison partout."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "smt",
+    "rtl-verification",
+    "state-explosion"
+   ],
+   "xref": [
+    "mathematics:boolean-algebra",
+    "algorithms:backtracking"
+   ],
+   "layers": [
+    "logic",
+    "foundations"
+   ],
+   "examples": [],
+   "further": [
+    "Eén et Sörensson, « An Extensible SAT-solver », 2003, une description lisible d’un solveur moderne"
+   ],
+   "prereqs": [
+    "mathematics:normal-forms-sat",
+    "theoretical-cs:np-completeness"
+   ],
+   "figure": "dpll",
+   "focus": "Les fabricants de puces utilisent SAT pour comparer un circuit avant et après optimisation. Yosys le fait ici pour un additionneur 8 bits : 344 variables et 893 clauses, aucune différence trouvée, donc il n’y en a pas.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "SAT",
+     "text": "Un **littéral** est une variable $x$ ou sa négation $\\lnot x$. Une **clause** est un « ou » de littéraux. SAT : des clauses étant données, existe-t-il une affectation qui les rend toutes vraies ?"
+    },
+    {
+     "kind": "rule",
+     "name": "Propagation unitaire",
+     "text": "Si tous les littéraux d’une clause sauf $\\ell$ sont faux, alors $\\ell$ doit être vrai."
+    },
+    {
+     "kind": "theorem",
+     "name": "Cook, 1971 ; Levin",
+     "text": "SAT est NP-complet. On ne connaît aucun algorithme rapide sur toutes les formules."
+    }
+   ],
+   "worked": {
+    "title": "Quatre clauses à la main",
+    "status": "computed",
+    "steps": [
+     "$(x \\lor y)$, $(\\lnot x \\lor y)$, $(\\lnot x \\lor \\lnot y \\lor z)$, $(\\lnot x \\lor \\lnot z)$.",
+     "Choisir $x$ vrai. La deuxième clause force $y$, la troisième force alors $z$, la quatrième force $\\lnot z$ : contradiction.",
+     "Donc $x$ est faux. La première clause force $y$. Les trois autres sont déjà vraies, quel que soit $z$.",
+     "Réponse : satisfaisable, avec $x$ faux et $y$ vrai. Un seul choix au lieu des 8 combinaisons."
+    ]
+   },
+   "code": {
+    "caption": "Un additionneur contre ses portes : unsat. Avec un fil croisé : sat, a = 0, b = 1, c = 0",
+    "file": "library/formal-methods/files/z3/alu.py",
+    "text": "s = Solver()\ns.add(Or(sum_spec != sum_gate, carry_spec != carry))   # an input where they differ\nanswer = s.check()"
+   },
+   "avoid": "Les solveurs traitent des formules industrielles de millions de clauses, et calent sur de petites formules faites pour être dures, comme loger n + 1 pigeons dans n trous. Personne ne sait dire d’avance combien de temps prendra une formule.",
+   "myth": "« NP-complet, donc inutilisable. » Cela parle du pire cas. Les formules qui viennent de vrais circuits ont une structure que l’apprentissage exploite.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Utiliser seulement la propagation sur $(a)$, $(\\lnot a \\lor b)$, $(\\lnot b \\lor c)$, $(\\lnot c \\lor \\lnot a)$.",
+     "a": [
+      "$a$ est forcé, puis $b$, puis $c$. La dernière clause demande alors $\\lnot c$ ou $\\lnot a$ : les deux sont faux. Insatisfaisable, sans un seul choix."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Trois tâches, deux processeurs ; les tâches 1 et 2 ne peuvent pas partager le même, ni 2 et 3. L’écrire en clauses.",
+     "a": [
+      "Soit $t_i$ vrai si la tâche $i$ est sur le processeur 1, faux sur le 0. Les tâches 1 et 2 diffèrent : $(t_1 \\lor t_2) \\land (\\lnot t_1 \\lor \\lnot t_2)$. De même pour 2 et 3.",
+      "Une solution : $t_1$ vrai, $t_2$ faux, $t_3$ vrai."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "CaDiCaL, a modern SAT solver",
+     "u": "https://fmv.jku.at/cadical/"
+    },
+    {
+     "t": "Online Z3 Guide",
+     "u": "https://microsoft.github.io/z3guide/"
+    }
+   ]
+  },
+  {
+   "id": "smt",
+   "family": "solvers",
+   "name": "Résolution SMT",
+   "line": "SAT, avec en plus les entiers, les tableaux et les mots machine.",
+   "what": [
+    "« lo ≤ mid » parle de nombres. On pourrait découper les nombres en bits et tout donner à un solveur SAT, mais il devrait alors redécouvrir l’arithmétique bit par bit.",
+    "SMT, pour satisfaisabilité modulo des théories, partage le travail. Un solveur SAT s’occupe des « et », « ou » et « non ». Des spécialistes, les **théories**, s’occupent du reste : arithmétique linéaire, tableaux, mots de taille fixe. Le premier propose une combinaison, le second dit si elle tient debout, et sinon pourquoi.",
+    "Il y a trois réponses : **sat** avec un modèle, **unsat**, ou **unknown**. La dernière est honnête : certaines théories n’ont aucune méthode qui finit toujours."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "sat-solving",
+    "symbolic-execution",
+    "loop-invariants"
+   ],
+   "xref": [
+    "mathematics:bases",
+    "algorithms:binary-search"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [
+    "Ce bug précis est resté environ neuf ans dans la recherche dichotomique de la bibliothèque standard de Java, jusqu’en 2006."
+   ],
+   "further": [],
+   "prereqs": [
+    "sat-solving",
+    "mathematics:modular-arithmetic"
+   ],
+   "focus": "Dafny, Frama-C et les outils d’exécution symbolique envoient leurs questions à un solveur SMT. SMT-LIB est leur langue commune : on peut poser la même question à plusieurs.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Satisfaisable modulo une théorie",
+     "text": "Une théorie $T$ étant donnée, qui fixe le sens de signes comme $+$, $\\le$ ou $a[i]$ : existe-t-il un modèle de $T$ qui satisfait la formule ?"
+    },
+    {
+     "kind": "theorem",
+     "name": "Une frontière",
+     "text": "Les entiers avec addition et comparaison sont décidables (Presburger, 1929). Ajoute la multiplication entre variables, et aucun algorithme ne décide de toutes les formules."
+    }
+   ],
+   "worked": {
+    "title": "Le milieu d’un intervalle, en 32 bits",
+    "status": "run",
+    "steps": [
+     "Énoncé : si $0 \\le lo \\le hi$, alors `mid = (lo + hi) / 2` est entre les deux. On demande le contraire à Z3, sur des mots signés de 32 bits.",
+     "Réponse : sat. lo = 536 870 912, hi = 1 610 612 736, mid = −1 073 741 824.",
+     "À la main : la somme vaut $2^{29} + 3 \\cdot 2^{29} = 2^{31}$, un de plus que le plus grand mot signé. Elle passe à $-2^{31}$, dont la moitié est $-2^{30}$.",
+     "Avec `lo + (hi - lo) / 2` : unsat. Aucune paire parmi tous les mots de 32 bits ne le met en défaut."
+    ]
+   },
+   "code": {
+    "caption": "Chercher un contre-exemple (Python, Z3 5.5.0)",
+    "file": "library/formal-methods/files/z3/midpoint.py",
+    "text": "lo, hi = BitVecs(\"lo hi\", 32)                  # signed, as an int in C or Java\nvalid = And(0 <= lo, lo <= hi)\n\ndef prove(name, mid):\n    s = Solver()\n    s.add(valid, Not(And(lo <= mid, mid <= hi)))   # look for a counterexample"
+   },
+   "avoid": "Une réponse vaut ce que vaut la traduction. Déclarée sur les entiers mathématiques, la première formule est prouvée juste, et le bug du vrai programme sort du champ.",
+   "myth": "Lire « unknown » ou un délai dépassé comme « pas de contre-exemple ». Cela veut dire qu’on n’a rien appris.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Quelle formule envoyer pour prouver `abs(x) >= 0` pour un $x$ signé de 32 bits, avec `abs(x) = if x < 0 then -x else x` ? Que répondra le solveur ?",
+     "a": [
+      "La négation : `abs(x) < 0`. Réponse : sat, avec $x = -2^{31}$. Son opposé ne tient pas dans le mot, et `-x` redonne $-2^{31}$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Pourquoi $hi - lo$ ne peut-il pas déborder sous l’hypothèse $0 \\le lo \\le hi$ ?",
+     "a": [
+      "Le résultat est entre 0 et $hi$, qui tient. Ensuite $lo + (hi - lo)/2 \\le lo + (hi - lo) = hi$, qui tient aussi."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Online Z3 Guide",
+     "u": "https://microsoft.github.io/z3guide/"
+    },
+    {
+     "t": "The SMT-LIB language",
+     "u": "https://smt-lib.org/language.shtml"
+    },
+    {
+     "t": "Joshua Bloch, Nearly All Binary Searches and Mergesorts are Broken (2006)",
+     "u": "https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/"
+    }
+   ]
+  },
+  {
+   "id": "dataflow",
+   "family": "static",
+   "name": "Analyse de flot de données",
+   "line": "Suivre des faits le long des flèches d’un programme, sans l’exécuter.",
+   "what": [
+    "Un compilateur veut savoir si une variable peut être lue avant d’avoir une valeur. Il ne peut pas exécuter le programme : les entrées ne sont pas connues. Mais il voit toutes les routes du code.",
+    "On dessine le programme comme un graphe : une boîte par bloc de code sans saut, une flèche par saut possible. On attache un fait à chaque boîte, par exemple l’ensemble des variables qui ont sûrement une valeur. Chaque bloc change le fait d’une façon connue. Où deux flèches se rejoignent, on ne garde que ce qui est vrai des deux côtés.",
+    "Avec une boucle, le fait d’une boîte dépend de lui-même. On refait donc le tour jusqu’à ce que plus rien ne change : un **point fixe**. Il arrive toujours, puisque chaque passage ne peut que retirer des variables, et qu’il y en a un nombre fini."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "abstract-interpretation",
+    "symbolic-execution",
+    "what-each-guarantees"
+   ],
+   "xref": [
+    "testing:static-analysis",
+    "theoretical-cs:rice"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:graphs",
+    "mathematics:relations-orders"
+   ],
+   "focus": "Les compilateurs s’en servent pour retirer le code mort et partager les registres. Le borrow checker de Rust s’appuie dessus pour savoir quelles références servent encore à chaque endroit. Java refuse une variable qui n’est pas sûrement affectée.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Les équations",
+     "text": "Pour chaque bloc $b$ : $\\mathrm{in}(b) = \\bigcap_{p \\to b} \\mathrm{out}(p)$ et $\\mathrm{out}(b) = \\mathrm{gen}(b) \\cup (\\mathrm{in}(b) \\setminus \\mathrm{kill}(b))$. $\\mathrm{in}$, $\\mathrm{out}$ : les faits à l’entrée et à la sortie ; $\\mathrm{gen}$, $\\mathrm{kill}$ : ceux que le bloc crée et détruit ; l’intersection porte sur les blocs $p$ qui ont une flèche vers $b$."
+    },
+    {
+     "kind": "rule",
+     "name": "« Sûrement » et « peut-être »",
+     "text": "Pour ce qui est vrai sur toutes les routes, on prend l’intersection. Pour ce qui peut arriver sur une route, comme une variable lue plus tard, on prend l’union."
+    }
+   ],
+   "worked": {
+    "title": "x est-elle sûrement affectée ?",
+    "status": "computed",
+    "steps": [
+     "`n = read(); if n > 0 { x = 1 }; print(x)`. Trois blocs : A lit et teste, B affecte, C affiche.",
+     "$\\mathrm{out}(A) = \\{n\\}$. $\\mathrm{out}(B) = \\{n, x\\}$.",
+     "C s’atteint depuis A et depuis B : $\\mathrm{in}(C) = \\{n\\} \\cap \\{n, x\\} = \\{n\\}$. $x$ manque : avertir."
+    ]
+   },
+   "avoid": "L’analyse suit toutes les flèches, même celles qu’aucune exécution ne prend. Si n est toujours positif, l’avertissement ci-dessus est une fausse alerte. Les pointeurs et les appels indirects la brouillent encore, puisqu’elle ne sait plus ce qui est écrit ou appelé.",
+   "myth": "« Le compilateur n’a rien dit, donc la variable est toujours affectée. » En C, l’avertissement est une faveur, et peut se taire. En Java ou en Rust, c’est une règle du langage.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Ajouter `else { x = 2 }` à l’exemple. Que vaut $\\mathrm{in}(C)$ ?",
+     "a": [
+      "C s’atteint maintenant depuis B et depuis le nouveau bloc D, tous deux avec $\\{n, x\\}$. L’intersection est $\\{n, x\\}$ : aucun avertissement."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Dans quel sens parcourir le graphe pour trouver les variables encore utiles plus tard (variables vivantes), et avec une intersection ou une union ?",
+     "a": [
+      "À rebours : savoir si une valeur servira dépend de la suite. Et par union : une seule route qui la lit suffit pour garder le registre."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Clang, Data flow analysis: an informal introduction",
+     "u": "https://clang.llvm.org/docs/DataFlowAnalysisIntro.html"
+    }
+   ]
+  },
+  {
+   "id": "abstract-interpretation",
+   "family": "static",
+   "name": "Interprétation abstraite",
+   "line": "Exécuter un programme sur des valeurs approchées, choisies pour n’en manquer aucune.",
+   "what": [
+    "−371 × 294 est-il positif ? Personne ne multiplie : moins par plus donne moins. On vient d’exécuter l’opération sur des signes et non sur des nombres. C’est moins précis, et jamais faux.",
+    "L’interprétation abstraite fait cela avec un programme entier. Chaque variable porte une description, par exemple un signe ou un intervalle, qui couvre toutes les valeurs possibles. Chaque instruction est remplacée par sa version sur les descriptions.",
+    "La règle est de ne se tromper que d’un côté : une description peut couvrir trop, jamais trop peu. Si l’intervalle d’un indice reste dans le tableau, aucune exécution n’en sort. S’il dépasse, peut-être qu’une exécution en sort, peut-être que l’intervalle était trop large."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "dataflow",
+    "symbolic-execution",
+    "state-explosion"
+   ],
+   "xref": [
+    "theoretical-cs:rice",
+    "testing:static-analysis"
+   ],
+   "layers": [
+    "languages",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "dataflow",
+    "mathematics:functions"
+   ],
+   "figure": "signs",
+   "focus": "Astrée a prouvé ainsi l’absence d’erreurs à l’exécution dans le logiciel de commandes de vol de l’A340, 132 000 lignes de C, sans fausse alerte. Le vérificateur eBPF de Linux suit un intervalle et des bits connus pour chaque registre avant de laisser entrer un programme dans le noyau.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Abstraction correcte",
+     "text": "Soit $\\gamma(a)$ l’ensemble des valeurs que couvre la description $a$. Une opération abstraite $f^\\sharp$ est correcte pour $f$ si $x \\in \\gamma(a)$ implique $f(x) \\in \\gamma(f^\\sharp(a))$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Ce qu’on gagne, ce qu’on perd",
+     "text": "Si toutes les opérations abstraites sont correctes, un résultat « pas d’erreur » vaut pour toutes les exécutions. Par le théorème de Rice, aucune analyse de ce genre qui se termine toujours ne peut en plus éviter toute fausse alerte."
+    }
+   ],
+   "worked": {
+    "title": "Une boucle sur des intervalles",
+    "status": "computed",
+    "steps": [
+     "`i = 0; while i < 100 { a[i] = 0; i += 1 }`, avec un tableau de 100 cases.",
+     "En haut de la boucle : $[0,0]$, puis $[0,1]$, puis $[0,2]$… Cent tours à faire. L’**élargissement** saute : la borne haute monte sans cesse, donc on la met à $+\\infty$.",
+     "Dedans, le test ramène $[0,+\\infty]$ à $[0,99]$. Tous les indices sont dans le tableau : prouvé en trois passages.",
+     "Après le corps, $i$ est dans $[1,100]$. Réuni au départ : $[0,100]$, et à la sortie, $i = 100$."
+    ]
+   },
+   "avoid": "La précision dépend des descriptions. Les intervalles oublient les liens entre variables : avec x dans [0, 9] et y = x, ils trouvent x − y dans [−9, 9] et non 0. Des descriptions plus riches coûtent plus de temps.",
+   "myth": "Prendre une alarme pour un bug, ou cent alarmes pour du bruit. Chacune est un point que l’outil n’a pas su prouver : il faut l’examiner, puis corriger ou justifier.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Avec les signes, que vaut $(+) + (-)$ ? Et $(-) \\times (-)$ ?",
+     "a": [
+      "Le premier est $\\top$, n’importe quelle valeur : $5 + (-2) > 0$ et $2 + (-5) < 0$. Le second est $+$. Les signes sont exacts pour le produit et perdent de l’information dans la somme."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "$x \\in [-3, 5]$. Donner le plus petit intervalle qui couvre $x \\times x$ quand chaque opérande est traité à part, puis le meilleur.",
+     "a": [
+      "Séparément, les extrêmes sont $-3 \\times 5 = -15$ et $5 \\times 5 = 25$ : $[-15, 25]$. Un carré n’est pas négatif et $x$ est le même des deux côtés : $[0, 25]$. Le premier a oublié que les deux sont égaux."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Cousot, Cousot, Abstract interpretation (1977)",
+     "u": "https://www.di.ens.fr/~cousot/COUSOTpapers/POPL77.shtml"
+    },
+    {
+     "t": "The Astrée static analyzer",
+     "u": "https://www.astree.ens.fr/"
+    },
+    {
+     "t": "Linux kernel, eBPF verifier",
+     "u": "https://docs.kernel.org/bpf/verifier.html"
+    }
+   ]
+  },
+  {
+   "id": "symbolic-execution",
+   "family": "static",
+   "name": "Exécution symbolique",
+   "line": "Exécuter avec des lettres à la place des nombres, et une formule par chemin.",
+   "what": [
+    "Un test essaie i = 5. L’exécution symbolique essaie $i$ : une lettre, pour toutes les valeurs à la fois. Quand le programme arrive à `if i < 0`, les deux réponses sont possibles, donc elle suit les deux et retient ce qu’elle a supposé pour chacune.",
+    "Au bout de chaque chemin, elle a une liste de conditions, la **condition de chemin**. Un solveur SMT dit si elle a une solution. Sinon, personne ne peut prendre ce chemin. Si oui, le solveur donne une entrée qui le prend : un test sur mesure.",
+    "On ajoute la négation de ce qui devrait être vrai, et le même solveur trouve l’entrée qui le met en défaut, ou prouve que ce chemin est juste."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "smt",
+    "fuzzing-properties",
+    "abstract-interpretation"
+   ],
+   "xref": [
+    "testing:fuzzing"
+   ],
+   "layers": [
+    "languages",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "smt",
+    "interleavings"
+   ],
+   "figure": "paths",
+   "focus": "KLEE a produit pour les 89 programmes de GNU Coreutils des tests qui couvraient plus de 90 % des lignes en moyenne, et a trouvé 56 bugs sérieux dans l’ensemble des programmes essayés. Kani fait un travail voisin sur du code Rust, en déroulant les boucles jusqu’à une borne.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Condition de chemin",
+     "text": "La conjonction $\\pi$ des tests rencontrés le long d’un chemin, écrite avec les symboles d’entrée. Le chemin peut être pris exactement quand $\\pi$ est satisfaisable."
+    },
+    {
+     "kind": "theorem",
+     "name": "Ce que prouve un chemin terminé",
+     "text": "Si $\\pi \\land \\lnot Q$ est insatisfaisable, toute entrée qui suit ce chemin satisfait $Q$. Si c’est vrai de tous les chemins, et qu’ils sont en nombre fini, la fonction est correcte."
+    }
+   ],
+   "worked": {
+    "title": "Ramener un indice dans l’anneau",
+    "status": "run",
+    "steps": [
+     "`if i < 0 { i += cap }; if i >= cap { i -= cap }`. Voulu : $0 \\le i < cap$ à la fin, pour tout $i$, avec $cap \\ge 1$.",
+     "Oui, oui : $i < 0$ et $i + cap \\ge cap$. Insatisfaisable : personne ne passe par là.",
+     "Oui, non : faux pour $i = -2$, $cap = 1$, qui donne $-1$. Non, oui : faux pour $i = 2$, $cap = 1$, qui donne 1.",
+     "Non, non : toujours juste. La fonction n’est correcte que si $i$ est à un tour au plus : $-cap \\le i < 2\\,cap$. C’était la précondition oubliée."
+    ]
+   },
+   "code": {
+    "caption": "Une question au solveur par chemin",
+    "file": "library/formal-methods/files/z3/paths.py",
+    "text": "s = Solver()\ns.add(cap >= 1, *conditions)\nif s.check() == unsat:\n    print(name, \"impossible path\")\n    continue\ns.add(Not(And(0 <= result, result < cap)))"
+   },
+   "avoid": "Vingt tests à la suite font jusqu’à $2^{20}$ chemins, et une boucle sur une entrée en fait sans fin. Les appels système et les fonctions de hachage arrêtent le solveur. En pratique, elle couvre une partie des chemins, pendant un temps donné.",
+   "myth": "Confondre « aucune erreur trouvée en une heure » avec une preuve. C’en est une seulement si tous les chemins ont été terminés.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "`if x > 10 { if x < 5 { crash() } }` : écrire la condition de chemin du plantage. Est-il atteignable ?",
+     "a": [
+      "$x > 10 \\land x < 5$ : insatisfaisable. Le plantage est du code mort."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "`if (x ^ 0x5A5A5A5A) == 7 { crash() }` sur 32 bits (`^` : ou exclusif). Combien d’essais au hasard faudrait-il en moyenne à un fuzzer qui ne sait rien ? Que fait le solveur ?",
+     "a": [
+      "Une seule valeur convient, sur $2^{32}$ : environ 4,3 milliards d’essais. Le solveur retourne l’équation : $x$ = 0x5A5A5A5A ^ 7 = 0x5A5A5A5D, aussitôt."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Cadar, Dunbar, Engler, KLEE (2008)",
+     "u": "https://www.usenix.org/legacy/event/osdi08/tech/full_papers/cadar/cadar.pdf"
+    },
+    {
+     "t": "The Kani Rust Verifier",
+     "u": "https://model-checking.github.io/kani/"
+    }
+   ]
+  },
+  {
+   "id": "proof-assistants",
+   "family": "proof",
+   "name": "Assistants de preuve",
+   "line": "Tu écris la preuve, et un petit programme en vérifie chaque étape.",
+   "what": [
+    "Le model checker a visité la file pour 4 producteurs et 6 places. Pour toute capacité et toute suite d’opérations, il n’y a rien qu’on puisse visiter jusqu’au bout. Il faut une preuve, et une preuve sur papier peut cacher un trou.",
+    "Un assistant de preuve comme Lean ou Rocq tient à la fois le programme et la preuve. Tu énonces le théorème, puis tu donnes des **tactiques** : « par récurrence sur la liste », « séparer les cas », « finir par de l’arithmétique ». Après chacune, il montre ce qui reste à prouver.",
+    "Les tactiques peuvent être aussi malignes qu’elles veulent : elles ne font que construire un terme de preuve. Un petit programme, le **noyau**, vérifie ensuite ce terme règle par règle. Un bug dans une tactique fait échouer une preuve ; il ne peut pas faire passer un théorème faux. La confiance repose sur le noyau, les axiomes et l’énoncé."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "seL4, première preuve",
+     "v": "8 700 lignes de C prouvées"
+    }
+   ],
+   "links": [
+    "dependent-types",
+    "deduction",
+    "choosing-a-tool"
+   ],
+   "xref": [
+    "theoretical-cs:curry-howard",
+    "theoretical-cs:proof-systems"
+   ],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "deduction",
+    "mathematics:induction"
+   ],
+   "focus": "CompCert, un compilateur C, a été prouvé en Rocq. seL4, un noyau de système d’exploitation de 8 700 lignes de C, a été prouvé en Isabelle, jusqu’au code C ; la première preuve supposait corrects le compilateur, les parties en assembleur et le matériel.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Prouvé ici en Lean",
+     "text": "Soit $\\mathrm{run}(c, w, n)$ la longueur après la liste d’opérations $w$ sur une file de capacité $c$ partie de la longueur $n$. Pour tous $c$, $w$ et $n \\le c$ : $\\mathrm{run}(c, w, n) \\le c$."
+    },
+    {
+     "kind": "assumption",
+     "name": "Ce à quoi on fait confiance",
+     "text": "Le noyau de Lean, et ici les trois axiomes habituels que liste la commande #print axioms : propext, Classical.choice, Quot.sound."
+    }
+   ],
+   "proof": {
+    "title": "La même preuve avec des mots",
+    "steps": [
+     "Un pas. Un dépôt dans une file qui a de la place donne $n + 1 \\le c$, puisque $n < c$. Sur une file pleine, il ne change rien. Un retrait donne au plus $n$.",
+     "Liste vide : la longueur est toujours $n \\le c$.",
+     "Liste $s$ suivie de $w$ : après $s$ la longueur vaut au plus $c$, et par hypothèse de récurrence $w$ la garde ainsi."
+    ]
+   },
+   "code": {
+    "caption": "Vérifié par Lean 4.37.1, sans Mathlib",
+    "file": "library/formal-methods/files/lean/Queue.lean",
+    "text": "theorem run_small (cap : Nat) (steps : List Step) :\n    ∀ len, len ≤ cap → run cap steps len ≤ cap := by\n  induction steps with\n  | nil => intro len h; exact h\n  | cons s rest ih => intro len h; exact ih _ (next_small cap len s h)"
+   },
+   "avoid": "C’est long, et changer le programme oblige à réparer la preuve. Cette preuve Lean parle d’opérations faites l’une après l’autre : elle ne dit rien des threads, ni de la file en Rust.",
+   "myth": "Voir un fichier accepté et ne pas lire l’énoncé. Un théorème à l’hypothèse impossible se prouve toujours. Et `sorry`, en Lean, ferme n’importe quel but, avec un simple avertissement.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Retirer le test : un dépôt ajoute toujours un. Où la preuve s’arrête-t-elle ?",
+     "a": [
+      "Sur le pas isolé : de $n \\le c$ il faut tirer $n + 1 \\le c$, faux pour $n = c$. La tactique d’arithmétique `omega` de Lean refuse et décrit un contre-exemple. La sortie enregistrée est dans les fichiers de la page."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Pourquoi le théorème dit-il « pour tout len » à l’intérieur de la récurrence, et non une fois pour une longueur de départ fixée ?",
+     "a": [
+      "Après la première opération, le reste de la liste part d’une autre longueur. L’hypothèse de récurrence doit s’appliquer à celle-là. Fixée à la longueur de départ, elle ne servirait à rien."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Theorem Proving in Lean 4",
+     "u": "https://lean-lang.org/theorem_proving_in_lean4/"
+    },
+    {
+     "t": "Klein et al., seL4: Formal Verification of an OS Kernel (2009)",
+     "u": "https://trustworthy.systems/publications/nicta_full_text/1852.pdf"
+    },
+    {
+     "t": "CompCert, a verified C compiler",
+     "u": "https://compcert.org/"
+    }
+   ]
+  },
+  {
+   "id": "dependent-types",
+   "family": "proof",
+   "name": "Types dépendants",
+   "line": "Un type qui parle d’une valeur, comme « une liste d’au plus cap éléments ».",
+   "what": [
+    "Le type « liste d’entiers » refuse une liste de noms. Il accepte une liste trop longue. La borne n’est écrite que dans un commentaire, ou testée pendant l’exécution.",
+    "Un **type dépendant** contient des valeurs. « Une file de capacité cap » devient un type, différent pour chaque cap. Pour en construire une valeur, il faut fournir les données et une preuve que la longueur convient. Sans la preuve, le programme ne compile pas.",
+    "Une fonction peut demander une preuve en argument. Déposer demande « il y a de la place ». L’appelant l’obtient en testant, et la preuve disparaît ensuite du programme compilé : elle ne coûte rien à l’exécution."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "proof-assistants",
+    "contracts",
+    "termination"
+   ],
+   "xref": [
+    "theoretical-cs:simple-types",
+    "theoretical-cs:curry-howard"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "proof-assistants",
+    "theoretical-cs:curry-howard"
+   ],
+   "focus": "Rust fait une partie du chemin : `[u8; 16]` a sa longueur dans son type, et une valeur de type `NonZeroU32` ne vaut jamais zéro. Ce sont des cas prévus ; une phrase générale sur une valeur demande Lean, Rocq ou un langage voisin.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Fonction dépendante",
+     "text": "$(x : A) \\to B(x)$ : pour chaque $x$ de type $A$, un résultat dont le type $B(x)$ peut dépendre de $x$. Quand $B(x)$ est une proposition, on lit « pour tout $x$, $B(x)$ », et la fonction en est la preuve."
+    },
+    {
+     "kind": "definition",
+     "name": "Une valeur avec sa preuve",
+     "text": "$\\{x : A \\mid P(x)\\}$ : les paires faites d’un $x$ et d’une preuve de $P(x)$. La file bornée est $\\{\\ell : \\mathrm{List} \\mid \\mathrm{length}(\\ell) \\le cap\\}$."
+    }
+   ],
+   "worked": {
+    "title": "Ce que le compilateur demande à push",
+    "status": "run",
+    "steps": [
+     "Donnés : une file $q$, et $room$, une preuve de $\\mathrm{length}(q) < cap$.",
+     "Pour construire la nouvelle file, on doit $\\mathrm{length}(q \\cdot x) \\le cap$.",
+     "`simp` réécrit cette longueur en $\\mathrm{length}(q) + 1$. `omega` conclut avec $room$. Lean 4.37.1 accepte."
+    ]
+   },
+   "code": {
+    "caption": "La borne fait partie du type",
+    "file": "library/formal-methods/files/lean/Queue.lean",
+    "text": "structure BQueue (α : Type) (cap : Nat) where\n  items : List α\n  small : items.length ≤ cap\n\ndef push (q : BQueue α cap) (x : α) (room : q.items.length < cap) : BQueue α cap :=\n  ⟨q.items ++ [x], by simp; omega⟩"
+   },
+   "avoid": "Plus un type en dit, plus chaque fonction doit de travail. Un type qui promet l’ordre, le contenu et la borne peut faire exiger une page de preuve à une fonction de deux lignes. Certaines propriétés se prouvent mieux à côté du code.",
+   "myth": "Croire que le type dit tout ce qu’on pensait. Cette file pourrait perdre des éléments : son type ne borne que la longueur.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Lire à voix haute : `def head (l : List α) (h : l ≠ []) : α`. Qu’est-ce que cela évite à la fonction ?",
+     "a": [
+      "« Étant donné une liste et une preuve qu’elle n’est pas vide, rend un élément. » Elle n’a pas de cas vide à traiter, et rien à inventer pour lui : ni exception, ni null."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Comment énoncer, sous forme de type, une fonction qui trie et qui le prouve ?",
+     "a": [
+      "$(\\ell : \\mathrm{List}) \\to \\{r : \\mathrm{List} \\mid \\mathrm{sorted}(r) \\land \\mathrm{permutation}(r, \\ell)\\}$. Le type du résultat mentionne l’argument $\\ell$ : sans dépendance, on ne pourrait pas dire que le résultat a les mêmes éléments."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Theorem Proving in Lean 4",
+     "u": "https://lean-lang.org/theorem_proving_in_lean4/"
+    },
+    {
+     "t": "Rocq, formerly Coq",
+     "u": "https://rocq-prover.org/"
+    },
+    {
+     "t": "Philip Wadler, Propositions as Types (2015)",
+     "u": "https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf"
+    }
+   ]
+  },
+  {
+   "id": "tla-plus",
+   "family": "languages",
+   "name": "TLA+",
+   "line": "Décrire un système en mathématiques simples, puis laisser une machine l’explorer.",
+   "what": [
+    "Avant d’écrire un protocole en Go ou en C, ses auteurs en discutent au tableau, avec des flèches et des « et là, normalement… ». TLA+, de Leslie Lamport, donne à ce tableau un langage précis.",
+    "Il n’y a pas d’instructions. On écrit ce qui est vrai au départ, et une formule qui relie l’état avant et après un pas. `buf` est la file avant, `buf'` la file après. `buf' = Tail(buf)` n’affecte rien : c’est une phrase, vraie des pas qui retirent le premier élément.",
+    "Tout le système tient en une formule : `Init /\\ [][Next]_vars`. On part comme le dit `Init` ; ensuite chaque pas satisfait `Next`, ou ne change rien. TLC l’explore pour de petites constantes. TLAPS, un autre outil, vérifie des preuves écrites à la main."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "choosing-a-tool",
+    "refinement",
+    "fairness"
+   ],
+   "xref": [
+    "testing:formal-verification",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "model-checking",
+    "mathematics:sets"
+   ],
+   "focus": "Amazon l’emploie depuis 2011 sur DynamoDB, S3 et d’autres services, et rapporte des bugs sérieux trouvés dans des conceptions qui avaient passé toutes les relectures. Raft a été publié avec une spécification d’environ 400 lignes.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Action",
+     "text": "Une formule sur deux états consécutifs, les noms avec une apostrophe désignant le second. Chaque variable doit être citée, ne serait-ce que pour dire qu’elle ne change pas."
+    },
+    {
+     "kind": "definition",
+     "name": "Spécification",
+     "text": "$Spec \\triangleq Init \\land \\Box[Next]_v \\land Fairness$, où $[Next]_v$ veut dire « $Next$, ou $v$ inchangé », et $\\triangleq$ se lit « est par définition »."
+    }
+   ],
+   "worked": {
+    "title": "Ce qu’on a demandé à TLC, et ses réponses",
+    "status": "run",
+    "steps": [
+     "TLC 2026.12.24, deux producteurs, un consommateur, une place. Première file, « jamais trop pleine » : violée en 4 pas.",
+     "File réparée, « jamais trop pleine » et « quelqu’un est éveillé » : vraies, 14 états distincts.",
+     "Quatre producteurs, six places : vraies, 84 054 états distincts en 15 secondes.",
+     "En partant de tous les états où l’invariant est vrai, et non de `Init` : il reste vrai. Pour ces bornes, il est inductif."
+    ]
+   },
+   "code": {
+    "caption": "Le consommateur : deux cas, et ce que chacun laisse intact",
+    "file": "library/formal-methods/files/tla/TwoCondvars.tla",
+    "text": "Get(c) == /\\ c \\notin sleepC\n          /\\ \\/ buf # <<>> /\\ buf' = Tail(buf)\n                /\\ sleepP' \\in Wake(sleepP) /\\ UNCHANGED sleepC\n             \\/ buf = <<>> /\\ sleepC' = sleepC \\cup {c}\n                /\\ UNCHANGED <<buf, sleepP>>"
+   },
+   "avoid": "TLC prouve pour les constantes données, pas pour toutes. La spécification n’est pas compilée dans le programme : le code peut s’en éloigner, et seuls des relectures, des tests ou des traces vérifiées le diront. Le temps et les probabilités demandent un travail à part.",
+   "myth": "Lire `x' = x + 1` comme une affectation. On peut aussi bien écrire `x' > x`, et toute valeur plus grande est alors permise.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Écrire une action `Tick` pour une horloge `h` qui va de 1 à 12, puis revient à 1.",
+     "a": [
+      "`Tick == h' = IF h = 12 THEN 1 ELSE h + 1`. Avec `Init == h \\in 1..12` il y a 12 états initiaux, et `h \\in 1..12` est un invariant."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Pourquoi autoriser des pas qui ne changent rien ?",
+     "a": [
+      "Pour pouvoir comparer les spécifications. Pendant que le système détaillé fait trois pas internes, l’abstrait reste immobile. Sans cette permission, aucun système plus fin ne satisferait la formule plus grossière, et le raffinement serait impossible.",
+      "Le prix : un système qui s’arrête pour de bon est permis aussi, d’où les conditions d’équité."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, The TLA+ Home Page",
+     "u": "https://lamport.azurewebsites.net/tla/tla.html"
+    },
+    {
+     "t": "Hillel Wayne, Learn TLA+",
+     "u": "https://learntla.com/"
+    },
+    {
+     "t": "Newcombe et al., Use of Formal Methods at Amazon Web Services (2014)",
+     "u": "https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf"
+    }
+   ]
+  },
+  {
+   "id": "choosing-a-tool",
+   "family": "languages",
+   "name": "Choisir un outil",
+   "line": "Solveur, model checker ou assistant de preuve : partir de la question.",
+   "what": [
+    "« Il faudrait faire des méthodes formelles » n’est pas un plan. Les trois familles répondent à des questions différentes, pour des coûts très différents.",
+    "Un **solveur** prend une formule et cherche des valeurs. Un **model checker** prend un système qui évolue et visite ses états. Un **assistant de preuve** prend un théorème et une preuve écrite par quelqu’un, et vérifie la preuve. Les deux premiers travaillent seuls et s’arrêtent à une taille ; le troisième n’a pas cette limite, et demande un humain.",
+    "**Alloy** se tient entre les deux premiers. On décrit des objets et leurs liens, comme des utilisateurs, des groupes et des droits, et il cherche un exemple ou un contre-exemple dans une petite taille, avec un solveur SAT en dessous. Il est à l’aise avec les structures, là où TLA+ l’est avec les suites de pas."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "tla-plus",
+    "what-each-guarantees",
+    "smt"
+   ],
+   "xref": [
+    "testing:formal-verification"
+   ],
+   "layers": [
+    "languages",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "model-checking",
+    "smt",
+    "proof-assistants"
+   ],
+   "table": {
+    "caption": "De la question à l’outil.",
+    "head": [
+     "Question",
+     "Essayer",
+     "Ce qui reste ouvert"
+    ],
+    "rows": [
+     [
+      "Cette formule ou cette petite fonction peut-elle échouer ?",
+      "Z3, Kani",
+      "les boucles au-delà de la borne"
+     ],
+     [
+      "Ce protocole peut-il perdre un message ou se figer ?",
+      "TLA+ / TLC",
+      "les tailles plus grandes ; le code"
+     ],
+     [
+      "Ces règles d’accès se contredisent-elles ?",
+      "Alloy",
+      "les tailles plus grandes"
+     ],
+     [
+      "Cette fonction est-elle juste pour toute entrée ?",
+      "Dafny, Frama-C, Verus",
+      "le contrat lui-même"
+     ],
+     [
+      "Ce compilateur ou ce noyau est-il juste ?",
+      "Rocq, Lean, Isabelle",
+      "les hypothèses, et des mois de travail"
+     ],
+     [
+      "Ces deux circuits calculent-ils la même chose ?",
+      "Yosys, SBY",
+      "les délais, les effets électriques"
+     ]
+    ]
+   },
+   "focus": "Un chemin courant pour un service distribué : un modèle TLA+ pendant la conception, des tests de propriétés et du fuzzing sur le code, et la preuve lourde réservée à un petit cœur critique.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Trois questions d’abord",
+     "text": "Qu’est-ce qui doit être vrai, exactement ? La difficulté est-elle dans l’ordre des événements, dans l’arithmétique ou dans la structure ? Que fera-t-on de la réponse ?"
+    }
+   ],
+   "worked": {
+    "title": "Trois faits sur une même file",
+    "status": "run",
+    "steps": [
+     "« Deux producteurs peuvent-ils remplir ensemble la dernière place ? » Un ordre d’événements : TLC, 4 pas, en une seconde environ.",
+     "« L’indice reste-t-il dans le tableau, quelle que soit la capacité ? » De l’arithmétique : Z3, une question par chemin.",
+     "« La longueur est-elle bornée pour toute capacité et toute suite d’opérations ? » Une infinité de cas : Lean, par récurrence."
+    ]
+   },
+   "avoid": "Aucun outil ne choisit la propriété. Si personne ne sait dire ce que le système doit garantir, commence par écrire cette phrase : cela suffit souvent à trouver un bug.",
+   "myth": "Prendre l’outil le plus fort. Un assistant de preuve sur une conception qui change chaque semaine prouve la conception de la semaine dernière.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Quel outil pour : (a) un protocole de cohérence de cache entre 3 cœurs ; (b) « cette astuce sur les bits vaut une multiplication par 10 » ; (c) « personne ne peut être à la fois auteur et valideur d’une dépense » ?",
+     "a": [
+      "(a) Un model checker : la difficulté est l’ordre des messages. (b) Un solveur SMT sur des mots de 32 bits. (c) Alloy : des rôles et des liens entre objets."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "TLC vient de vérifier un protocole pour 3 serveurs. Le client veut une garantie pour un nombre quelconque. Que dire aujourd’hui, et que faudrait-il ?",
+     "a": [
+      "Aujourd’hui : pour 3 serveurs et ces bornes, aucune exécution du modèle ne viole la propriété. Pour un nombre quelconque, il faut un invariant inductif prouvé dans TLAPS, Rocq ou Lean, dont un premier jet peut s’essayer avec TLC."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Alloy",
+     "u": "https://alloytools.org/"
+    },
+    {
+     "t": "Leslie Lamport, Specifying Systems (2002)",
+     "u": "https://lamport.azurewebsites.net/tla/book.html"
+    },
+    {
+     "t": "Dafny",
+     "u": "https://dafny.org/"
+    }
+   ]
+  },
+  {
+   "id": "rtl-verification",
+   "family": "systems",
+   "name": "Vérifier un circuit",
+   "line": "Prouver un plan avant qu’il devienne du silicium, où rien ne se corrige.",
+   "what": [
+    "Un bug dans un programme se corrige lundi. Un bug dans une puce est gravé. C’est là que les méthodes formelles sont d’abord devenues un outil quotidien.",
+    "Un circuit se décrit en RTL, au niveau des transferts entre registres : des registres, et ce qui y entre à chaque coup d’horloge. La **simulation** lui donne des entrées choisies et regarde les sorties. Pour un additionneur 8 bits, il y a 65 536 paires d’entrées. Pour un 64 bits, une vie n’y suffit pas.",
+    "Deux preuves la remplacent. **Équivalence** : deux circuits côte à côte, les mêmes entrées, et un solveur à qui l’on demande un cas où les sorties diffèrent. **Propriété temporelle** : une phrase vraie à chaque coup d’horloge, comme « le compte ne dépasse jamais la profondeur », prouvée par une récurrence sur le temps."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "sat-solving",
+    "state-explosion",
+    "ltl-ctl"
+   ],
+   "xref": [
+    "hardware:fpga",
+    "hardware/cpu:alu"
+   ],
+   "layers": [
+    "chip-design",
+    "logic"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "sat-solving",
+    "loop-invariants"
+   ],
+   "focus": "Dans un projet FPGA, la simulation vient d’abord, parce qu’elle est rapide et montre les signaux. Les propriétés formelles conviennent aux petites pièces pleines de cas limites : files, arbitres, poignées de main de bus. L’équivalence vérifie que la synthèse n’a pas changé la fonction.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "k-induction",
+     "text": "Soit $P$ une propriété des états. Si $P$ est vraie pendant les $k$ premiers coups depuis l’état initial, et si $k$ coups consécutifs où $P$ est vraie sont toujours suivis d’un coup où elle l’est, alors $P$ est vraie pour toujours."
+    },
+    {
+     "kind": "definition",
+     "name": "Miter",
+     "text": "Le circuit fait des deux plans à comparer, nourris des mêmes entrées, dont l’unique sortie vaut 1 quand ils ne sont pas d’accord. Ils sont équivalents quand cette sortie ne peut jamais valoir 1."
+    }
+   ],
+   "worked": {
+    "title": "Une file de quatre cases, et un additionneur",
+    "status": "run",
+    "steps": [
+     "File, deux assertions : le compte vaut au plus 4, et ses bits bas valent queue moins tête. SBY avec Z3 : prouvé par k-induction, pour toutes les entrées et tout le temps.",
+     "La même file où un dépôt est accepté quand elle est pleine : SBY trouve l’échec au coup 5, le plus court possible, quatre dépôts puis un de trop.",
+     "Additionneur 8 bits, écrit « a + b » puis porte par porte : 344 variables, 893 clauses, aucune différence. Yosys 0.72."
+    ]
+   },
+   "code": {
+    "caption": "La propriété est dans le Verilog lui-même",
+    "file": "library/formal-methods/files/rtl/fifo.v",
+    "text": "always @(*) begin\n  assert (count <= DEPTH);\n  assert (count[1:0] == tail - head);\nend"
+   },
+   "avoid": "Ces preuves concernent la logique. Elles ne disent rien des délais, des domaines d’horloge, de la tension ni des défauts de fabrication. Ici, le contenu de la file n’est pas vérifié non plus : seuls ses compteurs le sont.",
+   "myth": "« Aucun échec en 20 coups, donc c’est prouvé. » C’est une vérification bornée. Un compteur qui déborde au coup 65 536 la passe.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "À un milliard de paires par seconde, combien de temps pour simuler toutes les entrées d’un additionneur 32 bits ? Et d’un 64 bits ?",
+     "a": [
+      "$2^{64} \\approx 1{,}8 \\times 10^{19}$ paires, donc $1{,}8 \\times 10^{10}$ secondes : environ 585 ans. Pour 64 bits, $2^{128}$ paires : environ $10^{22}$ ans."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Un compteur fait 0, 1, 2, 0, 1, 2… et passe de 5 à 6, 6 à 7, 7 à 7. Prouver « le compteur ne vaut jamais 7 » par récurrence. Qu’est-ce qui coince avec $k = 1$, et comment le corriger ?",
+     "a": [
+      "L’état 6 satisfait la propriété et mène à 7. Il n’est pas atteignable, mais la récurrence ne le sait pas.",
+      "Soit on renforce la phrase en « le compteur vaut au plus 2 », qui est inductive. Soit on prend un $k$ plus grand : si rien ne mène à 5, $k = 3$ suffit, car trois bons coups de suite finissant en 6 n’existent pas."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "SBY, formal verification of hardware with Yosys",
+     "u": "https://yosyshq.readthedocs.io/projects/sby/en/latest/"
+    },
+    {
+     "t": "Yosys",
+     "u": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/"
+    }
+   ]
+  },
+  {
+   "id": "consensus-protocols",
+   "family": "systems",
+   "name": "Protocoles de consensus",
+   "line": "Mettre plusieurs machines d’accord, quand certaines s’arrêtent et que des messages se perdent.",
+   "what": [
+    "Cinq serveurs gardent les mêmes données. Celui qui commande se tait. Est-il mort, ou seulement lent ? Les autres doivent en élire un autre, sans jamais se retrouver avec deux chefs.",
+    "L’idée derrière Paxos et Raft est la **majorité**. Une décision compte dès que plus de la moitié des serveurs l’ont acceptée. Deux majorités d’un même groupe ont toujours un membre en commun, et ce membre se souvient de ce qu’il a accepté : il ne peut pas voter pour deux rivaux dans le même tour.",
+    "L’idée tient en une ligne ; les cas, non. Arrêts au milieu d’une écriture, vieux messages qui arrivent tard, changement de membres : c’est sur ces protocoles que les model checkers se rendent le plus utiles."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "safety-liveness",
+    "tla-plus",
+    "mutual-exclusion"
+   ],
+   "xref": [
+    "system-architecture:replication",
+    "theoretical-cs:impossibility"
+   ],
+   "layers": [
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "safety-liveness",
+    "mathematics:sets"
+   ],
+   "figure": "quorums",
+   "focus": "etcd, qui garde l’état des grappes Kubernetes, utilise Raft. Les auteurs de Raft ont publié une spécification TLA+ et une preuve de sa sûreté, en partie vérifiée par machine et en partie sur papier.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Deux majorités se croisent",
+     "text": "Soit $A$ et $B$ deux parties d’un ensemble de $n$ serveurs, chacune de plus de $n/2$ membres. Alors $A \\cap B \\ne \\varnothing$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Fischer, Lynch, Paterson, 1985",
+     "text": "Dans un système totalement asynchrone où un seul processus peut s’arrêter, aucun protocole déterministe ne garantit à la fois l’accord et une décision dans toutes les exécutions."
+    },
+    {
+     "kind": "assumption",
+     "name": "Hypothèses habituelles",
+     "text": "Les serveurs peuvent s’arrêter et revenir avec leur disque intact. Les messages peuvent se perdre, tarder ou se répéter. Personne ne ment : un serveur qui envoie de faux votes demande d’autres protocoles."
+    }
+   ],
+   "proof": {
+    "title": "Un seul chef par mandat",
+    "steps": [
+     "Si $A$ et $B$ n’avaient rien en commun, $|A \\cup B| = |A| + |B| > n/2 + n/2 = n$. Il n’y a que $n$ serveurs. Ils en partagent donc un.",
+     "Supposons deux chefs élus dans le même mandat. Chacun a les voix d’une majorité.",
+     "Un serveur est dans les deux, et a voté deux fois dans ce mandat. Le protocole l’interdit : le vote est écrit sur disque avant d’être envoyé."
+    ]
+   },
+   "worked": {
+    "title": "Combien de pannes supporte-t-on ?",
+    "status": "computed",
+    "steps": [
+     "Avec $n$ serveurs, une majorité vaut $\\lfloor n/2 \\rfloor + 1$ (la moitié arrondie en dessous, plus un).",
+     "3 serveurs : majorité 2, une panne. 4 serveurs : majorité 3, toujours une panne. 5 serveurs : majorité 3, deux pannes.",
+     "Un quatrième serveur ajoute un coût et ne supporte rien de plus, d’où les nombres impairs."
+    ]
+   },
+   "avoid": "Le consensus coûte un aller-retour vers une majorité par décision. Aucun protocole de consensus n’a été vérifié pour cette page. Une preuve de Raft couvre le protocole publié, pas l’implémentation que tu as installée.",
+   "myth": "« Le résultat d’impossibilité dit que le consensus n’existe pas. » Il dit qu’on ne peut pas promettre une décision dans toutes les exécutions. Les vrais systèmes gardent la sûreté toujours, et décident dès que le réseau se tient bien un moment.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Sept serveurs : combien font une majorité, et combien peuvent s’arrêter ? Le réseau les coupe en 4 et 3. Quel côté peut continuer ?",
+     "a": [
+      "Quatre, et trois peuvent s’arrêter. Seul le côté des quatre peut décider. Celui des trois attend, et c’est ce qui évite deux histoires."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Les écritures vont à $w$ serveurs et les lectures en interrogent $r$, parmi $n$. Quelle condition fait qu’une lecture croise toujours la dernière écriture ?",
+     "a": [
+      "$r + w > n$, par le même compte : deux groupes sans membre commun demanderaient $r + w \\le n$. Avec $n = 3$, $w = 2$ et $r = 2$ conviennent. La lecture doit encore reconnaître la valeur la plus récente, avec un numéro de version."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Ongaro, Ousterhout, In Search of an Understandable Consensus Algorithm (2014)",
+     "u": "https://raft.github.io/raft.pdf"
+    },
+    {
+     "t": "Leslie Lamport, Paxos Made Simple (2001)",
+     "u": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
+    },
+    {
+     "t": "Fischer, Lynch, Paterson, Impossibility of Distributed Consensus with One Faulty Process (1985)",
+     "u": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf"
+    }
+   ]
+  },
+  {
+   "id": "mutual-exclusion",
+   "family": "systems",
+   "name": "Exclusion mutuelle",
+   "line": "Un seul à la fois dans la section critique, avec seulement des lectures et des écritures.",
+   "what": [
+    "Deux threads partagent un compteur. Avant d’y toucher, chacun regarde si l’autre est dedans, puis lève son drapeau et entre. Les deux regardent en même temps, ne voient personne, et entrent tous les deux.",
+    "Lever le drapeau d’abord et regarder ensuite guérit cela, et apporte un autre mal : les deux drapeaux sont levés, et chacun attend l’autre pour toujours.",
+    "En 1981, Gary Peterson a ajouté une variable, `turn`. Chacun lève son drapeau, puis cède poliment le tour à l’autre, puis attend tant que l’autre veut entrer **et** a le tour. Les deux ne peuvent pas l’avoir ensemble : l’un passe toujours."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "memory-models",
+    "deadlock-starvation",
+    "concurrent-reasoning"
+   ],
+   "xref": [
+    "algorithms:locks-contention",
+    "performance:locks"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "concurrent-reasoning",
+    "deadlock-starvation"
+   ],
+   "focus": "Personne ne livre l’algorithme de Peterson : les processeurs ont une instruction atomique qui lit et écrit en un seul pas, et les verrous sont construits dessus. Il reste le plus petit exemple où l’on peut examiner à la fois l’exclusion, le progrès et l’ordre mémoire.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Ce qu’on demande à un verrou",
+     "text": "Exclusion : jamais deux dedans (sûreté). Progrès : qui demande finit par entrer (vivacité), pourvu que personne ne reste dedans pour toujours."
+    },
+    {
+     "kind": "theorem",
+     "name": "Peterson",
+     "text": "Pour deux threads, si chaque lecture et chaque écriture est un pas vu aussitôt par tous, l’algorithme garantit l’exclusion ; avec l’équité faible, il garantit le progrès."
+    }
+   ],
+   "proof": {
+    "title": "Jamais deux dedans",
+    "steps": [
+     "Supposons les deux dedans. Chacun a écrit `turn` avant d’entrer. Soit $i$ le dernier à l’avoir fait, et $j$ l’autre : `turn` vaut $j$ depuis.",
+     "Pour entrer, $i$ a ensuite dû voir `turn` égal à $i$, ou le drapeau de $j$ baissé. Le premier est faux.",
+     "$j$ avait levé son drapeau avant d’écrire `turn`, donc avant que $i$ l’écrive, et n’est pas ressorti depuis. Son drapeau est levé. Le second est faux aussi : contradiction."
+    ]
+   },
+   "worked": {
+    "title": "Ce que dit TLC",
+    "status": "run",
+    "steps": [
+     "Regarder, puis lever le drapeau : les deux dedans en 4 pas. Regarde, regarde, lève, lève.",
+     "Peterson : 20 états en tout. L’exclusion est vraie, et qui attend finit par entrer."
+    ]
+   },
+   "code": {
+    "caption": "Lever, céder, attendre : trois pas séparés",
+    "file": "library/formal-methods/files/tla/Peterson.tla",
+    "text": "Turn(i)  == Go(i, \"turn\", \"wait\") /\\ turn' = 1-i /\\ UNCHANGED want\nEnter(i) == Go(i, \"wait\", \"in\") /\\ (~want[1-i] \\/ turn = i) /\\ UNCHANGED <<want, turn>>"
+   },
+   "avoid": "Écrit avec des variables ordinaires en C, l’algorithme est faux : le compilateur et le processeur peuvent faire passer la lecture du drapeau de l’autre avant l’écriture du sien. La preuve supposait un ordre qu’il faut demander.",
+   "myth": "Croire qu’un verrou se résume à l’exclusion. Un verrou qui ne s’ouvre jamais la garantit parfaitement.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Les deux ont levé leur drapeau. 0 écrit `turn = 1`, puis 1 écrit `turn = 0`. Qui entre ?",
+     "a": [
+      "Le thread 0 : le tour est à lui. Le dernier à avoir été poli attend. Quand 0 sort, il baisse son drapeau, et 1 entre."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Échanger les deux premiers pas : écrire `turn`, puis lever le drapeau. Donner une exécution qui casse l’exclusion.",
+     "a": [
+      "0 écrit `turn = 1`. 1 écrit `turn = 0`, lève son drapeau, voit celui de 0 baissé, et entre. 0 lève son drapeau : celui de 1 est levé, mais `turn` vaut 0, donc il entre aussi."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Proving the Correctness of Multiprocess Programs (1977)",
+     "u": "https://lamport.azurewebsites.net/pubs/proving.pdf"
+    },
+    {
+     "t": "Leslie Lamport, A New Solution of Dijkstra’s Concurrent Programming Problem (1974)",
+     "u": "https://lamport.azurewebsites.net/pubs/bakery.pdf"
+    },
+    {
+     "t": "Peterson’s algorithm",
+     "u": "https://en.wikipedia.org/wiki/Peterson%27s_algorithm"
+    }
+   ]
+  },
+  {
+   "id": "memory-models",
+   "family": "systems",
+   "name": "Modèles mémoire",
+   "line": "Ce qu’un thread peut voir des écritures d’un autre, et dans quel ordre.",
+   "what": [
+    "Le thread 0 écrit x = 1, puis lit y. Le thread 1 écrit y = 1, puis lit x. Tout part de 0. Les deux peuvent-ils lire 0 ? Énumère les six entrelacements : dans chacun, le dernier à écrire trouve l’écriture de l’autre déjà faite. La réponse semble être non.",
+    "La machine dit oui. Chaque cœur met d’abord ses écritures dans un petit tampon privé, et lit la mémoire sans attendre qu’il se vide. Sa propre écriture existe pour lui, et pas encore pour les autres.",
+    "Un **modèle mémoire** est le contrat qui dit quels résultats sont permis. Le processeur en a un, et le langage en a un autre, puisque le compilateur réordonne aussi. Pour retrouver l’ordre, on le demande : des opérations atomiques avec un ordre, ou une barrière."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "mutual-exclusion",
+    "interleavings",
+    "concurrent-reasoning"
+   ],
+   "xref": [
+    "algorithms:atomics-memory-models",
+    "hardware/cpu:load-store"
+   ],
+   "layers": [
+    "architecture",
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "interleavings",
+    "mutual-exclusion"
+   ],
+   "figure": "store-buffer",
+   "focus": "Linux a un modèle mémoire exécutable : l’outil herd7 prend un petit test et liste tous les résultats que le modèle permet. Ses développeurs s’en servent pour trancher si une barrière est nécessaire.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Cohérence séquentielle (Lamport, 1979)",
+     "text": "Tout résultat est celui d’un certain entrelacement des threads, chacun gardant l’ordre de son programme."
+    },
+    {
+     "kind": "theorem",
+     "name": "Sans course, sans surprise",
+     "text": "En C11, un programme sans course de données, dont toutes les opérations atomiques utilisent l’ordre par défaut (seq_cst), se comporte comme s’il était séquentiellement cohérent."
+    },
+    {
+     "kind": "empirical",
+     "name": "Mesuré",
+     "text": "Ryzen 9 3900X, gcc 16.2.1, un million de manches. Atomiques relâchés : les deux lisent 0 dans 21 989 manches. seq_cst : dans aucune."
+    }
+   ],
+   "proof": {
+    "title": "Deux zéros n’entrent dans aucun entrelacement",
+    "steps": [
+     "On note $a < b$ pour « $a$ a lieu avant $b$ ». Ordre des programmes : $W_x < R_y$ et $W_y < R_x$, avec $W$ une écriture et $R$ une lecture.",
+     "$R_y$ rend 0, donc $R_y < W_y$. $R_x$ rend 0, donc $R_x < W_x$.",
+     "Ensemble : $W_x < R_y < W_y < R_x < W_x$. Un pas viendrait avant lui-même."
+    ]
+   },
+   "code": {
+    "caption": "Le test : les deux mêmes lignes, avec et sans ordre",
+    "file": "library/formal-methods/files/code/store_buffer.c",
+    "text": "if (strong) {\n    atomic_store_explicit(mine, 1, memory_order_seq_cst);\n    *seen = atomic_load_explicit(other, memory_order_seq_cst);\n} else {\n    atomic_store_explicit(mine, 1, memory_order_relaxed);\n    *seen = atomic_load_explicit(other, memory_order_relaxed);\n}"
+   },
+   "avoid": "Un test ne prouve jamais qu’un résultat est interdit : x86 cache des réordonnancements qu’ARM permet. Les modèles TLA+ de cette page prennent chaque lecture et écriture comme un seul pas vu de tous, donc ils ne couvrent pas cela.",
+   "myth": "Utiliser `volatile` en C pour cela. Il oblige le compilateur à émettre chaque accès ; il ne donne ni atomicité ni ordre entre processeurs.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Dans le monde séquentiellement cohérent, quelles paires (r1, r2) sont possibles pour ce test ?",
+     "a": [
+      "(0, 1) si le thread 0 finit d’abord, (1, 0) si c’est le thread 1, (1, 1) si les deux écrivent avant toute lecture. Seul (0, 0) est exclu."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Le thread 0 écrit `data = 42` puis `ready = 1`. Le thread 1 attend `ready == 1` puis lit `data`. Quel ordre faut-il demander ?",
+     "a": [
+      "Écrire `ready` avec `release`, le lire avec `acquire`. Quand le lecteur voit 1, tout ce qui a été écrit avant le release lui est visible. seq_cst convient aussi, et peut coûter plus."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Sewell et al., x86-TSO (2010)",
+     "u": "https://www.cl.cam.ac.uk/~pes20/weakmemory/cacm.pdf"
+    },
+    {
+     "t": "C11, last public draft (N1570)",
+     "u": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf"
+    },
+    {
+     "t": "Linux kernel memory model, explained",
+     "u": "https://docs.kernel.org/dev-tools/lkmm/docs/explanation.html"
+    }
+   ]
+  },
+  {
+   "id": "scheduler-invariants",
+   "family": "systems",
+   "name": "Invariants d’un ordonnanceur",
+   "line": "Ce qui doit rester vrai des files d’exécution, quoi qu’on déplace.",
+   "what": [
+    "Chaque cœur a sa file de tâches qui attendent de tourner. De temps en temps, un équilibreur en déplace une d’un cœur chargé vers un cœur au repos. Une tâche perdue en route ne tourne plus jamais. Une tâche dans deux files tourne deux fois en même temps, sur la même pile.",
+    "L’invariant est facile à dire : **chaque tâche en attente est dans exactement une file**. Un déplacement retire la tâche d’une file et la met dans une autre : deux écritures. Si quelqu’un peut regarder entre les deux, la phrase est fausse à cet instant.",
+    "Deux réparations. Tenir les verrous des deux files pendant le déplacement, pour que personne ne regarde. Ou changer la phrase : « dans exactement une file, ou marquée en cours de déplacement », et obliger tous les autres à respecter la marque."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "transition-systems",
+    "what-each-guarantees",
+    "refinement"
+   ],
+   "xref": [
+    "algorithms:work-stealing",
+    "algorithms:basic-policies"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "transition-systems",
+    "algorithms:basic-policies"
+   ],
+   "focus": "Une étude de Linux en 2016 a vérifié une autre phrase pendant que le système tournait : aucun cœur ne reste longtemps au repos pendant qu’une tâche attend ailleurs. Elle était fausse dans quatre situations, avec des pertes typiques de 13 à 24 % sur les charges touchées. Depuis, Linux a reçu des moniteurs qui surveillent des règles de son ordonnanceur pendant qu’il tourne.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Dans exactement une file",
+     "text": "Pour toute tâche en attente $t$ : $|\\{c : t \\in q[c]\\}| = 1$, où $q[c]$ est l’ensemble des tâches en attente sur le cœur $c$, et $|\\cdot|$ compte."
+    },
+    {
+     "kind": "theorem",
+     "name": "Un déplacement en un seul pas le garde",
+     "text": "Si $t \\in q[a]$ et $a \\ne b$, remplacer à la fois $q[a]$ par $q[a] \\setminus \\{t\\}$ et $q[b]$ par $q[b] \\cup \\{t\\}$ garde la propriété pour toutes les tâches."
+    }
+   ],
+   "proof": {
+    "title": "Compter",
+    "steps": [
+     "Une autre tâche $u \\ne t$ : aucune file ne l’a gagnée ni perdue. Son compte ne change pas.",
+     "La tâche $t$ : elle n’était que dans $q[a]$. Elle quitte $q[a]$ et entre dans $q[b]$, où elle n’était pas : $1 - 1 + 1 = 1$."
+    ]
+   },
+   "worked": {
+    "title": "Trois tâches, deux cœurs",
+    "status": "run",
+    "steps": [
+     "Déplacement en un pas : TLC visite $2^3 = 8$ états, un cœur par tâche. La propriété est vraie.",
+     "Déplacement en deux pas : cassée dès le premier, la tâche retirée n’étant dans aucune file."
+    ]
+   },
+   "code": {
+    "caption": "Le même déplacement, en un pas ou en deux",
+    "file": "library/formal-methods/files/tla/Migrate.tla",
+    "text": "Move(t, c) == Locked /\\ t \\in q[c] /\\ q' = [q EXCEPT ![c] = @ \\ {t}, ![1-c] = @ \\cup {t}] /\\ UNCHANGED hand\nTake(t, c) == ~Locked /\\ t \\in q[c] /\\ q' = [q EXCEPT ![c] = @ \\ {t}] /\\ hand' = hand \\cup {<<t, 1-c>>}"
+   },
+   "avoid": "Ce modèle fait 18 lignes. Il ne prouve rien sur Linux, ni sur Aegis, un ordonnanceur publié sur ce site : aucun des deux n’a été traduit. Il laisse de côté les interruptions, les priorités, les tâches qui s’endorment, les verrous eux-mêmes et l’ordre mémoire. Ce qu’il donne, c’est une phrase précise à chercher dans le vrai code.",
+   "myth": "« L’invariant est vrai, donc l’ordonnanceur est bon. » Un ordonnanceur qui ne déplace jamais rien le garde. Il ne dit rien de la vitesse ni de l’équité.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Mettre d’abord la tâche dans sa nouvelle file, puis la retirer de l’ancienne. Qu’est-ce qui casse ?",
+     "a": [
+      "Entre les deux, elle est dans deux files. Deux cœurs peuvent la lancer en même temps, ce qui est pire que de la faire tourner un peu tard."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Écrire en formule : « un cœur n’est au repos que si aucune file n’a deux tâches ou plus ». Est-ce un invariant d’un vrai ordonnanceur ?",
+     "a": [
+      "$\\Box\\big((\\exists c : q[c] = \\varnothing) \\Rightarrow (\\forall d : |q[d]| < 2)\\big)$, en comptant la tâche en cours dans sa file.",
+      "Non : juste après la fin d’une tâche, un cœur est au repos le temps de s’en apercevoir. La forme utile est « une telle situation ne dure pas », avec un délai."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Lozi et al., The Linux Scheduler: a Decade of Wasted Cores (2016)",
+     "u": "https://people.ece.ubc.ca/sasha/papers/eurosys16-final29.pdf"
+    },
+    {
+     "t": "Linux kernel, scheduler monitors",
+     "u": "https://docs.kernel.org/trace/rv/monitor_sched.html"
+    },
+    {
+     "t": "Linux kernel, runtime verification",
+     "u": "https://docs.kernel.org/trace/rv/runtime-verification.html"
+    }
+   ]
+  },
+  {
+   "id": "what-each-guarantees",
+   "family": "combining",
+   "name": "Ce que garantit chaque méthode",
+   "line": "Du test unitaire à la preuve : la phrase qu’on a le droit d’écrire.",
+   "what": [
+    "« C’est testé », « c’est analysé », « c’est prouvé » : chaque mot rassure, et chacun couvre autre chose. Avant de s’y fier, demander trois choses. Quel objet a été examiné : le code, ou un modèle ? Quels cas : certains, tous jusqu’à une taille, tous ? Et sous quelles hypothèses ?",
+    "Les méthodes se complètent parce que leurs trous ne sont pas au même endroit. Les tests exécutent le vrai programme, sur peu de cas. Un modèle couvre tous les cas, d’autre chose que le programme. Un vérificateur de types couvre tout le programme, pour des phrases simples."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fuzzing-properties",
+    "choosing-a-tool",
+    "model-checking"
+   ],
+   "xref": [
+    "testing:formal-verification",
+    "testing:static-analysis",
+    "research-methodology:systems-claims"
+   ],
+   "layers": [
+    "applications",
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "choosing-a-tool",
+    "contracts"
+   ],
+   "table": {
+    "caption": "Un résultat vert, et ce qu’il veut dire.",
+    "head": [
+     "Méthode",
+     "Si c’est vert",
+     "Ce qui passe quand même"
+    ],
+    "rows": [
+     [
+      "Test unitaire",
+      "ces entrées donnent ces sorties",
+      "les autres entrées, les autres ordres"
+     ],
+     [
+      "Test de propriété",
+      "aucun échec sur N cas au hasard",
+      "les cas rares"
+     ],
+     [
+      "Fuzzing",
+      "aucun plantage en tant d’heures",
+      "les réponses fausses sans plantage"
+     ],
+     [
+      "Types, analyse correcte",
+      "toute une famille d’erreurs est absente",
+      "les erreurs de logique"
+     ],
+     [
+      "Linters courants",
+      "aucun des motifs connus",
+      "tout le reste"
+     ],
+     [
+      "Model checking",
+      "le modèle est juste dans ces bornes",
+      "les tailles plus grandes, l’écart entre modèle et code"
+     ],
+     [
+      "Preuve",
+      "le théorème découle de ses hypothèses",
+      "un mauvais énoncé, une hypothèse fausse"
+     ]
+    ]
+   },
+   "focus": "Un mélange raisonnable pour une file partagée : des types contre les courses de données, un petit modèle TLA+ pour l’ordre des événements, un test de propriété du code contre une liste simple, un test de charge sur la vraie machine, et une assertion laissée en place.",
+   "statements": [
+    {
+     "kind": "thesis",
+     "name": "Dijkstra",
+     "text": "Les tests peuvent montrer qu’il y a des bugs, jamais qu’il n’y en a pas. Sauf quand tous les cas peuvent être testés, ce qui arrive pour de petites fonctions."
+    },
+    {
+     "kind": "rule",
+     "name": "Une affirmation honnête",
+     "text": "Nommer l’objet, la propriété, les bornes, les hypothèses, l’outil et sa version."
+    }
+   ],
+   "worked": {
+    "title": "La file fausse passe par les méthodes",
+    "status": "run",
+    "steps": [
+     "Trois tests simples : tous verts.",
+     "200 000 manches de charge : 333 débordements à un essai, 118 à un autre, et aucun dans une première version du test.",
+     "Model checking : trouvé à chaque fois, en 4 pas, avec l’explication la plus courte.",
+     "Phrase permise sur la file réparée : « son modèle TLA+ à 4 producteurs, 1 consommateur et 6 places ne déborde jamais (TLC 2026.12.24) ; le code Rust le suit et a passé ses tests »."
+    ]
+   },
+   "avoid": "Plus de méthodes n’est pas toujours mieux. Chacune coûte du temps et de l’entretien. Un modèle que personne ne met à jour finit par décrire un programme qui n’existe plus.",
+   "myth": "« Vérifié formellement, donc sans bug. » Les auteurs de seL4 listent ce qu’ils supposent ; toute preuve sérieuse aussi. Lire cette liste en premier.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Une fonction prend un octet. 256 tests unitaires, un par valeur, passent tous. Qu’est-ce qui est prouvé ?",
+     "a": [
+      "Qu’elle donne la réponse attendue pour toute entrée, avec ce compilateur et sur cette machine, si elle ne lit rien d’autre (horloge, variable globale, autre thread). C’est une preuve par cas."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Réécrire honnêtement cette phrase : « Notre système de paiement est mathématiquement prouvé. » On sait qu’un collègue a vérifié le protocole de réessai dans TLC, 2 clients, 3 messages.",
+     "a": [
+      "« Un modèle du protocole de réessai a été exploré entièrement pour 2 clients et 3 messages (TLC, version …) : aucune exécution ne débite un client deux fois. Le code lui-même a été testé, et non prouvé. »"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "E. W. Dijkstra, Notes on Structured Programming (EWD 249)",
+     "u": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html"
+    },
+    {
+     "t": "Klein et al., seL4: Formal Verification of an OS Kernel (2009)",
+     "u": "https://trustworthy.systems/publications/nicta_full_text/1852.pdf"
+    },
+    {
+     "t": "Newcombe et al., Use of Formal Methods at Amazon Web Services (2014)",
+     "u": "https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf"
+    }
+   ]
+  },
+  {
+   "id": "fuzzing-properties",
+   "family": "combining",
+   "name": "Propriétés et fuzzing",
+   "line": "Garder la phrase formelle, et lui lancer des milliers de cas.",
+   "what": [
+    "Tu as une phrase précise et pas le temps d’une preuve. La phrase vaut quand même quelque chose : une machine peut l’essayer sur des cas au hasard, sur le vrai code, en quelques secondes.",
+    "Un **test de propriété** tire des entrées, exécute le code et vérifie la phrase. Quand elle échoue, il **réduit** : il retire des morceaux de l’entrée tant que l’échec demeure, pour laisser la plus petite. La meilleure phrase est souvent une comparaison : la structure rapide doit répondre comme une simple liste. C’est du raffinement, essayé et non prouvé.",
+    "Un **fuzzer** modifie des entrées et regarde quelles lignes de code s’exécutent. Une entrée qui atteint un endroit nouveau est gardée et modifiée à son tour. Il excelle sur tout ce qui lit des données venues d’ailleurs : fichiers, paquets, messages."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "what-each-guarantees",
+    "symbolic-execution",
+    "refinement"
+   ],
+   "xref": [
+    "testing:property-based",
+    "testing:fuzzing",
+    "algorithms:ring-buffer"
+   ],
+   "layers": [
+    "applications",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "contracts",
+    "refinement"
+   ],
+   "focus": "syzkaller fuzze le noyau Linux en composant des appels système, et continue de signaler des bugs. Pour Rust, Proptest fait des tests de propriétés ; Kani peut prendre un test du même genre et tenter de le prouver dans des bornes.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Ce que valent N réussites",
+     "text": "Si un cas au hasard échoue avec la probabilité $p$, $N$ cas indépendants passent tous avec la probabilité $(1-p)^N$. Après $N$ réussites, $p$ est inférieur à environ $3/N$ avec une confiance de 95 %."
+    },
+    {
+     "kind": "definition",
+     "name": "Oracle",
+     "text": "Ce qui dit si une réponse est bonne : une version simple, une opération inverse, un invariant, ou simplement « ça ne plante pas »."
+    }
+   ],
+   "proof": {
+    "title": "D’où vient le 3",
+    "steps": [
+     "On cherche le $p$ pour lequel $N$ réussites n’auraient que 5 % de chances : $(1-p)^N = 0{,}05$.",
+     "En passant aux logarithmes : $N \\ln(1-p) = \\ln 0{,}05 \\approx -3{,}0$.",
+     "Pour $p$ petit, $\\ln(1-p) \\approx -p$, donc $p \\approx 3/N$."
+    ]
+   },
+   "worked": {
+    "title": "Un anneau avec un mauvais indice",
+    "status": "run",
+    "steps": [
+     "Le bug : le prochain élément va dans la case `count`, en oubliant la tête. Une liste sert d’oracle.",
+     "Trouvé à la troisième suite au hasard. Réduit à quatre opérations : déposer, retirer, déposer, retirer.",
+     "Sans le bug, 100 000 suites passent. Donc une suite au hasard de ce genre échoue moins d’environ 3 fois sur 100 000, et rien de plus n’est prouvé."
+    ]
+   },
+   "code": {
+    "caption": "La propriété, en cinq lignes de Rust",
+    "file": "library/formal-methods/files/code/props.rs",
+    "text": "let (mut ring, mut list) = (Ring::<BUG>::new(3), VecDeque::new());\nops.iter().all(|op| match op {\n    Some(x) => { let room = list.len() < 3; if room { list.push_back(*x) } ring.push(*x) == room }\n    None => ring.pop() == list.pop_front(),\n})"
+   },
+   "avoid": "Le hasard ne trouve pas une valeur sur quatre milliards : là, l’exécution symbolique fait mieux. Et des opérations au hasard dans un seul thread ne disent rien des courses entre plusieurs.",
+   "myth": "Écrire comme propriété la même formule que le code. Les deux se trompent alors ensemble. L’oracle doit être plus simple, ou passer par un autre chemin.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Donner deux propriétés pour une paire compresser / décompresser, et une qui ne sert à rien.",
+     "a": [
+      "Utiles : décompresser ce qui a été compressé redonne l’entrée ; décompresser n’importe quels octets ne plante jamais. Inutile : « compresser deux fois donne deux fois le même résultat », vrai même d’une fonction qui perd tout."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Un bug se montre dans un cas au hasard sur 10 000. Combien de cas pour avoir 99 % de chances de le voir ?",
+     "a": [
+      "$(1 - 10^{-4})^N \\le 0{,}01$, donc $N \\ge \\ln(0{,}01)/\\ln(0{,}9999) \\approx 46\\,050$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "LLVM, libFuzzer",
+     "u": "https://llvm.org/docs/LibFuzzer.html"
+    },
+    {
+     "t": "syzkaller, a kernel fuzzer",
+     "u": "https://github.com/google/syzkaller"
+    },
+    {
+     "t": "Proptest, property testing for Rust",
+     "u": "https://proptest-rs.github.io/proptest/"
+    }
+   ]
+  }
+ ],
  "journey": {
-  "scenario": "",
-  "phases": [],
-  "steps": [],
-  "takeaways": []
+  "scenario": "Deux producteurs déposent des éléments dans une file, un consommateur les retire, et la file n’a qu’une place. Ses tests passent et elle est fausse. Un modèle de quelques lignes trouve pourquoi, puis guide la réparation, deux fois. Tous les résultats ci-dessous viennent d’exécutions avec TLC 2026.12.24, Z3 5.5.0 et Rust 1.99.1 ; les fichiers sont sur la page.",
+  "phases": [
+   {
+    "id": "say",
+    "name": "Dire ce qui doit être vrai"
+   },
+   {
+    "id": "race",
+    "name": "Trouver la course"
+   },
+   {
+    "id": "sleep",
+    "name": "Réparer, et se figer"
+   },
+   {
+    "id": "safe",
+    "name": "Réparer pour de bon"
+   },
+   {
+    "id": "alive",
+    "name": "Et est-ce que ça avance ?"
+   },
+   {
+    "id": "code",
+    "name": "Revenir au code"
+   }
+  ],
+  "steps": [
+   {
+    "id": "code-first",
+    "phase": "say",
+    "title": "Une file qui a l’air juste",
+    "tag": "Rust",
+    "layers": [
+     "languages"
+    ],
+    "body": "Elle vérifie qu’il y a de la place, puis dépose. Un verrou protège chaque accès. Trois tests simples passent : déposer puis retirer, refuser quand c’est plein, garder l’ordre.",
+    "code": {
+     "caption": "Code de production, première version",
+     "file": "library/formal-methods/files/code/queue.rs",
+     "text": "if self.items.lock().unwrap().len() >= self.cap { return false; }\nself.items.lock().unwrap().push_back(x); // another thread may have pushed since"
+    },
+    "cards": [
+     "contracts",
+     "interleavings"
+    ]
+   },
+   {
+    "id": "promise",
+    "phase": "say",
+    "title": "Deux promesses, par écrit",
+    "tag": "spécification",
+    "layers": [
+     "foundations"
+    ],
+    "body": "Sûreté : la longueur ne dépasse jamais la capacité, $|buf| \\le Cap$, à chaque instant. Vivacité : des éléments continuent d’être retirés. La première interdit un événement ; la seconde en exige un.",
+    "cards": [
+     "contracts",
+     "safety-liveness",
+     "models-satisfaction"
+    ]
+   },
+   {
+    "id": "model",
+    "phase": "race",
+    "title": "Un modèle de la file",
+    "tag": "TLA+",
+    "layers": [
+     "foundations",
+     "languages"
+    ],
+    "body": "Le modèle garde ce qui compte : le contenu de la file, et où en est chaque producteur. Vérifier et déposer sont deux pas, puisque le verrou est rendu entre les deux. Il laisse de côté le type des éléments, la mémoire et le temps. C’est un autre objet que le code Rust.",
+    "code": {
+     "caption": "Le modèle, première version",
+     "file": "library/formal-methods/files/tla/RacyQueue.tla",
+     "text": "Check(p) == /\\ pc[p] = \"check\"\n            /\\ Len(buf) < Cap\n            /\\ pc' = [pc EXCEPT ![p] = \"push\"]\n            /\\ UNCHANGED buf\n\nPush(p) == /\\ pc[p] = \"push\"\n           /\\ buf' = Append(buf, p)\n           /\\ pc' = [pc EXCEPT ![p] = \"check\"]"
+    },
+    "cards": [
+     "tla-plus",
+     "transition-systems",
+     "abstract-state"
+    ]
+   },
+   {
+    "id": "bad-order",
+    "phase": "race",
+    "title": "L’ordre que personne n’a essayé",
+    "tag": "contre-exemple",
+    "layers": [
+     "os"
+    ],
+    "body": "TLC explore tous les ordres et s’arrête au premier mauvais état. Les deux producteurs regardent avant que l’un dépose. Quatre pas, et deux éléments pour une place.",
+    "figure": "race-trace",
+    "cards": [
+     "model-checking",
+     "interleavings"
+    ]
+   },
+   {
+    "id": "on-machine",
+    "phase": "race",
+    "title": "Le même bug sur la vraie machine",
+    "tag": "test de charge",
+    "layers": [
+     "os",
+     "architecture"
+    ],
+    "body": "Un test avec deux vrais threads, répété 200 000 fois, fait bien déborder la file : 333 fois à un essai, 118 au suivant. Une version antérieure du même test ne l’avait jamais montré. Une trace du modèle dit quoi chercher ; le hasard, non.",
+    "cards": [
+     "what-each-guarantees",
+     "interleavings"
+    ]
+   },
+   {
+    "id": "one-room",
+    "phase": "sleep",
+    "title": "Un verrou, une salle d’attente",
+    "tag": "première réparation",
+    "layers": [
+     "os"
+    ],
+    "body": "Un seul verrou couvre maintenant vérifier et déposer : un seul pas. Un producteur qui trouve la file pleine s’endort, comme un consommateur qui la trouve vide. Celui qui réussit réveille un dormeur. La file ne déborde plus jamais.",
+    "code": {
+     "caption": "Dans le modèle, n’importe quel dormeur peut être réveillé",
+     "file": "library/formal-methods/files/tla/OneCondvar.tla",
+     "text": "WakeOne == IF asleep = {} THEN UNCHANGED asleep\n           ELSE \\E t \\in asleep : asleep' = asleep \\ {t}"
+    },
+    "cards": [
+     "concurrent-reasoning",
+     "mutual-exclusion"
+    ]
+   },
+   {
+    "id": "all-asleep",
+    "phase": "sleep",
+    "title": "Huit pas plus tard, tout le monde dort",
+    "tag": "interblocage",
+    "layers": [
+     "os"
+    ],
+    "body": "TLC trouve le blocage : un réveil destiné au consommateur va à un producteur, qui se rendort. Toutes les affirmations sur la longueur restent vraies. Le système est sûr, et mort.",
+    "figure": "sleep-trace",
+    "cards": [
+     "deadlock-starvation",
+     "safety-liveness"
+    ]
+   },
+   {
+    "id": "two-rooms",
+    "phase": "safe",
+    "title": "Deux salles d’attente",
+    "tag": "seconde réparation",
+    "layers": [
+     "os"
+    ],
+    "body": "Les producteurs dorment dans une salle, le consommateur dans une autre. Un dépôt réveille un consommateur, un retrait réveille un producteur : un réveil ne peut plus aller à la mauvaise catégorie. TLC visite les 14 états sans trouver d’erreur, puis 84 054 avec quatre producteurs et six places.",
+    "cards": [
+     "model-checking",
+     "state-explosion",
+     "tla-plus"
+    ]
+   },
+   {
+    "id": "invariant",
+    "phase": "safe",
+    "title": "Pourquoi ça tient",
+    "tag": "invariant",
+    "layers": [
+     "foundations"
+    ],
+    "body": "Deux phrases l’expliquent : si le consommateur dort, la file est vide ; si tous les producteurs dorment, elle est pleine. Chaque pas les laisse vraies, depuis tout état où elles le sont. Tous endormis voudrait dire vide et pleine à la fois.",
+    "code": {
+     "caption": "Le cœur de l’invariant",
+     "file": "library/formal-methods/files/tla/TwoCondvars.tla",
+     "text": "/\\ (sleepC = Consumers => buf = <<>>)\n/\\ (sleepP = Producers => Len(buf) = Cap)"
+    },
+    "cards": [
+     "loop-invariants",
+     "proof-assistants",
+     "concurrent-reasoning"
+    ]
+   },
+   {
+    "id": "needs-fair",
+    "phase": "alive",
+    "title": "Rien n’oblige personne à bouger",
+    "tag": "équité",
+    "layers": [
+     "os"
+    ],
+    "body": "Interrogé pour savoir si des éléments continuent de sortir, TLC dit non : tout le monde peut simplement s’arrêter. Il faut supposer qu’un thread capable d’avancer finit par avancer. Avec cette équité faible, la promesse tient. C’est l’ordonnanceur du système qui doit payer cette dette.",
+    "cards": [
+     "fairness",
+     "ltl-ctl",
+     "safety-liveness"
+    ]
+   },
+   {
+    "id": "left-out",
+    "phase": "alive",
+    "title": "Un producteur peut attendre toujours",
+    "tag": "famine",
+    "layers": [
+     "os"
+    ],
+    "body": "Les éléments passent, et pourtant P1 peut ne jamais avoir son tour : le réveil va toujours à P2. Même l’équité forte n’y fait rien, puisqu’un thread endormi n’a aucun pas à faire. Réveiller celui qui dort depuis le plus longtemps suffit : TLC prouve alors que chaque producteur repasse encore et encore.",
+    "figure": "starvation",
+    "cards": [
+     "deadlock-starvation",
+     "fairness"
+    ]
+   },
+   {
+    "id": "rust-again",
+    "phase": "code",
+    "title": "Le code réparé",
+    "tag": "Rust",
+    "layers": [
+     "languages",
+     "os"
+    ],
+    "body": "La file en Rust prend la forme du modèle : un verrou, deux `Condvar`, un test dans un `while`. Son test à plusieurs threads passe : rien ne se perd et l’ordre est gardé. Personne n’a prouvé qu’elle suit le modèle : ce lien repose sur la relecture d’une vingtaine de lignes, et sur des tests.",
+    "cards": [
+     "refinement",
+     "fuzzing-properties",
+     "what-each-guarantees"
+    ]
+   },
+   {
+    "id": "worth",
+    "phase": "code",
+    "title": "Ce qu’on a le droit d’affirmer",
+    "tag": "limites",
+    "layers": [
+     "applications"
+    ],
+    "body": "Prouvé : pour les bornes explorées, le modèle ne déborde jamais et ne se fige jamais. Supposé : un ordonnanceur équitable, un verrou qui marche, des écritures vues dans l’ordre. Laissé ouvert : les autres tailles, et le code. Pour toute capacité, une petite preuve en Lean couvre la longueur, sans les threads.",
+    "cards": [
+     "what-each-guarantees",
+     "proof-assistants",
+     "memory-models"
+    ]
+   }
+  ],
+  "takeaways": [
+   "Écrire la phrase d’abord. Sans elle, il n’y a rien à vérifier.",
+   "Un test suit un ordre des événements. Un model checker les suit tous, dans ses bornes.",
+   "Un contre-exemple est la meilleure explication d’un bug : le plus court chemin qui y mène.",
+   "Sûr ne suffit pas. Demander aussi si quelque chose de bon finit par arriver, et sous quelle équité.",
+   "Un invariant que chaque pas laisse vrai explique pourquoi ça marche, et se transporte à d’autres tailles.",
+   "Le modèle n’est pas le code. Dire lequel a été prouvé, avec ses bornes, ses hypothèses et la version de l’outil."
+  ]
  }
 }

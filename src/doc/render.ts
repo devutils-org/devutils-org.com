@@ -32,6 +32,7 @@ export const layerTags = (ids: string[], lang: Lang) => ids.map((l) => `<a class
 export const codeBlock = (c: Code, x: (s: string) => string) => html`<figure class="hw-code"><figcaption><span>${x(c.caption)}</span>${c.file ? ` <a href="/${c.file}" download>${c.file.split('/').pop()}</a>` : ''}</figcaption><pre><code class="language-ts">${esc(c.text)}</code></pre></figure>`
 
 // the running story: phases, numbered steps, the cards at work in each, what to remember
+// a drawing also shown in a card gets ids of its own here: a hidden arrowhead would vanish from both
 // page: the glossary page key, for acronyms (src/glossary/expand.ts)
 export function journeySection(j: Journey, title: string, chipsLabel: string, takeaways: string, toChip: (id: string) => string, lang: Lang, page: string, rich: DocConfig['rich'] = (x) => x, figures: Record<string, string> = {}) {
   const expander = (l: Lang, p: string) => rich(expanderOf(l, p), l)
@@ -49,7 +50,7 @@ export function journeySection(j: Journey, title: string, chipsLabel: string, ta
           <div>
             <h4>${esc(s.title)} ${s.tag ? `<small class="hw-time">${esc(s.tag)}</small>` : ''}</h4>
             <p>${x(s.body)}</p>
-            ${s.figure ? figures[s.figure] : ''}
+            ${s.figure ? figures[s.figure].replace(/\bfxa(\d+)/g, `fxa$1-${s.id}`) : ''}
             ${s.code ? codeBlock(s.code, x) : ''}
             ${s.cards.length ? `<p class="hw-chips"><span class="sr">${chipsLabel} :</span>${s.cards.map(toChip).join('')}</p>` : ''}
           </div>
