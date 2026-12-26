@@ -374,7 +374,7 @@
     "mathematics:induction"
    ],
    "figure": "refinement",
-   "focus": "seL4 goes from its abstract specification to C code in this way, over 8,700 lines of C. CompCert proves that the machine code it produces does what the C program says. Most TLA+ users stop at the algorithm: the link to the code is then made by reviews and tests.",
+   "focus": "seL4 goes from its abstract specification to C code in this way, over 8,700 lines of C. CompCert comes with a proof that the assembly code it produces does what the C program says. Most TLA+ users stop at the algorithm: the link to the code is then made by reviews and tests.",
    "statements": [
     {
      "kind": "definition",
@@ -561,7 +561,7 @@
     {
      "kind": "definition",
      "name": "Inductive invariant",
-     "text": "A sentence that every step keeps true, from any state where it holds, even one the program never reaches. A sentence can be always true without being inductive: it must then be strengthened."
+     "text": "A sentence true at the start, and that every step keeps true, from any state where it holds, even one the program never reaches. A sentence can be always true without being inductive: it must then be strengthened."
     }
    ],
    "worked": {
@@ -913,7 +913,7 @@
     {
      "kind": "empirical",
      "name": "How often the bug shows",
-     "text": "200,000 rounds on a Ryzen 9 3900X, two threads, a queue of one slot. Started by an ordinary barrier, the queue overflowed 333 times in one run and 118 in the next. Started by spinning, so closer together, about 18,400 and 18,800 times."
+     "text": "200,000 rounds on a Ryzen 9 3900X, two threads, a queue of one slot. Started by an ordinary barrier, the queue overflowed 333 times. Started by spinning, so closer together, 18,374 times. Both counts change from run to run."
     }
    ],
    "proof": {
@@ -1215,7 +1215,7 @@
     "file": "library/formal-methods/files/tla/OneCondvar.tla",
     "text": "WakeOne == IF asleep = {} THEN UNCHANGED asleep\n           ELSE \\E t \\in asleep : asleep' = asleep \\ {t}\n\nSomeoneAwake == asleep # Threads"
    },
-   "avoid": "The order rule covers locks. It says nothing of a thread that waits for a message or a wake-up while holding one, as the example of the queue shows.",
+   "avoid": "The order rule covers locks. It says nothing of a thread that waits for a message or a wake-up, as the example of the queue shows.",
    "myth": "“A deadlock needs two locks.” The queue has one, and freezes through a lost wake-up. Waking everyone with `notify_all` also repairs it, at the price of useless wake-ups.",
    "exercises": [
     {
@@ -1760,7 +1760,7 @@
     {
      "kind": "definition",
      "name": "The equations",
-     "text": "For each block $b$: $\\mathrm{in}(b) = \\bigcap_{p \\to b} \\mathrm{out}(p)$ and $\\mathrm{out}(b) = \\mathrm{gen}(b) \\cup (\\mathrm{in}(b) \\setminus \\mathrm{kill}(b))$. $\\mathrm{in}$, $\\mathrm{out}$: the facts on entering and leaving; $\\mathrm{gen}$, $\\mathrm{kill}$: those the block creates and destroys; the intersection runs over the blocks $p$ with an arrow to $b$."
+     "text": "For each block $b$: $\\mathrm{in}(b) = \\bigcap_{p \\to b} \\mathrm{out}(p)$ and $\\mathrm{out}(b) = \\mathrm{gen}(b) \\cup (\\mathrm{in}(b) \\setminus \\mathrm{kill}(b))$. $\\mathrm{in}$, $\\mathrm{out}$: the facts on entering and leaving; $\\mathrm{gen}$, $\\mathrm{kill}$: those the block creates and destroys; the intersection runs over the blocks $p$ with an arrow to $b$. For the entry block, $\\mathrm{in} = \\varnothing$: nothing is assigned yet."
     },
     {
      "kind": "rule",
@@ -2262,7 +2262,7 @@
    "line": "Solver, model checker or proof assistant: start from the question.",
    "what": [
     "“We should do formal methods” is not a plan. The three families answer different questions, at very different costs.",
-    "A **solver** takes one formula and looks for values. A **model checker** takes a system that evolves and visits its states. A **proof assistant** takes a theorem and a proof written by a person, and checks the proof. The first two work alone and stop at a size; the third has no such limit, and needs a human.",
+    "A **solver** takes one formula and looks for values. A **model checker** takes a system that evolves and visits its states. A **proof assistant** takes a theorem and a proof written by a person, and checks the proof. The first two work alone, but a model checker stops at a size and a solver may answer “unknown”; the third has neither limit, and needs a human.",
     "**Alloy** stands between the first two. One describes objects and their links, such as users, groups and rights, and it looks for an example or a counterexample within a small size, with a SAT solver underneath. It is at ease with structures, where TLA+ is with sequences of steps."
    ],
    "inside": [],
@@ -2505,7 +2505,7 @@
     {
      "kind": "theorem",
      "name": "Fischer, Lynch, Paterson, 1985",
-     "text": "In a fully asynchronous system where even one process may stop, no deterministic protocol guarantees both agreement and a decision in every run."
+     "text": "In a fully asynchronous system where even one process may stop, no deterministic protocol whose outcome can be either of two values guarantees both agreement and a decision in every run."
     },
     {
      "kind": "assumption",
@@ -2947,9 +2947,9 @@
     "status": "run",
     "steps": [
      "Three simple tests: all green.",
-     "200,000 rounds of stress: 333 overflows in one run, 118 in another, and none in an early version of the test.",
+     "200,000 rounds of stress: 333 overflows, a number that changes from run to run.",
      "Model checking: found every time, in 4 steps, with the shortest explanation.",
-     "Sentence one may write about the repaired one: “its TLA+ model with 4 producers, 1 consumer and 6 slots never overflows (TLC 2026.12.24); the Rust code follows it and passed its tests”."
+     "Sentence one may write about the repaired one: “its TLA+ model with 4 producers, 1 consumer and 6 slots never overflows (TLC 2026.12.24); the Rust code was written to follow it, which is not proved, and passed its tests”."
     ]
    },
    "avoid": "More methods is not always better. Each costs time and upkeep. A model nobody updates ends up describing a program that no longer exists.",
@@ -2992,7 +2992,7 @@
    "line": "Keep the formal sentence, and throw thousands of cases at it.",
    "what": [
     "You have a precise sentence and no time for a proof. The sentence is still worth something: a machine can try it on random cases, on the real code, in a few seconds.",
-    "A **property test** draws inputs, runs the code and checks the sentence. When it fails, it **shrinks**: it removes pieces of the input as long as the failure remains, to leave the smallest one. The best sentence is often a comparison: the fast structure must answer as a simple list does. That is refinement, tried out and not proved.",
+    "A **property test** draws inputs, runs the code and checks the sentence. When it fails, it **shrinks**: it removes pieces of the input as long as the failure remains, to leave a small one. The best sentence is often a comparison: the fast structure must answer as a simple list does. That is refinement, tried out and not proved.",
     "A **fuzzer** changes inputs and watches which lines of code run. An input that reaches a new place is kept and changed again. It is at its best on whatever reads data from outside: files, packets, messages."
    ],
    "inside": [],
@@ -3044,7 +3044,7 @@
     "steps": [
      "The bug: the next item goes in box `count`, forgetting the head. A list serves as the oracle.",
      "Found at the third random sequence. Reduced to four operations: push, pop, push, pop.",
-     "Without the bug, 100,000 sequences pass. So a random sequence of this kind fails less than about 3 times in 100,000, and nothing more is proved."
+     "Without the bug, 100,000 sequences pass. So, with 95% confidence, a random sequence of this kind fails less than about 3 times in 100,000. Nothing is proved."
     ]
    },
    "code": {
@@ -3087,7 +3087,7 @@
   }
  ],
  "journey": {
-  "scenario": "Two producers put items in a queue, one consumer takes them out, and the queue has a single slot. Its tests pass and it is wrong. A model of a few lines finds why, then guides the repair, twice. All the results below come from runs with TLC 2026.12.24, Z3 5.5.0 and Rust 1.99.1; the files are on the page.",
+  "scenario": "Two producers put items in a queue, one consumer takes them out, and the queue has a single slot. Its tests pass and it is wrong. A model of a few lines finds why, then guides the repair, twice. All the results below come from runs with TLC 2026.12.24, Lean 4.37.1 and Rust 1.99.1; the files are on the page.",
   "phases": [
    {
     "id": "say",
@@ -3194,7 +3194,7 @@
      "os",
      "architecture"
     ],
-    "body": "A test with two real threads, repeated 200,000 times, does overflow the queue: 333 times in one run, 118 in the next. An earlier version of the same test had never shown it. A trace of the model tells you what to look for; chance does not.",
+    "body": "A test with two real threads, repeated 200,000 times, does overflow the queue: 333 times, or about once in 600. Run fewer rounds and it may show nothing. A trace of the model tells you what to look for; chance does not.",
     "cards": [
      "what-each-guarantees",
      "interleavings"

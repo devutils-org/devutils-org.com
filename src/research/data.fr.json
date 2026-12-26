@@ -527,7 +527,7 @@
    "prereqs": [
     "variables-baseline"
    ],
-   "focus": "Un article de systèmes a une section « menaces sur la validité », ou devrait. Celui d’AEGIS liste les siennes : une machine principale, des charges interactives qui sont des modèles, et des paramètres réglés sur les mêmes bancs d’essai qui le jugent, avec ce qui a été fait pour chacune.",
+   "focus": "Un article de systèmes a une section « menaces sur la validité », ou devrait. Celui d’AEGIS liste les siennes : une machine principale, des charges interactives qui sont des modèles, et des paramètres réglés sur une partie des bancs d’essai qui le jugent, avec ce qui a été fait pour chacune.",
    "statements": [
     {
      "kind": "definition",
@@ -615,7 +615,9 @@
    "layers": [
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "[Omniscient](/tools/omn/), un outil de ce site, mesure un programme depuis le noyau et dit où son temps est passé."
+   ],
    "further": [],
    "prereqs": [
     "variables-baseline"
@@ -637,12 +639,12 @@
     "title": "Le surcoût est-il négligeable ?",
     "status": "computed",
     "steps": [
-     "Une fonction de 200 ns environ, chronométrée appel par appel : deux lectures, dont une à peu près tombe dans l’intervalle, 23 ns. L’erreur est d’environ 23 / 200 = 11 %.",
+     "Une fonction de 200 ns environ, chronométrée appel par appel : deux lectures, dont une à peu près tombe dans l’intervalle, 23 ns. L’erreur est d’environ 23 / 200 = 11,5 %.",
      "Avec 1 000 appels entre deux lectures : 23 / 200 000 = 0,01 %.",
      "Une attente de 1 ms : 23 / 1 000 000 = 0,002 %. Chronométrer chacune convient, et garde la distribution."
     ]
    },
-   "avoid": "Soustraire le surcoût ne suffit pas quand l’instrument change ce qu’il observe : afficher dans une boucle, ou tracer chaque événement, ralentit le programme et peut faire disparaître un accès concurrent. Comparer l’essai avec et sans l’instrument.",
+   "avoid": "Soustraire le surcoût ne suffit pas quand l’instrument change ce qu’il observe : afficher dans une boucle, ou tracer chaque événement, ralentit le programme et peut faire disparaître une situation de compétition (race condition). Comparer l’essai avec et sans l’instrument.",
    "myth": "« L’horloge donne des nanosecondes, donc je mesure à la nanoseconde. » L’unité affichée n’est pas la résolution, encore moins la justesse.",
    "exercises": [
     {
@@ -801,7 +803,7 @@
    "what": [
     "Un serveur se fige pendant une seconde. Le testeur envoie une requête, attend sa réponse, puis envoie la suivante. Pendant le gel, il n’envoie rien. Sur 901 requêtes, une seule est lente, et le p99 affiche 1 ms. Les vrais utilisateurs, eux, ont continué d’arriver pendant cette seconde.",
     "Gil Tene a appelé cela l’**omission coordonnée** : l’instrument et le système s’accordent, sans le vouloir, pour sauter les mesures qui auraient été mauvaises. Le remède est un plan. Chaque requête a une date à laquelle elle est due, et sa latence se compte **depuis cette date**, même si elle est partie en retard.",
-    "C’est lié à un choix plus large. Dans une charge **fermée**, un nombre fixe de clients attendent chacun leur réponse : la pression baisse quand le serveur ralentit. Dans une charge **ouverte**, les arrivées ignorent l’état du serveur. La **charge offerte** (ce qui était prévu) et la **charge observée** (ce qui est passé) se donnent toutes les deux : quand elles se séparent, le système est saturé."
+    "C’est lié à un choix plus large. Dans une charge **fermée**, un nombre fixe de clients attendent chacun leur réponse : la pression baisse quand le serveur ralentit. Dans une charge **ouverte**, les arrivées ignorent l’état du serveur. La **charge offerte** (ce qui était prévu) et la **charge servie** (ce qui est passé) se donnent toutes les deux : quand elles se séparent, le système est saturé."
    ],
    "inside": [],
    "numbers": [],
@@ -1102,7 +1104,7 @@
      "level": 1,
      "q": "Un changement donne −3 % de latence, intervalle [−7 % ; +1 %]. Il faut au moins 2 % de gain pour justifier sa complexité. Qu’écris-tu ?",
      "a": [
-      "« Incertain : compatible avec un gain de 7 % comme avec une perte de 1 %. » Les données ne départagent pas le garder et l’abandonner. L’intervalle est large de 8 points. Pour le ramener à 4, compter quatre fois plus d’essais."
+      "« Incertain : compatible avec un gain de 7 % comme avec une perte de 1 %. » Les données ne permettent pas de choisir entre le garder et l’abandonner. L’intervalle est large de 8 points. Pour le ramener à 4, compter quatre fois plus d’essais."
      ]
     },
     {
@@ -1257,7 +1259,7 @@
     "reading-quantiles",
     "effect-size-intervals"
    ],
-   "focus": "C’est pourquoi le lab annonce un p99 et pas de p99,9. L’article sur AEGIS range la même limite parmi les siennes : son p99,9 repose sur une dizaine de mesures par seconde de sonde.",
+   "focus": "C’est pourquoi le lab annonce un p99 et pas de p99,9. Les notes de travail de l’article sur AEGIS relèvent la même limite : son p99,9 repose sur une dizaine de mesures par seconde de sonde.",
    "statements": [
     {
      "kind": "theorem",
@@ -1339,7 +1341,9 @@
     "performance:benchmark-checklist"
    ],
    "layers": [],
-   "examples": [],
+   "examples": [
+    "[Archi-Bench](/tools/archi-bench/), de ce site, soumet des services écrits en Go, Rust, Node et Python au même scénario et au même budget."
+   ],
    "further": [],
    "prereqs": [
     "variables-baseline"
@@ -1373,7 +1377,7 @@
      ]
     ]
    },
-   "focus": "SPEC publie des règles pour ça : les réglages doivent être donnés en entier, et les résultats « base », avec les mêmes options pour tous les programmes, se distinguent des résultats « peak », réglés programme par programme.",
+   "focus": "SPEC publie des règles pour ça : les réglages doivent être donnés en entier, et les résultats « base », avec les mêmes options pour tous les programmes d’un même langage, se distinguent des résultats « peak », réglés programme par programme.",
    "statements": [
     {
      "kind": "rule",
@@ -1698,7 +1702,7 @@
     }
    ],
    "code": {
-    "caption": "Le lab écrit sa provenance avant le premier essai",
+    "caption": "Le lab relève sa provenance avant le premier essai",
     "file": "library/research-methodology/files/lab/run.py",
     "text": "\"compiler\": sh(\"cc\", \"--version\").splitlines()[0], \"flags\": \"-O2 -pthread\", \"python\": platform.python_version(),\n\"probe_sha256\": sh(\"sha256sum\", os.path.join(HERE, \"probe.c\")).split()[0],\n\"seed\": SEED, \"rounds\": rounds, \"seconds_per_run\": SECONDS, \"configs\": CONFIGS, \"load_before\": os.getloadavg(),"
    },
@@ -1882,7 +1886,7 @@
     "title": "Trois entrées du lab de cette page",
     "status": "run",
     "steps": [
-     "Pilote. Attendu : quelques microsecondes sans charge. Vu : médiane entre 55 et 68 µs, pour toutes les politiques. Soupçon : un réglage des minuteurs. Avec une marge de 1 ns : 5 à 18 µs. Décision : marge fixée à 1 ns dans le protocole, données du pilote gardées.",
+     "Pilote. Attendu : quelques microsecondes sans charge. Vu : médiane entre 55 et 68 µs, dans les trois essais. Soupçon : un réglage des minuteurs. Avec une marge de 1 ns : 5 à 18 µs. Décision : marge fixée à 1 ns dans le protocole, données du pilote gardées.",
      "21 h 02. Première campagne. Charge avant : 7,8, le protocole disait moins de 3. Le résultat de `SCHED_BATCH` est flatteur. Décision : écartée à cause de la charge ; la raison est écrite alors que le résultat est connu, et c’est dit.",
      "21 h 06. `run.py` refuse maintenant de démarrer au-delà de 3. Seconde campagne, charge 2,49. C’est celle qui compte, quoi qu’elle dise."
     ]
@@ -2018,7 +2022,7 @@
     "writing-paper"
    ],
    "figure": "paths",
-   "focus": "L’article sur AEGIS est un exemple de la première étape : prépublication et code archivés avec un DOI, sans évaluation par les pairs annoncée dans son README. On le cite comme tel, « prépublication », et on le lit avec les vérifications de cette page.",
+   "focus": "L’article sur AEGIS est un exemple de la première étape : prépublication, ses mesures brutes archivées avec un DOI, sans évaluation par les pairs annoncée dans son README. On le cite comme tel, « prépublication », et on le lit avec les vérifications de cette page.",
    "statements": [
     {
      "kind": "empirical",
@@ -2196,7 +2200,7 @@
    "exercises": [
     {
      "level": 1,
-     "q": "Sur 14 tours, `nice 19` a donné une fois un p99 de 887 µs, contre 8 environ pour les autres. Tu défends `nice 19`. Qu’en fais-tu ?",
+     "q": "Sur 14 tours, `nice 19` a donné une fois un p99 de 887 µs, pour une médiane de 8 environ. Tu défends `nice 19`. Qu’en fais-tu ?",
      "a": [
       "Il reste. Aucune règle d’exclusion ne le couvre, et il montre que `nice 19` ne garantit rien. L’intervalle en tient déjà compte. Une trace pendant une nouvelle campagne pourra l’expliquer."
      ]
@@ -2482,7 +2486,7 @@
      "Affirmation : à côté de deux fois plus de tâches de calcul que de CPU, le retard p99,9 au réveil de la sonde est divisé par 119 environ par rapport à EEVDF.",
      "Preuve : rapport 0,0084, intervalle à 95 % [0,0058 ; 0,026], 10 tours appariés, bootstrap à 10 000 tirages. Campagne du 24 novembre 2026, Ryzen 9 3900X. Donc entre 38 et 172 fois moins.",
      "Coût, même série : un test client/serveur saturé à 0,969 [0,968 ; 0,971] du débit.",
-     "Pas couvert : une sonde synthétique, une machine principale, des paramètres réglés sur les mêmes tests, aucune étude avec des utilisateurs. L’article le dit."
+     "Pas couvert : une sonde synthétique, une machine principale, des paramètres réglés sur une partie des tests, aucune étude avec des utilisateurs. L’article le dit."
     ]
    },
    "avoid": "Ces usages sont des tendances. Un article de systèmes d’exploitation peut contenir une preuve, et un d’architecture une vraie puce. Juge la preuve que tu as sous les yeux.",
@@ -2644,7 +2648,7 @@
   }
  ],
  "journey": {
-  "scenario": "Dans quelles conditions une stratégie d’ordonnancement améliore-t-elle la latence interactive sans trop coûter en débit ? AEGIS, un ordonnanceur Linux, pose la question en grand. La voici réduite à une taille que chacun peut refaire en deux minutes : une petite tâche qui se réveille toutes les 2 ms, à côté de 48 threads qui calculent sans pause, sur 24 CPU. Tous les chiffres qui suivent viennent de cette expérience, exécutée pour cette page le 26 décembre 2026.",
+  "scenario": "Dans quelles conditions une stratégie d’ordonnancement améliore-t-elle la latence interactive sans trop coûter en débit ? AEGIS, un ordonnanceur Linux, pose la question en grand. La voici réduite à une taille que chacun peut refaire en deux minutes : quatre petites tâches qui se réveillent chacune toutes les 2 ms, à côté de 48 threads qui calculent sans pause, sur 24 CPU. Tous les chiffres qui suivent viennent de cette expérience, exécutée pour cette page le 26 décembre 2026.",
   "phases": [
    {
     "id": "ask",
@@ -2673,7 +2677,7 @@
     "phase": "ask",
     "title": "Resserrer la question",
     "tag": "une phrase",
-    "body": "« Cet ordonnanceur est-il meilleur ? » n’a pas de réponse : meilleur en quoi, comparé à quoi, sur quelle machine ? La version retenue : avec deux fois plus de threads de calcul que de CPU, changer la politique de ces threads fait-il se réveiller la petite tâche plus tôt ?",
+    "body": "« Cet ordonnanceur est-il meilleur ? » n’a pas de réponse : meilleur en quoi, comparé à quoi, sur quelle machine ? La version retenue : avec deux fois plus de threads de calcul que de CPU, changer la politique de ces threads fait-il se réveiller une petite tâche plus tôt ?",
     "figure": "cycle",
     "cards": [
      "question-hypothesis",
@@ -2723,7 +2727,7 @@
     "phase": "measure",
     "title": "La première sonde mesurait autre chose",
     "tag": "50 µs",
-    "body": "Au pilote, sans aucune charge, le retard médian était de 55 à 68 µs, quelle que soit la politique. C’est étrangement proche d’une constante : par défaut, Linux peut retarder un minuteur de 50 µs pour le grouper avec d’autres. Une fois cette marge mise à 1 ns, la médiane tombe entre 5 et 18 µs. Sans cette vérification, l’expérience aurait comparé un réglage du système avec lui-même.",
+    "body": "Au pilote, sans aucune charge, le retard médian était de 55 à 68 µs, dans les trois essais. C’est étrangement proche d’une constante : par défaut, Linux peut retarder un minuteur de 50 µs pour le grouper avec d’autres. Une fois cette marge mise à 1 ns, la médiane tombe entre 5 et 18 µs. Sans cette vérification, l’expérience aurait comparé un réglage du système avec lui-même.",
     "code": {
      "caption": "La date est fixée d’avance : un réveil tardif est compté en entier",
      "file": "library/research-methodology/files/lab/probe.c",
@@ -2807,7 +2811,7 @@
     "phase": "publish",
     "title": "Écrire une phrase qui tient",
     "tag": "avec ses conditions",
-    "body": "« Sur un Ryzen 9 3900X sous Linux 7.3.7, à côté de 48 threads de calcul, passer ces threads à nice 19 a divisé par 11 environ (intervalle à 95 % : 4,7 à 27) le retard p99 au réveil d’une tâche périodique de 2 ms, sur 14 tours. » Long, et défendable. « nice accélère Linux » est court, et faux.",
+    "body": "« Sur un Ryzen 9 3900X sous Linux 7.3.7, à côté de 48 threads de calcul, passer ces threads à nice 19 a divisé par 11 environ (intervalle à 95 % : 4,7 à 27) le retard p99 au réveil de quatre tâches périodiques de 2 ms, sur 14 tours. » Long, et défendable. « nice accélère Linux » est court, et faux.",
     "cards": [
      "writing-paper",
      "systems-claims",

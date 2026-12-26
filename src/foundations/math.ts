@@ -33,7 +33,9 @@ export function refHref(ref: string, prefix: string, lang: Lang) {
 const PARTS = /(`[^`\n]+`|\$\$[^$]+\$\$|(?<!\\)\$[^$\n]+(?<!\\)\$|\[[^\]\n]+\]\((?:https?:|\/|[a-z])[^)\s]*\)|\*\*[^*\n]+\*\*)/
 
 // x spells out the acronyms of the plain text (src/glossary/expand.ts)
-export const richText = (prefix: string) => (x: (s: string) => string, lang: Lang) => (text: string) => text.split(PARTS).map((part, i) => {
+// a sign never leaves the formula it touches for the next line
+const glue = (markup: string) => markup.replace(/([(«“]\s?)?(<math>(?:(?!<\/math>).)*<\/math>)([).,;:!?…’”]+)?/gs, (all, before = '', math, after = '') => (before || after ? `<span class="fx-glue">${before}${math}${after}</span>` : all))
+export const richText = (prefix: string) => (x: (s: string) => string, lang: Lang) => (text: string) => glue(text.split(PARTS).map((part, i) => {
   if (i % 2 === 0) return x(part.replaceAll('\\$', '$'))
   if (part.startsWith('$$')) return tex(part.slice(2, -2).trim(), true)
   if (part[0] === '$') return tex(part.slice(1, -1))
@@ -41,4 +43,4 @@ export const richText = (prefix: string) => (x: (s: string) => string, lang: Lan
   if (part[0] === '*') return `<b>${x(part.slice(2, -2))}</b>`
   const [, label, ref] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part)!
   return `<a href="${refHref(ref, prefix, lang)}">${esc(label)}</a>`
-}).join('')
+}).join(''))

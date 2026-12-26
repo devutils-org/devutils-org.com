@@ -374,7 +374,7 @@
     "mathematics:induction"
    ],
    "figure": "refinement",
-   "focus": "seL4 va ainsi de sa spécification abstraite au code C, sur 8 700 lignes de C. CompCert prouve que le code machine produit fait ce que dit le programme C. La plupart des utilisateurs de TLA+ s’arrêtent à l’algorithme : le lien avec le code se fait alors par relectures et tests.",
+   "focus": "seL4 va ainsi de sa spécification abstraite au code C, sur 8 700 lignes de C. CompCert est accompagné d’une preuve que le code assembleur produit fait ce que dit le programme C. La plupart des utilisateurs de TLA+ s’arrêtent à l’algorithme : le lien avec le code se fait alors par relectures et tests.",
    "statements": [
     {
      "kind": "definition",
@@ -561,7 +561,7 @@
     {
      "kind": "definition",
      "name": "Invariant inductif",
-     "text": "Une phrase que chaque pas laisse vraie, depuis n’importe quel état où elle l’est, même un état que le programme n’atteint jamais. Une phrase peut être toujours vraie sans être inductive : il faut alors la renforcer."
+     "text": "Une phrase vraie au départ, et que chaque pas laisse vraie, depuis n’importe quel état où elle l’est, même un état que le programme n’atteint jamais. Une phrase peut être toujours vraie sans être inductive : il faut alors la renforcer."
     }
    ],
    "worked": {
@@ -913,7 +913,7 @@
     {
      "kind": "empirical",
      "name": "À quelle fréquence le bug se montre",
-     "text": "200 000 manches sur un Ryzen 9 3900X, deux threads, une file d’une place. Lancés par une barrière ordinaire, la file a débordé 333 fois à un essai et 118 au suivant. Lancés par attente active, donc plus près l’un de l’autre, environ 18 400 et 18 800 fois."
+     "text": "200 000 manches sur un Ryzen 9 3900X, deux threads, une file d’une place. Lancés par une barrière ordinaire, la file a débordé 333 fois. Lancés par attente active, donc plus près l’un de l’autre, 18 374 fois. Les deux nombres changent d’un essai à l’autre."
     }
    ],
    "proof": {
@@ -1760,7 +1760,7 @@
     {
      "kind": "definition",
      "name": "Les équations",
-     "text": "Pour chaque bloc $b$ : $\\mathrm{in}(b) = \\bigcap_{p \\to b} \\mathrm{out}(p)$ et $\\mathrm{out}(b) = \\mathrm{gen}(b) \\cup (\\mathrm{in}(b) \\setminus \\mathrm{kill}(b))$. $\\mathrm{in}$, $\\mathrm{out}$ : les faits à l’entrée et à la sortie ; $\\mathrm{gen}$, $\\mathrm{kill}$ : ceux que le bloc crée et détruit ; l’intersection porte sur les blocs $p$ qui ont une flèche vers $b$."
+     "text": "Pour chaque bloc $b$ : $\\mathrm{in}(b) = \\bigcap_{p \\to b} \\mathrm{out}(p)$ et $\\mathrm{out}(b) = \\mathrm{gen}(b) \\cup (\\mathrm{in}(b) \\setminus \\mathrm{kill}(b))$. $\\mathrm{in}$, $\\mathrm{out}$ : les faits à l’entrée et à la sortie ; $\\mathrm{gen}$, $\\mathrm{kill}$ : ceux que le bloc crée et détruit ; l’intersection porte sur les blocs $p$ qui ont une flèche vers $b$. Pour le bloc d’entrée, $\\mathrm{in} = \\varnothing$ : rien n’est encore affecté."
     },
     {
      "kind": "rule",
@@ -2262,7 +2262,7 @@
    "line": "Solveur, model checker ou assistant de preuve : partir de la question.",
    "what": [
     "« Il faudrait faire des méthodes formelles » n’est pas un plan. Les trois familles répondent à des questions différentes, pour des coûts très différents.",
-    "Un **solveur** prend une formule et cherche des valeurs. Un **model checker** prend un système qui évolue et visite ses états. Un **assistant de preuve** prend un théorème et une preuve écrite par quelqu’un, et vérifie la preuve. Les deux premiers travaillent seuls et s’arrêtent à une taille ; le troisième n’a pas cette limite, et demande un humain.",
+    "Un **solveur** prend une formule et cherche des valeurs. Un **model checker** prend un système qui évolue et visite ses états. Un **assistant de preuve** prend un théorème et une preuve écrite par quelqu’un, et vérifie la preuve. Les deux premiers travaillent seuls, mais un model checker s’arrête à une taille et un solveur peut répondre « unknown » ; le troisième n’a aucune de ces limites, et demande un humain.",
     "**Alloy** se tient entre les deux premiers. On décrit des objets et leurs liens, comme des utilisateurs, des groupes et des droits, et il cherche un exemple ou un contre-exemple dans une petite taille, avec un solveur SAT en dessous. Il est à l’aise avec les structures, là où TLA+ l’est avec les suites de pas."
    ],
    "inside": [],
@@ -2505,7 +2505,7 @@
     {
      "kind": "theorem",
      "name": "Fischer, Lynch, Paterson, 1985",
-     "text": "Dans un système totalement asynchrone où un seul processus peut s’arrêter, aucun protocole déterministe ne garantit à la fois l’accord et une décision dans toutes les exécutions."
+     "text": "Dans un système totalement asynchrone où un seul processus peut s’arrêter, aucun protocole déterministe dont l’issue peut être l’une ou l’autre de deux valeurs ne garantit à la fois l’accord et une décision dans toutes les exécutions."
     },
     {
      "kind": "assumption",
@@ -2947,9 +2947,9 @@
     "status": "run",
     "steps": [
      "Trois tests simples : tous verts.",
-     "200 000 manches de charge : 333 débordements à un essai, 118 à un autre, et aucun dans une première version du test.",
+     "200 000 manches de charge : 333 débordements, un nombre qui change d’un essai à l’autre.",
      "Model checking : trouvé à chaque fois, en 4 pas, avec l’explication la plus courte.",
-     "Phrase permise sur la file réparée : « son modèle TLA+ à 4 producteurs, 1 consommateur et 6 places ne déborde jamais (TLC 2026.12.24) ; le code Rust le suit et a passé ses tests »."
+     "Phrase permise sur la file réparée : « son modèle TLA+ à 4 producteurs, 1 consommateur et 6 places ne déborde jamais (TLC 2026.12.24) ; le code Rust a été écrit pour le suivre, ce qui n’est pas prouvé, et a passé ses tests »."
     ]
    },
    "avoid": "Plus de méthodes n’est pas toujours mieux. Chacune coûte du temps et de l’entretien. Un modèle que personne ne met à jour finit par décrire un programme qui n’existe plus.",
@@ -2992,7 +2992,7 @@
    "line": "Garder la phrase formelle, et lui lancer des milliers de cas.",
    "what": [
     "Tu as une phrase précise et pas le temps d’une preuve. La phrase vaut quand même quelque chose : une machine peut l’essayer sur des cas au hasard, sur le vrai code, en quelques secondes.",
-    "Un **test de propriété** tire des entrées, exécute le code et vérifie la phrase. Quand elle échoue, il **réduit** : il retire des morceaux de l’entrée tant que l’échec demeure, pour laisser la plus petite. La meilleure phrase est souvent une comparaison : la structure rapide doit répondre comme une simple liste. C’est du raffinement, essayé et non prouvé.",
+    "Un **test de propriété** tire des entrées, exécute le code et vérifie la phrase. Quand elle échoue, il **réduit** : il retire des morceaux de l’entrée tant que l’échec demeure, pour en laisser une petite. La meilleure phrase est souvent une comparaison : la structure rapide doit répondre comme une simple liste. C’est du raffinement, essayé et non prouvé.",
     "Un **fuzzer** modifie des entrées et regarde quelles lignes de code s’exécutent. Une entrée qui atteint un endroit nouveau est gardée et modifiée à son tour. Il excelle sur tout ce qui lit des données venues d’ailleurs : fichiers, paquets, messages."
    ],
    "inside": [],
@@ -3044,7 +3044,7 @@
     "steps": [
      "Le bug : le prochain élément va dans la case `count`, en oubliant la tête. Une liste sert d’oracle.",
      "Trouvé à la troisième suite au hasard. Réduit à quatre opérations : déposer, retirer, déposer, retirer.",
-     "Sans le bug, 100 000 suites passent. Donc une suite au hasard de ce genre échoue moins d’environ 3 fois sur 100 000, et rien de plus n’est prouvé."
+     "Sans le bug, 100 000 suites passent. Donc, avec une confiance de 95 %, une suite au hasard de ce genre échoue moins d’environ 3 fois sur 100 000. Rien n’est prouvé."
     ]
    },
    "code": {
@@ -3087,7 +3087,7 @@
   }
  ],
  "journey": {
-  "scenario": "Deux producteurs déposent des éléments dans une file, un consommateur les retire, et la file n’a qu’une place. Ses tests passent et elle est fausse. Un modèle de quelques lignes trouve pourquoi, puis guide la réparation, deux fois. Tous les résultats ci-dessous viennent d’exécutions avec TLC 2026.12.24, Z3 5.5.0 et Rust 1.99.1 ; les fichiers sont sur la page.",
+  "scenario": "Deux producteurs déposent des éléments dans une file, un consommateur les retire, et la file n’a qu’une place. Ses tests passent et elle est fausse. Un modèle de quelques lignes trouve pourquoi, puis guide la réparation, deux fois. Tous les résultats ci-dessous viennent d’exécutions avec TLC 2026.12.24, Lean 4.37.1 et Rust 1.99.1 ; les fichiers sont sur la page.",
   "phases": [
    {
     "id": "say",
@@ -3194,7 +3194,7 @@
      "os",
      "architecture"
     ],
-    "body": "Un test avec deux vrais threads, répété 200 000 fois, fait bien déborder la file : 333 fois à un essai, 118 au suivant. Une version antérieure du même test ne l’avait jamais montré. Une trace du modèle dit quoi chercher ; le hasard, non.",
+    "body": "Un test avec deux vrais threads, répété 200 000 fois, fait bien déborder la file : 333 fois, soit environ une fois sur 600. Avec moins de manches, il peut ne rien montrer. Une trace du modèle dit quoi chercher ; le hasard, non.",
     "cards": [
      "what-each-guarantees",
      "interleavings"

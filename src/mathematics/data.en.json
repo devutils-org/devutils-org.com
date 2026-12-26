@@ -149,7 +149,7 @@
    "prereqs": [
     "propositions"
    ],
-   "focus": "Specifications live on this. “Each request is eventually served” is $\\forall \\exists$; “each request is served within 10 ms” is $\\exists \\forall$ with its bound given. A real-time system needs the second. In SQL, `EXISTS` and `NOT EXISTS` are the same signs.",
+   "focus": "Specifications live on this. “Each request is eventually served” is $\\forall \\exists$; “each request is served within 10 ms” is $\\exists \\forall$ with its bound given. A real-time system needs the second. In SQL, `EXISTS` is $\\exists$, and “for every” is written as `NOT EXISTS` a counterexample.",
    "statements": [
     {
      "kind": "theorem",
@@ -278,7 +278,7 @@
      "level": 3,
      "q": "Prove that $\\sqrt 2$ is not a fraction.",
      "a": [
-      "Suppose $\\sqrt 2 = a/b$, with $a$ and $b$ integers that share no divisor. Then $a^2 = 2b^2$ is even, so $a$ is even: $a = 2c$.",
+      "Suppose $\\sqrt 2 = a/b$, with $a$ and $b$ integers that share no divisor other than 1. Then $a^2 = 2b^2$ is even, so $a$ is even: $a = 2c$.",
       "So $4c^2 = 2b^2$, $b^2 = 2c^2$, and $b$ is even too. Both are divisible by 2, which contradicts the hypothesis."
      ]
     }
@@ -520,7 +520,7 @@
       "yes, onto 0 to 15"
      ],
      [
-      "A page table that shares a library",
+      "(process, virtual address) → physical address, with a shared library",
       "no",
       "depends on what is mapped"
      ]
@@ -615,7 +615,7 @@
    "prereqs": [
     "sets"
    ],
-   "focus": "Memory models of C, Rust and CPUs are stated with a partial order, “happens before”. Rust splits `PartialOrd` from `Ord` because of floating-point numbers: `NaN` compares with nothing.",
+   "focus": "The memory models of C and Rust rest on “happens before”, a strict order (nothing comes before itself) that leaves some pairs unordered. Rust splits `PartialOrd` from `Ord` because of floating-point numbers: `NaN` compares with nothing.",
    "statements": [
     {
      "kind": "definition",
@@ -697,7 +697,7 @@
     },
     {
      "k": "Milliseconds in a signed 32-bit integer",
-     "v": "overflow after 24.8 days"
+     "v": "overflow after about 24.9 days"
     }
    ],
    "links": [
@@ -891,7 +891,7 @@
     "modular-arithmetic",
     "induction"
    ],
-   "focus": "TLS certificates still often carry RSA keys of 2,048 bits or more. The toy key below shows the mechanism and protects nothing: real RSA adds random padding, described in RFC 8017.",
+   "focus": "TLS certificates still often carry RSA keys of 2,048 bits or more. The toy key below shows the mechanism and protects nothing: real RSA adds padding, random when encrypting, described in RFC 8017.",
    "statements": [
     {
      "kind": "theorem",
@@ -1240,7 +1240,7 @@
    "name": "Counting",
    "line": "How many orders, how many choices, without listing them.",
    "what": [
-    "Two threads of ten instructions each. How many ways can they interleave? 184,756. A test that ran a thousand times has seen at most half a percent of them. Counting tells you what testing can hope for.",
+    "Two threads of ten instructions each. How many ways can they interleave? 184,756. A test that ran a thousand times has seen at most 0.55% of them. Counting tells you what testing can hope for.",
     "Independent choices multiply: 3 options, then 4, make 12. Separate cases add up. Putting $n$ different items in order gives $n! = n \\times (n-1) \\times \\dots \\times 1$ **permutations**, read “$n$ factorial”.",
     "Choosing $k$ items among $n$ without caring for order gives $\\binom{n}{k}$ **combinations**, read “$n$ choose $k$”. An interleaving of two threads is exactly such a choice: which of the 20 positions go to the first."
    ],
@@ -1353,7 +1353,7 @@
     "functions",
     "counting"
    ],
-   "focus": "Every hash table has to handle collisions, even with a perfect hash function. To resist deliberate collisions, a hash needs twice as many bits as the security aimed for: 256 bits for a strength of 128.",
+   "focus": "A hash table that accepts arbitrary keys has to handle collisions, even when its hash function spreads them ideally. To resist deliberate collisions, a hash needs twice as many bits as the security aimed for: 256 bits for a strength of 128.",
    "statements": [
     {
      "kind": "theorem",
@@ -1413,7 +1413,7 @@
    "line": "Rules for rewriting a condition or a circuit.",
    "what": [
     "`if (!(ready && !stopped))`: what does it say, exactly? The rules of Boolean algebra rewrite it as `!ready || stopped`, which can be read. The same rules save gates in a chip.",
-    "Variables are worth 0 (false) or 1 (true). $xy$ stands for “$x$ and $y$”, $x + y$ for “$x$ or $y$”, and $\\overline{x}$ for “not $x$”. Most rules look like those of numbers. Two do not: $x + x = x$, and $x + yz = (x+y)(x+z)$.",
+    "Variables are worth 0 (false) or 1 (true). $xy$ stands for “$x$ and $y$”, $x + y$ for “$x$ or $y$”, and $\\overline{x}$ for “not $x$”. Most rules look like those of numbers. Some do not, such as $x + x = x$ and $x + yz = (x+y)(x+z)$.",
     "Claude Shannon showed in his 1937 master’s thesis that relay circuits obey this algebra. Since then, designing a circuit has meant writing an expression and simplifying it."
    ],
    "inside": [],
@@ -2059,7 +2059,7 @@
    "what": [
     "A processor is idle or busy. From one millisecond to the next, it moves from one state to the other with known chances. After a thousand steps, what share of the time is it busy? Applying the same matrix a thousand times gives the answer; its eigenvalues give it at once.",
     "An **eigenvector** of a square matrix $A$ is a nonzero $x$ that $A$ only stretches: $Ax = \\lambda x$. The number $\\lambda$ is its **eigenvalue**. Applied $k$ times, $A^k x = \\lambda^k x$: a direction with $|\\lambda| < 1$ fades away, one with $|\\lambda| > 1$ takes over, one with $\\lambda = 1$ stays.",
-    "A **decomposition** rewrites a matrix as a product of simpler ones. LU serves to solve equations. The singular value decomposition, $A = U \\Sigma V^T$, exists for every real matrix: a rotation, a stretch along the axes, another rotation. Keeping the largest stretches gives the best approximation of small rank."
+    "A **decomposition** rewrites a matrix as a product of simpler ones. LU serves to solve equations. The singular value decomposition, $A = U \\Sigma V^T$, exists for every real matrix: a rotation (possibly with a reflection), a stretch along the axes, another one. Keeping the largest stretches gives the best approximation of small rank."
    ],
    "inside": [],
    "numbers": [],
@@ -2421,7 +2421,7 @@
     {
      "kind": "theorem",
      "name": "Bayes",
-     "text": "If $P(A)$ and $P(B)$ are nonzero, with $\\overline{A}$ the contrary of $A$: $$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\overline{A})\\,P(\\overline{A})}$$"
+     "text": "If $0 < P(A) < 1$ and $P(B) > 0$, with $\\overline{A}$ the contrary of $A$: $$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\overline{A})\\,P(\\overline{A})}$$"
     }
    ],
    "proof": {
@@ -2657,7 +2657,7 @@
      "Poisson with the same mean gives nearly the same: $e^{-1} \\approx 0.368$. It is a good stand-in for many rare trials."
     ]
    },
-   "avoid": "A named distribution is a hypothesis about the data. Some heavy-tailed ones have an infinite variance, or no mean at all: the average of the samples then never settles.",
+   "avoid": "A named distribution is a hypothesis about the data. Some heavy-tailed ones have an infinite variance: the average of the samples then settles very slowly. Others have no mean at all: it never settles.",
    "exercises": [
     {
      "level": 1,
@@ -2828,7 +2828,7 @@
     ]
    },
    "code": {
-    "caption": "A quantile, then the ranks that surround it",
+    "caption": "A quantile, read from the sorted values",
     "file": "library/mathematics/files/latency.py",
     "text": "def quantile(values, q):\n    \"\"\"The smallest value with at least a share q of the values at or below it.\"\"\"\n    s = sorted(values)\n    return s[math.ceil(q * len(s)) - 1]"
    },
@@ -2845,7 +2845,7 @@
      "level": 2,
      "q": "Server A handles 9,000 requests with p99 = 10 ms, server B 1,000 with p99 = 100 ms. Can the overall p99 be known?",
      "a": [
-      "No, only that it lies between 10 and 100 ms. It depends on how B’s requests are spread below 100: the histograms have to be merged."
+      "No, only that it lies between 10 and 100 ms. It depends on how B’s requests are spread below 100, and A’s above 10: the histograms have to be merged."
      ]
     }
    ],
@@ -3045,7 +3045,7 @@
    "inside": [],
    "numbers": [
     {
-     "k": "20 tests at 5%, no real effect",
+     "k": "20 independent tests at 5%, no real effect",
      "v": "$1 - 0.95^{20} \\approx 64\\%$ chance of at least one false alarm"
     }
    ],
@@ -3264,7 +3264,7 @@
      "q": "Tasks of 5, 4, 3, 3, 3 ms on two processors. Find the shortest possible total time and prove it is the best.",
      "a": [
       "5 + 4 on one, 3 + 3 + 3 on the other: 9 ms. The total work is 18 ms, so two processors need at least 9.",
-      "Placing the longest first on the least loaded gives 5 + 3 + 3 = 11 and 4 + 3 = 7: a fast rule, and not the best here."
+      "Placing the longest first on the least loaded gives 5 + 3 = 8 and 4 + 3 + 3 = 10: a fast rule, and not the best here."
      ]
     }
    ],
@@ -3573,7 +3573,7 @@
     "trees"
    ],
    "figure": "huffman",
-   "focus": "DEFLATE, behind gzip, zip and PNG, first replaces repeated passages by references to the past, then codes the result with Huffman. Zstandard does the same with finite state entropy, which gets closer to the limit.",
+   "focus": "DEFLATE, behind gzip, zip and PNG, first replaces repeated passages by references to the past, then codes the result with Huffman. Zstandard keeps Huffman for the literal bytes and codes the references with finite state entropy, which gets closer to the limit.",
    "statements": [
     {
      "kind": "theorem",
@@ -3640,7 +3640,7 @@
    "what": [
     "A radio link flips one bit in a hundred. Repeating everything three times and voting helps, at the price of two thirds of the throughput. To make errors vanish, must one slow down to a crawl? People thought so until 1948.",
     "Shannon showed that each channel has a **capacity** $C$. Below it, there are codes that make the error rate as small as one likes, at a rate that stays fixed. Above it, no code can.",
-    "The trick is to spread the redundancy over long blocks: each bit sent depends on many bits of the message, and each error is repaired by many others. The theorem says such codes exist without building them; it took decades to find practical ones that come close."
+    "The trick is to spread the redundancy over long blocks: each bit sent depends on many bits of the message, and each error is repaired with the help of many other bits. The theorem says such codes exist without building them; it took decades to find practical ones that come close."
    ],
    "inside": [],
    "numbers": [],
@@ -4019,7 +4019,7 @@
     "phase": "describe",
     "title": "Write a claim that can be false",
     "tag": "quantifiers",
-    "body": "“It never stutters” becomes: for every task, the wait is at most 20 ms. Its negation says what to look for: there is a task whose wait exceeds 20 ms. One such task settles the matter. A thousand good ones do not. As the claim will turn out false, it will have to be weakened: at most one task in a hundred.",
+    "body": "“It never stutters” becomes: for every task, the wait is at most 20 ms. Its negation says what to look for: there is a task whose wait exceeds 20 ms. One such task settles the matter. A thousand good ones do not. As the claim will turn out false, it will have to be weakened: at most two tasks in a hundred.",
     "cards": [
      "quantifiers",
      "proof-methods"

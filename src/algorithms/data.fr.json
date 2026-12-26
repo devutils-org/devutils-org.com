@@ -2871,7 +2871,7 @@
     "bitset",
     "mathematics:random-variables"
    ],
-   "focus": "RocksDB en met un dans chacun de ses fichiers, à 10 bits par clé environ. PostgreSQL a un index de Bloom, Git range des filtres des chemins modifiés dans son commit-graph, et le noyau propose une map BPF de ce type.",
+   "focus": "RocksDB peut en mettre un dans chacun de ses fichiers, souvent à 10 bits par clé (il faut l’activer). PostgreSQL a un index de Bloom, Git range des filtres des chemins modifiés dans son commit-graph, et le noyau propose une map BPF de ce type.",
    "statements": [
     {
      "kind": "theorem",
@@ -3012,7 +3012,7 @@
      "level": 2,
      "q": "16 pages. Placer des blocs de 1 page pour que la moitié de la mémoire soit libre et qu’aucun bloc de 2 ne puisse être donné. Comment l’éviter ?",
      "a": [
-      "Allouer les 16, puis rendre toutes les paires : 8 pages libres, chacune avec un jumeau occupé.",
+      "Allouer les 16, puis rendre toutes celles de numéro pair : 8 pages libres, chacune avec un jumeau occupé.",
       "Regrouper ce qui vit aussi longtemps ou peut être déplacé, pour que des blocs entiers se libèrent en même temps."
      ]
     }
@@ -3125,7 +3125,7 @@
      "q": "Écrire un cache LRU où tout est en $O(1)$.",
      "a": [
       "Une table de hachage de la clé vers le nœud, et une liste doublement chaînée des nœuds, du plus récent au plus ancien.",
-      "Un accès sort le nœud de la liste et le met en tête : quatre adresses. Quand c’est plein, retirer la queue et sa clé."
+      "Un accès sort le nœud de la liste (deux adresses à changer) et le met en tête (quatre) : six en tout, quelle que soit la taille. Quand c’est plein, retirer la queue et sa clé."
      ]
     }
    ],
@@ -3920,7 +3920,7 @@
     "steps": [
      "Si la somme dépasse 1, il arrive plus de travail qu’on ne peut en faire : une échéance finit par être manquée, quelle que soit la méthode.",
      "Supposons la somme inférieure ou égale à 1 et une première échéance manquée à l’instant $t$. Soit $t_0$ le dernier instant avant $t$ où le processeur était inactif ou exécutait une tâche due après $t$ (ou 0).",
-     "À $t_0$, aucune tâche due avant $t$ n’attendait : EDF l’aurait exécutée. Entre $t_0$ et $t$, le processeur travaille donc sans arrêt sur des tâches arrivées après $t_0$ et dues au plus tard à $t$.",
+     "À $t_0$, aucune tâche due au plus tard à $t$ n’attendait : EDF l’aurait exécutée. Entre $t_0$ et $t$, le processeur travaille donc sans arrêt sur des tâches arrivées après $t_0$ et dues au plus tard à $t$.",
      "La tâche $i$ arrive au plus $\\lfloor (t - t_0)/T_i \\rfloor$ fois avec une échéance dans ce délai. Total demandé : au plus $\\sum_i \\frac{t-t_0}{T_i} C_i \\le t - t_0$.",
      "Il y avait le temps de tout faire : aucune échéance ne peut être manquée à $t$. Contradiction."
     ]

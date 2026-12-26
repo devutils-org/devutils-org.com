@@ -126,7 +126,7 @@
    "name": "Quantificateurs",
    "line": "« Pour tout » et « il existe », et l’ordre dans lequel ils viennent.",
    "what": [
-    "« Toute tâche s’exécute avant un délai. » Un même délai pour toutes, ou chacune le sien ? La première phrase est une garantie, la seconde ne dit presque rien. La langue courante cache la différence ; deux signes la montrent.",
+    "« Toute tâche s’exécute dans un certain délai. » Un même délai pour toutes, ou chacune le sien ? La première phrase est une garantie, la seconde ne dit presque rien. La langue courante cache la différence ; deux signes la montrent.",
     "$\\forall x \\in T$ se lit « pour tout $x$ de $T$ », et $\\exists x \\in T$ « il existe au moins un $x$ de $T$ ». Une phrase à variable, comme « $x$ attend », est un **prédicat** : elle devient vraie ou fausse quand on choisit $x$, ou quand un quantificateur s’en charge.",
     "On peut y voir un jeu, lu de gauche à droite. Au $\\forall$, un adversaire choisit ; au $\\exists$, c’est toi qui réponds. Dans $\\forall x\\, \\exists d$, ta réponse $d$ peut dépendre de $x$. Dans $\\exists d\\, \\forall x$, tu t’engages d’abord, et l’adversaire attaque en connaissance de cause."
    ],
@@ -149,7 +149,7 @@
    "prereqs": [
     "propositions"
    ],
-   "focus": "Les spécifications en vivent. « Chaque requête finit par être servie » est un $\\forall \\exists$ ; « chaque requête est servie en moins de 10 ms » est un $\\exists \\forall$ dont la borne est donnée. Un système temps réel a besoin du second. En SQL, `EXISTS` et `NOT EXISTS` sont les mêmes signes.",
+   "focus": "Les spécifications en vivent. « Chaque requête finit par être servie » est un $\\forall \\exists$ ; « chaque requête est servie en moins de 10 ms » est un $\\exists \\forall$ dont la borne est donnée. Un système temps réel a besoin du second. En SQL, `EXISTS` est $\\exists$, et « pour tout » s’écrit `NOT EXISTS` un contre-exemple.",
    "statements": [
     {
      "kind": "theorem",
@@ -278,7 +278,7 @@
      "level": 3,
      "q": "Prouver que $\\sqrt 2$ n’est pas une fraction.",
      "a": [
-      "Supposons $\\sqrt 2 = a/b$, avec $a$ et $b$ entiers sans diviseur commun. Alors $a^2 = 2b^2$ est pair, donc $a$ est pair : $a = 2c$.",
+      "Supposons $\\sqrt 2 = a/b$, avec $a$ et $b$ entiers sans autre diviseur commun que 1. Alors $a^2 = 2b^2$ est pair, donc $a$ est pair : $a = 2c$.",
       "Donc $4c^2 = 2b^2$, $b^2 = 2c^2$, et $b$ est pair aussi. Les deux sont divisibles par 2, ce qui contredit l’hypothèse."
      ]
     }
@@ -520,7 +520,7 @@
       "oui, vers 0 à 15"
      ],
      [
-      "Une table de pages qui partage une bibliothèque",
+      "(processus, adresse virtuelle) → adresse physique, avec une bibliothèque partagée",
       "non",
       "selon ce qui est projeté"
      ]
@@ -615,7 +615,7 @@
    "prereqs": [
     "sets"
    ],
-   "focus": "Les modèles mémoire de C, de Rust et des processeurs s’énoncent avec un ordre partiel, « arrive avant ». Rust sépare `PartialOrd` de `Ord` à cause des flottants : `NaN` ne se compare à rien.",
+   "focus": "Les modèles mémoire de C et de Rust reposent sur « arrive avant », un ordre strict (rien n’arrive avant soi-même) qui laisse certains couples non ordonnés. Rust sépare `PartialOrd` de `Ord` à cause des flottants : `NaN` ne se compare à rien.",
    "statements": [
     {
      "kind": "definition",
@@ -697,7 +697,7 @@
     },
     {
      "k": "Millisecondes sur 32 bits signés",
-     "v": "débordement après 24,8 jours"
+     "v": "débordement après environ 24,9 jours"
     }
    ],
    "links": [
@@ -891,7 +891,7 @@
     "modular-arithmetic",
     "induction"
    ],
-   "focus": "Les certificats TLS portent encore souvent des clés RSA de 2 048 bits ou plus. La clé jouet ci-dessous montre le mécanisme et ne protège rien : le vrai RSA ajoute un remplissage aléatoire, décrit dans la RFC 8017.",
+   "focus": "Les certificats TLS portent encore souvent des clés RSA de 2 048 bits ou plus. La clé jouet ci-dessous montre le mécanisme et ne protège rien : le vrai RSA ajoute un remplissage, aléatoire pour le chiffrement, décrit dans la RFC 8017.",
    "statements": [
     {
      "kind": "theorem",
@@ -1152,7 +1152,7 @@
    "name": "Suites récurrentes",
    "line": "Une valeur définie à partir de plus petites, et comment la dérouler.",
    "what": [
-    "Le tri fusion coupe un tableau en deux, trie chaque moitié, puis fusionne. Combien de temps prend-il ? La réponse honnête parle d’elle-même : deux fois le temps pour la moitié de la taille, plus la fusion. Une récurrence, c’est cette phrase mise par écrit.",
+    "Le tri fusion coupe un tableau en deux, trie chaque moitié, puis fusionne. Combien de temps prend-il ? La réponse honnête fait référence à elle-même : deux fois le temps pour la moitié de la taille, plus la fusion. Une récurrence, c’est cette phrase mise par écrit.",
     "Une suite $T(0), T(1), T(2), \\dots$ est définie par une valeur de départ et une règle qui donne $T(n)$ à partir de termes précédents. On cherche une **forme close**, une formule qui donne $T(n)$ directement.",
     "Pour la trouver, on déroule la règle quelques fois, on regarde ce qui apparaît, on devine, puis on prouve par récurrence. Dérouler suggère ; seule la récurrence établit."
    ],
@@ -1240,7 +1240,7 @@
    "name": "Dénombrement",
    "line": "Combien d’ordres, combien de choix, sans les énumérer.",
    "what": [
-    "Deux threads de dix instructions chacun. De combien de façons peuvent-ils s’entrelacer ? 184 756. Un test lancé mille fois en a vu au plus un demi pour cent. Compter dit ce qu’on peut espérer des tests.",
+    "Deux threads de dix instructions chacun. De combien de façons peuvent-ils s’entrelacer ? 184 756. Un test lancé mille fois en a vu au plus 0,55 %. Compter dit ce qu’on peut espérer des tests.",
     "Des choix indépendants se multiplient : 3 options, puis 4, font 12. Des cas séparés s’additionnent. Ranger $n$ éléments différents dans un ordre donne $n! = n \\times (n-1) \\times \\dots \\times 1$ **permutations**, lu « factorielle $n$ ».",
     "Choisir $k$ éléments parmi $n$ sans tenir compte de l’ordre donne $\\binom{n}{k}$ **combinaisons**, lu « $k$ parmi $n$ ». Un entrelacement de deux threads est exactement un tel choix : lesquelles des 20 positions vont au premier."
    ],
@@ -1353,7 +1353,7 @@
     "functions",
     "counting"
    ],
-   "focus": "Toute table de hachage doit gérer les collisions, même avec une fonction parfaite. Pour résister à des collisions provoquées, une empreinte demande deux fois plus de bits que la sécurité visée : 256 bits pour une force de 128.",
+   "focus": "Une table de hachage qui accepte des clés quelconques doit gérer les collisions, même si sa fonction les répartit idéalement. Pour résister à des collisions provoquées, une empreinte demande deux fois plus de bits que la sécurité visée : 256 bits pour une force de 128.",
    "statements": [
     {
      "kind": "theorem",
@@ -1413,7 +1413,7 @@
    "line": "Des règles pour réécrire une condition ou un circuit.",
    "what": [
     "`if (!(ready && !stopped))` : que dit-elle au juste ? Les règles de l’algèbre booléenne la réécrivent en `!ready || stopped`, qui se lit. Les mêmes règles économisent des portes dans une puce.",
-    "Les variables valent 0 (faux) ou 1 (vrai). $xy$ veut dire « $x$ et $y$ », $x + y$ « $x$ ou $y$ », et $\\overline{x}$ « non $x$ ». La plupart des règles ressemblent à celles des nombres. Deux n’y ressemblent pas : $x + x = x$, et $x + yz = (x+y)(x+z)$.",
+    "Les variables valent 0 (faux) ou 1 (vrai). $xy$ veut dire « $x$ et $y$ », $x + y$ « $x$ ou $y$ », et $\\overline{x}$ « non $x$ ». La plupart des règles ressemblent à celles des nombres. Certaines n’y ressemblent pas, comme $x + x = x$ et $x + yz = (x+y)(x+z)$.",
     "Claude Shannon a montré dans son mémoire de 1937 que les circuits à relais obéissent à cette algèbre. Depuis, concevoir un circuit revient à écrire une expression et à la simplifier."
    ],
    "inside": [],
@@ -2059,7 +2059,7 @@
    "what": [
     "Un processeur est libre ou occupé. D’une milliseconde à la suivante, il passe d’un état à l’autre avec des chances connues. Au bout de mille pas, quelle part du temps est-il occupé ? Appliquer mille fois la même matrice donne la réponse ; ses valeurs propres la donnent d’un coup.",
     "Un **vecteur propre** d’une matrice carrée $A$ est un $x$ non nul que $A$ ne fait qu’étirer : $Ax = \\lambda x$. Le nombre $\\lambda$ est sa **valeur propre**. Appliquée $k$ fois, $A^k x = \\lambda^k x$ : une direction où $|\\lambda| < 1$ s’efface, une où $|\\lambda| > 1$ prend toute la place, une où $\\lambda = 1$ reste.",
-    "Une **décomposition** réécrit une matrice comme un produit de matrices plus simples. LU sert à résoudre des équations. La décomposition en valeurs singulières, $A = U \\Sigma V^T$, existe pour toute matrice réelle : une rotation, un étirement le long des axes, une autre rotation. Garder les plus grands étirements donne la meilleure approximation de petit rang."
+    "Une **décomposition** réécrit une matrice comme un produit de matrices plus simples. LU sert à résoudre des équations. La décomposition en valeurs singulières, $A = U \\Sigma V^T$, existe pour toute matrice réelle : une rotation (avec parfois une symétrie), un étirement le long des axes, une autre. Garder les plus grands étirements donne la meilleure approximation de petit rang."
    ],
    "inside": [],
    "numbers": [],
@@ -2421,7 +2421,7 @@
     {
      "kind": "theorem",
      "name": "Bayes",
-     "text": "Si $P(A)$ et $P(B)$ sont non nulles, avec $\\overline{A}$ le contraire de $A$ : $$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\overline{A})\\,P(\\overline{A})}$$"
+     "text": "Si $0 < P(A) < 1$ et $P(B) > 0$, avec $\\overline{A}$ le contraire de $A$ : $$P(A \\mid B) = \\frac{P(B \\mid A)\\,P(A)}{P(B \\mid A)\\,P(A) + P(B \\mid \\overline{A})\\,P(\\overline{A})}$$"
     }
    ],
    "proof": {
@@ -2632,7 +2632,7 @@
    "statements": [
     {
      "kind": "definition",
-     "name": "Exponentielle de cadence λ",
+     "name": "Exponentielle de paramètre λ (sa cadence)",
      "text": "$f(t) = \\lambda e^{-\\lambda t}$ pour $t \\ge 0$, donc $P(X > t) = e^{-\\lambda t}$."
     },
     {
@@ -2657,7 +2657,7 @@
      "Poisson de même moyenne donne presque pareil : $e^{-1} \\approx 0{,}368$. C’est un bon remplaçant pour de nombreux essais rares."
     ]
    },
-   "avoid": "Une distribution qui porte un nom est une hypothèse sur les données. Certaines, à queue lourde, ont une variance infinie, voire pas de moyenne : la moyenne des échantillons ne se stabilise alors jamais.",
+   "avoid": "Une distribution qui porte un nom est une hypothèse sur les données. Certaines, à queue lourde, ont une variance infinie : la moyenne des échantillons se stabilise alors très lentement. D’autres n’ont pas de moyenne : elle ne se stabilise jamais.",
    "exercises": [
     {
      "level": 1,
@@ -2828,7 +2828,7 @@
     ]
    },
    "code": {
-    "caption": "Un quantile, puis les rangs qui l’entourent",
+    "caption": "Un quantile, lu dans les valeurs triées",
     "file": "library/mathematics/files/latency.py",
     "text": "def quantile(values, q):\n    \"\"\"The smallest value with at least a share q of the values at or below it.\"\"\"\n    s = sorted(values)\n    return s[math.ceil(q * len(s)) - 1]"
    },
@@ -2845,7 +2845,7 @@
      "level": 2,
      "q": "Le serveur A traite 9 000 requêtes avec p99 = 10 ms, le serveur B 1 000 avec p99 = 100 ms. Peut-on connaître le p99 global ?",
      "a": [
-      "Non, seulement qu’il est entre 10 et 100 ms. Il dépend de la répartition des requêtes de B sous 100 : il faut fusionner les histogrammes."
+      "Non, seulement qu’il est entre 10 et 100 ms. Il dépend de la répartition des requêtes de B sous 100 et de celles de A au-dessus de 10 : il faut fusionner les histogrammes."
      ]
     }
    ],
@@ -2952,7 +2952,7 @@
    "id": "bootstrap",
    "family": "statistics",
    "name": "Bootstrap",
-   "line": "Retirer au sort dans ses propres données, pour voir de combien un résultat bouge.",
+   "line": "Tirer à nouveau au sort dans ses propres données, pour voir de combien un résultat bouge.",
    "what": [
     "La moyenne a une formule pour sa marge. La médiane, un rapport de deux p95, un gain en pour cent ? Souvent rien de pratique. L’idée de Brad Efron, en 1979 : laisser l’ordinateur rejouer l’expérience.",
     "On voudrait refaire la mesure mille fois. On a un seul échantillon de $n$ valeurs. Alors on le prend à la place du monde : on y tire $n$ valeurs au hasard, **avec remise**, on calcule la statistique, et on recommence. La dispersion des résultats imite celle qu’on aurait entre de vraies répétitions.",
@@ -2981,11 +2981,11 @@
     {
      "kind": "approximation",
      "name": "Principe du bootstrap",
-     "text": "La distribution de $\\hat\\theta^* - \\hat\\theta$ (estimation retirée moins observée) est proche de celle de $\\hat\\theta - \\theta$ (observée moins vraie), pour des données indépendantes, un échantillon assez grand et une statistique pas trop irrégulière."
+     "text": "La distribution de $\\hat\\theta^* - \\hat\\theta$ (estimation rééchantillonnée moins observée) est proche de celle de $\\hat\\theta - \\theta$ (observée moins vraie), pour des données indépendantes, un échantillon assez grand et une statistique pas trop irrégulière."
     }
    ],
    "worked": {
-    "title": "1 000 attentes simulées, retirées 5 000 fois",
+    "title": "1 000 attentes simulées, rééchantillonnées 5 000 fois",
     "status": "simulated",
     "steps": [
      "Moyenne : 3,93 ms. La formule donne 3,63 à 4,22, le bootstrap 3,64 à 4,22. Les deux s’accordent, et la vraie moyenne est 4,00.",
@@ -2998,7 +2998,7 @@
     "file": "library/mathematics/files/latency.py",
     "text": "def bootstrap(values, stat, times, rng):\n    \"\"\"95% percentile bootstrap: redraw n values with replacement, `times` times.\"\"\"\n    n = len(values)\n    s = sorted(stat(rng.choices(values, k=n)) for _ in range(times))\n    return s[int(0.025 * times)], s[int(0.975 * times) - 1]"
    },
-   "avoid": "Il n’invente rien : un tirage ne dépasse jamais la plus grande valeur observée, donc il ne vaut rien pour un maximum et peu pour un p99.9 sur mille points. Si les mesures viennent d’exécutions dépendantes, retirer des exécutions entières, jamais des points isolés.",
+   "avoid": "Il n’invente rien : un tirage ne dépasse jamais la plus grande valeur observée, donc il ne vaut rien pour un maximum et peu pour un p99.9 sur mille points. Si les mesures viennent d’exécutions dépendantes, rééchantillonner des exécutions entières, jamais des points isolés.",
    "myth": "« Plus de tirages compensent le manque de données. » Ils affinent le calcul. L’information reste celle des n mesures.",
    "exercises": [
     {
@@ -3045,7 +3045,7 @@
    "inside": [],
    "numbers": [
     {
-     "k": "20 tests à 5 %, aucun effet réel",
+     "k": "20 tests indépendants à 5 %, aucun effet réel",
      "v": "$1 - 0{,}95^{20} \\approx 64\\,\\%$ de chances d’au moins une fausse alerte"
     }
    ],
@@ -3264,7 +3264,7 @@
      "q": "Des tâches de 5, 4, 3, 3, 3 ms sur deux processeurs. Trouver le plus court temps total possible et prouver qu’on ne fait pas mieux.",
      "a": [
       "5 + 4 sur l’un, 3 + 3 + 3 sur l’autre : 9 ms. Le travail total est de 18 ms, donc deux processeurs demandent au moins 9.",
-      "Placer d’abord les plus longues sur le moins chargé donne 5 + 3 + 3 = 11 et 4 + 3 = 7 : une règle rapide, et pas la meilleure ici."
+      "Placer d’abord les plus longues sur le moins chargé donne 5 + 3 = 8 et 4 + 3 + 3 = 10 : une règle rapide, et pas la meilleure ici."
      ]
     }
    ],
@@ -3573,7 +3573,7 @@
     "trees"
    ],
    "figure": "huffman",
-   "focus": "DEFLATE, derrière gzip, zip et PNG, remplace d’abord les passages répétés par des renvois vers le passé, puis code le résultat avec Huffman. Zstandard fait de même avec un codage entropique à états finis, qui s’approche davantage de la limite.",
+   "focus": "DEFLATE, derrière gzip, zip et PNG, remplace d’abord les passages répétés par des renvois vers le passé, puis code le résultat avec Huffman. Zstandard garde Huffman pour les octets littéraux et code les renvois avec un codage entropique à états finis, qui s’approche davantage de la limite.",
    "statements": [
     {
      "kind": "theorem",
@@ -3640,7 +3640,7 @@
    "what": [
     "Une liaison radio inverse un bit sur cent. Tout répéter trois fois et voter aide, au prix des deux tiers du débit. Pour faire disparaître les erreurs, faut-il ralentir jusqu’à presque s’arrêter ? On le croyait jusqu’en 1948.",
     "Shannon a montré que chaque canal a une **capacité** $C$. En dessous, il existe des codes qui rendent le taux d’erreur aussi petit qu’on veut, à un débit qui reste fixe. Au-dessus, aucun code ne le peut.",
-    "L’astuce est de répartir la redondance sur de longs blocs : chaque bit envoyé dépend de beaucoup de bits du message, et chaque erreur est réparée par beaucoup d’autres. Le théorème dit que ces codes existent sans les construire ; il a fallu des décennies pour en trouver de pratiques qui s’en approchent."
+    "L’astuce est de répartir la redondance sur de longs blocs : chaque bit envoyé dépend de beaucoup de bits du message, et chaque erreur est réparée grâce à beaucoup d’autres bits. Le théorème dit que ces codes existent sans les construire ; il a fallu des décennies pour en trouver de pratiques qui s’en approchent."
    ],
    "inside": [],
    "numbers": [],
@@ -4019,7 +4019,7 @@
     "phase": "describe",
     "title": "Écrire une affirmation qui peut être fausse",
     "tag": "quantificateurs",
-    "body": "« Ça ne saccade jamais » devient : pour toute tâche, l’attente est d’au plus 20 ms. Sa négation dit quoi chercher : il existe une tâche dont l’attente dépasse 20 ms. Une seule suffit à trancher. Mille bonnes ne suffisent pas. Comme l’affirmation se révélera fausse, il faudra l’affaiblir : au plus une tâche sur cent.",
+    "body": "« Ça ne saccade jamais » devient : pour toute tâche, l’attente est d’au plus 20 ms. Sa négation dit quoi chercher : il existe une tâche dont l’attente dépasse 20 ms. Une seule suffit à trancher. Mille bonnes ne suffisent pas. Comme l’affirmation se révélera fausse, il faudra l’affaiblir : au plus deux tâches sur cent.",
     "cards": [
      "quantifiers",
      "proof-methods"
@@ -4032,7 +4032,7 @@
     "title": "Dessiner qui attend qui",
     "tag": "graphe",
     "figure": "task-frames",
-    "body": "Le dessin attend la mise en page et le texte ; les deux attendent l’entrée. Le graphe n’a pas de cycle, donc un ordre existe, et le programme en trouve un. Si quelqu’un faisait attendre l’affichage par l’entrée, il répondrait « there is a cycle ».",
+    "body": "Le dessin attend la mise en page et le texte ; les deux attendent l’entrée. Le graphe n’a pas de cycle, donc un ordre existe, et le programme en trouve un. Si quelqu’un obligeait l’entrée à attendre l’affichage, le programme répondrait « there is a cycle ».",
     "cards": [
      "graphs",
      "dags",
@@ -4110,7 +4110,7 @@
     "phase": "read",
     "title": "Laisser les données donner leur marge",
     "tag": "bootstrap",
-    "body": "La moyenne de 1 000 attentes est de 3,93 ms. Retirer l’échantillon 5 000 fois donne 3,64 à 4,22 ; la formule classique dit 3,63 à 4,22. La vraie valeur, 4,00, est dedans. Pour la médiane, sans formule simple sous la main, le même programme donne 2,05 à 2,65.",
+    "body": "La moyenne de 1 000 attentes est de 3,93 ms. Rééchantillonner 5 000 fois donne 3,64 à 4,22 ; la formule classique dit 3,63 à 4,22. La vraie valeur, 4,00, est dedans. Pour la médiane, sans formule simple sous la main, le même programme donne 2,05 à 2,65.",
     "code": {
      "caption": "Retirer avec remise",
      "file": "library/mathematics/files/latency.py",

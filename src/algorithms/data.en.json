@@ -2871,7 +2871,7 @@
     "bitset",
     "mathematics:random-variables"
    ],
-   "focus": "RocksDB puts one in each of its files, at about 10 bits per key. PostgreSQL has a Bloom index, Git stores filters of changed paths in its commit-graph, and the kernel offers a BPF map of this type.",
+   "focus": "RocksDB can put one in each of its files, often at 10 bits per key (it has to be turned on). PostgreSQL has a Bloom index, Git stores filters of changed paths in its commit-graph, and the kernel offers a BPF map of this type.",
    "statements": [
     {
      "kind": "theorem",
@@ -3125,7 +3125,7 @@
      "q": "Write an LRU cache where everything is $O(1)$.",
      "a": [
       "A hash table from key to node, and a doubly linked list of the nodes from the most recent to the oldest.",
-      "An access takes the node out of the list and puts it at the head: four addresses. When full, remove the tail and its key."
+      "An access takes the node out of the list (two addresses to change) and puts it at the head (four): six in all, whatever the size. When full, remove the tail and its key."
      ]
     }
    ],
@@ -3513,7 +3513,7 @@
     {
      "kind": "definition",
      "name": "Progress",
-     "text": "**Lock-free**: at any time, some thread completes its operation in a bounded number of steps of the whole, even if others are suspended. **Wait-free**: every thread completes its own in a bounded number of its own steps."
+     "text": "**Lock-free**: at any time, some thread completes its operation in a finite number of steps of the whole, even if others are suspended. **Wait-free**: every thread completes its own in a bounded number of its own steps."
     },
     {
      "kind": "theorem",
@@ -4482,7 +4482,7 @@
      "atomics-memory-models",
      "aba-reclamation"
     ],
-    "body": "The thread that receives requests must never wait, otherwise the network card drops packets. It is alone in writing, and one worker alone in reading: the ring buffer of version 1 comes back, with a `Release` and an `Acquire` in place of a lock. Our test sends 200,000 items through 8 slots, from one thread to another: all arrive, in order."
+    "body": "The thread that receives requests must never wait, otherwise the network card drops packets. It is alone in writing, and one worker alone in reading: the ring buffer of rebuild 1 comes back, with a `Release` and an `Acquire` in place of a lock. Our test sends 200,000 items through 8 slots, from one thread to another: all arrive, in order."
    },
    {
     "id": "steal",
@@ -4540,7 +4540,7 @@
      "cache-locality",
      "branches-simd"
     ],
-    "body": "Going through all the waiting tasks to make a list of them is $O(n)$, chained or side by side. Measured on a Ryzen 9 3900X with 2 million tasks: 2.2 ns each in an array, 72 ns in a shuffled chain. And version 8 is only worth its complexity if the need is there. A server that receives ten tasks per second is very well with version 2 and a lock."
+    "body": "Going through all the waiting tasks to make a list of them is $O(n)$, chained or side by side. Measured on a Ryzen 9 3900X with 2 million tasks: 2.2 ns each in an array, 72 ns in a shuffled chain. And rebuild 8 is only worth its complexity if the need is there. A server that receives ten tasks per second is very well with rebuild 2 and a lock."
    }
   ],
   "takeaways": [

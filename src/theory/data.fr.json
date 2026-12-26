@@ -115,7 +115,7 @@
    ],
    "figure": "chomsky",
    "table": {
-    "caption": "$A$, $B$ : symboles provisoires ; a : un symbole final ; $\\alpha, \\beta, \\gamma$ : des suites de symboles quelconques, $\\gamma$ non vide.",
+    "caption": "$A$, $B$ : symboles provisoires ; a : un symbole final ; $\\alpha, \\beta, \\gamma$ : des suites de symboles quelconques ; pour la classe 1, $\\gamma$ n’est pas vide.",
     "head": [
      "Classe",
      "Forme des règles",
@@ -138,7 +138,7 @@
      [
       "1, contextuels",
       "$\\alpha A \\beta \\to \\alpha\\gamma\\beta$",
-      "machine de Turing limitée à la place de son entrée",
+      "machine de Turing non déterministe limitée à la place de son entrée",
       "$\\text{a}^n\\text{b}^n\\text{c}^n$"
      ],
      [
@@ -271,7 +271,7 @@
     "file": "library/theoretical-cs/files/automata.rs",
     "text": "fn step(s: S, c: char) -> S {\n    match (s, c) {\n        (S::Start, '+' | '-') => S::Sign,\n        (S::Start | S::Sign | S::Int, '0'..='9') => S::Int,\n        (S::Int, '.') => S::Point,\n        (S::Point | S::Frac, '0'..='9') => S::Frac,\n        _ => S::Dead,\n    }\n}\n\nfn is_number(text: &str) -> bool {\n    matches!(text.chars().fold(S::Start, step), S::Int | S::Frac)\n}"
    },
-   "focus": "Le découpage en lexèmes d’un compilateur, le moteur de recherche de beaucoup d’outils de logs et l’unité de contrôle d’un circuit sont de tels automates. Dans le matériel, l’état tient dans quelques bascules et la table dans des portes logiques ; une connexion TCP est spécifiée ainsi, de LISTEN à CLOSED.",
+   "focus": "Le découpage en lexèmes d’un compilateur, le moteur de recherche de motifs de beaucoup d’outils de logs et l’unité de contrôle d’un circuit sont de tels automates. Dans le matériel, l’état tient dans quelques bascules et la table dans des portes logiques ; une connexion TCP est spécifiée ainsi, de LISTEN à CLOSED.",
    "avoid": "Un nombre fixe d’états ne permet pas de compter sans limite : aucun DFA ne vérifie que des parenthèses de profondeur quelconque se ferment bien. Et un automate qui accepte « 9 » suivi d’un million de chiffres ne dit pas si le nombre tient sur 64 bits.",
    "myth": "Oublier l’état puits. La fonction de transition doit répondre pour chaque état et chaque symbole ; un dessin qui omet des flèches sous-entend qu’elles mènent à un état d’où plus rien n’est accepté.",
    "exercises": [
@@ -364,7 +364,7 @@
     ]
    },
    "worked": {
-    "title": "Nombre d’états pour « le $n$-ième symbole avant la fin est un 1 »",
+    "title": "Nombre d’états pour « le $n$-ième symbole en partant de la fin est un 1 »",
     "status": "run",
     "steps": [
      "n = 2 : 3 états pour le NFA, 4 pour le DFA.",
@@ -378,7 +378,7 @@
     "text": "// all the states reachable from a set by one symbol\nfn after(&self, set: &BTreeSet<usize>, c: usize) -> BTreeSet<usize> {\n    set.iter().flat_map(|&q| self.moves.get(&(q, c)).into_iter().flatten().copied()).collect()\n}"
    },
    "focus": "Les moteurs font vraiment ce choix. Construire le DFA coûte de la mémoire, puis une lecture de table par octet ; garder l’ensemble d’états coûte jusqu’à $n$ opérations par octet, sans construction. RE2 et le `regex` de Rust ne construisent les états du DFA qu’à mesure que le texte les demande.",
-   "avoid": "La borne est atteinte, comme le montre l’exemple : l’explosion vient du langage, et aucune construction plus maligne ne l’évite. En pratique, beaucoup d’expressions restent petites.",
+   "avoid": "L’exemple arrive à un facteur 2 de la borne ($n+1$ états en donnent $2^n$), et d’autres NFA l’atteignent exactement : l’explosion vient du langage, et aucune construction plus maligne ne l’évite. En pratique, beaucoup d’expressions restent petites.",
    "myth": "Non déterministe ne veut pas dire aléatoire. On ne tire rien au sort : un mot est accepté dès qu’un chemin réussit, même si un million d’autres échouent.",
    "exercises": [
     {
@@ -390,10 +390,10 @@
     },
     {
      "level": 3,
-     "q": "Montrer que tout DFA pour « le $n$-ième symbole avant la fin est un 1 » a au moins $2^n$ états.",
+     "q": "Montrer que tout DFA pour « le $n$-ième symbole en partant de la fin est un 1 » a au moins $2^n$ états.",
      "a": [
       "Prenons deux mots différents $u \\ne v$ de longueur $n$. Ils diffèrent à une position $i$, l’un avec un 1, l’autre avec un 0.",
-      "Ajoutons $i-1$ zéros aux deux : la position $i$ devient la $n$-ième avant la fin. L’un doit être accepté et l’autre refusé, donc le DFA était dans deux états différents après $u$ et $v$.",
+      "Ajoutons $i-1$ zéros aux deux : la position $i$ devient la $n$-ième en partant de la fin. L’un doit être accepté et l’autre refusé, donc le DFA était dans deux états différents après $u$ et $v$.",
       "Il y a $2^n$ mots de longueur $n$, donc au moins $2^n$ états."
      ]
     }
@@ -917,7 +917,7 @@
    "code": {
     "caption": "Une fonction par règle",
     "file": "library/theoretical-cs/files/parser.rs",
-    "text": "fn expr(&mut self) -> Option<Tree> {\n    let mut left = self.term()?;\n    while self.eat(b'+') { left = Add(left.into(), self.term()?.into()); }\n    Some(left)\n}\nfn term(&mut self) -> Option<Tree> {\n    let mut left = self.factor()?;\n    while self.eat(b'*') { left = Mul(left.into(), self.factor()?.into()); }\n    Some(left)\n}\nfn factor(&mut self) -> Option<Tree> {\n    if self.eat(b'(') {\n        let inside = self.expr()?;\n        return self.eat(b')').then_some(inside);\n    }"
+    "text": "fn expr(&mut self) -> Option<Tree> {\n    let mut left = self.term()?;\n    while self.eat(b'+') { left = Add(left.into(), self.term()?.into()); }\n    Some(left)\n}\nfn term(&mut self) -> Option<Tree> {\n    let mut left = self.factor()?;\n    while self.eat(b'*') { left = Mul(left.into(), self.factor()?.into()); }\n    Some(left)\n}\nfn factor(&mut self) -> Option<Tree> {\n    if self.eat(b'(') {\n        let inside = self.expr()?;\n        return self.eat(b')').then_some(inside);\n    }\n    let c = *self.text.get(self.at)?;\n    self.at += 1;\n    c.is_ascii_digit().then(|| Num((c - b'0') as u64))\n}"
    },
    "focus": "GCC, Clang et rustc utilisent des analyseurs écrits à la main dans ce style, surtout pour la qualité de leurs messages d’erreur. Des générateurs comme Bison partent de la grammaire, produisent un analyseur à tables, et préviennent quand deux règles sont en conflit.",
    "avoid": "Choisir la règle d’après le seul symbole suivant ne marche pas pour toute grammaire. On factorise alors les règles, on regarde plus loin, ou on passe à une méthode plus puissante. Et accepter un texte ne dit rien de son sens : `1/0` s’analyse très bien.",
@@ -991,7 +991,7 @@
     {
      "kind": "definition",
      "name": "Machine de Turing",
-     "text": "Des états $Q$ (en nombre fini), un alphabet d’entrée $\\Sigma$, un alphabet de ruban $\\Gamma \\supset \\Sigma$ avec un symbole blanc, et $\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{G, D\\}$, définie sauf dans les deux états finaux, accepter et refuser. Le ruban contient l’entrée, et des blancs partout ailleurs. Le langage **reconnu** est l’ensemble des mots sur lesquels elle s’arrête et accepte."
+     "text": "Des états $Q$ (en nombre fini), un alphabet d’entrée $\\Sigma$, un alphabet de ruban $\\Gamma \\supset \\Sigma$ avec un symbole blanc qui n’est pas dans $\\Sigma$, et $\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{G, D\\}$, définie sauf dans les deux états finaux, accepter et refuser. Le ruban contient l’entrée, et des blancs partout ailleurs. Le langage **reconnu** est l’ensemble des mots sur lesquels elle s’arrête et accepte."
     },
     {
      "kind": "theorem",
@@ -1010,7 +1010,7 @@
     ]
    },
    "code": {
-    "caption": "Les règles : (état, symbole lu) → (symbole écrit, mouvement, état suivant)",
+    "caption": "Les règles : (état, symbole lu) → (symbole écrit, mouvement, état suivant) ; pas de règle = refus",
     "file": "library/theoretical-cs/files/turing.rs",
     "text": "((\"start\", 'a'), ('X', 1, \"find_b\")), // cross out an a\n((\"start\", 'Y'), ('Y', 1, \"check\")),  // no a left: only Y may remain\n((\"start\", '_'), ('_', 1, \"accept\")), // empty word\n((\"find_b\", 'a'), ('a', 1, \"find_b\")),\n((\"find_b\", 'Y'), ('Y', 1, \"find_b\")),\n((\"find_b\", 'b'), ('Y', -1, \"back\")), // cross out its b\n((\"back\", 'a'), ('a', -1, \"back\")),\n((\"back\", 'Y'), ('Y', -1, \"back\")),\n((\"back\", 'X'), ('X', 1, \"start\")),\n((\"check\", 'Y'), ('Y', 1, \"check\")),\n((\"check\", '_'), ('_', 1, \"accept\")),"
    },
@@ -1239,7 +1239,7 @@
     "church-turing"
    ],
    "table": {
-    "caption": "Trois questions sur les programmes et les grammaires",
+    "caption": "Trois questions sur les automates et les programmes",
     "head": [
      "Question",
      "Décidable",
@@ -1355,7 +1355,7 @@
    "statements": [
     {
      "kind": "theorem",
-     "name": "Turing, 1936",
+     "name": "d’après Turing, 1936",
      "text": "Le langage $H = \\{\\langle M, w\\rangle : M \\text{ s’arrête sur } w\\}$ est reconnaissable et n’est pas décidable. ($\\langle M, w\\rangle$ est le texte qui décrit la machine $M$ et son entrée $w$.)"
     }
    ],
@@ -1471,7 +1471,7 @@
      "La seconde est décidable, donc la première aussi."
     ]
    },
-   "focus": "L’élimination du code mort dans un compilateur se heurte au premier exemple : il retire ce qu’il peut prouver inaccessible, et laisse le reste. Il est correct sans jamais être complet. Dans la pratique, confier un problème de planning ou de placement à un solveur SAT est une réduction du second type.",
+   "focus": "L’élimination du code mort dans un compilateur se heurte au premier exemple : il retire ce qu’il peut prouver inaccessible, et laisse le reste. Il est correct sans jamais être complet. Dans la pratique, confier un problème de planning ou de placement à un solveur SAT est une réduction lue dans le premier sens : on traduit, puis on résout.",
    "avoid": "La traduction doit être un programme qui finit toujours. « Si p s’arrête, produire ceci, sinon cela » n’en est pas un : il lui faudrait déjà la réponse.",
    "myth": "Réduire dans le mauvais sens. Pour montrer que B est difficile, on traduit le problème difficile connu vers B. Traduire B vers un problème difficile ne prouve rien : une addition aussi se change en formule SAT.",
    "exercises": [
@@ -1656,7 +1656,7 @@
      "level": 2,
      "q": "Pourquoi une machine qui utilise $s$ cases, et qui s’arrête, fait-elle au plus $c^{s}$ pas pour une certaine constante $c$ (avec $s \\ge \\log_2 n$) ?",
      "a": [
-      "Sa situation complète, c’est l’état, la position des têtes et le contenu des $s$ cases. Cela fait au plus $|Q| \\cdot n \\cdot s \\cdot |\\Gamma|^s$ situations, donc au plus $c^s$ pour un $c$ convenable.",
+      "Mettons l’entrée sur un ruban à part, en lecture seule, non compté dans $s$. La situation complète, c’est l’état, la position des têtes (une sur l’entrée, une sur les $s$ cases) et le contenu des $s$ cases. Cela fait au plus $|Q| \\cdot n \\cdot s \\cdot |\\Gamma|^s$ situations, donc au plus $c^s$ pour un $c$ convenable.",
       "Si une situation revenait, la machine bouclerait. Puisqu’elle s’arrête, chacune apparaît au plus une fois."
      ]
     }
@@ -1796,7 +1796,7 @@
     {
      "kind": "theorem",
      "name": "Cook-Levin, 1971",
-     "text": "SAT est NP-complet. 3-SAT aussi, où la formule est une conjonction de clauses de trois littéraux, un littéral étant une variable ou sa négation."
+     "text": "SAT est NP-complet. 3-SAT aussi, où la formule est une conjonction de clauses de trois littéraux portant sur trois variables différentes, un littéral étant une variable ou sa négation."
     },
     {
      "kind": "theorem",
@@ -2370,7 +2370,7 @@
     {
      "kind": "rule",
      "name": "Calculer",
-     "text": "$$\\text{if true then } t \\text{ else } u \\to t$$ $$(\\lambda x{:}A.\\,t)\\,v \\to t[x := v]$$ où $v$ est une valeur : l’argument est calculé avant l’appel."
+     "text": "$$\\text{if true then } t \\text{ else } u \\to t$$ $$\\text{if false then } t \\text{ else } u \\to u$$ $$(\\lambda x{:}A.\\,t)\\,v \\to t[x := v]$$ où $v$ est une valeur : l’argument est calculé avant l’appel."
     },
     {
      "kind": "rule",
@@ -2783,7 +2783,7 @@
      "e (1) et c (3) : aucune chaîne ne les relie. Ils sont concurrents, bien que 1 < 3."
     ]
    },
-   "focus": "Les modèles mémoire de C, C++ et Rust définissent un accès concurrent fautif (data race) avec une telle relation : deux accès au même endroit, dont une écriture, non ordonnés par « happens before ». ThreadSanitizer la suit pendant l’exécution. L’historique de Git est un ordre de la même nature entre commits.",
+   "focus": "Les modèles mémoire de C, C++ et Rust définissent un accès concurrent fautif (data race) avec une telle relation : deux accès au même endroit par des threads différents, dont au moins une écriture et au moins un non atomique, non ordonnés par « happens before ». ThreadSanitizer la suit pendant l’exécution. L’historique de Git est un ordre de la même nature entre commits.",
    "avoid": "« Arrivé avant » veut dire « a pu influencer », pas « a influencé ». Et le compteur ne détecte pas la concurrence : il faut pour cela des horloges vectorielles, un compteur par processus, dont la taille grandit avec leur nombre.",
    "myth": "Lire un numéro plus petit comme un instant plus ancien. Les numéros 1 et 3 peuvent appartenir à des événements sans ordre entre eux. Seul le sens « cause, donc plus petit » est garanti.",
    "exercises": [
@@ -2843,7 +2843,7 @@
     {
      "kind": "theorem",
      "name": "Fischer, Lynch, Paterson, 1985",
-     "text": "Dans un système asynchrone, aucun protocole déterministe ne résout le consensus en tolérant la panne d’un seul processus : tout protocole qui ne donne jamais deux décisions différentes a une exécution où l’on ne décide jamais."
+     "text": "Dans un système asynchrone, aucun protocole déterministe ne résout le consensus en tolérant la panne d’un seul processus : tout protocole qui ne donne jamais deux décisions différentes, et où 0 et 1 sont tous deux des issues possibles, a une exécution où l’on ne décide jamais."
     },
     {
      "kind": "assumption",

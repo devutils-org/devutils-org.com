@@ -527,7 +527,7 @@
    "prereqs": [
     "variables-baseline"
    ],
-   "focus": "A systems paper has a “threats to validity” section, or should. The AEGIS paper lists its own: one main machine, interactive loads that are models, and parameters tuned on the same benchmarks that judge it, with what was done about each.",
+   "focus": "A systems paper has a “threats to validity” section, or should. The AEGIS paper lists its own: one main machine, interactive loads that are models, and parameters tuned on part of the benchmarks that judge it, with what was done about each.",
    "statements": [
     {
      "kind": "definition",
@@ -615,7 +615,9 @@
    "layers": [
     "os"
    ],
-   "examples": [],
+   "examples": [
+    "[Omniscient](/tools/omn/), a tool of this site, measures a program from the kernel and reports where its time went."
+   ],
    "further": [],
    "prereqs": [
     "variables-baseline"
@@ -637,7 +639,7 @@
     "title": "Is the overhead negligible?",
     "status": "computed",
     "steps": [
-     "A function of about 200 ns, timed call by call: two readings, of which about one falls inside the interval, 23 ns. The error is about 23 / 200 = 11%.",
+     "A function of about 200 ns, timed call by call: two readings, of which about one falls inside the interval, 23 ns. The error is about 23 / 200 = 11.5%.",
      "With 1,000 calls between two readings: 23 / 200,000 = 0.01%.",
      "A wait of 1 ms: 23 / 1,000,000 = 0.002%. Timing each one is fine, and it keeps the distribution."
     ]
@@ -965,7 +967,7 @@
    "name": "Raw data and spread",
    "line": "Seeing every run before summing them up, and knowing what a “run” is.",
    "what": [
-    "“358 against 8 µs” is the summary of the lab, median of the runs against median of the runs. It hides that one run of the slow configuration did 7.5 µs, and one run of the fast one 887. Whoever sees only the two numbers believes in two solid blocks.",
+    "“357 against 8 µs” is the summary of the lab, median of the runs against median of the runs. It hides that one run of the slow configuration did 7.5 µs, and one run of the fast one 887. Whoever sees only the two numbers believes in two solid blocks.",
     "There are two spreads. **Within a run**, the wake-ups differ from each other. **Between runs**, the runs differ as wholes. The second one decides whether the result would come back tomorrow, and it does not shrink when a run gets longer.",
     "The **unit of analysis** is what was drawn or configured separately: here the run, inside its round. Counting the wake-ups as so many independent experiments is called **pseudoreplication**. It usually makes the uncertainty look smaller than it is."
    ],
@@ -1170,7 +1172,7 @@
     "mathematics:hypothesis-tests"
    ],
    "figure": "alarms",
-   "focus": "A CI that compares 200 benchmarks on every commit at the 5% level rings ten times a day with nothing wrong. Require a larger effect, a second run of what rang, or a correction.",
+   "focus": "A CI that compares 200 benchmarks on every commit at the 5% level rings ten times per commit, on average, with nothing wrong. Require a larger effect, a second run of what rang, or a correction.",
    "statements": [
     {
      "kind": "theorem",
@@ -1257,7 +1259,7 @@
     "reading-quantiles",
     "effect-size-intervals"
    ],
-   "focus": "That is why the lab announces a p99 and no p99.9. The AEGIS paper lists the same limit among its own: its p99.9 rests on about ten samples per second of probe.",
+   "focus": "That is why the lab announces a p99 and no p99.9. The working notes of the AEGIS paper list the same limit: its p99.9 rests on about ten samples per second of probe.",
    "statements": [
     {
      "kind": "theorem",
@@ -1339,7 +1341,9 @@
     "performance:benchmark-checklist"
    ],
    "layers": [],
-   "examples": [],
+   "examples": [
+    "[Archi-Bench](/tools/archi-bench/), from this site, puts services written in Go, Rust, Node and Python under the same scenario and the same budget."
+   ],
    "further": [],
    "prereqs": [
     "variables-baseline"
@@ -1373,7 +1377,7 @@
      ]
     ]
    },
-   "focus": "SPEC publishes rules for this: settings must be disclosed in full, and “base” results, with the same options for all programs, are told apart from “peak” ones, tuned program by program.",
+   "focus": "SPEC publishes rules for this: settings must be disclosed in full, and “base” results, with the same options for all programs in a given language, are told apart from “peak” ones, tuned program by program.",
    "statements": [
     {
      "kind": "rule",
@@ -1698,7 +1702,7 @@
     }
    ],
    "code": {
-    "caption": "The lab writes its provenance before the first run",
+    "caption": "The lab collects its provenance before the first run",
     "file": "library/research-methodology/files/lab/run.py",
     "text": "\"compiler\": sh(\"cc\", \"--version\").splitlines()[0], \"flags\": \"-O2 -pthread\", \"python\": platform.python_version(),\n\"probe_sha256\": sh(\"sha256sum\", os.path.join(HERE, \"probe.c\")).split()[0],\n\"seed\": SEED, \"rounds\": rounds, \"seconds_per_run\": SECONDS, \"configs\": CONFIGS, \"load_before\": os.getloadavg(),"
    },
@@ -1882,7 +1886,7 @@
     "title": "Three entries from the lab of this page",
     "status": "run",
     "steps": [
-     "Pilot. Expected: a few microseconds without load. Seen: median between 55 and 68 µs, for every policy. Suspected: a timer setting. With a slack of 1 ns: 5 to 18 µs. Decision: slack fixed at 1 ns in the protocol, pilot data kept.",
+     "Pilot. Expected: a few microseconds without load. Seen: median between 55 and 68 µs, in all three runs. Suspected: a timer setting. With a slack of 1 ns: 5 to 18 µs. Decision: slack fixed at 1 ns in the protocol, pilot data kept.",
      "21:02. First campaign. Load before: 7.8, the protocol said below 3. The result for `SCHED_BATCH` is flattering. Decision: set aside because of the load, the reason written with the result known, which is stated.",
      "21:06. `run.py` now refuses to start above 3. Second campaign, load 2.49. This is the one that counts, whatever it says."
     ]
@@ -2018,7 +2022,7 @@
     "writing-paper"
    ],
    "figure": "paths",
-   "focus": "The AEGIS paper is an example of the first stage: preprint and code archived with a DOI, and no peer review announced by its README. It should be cited as such, “preprint”, and read with the checks of this page.",
+   "focus": "The AEGIS paper is an example of the first stage: preprint, its raw measurements archived with a DOI, and no peer review announced by its README. It should be cited as such, “preprint”, and read with the checks of this page.",
    "statements": [
     {
      "kind": "empirical",
@@ -2111,7 +2115,7 @@
     "steps": [
      "Available: yes, a folder of small files, linked from this page. No DOI: a real publication would need an archive.",
      "Works: checked on the machine that made it, with Python and a C compiler, without any other dependency. Not checked elsewhere.",
-     "Reproduces: the analysis gives back the published text exactly. The measurements vary, and the README says by how much.",
+     "Reproduces: the analysis gives back the published text exactly. The measurements vary, and this page says by how much.",
      "Limit: `run.py` runs on Linux only."
     ]
    },
@@ -2196,7 +2200,7 @@
    "exercises": [
     {
      "level": 1,
-     "q": "In 14 rounds, `nice 19` gave a p99 of 887 µs once, against about 8 for the others. You are defending `nice 19`. What do you do with it?",
+     "q": "In 14 rounds, `nice 19` gave a p99 of 887 µs once, against a median of about 8. You are defending `nice 19`. What do you do with it?",
      "a": [
       "It stays. No exclusion rule covers it, and it shows that `nice 19` does not guarantee anything. The interval already takes it into account. A trace during a new campaign may explain it."
      ]
@@ -2482,7 +2486,7 @@
      "Claim: beside twice as many computing tasks as CPUs, the probe’s p99.9 wake-up lateness is divided by about 119 compared with EEVDF.",
      "Evidence: ratio 0.0084, 95% interval [0.0058, 0.026], 10 paired rounds, bootstrap with 10,000 draws. Campaign of 24 November 2026, Ryzen 9 3900X. Between 38 and 172 times less, then.",
      "Cost, same series: a saturated client/server test at 0.969 [0.968, 0.971] of the throughput.",
-     "Not covered: a synthetic probe, one main machine, parameters tuned on the same tests, no study with users. The paper says so."
+     "Not covered: a synthetic probe, one main machine, parameters tuned on part of the tests, no study with users. The paper says so."
     ]
    },
    "avoid": "These habits are tendencies. A paper on operating systems may contain a proof, and one on architecture a real chip. Judge the evidence in front of you.",
@@ -2644,7 +2648,7 @@
   }
  ],
  "journey": {
-  "scenario": "When does a scheduling strategy improve interactive latency without costing too much throughput? AEGIS, a Linux scheduler, asks this at full scale. Here it is cut down to a size anyone can redo in two minutes: a small task that wakes every 2 ms beside 48 threads that compute without a pause, on 24 CPUs. Every number below comes from that experiment, run for this page on 26 December 2026.",
+  "scenario": "When does a scheduling strategy improve interactive latency without costing too much throughput? AEGIS, a Linux scheduler, asks this at full scale. Here it is cut down to a size anyone can redo in two minutes: four small tasks that each wake every 2 ms beside 48 threads that compute without a pause, on 24 CPUs. Every number below comes from that experiment, run for this page on 26 December 2026.",
   "phases": [
    {
     "id": "ask",
@@ -2673,7 +2677,7 @@
     "phase": "ask",
     "title": "Narrow the question",
     "tag": "one sentence",
-    "body": "“Is this scheduler better?” cannot be answered: better at what, compared with what, on which machine? The version kept: with twice as many computing threads as CPUs, does changing the policy of these threads make the small task wake up sooner?",
+    "body": "“Is this scheduler better?” cannot be answered: better at what, compared with what, on which machine? The version kept: with twice as many computing threads as CPUs, does changing the policy of these threads make a small task wake up sooner?",
     "figure": "cycle",
     "cards": [
      "question-hypothesis",
@@ -2723,7 +2727,7 @@
     "phase": "measure",
     "title": "The first probe was measuring something else",
     "tag": "50 µs",
-    "body": "In the pilot, without any load, the median lateness was 55 to 68 µs, whatever the policy. That is suspiciously close to a constant: by default Linux may delay a timer by 50 µs to group it with others. With this slack set to 1 ns, the median falls to between 5 and 18 µs. Without that check, the experiment would have compared a system setting with itself.",
+    "body": "In the pilot, without any load, the median lateness was 55 to 68 µs in all three runs. That is suspiciously close to a constant: by default Linux may delay a timer by 50 µs to group it with others. With this slack set to 1 ns, the median falls to between 5 and 18 µs. Without that check, the experiment would have compared a system setting with itself.",
     "code": {
      "caption": "The date is fixed in advance, so a late wake-up is counted in full",
      "file": "library/research-methodology/files/lab/probe.c",
@@ -2807,7 +2811,7 @@
     "phase": "publish",
     "title": "Write one sentence that holds",
     "tag": "with its conditions",
-    "body": "“On a Ryzen 9 3900X under Linux 7.3.7, beside 48 CPU-bound threads, putting these threads at nice 19 divided the p99 wake-up lateness of a 2 ms periodic task by about 11 (95% interval: 4.7 to 27), over 14 rounds.” Long, and defensible. “nice makes Linux faster” is short, and wrong.",
+    "body": "“On a Ryzen 9 3900X under Linux 7.3.7, beside 48 CPU-bound threads, putting these threads at nice 19 divided the p99 wake-up lateness of four 2 ms periodic tasks by about 11 (95% interval: 4.7 to 27), over 14 rounds.” Long, and defensible. “nice makes Linux faster” is short, and wrong.",
     "cards": [
      "writing-paper",
      "systems-claims",
