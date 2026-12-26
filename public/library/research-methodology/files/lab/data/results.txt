@@ -1,0 +1,24 @@
+56 runs, 2400 wake-ups each
+
+median [min, max] of runs                      other                     batch                    nice19                batch-half
+p50 (us)                        4.367 [4.248, 6.263]      4.349 [4.325, 4.464]      4.357 [4.294, 4.571]      4.253 [4.197, 4.321]
+p99 (us)                        357.1 [7.512, 581.5]      250.2 [8.714, 511.9]      7.971 [6.539, 887.1]      7.689 [6.406, 149.2]
+over 1 ms (%)                   0.625 [0.25, 0.8333]    0.625 [0.4583, 0.7917]     0.25 [0.08333, 0.875]         0.125 [0, 0.3333]
+rounds/s                  1.45e+05 [1.407e+05, 1.453e+05]1.45e+05 [1.391e+05, 1.454e+05]1.449e+05 [1.326e+05, 1.453e+05]1.452e+05 [1.396e+05, 1.455e+05]
+
+ratio to the baseline, by round, 95% interval
+batch       p99 (us)       0.988  [0.358, 2.678]
+batch       rounds/s       1.004  [0.999, 1.010]
+nice19      p99 (us)       0.087  [0.037, 0.212]
+nice19      rounds/s       0.994  [0.977, 1.006]
+batch-half  p99 (us)       0.070  [0.032, 0.165]   UNFAIR: half the load
+batch-half  rounds/s       1.003  [0.997, 1.009]   UNFAIR: half the load
+
+share of wake-ups over 1 ms, difference with the baseline, in points
+batch         -0.003  [-0.063, +0.057]
+nice19        -0.330  [-0.432, -0.205]
+batch-half    -0.470  [-0.551, -0.369]
+
+the trap: every wake-up counted as independent, instead of every round
+batch         -0.003  [-0.121, +0.115]   206/33600 against 207/33600
+nice19        -0.330  [-0.432, -0.229]   96/33600 against 207/33600

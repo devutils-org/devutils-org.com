@@ -1,0 +1,3088 @@
+{
+ "cards": [
+  {
+   "id": "alphabets-languages",
+   "family": "languages",
+   "name": "Alphabets, words, languages",
+   "line": "A yes-or-no question, turned into a set of strings.",
+   "what": [
+    "Is this file valid JSON? Is this number prime? Does this program stop? To compare such different questions, one common shape is needed. The one that won: write the data as a string, and ask whether the string belongs to a set.",
+    "An **alphabet**, written $\\Sigma$, is a finite set of symbols: $\\{0,1\\}$, or the 256 values of a byte. A **word** is a finite sequence of them. The word of length zero is written $\\varepsilon$. The set of all words is $\\Sigma^*$. A **language** is any part of $\\Sigma^*$.",
+    "“Prime” becomes the language of the binary writings of prime numbers. Solving the problem means recognizing that language, and the power of a machine is measured by the languages it recognizes."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "grammars-chomsky",
+    "dfa",
+    "decidable-recognizable"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:sets"
+   ],
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Operations on languages",
+     "text": "For two languages $A$ and $B$: the union $A \\cup B$; the concatenation $AB = \\{xy : x \\in A,\\ y \\in B\\}$; the star $A^*$, all the words made by putting zero or more words of $A$ end to end. $\\varepsilon \\in A^*$ always."
+    },
+    {
+     "kind": "theorem",
+     "name": "There are more languages than programs",
+     "text": "Over a non-empty alphabet, the words can be numbered 0, 1, 2…, and so can the programs, which are words. The languages cannot. So some languages have no program that recognizes them."
+    }
+   ],
+   "proof": {
+    "title": "Languages cannot be numbered",
+    "steps": [
+     "Number the words by length, then in alphabetical order: $w_0, w_1, w_2\\dots$ Suppose the languages could be numbered too: $L_0, L_1, L_2\\dots$",
+     "Build $D$: the word $w_i$ is in $D$ exactly when it is not in $L_i$.",
+     "$D$ is a language, so it should be some $L_k$. But $w_k$ is in one of $D$ and $L_k$ and not in the other. So $D$ is none of them."
+    ]
+   },
+   "worked": {
+    "title": "A small star",
+    "status": "computed",
+    "steps": [
+     "Take $A = \\{\\text{ab}, \\text{c}\\}$ over the alphabet $\\{\\text{a},\\text{b},\\text{c}\\}$.",
+     "Words of $A^*$ up to length 3: $\\varepsilon$; c; ab, cc; abc, cab, ccc.",
+     "The word ba is in $\\Sigma^*$ and not in $A^*$: an a must come first and be followed by its b."
+    ]
+   },
+   "focus": "A file format, a protocol, a set of valid identifiers are languages over bytes. A validator that accepts more or fewer strings than the format allows recognizes another language, and that gap between two parsers of the same format is a known source of security flaws.",
+   "avoid": "A language only holds the answer yes or no. Finding the factors of a number, or a shortest path, asks for a value. Such problems are often turned into yes-or-no ones (“is there a factor below k?”), and a binary search gets the value back.",
+   "myth": "The empty language $\\varnothing$ holds no word. The language $\\{\\varepsilon\\}$ holds one, of length zero. An empty file can be accepted or refused: that is a real choice.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "With $A = \\{0, 01\\}$ and $B = \\{1, \\varepsilon\\}$, list $AB$.",
+     "a": [
+      "01, 0, 011, 01. The word 01 comes out twice, so $AB = \\{0, 01, 011\\}$: three words, although $2 \\times 2 = 4$ pairs."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "How many words of length at most $n$ are there over an alphabet of 2 symbols?",
+     "a": [
+      "$2^i$ of length $i$, so $1 + 2 + 4 + \\dots + 2^n = 2^{n+1} - 1$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Strings",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/01-strings.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "grammars-chomsky",
+   "family": "languages",
+   "name": "Grammars and the Chomsky hierarchy",
+   "line": "Rules that produce a language, sorted by how much they may do.",
+   "what": [
+    "A language with infinitely many words cannot be listed. It has to be described by something finite. A machine that recognizes it is one way. A set of rules that produces it is the other.",
+    "A **grammar** has temporary symbols (written in capitals), final symbols (those of the words), a starting symbol $S$, and rewriting rules, or **productions**. From $S$, rules are applied until only final symbols are left. With $S \\to \\text{a}S\\text{b}$ and $S \\to \\varepsilon$: $S \\Rightarrow \\text{a}S\\text{b} \\Rightarrow \\text{aa}S\\text{bb} \\Rightarrow \\text{aabb}$.",
+    "In the 1950s Noam Chomsky sorted grammars by the shape their rules may take. Each class matches a kind of machine, and each one is strictly larger than the one before."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "regular-expressions",
+    "context-free-grammars",
+    "turing-machines"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "alphabets-languages"
+   ],
+   "figure": "chomsky",
+   "table": {
+    "caption": "$A$, $B$: temporary symbols; a: a final symbol; $\\alpha, \\beta, \\gamma$: any strings of symbols; in class 1, $\\gamma$ is not empty.",
+    "head": [
+     "Class",
+     "Shape of the rules",
+     "Machine",
+     "Typical language"
+    ],
+    "rows": [
+     [
+      "3, regular",
+      "$A \\to \\text{a}B$, $A \\to \\text{a}$",
+      "finite automaton",
+      "numbers, identifiers"
+     ],
+     [
+      "2, context-free",
+      "$A \\to \\gamma$",
+      "automaton with a stack",
+      "$\\text{a}^n\\text{b}^n$"
+     ],
+     [
+      "1, context-sensitive",
+      "$\\alpha A \\beta \\to \\alpha\\gamma\\beta$",
+      "nondeterministic Turing machine limited to the space of its input",
+      "$\\text{a}^n\\text{b}^n\\text{c}^n$"
+     ],
+     [
+      "0, recognizable",
+      "any",
+      "Turing machine",
+      "programs that stop"
+     ]
+    ]
+   },
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "The hierarchy is strict",
+     "text": "Regular $\\subsetneq$ context-free $\\subsetneq$ context-sensitive $\\subsetneq$ recognizable, setting aside the empty word, which the strict shape of the type 1 and type 3 rules handles separately. $\\text{a}^n\\text{b}^n$ parts the first two classes, $\\text{a}^n\\text{b}^n\\text{c}^n$ the next two."
+    }
+   ],
+   "worked": {
+    "title": "A number, as a regular grammar",
+    "status": "computed",
+    "steps": [
+     "Rules: $S \\to 0S \\mid 1S \\mid 0 \\mid 1$, where the bar means “or”.",
+     "$S \\Rightarrow 1S \\Rightarrow 10S \\Rightarrow 101$",
+     "At any moment there is a single temporary symbol, at the far right. It plays the part of the state of an automaton: that is why both describe the same languages."
+    ]
+   },
+   "focus": "Compilers follow the hierarchy: a regular lexer cuts the text into tokens, a context-free parser builds the tree, and a separate pass checks what neither can say, such as “this variable was declared”.",
+   "avoid": "The hierarchy has four steps, and real formats fall between them. Python’s indentation or a length written before a block of bytes are not context-free as such: their parsers keep a little extra state on the side.",
+   "myth": "“A more powerful class is better.” The higher the class, the fewer questions can be answered about it: whether two regular expressions are equivalent is decidable, whether two context-free grammars are is not.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which class do the rules $S \\to \\text{a}S\\text{a} \\mid \\text{b}S\\text{b} \\mid \\varepsilon$ belong to, and which language do they produce?",
+     "a": [
+      "A single temporary symbol on the left: context-free. They produce the palindromes of even length over a and b."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Give a regular grammar for the words over $\\{0,1\\}$ that hold an even number of 1s.",
+     "a": [
+      "$P$ for “even so far”, $I$ for “odd so far”: $P \\to 0P \\mid 1I \\mid \\varepsilon$ and $I \\to 0I \\mid 1P$, starting from $P$. The empty right side is allowed for the end of the word, as usual."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Context-Free Languages and Grammars",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/05-context-free.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "dfa",
+   "family": "finite",
+   "name": "Deterministic finite automata",
+   "line": "A machine that reads once, with a fixed number of states.",
+   "what": [
+    "A configuration field must hold a number: 42, or -12.5. Checking it with a pile of `if` is where 12. or 1.2.3 slip through. An automaton makes every case visible.",
+    "It holds one **state** at a time, out of a finite list. Each symbol read moves it to another state, following a table. At the end of the text, the answer is yes if the state is one of the **accepting** ones, drawn with a double circle.",
+    "The state is all it remembers. “A point was read, a digit must follow” fits in one state. The text itself is never stored, so the memory does not depend on its length."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Time",
+     "v": "one table lookup per symbol: $n$ steps for $n$ symbols"
+    },
+    {
+     "k": "Memory",
+     "v": "$\\lceil \\log_2 |Q| \\rceil$ bits, whatever the text"
+    }
+   ],
+   "links": [
+    "nfa-subset",
+    "minimization",
+    "pumping-lemma"
+   ],
+   "xref": [
+    "formal-methods:transition-systems"
+   ],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "alphabets-languages",
+    "mathematics:functions"
+   ],
+   "figure": "number-dfa",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "DFA",
+     "text": "A DFA is $(Q, \\Sigma, \\delta, q_0, F)$: a finite set of states $Q$, an alphabet $\\Sigma$, a transition function $\\delta : Q \\times \\Sigma \\to Q$, a start state $q_0 \\in Q$ and accepting states $F \\subseteq Q$. It accepts $w = c_1 c_2 \\dots c_n$ when the sequence $q_i = \\delta(q_{i-1}, c_i)$ ends with $q_n \\in F$. A language is **regular** when some DFA accepts exactly its words."
+    },
+    {
+     "kind": "theorem",
+     "name": "Closure",
+     "text": "If two languages are regular, so are their union, their intersection and the complement of each."
+    }
+   ],
+   "proof": {
+    "title": "Intersection and complement",
+    "steps": [
+     "Complement: keep the machine and swap accepting and other states. Each word ends in exactly one state, so every answer flips.",
+     "Intersection: run both machines at once. The states are the pairs $(p, q)$, and $(p,q)$ goes to $(\\delta_1(p,c), \\delta_2(q,c))$ on symbol $c$.",
+     "After any word, the pair holds the state of each machine (induction on the length). Accept when both accept.",
+     "Union: the same pairs, accepting when at least one accepts."
+    ]
+   },
+   "worked": {
+    "title": "Reading -12.5 and 12.",
+    "status": "computed",
+    "steps": [
+     "-12.5 : Start → Sign → Int → Int → Point → Frac.",
+     "Frac accepts: yes.",
+     "12. : Start → Int → Int → Point.",
+     "Point does not accept: a digit is missing."
+    ]
+   },
+   "code": {
+    "caption": "One line per arrow; anything else leads to Dead",
+    "file": "library/theoretical-cs/files/automata.rs",
+    "text": "fn step(s: S, c: char) -> S {\n    match (s, c) {\n        (S::Start, '+' | '-') => S::Sign,\n        (S::Start | S::Sign | S::Int, '0'..='9') => S::Int,\n        (S::Int, '.') => S::Point,\n        (S::Point | S::Frac, '0'..='9') => S::Frac,\n        _ => S::Dead,\n    }\n}\n\nfn is_number(text: &str) -> bool {\n    matches!(text.chars().fold(S::Start, step), S::Int | S::Frac)\n}"
+   },
+   "focus": "The lexer of a compiler, the matching engine of many log tools and the control unit of a circuit are such automata. In hardware the state lives in a few flip-flops and the table in logic gates; a TCP connection is specified as one, from LISTEN to CLOSED.",
+   "avoid": "A fixed number of states cannot count without a limit: no DFA checks that brackets of any depth close properly. And an automaton that accepts “9” followed by a million digits says nothing about whether the number fits in 64 bits.",
+   "myth": "Forgetting the trap state. The transition function must answer for every state and every symbol; a drawing that omits arrows means that they lead to a state from which nothing is accepted.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Build a DFA for the words over $\\{0,1\\}$ that end in 01.",
+     "a": [
+      "Three states: $A$ (nothing useful read), $B$ (the last symbol is 0), $C$ (the last two are 01), with $C$ accepting. $A$: 0 → B, 1 → A. $B$: 0 → B, 1 → C. $C$: 0 → B, 1 → A."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Build a DFA that accepts the binary numbers divisible by 3, read from the most significant bit.",
+     "a": [
+      "The state is the remainder $r \\in \\{0,1,2\\}$. Reading bit $b$ turns the value $v$ into $2v + b$, so $r$ into $(2r + b) \\bmod 3$: 0 → 0, 1; 1 → 2, 0; 2 → 1, 2 (for bits 0 and 1). Start and accept in 0.",
+      "Check: 110 (six) goes 0 → 1 → 0 → 0, accepted."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Finite-State Machines",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/03-automata.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "nfa-subset",
+   "family": "finite",
+   "name": "Nondeterminism and the subset construction",
+   "line": "Following every path at once, then turning that into one path.",
+   "what": [
+    "“The second symbol from the end is a 1.” Read from left to right, the end is not in sight: when a 1 comes, nothing says whether it is the one. A deterministic automaton has to remember the last two symbols, which makes for an obscure table.",
+    "A **nondeterministic** automaton may have several arrows for the same symbol, or none. It accepts when at least one path ends in an accepting state. Here it guesses: “this 1 is the one”, then checks that exactly one symbol follows.",
+    "No machine guesses. To run one, keep the set of all the states it could be in. There are finitely many such sets, so they can become the states of a DFA: that is the **subset construction**."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "NFA, set of states",
+     "v": "$O(m \\cdot k)$ time for a text of $m$ symbols and $k$ states and arrows"
+    },
+    {
+     "k": "DFA",
+     "v": "$O(m)$ time, up to $2^n$ states"
+    }
+   ],
+   "links": [
+    "dfa",
+    "regular-expressions",
+    "minimization"
+   ],
+   "xref": [
+    "formal-methods:state-explosion"
+   ],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "dfa",
+    "mathematics:sets"
+   ],
+   "figure": "subset",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "NFA",
+     "text": "As a DFA, but $\\delta(q, c)$ is a set of states, maybe empty. The word is accepted when some sequence of choices leads from the start to an accepting state. Moves that read nothing ($\\varepsilon$-moves) may be added without changing what follows."
+    },
+    {
+     "kind": "theorem",
+     "name": "Rabin and Scott, 1959",
+     "text": "Every NFA with $n$ states has a DFA with at most $2^n$ states that accepts the same language."
+    }
+   ],
+   "proof": {
+    "title": "The DFA of subsets is right",
+    "steps": [
+     "Its states are the sets of NFA states. It starts in $\\{q_0\\}$, and from a set $E$ on symbol $c$ it goes to the union of $\\delta(q,c)$ for $q \\in E$.",
+     "Claim: after a word $w$, the DFA is in the set of all states the NFA can be in after $w$. True for $\\varepsilon$.",
+     "If it is true for $w$, the states reachable after $wc$ are those reached by $c$ from one of the states reachable after $w$: the union just defined.",
+     "Accepting sets are those that hold an accepting state. So the DFA accepts exactly when some path of the NFA does."
+    ]
+   },
+   "worked": {
+    "title": "States for “the $n$-th symbol from the end is a 1”",
+    "status": "run",
+    "steps": [
+     "n = 2: 3 states for the NFA, 4 for the DFA.",
+     "n = 5: 6 and 32.",
+     "n = 10: 11 and 1,024. Minimizing the DFA removes none of them."
+    ]
+   },
+   "code": {
+    "caption": "Running an NFA without building the DFA",
+    "file": "library/theoretical-cs/files/automata.rs",
+    "text": "// all the states reachable from a set by one symbol\nfn after(&self, set: &BTreeSet<usize>, c: usize) -> BTreeSet<usize> {\n    set.iter().flat_map(|&q| self.moves.get(&(q, c)).into_iter().flatten().copied()).collect()\n}"
+   },
+   "focus": "This is a choice engines really make. Building the DFA costs memory and then one lookup per byte; keeping the set of states costs up to $n$ operations per byte and no construction. RE2 and Rust’s `regex` build the DFA’s states only as the text calls for them.",
+   "avoid": "The example comes within a factor of 2 of the bound ($n+1$ states give $2^n$), and other NFAs reach it exactly: the explosion is in the language, and no smarter construction avoids it. In practice many expressions stay small.",
+   "myth": "Nondeterministic does not mean random. No coin is tossed: a word is accepted as soon as one path succeeds, even if a million others fail.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "NFA with states $a$ (start), $b$, $c$ (accepting): $a$ stays on 0 and 1, $a \\to b$ on 1, $b \\to c$ on 0 or 1. Which set is reached after 1, 11, 110?",
+     "a": [
+      "$\\{a,b\\}$, then $\\{a,b,c\\}$, then $\\{a,c\\}$. The last two hold $c$: 11 and 110 are accepted."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Show that every DFA for “the $n$-th symbol from the end is a 1” has at least $2^n$ states.",
+     "a": [
+      "Take two different words $u \\ne v$ of length $n$. They differ at some position $i$, one holding a 1 and the other a 0.",
+      "Add $i-1$ zeros to both: position $i$ becomes the $n$-th from the end. One word must be accepted and the other refused, so the DFA was in two different states after $u$ and $v$.",
+      "There are $2^n$ words of length $n$, so at least $2^n$ states."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Nondeterministic Automata",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/04-nfa.pdf"
+    },
+    {
+     "t": "Russ Cox, Regular Expression Matching Can Be Simple And Fast",
+     "u": "https://swtch.com/~rsc/regexp/regexp1.html"
+    }
+   ]
+  },
+  {
+   "id": "regular-expressions",
+   "family": "finite",
+   "name": "Regular expressions",
+   "line": "The same languages as automata, written on one line.",
+   "what": [
+    "An automaton is a good thing to run and a poor thing to type. A **regular expression** says the same with three operations: one after the other, one or the other (`|`), and as many times as wanted (`*`).",
+    "To go from the expression to an automaton, build a small NFA for each symbol, then assemble: end to end for concatenation, side by side for `|`, with a loop back for `*`. This is Ken Thompson’s construction, from 1968. The number of states grows with the length of the expression.",
+    "Modern engines add things: `+`, `?` and `[0-9]` are only shorthand. A **backreference** such as `(.*)\\1`, which asks for the same text twice, is of another kind: it describes languages that no finite automaton recognizes."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Following all paths",
+     "v": "$O(m \\cdot n)$ for an expression of size $m$ and a text of size $n$"
+    },
+    {
+     "k": "Trying them one by one",
+     "v": "exponential in the worst case"
+    }
+   ],
+   "links": [
+    "nfa-subset",
+    "pumping-lemma",
+    "parsing"
+   ],
+   "xref": [],
+   "layers": [
+    "languages",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "nfa-subset"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Kleene, 1956",
+     "text": "A language is described by a regular expression (symbols, the empty word, the empty language, concatenation, union, star) if and only if a finite automaton accepts it."
+    }
+   ],
+   "proof": {
+    "title": "From the expression to the automaton",
+    "steps": [
+     "By induction on the expression. Each piece gets an NFA with one entry and one exit. A single symbol: two states and an arrow.",
+     "$RS$: an $\\varepsilon$-move from the exit of $R$ to the entry of $S$. $R|S$: a new entry leading to both, both exits leading to a new one.",
+     "$R^*$: a new entry and exit, joined directly (zero times), and a way back from the exit of $R$ to its entry (once more).",
+     "Each operation adds at most two states. The other direction, from automaton to expression, removes the states one by one and labels the arrows with expressions."
+    ]
+   },
+   "worked": {
+    "title": "The number of the configuration file",
+    "status": "computed",
+    "steps": [
+     "`[+-]?[0-9]+(\\.[0-9]+)?`",
+     "An optional sign, at least one digit, then optionally a point followed by at least one digit.",
+     "With only the three operations, writing `d` for (0|1|…|9): `(ε|+|-)dd*(ε|.dd*)`."
+    ]
+   },
+   "focus": "Some engines (Perl, Python, JavaScript) try one path, then come back and try another. On `(a+)+b` and a long run of a’s, the number of paths doubles with each letter: a single request can freeze a server. RE2, Go and Rust’s `regex` follow all paths at once and keep a guaranteed bound, at the price of giving up backreferences.",
+   "avoid": "Nested structures (HTML, JSON, arithmetic with brackets) are out of reach of true regular expressions. An expression that seems to handle them works up to the depth it was written for.",
+   "myth": "“Regex” names two things: the expressions of the theory, and the syntax of an engine. A theorem about the first says nothing about an engine with backreferences.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Write an expression for the words over {0,1} with no two 1s in a row.",
+     "a": [
+      "`(0|10)*(1|ε)`: every 1 is followed by a 0, except maybe the last."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Why does `^(a+)+$` take so long on 30 a’s followed by a b, with an engine that backtracks?",
+     "a": [
+      "The outer `+` can cut the 30 letters into groups in as many ways as there are choices of “cut or not” between neighbours: $2^{29}$, about 537 million. All fail because of the final b, and the engine tries each one.",
+      "Engines with a memory of past failures or special cases may escape on this precise example."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Regular Languages",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/02-regular.pdf"
+    },
+    {
+     "t": "Russ Cox, Regular Expression Matching Can Be Simple And Fast",
+     "u": "https://swtch.com/~rsc/regexp/regexp1.html"
+    },
+    {
+     "t": "Rust regex crate: guarantees and untrusted input",
+     "u": "https://docs.rs/regex/latest/regex/"
+    }
+   ]
+  },
+  {
+   "id": "minimization",
+   "family": "finite",
+   "name": "Minimization",
+   "line": "The smallest automaton for a language, and there is only one.",
+   "what": [
+    "An automaton produced by a tool often has states that do the same job. Fewer states means a smaller table, which fits in a nearer cache, or a circuit with fewer flip-flops.",
+    "Two states are **equivalent** when no future can tell them apart: whatever word follows, both accept or both refuse. Equivalent states can be merged.",
+    "Moore’s method works by splitting. Begin with two groups, accepting and not. Split a group when two of its states go, on the same symbol, to different groups. Stop when nothing splits any more: the groups are the states of the smallest automaton."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Moore",
+     "v": "$O(k n^2)$ for $n$ states and $k$ symbols"
+    },
+    {
+     "k": "Hopcroft, 1971",
+     "v": "$O(k n \\log n)$"
+    }
+   ],
+   "links": [
+    "dfa",
+    "nfa-subset",
+    "pumping-lemma"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "dfa",
+    "mathematics:relations-orders"
+   ],
+   "figure": "minimize",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Myhill-Nerode",
+     "text": "Call two words $x$ and $y$ equivalent for a language $L$ when, for every word $z$, $xz \\in L \\Leftrightarrow yz \\in L$. $L$ is regular if and only if this relation has finitely many classes, and their number is the number of states of the smallest DFA for $L$, unique up to the names of the states."
+    }
+   ],
+   "proof": {
+    "title": "No DFA does with fewer states than classes",
+    "steps": [
+     "Take one word per class: $x_1, \\dots, x_k$. Suppose a DFA for $L$ has fewer than $k$ states.",
+     "Then two of them, $x_i$ and $x_j$, lead to the same state (pigeonhole).",
+     "From there, any $z$ gives the same answer for $x_i z$ and $x_j z$: they would be equivalent, against the choice of different classes.",
+     "Conversely, the classes themselves make a DFA: from the class of x, reading c leads to the class of xc."
+    ]
+   },
+   "worked": {
+    "title": "An even number of 1s, with four states",
+    "status": "run",
+    "steps": [
+     "States 0 and 2 accept. On 0: 0 ↔ 2 and 1 ↔ 3. On 1: 0 → 1, 1 → 2, 2 → 3, 3 → 0.",
+     "First groups: {0,2} and {1,3}. From {0,2}, reading 0 stays in {0,2} and reading 1 goes to {1,3}, for both states. The same holds the other way for {1,3}.",
+     "Nothing splits: two states are enough. The program gives the same, and both automata agree on every word up to length 10."
+    ]
+   },
+   "focus": "Two regular expressions are equivalent exactly when their smallest automata are the same drawing. Lexer generators such as flex minimize their tables, and logic synthesis does the same to the state machines of a circuit when it is allowed to.",
+   "avoid": "This works for deterministic automata. The smallest NFA is not unique, and finding one is far harder. Unreachable states must be removed first, or they are kept for nothing.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Give the Myhill-Nerode classes of “ends in 01” over $\\{0,1\\}$, with one word for each.",
+     "a": [
+      "Three: words ending in 0 (for example 0), words ending in 01 (01), and the others ($\\varepsilon$). Continuing with 1 tells the first from the other two, continuing with $\\varepsilon$ tells the second. So the smallest DFA has three states."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Use the theorem to show that $\\{\\text{a}^n\\text{b}^n\\}$ is not regular.",
+     "a": [
+      "For $i \\ne j$, the words $\\text{a}^i$ and $\\text{a}^j$ are told apart by $z = \\text{b}^i$: $\\text{a}^i\\text{b}^i$ is in the language, $\\text{a}^j\\text{b}^i$ is not. That makes infinitely many classes."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Finite-State Machines",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/03-automata.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "pumping-lemma",
+   "family": "finite",
+   "name": "The pumping lemma",
+   "line": "Why a finite automaton cannot check nested brackets.",
+   "what": [
+    "Failing to find an automaton for nested brackets proves nothing: maybe a cleverer one exists. What is needed is a property that every automaton has, and that this language breaks.",
+    "An automaton with 100 states that reads 100 symbols goes through 101 positions, so it passes twice through the same state. Between the two passages it went round in a loop. It has no way to know how many times it went round: zero, once or a thousand times lead to the same end.",
+    "So in any long enough accepted word, some piece can be repeated at will. For brackets, repeating a piece of the opening ones adds openings without closings, and the automaton still says yes. It is wrong."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "minimization",
+    "context-free-grammars",
+    "pushdown-automata"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "dfa",
+    "mathematics:pigeonhole",
+    "mathematics:proof-methods"
+   ],
+   "figure": "pumping",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Pumping lemma",
+     "text": "If $L$ is regular, there is a length $p \\ge 1$ such that every $w \\in L$ with $|w| \\ge p$ can be cut as $w = xyz$ with $|xy| \\le p$, $|y| \\ge 1$, and $xy^iz \\in L$ for every $i \\ge 0$."
+    }
+   ],
+   "proof": {
+    "title": "Nested brackets are not regular",
+    "steps": [
+     "Suppose they are, and let $p$ be the length the lemma gives. Take $w$: $p$ opening brackets followed by $p$ closing ones. It is well nested.",
+     "In $w = xyz$, since $|xy| \\le p$, the piece $y$ lies within the opening brackets. It holds at least one.",
+     "Then $xy^2z$ has more openings than closings, so it is not well nested. The lemma says it is accepted.",
+     "Contradiction: no finite automaton recognizes this language."
+    ]
+   },
+   "worked": {
+    "title": "An automaton caught in the act",
+    "status": "computed",
+    "steps": [
+     "Say an automaton has 3 states, and is claimed to check brackets of any depth.",
+     "Read (((: that makes 4 positions for 3 states. Say the states are A, B, C, B.",
+     "After ( and after (((, it is in B. So it answers the same for () and for ((().",
+     "One is right and the other wrong: it fails on at least one of them."
+    ]
+   },
+   "focus": "Any limited depth is regular: with at most 64 levels, 65 states are enough, plus the trap. That is how hardware and fast filters handle nesting, and why a limit on depth in a protocol makes its checks simpler. The JSON standard lets a parser set such a limit.",
+   "avoid": "The lemma only goes one way. Some languages that are not regular satisfy it all the same: passing the test proves nothing. Myhill-Nerode’s theorem, on the other hand, is an equivalence.",
+   "myth": "Choosing the cut oneself. The lemma says that some cut works; to refute it, every allowed cut of the chosen word must fail. What one chooses is $w$ and $i$.",
+   "exercises": [
+    {
+     "level": 2,
+     "q": "Show that $L = \\{\\text{a}^{n^2}\\}$ (1, 4, 9… letters a, and the empty word) is not regular.",
+     "a": [
+      "Take $w$ of length $p^2$. The piece $y$ has a length $k$ with $1 \\le k \\le p$. Repeated once more, the word has length $p^2 + k$.",
+      "The next square is $(p+1)^2 = p^2 + 2p + 1$, and $p^2 < p^2 + k \\le p^2 + p < (p+1)^2$. It is not a square: contradiction."
+     ]
+    },
+    {
+     "level": 1,
+     "q": "How many states are needed to check brackets nested at most 3 deep?",
+     "a": [
+      "Depths 0, 1, 2, 3, and a trap for anything beyond or a closing bracket too many: 5. The start, depth 0, is the only accepting state."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    },
+    {
+     "t": "Jeff Erickson, Models of Computation: Finite-State Machines",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/03-automata.pdf"
+    },
+    {
+     "t": "RFC 8259, The JSON Data Interchange Format, section 9",
+     "u": "https://www.rfc-editor.org/rfc/rfc8259"
+    }
+   ]
+  },
+  {
+   "id": "context-free-grammars",
+   "family": "context-free",
+   "name": "Context-free grammars",
+   "line": "Rules that call themselves, and the tree they draw.",
+   "what": [
+    "An arithmetic expression may hold another between brackets, which may hold another. A finite automaton gives up. A rule that mentions itself says it in one line: a factor is a digit, or an expression between brackets.",
+    "In a **context-free** grammar each rule replaces a single symbol, whatever stands around it. The replacements made on the way to a word form a **parse tree**: the starting symbol at the top, the word along the leaves.",
+    "The tree carries the meaning. If the same word has two trees, 2+3*4 can be worth 14 or 20: the grammar is **ambiguous**. The usual remedy gives each level of priority its own symbol, so that products are built before sums."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "pushdown-automata",
+    "parsing",
+    "pumping-lemma"
+   ],
+   "xref": [],
+   "layers": [
+    "languages",
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "grammars-chomsky",
+    "mathematics:trees"
+   ],
+   "figure": "ambiguity",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Context-free grammar",
+     "text": "$(V, \\Sigma, R, S)$: temporary symbols $V$, final symbols $\\Sigma$, rules $R$ of the form $A \\to \\gamma$ with $A \\in V$ and $\\gamma \\in (V \\cup \\Sigma)^*$, a start $S \\in V$. Its language is the set of words of $\\Sigma^*$ derived from $S$. It is ambiguous when some word has two different parse trees."
+    },
+    {
+     "kind": "theorem",
+     "name": "Ambiguity cannot be decided",
+     "text": "No algorithm says, for every context-free grammar, whether it is ambiguous. Some languages have only ambiguous grammars."
+    }
+   ],
+   "worked": {
+    "title": "2+3*4 with one symbol per priority",
+    "status": "computed",
+    "steps": [
+     "Rules: $E \\to E + T \\mid T$, $T \\to T * F \\mid F$, $F \\to (E) \\mid \\text{digit}$.",
+     "$E \\Rightarrow E + T \\Rightarrow T + T \\Rightarrow F + T \\Rightarrow 2 + T$",
+     "$2 + T \\Rightarrow 2 + T * F \\Rightarrow 2 + F * F \\Rightarrow 2 + 3 * F \\Rightarrow 2 + 3 * 4$",
+     "No derivation puts the sum under the product: $T$ only yields a sum inside brackets. The value is 2 + 12 = 14."
+    ]
+   },
+   "focus": "The syntax of most programming languages, SQL and JSON is written this way in their standards, in a notation called BNF. Whatever the grammar cannot say (declared variables, matching types) is left to a later pass of the compiler.",
+   "avoid": "Two counts can be matched, three cannot: $\\text{a}^n\\text{b}^n\\text{c}^n$ is not context-free. Neither is the set of words made of twice the same text, which is why “declared before use” is out of reach.",
+   "myth": "Several derivations do not make a grammar ambiguous. Replacing the left symbol before the right one, or the other way round, gives the same tree. Only two different trees count.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Give the two trees of 1+2+3 with the rules $E \\to E + E \\mid \\text{digit}$. Does the value change? And with a minus sign?",
+     "a": [
+      "(1+2)+3 and 1+(2+3): both are worth 6, but the grammar is ambiguous all the same. With minus, (1−2)−3 = −4 and 1−(2−3) = 2: the choice of tree changes the result."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "The “dangling else”: with the rules S → if c S | if c S else S | x, show that “if c if c x else x” has two trees. How do C and Rust deal with it?",
+     "a": [
+      "The else can belong to the inner if (outer rule without else) or to the outer one (inner rule without else).",
+      "C adds a sentence to the standard: an else goes with the nearest if. Rust makes the braces compulsory, which removes the ambiguity from the grammar."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Context-Free Languages and Grammars",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/05-context-free.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "pushdown-automata",
+   "family": "context-free",
+   "name": "Pushdown automata",
+   "line": "A finite automaton that is given a stack.",
+   "what": [
+    "To check `[(1)(2)]`, one has to remember which bracket is waiting to be closed, then the one before it, and so on. The one that matters is always the most recent. That is a stack.",
+    "A **pushdown automaton** has a finite number of states and an unlimited stack, of which it only sees the top. Each move reads a symbol (or nothing), may pop the top, and may push something else.",
+    "The stack gives an unbounded memory with a strict access rule. It is enough for nesting. It is not enough to compare a text with a copy of itself, since what was pushed first comes out last."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Memory",
+     "v": "as much as the nesting is deep"
+    },
+    {
+     "k": "Brackets, one pass",
+     "v": "$O(n)$ time"
+    }
+   ],
+   "links": [
+    "context-free-grammars",
+    "parsing",
+    "turing-machines"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "context-free-grammars",
+    "dfa"
+   ],
+   "figure": "stack",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Stacks and grammars",
+     "text": "A language is context-free if and only if some nondeterministic pushdown automaton recognizes it. Deterministic pushdown automata recognize strictly fewer languages."
+    }
+   ],
+   "proof": {
+    "title": "From the grammar to the automaton",
+    "steps": [
+     "Put the starting symbol $S$ on the stack.",
+     "If the top is a temporary symbol $A$, choose a rule $A \\to \\gamma$ and replace $A$ by $\\gamma$, first symbol on top.",
+     "If the top is a final symbol, it must be the next one of the text: read it and pop.",
+     "At each moment, the text already read followed by the stack is a step of a derivation that always replaces the leftmost symbol. The stack empties at the end of the text exactly when such a derivation exists."
+    ]
+   },
+   "worked": {
+    "title": "Checking [(1)(2)] and [(])",
+    "status": "run",
+    "steps": [
+     "[ pushes ], ( pushes ), 1 changes nothing, ) pops ), ( pushes ), 2 changes nothing, ) pops, ] pops. Empty stack: yes.",
+     "[ pushes ], ( pushes ), then ] is read while ) is on top: no."
+    ]
+   },
+   "code": {
+    "caption": "The stack holds what is expected",
+    "file": "library/theoretical-cs/files/parser.rs",
+    "text": "for c in text.chars() {\n    match c {\n        '(' => stack.push(')'),\n        '[' => stack.push(']'),\n        ')' | ']' => if stack.pop() != Some(c) { return false },\n        _ => {}\n    }\n}\nstack.is_empty()"
+   },
+   "focus": "A recursive function uses such a stack without saying so: the processor’s call stack. A recursive parser fed with a file nested 100,000 levels deep exhausts it, which is why serious parsers set a limit.",
+   "avoid": "Here nondeterminism really adds power, unlike for finite automata. Palindromes need to guess where the middle is, and no deterministic pushdown automaton recognizes them.",
+   "myth": "“Two stacks are twice as good.” With two stacks one can go back and forth over all the memory: it is a Turing machine, a jump to the top of the hierarchy.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Describe a pushdown automaton for $\\text{a}^n\\text{b}^n$, $n \\ge 0$.",
+     "a": [
+      "In the first state, each a pushes a token. The first b pops one and moves to the second state, where each b pops one and an a is refused. Accept if the stack is empty at the end."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "With a single kind of bracket, can the stack be replaced by a counter? And with two kinds?",
+     "a": [
+      "With one kind, yes: all the pushed symbols are alike, only their number matters.",
+      "With two kinds, counting each is not enough: ([)] has the right counts and is wrong. The order has to be kept, which is what the stack does."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    },
+    {
+     "t": "Jeff Erickson, Models of Computation: Context-Free Languages and Grammars",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/05-context-free.pdf"
+    }
+   ]
+  },
+  {
+   "id": "parsing",
+   "family": "context-free",
+   "name": "Parsing",
+   "line": "Going from the text back to its tree, quickly.",
+   "what": [
+    "A grammar says which texts are right. A compiler wants more: the tree, and it wants it in one pass over millions of lines.",
+    "**Recursive descent** writes one function per symbol of the grammar. The function for a factor looks at the next character: a digit gives a number, a bracket calls the function for an expression. The structure of the code is that of the grammar.",
+    "One trap: the rule $E \\to E + T$ would make the function call itself without reading anything, for ever. It is rewritten as “a term, then as many + term as there are”, and the tree is built from the left in the loop.",
+    "What comes out drops the brackets and keeps the structure: the **abstract syntax tree**, or AST, on which the rest of the compiler works."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "context-free-grammars",
+    "pushdown-automata",
+    "operational-semantics"
+   ],
+   "xref": [
+    "testing:fuzzing"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "context-free-grammars",
+    "pushdown-automata"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "A general bound",
+     "text": "Any context-free language can be recognized in time $O(n^3)$ for a text of length $n$, the grammar being fixed (Cocke, Younger, Kasami). The deterministic ones, which cover most programming languages, take $O(n)$."
+    }
+   ],
+   "worked": {
+    "title": "What the parser returns",
+    "status": "run",
+    "steps": [
+     "`2+3*4` : `Add(Num(2), Mul(Num(3), Num(4)))` = 14",
+     "`(2+3)*4` : `Mul(Add(Num(2), Num(3)), Num(4))` = 20",
+     "`2+` and `((1)`: `None`, refused."
+    ]
+   },
+   "code": {
+    "caption": "One function per rule",
+    "file": "library/theoretical-cs/files/parser.rs",
+    "text": "fn expr(&mut self) -> Option<Tree> {\n    let mut left = self.term()?;\n    while self.eat(b'+') { left = Add(left.into(), self.term()?.into()); }\n    Some(left)\n}\nfn term(&mut self) -> Option<Tree> {\n    let mut left = self.factor()?;\n    while self.eat(b'*') { left = Mul(left.into(), self.factor()?.into()); }\n    Some(left)\n}\nfn factor(&mut self) -> Option<Tree> {\n    if self.eat(b'(') {\n        let inside = self.expr()?;\n        return self.eat(b')').then_some(inside);\n    }\n    let c = *self.text.get(self.at)?;\n    self.at += 1;\n    c.is_ascii_digit().then(|| Num((c - b'0') as u64))\n}"
+   },
+   "focus": "GCC, Clang and rustc use parsers written by hand in this style, mostly for the quality of their error messages. Generators such as Bison take the grammar and produce a table-driven parser, and warn when two rules conflict.",
+   "avoid": "Choosing the rule from the next symbol alone does not work for every grammar. One then factors the rules, looks further ahead, or turns to a more powerful method. Accepting a text says nothing about its meaning either: `1/0` parses well.",
+   "myth": "Forgetting to check that everything was read. On `1)` the function for an expression succeeds after the 1. The parser must also be at the end of the text.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which tree does this parser give for 1+2+3, and why does it matter for subtraction?",
+     "a": [
+      "Add(Add(1, 2), 3): each turn of the loop puts what exists on the left. With minus this gives (1−2)−3, the usual reading. A recursive call on the right would give 1−(2−3)."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Add the power ^, which binds tighter than * and groups to the right: 2^3^2 = 2^9.",
+     "a": [
+      "New rule: power → factor [ ^ power ], and term calls power instead of factor.",
+      "In code: read a factor; if ^ follows, call power again (recursion, not a loop) and build Pow(base, result). The recursion on the right gives the grouping to the right."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Robert Nystrom, Crafting Interpreters: Parsing Expressions",
+     "u": "https://craftinginterpreters.com/parsing-expressions.html"
+    },
+    {
+     "t": "Jeff Erickson, Models of Computation: Context-Free Languages and Grammars",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/05-context-free.pdf"
+    }
+   ]
+  },
+  {
+   "id": "turing-machines",
+   "family": "models",
+   "name": "Turing machines",
+   "line": "A finite table of rules, and a tape as long as needed.",
+   "what": [
+    "In 1936 Alan Turing wanted to prove that some problems have no mechanical solution. For that he first had to say what “mechanical” means. He looked at a person computing with paper and a pencil, and kept the essentials.",
+    "What is left: a finite number of states of mind, a tape divided into squares, and a head on one square. A rule says: in this state, on this symbol, write that, move one square left or right, change to that state.",
+    "The difference with the automata that came before is that it can write, and come back to what it wrote. A machine has three possible fates: accept, reject, or **never stop**."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Several tapes",
+     "v": "same power; one tape simulates them in $O(t^2)$ steps for $t$"
+    },
+    {
+     "k": "Nondeterminism",
+     "v": "same power; the known simulation takes exponential time"
+    }
+   ],
+   "links": [
+    "church-turing",
+    "halting-problem",
+    "time-space"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "dfa",
+    "pushdown-automata"
+   ],
+   "figure": "tape",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Turing machine",
+     "text": "States $Q$ (finite), input alphabet $\\Sigma$, tape alphabet $\\Gamma \\supset \\Sigma$ with a blank symbol that is not in $\\Sigma$, and $\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}$, defined except in the two final states, accept and reject. The tape starts with the input, blank everywhere else. The language **recognized** is the set of words on which it stops and accepts."
+    },
+    {
+     "kind": "theorem",
+     "name": "A universal machine",
+     "text": "There is one machine $U$ which, given the description of any machine $M$ and a word $w$, does what $M$ does on $w$."
+    }
+   ],
+   "worked": {
+    "title": "Recognizing aabb",
+    "status": "run",
+    "steps": [
+     "Idea: cross out an a, go and cross out a b, come back, start again.",
+     "aabb → Xabb → XaYb → XXYb → XXYY, then a last check that only Y are left. 13 steps.",
+     "aab is rejected after 7 steps: no b is left for the second a.",
+     "The machine agrees with the definition on all 2,047 words of a and b up to length 10."
+    ]
+   },
+   "code": {
+    "caption": "The rules: (state, symbol read) → (symbol written, move, next state); no rule means reject",
+    "file": "library/theoretical-cs/files/turing.rs",
+    "text": "((\"start\", 'a'), ('X', 1, \"find_b\")), // cross out an a\n((\"start\", 'Y'), ('Y', 1, \"check\")),  // no a left: only Y may remain\n((\"start\", '_'), ('_', 1, \"accept\")), // empty word\n((\"find_b\", 'a'), ('a', 1, \"find_b\")),\n((\"find_b\", 'Y'), ('Y', 1, \"find_b\")),\n((\"find_b\", 'b'), ('Y', -1, \"back\")), // cross out its b\n((\"back\", 'a'), ('a', -1, \"back\")),\n((\"back\", 'Y'), ('Y', -1, \"back\")),\n((\"back\", 'X'), ('X', 1, \"start\")),\n((\"check\", 'Y'), ('Y', 1, \"check\")),\n((\"check\", '_'), ('_', 1, \"accept\")),"
+   },
+   "focus": "The universal machine is the idea of the interpreter: a program is data that another program reads. A CPU running code from RAM, a Python interpreter and the simulator of this card all do that.",
+   "avoid": "A real computer has a finite memory: strictly speaking it is a finite automaton, with more states than anyone could list. The Turing machine is still the better model, since programs are not written for one exact amount of memory. It says nothing of caches or of constant factors.",
+   "myth": "The tape is not infinite in the sense of full of data. At each moment only a finite part has been written; there is simply always one more square.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Write the rules of a machine that adds 1 to a binary number, the head starting on the first digit.",
+     "a": [
+      "Go right to the blank, then come back one square in state “carry”. In carry: on 1, write 0 and go left; on 0 or a blank, write 1 and stop. On 1011: the two final 1s become 0, the 0 becomes 1, giving 1100. The file holds it, tested up to 300."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that an automaton with two stacks can do all that a Turing machine does.",
+     "a": [
+      "The left stack holds what is to the left of the head, nearest square on top; the right stack holds the square under the head and what follows.",
+      "Reading and writing touch the top of the right stack. Moving right pops from the right and pushes on the left; moving left does the reverse. An empty stack stands for blanks."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Alan Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, 1936",
+     "u": "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+    },
+    {
+     "t": "Jeff Erickson, Models of Computation: Turing Machines",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/06-turing-machines.pdf"
+    },
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Turing Machines",
+     "u": "https://plato.stanford.edu/entries/turing-machine/"
+    }
+   ]
+  },
+  {
+   "id": "lambda-calculus",
+   "family": "models",
+   "name": "Lambda calculus",
+   "line": "Computing with nothing but functions.",
+   "what": [
+    "The same years as Turing, Alonzo Church started from the other end. No tape, no state: only functions, and what it means to call one.",
+    "There are three kinds of terms: a variable $x$; a function $\\lambda x.\\,M$, which takes $x$ and returns $M$; a call $M\\,N$. One rule computes: to call a function, replace its parameter by the argument in its body. It is what `|x| x + 1` does in Rust.",
+    "Numbers, booleans and data structures are missing, and can be rebuilt from functions. “True” chooses the first of two arguments, “false” the second. The number 3 is “do it three times”. Recursion too can be obtained, with a function that is handed itself."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "church-turing",
+    "simple-types",
+    "operational-semantics"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:functions"
+   ],
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Beta reduction",
+     "text": "$$(\\lambda x.\\,M)\\,N \\;\\to_\\beta\\; M[x := N]$$ where $M[x := N]$ is $M$ with each free $x$ replaced by $N$. If a variable of $N$ would be caught by a function inside $M$, that function’s parameter is renamed first."
+    },
+    {
+     "kind": "theorem",
+     "name": "Church-Rosser, 1936",
+     "text": "If a term can be reduced in two ways, the two results can be reduced to a common term. So a term has at most one final form, whatever the order of the calls."
+    }
+   ],
+   "worked": {
+    "title": "One plus one",
+    "status": "computed",
+    "steps": [
+     "$1 = \\lambda f.\\lambda x.\\,f\\,x$: do $f$ once. $\\text{next} = \\lambda n.\\lambda f.\\lambda x.\\,f\\,(n\\,f\\,x)$: do it $n$ times, then once more.",
+     "$\\text{next}\\ 1 \\to \\lambda f.\\lambda x.\\,f\\,(1\\,f\\,x)$",
+     "$1\\,f\\,x \\to (\\lambda x.\\,f\\,x)\\,x \\to f\\,x$",
+     "Result: $\\lambda f.\\lambda x.\\,f\\,(f\\,x)$, which is 2."
+    ]
+   },
+   "focus": "Closures in Rust, JavaScript and C++, and the whole of Haskell and OCaml, come from here. Compilers for functional languages use a lambda calculus, with types, as their intermediate form. Inlining a function is one beta reduction done ahead of time.",
+   "avoid": "Some terms never finish: $\\Omega = (\\lambda x.\\,x\\,x)(\\lambda x.\\,x\\,x)$ reduces to itself. And the order counts for stopping: $(\\lambda x.\\,y)\\,\\Omega$ gives $y$ at once if the outer call is done first, and loops if the argument is computed first.",
+   "myth": "Replacing without looking at names. $(\\lambda x.\\lambda y.\\,x)\\,y$ is not $\\lambda y.\\,y$: the $y$ passed in is another one. Rename first: $\\lambda z.\\,y$.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "With $\\text{true} = \\lambda a.\\lambda b.\\,a$ and $\\text{false} = \\lambda a.\\lambda b.\\,b$, reduce $\\text{and}\\ \\text{true}\\ \\text{false}$ where $\\text{and} = \\lambda p.\\lambda q.\\,p\\,q\\,p$.",
+     "a": [
+      "$\\to \\text{true}\\ \\text{false}\\ \\text{true} \\to (\\lambda b.\\,\\text{false})\\ \\text{true} \\to \\text{false}$."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Let $Y = \\lambda f.\\,(\\lambda x.\\,f(x\\,x))(\\lambda x.\\,f(x\\,x))$. Show that $Y\\,g$ reduces to a term equal to $g\\,(Y\\,g)$ up to reductions. What is it for?",
+     "a": [
+      "$Y\\,g \\to W W$ with $W = \\lambda x.\\,g(x\\,x)$, and $W W \\to g(W W)$. Since $Y\\,g \\to W W$, the term $g(Y\\,g)$ also reduces to $g(W W)$.",
+      "$g$ thus receives “itself” as an argument: this is recursion without a name. If $g$ takes the function to call for the smaller case, $Y\\,g$ is the recursive function."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, The Lambda Calculus",
+     "u": "https://plato.stanford.edu/entries/lambda-calculus/"
+    },
+    {
+     "t": "Pierce et al., Software Foundations: The Simply Typed Lambda-Calculus",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Stlc.html"
+    }
+   ]
+  },
+  {
+   "id": "church-turing",
+   "family": "models",
+   "name": "The Church-Turing thesis",
+   "line": "Every reasonable definition of “compute” gave the same thing.",
+   "what": [
+    "To say “no program can do this”, one must be sure that no cleverer kind of machine was forgotten. That is a claim about everything people might ever call a method. Can it be proved?",
+    "Not entirely. “What a person can compute by following rules” is an informal idea, and a proof needs definitions on both sides. What was proved is that the known definitions agree: Turing machines, lambda calculus, general recursive functions, machines with registers, and later every general-purpose programming language given unlimited memory.",
+    "Each of these proofs is a compiler: how to simulate one model in the other. That such different starting points meet is the main reason to believe the thesis."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "turing-machines",
+    "lambda-calculus",
+    "decidable-recognizable"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "turing-machines",
+    "lambda-calculus"
+   ],
+   "statements": [
+    {
+     "kind": "thesis",
+     "name": "Church-Turing",
+     "text": "Whatever can be computed by a person following a finite list of rules, without ingenuity and with as much time and paper as needed, can be computed by a Turing machine."
+    },
+    {
+     "kind": "theorem",
+     "name": "Equivalence of the models",
+     "text": "The functions on natural numbers computed by Turing machines, by lambda terms and by general recursive functions are the same."
+    }
+   ],
+   "worked": {
+    "title": "A register machine on a tape",
+    "status": "computed",
+    "steps": [
+     "A machine with two registers holding 5 and 3 writes its state on the tape as #101#11#.",
+     "“Add 1 to the first register” becomes: find the first #, go to the end of the number, propagate the carry (and shift the rest if a digit is missing).",
+     "“If the second is zero, jump to line 7” becomes: read the second number, change state accordingly. The line number is held in the state.",
+     "Each instruction costs a number of steps that depends on the length of the tape, never an infinity."
+    ]
+   },
+   "focus": "It is what allows one to say that a language “can do everything” (is Turing-complete) by showing that it simulates a known model. C++ templates, and SQL with recursive queries, are so without having been meant for it, and their tools must cope: C++ compilers limit the depth of templates.",
+   "avoid": "The thesis speaks of what can be computed, not of how fast. The version about speed (“any physical machine is simulated by a Turing machine with a polynomial slowdown”) is another claim, which quantum computers put in doubt. They compute no new function, but seem to compute some of them much faster.",
+   "myth": "“It was proved in 1936.” What was proved is the equivalence of several definitions. The link with the intuitive idea remains a thesis, very widely accepted, that a counterexample could in principle refute.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Theorem or thesis? (a) A two-tape machine computes no more than a one-tape one. (b) No future device will compute more than a Turing machine. (c) Rust with unlimited memory can simulate any Turing machine.",
+     "a": [
+      "(a) Theorem: both are defined, and the simulation is explicit. (c) Too, once the language is given an exact semantics: the simulator is a program. (b) A claim about the physical world, stronger even than the thesis, which speaks of a person following rules."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A language has integers without limit, additions, `if`, and `for` loops whose number of turns is fixed on entry. Is it Turing-complete?",
+     "a": [
+      "No. Each loop ends, so by induction on the program every program stops. A universal language must be able to express programs that do not stop.",
+      "That is a strength for a configuration or a proof language: there is no infinite loop to fear."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, The Church-Turing Thesis",
+     "u": "https://plato.stanford.edu/entries/church-turing/"
+    },
+    {
+     "t": "Alan Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, 1936",
+     "u": "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+    }
+   ]
+  },
+  {
+   "id": "decidable-recognizable",
+   "family": "computability",
+   "name": "Decidable and recognizable",
+   "line": "Always answering, or answering only when it is yes.",
+   "what": [
+    "Run a program to find out whether it stops. If it stops, you know. If it is still running after a week, you know nothing: maybe one more minute was enough. The two answers are not on the same footing.",
+    "A language is **decidable** when a machine always stops and gives the right answer. It is **recognizable**, or semi-decidable, when a machine says yes on the words of the language, and on the others says no or runs for ever.",
+    "Searching for a proof, a bug or a solution without knowing how far to look is always of the second kind. Finding ends the search; not having found yet says nothing."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "halting-problem",
+    "reductions",
+    "first-order-logic"
+   ],
+   "xref": [
+    "testing:fuzzing"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "turing-machines",
+    "church-turing"
+   ],
+   "table": {
+    "caption": "Three questions about automata and programs",
+    "head": [
+     "Question",
+     "Decidable",
+     "Recognizable"
+    ],
+    "rows": [
+     [
+      "Does this DFA accept some word?",
+      "yes",
+      "yes"
+     ],
+     [
+      "Does this program stop on this input?",
+      "no",
+      "yes, by running it"
+     ],
+     [
+      "Does this program run for ever on this input?",
+      "no",
+      "no"
+     ]
+    ]
+   },
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Both sides",
+     "text": "A language $L$ is decidable if and only if $L$ and its complement $\\overline{L}$ are both recognizable."
+    }
+   ],
+   "proof": {
+    "title": "Two half-answers make a whole one",
+    "steps": [
+     "If $L$ is decidable, its machine recognizes $L$, and the same one with its answers swapped recognizes $\\overline{L}$.",
+     "Conversely, let $M_1$ recognize $L$ and $M_2$ recognize $\\overline{L}$. On the word $w$, run them in turn, one step each.",
+     "$w$ is in one of the two languages, so one of the machines says yes after finitely many steps. If it is $M_1$, answer yes; if it is $M_2$, no.",
+     "One after the other would not do: the first might never give its turn."
+    ]
+   },
+   "worked": {
+    "title": "An equation in whole numbers",
+    "status": "computed",
+    "steps": [
+     "Does $x^2 - 2y^2 = 7$ have a solution in natural numbers? Try the pairs by increasing sum: (0,0), (0,1), (1,0)…",
+     "At (3, 1): $9 - 2 = 7$. Found, so yes.",
+     "For $x^2 - 2y^2 = 5$ the same search never ends. Here a remark settles it: modulo 8, a square is 0, 1 or 4, so $x^2 - 2y^2$ is never 5.",
+     "For polynomial equations in general, no method decides (Matiyasevich, 1970, after Davis, Putnam and Robinson). The search is all that remains."
+    ]
+   },
+   "focus": "A fuzzer recognizes programs with a bug: it stops when it finds a crash, and its silence proves nothing. A timeout turns a half-answer into three: yes, no, unknown. That is what SMT solvers and termination checkers really return.",
+   "avoid": "Decidable does not mean practical. Whether two regular expressions extended with squaring describe the same language is decidable, and needs an exponential amount of memory in the worst case.",
+   "myth": "A single question is always decidable, in a hollow sense: for “does this precise program stop?”, one of the two programs “print yes” and “print no” is right, even if nobody knows which. Undecidability is about infinitely many questions at once.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Is “this program prints the word hello at some time, on empty input” recognizable?",
+     "a": [
+      "Yes: run it and answer yes as soon as the word appears. If it never does, the run may last for ever, which is allowed."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that if two languages are recognizable, their union is too. Beware of machines that do not stop.",
+     "a": [
+      "Run both in turn, one step each, and say yes as soon as one does. Running the first to its end would be wrong: it may loop on a word that the second accepts."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Undecidability",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "halting-problem",
+   "family": "computability",
+   "name": "The halting problem",
+   "line": "No program can tell, for every program, whether it will stop.",
+   "what": [
+    "A tool that warns “this will loop for ever” would be welcome in every editor. For many programs it can be done. The question is whether a single tool can always answer, and be right.",
+    "Suppose it exists. Then one can write a program that asks the tool about itself, and does the opposite of the answer: if told “you will stop”, it loops; if told “you will loop”, it stops. Whatever the tool says is wrong.",
+    "It needs only two things: that a program can be given to a program as data, and that one can call a tool and then act. Every general language allows both."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "decidable-recognizable",
+    "reductions",
+    "rice"
+   ],
+   "xref": [
+    "formal-methods:termination",
+    "formal-methods:what-each-guarantees",
+    "testing:static-analysis"
+   ],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "decidable-recognizable",
+    "mathematics:proof-methods"
+   ],
+   "figure": "diagonal",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "after Turing, 1936",
+     "text": "The language $H = \\{\\langle M, w\\rangle : M \\text{ stops on } w\\}$ is recognizable and not decidable. ($\\langle M, w\\rangle$ is the text that describes the machine $M$ and its input $w$.)"
+    }
+   ],
+   "proof": {
+    "title": "By contradiction",
+    "steps": [
+     "Suppose a program `halts(p, x)` always returns, with true exactly when the program `p` stops on input `x`.",
+     "Write `contrary(p)`: if `halts(p, p)`, loop for ever; otherwise return.",
+     "Run `contrary(contrary)`. If it stops, `halts(contrary, contrary)` was true, so it went into the loop: it does not stop.",
+     "If it does not stop, `halts(contrary, contrary)` was false, so it returned: it stops.",
+     "Both cases are impossible, so `halts` does not exist. $H$ is still recognizable: run $M$ on $w$, and say yes if it stops."
+    ]
+   },
+   "worked": {
+    "title": "A few lines nobody can settle",
+    "status": "computed",
+    "steps": [
+     "While $n > 1$: if $n$ is even, $n \\leftarrow n/2$; otherwise $n \\leftarrow 3n + 1$.",
+     "6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1",
+     "Does it stop for every positive integer? This is the Collatz conjecture, open since the 1930s. A tool that solved the halting problem would help greatly with such questions."
+    ]
+   },
+   "focus": "Tools get round it in three ways. They limit the language: Lean and Rocq demand that recursion visibly decrease. They limit the time: the eBPF verifier of Linux refuses a program that it cannot finish analysing within its budget. Or they answer “I don’t know”, as static analysers do.",
+   "avoid": "The theorem forbids one method for all programs. It does not forbid proving that a given program stops, nor deciding for a restricted class. With a fixed finite memory, the question even becomes decidable in theory: a state seen twice means a loop.",
+   "myth": "“Machines will be fast enough one day.” Speed has no part in the proof. A machine a billion times faster would still be wrong on its own `contrary`.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Someone sells a tool that says “stops”, “loops” or “don’t know”, and is never wrong. Is that possible? Useful?",
+     "a": [
+      "Possible: always answering “don’t know” is enough to be never wrong. Useful if it says so rarely on the programs people write. The theorem guarantees only that there will always be some programs for which it says it."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "A program uses exactly 10 bits of memory in all, its position in the code included, and reads no input. How long at most can it run before stopping, if it stops?",
+     "a": [
+      "It has $2^{10} = 1024$ states. If one comes back, the rest repeats identically and it never stops. So after 1,024 steps at most, either it has stopped or it loops.",
+      "With 1 GiB of memory the same argument gives $2^{8\\,589\\,934\\,592}$ states: decidable on paper, of no use."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Alan Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, 1936",
+     "u": "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+    },
+    {
+     "t": "Jeff Erickson, Models of Computation: Undecidability",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf"
+    },
+    {
+     "t": "Linux kernel documentation, eBPF verifier",
+     "u": "https://docs.kernel.org/bpf/verifier.html"
+    }
+   ]
+  },
+  {
+   "id": "reductions",
+   "family": "computability",
+   "name": "Reductions",
+   "line": "“If I could solve this one, I could solve that one.”",
+   "what": [
+    "Proving from scratch that each new problem is impossible would be exhausting. It is easier to show that solving it would also solve the halting problem. Since the latter has no solution, neither has the former.",
+    "A **reduction** from $A$ to $B$ is a program that turns any question about $A$ into a question about $B$ with the same answer. It is a translation, and it does not solve anything itself. Developers do it every day when they turn a problem into an SQL query or a shortest path.",
+    "It is read both ways. If $B$ is easy, so is $A$: translate, then solve. If $A$ is impossible, so is $B$. The direction decides everything."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "halting-problem",
+    "rice",
+    "np-completeness"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "halting-problem",
+    "mathematics:functions"
+   ],
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Mapping reduction",
+     "text": "$A \\le_m B$ when there is a computable function $f$, defined on every word, such that $w \\in A \\Leftrightarrow f(w) \\in B$ for every word $w$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Transfer",
+     "text": "If $A \\le_m B$ and $B$ is decidable, then $A$ is decidable. So if $A \\le_m B$ and $A$ is undecidable, $B$ is undecidable."
+    }
+   ],
+   "proof": {
+    "title": "“Is this line of code ever reached?” is undecidable",
+    "steps": [
+     "Start from a question about halting: does the program p stop on x?",
+     "Build the program q: “run p on x, silently; then line L: print done”. Writing q takes no time, and does not run it.",
+     "Line L of q is reached exactly when p stops on x.",
+     "A tool that decided whether a line is reached would thus decide halting. It does not exist."
+    ]
+   },
+   "worked": {
+    "title": "A reduction that helps",
+    "status": "computed",
+    "steps": [
+     "Question: do two regular expressions describe the same language?",
+     "Translation: build a DFA for the words in one and not in the other, $(A \\cap \\overline{B}) \\cup (B \\cap \\overline{A})$.",
+     "New question: does this DFA accept some word? A search from the start state answers.",
+     "The second is decidable, so the first is too."
+    ]
+   },
+   "focus": "Dead-code elimination in a compiler faces the first example: it removes what it can prove unreachable and leaves the rest. It is right without ever being complete. In practice, sending a scheduling or placement problem to a SAT solver is a reduction read the first way: translate, then solve.",
+   "avoid": "The translation must be a program that always ends. “If p stops, output this, otherwise that” is not one: it would need the answer first.",
+   "myth": "Reducing in the wrong direction. To show that B is hard, the known hard problem is translated into B. Translating B into a hard problem proves nothing: an addition can be turned into a SAT formula.",
+   "exercises": [
+    {
+     "level": 2,
+     "q": "Show that “does this program stop on the empty input?” is undecidable.",
+     "a": [
+      "From p and x, build q that ignores its input and runs p on x, with x written in its code. q stops on the empty input exactly when p stops on x. Deciding the first would decide the second."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that if $A \\le_m B$ and $B \\le_m C$, then $A \\le_m C$.",
+     "a": [
+      "With $f$ and $g$ the two translations, $w \\in A \\Leftrightarrow f(w) \\in B \\Leftrightarrow g(f(w)) \\in C$. And $g \\circ f$ is computable: run one program, then the other."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Undecidability",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "rice",
+   "family": "computability",
+   "name": "Rice’s theorem",
+   "line": "No interesting question about what programs do can be decided.",
+   "what": [
+    "Halting is undecidable. What of “does this function always return a positive number?”, or “do these two versions do the same thing?” One could go on, one reduction at a time. Henry Rice settled them all together in the early 1950s.",
+    "The property has to be about **what the program computes**, and not about how it is written: two programs that compute the same thing both have it, or neither does. And it must not be trivial, that is true of all programs or of none.",
+    "Under these two conditions, no program decides it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reductions",
+    "halting-problem",
+    "type-soundness"
+   ],
+   "xref": [
+    "formal-methods:abstract-interpretation",
+    "testing:static-analysis"
+   ],
+   "layers": [
+    "foundations",
+    "languages",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reductions"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Rice",
+     "text": "Let $\\mathcal{P}$ be a set of recognizable languages, neither empty nor the set of all of them. Then $\\{\\langle M\\rangle : L(M) \\in \\mathcal{P}\\}$ is undecidable, where $L(M)$ is the language that $M$ recognizes."
+    }
+   ],
+   "proof": {
+    "title": "Halting, once more",
+    "steps": [
+     "Suppose the empty language does not have the property (otherwise, reason on its opposite, which is decidable at the same time).",
+     "Some machine $T$ has a language that does have it, since the property is not trivial.",
+     "Given $M$ and $w$, build $N$: on input $x$, first run $M$ on $w$, then do what $T$ does on $x$.",
+     "If $M$ stops on $w$, $N$ recognizes the same language as $T$: it has the property. If not, $N$ never accepts anything: empty language, no property.",
+     "Deciding the property of N would decide whether M stops on w."
+    ]
+   },
+   "worked": {
+    "title": "Does the theorem apply?",
+    "status": "computed",
+    "steps": [
+     "“The program accepts at least one input”: about behaviour, true of some and false of others. Undecidable.",
+     "“The source has fewer than 100 lines”: about the text. Decidable by counting, the theorem says nothing.",
+     "“The program runs for more than 1,000 steps on empty input”: about the execution, not the language. Decidable: run it for 1,001 steps.",
+     "“The language it recognizes is recognizable”: true of all. Trivial, so decidable."
+    ]
+   },
+   "focus": "This is why no antivirus can recognize exactly the programs that do harm, and why a compiler cannot always choose the shortest equivalent program. Type systems and linters answer another question, about the text, chosen to imply the property wanted.",
+   "avoid": "A tool may still be right without being complete: refuse all the bad programs and some good ones (a type checker), or report only real bugs and miss some (a fuzzer). What is excluded is doing both, always, with an answer every time.",
+   "myth": "“So verifying software is hopeless.” The theorem speaks of every program and of an automatic answer. A given program, written to be checked, with invariants supplied by a person, is another matter.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Rice or not? (a) “This program recognizes the even numbers.” (b) “This program has a variable never mentioned after its declaration.” (c) “This program recognizes a finite language.”",
+     "a": [
+      "(a) and (c): yes, both are non-trivial and about the language, hence undecidable. (b) is about the text, hence decidable; “never read in any execution” would be undecidable, by the reduction for unreachable lines."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Deduce that no program decides whether two programs recognize the same language.",
+     "a": [
+      "Fix the second program as one that accepts nothing. The question becomes “does the first recognize the empty language?”, non-trivial and about the language: undecidable by Rice. A tool for the general question would answer this one."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Jeff Erickson, Models of Computation: Undecidability",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/models/07-undecidable.pdf"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "time-space",
+   "family": "complexity",
+   "name": "Time, space and input size",
+   "line": "Counting steps and memory as the input grows.",
+   "what": [
+    "“Decidable” only says that an answer will come. Whether it comes in a second or after the end of the Sun is another question. It must be asked without depending on this year’s processor.",
+    "One counts the steps of a machine as a function of the **size** of the input $n$: the number of symbols needed to write it. Among all inputs of size $n$, the longest run is kept: the **worst case**. Space is counted likewise: the number of squares visited.",
+    "Constant factors are dropped, because they depend on the machine. $O(n^2)$ means: at most a constant times $n^2$, once $n$ is large enough."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "turing-machines",
+    "p-np",
+    "complexity-classes"
+   ],
+   "xref": [
+    "performance:complexity",
+    "algorithms:asymptotic"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "turing-machines",
+    "mathematics:logarithms"
+   ],
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Time classes",
+     "text": "$\\mathrm{TIME}(f(n))$ is the set of languages decided by a deterministic Turing machine with several tapes in $O(f(n))$ steps on every input of size $n$. $\\mathrm{SPACE}(f(n))$ is the same for the squares used."
+    },
+    {
+     "kind": "theorem",
+     "name": "The price of a change of model",
+     "text": "One tape simulates several in $O(t(n)^2)$ steps, when $t(n) \\ge n$. A Turing machine simulates a machine with random-access memory in polynomial time, provided its operations are charged by the length of the numbers they handle."
+    }
+   ],
+   "worked": {
+    "title": "Counting the steps of the machine for aⁿbⁿ",
+    "status": "run",
+    "steps": [
+     "20 letters: 221 steps. 40: 841. 80: 3,281. 160: 12,961.",
+     "Doubling the word multiplies the steps by nearly 4: the growth is quadratic. The head walks across the word for each letter crossed out.",
+     "These four values fit $2k^2 + 2k + 1$ for $k$ letters a: with $k = 10$, $200 + 20 + 1 = 221$.",
+     "With a counter on a second tape, one pass is enough. The problem did not change, the model did."
+    ]
+   },
+   "focus": "Cryptography lives on the word “size”. Testing the divisors of a number up to its square root seems quick, but a 2,048-bit number has a square root of 1,024 bits: 2 to the power 1,024 divisions. The input is only 2,048 symbols long, and the method is exponential in that.",
+   "avoid": "The worst case may never occur in practice, and the constant dropped may decide everything at the sizes one has. An asymptotic class predicts a growth. A duration has to be measured.",
+   "myth": "Taking the value of a number for its size. A loop up to $N$ is linear in $N$ and exponential in the number of digits of $N$.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "A method takes $n^3$ steps, another $2^n$. At a billion steps per second, how long for $n = 60$?",
+     "a": [
+      "$60^3 = 216\\,000$ steps: 0.2 millisecond. $2^{60} \\approx 1.15 \\times 10^{18}$ steps: $1.15 \\times 10^9$ seconds, about 36 years."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Why does a machine that uses $s$ squares, and stops, run for at most $c^{s}$ steps for some constant $c$ (with $s \\ge \\log_2 n$)?",
+     "a": [
+      "Take the input on a separate read-only tape, not counted in $s$. The whole situation is: the state, the position of the heads (one on the input, one on the $s$ squares), the content of the $s$ squares. That makes at most $|Q| \\cdot n \\cdot s \\cdot |\\Gamma|^s$ situations, which is at most $c^s$ for a suitable $c$.",
+      "If a situation came back, the machine would loop. As it stops, each occurs at most once."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    },
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Computational Complexity Theory",
+     "u": "https://plato.stanford.edu/entries/computational-complexity/"
+    }
+   ]
+  },
+  {
+   "id": "p-np",
+   "family": "complexity",
+   "name": "P and NP",
+   "line": "Finding a solution, or checking one that is handed over.",
+   "what": [
+    "A full sudoku grid is checked in a minute. Filling it may take the evening. Many useful problems are like that: timetables, routes, choosing compatible versions of packages. Is searching really harder than checking, or do we lack a good idea?",
+    "**P** holds the problems solved in a number of steps bounded by a power of the size: $n$, $n^2$, $n^3$. **NP** holds those where every “yes” has a proof, short and quickly checked: the filled grid, the list of versions.",
+    "Everything in P is in NP: when one can solve, one can check without help. Whether the two are equal is not known. Most specialists believe they differ. Nobody has proved it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "time-space",
+    "np-completeness",
+    "complexity-classes"
+   ],
+   "xref": [],
+   "layers": [
+    "foundations",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "time-space",
+    "nfa-subset"
+   ],
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "P",
+     "text": "$$\\mathrm{P} = \\bigcup_{k \\ge 1} \\mathrm{TIME}(n^k)$$"
+    },
+    {
+     "kind": "definition",
+     "name": "NP",
+     "text": "$L \\in \\mathrm{NP}$ when there are a polynomial $p$ and a checker $V$ running in polynomial time such that, for every word $x$: $x \\in L$ if and only if there is a certificate $c$ with $|c| \\le p(|x|)$ and $V(x, c)$ says yes. Equivalently: a nondeterministic Turing machine decides $L$ in polynomial time."
+    },
+    {
+     "kind": "open",
+     "name": "P = NP?",
+     "text": "$\\mathrm{P} \\subseteq \\mathrm{NP}$ is proved. Neither $\\mathrm{P} = \\mathrm{NP}$ nor $\\mathrm{P} \\ne \\mathrm{NP}$ is. It is one of the seven Millennium Problems of the Clay Institute, with a prize of a million dollars."
+    }
+   ],
+   "worked": {
+    "title": "Three colours for a map",
+    "status": "computed",
+    "steps": [
+     "Question: can the 20 regions of a map be coloured with 3 colours, neighbours being different?",
+     "Certificate: one colour per region, 20 values. The check compares the two sides of each border: at most 190 comparisons for 20 regions.",
+     "Trying everything: $3^{20} \\approx 3.5$ billion colourings. For 40 regions, $3^{40} \\approx 1.2 \\times 10^{19}$. The check only goes up to 780 comparisons."
+    ]
+   },
+   "focus": "Public-key cryptography rests on the hope of a gap: factoring the product of two large primes is in NP (the factors are the certificate), and no fast classical method is known. If P were equal to NP, that kind of cryptography would fall, at least in principle.",
+   "avoid": "“Polynomial” is an approximation of “feasible”. A method in $n^{12}$ is in P and useless; an exponential one may be excellent at the sizes met. The class is useful because it hardly depends on the model of machine.",
+   "myth": "“NP means not polynomial.” It means nondeterministic polynomial. Sorting and shortest paths, put as yes-or-no questions, are in NP too, since they are in P.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Give a certificate for: “this number is composite”; “this graph has a path that visits each vertex exactly once”.",
+     "a": [
+      "A divisor other than 1 and the number itself: one division checks it. The ordered list of vertices: check that each appears once and that neighbours in the list are joined."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that every problem in NP is solved in time $2^{q(n)}$ for some polynomial $q$.",
+     "a": [
+      "Try all the certificates of length at most $p(n)$, written in bits: fewer than $2^{p(n)+1}$. Each check takes a polynomial time $r(n)$. The total is at most $2^{p(n)+1} \\cdot r(n) \\le 2^{p(n) + 1 + r(n)}$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Clay Mathematics Institute, P vs NP",
+     "u": "https://www.claymath.org/millennium/p-vs-np/"
+    },
+    {
+     "t": "Jeff Erickson, Algorithms: NP-Hardness",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf"
+    },
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Computational Complexity Theory",
+     "u": "https://plato.stanford.edu/entries/computational-complexity/"
+    }
+   ]
+  },
+  {
+   "id": "np-completeness",
+   "family": "complexity",
+   "name": "NP-completeness",
+   "line": "Problems so linked that a fast method for one would solve them all.",
+   "what": [
+    "You have been looking for a fast method for days. Is it you, or the problem? Proving that none exists is out of anyone’s reach today. One can prove the next best thing: that finding one would also settle thousands of problems on which others have failed.",
+    "A problem is **NP-hard** when every problem of NP translates into it, in polynomial time. It is **NP-complete** when it is also in NP. In 1971 Stephen Cook proved it of satisfiability (SAT): can the variables of a logical formula be chosen so that it is true? Leonid Levin obtained similar results independently.",
+    "From there, a chain: to show that a new problem is NP-hard, translate a known one into it. The drawing translates a formula into a graph."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "p-np",
+    "reductions",
+    "propositional-logic"
+   ],
+   "xref": [
+    "algorithms:approximation",
+    "formal-methods:sat-solving"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "p-np",
+    "reductions",
+    "mathematics:graphs"
+   ],
+   "figure": "sat-graph",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Cook-Levin, 1971",
+     "text": "SAT is NP-complete. So is 3-SAT, where the formula is a conjunction of clauses of three literals on three different variables, a literal being a variable or its negation."
+    },
+    {
+     "kind": "theorem",
+     "name": "One for all",
+     "text": "If some NP-complete problem is in P, then $\\mathrm{P} = \\mathrm{NP}$."
+    }
+   ],
+   "proof": {
+    "title": "Independent set is NP-complete",
+    "steps": [
+     "Problem: does a graph have $m$ vertices with no edge between any two? It is in NP: the $m$ vertices are the certificate.",
+     "Translation of a 3-SAT formula with $m$ clauses: one vertex per literal of each clause. Edges: between the three of the same clause, and between each $x$ and each $\\lnot x$.",
+     "If the formula is satisfiable, pick in each clause one true literal. That makes $m$ vertices, one per clause, and never $x$ together with $\\lnot x$: no edge.",
+     "If the graph has $m$ independent vertices, there is exactly one per clause. Make those literals true: no contradiction, since $x$ and $\\lnot x$ are joined. Every clause is satisfied.",
+     "The graph has $3m$ vertices and is built in polynomial time."
+    ]
+   },
+   "worked": {
+    "title": "The translation, checked by brute force",
+    "status": "run",
+    "steps": [
+     "$(x_1 \\lor x_2 \\lor x_3) \\land (\\lnot x_1 \\lor \\lnot x_2 \\lor x_3) \\land (\\lnot x_1 \\lor x_2 \\lor \\lnot x_3)$ gives 9 vertices and 15 edges.",
+     "Independent set found: $x_1$, $\\lnot x_2$, $\\lnot x_3$, one per clause. Read back: $x_1$ true, the others false. The formula is true.",
+     "On 5,000 random formulas with 4 variables, 4,381 satisfiable and 619 not, the formula and the graph always gave the same answer."
+    ]
+   },
+   "code": {
+    "caption": "The whole translation",
+    "file": "library/theoretical-cs/files/reduction.rs",
+    "text": "// one vertex per literal of each clause; an edge inside a clause, and between x and not x\nfn to_graph(f: &[Clause]) -> Vec<Vec<bool>> {\n    let v: Vec<(usize, i32)> = f.iter().enumerate().flat_map(|(i, c)| c.map(|l| (i, l))).collect();\n    v.iter().map(|a| v.iter().map(|b| a != b && a.0 == b.0 || a.1 == -b.1).collect()).collect()\n}"
+   },
+   "focus": "Choosing versions of packages that suit one another is NP-complete once a package can exclude versions of another. Package managers live with it: several hand it to a SAT solver. Placing registers in a compiler and routing the wires of an FPGA are treated with heuristics for the same reason.",
+   "avoid": "It is a statement about the worst case. SAT solvers handle industrial formulas with millions of variables every day, and fail on some of a few hundred. A special case may be easy too: with two literals per clause, SAT is in P.",
+   "myth": "“All the problems in NP are hard.” NP contains P. The hard ones, if they are, are the complete ones. And “NP-complete, so it takes exponential time” is not proved: that would settle P ≠ NP.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Add the clause (¬x₁ ∨ ¬x₂ ∨ ¬x₃) to the example. How many vertices must be found now, and does the previous solution still hold?",
+     "a": [
+      "Four, one per clause. With x₁ true and x₂, x₃ false, the new clause holds through ¬x₂. Add its vertex ¬x₂: it is joined to its two neighbours in the clause and to the vertices x₂ of the others, none of which was chosen."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "A vertex cover is a set of vertices touching every edge. Show that “does the graph have a cover of $k$ vertices?” is NP-complete.",
+     "a": [
+      "In NP: the set is the certificate, checked edge by edge.",
+      "A set $S$ is independent exactly when every edge has an end outside $S$, that is when the other vertices form a cover.",
+      "So a graph with $n$ vertices has $m$ independent vertices if and only if it has a cover of $n - m$. The translation keeps the graph and changes $m$ into $n - m$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stephen Cook, The Complexity of Theorem-Proving Procedures, 1971",
+     "u": "https://www.cs.toronto.edu/~sacook/homepage/1971.pdf"
+    },
+    {
+     "t": "Jeff Erickson, Algorithms: NP-Hardness",
+     "u": "https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf"
+    },
+    {
+     "t": "Russ Cox, Version SAT",
+     "u": "https://research.swtch.com/version-sat"
+    }
+   ]
+  },
+  {
+   "id": "complexity-classes",
+   "family": "complexity",
+   "name": "co-NP, PSPACE, EXPTIME",
+   "line": "The map around P and NP, with its proved and its missing borders.",
+   "what": [
+    "“This circuit gives the right answer for every input.” A single wrong input refutes it, but what short proof would show that it is true? The question is the reverse of an NP question, and another class is needed.",
+    "**co-NP** holds the problems where every “no” has a short certificate. **PSPACE** holds what is decided with a polynomial amount of memory, for as long as needed: memory can be reused, time cannot. Many two-player games belong here, since one must reason “for every reply, there is a move”. **EXPTIME** allows an exponential time.",
+    "The classes fit into one another. Almost nowhere do we know whether two neighbours are really different."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "p-np",
+    "np-completeness",
+    "time-space"
+   ],
+   "xref": [
+    "formal-methods:state-explosion"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "np-completeness"
+   ],
+   "figure": "classes",
+   "table": {
+    "caption": "A complete problem is one of the hardest of its class.",
+    "head": [
+     "Class",
+     "A complete problem"
+    ],
+    "rows": [
+     [
+      "NP",
+      "is this formula true for some values?"
+     ],
+     [
+      "co-NP",
+      "is this formula true for all values?"
+     ],
+     [
+      "PSPACE",
+      "the same with “for all” and “there is” in turn"
+     ],
+     [
+      "EXPTIME",
+      "does this program stop within k steps, k being written in binary?"
+     ]
+    ]
+   },
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "What is known",
+     "text": "$\\mathrm{P} \\subseteq \\mathrm{NP} \\subseteq \\mathrm{PSPACE} \\subseteq \\mathrm{EXPTIME}$, and likewise with co-NP in place of NP. $\\mathrm{P} \\ne \\mathrm{EXPTIME}$ (time hierarchy theorem). $\\mathrm{PSPACE}$ is the same with or without nondeterminism (Savitch, 1970)."
+    },
+    {
+     "kind": "open",
+     "name": "What is not",
+     "text": "Whether $\\mathrm{P} = \\mathrm{NP}$, $\\mathrm{NP} = \\text{co-NP}$, $\\mathrm{NP} = \\mathrm{PSPACE}$, $\\mathrm{P} = \\mathrm{PSPACE}$ or $\\mathrm{PSPACE} = \\mathrm{EXPTIME}$. Since the two ends of the chain differ, at least one of its inclusions is strict."
+    }
+   ],
+   "proof": {
+    "title": "NP fits in PSPACE, PSPACE in EXPTIME",
+    "steps": [
+     "NP: try the certificates one after the other, erasing each before the next. The memory used is that of one certificate and one check: polynomial.",
+     "PSPACE: a machine with $s$ squares that stops cannot meet the same situation twice, and there are at most $c^s$ of them.",
+     "With $s$ polynomial in $n$, that is an exponential time."
+    ]
+   },
+   "worked": {
+    "title": "Two variables, two players",
+    "status": "computed",
+    "steps": [
+     "Is $\\exists x\\,\\forall y\\;\\bigl((x \\lor y) \\land (x \\lor \\lnot y)\\bigr)$ true?",
+     "Try $x$ = false: with $y$ = false the first bracket fails. No.",
+     "Try $x$ = true: both brackets hold whatever $y$ is. Yes.",
+     "The exploration is a tree, yet only one branch is in memory at a time: exponential time, small space."
+    ]
+   },
+   "focus": "Checking that two circuits compute the same function is a co-NP question. The usual tools ask the opposite of a SAT solver, “is there an input where they differ?”, and read “unsatisfiable” as a proof of equality. Checking temporal properties of a program described compactly reaches PSPACE.",
+   "avoid": "Factoring, put as a yes-or-no question, is in both NP and co-NP. It is therefore not thought to be NP-complete, which would give NP = co-NP. Not every problem without a known fast method is at the top of its class.",
+   "myth": "“co-NP is the complement of NP.” It holds the complements of the languages of NP. The two overlap: P is in both.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "NP, co-NP, or both? (a) “This number is prime.” (b) “These two graphs cannot be made to coincide by renaming the vertices.”",
+     "a": [
+      "(a) Both, and even P since the test of Agrawal, Kayal and Saxena (2002). (b) co-NP: when the answer is no, the renaming is a certificate. Whether it is in NP is not known."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that if P = NP, then NP = co-NP.",
+     "a": [
+      "P is closed under complement: swap the two answers of the machine. If NP = P, the complement of a language of NP is in P, hence in NP. So co-NP ⊆ NP, and the same argument gives the other inclusion."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Computational Complexity Theory",
+     "u": "https://plato.stanford.edu/entries/computational-complexity/"
+    },
+    {
+     "t": "Complexity Zoo, Petting Zoo",
+     "u": "https://complexityzoo.net/Petting_Zoo"
+    },
+    {
+     "t": "Michael Sipser, Theory of Computation, MIT OpenCourseWare 18.404J",
+     "u": "https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/"
+    }
+   ]
+  },
+  {
+   "id": "propositional-logic",
+   "family": "logic",
+   "name": "Propositional logic",
+   "line": "Formulas of true and false: how they are written, what they mean.",
+   "what": [
+    "“If the cache is on and the disk is remote, encryption is required.” A set of such rules may contradict itself without anyone noticing. To let a machine check it, two things that everyday language mixes have to be parted: the writing and the meaning.",
+    "The **syntax** says which strings are formulas: variables, joined by $\\land$ (and), $\\lor$ (or), $\\lnot$ (not), $\\Rightarrow$ (implies). It is a context-free language. The **semantics** says when a formula is true, given a value for each variable: an **assignment**.",
+    "Then come the two questions a machine is asked. Is there an assignment that makes it true: is it satisfiable? Do all of them: is it valid? One is the other turned round."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Evaluating",
+     "v": "one pass over the formula"
+    },
+    {
+     "k": "Truth table",
+     "v": "$2^n$ rows for $n$ variables"
+    }
+   ],
+   "links": [
+    "first-order-logic",
+    "proof-systems",
+    "np-completeness"
+   ],
+   "xref": [
+    "formal-methods:models-satisfaction"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:propositions",
+    "alphabets-languages"
+   ],
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Satisfiable, valid, consequence",
+     "text": "$v \\models \\varphi$ means that the formula $\\varphi$ is true under the assignment $v$. $\\varphi$ is **satisfiable** if some $v \\models \\varphi$, **valid** if every $v \\models \\varphi$. $\\varphi \\models \\psi$ means that every assignment making $\\varphi$ true makes $\\psi$ true."
+    },
+    {
+     "kind": "theorem",
+     "name": "Turning the question round",
+     "text": "$\\varphi$ is valid if and only if $\\lnot\\varphi$ is not satisfiable. $\\varphi \\models \\psi$ if and only if $\\varphi \\land \\lnot\\psi$ is not satisfiable."
+    }
+   ],
+   "worked": {
+    "title": "Does a rule follow from the others?",
+    "status": "computed",
+    "steps": [
+     "$c$: cache on; $r$: remote disk; $e$: encryption. Known: $(c \\land r) \\Rightarrow e$ and $r$. Is $c \\Rightarrow e$ a consequence?",
+     "Look for a counterexample: $r$ true, and $c \\Rightarrow e$ false, that is $c$ true and $e$ false.",
+     "Then $c \\land r$ is true and $e$ false: the first rule is broken. No counterexample, so $c \\Rightarrow e$ follows."
+    ]
+   },
+   "focus": "A combinational circuit is such a formula, and a set of build options is one too: Linux’s Kconfig describes thousands of options with “depends on” and “select”, and researchers translate it into SAT to look for options that can never be enabled.",
+   "avoid": "It knows no objects and no quantities. “Every process has a parent” needs one variable per process, or a richer logic.",
+   "myth": "Reading $p \\Rightarrow q$ as “p causes q”. It is only false when $p$ is true and $q$ false. “If 2 is odd, the server is up” is true, whatever the server does.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Satisfiable, valid, or neither: (a) $p \\lor \\lnot p$; (b) $p \\land \\lnot p$; (c) $p \\Rightarrow \\lnot p$.",
+     "a": [
+      "(a) Valid, so satisfiable too. (b) Neither. (c) Satisfiable, with p false, and not valid, since p true makes it false."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "You have a program that says whether a formula is satisfiable. How do you find an assignment, with few calls?",
+     "a": [
+      "If it says yes, set the first variable to true and ask again. If the answer is no, false is right for it. Go on with the next one, keeping the values chosen. With $n$ variables: $n + 1$ calls. Deciding and finding thus cost about the same here."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Classical Logic",
+     "u": "https://plato.stanford.edu/entries/logic-classical/"
+    },
+    {
+     "t": "Stephen Cook, The Complexity of Theorem-Proving Procedures, 1971",
+     "u": "https://www.cs.toronto.edu/~sacook/homepage/1971.pdf"
+    }
+   ]
+  },
+  {
+   "id": "first-order-logic",
+   "family": "logic",
+   "name": "First-order logic",
+   "line": "Objects, relations, “for all” and “there is”.",
+   "what": [
+    "“Every lock taken is released” is about all locks, however many there are. Propositional logic would need one formula per number of locks. We need variables that range over objects, and two words: for all, there is.",
+    "A formula such as $\\forall x\\,(T(x) \\Rightarrow R(x))$ is true or false once one says what the objects are, and which ones satisfy $T$ and $R$. This choice is a **structure**. A structure in which the formula is true is a **model** of it.",
+    "A valid formula is true in every structure, and there are infinitely many, some infinite: no table to fill. Yet proofs are finite texts, which can be enumerated. That is enough to recognize the valid formulas, and it can be proved that one cannot do better."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "propositional-logic",
+    "proof-systems",
+    "decidable-recognizable"
+   ],
+   "xref": [
+    "formal-methods:smt"
+   ],
+   "layers": [
+    "foundations",
+    "data"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositional-logic",
+    "mathematics:quantifiers",
+    "decidable-recognizable"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Completeness, Gödel 1930",
+     "text": "A first-order formula is valid if and only if it has a proof in the usual rules. So the valid formulas are recognizable."
+    },
+    {
+     "kind": "theorem",
+     "name": "Church and Turing, 1936",
+     "text": "No algorithm decides, for every first-order formula, whether it is valid."
+    }
+   ],
+   "worked": {
+    "title": "The order of the quantifiers",
+    "status": "computed",
+    "steps": [
+     "Objects: processes 1, 2, 3. $W(x, y)$: “x waits for y”, true for (1,2), (2,3), (3,1).",
+     "$\\forall x\\,\\exists y\\,W(x,y)$: each waits for someone. True: 1 for 2, 2 for 3, 3 for 1. It is a deadlock.",
+     "$\\exists y\\,\\forall x\\,W(x,y)$: there is one that everybody waits for. False: nobody is waited for by all three."
+    ]
+   },
+   "focus": "An SQL query without aggregates is, at bottom, a first-order formula read over the tables: `EXISTS` is ∃, `NOT EXISTS … NOT` makes ∀. SMT solvers work on fragments of this logic, chosen so that an answer can be had, such as linear arithmetic without quantifiers.",
+   "avoid": "First-order logic cannot say “y can be reached from x by some number of steps” in general. That is why SQL needed a recursive construct added, and why program verification brings in induction or temporal logics.",
+   "myth": "Confusing the two theorems of Gödel. Completeness (1930) says that the rules of proof miss no valid formula. Incompleteness (1931) says that no consistent, listable set of axioms containing enough arithmetic proves or refutes every statement about whole numbers. They speak of different things.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Write “every lock taken is released later”, with $T(l, t)$: lock $l$ is taken at time $t$, and $R(l, t)$: it is released at $t$.",
+     "a": [
+      "$\\forall l\\,\\forall t\\,\\bigl(T(l,t) \\Rightarrow \\exists u\\,(u > t \\land R(l,u))\\bigr)$. The $\\exists$ comes after the $\\forall$: the time of release depends on the lock and on $t$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Find a structure where $\\forall x\\,\\exists y\\,P(x,y)$ is true and $\\exists y\\,\\forall x\\,P(x,y)$ false, with numbers. Which implication holds in all structures?",
+     "a": [
+      "Natural numbers, with $P(x,y)$: $x < y$. Each number has a larger one, and none is larger than all.",
+      "$\\exists y\\,\\forall x\\,P(x,y) \\Rightarrow \\forall x\\,\\exists y\\,P(x,y)$ is valid: the same $y$ serves for every $x$."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Classical Logic",
+     "u": "https://plato.stanford.edu/entries/logic-classical/"
+    },
+    {
+     "t": "Alan Turing, On Computable Numbers, with an Application to the Entscheidungsproblem, 1936",
+     "u": "https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf"
+    }
+   ]
+  },
+  {
+   "id": "proof-systems",
+   "family": "logic",
+   "name": "Proof systems",
+   "line": "Rules so simple that checking a proof takes no thought.",
+   "what": [
+    "A proof in a book leaves steps to the reader, and readers miss errors. For a machine to check, every step must be the application of a rule from a short list.",
+    "A rule is written with what is known above a line, and what one may conclude below. A proof is a tree of rules whose leaves are the assumptions. Checking it means looking at each node on its own.",
+    "Two qualities are expected of a system. It proves only true things: it is **sound**. It proves all of them: it is **complete**. The first cannot be given up."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "propositional-logic",
+    "first-order-logic",
+    "curry-howard"
+   ],
+   "xref": [
+    "formal-methods:deduction",
+    "formal-methods:proof-assistants"
+   ],
+   "layers": [
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "propositional-logic",
+    "mathematics:induction"
+   ],
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Three rules of natural deduction",
+     "text": "$$\\dfrac{A \\quad B}{A \\land B}$$ $$\\dfrac{A \\Rightarrow B \\quad A}{B}$$ $$\\dfrac{\\begin{matrix}[A]\\\\ \\vdots\\\\ B\\end{matrix}}{A \\Rightarrow B}$$ The brackets of the third: $A$ is assumed for the time of the proof of $B$, then given back."
+    },
+    {
+     "kind": "rule",
+     "name": "Resolution",
+     "text": "$$\\dfrac{A \\lor x \\qquad B \\lor \\lnot x}{A \\lor B}$$"
+    },
+    {
+     "kind": "theorem",
+     "name": "Soundness and completeness of resolution",
+     "text": "A set of propositional clauses is unsatisfiable if and only if the empty clause can be derived from it by resolution."
+    }
+   ],
+   "proof": {
+    "title": "Resolution never lies",
+    "steps": [
+     "Take an assignment where $A \\lor x$ and $B \\lor \\lnot x$ are both true.",
+     "If $x$ is true, $\\lnot x$ is false, so $B$ is true. If $x$ is false, $A$ is true. In both cases $A \\lor B$ is true.",
+     "By induction on the length of the proof, every clause derived is true wherever the starting ones all are.",
+     "The empty clause is never true. If it is derived, no assignment satisfies the starting clauses."
+    ]
+   },
+   "worked": {
+    "title": "Three rules that contradict each other",
+    "status": "computed",
+    "steps": [
+     "Clauses: (1) $a \\lor b$; (2) $\\lnot a \\lor b$; (3) $\\lnot b$.",
+     "(1) and (2) on $a$: $b \\lor b$, that is $b$. (4)",
+     "(4) and (3) on $b$: the empty clause. No assignment works."
+    ]
+   },
+   "focus": "Modern SAT solvers, when they answer “no”, can write out the steps that led them there. A small separate program checks them. One trusts the checker, which is far smaller, and no longer the solver. Lean and Rocq rest on the same idea with a small kernel.",
+   "avoid": "Short to check does not mean short to write. Some simple truths, such as “n + 1 pigeons do not fit in n holes”, only have resolution proofs of exponential length (Haken, 1985).",
+   "myth": "“Proved” and “true” are two notions. A proof is about a system of rules, truth is about models. That they coincide is a theorem, for each system, and not a matter of vocabulary.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "With natural deduction, prove $(A \\Rightarrow B) \\Rightarrow ((B \\Rightarrow C) \\Rightarrow (A \\Rightarrow C))$.",
+     "a": [
+      "Assume $A \\Rightarrow B$, $B \\Rightarrow C$ and $A$. From the first and the third, $B$. With the second, $C$.",
+      "Give back the three assumptions, last first: A ⇒ C, then the two outer implications."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show by resolution that $\\{p \\lor q,\\ \\lnot p \\lor r,\\ \\lnot q \\lor r\\}$ has $r$ as a consequence.",
+     "a": [
+      "Add the negation, $\\lnot r$, and look for the empty clause. $p \\lor q$ and $\\lnot p \\lor r$: $q \\lor r$. With $\\lnot q \\lor r$: $r$. With $\\lnot r$: empty."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Proof Theory",
+     "u": "https://plato.stanford.edu/entries/proof-theory/"
+    },
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Classical Logic",
+     "u": "https://plato.stanford.edu/entries/logic-classical/"
+    }
+   ]
+  },
+  {
+   "id": "simple-types",
+   "family": "types",
+   "name": "Simple types",
+   "line": "Rules that refuse a program without running it.",
+   "what": [
+    "`true(false)` calls a boolean as if it were a function. Run it and it gets stuck, maybe after three hours of computing, maybe at a customer’s. No program can find every such error exactly. One can refuse, by looking at the text, a set of programs that contains them all.",
+    "A **type** describes what a term can be used for: Bool, or $A \\to B$ for a function that takes an $A$ and returns a $B$. A few rules give the type of a term from the types of its parts. If no rule applies, the program is refused.",
+    "It is written $\\Gamma \\vdash t : A$, read “knowing the types of the variables listed in $\\Gamma$, the term $t$ has type $A$”. That is a **judgment**, and a typing is a proof of it."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "operational-semantics",
+    "type-soundness",
+    "curry-howard"
+   ],
+   "xref": [
+    "testing:static-analysis"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "lambda-calculus",
+    "proof-systems"
+   ],
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Variable, function, call",
+     "text": "$$\\dfrac{(x : A) \\in \\Gamma}{\\Gamma \\vdash x : A}$$ $$\\dfrac{\\Gamma, x : A \\vdash t : B}{\\Gamma \\vdash \\lambda x{:}A.\\,t : A \\to B}$$ $$\\dfrac{\\Gamma \\vdash t : A \\to B \\quad \\Gamma \\vdash u : A}{\\Gamma \\vdash t\\,u : B}$$"
+    },
+    {
+     "kind": "rule",
+     "name": "Condition",
+     "text": "$$\\dfrac{\\Gamma \\vdash c : \\text{Bool} \\quad \\Gamma \\vdash t : A \\quad \\Gamma \\vdash u : A}{\\Gamma \\vdash \\text{if } c \\text{ then } t \\text{ else } u : A}$$ The two branches must have the same type."
+    }
+   ],
+   "worked": {
+    "title": "The type of “not”",
+    "status": "run",
+    "steps": [
+     "Term: $\\lambda b{:}\\text{Bool}.\\ \\text{if } b \\text{ then false else true}$.",
+     "With $b : \\text{Bool}$ in $\\Gamma$: the condition $b$ has type Bool, both branches have type Bool. So the body has type Bool.",
+     "The rule for functions gives $\\text{Bool} \\to \\text{Bool}$. The checker of the file answers the same, and `None` for true applied to false."
+    ]
+   },
+   "code": {
+    "caption": "One branch per rule",
+    "file": "library/theoretical-cs/files/types.rs",
+    "text": "Lam(arg, body) => {\n    ctx.push(arg.clone());\n    let res = type_of(ctx, body);\n    ctx.pop();\n    Some(Ty::Fun(arg.clone().into(), res?.into()))\n}\nApp(f, x) => match type_of(ctx, f)? {\n    Ty::Fun(arg, res) if type_of(ctx, x)? == *arg => Some(*res),\n    _ => None,\n},"
+   },
+   "focus": "Static typing (Rust, Go, Java, TypeScript in part) checks before running. Dynamic typing (Python, JavaScript) attaches the type to each value and checks at every operation: the error exists all the same, it is found later and only on the paths taken. A static compiler can then drop the checks it has proved useless.",
+   "avoid": "Some harmless programs are refused: `if true then true else (a function)` would always return a boolean, and the rule rejects it. A checker trades this for an answer that always comes.",
+   "myth": "“It compiles, so it is right.” The type says that a function returns a number, not that it is the right one. Richer types (non-zero, sorted, of length n) say more, and ask for more work.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Find the type of $\\lambda f{:}\\text{Bool} \\to \\text{Bool}.\\ \\lambda x{:}\\text{Bool}.\\ f\\,(f\\,x)$.",
+     "a": [
+      "$f\\,x : \\text{Bool}$, so $f\\,(f\\,x) : \\text{Bool}$. The whole: $(\\text{Bool} \\to \\text{Bool}) \\to \\text{Bool} \\to \\text{Bool}$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Show that $\\lambda x{:}A.\\ x\\,x$ has a type for no $A$. What does that say about $\\Omega$?",
+     "a": [
+      "For $x\\,x$, $x$ must have a type $B \\to C$ and also the type $B$. But $x$ has the single type $A$, so $B = B \\to C$: impossible, since a type is a finite expression and cannot contain itself.",
+      "Ω is refused. More generally, every typed term of this small language stops. A practical language gives back loops through an added construct."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Pierce et al., Software Foundations: The Simply Typed Lambda-Calculus",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Stlc.html"
+    },
+    {
+     "t": "University of Cambridge, Types (course)",
+     "u": "https://www.cl.cam.ac.uk/teaching/2425/Types/"
+    }
+   ]
+  },
+  {
+   "id": "operational-semantics",
+   "family": "types",
+   "name": "Operational semantics",
+   "line": "Saying exactly what each construct does, one step at a time.",
+   "what": [
+    "In `f(g(), h())`, which is called first? C leaves the choice to the compiler, Java imposes left to right. As long as a language is defined by sentences or by “what the compiler does”, nothing can be proved about its programs.",
+    "A **small-step** semantics is a relation $t \\to t'$: “the program $t$ becomes $t'$ in one step”. It is given by rules, some that compute, others that say where to look for the next computation. Running a program means following the arrows to a **value**.",
+    "A term that is not a value and from which no arrow leaves is **stuck**. It is the exact form of “the program does something that has no meaning”."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "simple-types",
+    "type-soundness",
+    "lambda-calculus"
+   ],
+   "xref": [
+    "formal-methods:hoare-logic",
+    "formal-methods:transition-systems"
+   ],
+   "layers": [
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "lambda-calculus",
+    "proof-systems"
+   ],
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Computing",
+     "text": "$$\\text{if true then } t \\text{ else } u \\to t$$ $$\\text{if false then } t \\text{ else } u \\to u$$ $$(\\lambda x{:}A.\\,t)\\,v \\to t[x := v]$$ where $v$ is a value: the argument is computed before the call."
+    },
+    {
+     "kind": "rule",
+     "name": "Where to compute",
+     "text": "$$\\dfrac{c \\to c'}{\\text{if } c \\text{ then } t \\text{ else } u \\to \\text{if } c' \\text{ then } t \\text{ else } u}$$ $$\\dfrac{t \\to t'}{t\\,u \\to t'\\,u}$$ $$\\dfrac{u \\to u'}{v\\,u \\to v\\,u'}$$ The last asks for a value $v$ on the left: the function first, then its argument."
+    }
+   ],
+   "worked": {
+    "title": "not (not true)",
+    "status": "computed",
+    "steps": [
+     "$\\text{not}\\,(\\text{not true})$. The function is a value, so the argument moves first.",
+     "$\\text{not true} \\to \\text{if true then false else true} \\to \\text{false}$",
+     "$\\text{not false} \\to \\text{if false then false else true} \\to \\text{true}$. Four steps in all, and no other order is possible."
+    ]
+   },
+   "code": {
+    "caption": "The same rules as a function: at most one next step",
+    "file": "library/theoretical-cs/files/types.rs",
+    "text": "App(f, x) if !is_value(f) => Some(App(step(f)?.into(), x.clone())),\nApp(f, x) if !is_value(x) => Some(App(f.clone(), step(x)?.into())),\nApp(f, x) => match &**f { Lam(_, body) => Some(subst(body, 0, x)), _ => None },"
+   },
+   "focus": "WebAssembly was published with a semantics of this kind, which allowed its type system to be proved sound by machine. CompCert, a verified C compiler, is a proof that the arrows of the source and those of the assembly code agree. “Undefined behaviour” in C is a stuck state that the compiler may assume never occurs.",
+   "avoid": "A step has no duration: a multiplication and a memory access that misses every cache count the same. Time, power and side channels are outside the model unless they are added to it.",
+   "myth": "Believing that the order of evaluation is a detail. As soon as there are side effects or loops, computing the argument before or after the call can change the result, or whether there is one.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Write the rules for `a && b` that never compute b when a is false.",
+     "a": [
+      "$\\dfrac{a \\to a'}{a \\,\\&\\&\\, b \\to a' \\,\\&\\&\\, b}$, then $\\text{true} \\,\\&\\&\\, b \\to b$ and $\\text{false} \\,\\&\\&\\, b \\to \\text{false}$. No rule moves $b$ while it is on the right of `&&`."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Give a small-step rule for `while c do t`, in a language with a sequence “t ; u”.",
+     "a": [
+      "$\\text{while } c \\text{ do } t \\to \\text{if } c \\text{ then } (t\\,;\\ \\text{while } c \\text{ do } t) \\text{ else skip}$. The loop is unrolled once. An infinite loop is then an infinite sequence of arrows, not a stuck state."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Pierce et al., Software Foundations: Small-step Operational Semantics",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Smallstep.html"
+    },
+    {
+     "t": "Pierce et al., Software Foundations: The Simply Typed Lambda-Calculus",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/Stlc.html"
+    }
+   ]
+  },
+  {
+   "id": "type-soundness",
+   "family": "types",
+   "name": "Progress and preservation",
+   "line": "What it means for a type system to keep its word.",
+   "what": [
+    "Typing rules are just rules. Nothing forces them to be good ones: a careless rule could accept a program that gets stuck. The promise “a well-typed program does not go wrong” has to be proved, once for the whole language.",
+    "The proof is cut into two. **Progress**: a well-typed program is finished, or can take a step. **Preservation**: after a step, it still has the same type. Put end to end, step after step, they give the promise.",
+    "The method, due to Andrew Wright and Matthias Felleisen in the 1990s, has become the usual one. When a new construct is added to a language, one adds its cases to both proofs."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "simple-types",
+    "operational-semantics",
+    "rice"
+   ],
+   "xref": [],
+   "layers": [
+    "languages",
+    "security"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "simple-types",
+    "operational-semantics",
+    "mathematics:induction"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Progress",
+     "text": "If $\\vdash t : A$ (with no free variable), then $t$ is a value or there is $t'$ with $t \\to t'$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Preservation",
+     "text": "If $\\vdash t : A$ and $t \\to t'$, then $\\vdash t' : A$."
+    },
+    {
+     "kind": "assumption",
+     "text": "These hold for the small language of these cards: booleans and functions, with the rules given. A real language has to state its own version, and set apart what may stop it cleanly: a division by zero, an index out of bounds, a panic."
+    }
+   ],
+   "proof": {
+    "title": "Progress, by induction on the typing",
+    "steps": [
+     "true, false and functions are values. A lone variable has no type without context, so that case does not arise.",
+     "$\\text{if } c \\text{ then } t \\text{ else } u$: $c$ has type Bool. By the induction hypothesis, either $c$ takes a step, and the whole with it, or $c$ is a value of type Bool, that is true or false, and a computing rule applies.",
+     "$t\\,u$: $t$ has a type $B \\to A$. If $t$ or $u$ takes a step, so does the whole. Otherwise $t$ is a value of function type, hence a function, and the call can be made."
+    ]
+   },
+   "worked": {
+    "title": "Every small program, one by one",
+    "status": "run",
+    "steps": [
+     "The file lists the closed terms of at most 6 nodes, with parameters of type Bool or Bool → Bool: 3,580.",
+     "946 have a type. Each is a value or takes a step, and keeps its type after it.",
+     "Among those refused, 524 are stuck from the start. Others would have run without harm.",
+     "This is a test over a finite number of cases. The proof covers all sizes."
+    ]
+   },
+   "focus": "Rust’s promise is of this kind: safe code has no undefined behaviour, provided the `unsafe` blocks it relies on are right. The RustBelt project proved it for a model of a part of the language. A bug in the compiler or in an `unsafe` block remains outside the theorem.",
+   "avoid": "It says nothing about termination, about the result being the one wanted, or about data races unless the type system deals with them. Languages with a deliberate escape hatch (`any` in TypeScript, casts in C) do not have the theorem as such.",
+   "myth": "One of the two is not enough. Without preservation, a program could start well typed and drift. Without progress, it could stay well typed and stuck.",
+   "exercises": [
+    {
+     "level": 2,
+     "q": "Someone adds the rule “$\\text{if } c \\text{ then } t \\text{ else } u$ has the type of $t$, whatever $u$ is”. Which theorem falls?",
+     "a": [
+      "Preservation: $\\text{if false then true else } (\\lambda x{:}\\text{Bool}.\\,x)$ would have type Bool and become a function in one step.",
+      "Use it as the condition of another if, and the program ends up stuck."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Deduce from the two theorems that a well-typed program never reaches a stuck state, after any number of steps.",
+     "a": [
+      "By induction on the number $n$ of steps. After 0 steps the term has type $A$. If it has it after $n$, preservation gives it after $n + 1$.",
+      "So every term reached has type A, and progress says that it is a value or can move: it is not stuck."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Pierce et al., Software Foundations: Properties of STLC",
+     "u": "https://softwarefoundations.cis.upenn.edu/plf-current/StlcProp.html"
+    }
+   ]
+  },
+  {
+   "id": "curry-howard",
+   "family": "types",
+   "name": "The Curry-Howard correspondence",
+   "line": "A type is a statement; a program of that type is its proof.",
+   "what": [
+    "Put side by side the rule for calls, “from $A \\to B$ and $A$, get $B$”, and the rule of logic “from $A \\Rightarrow B$ and $A$, conclude $B$”. It is the same rule. Haskell Curry noticed it in the 1930s, William Howard made it exact in 1969.",
+    "A function that turns a proof of A into a proof of B is a proof of “A implies B”. A pair is a proof of “A and B”. An enum with two cases is a proof of “A or B”. A type without any value is a false statement.",
+    "So checking a proof is checking a type, which a small program does well. Simplifying a proof is running the program."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "simple-types",
+    "proof-systems",
+    "lambda-calculus"
+   ],
+   "xref": [
+    "formal-methods:proof-assistants",
+    "formal-methods:dependent-types"
+   ],
+   "layers": [
+    "foundations",
+    "languages"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "simple-types",
+    "proof-systems"
+   ],
+   "table": {
+    "caption": "The same thing, seen from two sides",
+    "head": [
+     "Logic",
+     "Types",
+     "Rust"
+    ],
+    "rows": [
+     [
+      "A implies B",
+      "$A \\to B$",
+      "`fn(A) -> B`"
+     ],
+     [
+      "A and B",
+      "$A \\times B$",
+      "`(A, B)`"
+     ],
+     [
+      "A or B",
+      "$A + B$",
+      "`enum Or<A, B>`"
+     ],
+     [
+      "true",
+      "one value",
+      "`()`"
+     ],
+     [
+      "false",
+      "no value",
+      "`enum Never {}`"
+     ],
+     [
+      "proof",
+      "term",
+      "an expression of that type"
+     ]
+    ]
+   },
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "For the simply typed lambda calculus",
+     "text": "With basic types read as propositions, a type A has a closed term if and only if the formula A is provable in intuitionistic propositional logic, restricted to the connectives present."
+    }
+   ],
+   "worked": {
+    "title": "A proof that computes",
+    "status": "run",
+    "steps": [
+     "Statement: A and B implies B and A. Program: `|(a, b)| (b, a)`.",
+     "It compiles for every A and B, which is the proof. Run on `(1, \"one\")`, it gives `(\"one\", 1)`."
+    ]
+   },
+   "code": {
+    "caption": "Three theorems, three functions",
+    "file": "library/theoretical-cs/files/proofs.rs",
+    "text": "// A and B implies B and A\nfn swap<A, B>((a, b): (A, B)) -> (B, A) { (b, a) }\n\n// if A implies B, and B implies C, then A implies C\nfn chain<A, B, C>(f: impl Fn(A) -> B, g: impl Fn(B) -> C) -> impl Fn(A) -> C { move |a| g(f(a)) }\n\n// A or B implies B or A: one case for each side\nfn other_way<A, B>(x: Or<A, B>) -> Or<B, A> {\n    match x { Or::Left(a) => Or::Right(a), Or::Right(b) => Or::Left(b) }\n}"
+   },
+   "focus": "Lean and Rocq are typed languages built on this: a theorem is a type, and the file is accepted when the term given has that type. Their types may depend on values, which allows statements such as “for every n”. The proof that the CompCert compiler is right is such a program.",
+   "avoid": "Rust is not a proof system: `fn anything<A>() -> A { loop {} }` compiles and “proves” everything. A language used for proofs must refuse functions that do not end. In addition, “A or not A” has no program in the basic version: this logic asks for a construction.",
+   "myth": "“The tests of my function are its proof.” Here the function is not proved: it is the proof, of the statement that its type makes. `fn(u32) -> u32` is a very weak statement.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which statement is proved by a function that takes an A and returns a function from B to A? Write it in lambda calculus.",
+     "a": [
+      "$A \\Rightarrow (B \\Rightarrow A)$: if A is true, then it is true whatever B says. Program: $\\lambda a.\\lambda b.\\,a$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Write the program that proves $(A \\lor B \\Rightarrow C) \\Rightarrow (A \\Rightarrow C)$. Then say why no program that always ends has the type “for all A and B, A → B”.",
+     "a": [
+      "$\\lambda f.\\lambda a.\\,f(\\text{Left}\\ a)$.",
+      "For the second, choose A with one value and B with none. The program would have to return a value of B when called, and there is none. In logic: A ⇒ B is not valid."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Philip Wadler, Propositions as Types",
+     "u": "https://homepages.inf.ed.ac.uk/wadler/papers/propositions-as-types/propositions-as-types.pdf"
+    },
+    {
+     "t": "Pierce et al., Software Foundations: The Curry-Howard Correspondence",
+     "u": "https://softwarefoundations.cis.upenn.edu/lf-current/ProofObjects.html"
+    }
+   ]
+  },
+  {
+   "id": "parallel-models",
+   "family": "parallel",
+   "name": "Parallel models: work and span",
+   "line": "How much a thousand processors can really gain.",
+   "what": [
+    "A sum of a million numbers can be shared out. A chain where each result feeds the next cannot. The number of processors says nothing about that: it is a property of the computation.",
+    "Draw the operations as points, with an arrow when one needs the result of another. The **work** $W$ is the number of points: the time on a single processor. The **span** $S$ is the length of the longest chain: the time with as many processors as one likes.",
+    "These two numbers are enough to bound the time on any number of processors, without knowing who does what."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "partial-order-time",
+    "time-space",
+    "impossibility"
+   ],
+   "xref": [
+    "performance:amdahl",
+    "algorithms:work-stealing"
+   ],
+   "layers": [
+    "foundations",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "time-space",
+    "mathematics:dags"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Brent’s bound",
+     "text": "With $p$ processors, and a scheduler that never leaves one idle while an operation is ready, the time $T_p$ in steps satisfies $$\\max\\!\\left(\\frac{W}{p},\\, S\\right) \\le T_p \\le \\frac{W}{p} + S.$$"
+    },
+    {
+     "kind": "assumption",
+     "text": "Every operation takes one step; communication, synchronization and memory cost nothing."
+    }
+   ],
+   "proof": {
+    "title": "The upper bound",
+    "steps": [
+     "Call a step full when all $p$ processors work. Each full step does $p$ operations out of $W$, so there are at most $W/p$.",
+     "In a step that is not full, everything that was ready is done. So the first operation of each longest remaining chain is done, and the length of what remains drops by one.",
+     "That can happen at most $S$ times. Total: $W/p + S$."
+    ]
+   },
+   "worked": {
+    "title": "Adding 8 numbers",
+    "status": "computed",
+    "steps": [
+     "One after the other: 7 additions, each waiting for the last. $W = 7$, $S = 7$: nothing to gain.",
+     "In pairs: 4, then 2, then 1. $W = 7$, $S = 3$.",
+     "With 2 processors: 2 steps for the 4, one for the 2, one for the last: 4. The bounds give $3.5 \\le T_2 \\le 6.5$.",
+     "It works because addition of integers is associative. With floating-point numbers, regrouping changes the rounding."
+    ]
+   },
+   "focus": "Cilk, Rayon and Go’s scheduler hand out work in this spirit, by stealing tasks from busy threads. A hardware adder does the same: computing the carries as a tree brings the depth from n down to about log n gates, and the depth is what limits the clock.",
+   "avoid": "On a real machine, moving data often costs more than computing. A program with excellent span can be slower on 16 cores than on one if the tasks are tiny or share a cache line. And finding a schedule with the least time is in general NP-hard.",
+   "myth": "Parallel and concurrent are different. Parallel: several operations at the same time, to go faster. Concurrent: several activities in progress whose order is not fixed, even on one processor. A parallel sum can be fully deterministic.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "$W = 1000$ and $S = 50$. Best possible speed-up over one processor? Bounds of the time with 10?",
+     "a": [
+      "At most $W/S = 20$. With 10: between $\\max(100, 50) = 100$ and $100 + 50 = 150$ steps."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Merge sort sorts its two halves in parallel, then merges them in a single thread, in n steps. What are its work and span?",
+     "a": [
+      "$W(n) = 2W(n/2) + n$, so of the order of $n \\log_2 n$. $S(n) = S(n/2) + n = n + n/2 + n/4 + \\dots < 2n$.",
+      "The gain is bounded by about $\\frac{\\log_2 n}{2}$: 10 for a million items. The last merge, in one thread, decides. One has to merge in parallel too."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Guy Blelloch, Bruce Maggs, Parallel Algorithms, 2004",
+     "u": "https://www.cs.cmu.edu/~guyb/papers/BM04.pdf"
+    }
+   ]
+  },
+  {
+   "id": "partial-order-time",
+   "family": "parallel",
+   "name": "Events in partial order",
+   "line": "Two things can happen without either being first.",
+   "what": [
+    "Two servers log an event at 10:00:00.003 and 10:00:00.001. Which came first? Their clocks may differ by more than that. The dates do not settle it.",
+    "In 1978 Leslie Lamport proposed to keep only what is certain. In one process, events follow one another. A message is sent before it is received. Everything else is deduced by linking these facts. If no chain goes from one event to the other, neither came before: they are **concurrent**.",
+    "A plain counter is enough to respect this order: add 1 at each event, attach the counter to each message, and on receiving, go past the one received. The numbers obtained never contradict the cause."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "parallel-models",
+    "impossibility"
+   ],
+   "xref": [
+    "algorithms:atomics-memory-models",
+    "formal-methods:interleavings",
+    "system-architecture:consistency-models"
+   ],
+   "layers": [
+    "distributed",
+    "foundations"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:relations-orders",
+    "mathematics:dags"
+   ],
+   "figure": "events",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Happened before",
+     "text": "$\\to$ is the smallest transitive relation such that $a \\to b$ when $a$ comes before $b$ in the same process, or when $a$ is the sending of a message and $b$ its receipt. $a$ and $b$ are concurrent when neither $a \\to b$ nor $b \\to a$."
+    },
+    {
+     "kind": "theorem",
+     "name": "Lamport clocks",
+     "text": "If $a \\to b$, then $C(a) < C(b)$, where $C$ is the counter described. The converse is false."
+    }
+   ],
+   "proof": {
+    "title": "The counter respects the order",
+    "steps": [
+     "Same process: each event adds at least 1 to the counter, so the later has a larger number.",
+     "Message sent with the number $m$: on receipt the counter becomes $\\max(\\text{own}, m) + 1 > m$.",
+     "Along a chain $a \\to \\dots \\to b$, each link increases the number (induction on its length). So $C(a) < C(b)$."
+    ]
+   },
+   "worked": {
+    "title": "Three processes of the drawing",
+    "status": "computed",
+    "steps": [
+     "P: a (1), then sends b (2). Q: receives c. Its counter was 0: max(0, 2) + 1 = 3. Then it sends d (4). R: does e (1), then receives f: max(1, 4) + 1 = 5.",
+     "a → b → c → d → f: the numbers 1, 2, 3, 4, 5 rise.",
+     "e (1) and c (3): no chain joins them. They are concurrent, although 1 < 3."
+    ]
+   },
+   "focus": "The memory models of C, C++ and Rust define a data race with such a relation: two accesses to the same place from different threads, at least one a write and at least one not atomic, not ordered by “happens before”. ThreadSanitizer keeps track of it while the program runs. Git’s history is the same kind of order between commits.",
+   "avoid": "“Happened before” means could have influenced, not did. And the counter does not detect concurrency: for that, one needs vector clocks, with one counter per process, whose size grows with the number of processes.",
+   "myth": "Reading a smaller number as an earlier time. Numbers 1 and 3 can belong to events without any order. Only the direction “cause, so smaller” is guaranteed.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "In the drawing, list the events concurrent with e.",
+     "a": [
+      "a, b, c and d. e only comes before f, in its own process, and nothing comes before e."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "With vector clocks, each process keeps one counter per process, adds 1 to its own at each event, and takes the maximum entry by entry on receipt. Compute those of a to f, and find e and c concurrent.",
+     "a": [
+      "In the order (P, Q, R): a (1,0,0), b (2,0,0), c (2,1,0), d (2,2,0), e (0,0,1), f (2,2,2).",
+      "c is larger than e on P and Q, smaller on R. Neither is below the other everywhere: concurrent."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Leslie Lamport, Time, Clocks, and the Ordering of Events in a Distributed System, 1978",
+     "u": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+    }
+   ]
+  },
+  {
+   "id": "impossibility",
+   "family": "parallel",
+   "name": "Impossibility of consensus",
+   "line": "Agreeing is impossible to guarantee, under exact conditions.",
+   "what": [
+    "Several servers must choose the same value, 0 or 1. One of them no longer answers. Is it dead, or is its message slow? If one waits for it, one may wait for ever. If one decides without it, it may come back having decided the other way.",
+    "In 1985 Michael Fischer, Nancy Lynch and Michael Paterson proved that this embarrassment is not a lack of skill. Under certain hypotheses, no protocol can guarantee that a decision is reached.",
+    "The idea of the proof: there is a starting situation from which both decisions are still possible. From any such undecided situation, whoever chooses the order of delivery can always reach another one. By going on like this, nobody ever decides."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "partial-order-time",
+    "parallel-models"
+   ],
+   "xref": [
+    "formal-methods:consensus-protocols",
+    "system-architecture:cap-pacelc"
+   ],
+   "layers": [
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "partial-order-time",
+    "mathematics:proof-methods"
+   ],
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Fischer, Lynch, Paterson, 1985",
+     "text": "In an asynchronous system, no deterministic protocol solves consensus while tolerating the crash of a single process: any protocol that never gives two different decisions, and in which both 0 and 1 are possible outcomes, has an execution in which no decision is ever reached."
+    },
+    {
+     "kind": "assumption",
+     "name": "Asynchronous",
+     "text": "No bound on the speed of the processes nor on the delay of messages, no clocks to use. Messages all arrive in the end, exactly once. At most one process stops, without warning and for good."
+    }
+   ],
+   "worked": {
+    "title": "A protocol that waits, a protocol that guesses",
+    "status": "computed",
+    "steps": [
+     "Three servers A, B, C exchange their values and take the most frequent. “Wait for all three”: if C has crashed, A and B never decide.",
+     "“Wait for two, one’s own included; on a tie, take 0.” Values: A = 1, B = 1, C = 0.",
+     "A receives B first: 1, 1, decides 1. C receives A first: 0, 1, a tie, decides 0. Two decisions: wrong, with no crash at all, only through the order of arrival."
+    ]
+   },
+   "focus": "Paxos and Raft get round it by giving up on the right side: they never decide two different values, and progress only when messages arrive quickly enough. Raft’s timeouts drawn at random make two simultaneous elections unlikely. etcd and Consul rest on it: during a serious network fault, they stop accepting writes rather than diverge.",
+   "avoid": "Change one hypothesis and the result falls. With a known bound on delays, consensus can be solved. With coin tosses, a decision is reached with probability 1 (Ben-Or, 1983). The theorem forbids a guarantee in every execution, not success in practice.",
+   "myth": "Blaming the theorem for a slow or faulty cluster. An impossibility in a model and the limits of one implementation are two things. Nor is it the CAP theorem, which speaks of replicated data cut off by a network partition.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Which hypothesis does each of these break: (a) a timeout known to be right; (b) a random delay before trying again; (c) a perfect failure detector supplied by the hardware?",
+     "a": [
+      "(a) Asynchrony: a bound on delays exists. (b) Determinism. (c) Asynchrony again: slow and dead can now be told apart."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Two generals must attack together and exchange messages that may be lost. Show that no finite exchange makes both certain. How does it differ from the theorem above?",
+     "a": [
+      "Take a protocol that works with the fewest messages. The last one may be lost, and its sender does not know: he must act the same either way. The receiver too must then attack without it. So it was useless, against the choice of the shortest protocol. With no message at all, they cannot coordinate.",
+      "Here messages are lost and nobody crashes; in the theorem above no message is lost and one process may crash."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Fischer, Lynch, Paterson, Impossibility of Distributed Consensus with One Faulty Process, 1985",
+     "u": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf"
+    }
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "A program reads its settings from a file. The first one is a number: timeout = 12.5. Then someone asks for calculations, someone else for loops, and the file slowly becomes a programming language. At each request, the machine that checks it has to change.",
+  "phases": [
+   {
+    "id": "number",
+    "name": "A number"
+   },
+   {
+    "id": "nest",
+    "name": "A calculation"
+   },
+   {
+    "id": "program",
+    "name": "A program"
+   },
+   {
+    "id": "limit",
+    "name": "The wall"
+   },
+   {
+    "id": "price",
+    "name": "The price"
+   }
+  ],
+  "steps": [
+   {
+    "id": "question",
+    "phase": "number",
+    "title": "Which strings are numbers?",
+    "tag": "a set",
+    "body": "42, -12.5 and +7 are right. 12., .5 and 1.2.3 are not. The question “is this field valid?” becomes “does this string belong to the set of good ones?”. That set is infinite, and it has to be described in a few lines.",
+    "cards": [
+     "alphabets-languages",
+     "grammars-chomsky"
+    ],
+    "layers": []
+   },
+   {
+    "id": "automaton",
+    "phase": "number",
+    "title": "Five states and a trap",
+    "tag": "fixed memory",
+    "body": "Have we read nothing, a sign, digits, a point, digits after the point? That is all there is to remember. Each character moves from one state to another, and the last state gives the answer. The text can be a gigabyte long: the memory used does not change.",
+    "figure": "number-dfa-walk",
+    "cards": [
+     "dfa",
+     "minimization"
+    ],
+    "layers": []
+   },
+   {
+    "id": "regex",
+    "phase": "number",
+    "title": "The same, on one line",
+    "tag": "equivalent",
+    "body": "Nobody wants to draw circles. `[+-]?[0-9]+(\\.[0-9]+)?` says exactly what the drawing says, and a program goes from one to the other. The way there passes through an automaton that follows several paths at once.",
+    "cards": [
+     "regular-expressions",
+     "nfa-subset"
+    ],
+    "layers": []
+   },
+   {
+    "id": "nested",
+    "phase": "nest",
+    "title": "timeout = (2+3)*4",
+    "tag": "it breaks",
+    "body": "Brackets arrive, at any depth. An automaton with 100 states that reads 100 opening brackets has passed twice through the same state: it no longer knows how many are open, and it will accept a wrong text. Adding states only moves the limit.",
+    "figure": "pumping-walk",
+    "cards": [
+     "pumping-lemma"
+    ],
+    "layers": []
+   },
+   {
+    "id": "stack",
+    "phase": "nest",
+    "title": "A stack is enough",
+    "tag": "memory grows",
+    "body": "Each opening bracket is put on a stack, each closing one takes it off. The rules are written as a grammar that calls itself: a factor is a digit, or an expression between brackets.",
+    "figure": "stack",
+    "cards": [
+     "pushdown-automata",
+     "context-free-grammars"
+    ],
+    "layers": []
+   },
+   {
+    "id": "tree",
+    "phase": "nest",
+    "title": "14 or 20?",
+    "tag": "a tree",
+    "body": "Is 2+3*4 worth 14 or 20? Accepting the text is not enough, its structure has to be found. A parser returns a tree with the product under the sum. The value is read from the bottom up: 3 × 4 = 12, then 2 + 12 = 14.",
+    "figure": "parse-tree",
+    "cards": [
+     "parsing",
+     "context-free-grammars"
+    ],
+    "layers": []
+   },
+   {
+    "id": "types",
+    "phase": "nest",
+    "title": "timeout = true + 4",
+    "tag": "before running",
+    "body": "The grammar accepts it, and it has no meaning. A few rules give a type to each piece of the tree and refuse what does not fit together. One proves, once for all programs, that what they accept never gets stuck.",
+    "cards": [
+     "simple-types",
+     "type-soundness"
+    ],
+    "layers": []
+   },
+   {
+    "id": "loop",
+    "phase": "program",
+    "title": "Variables and loops",
+    "tag": "anything goes",
+    "body": "“Double the timeout as long as the server does not answer.” With variables that can be rewritten and a `while`, the file can now write to a memory and come back to it. The model for that is a table of rules and a tape. Here it checks aabb in 13 steps.",
+    "figure": "tape",
+    "cards": [
+     "turing-machines",
+     "lambda-calculus"
+    ],
+    "layers": []
+   },
+   {
+    "id": "same",
+    "phase": "program",
+    "title": "As powerful as all the others",
+    "tag": "a thesis",
+    "body": "Our settings file can now compute whatever Rust or Python can, given enough memory: each can simulate the other. No one knows of a method that would do more. That it will always be so is a thesis, supported by ninety years without a counterexample.",
+    "cards": [
+     "church-turing"
+    ],
+    "layers": []
+   },
+   {
+    "id": "halts",
+    "phase": "limit",
+    "title": "“Warn me if it loops for ever”",
+    "tag": "impossible",
+    "body": "A reasonable request, and nobody can meet it for every file. If a checker always knew the answer, one could write a file that consults it and then does the opposite. The checker would be wrong about that file.",
+    "figure": "diagonal",
+    "cards": [
+     "halting-problem",
+     "decidable-recognizable"
+    ],
+    "layers": []
+   },
+   {
+    "id": "others",
+    "phase": "limit",
+    "title": "And everything that depends on it",
+    "tag": "by translation",
+    "body": "“Is this setting ever used?” “Do these two files do the same?” Each would give the answer to the halting problem, so each is out of reach too. What remains is to refuse too much, to miss some cases, to set a time limit, or to take the loops back out of the language.",
+    "cards": [
+     "reductions",
+     "rice"
+    ],
+    "layers": []
+   },
+   {
+    "id": "options",
+    "phase": "price",
+    "title": "Options that exclude one another",
+    "tag": "2ⁿ cases",
+    "body": "The loops are gone. There remain 60 options on or off, with rules: this one or that one, never these two together. Is there a choice that suits everyone? The question is decidable: try the 2⁶⁰ combinations. At a billion per second, that takes 36 years.",
+    "cards": [
+     "time-space",
+     "propositional-logic"
+    ],
+    "layers": []
+   },
+   {
+    "id": "np",
+    "phase": "price",
+    "title": "Easy to check, hard to find?",
+    "tag": "open",
+    "body": "Given a choice, checking it takes an instant. Finding it is SAT, the first problem shown to be NP-complete: a method that is fast in all cases would give one for thousands of others. Nobody has found one, and nobody has proved that there is none. Meanwhile SAT solvers do well on most real files.",
+    "figure": "sat-graph",
+    "cards": [
+     "p-np",
+     "np-completeness",
+     "complexity-classes"
+    ],
+    "layers": []
+   }
+  ],
+  "takeaways": [
+   "A problem is a set of strings, and a machine is measured by the sets it recognizes.",
+   "Fixed memory: patterns. A stack: nesting. A memory one can rewrite: every computation known.",
+   "Each gain in power costs an answer: the more a language can say, the less one can know about its programs.",
+   "No program decides halting for all programs. Real tools limit the language, the time, or the promise.",
+   "Decidable and feasible are two questions. Whether P equals NP is still open.",
+   "To show that a problem is hard, translate a hard one into it, in that direction."
+  ]
+ }
+}

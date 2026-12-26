@@ -1,0 +1,38 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+gcc (GCC) 16.2.1 20260810
+Model name:                              AMD Ryzen 9 3900X 12-Core Processor
+7.3.7-arch1-1
+
+$ ./checker
+length <= 1: Err(
+    [
+        "P1 looks -> ([Push, Check], 0)",
+        "P2 looks -> ([Push, Push], 0)",
+        "P1 pushes -> ([Check, Push], 1)",
+        "P2 pushes -> ([Check, Check], 2)",
+    ],
+)
+length <= 2: Ok(8)
+length <= 3: Ok(8)
+
+$ ./queue --nocapture --test-threads 1
+
+running 6 tests
+test tests::nothing_lost_nothing_twice ... ok
+test tests::racy_has_room_again ... ok
+test tests::racy_keeps_order ... ok
+test tests::racy_refuses_when_full ... ok
+test tests::racy_started_by_a_barrier ... sleeping start: 333 overflows in 200000 rounds
+ok
+test tests::racy_started_by_spinning ... spinning start: 18374 overflows in 200000 rounds
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+$ ./props
+with the bug:    Some((3, [Some(6), None, Some(9), None]))
+without the bug: None
+
+$ ./sb
+relaxed: both read 0 in 21989 rounds out of 1000000
+seq_cst: both read 0 in 0 rounds out of 1000000

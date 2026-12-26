@@ -1,0 +1,50 @@
+Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)
+
+$ sby -f fifo.sby good
+[fifo_good] engine_0.induction: starting process "cd fifo_good; yosys-smtbmc -s z3 --presat -i --noprogress -t 10  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+[fifo_good] engine_0.induction: ##   0:00:00  Solver: z3
+[fifo_good] engine_0.induction: ##   0:00:00  Trying induction in step 10..
+[fifo_good] engine_0.induction: ##   0:00:00  Trying induction in step 9..
+[fifo_good] engine_0.induction: ##   0:00:00  Temporal induction successful.
+[fifo_good] engine_0.induction: ##   0:00:00  Status: passed
+[fifo_good] engine_0.induction: finished (returncode=0)
+[fifo_good] engine_0.induction: Status returned by engine for induction: pass
+[fifo_good] engine_0.basecase: ##   0:00:00  Status: passed
+[fifo_good] engine_0.basecase: Status returned by engine for basecase: pass
+[fifo_good] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+[fifo_good] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+[fifo_good] summary: engine_0 (smtbmc z3) returned pass for basecase
+[fifo_good] summary: engine_0 (smtbmc z3) returned pass for induction
+[fifo_good] summary: engine_0 did not produce any traces
+[fifo_good] summary: successful proof by k-induction.
+[fifo_good] DONE (PASS, rc=0)
+
+$ sby -f fifo.sby bug
+[fifo_bug] engine_0: ##   0:00:00  BMC failed!
+[fifo_bug] engine_0: ##   0:00:00  Assert failed in fifo: fifo.v:25.5-25.28 (_witness_.check_fifo_v_25_assert_22)
+[fifo_bug] engine_0: ##   0:00:00  Status: failed
+[fifo_bug] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+[fifo_bug] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+[fifo_bug] summary: engine_0 (smtbmc z3) returned FAIL
+[fifo_bug] summary: counterexample trace: fifo_bug/engine_0/trace.vcd
+[fifo_bug] summary:   failed assertion fifo._witness_.check_fifo_v_25_assert_22 at fifo.v:25.5-25.28 step 5
+[fifo_bug] DONE (FAIL, rc=2)
+The following tasks failed: ['bug']
+
+$ yosys adder.ys
+
+Setting up SAT problem:
+Final constraint equation: { } = { }
+Imported 42 cells to SAT database.
+Import proof-constraint: \trigger = 1'0
+Final proof equation: \trigger = 1'0
+Import show expression: \in_b
+Import show expression: \in_a
+
+Solving problem with 344 variables and 893 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+
+End of script. Logfile hash: 7e4fd4fe18, time: 0.01s, user: 0.01s, system: 0.01s, MEM: 20.07 MB peak
+Yosys 0.72+120 (git sha1 792a22c39, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 24% 1x sat (0 sec), 16% 2x read_verilog (0 sec), ...

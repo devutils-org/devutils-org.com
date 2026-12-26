@@ -37,7 +37,7 @@ interface Page extends Words {
   // the brand on its social visuals
   brand?: string
   // a library view (src/stack/render.ts), instead of a content module
-  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
   fr: Words
 }
 
@@ -509,6 +509,36 @@ const written: Page[] = [
     title: 'Performance engineering — Why is it slow? · devutils',
     description: 'Three real performance investigations from complaint to proof, then the methods, Linux tools and traps: USE, percentiles, queues, flame graphs, load tests.',
     fr: { title: 'Performance — Trouver pourquoi c’est lent · devutils', description: 'Trois vraies enquêtes de performance, de la plainte à la preuve, puis les méthodes, outils Linux et pièges : USE, percentiles, files, flame graphs, tests de charge.' },
+  },
+  {
+    key: 'library-mathematics', file: 'library/mathematics/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'mathematics',
+    title: 'Mathematics for computer science · devutils',
+    description: 'Proofs, sets, graphs, linear algebra, probability, statistics and queues, each explained from a problem in computing, with exercises and answers.',
+    fr: { title: 'Mathématiques pour l’informatique · devutils', description: 'Preuves, ensembles, graphes, algèbre linéaire, probabilités, statistiques et files d’attente, expliqués depuis un problème d’informatique, avec exercices.' },
+  },
+  {
+    key: 'library-theoretical-cs', file: 'library/theoretical-cs/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'theory',
+    title: 'Theoretical computer science — What can be computed · devutils',
+    description: 'Automata, grammars, Turing machines, the halting problem, P and NP, logic and types: what a machine can compute, with proofs and exercises.',
+    fr: { title: 'Informatique théorique — Ce qui se calcule · devutils', description: 'Automates, grammaires, machines de Turing, problème de l’arrêt, P et NP, logique et types : ce qu’une machine peut calculer, avec preuves et exercices.' },
+  },
+  {
+    key: 'library-algorithms', file: 'library/algorithms/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'algorithms',
+    title: 'Algorithms and data structures — Proved and measured · devutils',
+    description: 'Heaps, hash tables, graphs, lock-free queues, scheduling: each with its invariant, its proof, its cost, Rust or C that was run, and exercises.',
+    fr: { title: 'Algorithmes et structures de données · devutils', description: 'Tas, tables de hachage, graphes, files sans verrou, ordonnancement : invariant, preuve, coût, code Rust ou C exécuté, et exercices corrigés.' },
+  },
+  {
+    key: 'library-research-methodology', file: 'library/research-methodology/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'research',
+    title: 'Research methodology for computer systems · devutils',
+    description: 'From a hypothesis to a paper: experiment design, measurement, statistics, fair benchmarks, reproducibility, with templates and a small lab to rerun.',
+    fr: { title: 'Méthodologie de recherche en informatique · devutils', description: 'D’une hypothèse à un article : plan d’expérience, mesure, statistiques, bancs d’essai équitables, reproductibilité, avec modèles et mini-lab à refaire.' },
+  },
+  {
+    key: 'library-formal-methods', file: 'library/formal-methods/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'formal',
+    title: 'Formal methods — Checking what must be true · devutils',
+    description: 'Invariants, TLA+, model checking, SAT and SMT, Lean: a bounded queue taken from bug to proof, and what each technique really guarantees.',
+    fr: { title: 'Méthodes formelles — Vérifier ce qui doit être vrai · devutils', description: 'Invariants, TLA+, model checking, SAT et SMT, Lean : une file bornée menée du bug à la preuve, et ce que garantit vraiment chaque technique.' },
   },
   {
     key: 'library-embedded', file: 'library/embedded/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/explorer.css'], view: 'embedded',

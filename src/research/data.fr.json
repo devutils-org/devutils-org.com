@@ -1,0 +1,2849 @@
+{
+ "cards": [
+  {
+   "id": "question-hypothesis",
+   "family": "process",
+   "name": "Question et hypothèse",
+   "line": "Transformer « est-ce mieux ? » en une phrase que les données peuvent contredire.",
+   "what": [
+    "Un projet part d’une intuition : cet ordonnanceur a l’air plus fluide. En l’état, aucune mesure ne peut trancher, car « plus fluide » s’accommode de n’importe quel résultat. On peut empiler des semaines de mesures sans rien apprendre.",
+    "Une **hypothèse** est une réponse proposée, assez précise pour être fausse. Une **prédiction** est ce qu’elle implique pour une expérience donnée. Si la prédiction échoue, et que l’expérience a bien fait ce qu’elle devait, il faut lâcher quelque chose dans l’hypothèse.",
+    "Le travail tourne ensuite en boucle : question, état de l’art, hypothèse, prédiction, expérience, analyse, discussion, et une meilleure question. L’étape qu’on saute est la deuxième. Un après-midi de lecture répond souvent à la question, ou montre qu’elle était mal posée."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "science-engineering",
+    "variables-baseline",
+    "exploratory-confirmatory"
+   ],
+   "xref": [
+    "performance:problem-statement"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:propositions"
+   ],
+   "figure": "cycle",
+   "focus": "Une pull request qui dit « devrait être plus rapide » gagne au même traitement : quelle opération, sous quelle charge, de combien au minimum. C’est ce qu’on peut demander avant d’accepter une optimisation.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Hypothèse réfutable",
+     "text": "Un énoncé est réfutable quand au moins une observation possible le contredirait. Karl Popper en a fait la marque d’une théorie scientifique. En pratique un seul échec tranche rarement : il peut venir de l’hypothèse, ou d’une supposition annexe, comme celle que la sonde fonctionne."
+    }
+   ],
+   "worked": {
+    "title": "D’une intuition à une prédiction",
+    "status": "illustrative",
+    "steps": [
+     "Intuition : « les tâches de fond font ramer mon éditeur ».",
+     "Question : à côté d’une compilation qui remplit tous les CPU, baisser la priorité de la compilation raccourcit-il le temps entre la touche et l’affichage ?",
+     "Hypothèse : oui, parce que l’éditeur attend un CPU derrière le compilateur.",
+     "Prédiction : le p99 de ce temps baisse d’au moins 5 ms, et la compilation dure au plus 2 % de plus.",
+     "Ce qui la contredirait : un p99 qui ne bouge pas, ou une trace montrant que l’éditeur attendait le disque."
+    ]
+   },
+   "avoid": "Toute recherche ne teste pas une hypothèse. Décrire un phénomène que personne n’a mesuré, construire un système pour montrer qu’il peut exister, prouver un théorème sont aussi des contributions. Elles demandent d’autres preuves.",
+   "myth": "« L’expérience a confirmé l’hypothèse, donc elle est vraie. » Elle a survécu à une tentative de la réfuter. D’autres hypothèses prédisent peut-être le même résultat.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Lesquelles une mesure peut-elle contredire ? (a) « Cet allocateur est moderne. » (b) « Cet allocateur utilise moins de mémoire que celui de la glibc sur ce serveur après une heure de cette charge. » (c) « Cet allocateur peut améliorer les performances. »",
+     "a": [
+      "Seulement (b). (a) ne nomme aucune observation. (c) dit « peut » : mille échecs laissent possible qu’il serve quelque part. Retournée, « il n’améliore aucun de ces dix programmes » se teste."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "H2, dans l’exemple suivi, dit que `nice 19` abaisse le p99. Elle a été soutenue. Donne une autre explication que « l’ordonnanceur sert la sonde plus tôt », et une observation qui départagerait les deux.",
+     "a": [
+      "Par exemple : les threads à nice 19 sont répartis autrement, et la sonde trouve plus souvent un CPU libre. Une trace des événements `sched_wakeup` et `sched_switch` montrerait si les réveils tardifs attendaient derrière un thread de calcul sur leur CPU, et si la sonde le préempte. L’expérience telle qu’elle est ne le dit pas."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Stanford Encyclopedia of Philosophy, Karl Popper",
+     "u": "https://plato.stanford.edu/entries/popper/"
+    },
+    {
+     "t": "sched(7), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man7/sched.7.html"
+    }
+   ]
+  },
+  {
+   "id": "science-engineering",
+   "family": "process",
+   "name": "Science et ingénierie",
+   "line": "Faire marcher, et savoir pourquoi ça marche, sont deux métiers différents.",
+   "what": [
+    "On peut livrer un cache plus rapide le vendredi, et avoir raison de le faire. Demande le lundi s’il serait plus rapide ailleurs, ou lequel de ses cinq changements a joué, et le code livré n’a pas de réponse. On ne la lui demandait pas.",
+    "L’**ingénierie** vise un objet qui répond à un besoin sous contraintes. La **science** vise une connaissance qui vaut au-delà de l’objet. L’informatique mêle sans cesse les deux : on construit un prototype pour apprendre quelque chose, puis on jette le prototype et le résultat reste.",
+    "La preuve change avec le type d’affirmation. Un résultat théorique repose sur une démonstration, vraie partout où ses hypothèses le sont. Un résultat empirique repose sur des observations, et vaut dans la mesure où les conditions observées ressemblent aux tiennes."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "question-hypothesis",
+    "systems-claims",
+    "writing-paper"
+   ],
+   "xref": [
+    "formal-methods:what-each-guarantees"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis"
+   ],
+   "table": {
+    "caption": "Quatre types d’affirmations sur le même ordonnanceur",
+    "head": [
+     "Affirmation",
+     "Type",
+     "Ce qui la soutient"
+    ],
+    "rows": [
+     [
+      "Il se charge sur Linux 7.3 et se retire sans redémarrer",
+      "ingénierie",
+      "une démonstration, des tests"
+     ],
+     [
+      "Il abaisse le p99 sous cette charge",
+      "empirique",
+      "une comparaison contrôlée"
+     ],
+     [
+      "Aucune tâche n’attend plus qu’une borne B",
+      "théorique",
+      "une preuve, sous hypothèses dites"
+     ],
+     [
+      "Les utilisateurs le trouvent plus agréable",
+      "empirique, sur des personnes",
+      "une étude avec des utilisateurs"
+     ]
+    ]
+   },
+   "focus": "Les expériences d’une entreprise s’arrêtent souvent à « on livre ou pas ». Passer à un article demande plus : d’autres machines, d’autres charges, la raison du gain, et ce que d’autres avaient déjà fait.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Contribution",
+     "text": "Ce que la communauté sait ou peut faire après le travail, et pas avant. Une contribution tient en une phrase, et nomme sa preuve : une démonstration, une mesure, un système utilisable par d’autres, un jeu de données."
+    }
+   ],
+   "worked": {
+    "title": "Lire trois phrases d’une page de projet",
+    "status": "illustrative",
+    "steps": [
+     "« Écrit en Rust, 12 000 lignes » : une description. Rien à prouver, rien d’appris.",
+     "« Deux fois plus rapide que la version 1 sur notre serveur » : une affirmation empirique, en un seul lieu.",
+     "« Le gain vient de moins de défauts de cache, et disparaît quand la table tient dans le cache L2 » : celle-là sert à quelqu’un qui ne verra jamais le programme. C’est la contribution."
+    ]
+   },
+   "avoid": "La frontière n’est pas un classement. Un résultat sans système qui marche peut rester stérile, et un système utilisé par des millions de personnes peut n’avoir rien appris d’écrit. Ce qui compte est de dire quel type d’affirmation on fait.",
+   "myth": "« Ça a pris deux ans à construire, donc c’est de la recherche. » L’effort est un coût. La contribution est ce que les autres peuvent en retirer.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Prends un de tes projets. Écris une affirmation d’ingénierie et une affirmation empirique à son sujet, et ce qui soutiendrait chacune.",
+     "a": [
+      "Exemple pour un outil de compression. Ingénierie : « il relit tout fichier qu’il écrit », soutenu par des tests sur beaucoup de fichiers, dont des vides et des énormes. Empirique : « sur du code source, ses fichiers sont 5 % plus petits que ceux de gzip -9 », soutenu par un ensemble de fichiers nommé, les deux versions, et les tailles une à une."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Une preuve montre qu’une file ne perd jamais d’élément. Des tests sur le vrai programme en perdent un. Lequel des deux a tort ?",
+     "a": [
+      "Peut-être aucun. La preuve porte sur un modèle, avec des hypothèses : des écritures atomiques, par exemple. La perte montre que le programme ne suit pas le modèle, ou qu’une hypothèse est fausse sur ce processeur, sauf erreur dans la preuve ou mauvais compte dans le test. On cherche d’abord l’hypothèse qui casse."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Levin, Redell, How (and How Not) to Write a Good Systems Paper",
+     "u": "https://www.usenix.org/conferences/author-resources/how-and-how-not-write-good-systems-paper"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    }
+   ]
+  },
+  {
+   "id": "reading-papers",
+   "family": "reading",
+   "name": "Lire un article",
+   "line": "Trois passages, et la plupart des articles s’arrêtent au premier.",
+   "what": [
+    "Lu de la première à la dernière ligne, un article prend une demi-journée et laisse peu de traces. Il y en a des centaines sur chaque sujet. Le but est de passer dix minutes sur la plupart et une journée entière sur les trois qui comptent.",
+    "La méthode de S. Keshav tient en trois passages. **Le premier**, cinq à dix minutes : titre, résumé, introduction, titres des sections, conclusion, un coup d’œil aux références. **Le deuxième**, jusqu’à une heure : le texte sans les preuves, et surtout les figures. **Le troisième**, plusieurs heures : reconstruire le travail dans sa tête, avec les suppositions des auteurs, et noter où tu aurais fait autrement.",
+    "Chaque partie a son rôle. Le résumé dit ce qui est affirmé. L’introduction dit pourquoi ça compte et liste les contributions. Les travaux antérieurs disent ce qui est neuf, vu par les auteurs. La méthode décide si l’on peut croire les résultats. Les limites font parfois une section, et parfois trois mots dans une légende."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "checking-claims",
+    "where-to-read",
+    "systems-claims"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis"
+   ],
+   "focus": "Les trois mêmes passages servent pour une série de patchs du noyau, une RFC ou un document de conception : ce qui est proposé, ce qui le soutient, ce que je testerais.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Les cinq questions du premier passage",
+     "text": "Les « cinq C » de Keshav : quelle **catégorie** d’article, dans quel **contexte**, ses suppositions sont-elles **correctes**, quelles sont ses **contributions**, est-il **clair** ? Si on ne peut pas y répondre après dix minutes, reposer l’article, ou lire d’abord ce sur quoi il s’appuie."
+    }
+   ],
+   "worked": {
+    "title": "Premier passage sur un vrai résumé : Benchmarking Crimes (2018)",
+    "status": "computed",
+    "steps": [
+     "Catégorie : une enquête sur d’autres articles, avec une liste d’erreurs.",
+     "Affirmé : 22 sortes d’erreurs de mesure, cherchées dans 50 articles sur des défenses de sécurité.",
+     "Preuve annoncée : deux lecteurs ont tout parcouru séparément, et ont rarement été en désaccord. C’est un contrôle de l’instrument de mesure, ici un être humain.",
+     "À vérifier au deuxième passage : comment les 50 articles ont été choisis, et si les 22 erreurs pèsent autant.",
+     "Une idée à tester : appliquer la liste aux cinq dernières mesures que j’ai publiées."
+    ]
+   },
+   "avoid": "Le premier passage trie, il ne juge pas. Un article mal écrit peut contenir la bonne idée, et un article limpide reposer sur une comparaison bancale. Pour dire qu’un résultat est faux, il faut le troisième passage.",
+   "myth": "« J’ai lu le résumé, je peux citer. » Un résumé laisse tomber les conditions. Celle qui change tout est souvent dans la méthode.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un article annonce « jusqu’à 3,2 fois plus rapide ». Quelles trois choses cherches-tu au deuxième passage ?",
+     "a": [
+      "Sur quelle charge le 3,2 a été obtenu, et si elle est représentative. Ce qui se passe sur les autres, y compris celles qui ralentissent : « jusqu’à » donne le maximum et cache le reste. À quoi c’est comparé : quelle version, réglée comment."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Remplis la fiche de lecture de cette page pour un article sur l’ordonnancement, par exemple « The Linux Scheduler: a Decade of Wasted Cores ». Termine par une expérience faisable en une journée.",
+     "a": [
+      "Il n’y a pas de réponse unique. Une bonne fiche contient au moins une affirmation avec l’endroit où elle est soutenue, la version du noyau (l’article date de 2016, avant EEVDF), et une idée testable comme : « sur mon noyau, avec un thread de plus que de CPU, certains CPU restent-ils libres plus de 10 ms pendant qu’un thread attend ailleurs ? ». Une trace des événements d’ordonnancement y répond."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "S. Keshav, How to Read a Paper, 2007",
+     "u": "https://web.stanford.edu/class/cs114/reading-keshav.pdf"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "Lozi et al., The Linux Scheduler: a Decade of Wasted Cores, EuroSys 2016",
+     "u": "https://doi.org/10.1145/2901318.2901326"
+    }
+   ]
+  },
+  {
+   "id": "checking-claims",
+   "family": "reading",
+   "name": "Vérifier une affirmation",
+   "line": "Remonter d’une phrase aux données qui la portent.",
+   "what": [
+    "Une phrase de résumé a voyagé : des données brutes au tableau, du tableau à la figure, de la figure au texte, du texte au résumé. À chaque étape elle perd une condition. À l’arrivée, « sur une machine, en lecture » est devenu « plus rapide ».",
+    "Pour la vérifier, on fait le chemin inverse. Écrire l’affirmation telle quelle. Trouver la figure qui la soutient. Lire ses axes, ses unités, ses barres d’erreur. Puis se demander ce que la figure couvre vraiment, et comparer à la portée des mots : « tous », « typique », « sans surcoût ».",
+    "Recalcule au moins un nombre. Un pourcentage du texte qui ne ressort pas du tableau signale une faute de frappe, ou un autre jeu de données. Fais de même avec une référence : ouvre-la, et regarde si elle dit ce pour quoi on la cite."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-papers",
+    "systems-claims",
+    "integrity"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "mathematics:quantifiers"
+   ],
+   "focus": "La mesure d’un fabricant, un billet de blog ou la réponse d’un modèle de langage se remontent de la même façon. Si la chaîne casse avant les données, la phrase est une opinion.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Affirmations fondées ou non",
+     "text": "Une affirmation est fondée quand sa preuve couvre toute sa portée. Parmi les façons de rater que décrivent Blackburn et ses coauteurs, deux sont courantes : ignorer une preuve qu’on avait (un cas plus lent passé sous silence), et affirmer au-delà de la preuve (un programme mesuré, « les programmes » en conclusion)."
+    }
+   ],
+   "worked": {
+    "title": "Une affirmation du projet AEGIS, remontée",
+    "status": "computed",
+    "steps": [
+     "Une phrase qu’on pourrait écrire à son sujet : « 100 fois moins de latence pendant une compilation ».",
+     "Le tableau du README du dépôt : latence interactive p99, 4 091 µs avec EEVDF et 41,6 µs avec Aegis. 4 091 / 41,6 = 98 : le nombre tient.",
+     "Les conditions, à côté du tableau : une machine (Ryzen 9 3900X, Linux 7.3.5), médianes de 3 tours, 23 décembre 2026, et « mode partiel », où seules les tâches mesurées passent par Aegis.",
+     "Ce que la phrase a perdu : c’est le p99, pas la moyenne ; il faut une machine saturée ; et le même README donne un coût, 2,5 à 4 % de débit sur des serveurs saturés.",
+     "La phrase défendable : « le p99 des tâches interactives à côté d’une compilation du noyau a été divisé par 98 sur cette machine »."
+    ]
+   },
+   "avoid": "Vérifier prend du temps, et personne ne vérifie tout. Choisis l’affirmation sur laquelle repose ton propre travail. Une chaîne sans rupture ne prouve pas non plus que l’expérience était bien conçue.",
+   "myth": "« C’est cité 500 fois, donc vérifié. » Les citations passent souvent d’une bibliographie à l’autre sans que l’article soit ouvert.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un tableau donne 80 ms avant et 60 ms après. Le texte dit « 33 % plus rapide ». Est-ce juste ?",
+     "a": [
+      "La durée baisse de 25 % : (80 − 60) / 80. La vitesse augmente de 33 % : 80 / 60 = 1,33. Les deux sont corrects, et « plus rapide » laisse le choix. Écris « la durée baisse de 25 %, de 80 à 60 ms »."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Un diagramme en barres montre A deux fois plus haute que B. L’axe va de 95 à 105 ms. A vaut 104. De combien A est-elle plus lente ?",
+     "a": [
+      "A dépasse le bas de l’axe de 9, B de la moitié, 4,5 : B vaut 99,5 ms. A est plus lente de 4,5 / 99,5, soit 4,5 % environ. Le dessin suggérait 100 %."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Blackburn et al., The Truth, the Whole Truth, and Nothing but the Truth, 2016",
+     "u": "https://doi.org/10.1145/2983574"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "variables-baseline",
+   "family": "design",
+   "name": "Variables et référence",
+   "line": "Ce qu’on change, ce qu’on regarde, ce qu’on tient, et à quoi on compare.",
+   "what": [
+    "Tu mets à jour le noyau, tu recompiles avec un nouveau compilateur, et le programme gagne 8 %. Lequel des deux en est la cause ? Rien dans les données ne peut le dire. L’expérience était perdue avant le premier essai.",
+    "Range tout ce qui peut bouger. La **variable indépendante** est ce que tu changes exprès. La **variable dépendante** est ce que tu mesures. Les **variables contrôlées** sont tenues : même machine, mêmes données, même politique de fréquence. Ce qu’on ne peut ni changer ni tenir, on le **note**, comme la température ou la charge de la machine.",
+    "Un **facteur de confusion** bouge avec la variable indépendante et agit lui aussi sur le résultat. Dans le lab de cette page, une configuration utilisait `SCHED_BATCH` et deux fois moins de threads. Son p99 était 14 fois plus bas, et personne ne peut dire si la politique y était pour quelque chose.",
+    "La **référence** est ce à quoi tu compares. Elle répond à « par rapport à quoi ? ». Une bonne référence est ce qu’une personne compétente utiliserait aujourd’hui, réglé avec soin."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "randomization-repetition",
+    "fair-comparison",
+    "sweep-ablation",
+    "validity-bias"
+   ],
+   "xref": [
+    "product-owner:ab-test",
+    "mathematics:correlation-causation"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis",
+    "mathematics:functions"
+   ],
+   "figure": "confound",
+   "focus": "Un test A/B sur un site suit la même règle : deux versions, la même semaine, des visiteurs tirés au hasard. Comparer la version de cette semaine à celle de la semaine passée mélange le changement avec la météo et les vacances.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Comparaison contrôlée",
+     "text": "Deux configurations qui ne diffèrent que par la variable indépendante, toutes les autres causes de variation étant tenues égales, ou réparties par le hasard. Alors seulement une différence peut être attribuée à cette variable, à l’incertitude de la mesure près."
+    }
+   ],
+   "worked": {
+    "title": "Les variables du lab",
+    "status": "run",
+    "steps": [
+     "Changé : la politique des 48 threads de calcul (défaut, `SCHED_BATCH`, `nice 19`).",
+     "Mesuré : le retard p99 de la sonde, et le nombre de tours de calcul par seconde.",
+     "Tenu : machine, noyau 7.3.7, binaire, nombre de threads, période de 2 ms, marge des minuteurs de 1 ns.",
+     "Noté : charge avant et après, pilote de fréquence, date, ordre des essais.",
+     "Cassé exprès dans `batch-half` : 24 threads au lieu de 48. Rapport des p99 : 0,070, intervalle [0,032 ; 0,165]. Le nombre est exact, et on n’en tire aucune conclusion sur la politique."
+    ]
+   },
+   "avoid": "Changer un facteur à la fois rate les interactions : deux réglages peuvent être inutiles chacun et excellents ensemble. Quand c’est plausible, tester les combinaisons (un plan factoriel) : deux facteurs à deux valeurs font quatre configurations.",
+   "myth": "« Tout le reste était pareil. » Personne ne tient tout. La seule taille des variables d’environnement peut décaler un programme en mémoire et changer sa vitesse, comme l’ont montré Mytkowicz et ses coauteurs.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Tu compares deux fonctions de hachage. La version A est compilée avec `-O2`, la B avec `-O3`. Nomme la variable indépendante, le facteur de confusion, et la réparation.",
+     "a": [
+      "Variable indépendante : la fonction. Facteur de confusion : le niveau d’optimisation. Réparation : compiler les deux de la même façon. Mieux, mesurer les quatre combinaisons, ce qui montre aussi si le gagnant dépend du niveau."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Conçois la comparaison qui dirait si c’est la politique ou le nombre de threads qui explique le gain de `batch-half`.",
+     "a": [
+      "Un plan deux par deux : défaut et `SCHED_BATCH`, chacun avec 24 et 48 threads, les quatre à chaque tour, dans un ordre tiré au hasard. L’effet de la politique se lit à nombre de threads fixe. Le lab a déjà trois des quatre cases ; défaut avec 24 manque à la campagne principale."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "NIST/SEMATECH Handbook, Completely Randomized Designs",
+     "u": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri331.htm"
+    }
+   ]
+  },
+  {
+   "id": "randomization-repetition",
+   "family": "design",
+   "name": "Ordre au hasard et répétitions",
+   "line": "Répartir la malchance, et mesurer combien il y en a.",
+   "what": [
+    "Lance A dix fois, puis B dix fois. Entre-temps la machine a chauffé, un cache s’est rempli, une sauvegarde a démarré. B paie pour tout. Plus tu répètes avec soin, plus l’erreur devient convaincante.",
+    "Les **blocs** groupent les essais en tours qui contiennent chaque configuration une fois. Ce qui change lentement touche un tour entier, et la comparaison se fait à l’intérieur. Le **tirage au hasard** fixe l’ordre dans le tour, pour que la première ou la dernière place n’échoie pas toujours à la même.",
+    "Les **répétitions** mesurent la dispersion, sans laquelle aucune différence ne se juge. Il faut répéter ce qui varie : relancer le programme, parfois la machine, parfois la compilation. Un million de réveils dans un essai restent un seul essai."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Dispersion 5 %, effet 5 %",
+     "v": "16 essais par groupe"
+    },
+    {
+     "k": "Dispersion 5 %, effet 1 %",
+     "v": "393 essais par groupe"
+    },
+    {
+     "k": "Diviser l’intervalle par deux",
+     "v": "4 fois plus d’essais"
+    }
+   ],
+   "links": [
+    "variables-baseline",
+    "raw-data-variability",
+    "machine-noise",
+    "effect-size-intervals"
+   ],
+   "xref": [
+    "performance:noise"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline",
+    "mathematics:random-variables"
+   ],
+   "figure": "order",
+   "focus": "Certains outils de mesure entrelacent les deux versions pour cette raison, et Stabilizer va plus loin : il déplace au hasard le code et les données en mémoire pendant l’essai, pour qu’un placement chanceux cesse de passer pour une optimisation.",
+   "statements": [
+    {
+     "kind": "approximation",
+     "name": "Combien de répétitions",
+     "text": "Pour voir une différence $\\delta$ entre deux groupes dont les essais ont un écart-type $\\sigma$ (leur distance habituelle à la moyenne), avec 5 % de risque de fausse alerte et 80 % de chances de ne pas la rater, chaque groupe demande environ $$n \\approx 2\\,(1{,}96 + 0{,}84)^2\\,\\frac{\\sigma^2}{\\delta^2} \\approx 16\\,\\frac{\\sigma^2}{\\delta^2}$$ Cela suppose des essais indépendants et des moyennes proches d’une loi normale."
+    }
+   ],
+   "worked": {
+    "title": "Une machine qui ralentit de 1 % par essai, et deux programmes identiques",
+    "status": "computed",
+    "steps": [
+     "Ordre AAAABBBB. A occupe les places 0 à 3, ralenties de 1,5 % en moyenne. B occupe 4 à 7, ralenties de 5,5 %. B paraît 3,9 % plus lent.",
+     "Ordre ABABABAB. B vient toujours juste après A : il paraît encore 1 % plus lent.",
+     "Ordre ABBABAAB. Les places de chacun ont la même somme : 0 %.",
+     "Un ordre tiré au hasard donne 0 % en moyenne, et l’erreur qui reste est comptée dans l’intervalle."
+    ]
+   },
+   "code": {
+    "caption": "Les tours du lab",
+    "file": "library/research-methodology/files/lab/run.py",
+    "text": "for r in range(rounds):\n    order = list(CONFIGS)\n    rng.shuffle(order)\n    for place, name in enumerate(order):"
+   },
+   "avoid": "Le hasard équilibre en moyenne, pas à chaque fois : une campagne courte peut tirer un mauvais ordre. Les essais qui laissent des traces (disque plein, mémoire morcelée) demandent aussi une remise à zéro entre eux, qu’aucun ordre ne remplace.",
+   "myth": "« J’ajoute des essais jusqu’à ce que la différence soit significative. » S’arrêter quand le résultat plaît multiplie les fausses alertes. Le nombre se fixe avant, ou l’analyse est prévue pour ça.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Tes essais se dispersent de 3 % (écart-type). Tu veux voir un gain de 2 %. Combien d’essais par groupe ?",
+     "a": [
+      "$16 \\times 3^2 / 2^2 = 36$. Avec des paires formées dans un même tour, il en faut moins si les deux essais du tour partagent le même bruit."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Un essai dure 10 minutes, tu as une nuit (8 h) et quatre configurations. Que fais-tu ?",
+     "a": [
+      "48 essais tiennent, donc 12 tours de quatre. On organise la nuit en tours, et pas en 12 × A puis 12 × B, pour qu’une interruption à 4 h du matin laisse 7 ou 8 tours complets. Si le pilote dit que 12 ne suffisent pas pour l’effet cherché, renoncer à une configuration ou raccourcir l’essai. Avant la nuit."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Completely Randomized Designs",
+     "u": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri331.htm"
+    },
+    {
+     "t": "Kalibera, Jones, Rigorous Benchmarking in Reasonable Time, ISMM 2013",
+     "u": "https://doi.org/10.1145/2464157.2464160"
+    },
+    {
+     "t": "Curtsinger, Berger, Stabilizer, ASPLOS 2013",
+     "u": "https://doi.org/10.1145/2451116.2451141"
+    }
+   ]
+  },
+  {
+   "id": "validity-bias",
+   "family": "design",
+   "name": "Validité et biais",
+   "line": "La conclusion est-elle juste ici, et vaut-elle ailleurs ?",
+   "what": [
+    "Une expérience parfaite peut répondre à la mauvaise question. Le lab de cette page a été mené avec soin, sur une charge qui calcule sans jamais dormir, ce qu’aucun vrai programme ne fait. Son résultat est solide, et étroit.",
+    "**Validité interne** : ce qu’on a changé a-t-il vraiment causé la différence, ici ? Elle tombe à cause des facteurs de confusion et de l’ordre. **Validité externe** : est-ce que ça tiendrait sur une autre machine, une autre charge, une autre version ? Elle tombe à cause d’échantillons trop particuliers. Les deux se contrarient : plus on contrôle, moins ça ressemble au monde réel.",
+    "Le **biais de sélection** entre par ce qu’on regarde. On ne mesure que les programmes que l’outil sait compiler. On n’interroge que les serveurs encore debout après la panne. Une troisième validité mérite un contrôle : la métrique mesure-t-elle ce que dit le mot ? La « latence » du serveur seul n’est pas ce que ressent l’utilisateur."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "variables-baseline",
+    "micro-macro",
+    "systems-claims"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "focus": "Un article de systèmes a une section « menaces sur la validité », ou devrait. Celui d’AEGIS liste les siennes : une machine principale, des charges interactives qui sont des modèles, et des paramètres réglés sur une partie des bancs d’essai qui le jugent, avec ce qui a été fait pour chacune.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Biais de sélection",
+     "text": "Erreur systématique qui apparaît quand la chance d’être dans l’échantillon dépend de la grandeur étudiée, ou de quelque chose qui lui est lié. Un échantillon plus grand ne l’enlève pas : il donne une estimation plus précise de la mauvaise valeur."
+    }
+   ],
+   "worked": {
+    "title": "Des délais dépassés mis à la poubelle",
+    "status": "illustrative",
+    "steps": [
+     "100 requêtes. 90 répondent en 10 ms. 10 dépassent la limite de 1 000 ms et finissent en erreur.",
+     "Le script calcule la moyenne des réponses réussies : 10 ms.",
+     "En comptant chaque dépassement pour au moins 1 000 ms : (90 × 10 + 10 × 1 000) / 100 = 109 ms, au moins.",
+     "Un changement qui transforme des réponses lentes en erreurs « améliorerait » la première moyenne. Donner le taux d’erreurs, et des quantiles qui comptent les dépassements."
+    ]
+   },
+   "avoid": "Aucune expérience n’est valable partout. La réponse est de dire où elle s’arrête, et d’essayer le cas le plus différent qu’on puisse se payer. Deux machines très différentes apprennent plus que dix semblables.",
+   "myth": "« Avec un million d’échantillons, le biais disparaît. » Le hasard diminue quand l’échantillon grandit. Le biais reste entier.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "On compare un compilateur sur « tous les projets libres qui compilent avec les deux versions ». Qu’a-t-on sélectionné ?",
+     "a": [
+      "Les projets qui ne posent problème à aucune. Il manque ceux que la nouvelle version casse, et ceux qu’elle seule sait compiler. Le nombre de projets écartés, et la raison, font partie du résultat."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Pour l’affirmation « nice 19 sur les tâches de fond abaisse le retard p99 », nomme une menace sur la validité interne et deux sur la validité externe dans le lab, et un test peu coûteux pour l’une d’elles.",
+     "a": [
+      "Interne : un autre programme actif pendant certains tours ; les blocs et l’ordre au hasard le limitent. Externe : des threads qui ne dorment jamais, et un seul modèle de processeur à quatre groupes de L3. Test peu coûteux : remplacer les threads de calcul par une vraie compilation (`make -j48`) et voir si le rapport reste sous 1."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "clocks-overhead",
+   "family": "measurement",
+   "name": "Horloges et coût de la mesure",
+   "line": "Un instrument a un pas, un retard, et un poids.",
+   "what": [
+    "Chronométrer une addition avec une horloge qui met 23 ns à être lue, c’est peser une lettre en montant sur la balance. Un nombre sort, précis, et il décrit la balance.",
+    "Trois propriétés comptent. La **résolution** est le plus petit pas affiché. Le **surcoût** est ce que coûte une lecture. La **stabilité** dit si l’horloge avance régulièrement : l’horloge murale, `CLOCK_REALTIME`, peut sauter quand la date est corrigée. Pour une durée, Linux offre `CLOCK_MONOTONIC`, qui ne recule jamais.",
+    "Si la chose mesurée est courte, la répéter mille fois entre deux lectures et diviser. On perd alors la dispersion entre répétitions. Et ce que l’instrument ajoute se trouve en mesurant le vide : une boucle sans contenu, une machine sans charge."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "Une lecture",
+     "v": "23 à 25 ns, mesuré"
+    },
+    {
+     "k": "Plus grand écart sur un million",
+     "v": "7 à 15 µs : une interruption"
+    },
+    {
+     "k": "Marge des minuteurs par défaut",
+     "v": "50 µs"
+    }
+   ],
+   "links": [
+    "machine-noise",
+    "coordinated-omission",
+    "micro-macro"
+   ],
+   "xref": [
+    "performance:microbenchmarks",
+    "theoretical-cs:partial-order-time"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [
+    "[Omniscient](/tools/omn/), un outil de ce site, mesure un programme depuis le noyau et dit où son temps est passé."
+   ],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "focus": "C’est ainsi que la sonde du lab a été prise en défaut. Sans charge, elle annonçait 55 à 68 µs de retard. L’ordonnanceur n’y était pour rien : Linux peut retarder de 50 µs les minuteurs d’un thread ordinaire, c’est le « timer slack ».",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Coût d’une lecture d’horloge",
+     "text": "Sur un Ryzen 9 3900X sous Linux 7.3.7, `Instant::now()` en Rust a pris de 23 à 25 ns sur un million de lectures, en quatre essais. Le plus petit pas vu était de 20 ns. Un autre processeur, ou une machine virtuelle sans accès direct au compteur, peut donner bien plus."
+    }
+   ],
+   "code": {
+    "caption": "Mesurer l’horloge avant de s’y fier",
+    "file": "library/research-methodology/files/examples/clock.rs",
+    "text": "let start = Instant::now();\nfor _ in 0..N {\n    black_box(Instant::now());\n}\nlet cost = start.elapsed().as_nanos() as f64 / N as f64;"
+   },
+   "worked": {
+    "title": "Le surcoût est-il négligeable ?",
+    "status": "computed",
+    "steps": [
+     "Une fonction de 200 ns environ, chronométrée appel par appel : deux lectures, dont une à peu près tombe dans l’intervalle, 23 ns. L’erreur est d’environ 23 / 200 = 11,5 %.",
+     "Avec 1 000 appels entre deux lectures : 23 / 200 000 = 0,01 %.",
+     "Une attente de 1 ms : 23 / 1 000 000 = 0,002 %. Chronométrer chacune convient, et garde la distribution."
+    ]
+   },
+   "avoid": "Soustraire le surcoût ne suffit pas quand l’instrument change ce qu’il observe : afficher dans une boucle, ou tracer chaque événement, ralentit le programme et peut faire disparaître une situation de compétition (race condition). Comparer l’essai avec et sans l’instrument.",
+   "myth": "« L’horloge donne des nanosecondes, donc je mesure à la nanoseconde. » L’unité affichée n’est pas la résolution, encore moins la justesse.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Tu veux moins de 1 % d’erreur sur une fonction de 50 ns, avec une horloge à 25 ns la lecture. Combien d’appels entre deux lectures, au moins ?",
+     "a": [
+      "Il faut $25 / (50\\,n) < 0{,}01$, donc $n > 50$. Prends-en 1 000 pour être à l’aise, et empêche le compilateur de supprimer les appels (`black_box`)."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Deux machines notent le départ et l’arrivée d’un message. La durée calculée est de −3 ms. Que s’est-il passé, et que fais-tu ?",
+     "a": [
+      "Leurs horloges ne sont pas d’accord, et l’écart dépasse le temps de trajet. Mesurer l’aller-retour sur une seule machine, avec son horloge monotone. La moitié n’estime l’aller que si les deux sens se ressemblent. Sinon il faut synchroniser les horloges, et dire l’erreur qui reste."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "clock_gettime(2), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man2/clock_gettime.2.html"
+    },
+    {
+     "t": "PR_SET_TIMERSLACK(2const), Linux manual",
+     "u": "https://man7.org/linux/man-pages/man2/PR_SET_TIMERSLACK.2const.html"
+    }
+   ]
+  },
+  {
+   "id": "machine-noise",
+   "family": "measurement",
+   "name": "Le bruit de la machine",
+   "line": "Fréquence, caches, interruptions : ce qui bouge pendant que tu mesures.",
+   "what": [
+    "Le même programme, lancé deux fois de suite, ne met pas le même temps. Le processeur a changé de vitesse, le premier essai a rempli les caches pour le second, et une carte réseau a interrompu ton cœur.",
+    "Il faut distinguer deux ennuis. Le **bruit** monte et descend au hasard : les répétitions l’apprivoisent. Un **effet systématique** pousse toujours du même côté, comme un cache froid au premier essai ou un processeur qui ralentit en chauffant : il faut le supprimer, le répartir par l’ordre des essais, ou le mesurer.",
+    "Isoler la machine rend les différences plus visibles. Ça éloigne aussi l’expérience de la vie réelle. Les deux choix sont légitimes, pour deux questions différentes : « ce code fait-il moins de travail ? », et « l’utilisateur s’en apercevra-t-il ? »."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "clocks-overhead",
+    "randomization-repetition",
+    "raw-data-variability"
+   ],
+   "xref": [
+    "performance:noise",
+    "hardware/cooling:throttling"
+   ],
+   "layers": [
+    "os",
+    "architecture"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "randomization-repetition",
+    "clocks-overhead"
+   ],
+   "table": {
+    "caption": "Ce qui bouge, et ce qu’on peut y faire",
+    "head": [
+     "Source",
+     "Signe",
+     "Que faire"
+    ],
+    "rows": [
+     [
+      "Fréquence, chaleur",
+      "premiers essais plus rapides",
+      "noter la politique et la fréquence, chauffer d’abord, mélanger l’ordre"
+     ],
+     [
+      "Mise en route (caches, JIT, cache de fichiers)",
+      "premier essai plus lent",
+      "décider si le démarrage fait partie de la question ; sinon, écarter un nombre fixé d’avance"
+     ],
+     [
+      "Migration entre cœurs",
+      "deux bosses séparées",
+      "`taskset`, sauf si le placement est le sujet"
+     ],
+     [
+      "Interruptions (IRQ)",
+      "pics rares",
+      "les envoyer vers d’autres cœurs, ou les compter"
+     ],
+     [
+      "NUMA",
+      "dépend de l’endroit où est tombée la mémoire",
+      "`numactl`, et dire quels nœuds"
+     ],
+     [
+      "Autres programmes, contention",
+      "tours entiers plus lents",
+      "refuser de démarrer au-delà d’une charge fixée, la noter avant et après"
+     ]
+    ]
+   },
+   "focus": "Le lab a tourné avec la fréquence variable (`amd-pstate-epp`, politique powersave), comme n’importe quelle machine de bureau de ce type, et le dit. Bloquer la fréquence aurait répondu à une autre question.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Le placement seul peut changer un résultat",
+     "text": "Mytkowicz et ses coauteurs (2009) ont montré que la taille des variables d’environnement, ou l’ordre d’édition des liens, peut suffire à renverser le verdict sur une optimisation. Le code est le même ; sa place en mémoire, non."
+    }
+   ],
+   "worked": {
+    "title": "Une machine occupée au départ, vue dans le lab",
+    "status": "run",
+    "steps": [
+     "Première campagne, charge de 7,8 au départ. Débit de la politique par défaut : de 88 800 à 145 000 tours de calcul par seconde selon le tour.",
+     "Deuxième campagne, charge de 2,5. Même programme : de 140 700 à 145 300.",
+     "La dispersion est passée de 39 % à 3 % du maximum. Les réglages n’avaient pas changé ; les autres programmes, si.",
+     "C’est pourquoi `run.py` refuse maintenant de démarrer au-delà d’une charge de 3."
+    ]
+   },
+   "avoid": "Les recettes pour « préparer une machine de mesure » changent ce qu’on mesure : avec un cœur isolé, la fréquence bloquée et le SMT coupé apparaît un gain de 1 % que personne n’aura jamais. Dire chaque réglage, et vérifier une fois le résultat avec les réglages ordinaires.",
+   "myth": "« Je garde le meilleur temps, le reste est du bruit. » Le minimum se défend pour un calcul court et sans attente. Pour un ordonnanceur ou un serveur, les essais lents sont le sujet.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Durées, dans l’ordre : 90, 71, 70, 72, 70, 71. Que soupçonnes-tu, et que fais-tu ?",
+     "a": [
+      "Une mise en route au premier essai : un fichier lu sur le disque, puis en mémoire. Vérifier en vidant le cache et en recommençant. Si la question porte sur le régime établi, prévoir d’écarter le premier essai de chaque série, pour les deux versions, et le dire. Si les utilisateurs lancent le programme à froid, 90 est le nombre qui compte."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "L’histogramme de tes durées a deux bosses, à 40 et 55 ms. Pourquoi « 47 ms en moyenne » est-il un mauvais résumé, et que cherches-tu ?",
+     "a": [
+      "Presque aucun essai ne dure 47 ms. Deux bosses signalent deux états : deux types de cœur, mémoire sur un nœud ou l’autre, donnée en cache ou non. Noter le cœur et la fréquence de chaque essai, colorer les points, et voir ce qui sépare les bosses. Puis donner les deux valeurs avec leurs proportions."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Mytkowicz et al., Producing Wrong Data Without Doing Anything Obviously Wrong!, ASPLOS 2009",
+     "u": "https://doi.org/10.1145/1508244.1508275"
+    },
+    {
+     "t": "Linux kernel, CPU Performance Scaling",
+     "u": "https://docs.kernel.org/admin-guide/pm/cpufreq.html"
+    },
+    {
+     "t": "Linux kernel, SMP IRQ Affinity",
+     "u": "https://docs.kernel.org/core-api/irq/irq-affinity.html"
+    }
+   ]
+  },
+  {
+   "id": "coordinated-omission",
+   "family": "measurement",
+   "name": "Omission coordonnée",
+   "line": "Un générateur de charge trop poli cache les pires moments.",
+   "what": [
+    "Un serveur se fige pendant une seconde. Le testeur envoie une requête, attend sa réponse, puis envoie la suivante. Pendant le gel, il n’envoie rien. Sur 901 requêtes, une seule est lente, et le p99 affiche 1 ms. Les vrais utilisateurs, eux, ont continué d’arriver pendant cette seconde.",
+    "Gil Tene a appelé cela l’**omission coordonnée** : l’instrument et le système s’accordent, sans le vouloir, pour sauter les mesures qui auraient été mauvaises. Le remède est un plan. Chaque requête a une date à laquelle elle est due, et sa latence se compte **depuis cette date**, même si elle est partie en retard.",
+    "C’est lié à un choix plus large. Dans une charge **fermée**, un nombre fixe de clients attendent chacun leur réponse : la pression baisse quand le serveur ralentit. Dans une charge **ouverte**, les arrivées ignorent l’état du serveur. La **charge offerte** (ce qui était prévu) et la **charge servie** (ce qui est passé) se donnent toutes les deux : quand elles se séparent, le système est saturé."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-quantiles",
+    "clocks-overhead",
+    "fair-comparison"
+   ],
+   "xref": [
+    "performance:open-closed",
+    "performance:percentiles"
+   ],
+   "layers": [
+    "applications",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "clocks-overhead",
+    "mathematics:quantiles-tails"
+   ],
+   "figure": "omission",
+   "focus": "`wrk2` garde un débit constant et mesure depuis la date prévue pour cette raison. La sonde du lab fait pareil : ses dates sont fixées avant l’essai, et un réveil en retard de 5 ms compte aussi pour les deux dates qu’il a manquées.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Latence depuis le plan",
+     "text": "Pour une requête due à la date $d$ et servie à la date $r$, la latence est $r - d$. Mesurée depuis la date d’envoi réelle $s \\ge d$, elle devient $r - s$, et l’attente $s - d$ du côté du client disparaît."
+    }
+   ],
+   "worked": {
+    "title": "Une requête toutes les 10 ms pendant 10 s, 1 ms de service, un gel de 1 s",
+    "status": "simulated",
+    "steps": [
+     "Client poli : 901 requêtes, dont une à 1 001 ms. Moyenne 2,1 ms, p99 1 ms.",
+     "Depuis le plan : 100 requêtes étaient dues pendant le gel. Elles attendent 1 001, 991, 981… jusqu’à 11 ms.",
+     "Sur 1 000 requêtes, les 10 plus lentes sont au-dessus du p99 : de 1 001 à 911. Le p99 est la suivante, 901 ms. Moyenne 51,5 ms.",
+     "Même serveur, même gel : 1 ms ou 901 ms."
+    ]
+   },
+   "code": {
+    "caption": "Les deux façons de compter",
+    "file": "library/research-methodology/files/examples/checks.py",
+    "text": "while t < 10_000:\n    polite.append(answer(t) - t)\n    t = max(t + 10, answer(t))\n\nplanned = [answer(d) - d for d in due]   # measured from the date each request was due"
+   },
+   "avoid": "Une charge ouverte n’est pas toujours le bon modèle. Un traitement par lots avec 8 ouvriers est un système fermé, et le mesurer ainsi est correct. Choisis ce qui ressemble à l’usage réel, et nomme-le. Vérifie aussi que le générateur tient son propre plan.",
+   "myth": "« Le maximum est bon, donc le test a vu le gel. » Il l’a vu une fois, au lieu de cent. Les percentiles sont faux.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un testeur à 10 connexions, chacune attendant sa réponse, rencontre un serveur qui se fige 2 s. Combien de requêtes lentes enregistrera-t-il, au plus ?",
+     "a": [
+      "Dix : une par connexion. Si le trafic réel est de 500 requêtes par seconde, 1 000 étaient dues pendant le gel."
+     ]
+    },
+    {
+     "level": 3,
+     "q": "Modifie `checks.py` pour que le serveur traite les requêtes une par une : après le gel, les retardataires font la queue, à 1 ms chacune. Que devient le p99 depuis le plan ?",
+     "a": [
+      "Garde la date à laquelle le serveur se libère : `free = max(free, d, fin du gel si d tombe dedans) + 1`, et note `free - d`. La k-ième requête due pendant le gel (k à partir de 0) est servie à 6 001 + k, soit 1 001 − 9k après sa date.",
+      "La file se vide en une dizaine de requêtes de plus. La onzième plus grande valeur, k = 10, vaut 1 001 − 90 = 911 ms : un peu pire que 901."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gil Tene, wrk2",
+     "u": "https://github.com/giltene/wrk2"
+    },
+    {
+     "t": "Schroeder, Wierman, Harchol-Balter, Open Versus Closed: A Cautionary Tale, NSDI 2006",
+     "u": "https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale"
+    }
+   ]
+  },
+  {
+   "id": "reading-quantiles",
+   "family": "measurement",
+   "name": "Lire un quantile",
+   "line": "Ce que dit un p99, de qui, et sur quelle durée.",
+   "what": [
+    "« p99 = 8 ms » a l’air complet. Pourtant, 99 % de quoi : des requêtes, des utilisateurs, des secondes ? Sur une minute ou un mois ? Calculé par essai puis résumé, ou sur tout mélangé ? Deux personnes peuvent donner deux p99 honnêtes de la même journée, à un facteur dix.",
+    "Le **quantile** d’ordre 0,99 est la valeur que 99 % des observations ne dépassent pas. La médiane est le quantile d’ordre 0,5. Contrairement à la moyenne, il ne bouge pas quand une valeur extrême double. C’est sa force, et aussi ce qu’il cache : un p99 ne dit rien du pire 1 %.",
+    "Dans une expérience, dis toujours l’ordre des opérations. Le lab calcule un p99 par essai, puis compare les essais. Mélanger les 33 600 réveils de 14 essais répondrait à une autre question, et un seul mauvais essai pourrait fournir l’essentiel de la queue."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "tail-uncertainty",
+    "coordinated-omission",
+    "raw-data-variability"
+   ],
+   "xref": [
+    "performance:percentiles",
+    "performance:tail-at-scale"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "mathematics:quantiles-tails"
+   ],
+   "figure": "quantile",
+   "focus": "Une page qui envoie 100 requêtes, chacune avec une chance sur 100 de dépasser son p99, rencontre au moins une réponse lente 63 % du temps. Le p99 d’un composant est la vie ordinaire de celui qui est au-dessus.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Quantile empirique, au rang le plus proche",
+     "text": "Trier les $n$ observations : $x_{(1)} \\le x_{(2)} \\le \\dots \\le x_{(n)}$. Le quantile d’ordre $q$ est $x_{(\\lceil qn \\rceil)}$, où $\\lceil\\ \\rceil$ arrondit vers le haut. D’autres définitions interpolent entre deux voisins. Elles diffèrent quand $n$ est petit : nomme celle que tu utilises."
+    }
+   ],
+   "worked": {
+    "title": "Vingt attentes, en millisecondes",
+    "status": "illustrative",
+    "steps": [
+     "Triées : 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 5, 6, 8, 30, 90.",
+     "Médiane : rang $\\lceil 0{,}5 \\times 20 \\rceil = 10$, donc 3 ms.",
+     "p95 : rang 19, donc 30 ms. p99 : rang $\\lceil 19{,}8 \\rceil = 20$, le maximum, 90 ms.",
+     "Moyenne : 173 / 20 = 8,65 ms. Dix-huit personnes sur vingt ont attendu moins.",
+     "Sous 100 observations, ce p99 est toujours le maximum : il n’apporte rien de plus."
+    ]
+   },
+   "code": {
+    "caption": "La définition, telle que le lab l’applique",
+    "file": "library/research-methodology/files/lab/analyze.py",
+    "text": "s = sorted(xs)\nreturn s[max(0, math.ceil(q * len(s)) - 1)]"
+   },
+   "avoid": "Les quantiles ne s’additionnent pas et ne se moyennent pas : le p99 de deux étapes à la suite n’est pas la somme de leurs p99, et la moyenne des p99 de dix serveurs n’est pas le p99 de l’ensemble. Garder les données, ou des histogrammes qu’on peut fusionner.",
+   "myth": "« Le p99 a baissé, donc tout le monde y gagne. » La médiane a pu monter. Montrer plusieurs quantiles, ou la courbe entière.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Dans les vingt attentes ci-dessus, le 90 devient 900. Que deviennent la moyenne, la médiane et le p95 ?",
+     "a": [
+      "Moyenne : (173 + 810) / 20 = 49,15 ms. La médiane reste à 3 et le p95 à 30. Ni la médiane ni le p95 ne révèlent que quelqu’un a attendu 0,9 s."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Serveur A : 1 000 requêtes, p99 = 10 ms. Serveur B : 9 000 requêtes, p99 = 100 ms. Le p99 de l’ensemble peut-il valoir 91 ms ? Et 5 ms ?",
+     "a": [
+      "Il est toujours entre le plus petit et le plus grand des deux, ici entre 10 et 100. Donc 91 est possible, selon les données, et 5 ne l’est pas. Raison : strictement sous 10 ms, il y a moins de 99 % des requêtes de chaque serveur, donc de l’ensemble."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    }
+   ]
+  },
+  {
+   "id": "raw-data-variability",
+   "family": "statistics",
+   "name": "Données brutes et dispersion",
+   "line": "Voir chaque essai avant de résumer, et savoir ce qu’est « un essai ».",
+   "what": [
+    "« 357 contre 8 µs » résume le lab, médiane des essais contre médiane des essais. Ça cache qu’un essai de la configuration lente a fait 7,5 µs, et un essai de la rapide 887. Qui ne voit que les deux nombres croit à deux blocs solides.",
+    "Il y a deux dispersions. **Dans un essai**, les réveils diffèrent entre eux. **Entre essais**, les essais diffèrent en bloc. C’est la seconde qui dit si le résultat reviendrait demain, et elle ne diminue pas quand on allonge un essai.",
+    "L’**unité d’analyse** est ce qui a été tiré ou configuré séparément : ici l’essai, dans son tour. Compter les réveils comme autant d’expériences indépendantes s’appelle la **pseudo-réplication**. Elle fait en général paraître l’incertitude plus petite qu’elle n’est."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "effect-size-intervals",
+    "randomization-repetition",
+    "tail-uncertainty"
+   ],
+   "xref": [
+    "performance:heatmap"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "randomization-repetition",
+    "mathematics:random-variables"
+   ],
+   "figure": "runs",
+   "focus": "Garde chaque valeur brute : ça coûte quelques centaines de kilo-octets, et la question de demain ne se résout pas avec les moyennes d’hier. Tout le lab, 134 400 réveils, tient en 230 ko compressés.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Indépendance",
+     "text": "Des observations sont indépendantes quand en connaître certaines n’apprend rien sur les autres. La formule courante pour l’incertitude d’une moyenne, $\\sigma/\\sqrt{n}$ (écart-type divisé par la racine du nombre), l’exige. Deux réveils à 2 ms d’écart prennent le même embouteillage : ils ne sont pas indépendants."
+    }
+   ],
+   "worked": {
+    "title": "Le piège, sur la campagne écartée du lab",
+    "status": "run",
+    "steps": [
+     "Grandeur : part des réveils en retard de plus de 1 ms, `nice 19` moins défaut, en points de pourcentage.",
+     "En comptant 33 600 réveils par côté comme indépendants : −0,59, intervalle [−0,71 ; −0,47].",
+     "En comptant 14 tours : −0,59, intervalle [−1,03 ; −0,32]. Trois fois plus large.",
+     "Sur la deuxième campagne, machine calme, les deux intervalles coïncident presque : [−0,43 ; −0,23] et [−0,43 ; −0,21]. Le piège se referme quand les tours diffèrent entre eux, et les réveils seuls ne préviennent pas."
+    ]
+   },
+   "avoid": "Un graphique de tous les points devient illisible au-delà de quelques centaines. Prends une courbe cumulée ou un histogramme, toujours un par essai. Et un point étrange n’est pas une erreur : on l’écarte selon une règle écrite d’avance, ou on le garde.",
+   "myth": "« Moyenne ± écart-type, ça suffit. » Pour des attentes, souvent courtes et parfois énormes, ça peut donner 8 ± 20 ms, une plage qui contient des durées négatives.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Tu chronomètres 5 lancements d’un programme, à 10 000 requêtes chacun. Combien d’observations indépendantes as-tu pour comparer deux versions ?",
+     "a": [
+      "Cinq par version, pour tout ce qui se décide au lancement : placement en mémoire, cœur, état du cache. Les 50 000 requêtes décrivent bien chaque lancement, et rien de plus."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Dispersion dans un essai : 10 ms. Entre essais : 4 ms. Tu as le temps de faire 100 requêtes en tout. Vaut-il mieux 1 essai de 100, ou 10 essais de 10 ? Utilise : variance de la moyenne = B²/essais + W²/requêtes, B entre essais, W dans un essai.",
+     "a": [
+      "Un essai : 16/1 + 100/100 = 17, soit 4,1 ms d’erreur type. Dix essais : 16/10 + 100/100 = 2,6, soit 1,6 ms. Dix essais courts gagnent, et permettent en plus de voir B. La mise en route de chaque essai fixe la limite."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Kalibera, Jones, Rigorous Benchmarking in Reasonable Time, ISMM 2013",
+     "u": "https://doi.org/10.1145/2464157.2464160"
+    },
+    {
+     "t": "Georges, Buytaert, Eeckhout, Statistically Rigorous Java Performance Evaluation, OOPSLA 2007",
+     "u": "https://doi.org/10.1145/1297027.1297033"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    }
+   ]
+  },
+  {
+   "id": "effect-size-intervals",
+   "family": "statistics",
+   "name": "Taille d’effet et intervalle",
+   "line": "De combien, et entre quelles bornes.",
+   "what": [
+    "« Significatif, p = 0,03. » De combien ? Assez pour changer une décision ? La phrase ne le dit pas. Avec assez d’essais, un gain de 0,1 % devient significatif ; avec trop peu, un gain de 30 % ne l’est pas.",
+    "La **taille d’effet** est la différence elle-même, dans une unité qui parle : des millisecondes, ou un rapport. L’**intervalle de confiance** l’accompagne et dit quelles tailles restent compatibles avec les données. Lis ses deux bouts. Si les deux mènent à la même décision, l’expérience suffit. Sinon il faut plus d’essais, ou laisser la question ouverte.",
+    "Le **bootstrap** construit cet intervalle sans supposer la forme des données. On tire 14 tours parmi les 14, avec remise, on recalcule la moyenne, on recommence 10 000 fois, et on garde les 95 % du milieu. Il imite l’expérience qu’on referait, l’échantillon jouant le rôle du monde."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "raw-data-variability",
+    "multiple-tests",
+    "negative-results"
+   ],
+   "xref": [
+    "mathematics:hypothesis-tests"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "raw-data-variability",
+    "mathematics:confidence-intervals",
+    "mathematics:bootstrap"
+   ],
+   "figure": "forest",
+   "focus": "Un projet peut en faire une règle : un changement est accepté si tout l’intervalle de son ralentissement reste sous 1 %. Avec « aucune différence significative » comme règle, un test à trois essais bruités accepterait n’importe quoi.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Intervalle de confiance à 95 %",
+     "text": "Le résultat d’une procédure qui, sur un grand nombre de répétitions de l’expérience, contient la vraie valeur 95 fois sur 100, si ses hypothèses tiennent. Un intervalle donné la contient ou pas ; les 95 % décrivent la procédure."
+    },
+    {
+     "kind": "assumption",
+     "name": "Bootstrap par percentiles",
+     "text": "Les unités tirées doivent être indépendantes, et l’échantillon ressembler à ce qu’il représente. Avec 14 tours, l’intervalle est souvent un peu trop étroit. Tirer des tours, et pas des réveils, respecte la façon dont l’expérience a été menée."
+    }
+   ],
+   "worked": {
+    "title": "Trois verdicts du lab",
+    "status": "run",
+    "steps": [
+     "`nice 19`, p99 : rapport 0,087, intervalle [0,037 ; 0,212]. Chaque valeur qu’il contient est un gros gain : soutenu.",
+     "`SCHED_BATCH`, p99 : 0,99, [0,36 ; 2,68]. Il contient de gros gains et de grosses pertes : incertain.",
+     "`SCHED_BATCH`, débit : 1,004, [0,999 ; 1,010]. Tout tient entre 0,98 et 1,02, la marge fixée d’avance : pas de différence qui compte. Cette fois, c’est montré.",
+     "Le rapport est moyenné sur une échelle logarithmique, pour que « deux fois plus rapide » et « deux fois plus lent » se compensent."
+    ]
+   },
+   "code": {
+    "caption": "Le bootstrap du lab, en entier",
+    "file": "library/research-methodology/files/lab/analyze.py",
+    "text": "def bootstrap(xs, draws=10_000, seed=1):\n    rng = random.Random(seed)\n    means = sorted(statistics.fmean(rng.choices(xs, k=len(xs))) for _ in range(draws))\n    return means[int(.025 * draws)], means[int(.975 * draws)]"
+   },
+   "avoid": "L’intervalle ne couvre que le hasard. Un facteur de confusion, une sonde mal placée ou un échantillon biaisé n’y sont pas : `batch-half` a un intervalle loin de 1, autour d’un nombre qui ne veut rien dire.",
+   "myth": "« Les deux intervalles se chevauchent, donc pas de différence. » Deux groupes peuvent se chevaucher et différer quand même. Calcule l’intervalle de la différence elle-même.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un changement donne −3 % de latence, intervalle [−7 % ; +1 %]. Il faut au moins 2 % de gain pour justifier sa complexité. Qu’écris-tu ?",
+     "a": [
+      "« Incertain : compatible avec un gain de 7 % comme avec une perte de 1 %. » Les données ne permettent pas de choisir entre le garder et l’abandonner. L’intervalle est large de 8 points. Pour le ramener à 4, compter quatre fois plus d’essais."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "En deux tours, le rapport candidat / référence vaut 0,5 puis 2. Donne la moyenne arithmétique et la moyenne géométrique. Laquelle décrit le résultat ?",
+     "a": [
+      "Arithmétique : 1,25, « 25 % plus lent ». Échange les rôles, elle dit encore 1,25, plus lent dans l’autre sens : absurde. Géométrique : $\\sqrt{0{,}5 \\times 2} = 1$, aucune différence, dans les deux sens de lecture."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    },
+    {
+     "t": "NIST/SEMATECH Handbook, Bootstrap Plot",
+     "u": "https://www.itl.nist.gov/div898/handbook/eda/section3/bootplot.htm"
+    },
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    }
+   ]
+  },
+  {
+   "id": "multiple-tests",
+   "family": "statistics",
+   "name": "Beaucoup de tests à la fois",
+   "line": "Regarde vingt choses, et l’une d’elles brillera par hasard.",
+   "what": [
+    "Un nouvel allocateur est essayé sur vingt programmes. Sur l’un, il gagne avec p < 0,05. Bonne nouvelle pour ce programme ? Avec vingt tests et aucun effet réel nulle part, il y a 64 % de chances de voir au moins une victoire de ce genre.",
+    "Un test au seuil de 5 % accepte une fausse alerte sur vingt. Le risque s’accumule avec chaque métrique, chaque charge, chaque seuil regardé, y compris ceux qu’on a regardés puis laissés de côté. Il existe deux familles de corrections. **Bonferroni** divise le seuil par le nombre de tests et protège contre la moindre fausse alerte. **Benjamini-Hochberg** tolère une part fixée de fausses alertes parmi ce qui est annoncé, ce qui convient aux longues listes.",
+    "La meilleure protection est gratuite : nommer une métrique principale avant de commencer. Les autres décrivent."
+   ],
+   "inside": [],
+   "numbers": [
+    {
+     "k": "5 tests à 5 %",
+     "v": "23 % de risque de fausse alerte"
+    },
+    {
+     "k": "20 tests à 5 %",
+     "v": "64 %"
+    },
+    {
+     "k": "Bonferroni pour 20",
+     "v": "seuil 0,0025"
+    }
+   ],
+   "links": [
+    "effect-size-intervals",
+    "exploratory-confirmatory",
+    "integrity"
+   ],
+   "xref": [
+    "performance:regression",
+    "testing:flaky-tests"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "effect-size-intervals",
+    "mathematics:hypothesis-tests"
+   ],
+   "figure": "alarms",
+   "focus": "Une intégration continue qui compare 200 mesures à chaque commit au seuil de 5 % sonne dix fois sans raison, en moyenne. Exiger un effet plus grand, un second passage de ce qui a sonné, ou une correction.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Au moins une fausse alerte",
+     "text": "Pour $m$ tests indépendants au seuil $\\alpha$ et sans effet réel, la probabilité d’au moins une fausse alerte est $1 - (1-\\alpha)^m$. Indépendants ou pas, elle ne dépasse jamais $m\\alpha$."
+    }
+   ],
+   "proof": {
+    "title": "Pourquoi Bonferroni marche",
+    "steps": [
+     "Soit $A_i$ l’événement « le test $i$ donne une fausse alerte ». Chacun a une probabilité d’au plus $\\alpha/m$, puisque c’est le seuil utilisé.",
+     "La probabilité qu’au moins un se produise est au plus la somme des probabilités : les recouvrements y sont comptés plusieurs fois, ce qui ne peut qu’augmenter la somme.",
+     "Cette somme vaut au plus $m \\times \\alpha/m = \\alpha$. L’indépendance n’a jamais servi."
+    ]
+   },
+   "worked": {
+    "title": "Choisir la métrique après coup",
+    "status": "simulated",
+    "steps": [
+     "4 000 études sans aucun effet, 14 tours chacune, testées à 5 %.",
+     "Une métrique fixée d’avance : 4,9 % des études « trouvent » quelque chose.",
+     "La meilleure de 5 métriques : 23,0 %. La meilleure de 10 : 40,2 %.",
+     "La formule donne $1 - 0{,}95^{10} = 0{,}401$ pour dix."
+    ]
+   },
+   "avoid": "Corriger a un prix : on rate plus souvent de vrais effets. Avec deux hypothèses nommées d’avance, comme dans le lab, beaucoup d’auteurs ne corrigent pas et le disent. Le lab le dit dans son protocole.",
+   "myth": "« p < 0,05 veut dire 95 % de chances que l’effet soit réel. » La valeur p se calcule en supposant qu’il n’y a pas d’effet. C’est la chance d’obtenir des données au moins aussi extrêmes dans ce cas, et ça ne dit rien de direct sur la chance de l’effet.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "12 charges sont testées à 5 %, sans effet réel. Nombre moyen de fausses alertes ? Probabilité d’au moins une, si elles sont indépendantes ?",
+     "a": [
+      "Moyenne : $12 \\times 0{,}05 = 0{,}6$. Au moins une : $1 - 0{,}95^{12} = 0{,}46$."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Cinq valeurs p : 0,001, 0,012, 0,020, 0,041, 0,30. Que gardent Bonferroni à 5 % et Benjamini-Hochberg à 5 % ? (B-H : les trier ; trouver le plus grand rang k avec p ≤ k × 0,05 / 5 ; garder les k premières.)",
+     "a": [
+      "Bonferroni : seuil 0,01, donc la première seulement. B-H : seuils 0,01, 0,02, 0,03, 0,04, 0,05. 0,041 dépasse 0,04 et 0,30 dépasse 0,05 ; 0,020 est sous 0,03. Donc k = 3 : les trois premières sont gardées."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Benjamini, Hochberg, Controlling the False Discovery Rate, 1995",
+     "u": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"
+    },
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    },
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    }
+   ]
+  },
+  {
+   "id": "tail-uncertainty",
+   "family": "statistics",
+   "name": "Incertitude de la queue",
+   "line": "Un p99,9 sur mille mesures repose sur une seule.",
+   "what": [
+    "Un rapport annonce « p99,9 = 14 ms » après 1 000 requêtes. Une requête sur mille dépasse le p99,9 : le nombre entier tient à une seule observation. Recommence, et tu liras peut-être 6, ou 40.",
+    "Ce qui compte est le nombre d’observations **au-delà** du quantile : environ n × (1 − q). Avec 2 400 réveils, un p99 en a 24 au-dessus, et un p99,9 deux ou trois. Les événements rares sont le sujet, et sont par définition peu nombreux.",
+    "Pour des mesures indépendantes, un intervalle se construit avec les seuls rangs, quelle que soit la forme de la distribution. Pour un p99 sur 2 400 valeurs, le vrai quantile est entre la 35e et la 15e plus grande, à 95 %. Dans la queue, deux voisins par le rang peuvent être très loin par la valeur."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-quantiles",
+    "raw-data-variability",
+    "effect-size-intervals"
+   ],
+   "xref": [
+    "performance:tail-at-scale",
+    "mathematics:quantiles-tails"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-quantiles",
+    "effect-size-intervals"
+   ],
+   "focus": "C’est pourquoi le lab annonce un p99 et pas de p99,9. Les notes de travail de l’article sur AEGIS relèvent la même limite : son p99,9 repose sur une dizaine de mesures par seconde de sonde.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Voir la queue, au moins une fois",
+     "text": "Pour $n$ observations indépendantes d’une grandeur continue, la probabilité qu’au moins une dépasse le quantile d’ordre $q$ est $1 - q^n$. Pour atteindre 95 %, il faut $n \\ge \\ln 0{,}05 / \\ln q \\approx 3/(1-q)$."
+    }
+   ],
+   "proof": {
+    "title": "D’où vient 3/(1 − q)",
+    "steps": [
+     "Une observation reste au quantile ou en dessous avec la probabilité $q$.",
+     "Toutes les $n$ le font avec la probabilité $q^n$, puisqu’elles sont indépendantes. Au moins une dépasse avec la probabilité $1 - q^n$.",
+     "$1 - q^n \\ge 0{,}95$ veut dire $q^n \\le 0{,}05$, donc $n \\ge \\ln 0{,}05 / \\ln q$ (diviser par $\\ln q$, négatif, retourne le signe).",
+     "Pour $q$ proche de 1, $\\ln q \\approx -(1-q)$, et $\\ln 0{,}05 \\approx -3{,}0$."
+    ]
+   },
+   "worked": {
+    "title": "Ce que demande chaque quantile",
+    "status": "computed",
+    "steps": [
+     "p99 : 299 mesures pour avoir 95 % de chances d’une valeur au-dessus. p99,9 : 2 995. p99,99 : 29 956.",
+     "C’est à peine l’apercevoir. Pour l’estimer, viser une centaine de valeurs au-delà : 100 000 mesures pour un p99,9.",
+     "Même alors, l’intervalle à 95 % va de la 121e à la 81e plus grande valeur.",
+     "À 500 réveils par seconde et par thread, avec 4 threads, 100 000 mesures prennent 50 s. Pour un essai."
+    ]
+   },
+   "avoid": "Ces comptes supposent l’indépendance. Les requêtes lentes viennent par rafales : 24 valeurs au-dessus du p99 peuvent venir de deux incidents, et l’incertitude réelle est bien plus grande. Répéter des essais entiers la montre ; allonger un essai, pas toujours.",
+   "myth": "« Le maximum me donne le pire cas. » Il donne le pire vu jusqu’ici. Il continue de monter tant qu’on continue de mesurer.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un test dure 30 s à 200 requêtes par seconde. Combien d’observations au-delà du p99 ? du p99,9 ? Lequel publies-tu ?",
+     "a": [
+      "6 000 requêtes : 60 au-dessus du p99, 6 au-dessus du p99,9. Le p99, avec son intervalle sur plusieurs tests. Le p99,9 reposerait sur six requêtes, peut-être du même incident."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Sur 5 000 requêtes indépendantes, aucune n’a dépassé 100 ms. Que peut-on dire de la proportion qui dépasse, à 95 % ?",
+     "a": [
+      "Si la proportion est $p$, n’en voir aucune a la probabilité $(1-p)^{5000}$. Elle passe sous 5 % dès que $p > 3/5000 = 0{,}06\\,\\%$. Donc : au plus 6 sur 10 000 environ. C’est la « règle de trois ». « Jamais » ne fait pas partie des conclusions."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "NIST/SEMATECH Handbook, Percentiles",
+     "u": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "fair-comparison",
+   "family": "fairness",
+   "name": "Une comparaison équitable",
+   "line": "Donner à l’adversaire le soin que tu as donné à ton système.",
+   "what": [
+    "Tu as passé trois mois à régler ton moteur de base de données. Le concurrent a été installé en dix minutes, avec ses réglages par défaut, prévus pour une machine de 1 Go de mémoire. Ton graphique est impressionnant, et mesure trois mois contre dix minutes.",
+    "L’équité se vérifie sur quatre points. **Le même travail** : les mêmes garanties, par exemple des données vraiment écrites sur le disque. **Le même soin** : réglages travaillés des deux côtés, ou par défaut des deux côtés, et notés. **Les mêmes moyens** : mémoire, cœurs, énergie. **Des versions de la même époque**.",
+    "Ensuite, montrer le prix. Un gain s’achète presque toujours : mémoire, débit, énergie, temps de démarrage. Un tableau avec une colonne où tu gagnes et aucune où tu perds est incomplet."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "variables-baseline",
+    "sweep-ablation",
+    "micro-macro",
+    "negative-results"
+   ],
+   "xref": [
+    "performance:benchmark-checklist"
+   ],
+   "layers": [],
+   "examples": [
+    "[Archi-Bench](/tools/archi-bench/), de ce site, soumet des services écrits en Go, Rust, Node et Python au même scénario et au même budget."
+   ],
+   "further": [],
+   "prereqs": [
+    "variables-baseline"
+   ],
+   "table": {
+    "caption": "Questions à poser à une comparaison, la tienne d’abord",
+    "head": [
+     "Question",
+     "Piège courant"
+    ],
+    "rows": [
+     [
+      "Fait-il le même travail ?",
+      "l’un écrit vraiment sur le disque, l’autre pas"
+     ],
+     [
+      "La référence est-elle la meilleure connue ?",
+      "comparé à une version vieille de cinq ans"
+     ],
+     [
+      "Qui a réglé quoi, sur quelles charges ?",
+      "réglé sur les charges qui servent à juger"
+     ],
+     [
+      "Quelles charges manquent ?",
+      "celles où il perd"
+     ],
+     [
+      "Que coûte-t-il ?",
+      "deux fois la mémoire, en note de bas de page"
+     ]
+    ]
+   },
+   "focus": "SPEC publie des règles pour ça : les réglages doivent être donnés en entier, et les résultats « base », avec les mêmes options pour tous les programmes d’un même langage, se distinguent des résultats « peak », réglés programme par programme.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Deux critères",
+     "text": "D’après Gernot Heiser : une évaluation doit montrer que la performance progresse nettement là où c’était voulu (critère de progrès), **et** qu’elle ne se dégrade pas nettement ailleurs (critère de prudence). L’un sans l’autre prouve peu."
+    }
+   ],
+   "worked": {
+    "title": "Une moyenne qui choisit son gagnant",
+    "status": "illustrative",
+    "steps": [
+     "Deux programmes. Système A : 2 s et 50 s. Système B : 10 s et 10 s.",
+     "Rapports A/B : 0,2 et 5. Moyenne 2,6 : « A est 2,6 fois plus lent ».",
+     "Rapports B/A : 5 et 0,2. Moyenne 2,6 : « B est 2,6 fois plus lent ». Mêmes données.",
+     "Moyenne géométrique : 1 dans les deux sens. Et si l’utilisateur lance les deux programmes à la suite, seul le total compte : 52 s contre 20."
+    ]
+   },
+   "avoid": "L’équité parfaite n’existe pas : les systèmes ont des buts différents. Quand le travail n’est pas le même, le dire dans la phrase qui donne le nombre, pas trois pages plus loin.",
+   "myth": "« J’ai pris les réglages par défaut des deux côtés, donc c’est équitable. » Un réglage par défaut vise une petite machine ou un utilisateur prudent. C’est équitable seulement si la question porte sur les réglages par défaut.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un magasin clé-valeur annonce dix fois plus d’écritures par seconde qu’un autre. Quelle question vient en premier ?",
+     "a": [
+      "Que se passe-t-il si le courant est coupé juste après « écrit » ? Si l’un attend le disque (`fsync`) et l’autre répond depuis la mémoire, ils ne font pas le même travail. Comparer à garantie égale, les deux avec ou les deux sans."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Ton ordonnanceur a six paramètres, réglés sur huit bancs d’essai, et tu veux annoncer ses performances sur ces huit-là. Qu’est-ce qui cloche, et comment réparer ?",
+     "a": [
+      "Les paramètres ont appris ces bancs d’essai : le résultat est optimiste. Garder des charges de côté, jamais regardées pendant le réglage, et annoncer celles-là. À défaut, régler sur sept et juger sur la huitième, huit fois. Et donner à la référence le même budget de réglage."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "sweep-ablation",
+   "family": "fairness",
+   "name": "Balayage et ablation",
+   "line": "Varier la charge pour voir où ça tient, retirer une pièce pour voir laquelle travaille.",
+   "what": [
+    "« Dix fois mieux » à une charge. Et à la moitié ? Et au double ? Un point ne dessine pas une courbe, et on a tendance à montrer celui où l’écart est le plus grand.",
+    "Un **balayage** répète la comparaison le long d’un axe : charge, taille, nombre de cœurs. Il montre où l’effet commence, où il cesse, et parfois où l’ordre s’inverse. Va au-delà du point où le système casse : c’est là que les conceptions se distinguent.",
+    "Une **ablation** prend un système fait de plusieurs idées et les retire une à une. Si rien ne change sans l’idée n° 3, c’était de la décoration, ou une autre idée la remplace. Une **analyse de sensibilité** fait de même avec les constantes : si le résultat ne tient que pour un seuil de 150 ms pile, il faut le savoir."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fair-comparison",
+    "variables-baseline",
+    "micro-macro"
+   ],
+   "xref": [
+    "performance:capacity",
+    "algorithms:basic-policies"
+   ],
+   "layers": [
+    "os"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "variables-baseline",
+    "effect-size-intervals"
+   ],
+   "figure": "sweep",
+   "focus": "L’article sur AEGIS rapporte les deux. Une règle coupée, le p99 d’une charge mixte passe de 141 à 427 µs (machine virtuelle, version intégrée au noyau). Sept seuils déplacés de ±50 %, trois tours chacun : le débit reste à 2 % près, mais le p99,9 de la sonde se dégrade de 83 % quand la fenêtre de classement s’allonge.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Contribution d’une pièce",
+     "text": "Pour un système $S$ et une pièce $c$, l’ablation mesure $m(S) - m(S \\setminus c)$ : la métrique avec tout, moins la métrique sans $c$. En général la somme de ces différences n’est pas le gain total, car les pièces interagissent."
+    }
+   ],
+   "worked": {
+    "title": "Le balayage du lab",
+    "status": "run",
+    "steps": [
+     "p99 médian de 6 tours, politique par défaut, pour 0, 12, 24, 48 et 96 threads de calcul : 9, 10, 8, 945 et 2 758 µs.",
+     "Avec `nice 19` : 9, 9, 7, 9 et 2 143 µs.",
+     "Jusqu’à 24 threads sur 24 CPU, il y a un CPU pour chacun : la priorité n’a personne à départager.",
+     "À 48, l’écart est d’un facteur 100. À 96, d’un facteur 1,3. Le point unique de l’expérience principale, 48, était le plus flatteur des cinq.",
+     "Série exploratoire : 6 tours de 0,7 s, sans intervalle calculé. Elle montre où regarder."
+    ]
+   },
+   "avoid": "Le nombre de configurations explose : 5 charges, 4 versions et 10 répétitions font déjà 200 essais. Choisis les axes dont parle l’hypothèse, et espace les points (1, 2, 4, 8…) avant d’affiner autour d’un coude.",
+   "myth": "« Retirer A coûte 10 %, retirer B coûte 10 %, donc ensemble ils apportent 20 %. » Ils font peut-être deux fois le même travail, ou ne servent qu’ensemble.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un cache n’est mesuré qu’à 1 000 entrées. Quel axe balaies-tu, et où attends-tu un changement ?",
+     "a": [
+      "Le nombre d’entrées, par puissances de deux, jusqu’à dépasser les caches L1, L2 et L3 du processeur, puis la mémoire accordée. On attend un coude à chacune de ces limites. Le taux de succès mérite aussi un balayage."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Système complet : 100 ms. Sans A : 110. Sans B : 110. Sans les deux : 150. La référence, sans rien : 150. Qu’apporte chaque pièce ?",
+     "a": [
+      "Seule, B apporte 40 ms (150 → 110), et A aussi. La seconde arrivée n’en apporte que 10. Elles se recouvrent largement. L’ablation seule (10 et 10) aurait laissé croire que chacune est mineure. Donner les quatre nombres."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "micro-macro",
+   "family": "fairness",
+   "name": "Micro et macrobenchmarks",
+   "line": "L’un explique, l’autre convainc. Il faut les deux.",
+   "what": [
+    "Un verrou devient trois fois plus rapide. L’application gagne 0,4 %. Aucun des deux nombres n’est faux : l’application passait 0,6 % de son temps dans ce verrou.",
+    "Un **microbenchmark** isole une opération. Il montre un mécanisme avec précision et ne dit rien de son poids. Un **macrobenchmark** fait tourner une application entière sous une charge réaliste. Il dit ce que gagne l’utilisateur, et souvent pas pourquoi. Un **test de charge extrême** pousse jusqu’à la rupture, pour savoir où et comment.",
+    "La chaîne à construire passe par les deux : le petit test prédit un gain, la part de temps mesurée dans l’application dit combien il devrait en ressortir, et le grand test vérifie. Quand la prédiction et la mesure ne sont pas d’accord, il y a quelque chose à apprendre."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "fair-comparison",
+    "validity-bias",
+    "sweep-ablation"
+   ],
+   "xref": [
+    "performance:amdahl",
+    "performance:microbenchmarks",
+    "testing:load-testing"
+   ],
+   "layers": [
+    "applications"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "validity-bias",
+    "clocks-overhead"
+   ],
+   "focus": "Une charge représentative se décrit par ce qu’elle fait : tailles, mélange de lectures et d’écritures, arrivées, part des clés fréquentes. Rejouer une trace enregistrée est proche du réel, pour le jour où elle a été enregistrée.",
+   "statements": [
+    {
+     "kind": "theorem",
+     "name": "Loi d’Amdahl",
+     "text": "Si une opération prend une part $p$ du temps et devient $s$ fois plus rapide, sans rien changer d’autre, l’ensemble devient $$\\frac{1}{(1-p) + p/s}$$ fois plus rapide. Même avec $s$ infini, le gain plafonne à $1/(1-p)$."
+    }
+   ],
+   "worked": {
+    "title": "Du verrou à l’application",
+    "status": "computed",
+    "steps": [
+     "Mesuré dans l’application : $p = 0{,}006$. Au microbenchmark : $s = 3$.",
+     "Gain prévu : $1 / (0{,}994 + 0{,}002) = 1{,}004$, soit 0,4 %.",
+     "Plafond, avec un verrou gratuit : $1/0{,}994 = 1{,}006$.",
+     "Si l’application gagne 15 %, le coût propre du verrou ne l’explique pas. Des threads s’attendaient peut-être les uns les autres, un temps que p ne comptait pas."
+    ]
+   },
+   "avoid": "Un microbenchmark tourne avec des caches chauds et un prédicteur de branchement entraîné sur un seul cas : souvent mieux que la vraie vie. Un macrobenchmark peut noyer un vrai gain dans le bruit. Dire lequel des deux soutient chaque phrase.",
+   "myth": "« C’est un banc d’essai standard, donc représentatif. » Standard veut dire comparable. Il représente les usages de ceux qui l’ont construit, parfois il y a longtemps.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "L’analyse du JSON prend 30 % d’une requête. Une bibliothèque la rend 5 fois plus rapide. Quel gain prévois-tu pour la requête ?",
+     "a": [
+      "$1/(0{,}7 + 0{,}06) = 1{,}32$ : la requête dure 24 % de moins. Au mieux, 30 % de moins."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Le lab de cette page est-il un micro ou un macrobenchmark ? Propose la moitié manquante.",
+     "a": [
+      "Un microbenchmark : une tâche synthétique, une charge synthétique, un mécanisme. La moitié manquante : une vraie compilation à nice 19 en arrière-plan, et les durées d’image d’une vraie application, ou le temps entre une touche et son affichage. La prédiction : les rares images longues disparaissent, la médiane ne bouge pas."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "John Ousterhout, Always Measure One Level Deeper, 2018",
+     "u": "https://doi.org/10.1145/3213770"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "negative-results",
+   "family": "fairness",
+   "name": "Résultats négatifs",
+   "line": "« Ça ne marche pas » est une connaissance, une fois que c’est montré.",
+   "what": [
+    "Une équipe passe deux mois sur une idée, ne voit aucun gain, et passe à autre chose sans rien dire. L’équipe suivante a la même idée. Et si seuls les succès sont publiés, les lecteurs finissent par croire que l’idée marche, à cause du seul essai chanceux qui est passé.",
+    "Deux situations se ressemblent et ne se confondent pas. **« Nous n’avons pas vu d’effet »** : l’intervalle est large et permet presque tout. **« Il n’y a pas d’effet qui compte »** : l’intervalle est étroit et tient en entier dans une marge fixée d’avance. Le second est un résultat négatif. Le premier est une expérience trop faible.",
+    "Un résultat négatif utile dit aussi pourquoi l’idée était raisonnable, comment elle a été essayée, et dans quelles conditions elle a échoué. Chacun peut alors voir si son propre cas est différent."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "effect-size-intervals",
+    "integrity",
+    "fair-comparison"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "effect-size-intervals"
+   ],
+   "focus": "L’article sur AEGIS a une section pour eux : prédiction des rafales, arbre de décision appris, réglage automatique et d’autres, mesurés puis abandonnés. Il rapporte aussi un scénario entier, jeu et diffusion sur une même machine, où aucun ordonnanceur n’avait rien à réparer.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Équivalence à une marge près",
+     "text": "Fixer d’avance une marge $\\Delta$, la plus grande différence sans importance pratique. Les deux configurations sont déclarées équivalentes si tout l’intervalle de confiance de la différence est entre $-\\Delta$ et $+\\Delta$. Un intervalle qui contient seulement 0 ne l’établit pas."
+    }
+   ],
+   "worked": {
+    "title": "SCHED_BATCH dans le lab : trois métriques, trois lectures",
+    "status": "run",
+    "steps": [
+     "Débit : [0,999 ; 1,010], dans la marge de ±2 % fixée au protocole. Équivalent.",
+     "p99 : [0,36 ; 2,68]. Ni gain, ni perte, ni équivalence ne sont montrés. Incertain.",
+     "Part des réveils au-delà de 1 ms : −0,003 point, [−0,063 ; +0,057], pour 0,62 % dans la référence. Un changement de plus d’un dixième environ est peu probable.",
+     "Aucune marge n’avait été fixée pour cette dernière métrique. C’est donc un résultat négatif à confirmer par une autre campagne, avec la marge écrite d’abord."
+    ]
+   },
+   "avoid": "Un échec peut venir de la réalisation : une version mal écrite d’une bonne idée ne prouve rien contre l’idée. Montrer que le code fait bien ce qu’il devait, par exemple sur un cas construit pour qu’il gagne.",
+   "myth": "« p > 0,05, donc les deux sont pareils. » Absence de preuve. Trois essais bruités donneraient p > 0,05 pour à peu près n’importe quoi.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Marge fixée d’avance : ±1 %. Range ces intervalles de la différence : [−0,4 % ; +0,6 %], [−3 % ; +2 %], [+0,2 % ; +0,8 %], [+2 % ; +5 %].",
+     "a": [
+      "Premier : équivalent. Deuxième : incertain. Troisième : équivalent aussi, bien que différent de zéro : une vraie différence, trop petite pour compter. Quatrième : une vraie différence, qui compte."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Écris en quatre phrases le résultat négatif d’une idée que tu as abandonnée.",
+     "a": [
+      "Un cadre possible : « Nous attendions X, parce que Y. Nous l’avons essayé en faisant Z, sous telle charge, avec n essais. La différence était de D, intervalle [a ; b], dans la marge de m. L’idée pourrait encore servir si [la condition qui manquait]. » Si tu ne peux pas remplir l’intervalle, tu as une tentative abandonnée, pas encore un résultat."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Wasserstein, Lazar, The ASA Statement on p-Values, 2016",
+     "u": "https://doi.org/10.1080/00031305.2016.1154108"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "provenance",
+   "family": "reproducibility",
+   "name": "Provenance",
+   "line": "Pour chaque nombre, ce qui l’a produit.",
+   "what": [
+    "Six mois plus tard, un relecteur demande d’où vient le 41,6 du tableau 3. Le dossier contient `results.csv`, `results_final.csv` et `results_final2.csv`. Personne ne se rappelle quel noyau tournait.",
+    "La **provenance** est la chaîne qui relie un nombre à son origine : figure ← tableau ← script d’analyse ← données brutes ← essai ← programme, configuration, machine. Chaque maillon est noté par le programme qui tourne, au moment où il tourne. La mémoire et les notes recopiées à la main cassent la chaîne.",
+    "À noter : le commit, et si des fichiers ont été modifiés depuis ; les versions du noyau, du compilateur et des bibliothèques ; les options de compilation ; le processeur et sa politique de fréquence ; la charge ; la date ; la commande exacte ; la graine des tirages au hasard. Les données brutes ne se modifient jamais : une correction est un script qui les lit et écrit ailleurs."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "repeat-reproduce-replicate",
+    "lab-notebook",
+    "artifacts"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "machine-noise"
+   ],
+   "figure": "chain",
+   "focus": "Un conteneur ou un fichier Nix fixe les bibliothèques, et laisse de côté le noyau, le micrologiciel et le processeur, qui sont ceux de l’hôte. Pour une mesure de performance, il faut les noter aussi.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Le test de la chaîne",
+     "text": "Prends un nombre du rapport au hasard. Si une commande, donnée avec le rapport, le fait ressortir des données brutes, la chaîne tient. S’il faut poser une question à un collègue, il manque un maillon."
+    }
+   ],
+   "code": {
+    "caption": "Le lab relève sa provenance avant le premier essai",
+    "file": "library/research-methodology/files/lab/run.py",
+    "text": "\"compiler\": sh(\"cc\", \"--version\").splitlines()[0], \"flags\": \"-O2 -pthread\", \"python\": platform.python_version(),\n\"probe_sha256\": sh(\"sha256sum\", os.path.join(HERE, \"probe.c\")).split()[0],\n\"seed\": SEED, \"rounds\": rounds, \"seconds_per_run\": SECONDS, \"configs\": CONFIGS, \"load_before\": os.getloadavg(),"
+   },
+   "worked": {
+    "title": "Ce que le lab a noté",
+    "status": "run",
+    "steps": [
+     "Ryzen 9 3900X, 24 CPU, noyau 7.3.7-arch1-1, `sched_ext` désactivé, pilote de fréquence `amd-pstate-epp` en powersave.",
+     "GCC 16.2.1 avec `-O2 -pthread`, Python 3.14.10, graine 20261226, empreinte (SHA-256) du programme.",
+     "Charge avant : 2,49. Cette seule ligne a suffi pour écarter la première campagne, commencée à 7,8.",
+     "Il manque : la version du micrologiciel et la température. À ajouter la prochaine fois."
+    ]
+   },
+   "avoid": "Tout noter produit des fichiers que personne ne lit, et peut publier un nom de machine, un chemin qui contient le nom d’une personne ou une clé restée dans une variable d’environnement. Choisir les champs, et relire le fichier avant de le publier.",
+   "myth": "« Le code est sur Git, donc c’est reproductible. » Git garde le code. Le résultat dépend aussi des données, du compilateur, de la machine et de la commande.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Ta figure est faite à la main dans un tableur, à partir d’un fichier CSV. Quels maillons manquent, et comment réparer ?",
+     "a": [
+      "Les étapes dans le tableur : tri, lignes supprimées, formules. Les remplacer par un script qui lit le CSV et écrit la figure, garder le CSV intact, et noter quel essai l’a écrit."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Deux compilations du même commit donnent des fichiers qui diffèrent de quelques octets. Pourquoi est-ce gênant, et quelle est la cause habituelle ?",
+     "a": [
+      "Personne ne peut alors vérifier qu’un binaire publié vient du code publié. Causes habituelles : la date, le chemin du dossier, ou l’ordre des fichiers inscrits dans le binaire. Le projet Reproducible Builds a défini `SOURCE_DATE_EPOCH`, une variable que les outils lisent à la place de la date du jour."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Reproducible Builds, SOURCE_DATE_EPOCH",
+     "u": "https://reproducible-builds.org/docs/source-date-epoch/"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    },
+    {
+     "t": "SPEC CPU 2017, Run and Reporting Rules",
+     "u": "https://www.spec.org/cpu2017/Docs/runrules.html"
+    }
+   ]
+  },
+  {
+   "id": "repeat-reproduce-replicate",
+   "family": "reproducibility",
+   "name": "Répéter, reproduire, répliquer",
+   "line": "Trois façons de refaire, qui ne vérifient pas la même chose.",
+   "what": [
+    "« Nous n’avons pas pu reproduire votre résultat. » Ont-ils relancé ton script sur tes données, ou refait l’expérience sur leur machine ? Le premier échec signale une erreur ou un fichier manquant. Le second révèle peut-être simplement une limite du résultat.",
+    "**Répéter** : la même équipe, le même montage, encore une fois. Ça mesure le bruit. **Reproduire** : d’autres prennent tes données et ton code, et retrouvent tes nombres. Ça vérifie l’analyse. **Répliquer** : d’autres recueillent de nouvelles données pour répondre à la même question. Ça vérifie l’affirmation elle-même.",
+    "En performance, les nombres exacts ne reviennent pas sur une autre machine, et personne ne s’y attend. Ce qui doit revenir, c’est le sens de l’effet, son ordre de grandeur, et les conditions où il apparaît. Dire d’avance ce qui compterait comme un succès."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "provenance",
+    "artifacts",
+    "validity-bias"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "provenance"
+   ],
+   "table": {
+    "caption": "Trois mots, avec les définitions des National Academies (2019) pour les deux derniers",
+    "head": [
+     "",
+     "Données",
+     "Qui",
+     "Ce que suggère un échec"
+    ],
+    "rows": [
+     [
+      "Répéter",
+      "nouvelles",
+      "même équipe, même montage",
+      "bruit plus grand que prévu"
+     ],
+     [
+      "Reproduire",
+      "les mêmes",
+      "n’importe qui",
+      "erreur, fichier ou version qui manque"
+     ],
+     [
+      "Répliquer",
+      "nouvelles",
+      "une autre étude, même question",
+      "hasard, condition cachée, ou affirmation fausse"
+     ]
+    ]
+   },
+   "focus": "Collberg et Proebsting ont examiné 601 articles de conférences et revues de systèmes, et tenté d’obtenir le code et de le compiler quand les résultats reposaient dessus. Pour beaucoup, ils n’y sont pas parvenus. Avant toute question de science, le premier obstacle est une compilation qui échoue.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Deux mots qui s’échangent",
+     "text": "Reproductibilité : des résultats cohérents avec les mêmes données, le même code et les mêmes conditions d’analyse. Réplicabilité : des résultats cohérents entre des études qui répondent à la même question, chacune avec ses données. Ce sont les définitions des National Academies. D’autres communautés ont employé les deux mots en sens inverse : dis quelle définition tu suis."
+    }
+   ],
+   "worked": {
+    "title": "Les trois, avec le lab",
+    "status": "run",
+    "steps": [
+     "Répéter : `run.py` une seconde fois sur la même machine. Le rapport des p99 de `nice 19` passe de 0,073 (départ chargé) à 0,087 (départ calme). Celui de `SCHED_BATCH` passe de 0,385 à 0,988.",
+     "Reproduire : `python3 analyze.py` sur les données publiées redonne `results.txt`, au caractère près. Ça a été vérifié avant de publier. La graine du bootstrap est fixée pour ça.",
+     "Répliquer : une autre personne, une autre machine, `run.py` avec ses données. Ça n’a pas été fait. Le résultat du lab a été obtenu sur un seul ordinateur."
+    ]
+   },
+   "avoid": "Une reproduction réussie confirme le calcul, erreurs comprises : une expérience biaisée se reproduit parfaitement. Et une réplication ratée ne clôt pas le débat, car elle a son propre bruit.",
+   "myth": "« Ils trouvent ×8 et nous annoncions ×11, donc la réplication a échoué. » Comparer les intervalles. Le nôtre allait de 4,7 à 27.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Nomme chaque cas. (a) Tu relances ta mesure après le déjeuner. (b) Un relecteur exécute ton notebook sur tes fichiers CSV. (c) Une étudiante réécrit l’algorithme d’après ton article et le mesure sur une machine ARM.",
+     "a": [
+      "(a) répéter ; (b) reproduire ; (c) répliquer, avec du code et du matériel nouveaux, la vérification la plus exigeante des trois."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Télécharge le lab, exécute-le chez toi, et compare. Quel critère fixes-tu avant de regarder ?",
+     "a": [
+      "Par exemple : « la réplication concorde si l’intervalle à 95 % du rapport des p99 de `nice 19` est tout entier sous 0,5 ». Règle le nombre de threads de calcul à deux fois tes CPU, dans `run.py`. Si l’intervalle enjambe 1, regarde d’abord la référence : une machine dont le p99 par défaut est déjà bas ne laisse rien à gagner."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    }
+   ]
+  },
+  {
+   "id": "lab-notebook",
+   "family": "reproducibility",
+   "name": "Le carnet de laboratoire",
+   "line": "Écrit le jour même, jamais réécrit.",
+   "what": [
+    "En décembre, tu vois que l’essai 7 manque dans les données. Un plantage ? Une coupure ? Ou l’as-tu jeté parce qu’il gâchait la moyenne ? Si personne ne l’a noté, les trois réponses sont possibles, et la plus confortable gagnera.",
+    "Le carnet est un fichier daté, où chaque entrée dit ce qui était attendu, ce qui a été fait (commande, commit), ce qui a été vu, et ce qui a été décidé. Une entrée ne se corrige pas : une suivante dit « c’était faux, parce que ». Un dépôt Git avec un fichier texte suffit, et son historique garde la trace des dates.",
+    "Écrire l’attente **avant** le résultat est ce qui le rend utile. Après, tout a l’air d’avoir été prévu."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "provenance",
+    "integrity",
+    "exploratory-confirmatory"
+   ],
+   "xref": [
+    "performance:problem-statement"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "provenance"
+   ],
+   "focus": "Un journal d’incident ou un registre de décisions d’architecture en est un proche parent : date, contexte, décision, raisons. Un bon message de commit aussi.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Une entrée utile",
+     "text": "Quelqu’un d’autre, ou toi dans un an, peut refaire l’expérience avec l’entrée seule, et sait pourquoi elle a été faite. S’il manque l’un des deux, l’entrée est un souvenir."
+    }
+   ],
+   "worked": {
+    "title": "Trois entrées du lab de cette page",
+    "status": "run",
+    "steps": [
+     "Pilote. Attendu : quelques microsecondes sans charge. Vu : médiane entre 55 et 68 µs, dans les trois essais. Soupçon : un réglage des minuteurs. Avec une marge de 1 ns : 5 à 18 µs. Décision : marge fixée à 1 ns dans le protocole, données du pilote gardées.",
+     "21 h 02. Première campagne. Charge avant : 7,8, le protocole disait moins de 3. Le résultat de `SCHED_BATCH` est flatteur. Décision : écartée à cause de la charge ; la raison est écrite alors que le résultat est connu, et c’est dit.",
+     "21 h 06. `run.py` refuse maintenant de démarrer au-delà de 3. Seconde campagne, charge 2,49. C’est celle qui compte, quoi qu’elle dise."
+    ]
+   },
+   "avoid": "Un carnet tenu pour la forme, rempli le vendredi de mémoire, est pire que rien : il ressemble à une preuve. Les données personnelles et les secrets n’y ont pas leur place non plus, puisqu’il est fait pour être partagé.",
+   "myth": "« Un notebook Jupyter est un carnet de laboratoire. » Il garde le dernier état du calcul. Les cellules s’exécutent dans le désordre, et ce qui a été essayé avant a disparu.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Réécris cette entrée : « Essayé le nouvel allocateur, bien mieux, on garde. »",
+     "a": [
+      "Par exemple : « 14 mars, 15 h 20, commit 3fa9c1. Attendu : moins de défauts de page, compilation −3 %. Commande : `./bench.sh alloc 10`. Vu : compilation 41,2 s → 39,8 s, 10 essais de chaque côté, intervalle du rapport [0,95 ; 0,98] ; mémoire +12 %. Décision : gardé pour la compilation seulement, à cause de la mémoire. À faire : mesurer avec 4 cœurs. »"
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Un essai donne une valeur dix fois plus haute que les autres. Qu’écris-tu, et peux-tu l’enlever ?",
+     "a": [
+      "Écris la valeur, l’heure, et ce que dit le journal du système à ce moment. Tu peux l’enlever si une règle écrite avant couvre le cas (« un essai pendant lequel une mise à jour démarre est refait »), et le rapport le dit. Sans règle, il reste, et le rapport montre le résultat avec et sans."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    },
+    {
+     "t": "Nosek et al., The Preregistration Revolution, 2018",
+     "u": "https://doi.org/10.1073/pnas.1708274114"
+    }
+   ]
+  },
+  {
+   "id": "writing-paper",
+   "family": "publishing",
+   "name": "Écrire l’article",
+   "line": "Une contribution, ses preuves, ses limites.",
+   "what": [
+    "Le premier jet raconte le projet dans l’ordre où il s’est passé : on a d’abord essayé ceci, puis cela. Le lecteur veut autre chose : qu’est-ce que j’apprends, et pourquoi le croire ?",
+    "Commence par la contribution, en une phrase. Liste ensuite les affirmations, et en face de chacune la figure ou la preuve qui la soutient. Une affirmation sans preuve disparaît, ou devient une limite. Une figure qui ne soutient aucune affirmation disparaît aussi. Ce tableau à deux colonnes est le plan de l’article.",
+    "Les sections habituelles répondent à des questions dans l’ordre : pourquoi (introduction), ce qu’ont fait les autres (travaux antérieurs), comment ça marche (conception), comment on a testé (méthode), ce qui en est sorti (résultats), ce que ça veut dire et où ça s’arrête (discussion, limites). Le résumé s’écrit en dernier : problème, idée, résultat principal avec ses conditions."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "preprint-review",
+    "systems-claims",
+    "checking-claims",
+    "artifacts"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "science-engineering"
+   ],
+   "focus": "Le même plan convient à un rapport interne. Un responsable lit le premier paragraphe et la figure principale ; une ingénieure va à la méthode. Chacun doit trouver ce qu’il est venu chercher.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Une figure qui se suffit",
+     "text": "Des axes nommés avec leurs unités, le nombre d’essais, ce que signifient les barres (intervalle, minimum et maximum, écart-type), un axe vertical qui part de zéro pour des barres, et une légende qui dit quoi voir. Un lecteur qui ouvre l’article à cette page doit la comprendre."
+    }
+   ],
+   "worked": {
+    "title": "Le tableau des affirmations du lab",
+    "status": "run",
+    "steps": [
+     "« nice 19 sur les threads de fond abaisse le retard p99. » Preuve : rapport 0,087 [0,037 ; 0,212], 14 tours. Gardée.",
+     "« SCHED_BATCH ne change rien. » Preuve : aucune pour le p99, dont l’intervalle est large. Réécrite : « nous n’avons pas pu dire si SCHED_BATCH change le p99 ; le débit est resté à moins de 2 % ».",
+     "« L’effet apparaît une fois les CPU saturés. » Preuve : un balayage exploratoire, cinq charges. Gardée, avec le mot « exploratoire ».",
+     "« Ça rend le bureau plus fluide. » Preuve : aucune. Déplacée dans les perspectives."
+    ]
+   },
+   "avoid": "Un plan bien fait ne remplace pas un résultat. Si la colonne des affirmations ne contient rien de neuf, l’article n’est pas prêt, et réécrire l’introduction n’y changera rien.",
+   "myth": "« Avouer ses limites donne une arme aux relecteurs. » Ils les voient de toute façon. La section des limites montre que tu les avais vues aussi, et jusqu’où va le résultat.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Corrige cette phrase : « Notre approche surpasse spectaculairement l’état de l’art dans tous les scénarios. »",
+     "a": [
+      "Par exemple : « Sur les six charges testées, l’approche abaisse la latence p99 de 12 à 40 % par rapport à X 3.2, sauf en lecture seule, où elle l’augmente de 3 %. » « Spectaculairement » est devenu une plage, « l’état de l’art » une version nommée, et « tous » une liste avec son exception."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Dresse le tableau des affirmations d’un rapport que tu as déjà écrit. Combien n’ont pas de preuve ?",
+     "a": [
+      "Regarde d’abord le résumé et la conclusion, où elles se rassemblent. Les mots qui les trahissent : « significativement », « passe à l’échelle », « robuste », « temps réel », « surcoût négligeable ». Pour chacune, écris le numéro de la figure, ou change la phrase."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Levin, Redell, How (and How Not) to Write a Good Systems Paper",
+     "u": "https://www.usenix.org/conferences/author-resources/how-and-how-not-write-good-systems-paper"
+    },
+    {
+     "t": "S. Keshav, How to Read a Paper, 2007",
+     "u": "https://web.stanford.edu/class/cs114/reading-keshav.pdf"
+    },
+    {
+     "t": "Hoefler, Belli, Scientific Benchmarking of Parallel Computing Systems, SC 2015",
+     "u": "https://doi.org/10.1145/2807591.2807644"
+    }
+   ]
+  },
+  {
+   "id": "preprint-review",
+   "family": "publishing",
+   "name": "Prépublication, évaluation, archive",
+   "line": "Être en ligne, être citable et avoir été évalué sont trois choses différentes.",
+   "what": [
+    "« Publié sur Zenodo, avec un DOI. » Ça sonne comme un verdict. Pourtant n’importe qui peut y déposer un fichier et recevoir un numéro en quelques minutes. Le numéro dit où est le fichier, et rien de sa valeur.",
+    "Un **DOI** est un identifiant permanent. Une **archive** (Zenodo, ou HAL en France) garde un fichier et lui donne un identifiant permanent : un DOI chez Zenodo, un numéro propre à HAL chez HAL. Une **prépublication** est un article rendu public avant son évaluation, souvent sur arXiv, qui vérifie que le dépôt y a sa place sans l’évaluer. Dans l’**évaluation par les pairs**, des chercheurs du domaine lisent l’article, posent des questions, et recommandent de l’accepter, de le réviser ou de le refuser.",
+    "En systèmes, les résultats importants sortent surtout dans des conférences à comité de lecture. Les relecteurs jugent le texte, avec quelques heures chacun. Ils exécutent rarement le code. Un article accepté a passé un filtre sérieux, et peut encore se tromper."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "writing-paper",
+    "artifacts",
+    "where-to-read"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "writing-paper"
+   ],
+   "figure": "paths",
+   "focus": "L’article sur AEGIS est un exemple de la première étape : prépublication, ses mesures brutes archivées avec un DOI, sans évaluation par les pairs annoncée dans son README. On le cite comme tel, « prépublication », et on le lit avec les vérifications de cette page.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Ce que les archives disent d’elles-mêmes",
+     "text": "arXiv écrit que sa modération n’est pas une évaluation par les pairs. Zenodo fournit ses contenus « en l’état », et accepte des travaux à tout stade de la recherche."
+    }
+   ],
+   "worked": {
+    "title": "Quatre références, quatre statuts",
+    "status": "illustrative",
+    "steps": [
+     "« arXiv:1801.02381, 2018 » : prépublication. Chercher une version publiée ensuite, qui peut différer.",
+     "« EuroSys 2016, doi:10.1145/2901318.2901326 » : conférence à comité de lecture. Le DOI sert à le retrouver.",
+     "« doi:10.5281/zenodo.… » : archive. Peut contenir des données, du code, un article ou une affiche, évalués ou non : ouvrir la page.",
+     "« Blog du projet, 2024 » : ni évalué, ni permanent. A peut-être raison. Noter la date de lecture."
+    ]
+   },
+   "avoid": "L’évaluation par les pairs filtre imparfaitement : de bons travaux sont refusés, et des erreurs passent. Elle améliore les chances et ne remplace ni la lecture, ni la réplication.",
+   "myth": "« Il a un DOI, donc c’est validé. » Un DOI est une adresse. Un film ou une photo peut en avoir un.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un collègue cite « une étude publiée sur arXiv montre que… ». Comment le réécris-tu ?",
+     "a": [
+      "« Une prépublication (auteurs, année, sans évaluation par les pairs à ma connaissance) rapporte que…, mesuré sur… ». Vérifie d’abord s’il existe une version évaluée, et cite celle-là."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Tu veux publier le lab de cette page. Que déposes-tu, où, et dans quel ordre ?",
+     "a": [
+      "D’abord le code et les données brutes, sous licence, dans une archive qui donne un DOI à une version figée. Puis le texte, qui cite ce DOI, en prépublication si tu veux des remarques. Puis un atelier ou une conférence, après avoir lu ses règles sur les prépublications et sur l’anonymat : certaines demandent que rien ne révèle les auteurs pendant l’évaluation."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "arXiv, Content Moderation",
+     "u": "https://info.arxiv.org/help/moderation/index.html"
+    },
+    {
+     "t": "Zenodo, General Policies",
+     "u": "https://about.zenodo.org/policies/"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "artifacts",
+   "family": "publishing",
+   "name": "Artefacts",
+   "line": "Ce qui accompagne l’article pour que d’autres puissent en partir.",
+   "what": [
+    "« Code disponible sur demande. » Deux ans plus tard l’étudiante est partie, l’adresse ne répond plus, et le serveur a été effacé. L’article reste, et personne ne peut construire dessus.",
+    "Un **artefact** rassemble ce sur quoi repose l’article : code, configurations, données brutes, scripts d’analyse, mode d’emploi. Beaucoup de conférences de systèmes proposent une **évaluation des artefacts** : un comité l’examine après l’acceptation et attribue des badges. Selon la conférence et l’année, ils veulent dire que l’artefact est disponible, qu’il fonctionne, ou que les résultats principaux ont été obtenus de nouveau. Lis la définition à chaque fois.",
+    "Un bon artefact sert trois lecteurs. Le pressé veut un premier résultat en une demi-heure. Le scrupuleux veut la commande derrière chaque figure. Celui qui construit dessus veut savoir ce qu’il peut changer, et sous quelle licence."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "repeat-reproduce-replicate",
+    "provenance",
+    "preprint-review"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "repeat-reproduce-replicate"
+   ],
+   "focus": "OSDI ’26 demande un README en deux parties : une prise en main d’une trentaine de minutes, puis les instructions détaillées qui redonnent les résultats de l’article. Cette année-là, elle n’attribue qu’un badge, « disponible », qui ne promet rien sur l’exactitude.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Le test de l’inconnu",
+     "text": "Donne l’archive à quelqu’un qui n’a jamais vu le projet, sur une machine qui n’est pas la tienne, sans répondre aux questions. Tout ce qui le bloque manque dans le README."
+    }
+   ],
+   "code": {
+    "caption": "Un tableau qui relie chaque résultat à sa commande",
+    "text": "| result            | command                | time  | expected                       |\n| quick check       | python3 run.py 2 t.gz  | 15 s  | 8 runs, no error               |\n| ratios, intervals | python3 analyze.py     | 5 s   | same text as data/results.txt  |\n| new campaign      | python3 run.py 14 m.gz | 2 min | nice19 p99 ratio well below 1  |"
+   },
+   "worked": {
+    "title": "Le lab, examiné comme artefact",
+    "status": "run",
+    "steps": [
+     "Disponible : oui, un dossier de petits fichiers, lié depuis cette page. Pas de DOI : une vraie publication demanderait une archive.",
+     "Fonctionne : vérifié sur la machine qui l’a produit, avec Python et un compilateur C, sans autre dépendance. Pas vérifié ailleurs.",
+     "Reproduit : l’analyse redonne exactement le texte publié. Les mesures varient, et la page dit de combien.",
+     "Limite : `run.py` ne tourne que sous Linux."
+    ]
+   },
+   "avoid": "Un badge dit ce qui a été vérifié, un jour donné. Il ne dit pas que l’expérience était bien conçue. Certains artefacts ne peuvent pas être ouverts en entier, comme des données privées ou du matériel rare : donner ce qui peut l’être, et dire ce qui manque.",
+   "myth": "« Le dépôt est public, donc on peut le réutiliser. » Sans licence, le droit d’auteur s’applique en entier, et la réutilisation n’est pas permise par défaut. Les données en demandent une aussi.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Le README dit : « Installer les dépendances et lancer le script. » Liste ce qui manque.",
+     "a": [
+      "Quelles dépendances et quelles versions ; quel script et avec quels arguments ; le système et le matériel requis ; la durée et la place sur le disque ; ce qu’on doit voir à la fin ; à quelle figure ça correspond ; la licence."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Ton expérience prend 200 heures sur 64 serveurs. Que proposes-tu à la personne qui l’évalue ?",
+     "a": [
+      "Une version réduite qui tourne en une demi-heure sur une machine et montre le sens de l’effet ; les données brutes de l’expérience complète, avec l’analyse qui redonne chaque figure ; éventuellement un accès au cluster. Et une phrase qui dit ce que la version réduite ne montre pas."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "OSDI ’26, Call for Artifacts",
+     "u": "https://www.usenix.org/conference/osdi26/call-for-artifacts"
+    },
+    {
+     "t": "Systems Research Artifacts: calls, guides and results",
+     "u": "https://sysartifacts.github.io/"
+    },
+    {
+     "t": "Collberg, Proebsting, Repeatability in Computer Systems Research, 2016",
+     "u": "https://doi.org/10.1145/2812803"
+    }
+   ]
+  },
+  {
+   "id": "integrity",
+   "family": "ethics",
+   "name": "Intégrité",
+   "line": "Rapporter ce qu’on a trouvé, y compris ce qui dérange.",
+   "what": [
+    "Personne ne se lève avec l’intention de tricher. On retire un point bizarre, on essaie une autre métrique, on arrête la campagne un bon jour, on oublie la machine où ça ne marchait pas. Chaque pas a sa raison. À la fin, le résultat publié dépend plus de l’auteur que du système.",
+    "**Fabriquer** des données (les inventer), les **falsifier** (les altérer ou en retirer pour changer le résultat) et le **plagiat** sont des fautes graves. Le **picorage** (cherry-picking), ne montrer que les cas favorables, est plus banal et fait autant de dégâts. La défense est mécanique : règles écrites avant, données brutes gardées, exclusions comptées et expliquées.",
+    "L’intégrité couvre aussi ce qui entoure les données : qui a payé, qui gagne si le résultat est bon, de qui viennent les données personnelles et avec quel accord, sous quelle licence le code des autres est réutilisé. Un intérêt n’est pas une faute. Le cacher en est une."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "exploratory-confirmatory",
+    "negative-results",
+    "ai-disclosure",
+    "multiple-tests"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "raw-data-variability"
+   ],
+   "focus": "Une entreprise qui publie une comparaison avec ses concurrents devrait écrire « nous fabriquons le produit A » dès le premier paragraphe, donner les configurations, et inviter les concurrents à corriger la leur.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Tout ce qui a été essayé",
+     "text": "Le rapport dit combien d’essais ont été faits, combien ont été écartés et par quelle règle, quelles métriques et quelles charges ont été essayées, y compris celles qui ne montrent rien. C’est le cœur de ce que Simmons, Nelson et Simonsohn ont proposé en 2011, après avoir montré avec quelle facilité des choix non dits transforment le hasard en découverte."
+    }
+   ],
+   "worked": {
+    "title": "La tentation de la première campagne",
+    "status": "run",
+    "steps": [
+     "Première campagne du lab : `SCHED_BATCH` multiplie le p99 par 0,39, intervalle [0,19 ; 0,79]. Un résultat publiable.",
+     "Fichier de provenance : charge de 7,8 au départ. Le protocole disait moins de 3.",
+     "Deuxième campagne, dans les règles : 0,99 [0,36 ; 2,68]. Rien.",
+     "Publier la première seule aurait été faux. La supprimer aurait caché que le choix a été fait en voyant le résultat. Les deux sont publiées, avec la raison."
+    ]
+   },
+   "avoid": "Tout publier ne veut pas dire publier n’importe quoi : les journaux contiennent des noms, des adresses, des jetons. Les retirer est une obligation, et le rapport dit ce qui a été retiré. Une expérience sur un système utilisé par des personnes peut demander leur accord, et l’avis d’un comité d’éthique.",
+   "myth": "« C’est une valeur aberrante, donc je l’enlève. » Une valeur n’est pas fausse parce qu’elle est loin. Il faut une cause (le disque était plein), et la même règle pour toutes les configurations.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Sur 14 tours, `nice 19` a donné une fois un p99 de 887 µs, pour une médiane de 8 environ. Tu défends `nice 19`. Qu’en fais-tu ?",
+     "a": [
+      "Il reste. Aucune règle d’exclusion ne le couvre, et il montre que `nice 19` ne garantit rien. L’intervalle en tient déjà compte. Une trace pendant une nouvelle campagne pourra l’expliquer."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Tu veux publier le journal d’accès d’un site comme jeu de données. Que vérifies-tu ?",
+     "a": [
+      "Les adresses IP, les noms de compte et les URL avec des jetons sont des données personnelles ou secrètes : les retirer, ou les remplacer par quelque chose d’irréversible (hacher une adresse IPv4 ne suffit pas : il n’y en a que 4 milliards, on peut toutes les essayer). Ensuite : as-tu le droit de publier, qu’a-t-on dit aux utilisateurs, sous quelle licence, et un croisement avec un autre fichier peut-il identifier quelqu’un ? Dans le doute, publier des comptes agrégés."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    },
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "National Academies, Reproducibility and Replicability in Science, 2019",
+     "u": "https://doi.org/10.17226/25303"
+    }
+   ]
+  },
+  {
+   "id": "exploratory-confirmatory",
+   "family": "ethics",
+   "name": "Explorer et confirmer",
+   "line": "Les données qui ont soufflé l’idée ne peuvent pas servir à la prouver.",
+   "what": [
+    "Tu parcours tes mesures et tu remarques que le gain est plus grand la nuit. Tu testes « le gain est-il plus grand la nuit ? » sur les mêmes mesures : oui, p = 0,01. Évidemment. La question a été choisie parce que ces données disaient oui.",
+    "Un travail **exploratoire** cherche : tous les graphiques sont permis, et il produit des hypothèses. Un travail **confirmatoire** teste une hypothèse fixée d’avance, sur des données nouvelles. Il faut les deux, dans cet ordre. La faute est de présenter le premier comme s’il était le second.",
+    "Le **préenregistrement** rend la différence visible : l’hypothèse, la métrique, le nombre d’essais et l’analyse sont déposés, datés, avant les mesures. En informatique, un protocole versé dans le dépôt avant les données fait une bonne partie du travail. Le modifier reste possible, avec une note datée."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "multiple-tests",
+    "question-hypothesis",
+    "integrity",
+    "lab-notebook"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "question-hypothesis",
+    "multiple-tests"
+   ],
+   "focus": "L’apprentissage automatique a la même règle sous un autre nom : le jeu de test s’ouvre une fois, à la fin. Un modèle choisi sur le jeu de test a un score qui ne veut plus dire grand-chose.",
+   "statements": [
+    {
+     "kind": "definition",
+     "name": "Analyse confirmatoire",
+     "text": "Analyse dont l’hypothèse, la métrique, la règle d’exclusion et la règle de décision étaient toutes fixées avant de voir les données. Le taux d’erreur annoncé (5 %, par exemple) n’est juste que pour celle-là."
+    }
+   ],
+   "worked": {
+    "title": "Trier les résultats du lab",
+    "status": "run",
+    "steps": [
+     "Confirmatoire : H1, H2, H3, écrites dans `protocol.md` avant la campagne.",
+     "Avec une réserve : la règle de départ a été appliquée après avoir vu la première campagne. L’amendement ne donne que la charge comme raison et n’en parle pas ; cette page le dit. La règle elle-même existait avant.",
+     "Exploratoire : le balayage de la charge. Il suggère une nouvelle hypothèse : « le gain demande plus de threads que de CPU, et s’efface à quatre fois plus ».",
+     "Pour la confirmer : une nouvelle campagne, avec 24, 48 et 96 threads, 14 tours, et la règle de verdict écrite d’abord."
+    ]
+   },
+   "avoid": "Préenregistrer ne rend pas bonne une mauvaise expérience, et s’accrocher à un plan que le pilote a montré absurde n’est pas une vertu. Changer le plan avant la campagne, et écrire pourquoi.",
+   "myth": "« Exploratoire veut dire au rabais. » La plupart des idées viennent de là. Le mot dit au lecteur quel genre de confiance accorder.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Exploratoire ou confirmatoire ? (a) Tu traces 30 métriques pour voir ce qui a changé depuis un mois. (b) Tu as écrit « le p99 baissera de 10 % » dans le ticket, puis mesuré après déploiement. (c) Tu as écrit (b), le p99 n’a pas bougé, mais le p95 a baissé de 10 %, et tu annonces le p95.",
+     "a": [
+      "(a) exploratoire. (b) confirmatoire, même si d’autres choses ont pu changer en même temps. (c) l’hypothèse a échoué ; le p95 est une observation exploratoire, à retester. Annoncer les deux."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Écris en six lignes le préenregistrement d’une expérience à toi.",
+     "a": [
+      "Question ; hypothèse avec un sens et une taille ; métrique principale ; configurations et nombre d’essais, avec la raison de ce nombre ; règles d’exclusion et d’arrêt ; règle de verdict (quel intervalle mène à quelle phrase). Fais-en un commit. Il doit être plus ancien que la première ligne de données."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "Nosek et al., The Preregistration Revolution, 2018",
+     "u": "https://doi.org/10.1073/pnas.1708274114"
+    },
+    {
+     "t": "Simmons, Nelson, Simonsohn, False-Positive Psychology, 2011",
+     "u": "https://doi.org/10.1177/0956797611417632"
+    }
+   ]
+  },
+  {
+   "id": "ai-disclosure",
+   "family": "ethics",
+   "name": "Dire ce que l’IA a fait",
+   "line": "Un outil peut écrire ; la personne qui signe en répond.",
+   "what": [
+    "Un modèle écrit le script d’analyse en trente secondes, propose dix références et réécrit l’introduction. Le script divise par le mauvais total, deux des dix références n’existent pas, et l’introduction promet plus que les données. Tout se lit très bien.",
+    "Il en découle deux devoirs. **Vérifier**, comme pour un collaborateur inconnu : lancer le script sur un cas dont on connaît la réponse, ouvrir chaque référence, comparer chaque phrase à sa figure. **Déclarer** ce que l’outil a fait, là où la revue ou la conférence le demande : dans la méthode s’il a participé aux données ou à l’analyse, ailleurs s’il a aidé à rédiger.",
+    "Un programme ne figure pas parmi les auteurs, car il ne peut pas répondre du travail. Les règles diffèrent et changent : lis celles de la conférence ou de la revue visée, cette année-là."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "integrity",
+    "checking-claims",
+    "writing-paper"
+   ],
+   "xref": [
+    "testing:verify-ai-code"
+   ],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "integrity"
+   ],
+   "table": {
+    "caption": "Trois politiques, lues en décembre 2026",
+    "head": [
+     "",
+     "Ce qu’elle demande"
+    ],
+    "rows": [
+     [
+      "ICMJE (revues médicales)",
+      "déclarer à la soumission et décrire l’usage ; aucun outil d’IA comme auteur ; les humains sont responsables"
+     ],
+     [
+      "NeurIPS 2025",
+      "décrire l’usage s’il est une partie importante ou inhabituelle de la méthode ; l’aide à la relecture n’est pas à déclarer ; les auteurs répondent de tout"
+     ],
+     [
+      "arXiv (annonce de 2023)",
+      "signaler un usage important d’outils qui génèrent du texte ; aucun de ces outils comme auteur"
+     ]
+    ]
+   },
+   "focus": "L’article sur AEGIS déclare que des agents d’IA ont produit l’essentiel du code, des bancs d’essai, de la recherche bibliographique et de la mise en forme du texte. Il dit ce que l’auteur a décidé et vérifié, et que l’auteur répond des conclusions. Le lecteur peut en tenir compte.",
+   "statements": [
+    {
+     "kind": "rule",
+     "name": "Une déclaration utile",
+     "text": "Quel outil et quelle version, pour quelles tâches, sur quelles parties, et comment le résultat a été vérifié. « Nous avons utilisé l’IA » ne permet à personne de juger quoi que ce soit."
+    }
+   ],
+   "worked": {
+    "title": "Vérifier une analyse écrite par un outil",
+    "status": "illustrative",
+    "steps": [
+     "Cas 1, réponse connue : deux groupes identiques. Le script doit annoncer un rapport de 1 et un intervalle qui contient 1.",
+     "Cas 2 : un groupe est l’autre multiplié par 2. Il doit annoncer 2, ou 0,5 selon le sens. Ça attrape une fraction inversée.",
+     "Cas 3 : 1 000 paires de groupes tirés au hasard sans effet. Environ 5 % des intervalles à 95 % doivent manquer 1. Bien plus, et la méthode est trop optimiste.",
+     "Déclaration : « Le script d’analyse a été rédigé avec [outil, version]. Nous l’avons vérifié sur trois cas dont la réponse est connue, fournis avec l’artefact. »"
+    ]
+   },
+   "avoid": "Déclarer n’excuse pas une erreur. Et envoyer un manuscrit en cours d’évaluation, ou des données personnelles, à un service en ligne peut rompre la confidentialité : vérifier avant de coller.",
+   "myth": "« Un détecteur dira si le texte vient d’une IA. » Les détecteurs se trompent dans les deux sens. Ce qui se vérifie, ce sont les données, le code et les références.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un outil te donne une référence avec un titre, des auteurs, une année et un DOI. Comment la vérifies-tu en deux minutes ?",
+     "a": [
+      "Ouvre https://doi.org/ suivi du DOI : il doit mener à ce titre et à ces auteurs. Un DOI qui existe peut mener à un autre article. Puis trouve dans le texte le passage qui soutient ta phrase. Si tu ne l’as pas ouvert, ne le cite pas."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Écris la déclaration d’un projet où un assistant a écrit les tests, suggéré une optimisation que tu as gardée, et traduit le résumé.",
+     "a": [
+      "Par exemple : « [Outil, version] a servi à écrire les tests unitaires (relus, et lancés contre une version cassée exprès), à suggérer l’optimisation de la section 3 (mesurée par nous en section 5), et à traduire le résumé (relu par un auteur). Les auteurs répondent de l’ensemble. » L’optimisation mérite la ligne la plus détaillée : elle fait partie de la contribution."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "ICMJE, Use of AI by Authors",
+     "u": "https://www.icmje.org/recommendations/browse/artificial-intelligence/ai-use-by-authors.html"
+    },
+    {
+     "t": "NeurIPS 2025, Policy on the Use of Large Language Models",
+     "u": "https://neurips.cc/Conferences/2025/LLM"
+    },
+    {
+     "t": "arXiv, policy on ChatGPT and similar tools, 2023",
+     "u": "https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "systems-claims",
+   "family": "systems-research",
+   "name": "Comment chaque domaine soutient ses affirmations",
+   "line": "Une preuve, un simulateur, une vraie machine ou une semaine en production : à chacun ses preuves.",
+   "what": [
+    "« Nous avons conçu un processeur 20 % plus rapide. » Personne ne l’a fabriqué : il existe dans un simulateur. « Notre protocole tolère les pannes. » C’est prouvé, sur un modèle où les messages finissent par arriver. Chaque domaine a ses usages, pour de bonnes raisons, et chacun a son angle mort.",
+    "En **systèmes d’exploitation**, on construit et on mesure sur une vraie machine : la difficulté est de comparer équitablement et de généraliser. En **architecture**, on simule : la difficulté est l’écart entre le modèle et le silicium. En **réseaux**, on mêle simulation, bancs d’essai et traces : la difficulté est d’avoir un trafic réaliste. En **systèmes distribués**, on prouve la sûreté et on mesure la vitesse : la difficulté, ce sont les pannes rares.",
+    "Les articles les plus solides croisent plusieurs preuves : un modèle qui prédit, une mesure qui confirme, une trace qui explique."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "validity-bias",
+    "fair-comparison",
+    "where-to-read",
+    "science-engineering"
+   ],
+   "xref": [
+    "formal-methods:what-each-guarantees",
+    "system-architecture:tradeoffs"
+   ],
+   "layers": [
+    "os",
+    "architecture",
+    "distributed"
+   ],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "validity-bias",
+    "fair-comparison"
+   ],
+   "table": {
+    "caption": "Preuves habituelles, et la question à poser",
+    "head": [
+     "Domaine",
+     "Preuve habituelle",
+     "Question à poser"
+    ],
+    "rows": [
+     [
+      "Systèmes d’exploitation",
+      "prototype dans un noyau, bancs d’essai",
+      "quelle version, réglée comment, sur combien de machines ?"
+     ],
+     [
+      "Architecture",
+      "simulateur, suites standard",
+      "le simulateur a-t-il été comparé à une vraie puce ?"
+     ],
+     [
+      "Réseaux",
+      "simulation, banc d’essai, traces",
+      "d’où vient le trafic, ouvert ou fermé ?"
+     ],
+     [
+      "Systèmes distribués",
+      "preuve, vérification de modèle, pannes injectées",
+      "quelles pannes sont couvertes, lesquelles sont écartées par hypothèse ?"
+     ],
+     [
+      "Sécurité",
+      "attaque qui marche, défense et son coût",
+      "quel attaquant, et la défense résiste-t-elle à qui la connaît ?"
+     ]
+    ]
+   },
+   "focus": "Les données de production ont un poids que le laboratoire n’a pas, et un défaut : personne d’autre ne peut les vérifier. Un bon article d’entreprise ajoute une petite version de l’expérience que d’autres peuvent refaire.",
+   "statements": [
+    {
+     "kind": "empirical",
+     "name": "Les erreurs sont fréquentes",
+     "text": "Van der Kouwe et ses coauteurs ont cherché 22 sortes d’erreurs d’évaluation dans 50 articles sur des défenses de systèmes, parus dans de grandes conférences. Ils rapportent que ces défauts sont répandus, y compris dans les lieux réputés. Être accepté ne dispense pas des questions ci-dessus."
+    }
+   ],
+   "worked": {
+    "title": "Une affirmation et sa preuve : AEGIS",
+    "status": "computed",
+    "steps": [
+     "Affirmation : à côté de deux fois plus de tâches de calcul que de CPU, le retard p99,9 au réveil de la sonde est divisé par 119 environ par rapport à EEVDF.",
+     "Preuve : rapport 0,0084, intervalle à 95 % [0,0058 ; 0,026], 10 tours appariés, bootstrap à 10 000 tirages. Campagne du 24 novembre 2026, Ryzen 9 3900X. Donc entre 38 et 172 fois moins.",
+     "Coût, même série : un test client/serveur saturé à 0,969 [0,968 ; 0,971] du débit.",
+     "Pas couvert : une sonde synthétique, une machine principale, des paramètres réglés sur une partie des tests, aucune étude avec des utilisateurs. L’article le dit."
+    ]
+   },
+   "avoid": "Ces usages sont des tendances. Un article de systèmes d’exploitation peut contenir une preuve, et un d’architecture une vraie puce. Juge la preuve que tu as sous les yeux.",
+   "myth": "« Une simulation vaut moins qu’une mesure. » Elle permet ce qu’aucune machine ne peut faire, comme changer une latence et rien d’autre. Elle vaut ce que vaut sa validation.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Un article simule un nouveau cache et annonce +4 % de performance. Le simulateur est en moyenne à 10 % près des vraies machines. Le +4 % est-il sans valeur ?",
+     "a": [
+      "Pas forcément. Les deux configurations passent par le même simulateur, et une partie de son erreur s’annule dans la comparaison. Mais une partie seulement : si l’erreur touche justement le chemin mémoire, elle peut dépasser 4 %. Chercher une validation sur des programmes limités par la mémoire, et une analyse de sensibilité."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Tu proposes un protocole où des serveurs se mettent d’accord en un aller-retour. Quelle preuve donnes-tu pour « jamais deux décisions différentes », et pour « plus rapide » ?",
+     "a": [
+      "La première est un « pour tout » sur chaque ordre des messages : des tests ne peuvent pas l’établir. Une preuve ou une vérification de modèle de la conception, avec les hypothèses sur les pannes, puis des tests avec pannes injectées sur le vrai code. La seconde est empirique : latence et débit face à un protocole récent, bien réglé, à tolérance de pannes égale, avec et sans panne."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "van der Kouwe et al., Benchmarking Crimes: An Emerging Threat in Systems Security, 2018",
+     "u": "https://arxiv.org/abs/1801.02381"
+    },
+    {
+     "t": "Gernot Heiser, Systems Benchmarking Crimes",
+     "u": "https://gernot-heiser.org/benchmarking-crimes.html"
+    },
+    {
+     "t": "AEGIS, code, paper and results",
+     "u": "https://github.com/moha-bekh/AEGIS"
+    }
+   ]
+  },
+  {
+   "id": "where-to-read",
+   "family": "systems-research",
+   "name": "Où lire",
+   "line": "Les lieux du domaine, et quelques articles qui font de bons exercices.",
+   "what": [
+    "Une recherche sur « scheduler latency » donne des blogs, un cours, trois prépublications et une page commerciale. L’article qui répond à la question est peut-être page 4, sous un autre vocabulaire.",
+    "Pars d’un bon article récent et suis ses liens. **En arrière** : ses références, surtout celles citées dans l’introduction. **En avant** : les articles qui le citent, par un moteur de recherche scientifique. Deux ou trois pas dans chaque sens font apparaître les noms, les mots et les lieux qui comptent.",
+    "Des conférences à comité de lecture souvent lues en systèmes : OSDI, SOSP et EuroSys pour les systèmes d’exploitation, NSDI et SIGCOMM pour les réseaux, ASPLOS entre matériel et logiciel, ISCA et MICRO pour l’architecture. USENIX ouvre ses articles à tous. Pour les autres, les auteurs laissent souvent une copie sur leur page."
+   ],
+   "inside": [],
+   "numbers": [],
+   "links": [
+    "reading-papers",
+    "systems-claims",
+    "preprint-review"
+   ],
+   "xref": [],
+   "layers": [],
+   "examples": [],
+   "further": [],
+   "prereqs": [
+    "reading-papers",
+    "preprint-review"
+   ],
+   "table": {
+    "caption": "Des articles pour s’exercer, choisis parce que chacun enseigne un point de méthode",
+    "head": [
+     "Article",
+     "Domaine",
+     "Ce qu’il faut y regarder"
+    ],
+    "rows": [
+     [
+      "The Linux Scheduler: a Decade of Wasted Cores (2016)",
+      "systèmes d’exploitation",
+      "comment des outils ont été construits pour montrer que des cœurs restaient libres"
+     ],
+     [
+      "Producing Wrong Data Without Doing Anything Obviously Wrong! (2009)",
+      "architecture",
+      "un facteur que personne ne pensait à contrôler"
+     ],
+     [
+      "Open Versus Closed: A Cautionary Tale (2006)",
+      "réseaux",
+      "un choix de modèle qui change les conclusions"
+     ],
+     [
+      "The Tail at Scale (2013)",
+      "systèmes distribués",
+      "un raisonnement de probabilité, avec des données de production"
+     ],
+     [
+      "Always Measure One Level Deeper (2018)",
+      "méthode",
+      "pourquoi un nombre sans sa cause ne suffit pas"
+     ]
+    ]
+   },
+   "focus": "Le noyau Linux se discute aussi sur ses listes de diffusion et dans sa documentation. Une série de patchs avec ses mesures et ses réponses se lit comme un article, avec les mêmes questions.",
+   "statements": [
+    {
+     "kind": "approximation",
+     "name": "Quand s’arrêter",
+     "text": "Quand les nouveaux articles citent ceux que tu as déjà, et que leurs introductions ne t’apprennent plus rien, le sujet est assez couvert pour commencer. C’est une habitude de travail, sans preuve derrière. Fixe quand même une limite de temps."
+    }
+   ],
+   "worked": {
+    "title": "De la question du lab à quatre lectures",
+    "status": "illustrative",
+    "steps": [
+     "Question : priorité des tâches de fond et latence de réveil, sous Linux.",
+     "Source primaire sur le mécanisme : la documentation du noyau sur EEVDF, puis `sched(7)` pour les politiques. C’est ce qui existe aujourd’hui.",
+     "Recherche : « A Decade of Wasted Cores » pour les défauts d’ordonnancement, en gardant la date en tête (2016, un autre ordonnanceur). En arrière, ses références ; en avant, ceux qui le citent.",
+     "Méthode : « Tales of the Tail », qui cherche une par une les causes des requêtes lentes.",
+     "Une fiche de lecture pour chacune, et une ligne de résumé : ce qu’elle change pour mon expérience."
+    ]
+   },
+   "avoid": "Cette liste reflète un choix, en anglais, et surtout d’Amérique du Nord et d’Europe. Le lieu de publication aide à trier. Il ne remplace pas la lecture, et de bons travaux paraissent ailleurs.",
+   "myth": "« L’article le plus cité est le premier à lire. » C’est souvent le plus vieux. Un état de l’art récent, ou les travaux antérieurs d’un article récent, donne la carte plus vite.",
+   "exercises": [
+    {
+     "level": 1,
+     "q": "Prends le dernier programme d’OSDI et fais le premier passage sur trois articles. Combien de temps, et combien en gardes-tu ?",
+     "a": [
+      "Compte une demi-heure. En garder un ou aucun est normal : ce passage sert à dire non. Note en une ligne pourquoi tu laisses les autres ; tu les recroiseras."
+     ]
+    },
+    {
+     "level": 2,
+     "q": "Un article de 2014 montre qu’une technique divise la latence par deux sous Linux 3.10. Peux-tu le citer pour justifier de l’utiliser aujourd’hui ?",
+     "a": [
+      "On peut le citer pour ce qu’il montre : la technique marchait sur ce noyau. L’ordonnanceur a changé depuis (EEVDF a remplacé CFS en 6.6), le matériel aussi. Regarder qui le cite récemment, vérifier si le noyau a repris l’idée, et mesurer sur sa version."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "t": "USENIX, OSDI Symposia",
+     "u": "https://www.usenix.org/conferences/byname/179"
+    },
+    {
+     "t": "Lozi et al., The Linux Scheduler: a Decade of Wasted Cores, EuroSys 2016",
+     "u": "https://doi.org/10.1145/2901318.2901326"
+    },
+    {
+     "t": "Schroeder, Wierman, Harchol-Balter, Open Versus Closed: A Cautionary Tale, NSDI 2006",
+     "u": "https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale"
+    },
+    {
+     "t": "Dean, Barroso, The Tail at Scale, 2013",
+     "u": "https://research.google/pubs/the-tail-at-scale/"
+    },
+    {
+     "t": "Li et al., Tales of the Tail, SoCC 2014",
+     "u": "https://doi.org/10.1145/2670979.2670988"
+    },
+    {
+     "t": "Linux kernel, EEVDF Scheduler",
+     "u": "https://docs.kernel.org/scheduler/sched-eevdf.html"
+    }
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "Dans quelles conditions une stratégie d’ordonnancement améliore-t-elle la latence interactive sans trop coûter en débit ? AEGIS, un ordonnanceur Linux, pose la question en grand. La voici réduite à une taille que chacun peut refaire en deux minutes : quatre petites tâches qui se réveillent chacune toutes les 2 ms, à côté de 48 threads qui calculent sans pause, sur 24 CPU. Tous les chiffres qui suivent viennent de cette expérience, exécutée pour cette page le 26 décembre 2026.",
+  "phases": [
+   {
+    "id": "ask",
+    "name": "Demander"
+   },
+   {
+    "id": "plan",
+    "name": "Prévoir"
+   },
+   {
+    "id": "measure",
+    "name": "Mesurer"
+   },
+   {
+    "id": "analyse",
+    "name": "Analyser"
+   },
+   {
+    "id": "publish",
+    "name": "Publier"
+   }
+  ],
+  "steps": [
+   {
+    "id": "question",
+    "phase": "ask",
+    "title": "Resserrer la question",
+    "tag": "une phrase",
+    "body": "« Cet ordonnanceur est-il meilleur ? » n’a pas de réponse : meilleur en quoi, comparé à quoi, sur quelle machine ? La version retenue : avec deux fois plus de threads de calcul que de CPU, changer la politique de ces threads fait-il se réveiller une petite tâche plus tôt ?",
+    "figure": "cycle",
+    "cards": [
+     "question-hypothesis",
+     "science-engineering"
+    ],
+    "layers": []
+   },
+   {
+    "id": "state",
+    "phase": "ask",
+    "title": "Voir ce qui est déjà connu",
+    "tag": "un après-midi",
+    "body": "Le manuel de Linux dit que `SCHED_BATCH` défavorise légèrement un thread à son réveil. Or ceux-ci ne dorment jamais, donc ne se réveillent presque pas : l’effet pourrait être nul. `nice 19` réduit leur part de CPU, ce qui devrait se voir. La lecture a déjà donné deux prédictions.",
+    "cards": [
+     "reading-papers",
+     "checking-claims"
+    ],
+    "layers": []
+   },
+   {
+    "id": "hypotheses",
+    "phase": "plan",
+    "title": "Écrire ce qui nous donnerait tort",
+    "tag": "avant de mesurer",
+    "body": "H1 : `SCHED_BATCH` abaisse le retard p99, celui que 99 % des réveils ne dépassent pas. H2 : `nice 19` l’abaisse. H3 : aucun des deux ne change le débit de plus de 2 %. Une hypothèse est soutenue si tout l’intervalle à 95 % tombe de son côté ; si l’intervalle enjambe « aucun changement », le verdict est « incertain ».",
+    "cards": [
+     "question-hypothesis",
+     "exploratory-confirmatory"
+    ],
+    "layers": []
+   },
+   {
+    "id": "protocol",
+    "phase": "plan",
+    "title": "Tout fixer, sauf une chose",
+    "tag": "14 tours",
+    "body": "Même machine, même programme, même nombre de threads : seule la politique change. Chaque tour exécute chaque configuration une fois, dans un ordre tiré au hasard, pour qu’une machine qui chauffe pénalise tout le monde pareil. Quatorze tours, c’est ce qui tient en une minute et demie.",
+    "cards": [
+     "variables-baseline",
+     "randomization-repetition",
+     "validity-bias"
+    ],
+    "layers": []
+   },
+   {
+    "id": "pilot",
+    "phase": "measure",
+    "title": "La première sonde mesurait autre chose",
+    "tag": "50 µs",
+    "body": "Au pilote, sans aucune charge, le retard médian était de 55 à 68 µs, dans les trois essais. C’est étrangement proche d’une constante : par défaut, Linux peut retarder un minuteur de 50 µs pour le grouper avec d’autres. Une fois cette marge mise à 1 ns, la médiane tombe entre 5 et 18 µs. Sans cette vérification, l’expérience aurait comparé un réglage du système avec lui-même.",
+    "code": {
+     "caption": "La date est fixée d’avance : un réveil tardif est compté en entier",
+     "file": "library/research-methodology/files/lab/probe.c",
+     "text": "int64_t due = begin + me * (PERIOD_NS / PROBES) + (int64_t)k * PERIOD_NS;\nstruct timespec t = { due / 1000000000, due % 1000000000 };\nclock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &t, NULL);\nlate[me][k] = now_ns() - due;"
+    },
+    "cards": [
+     "clocks-overhead",
+     "machine-noise"
+    ],
+    "layers": []
+   },
+   {
+    "id": "discard",
+    "phase": "measure",
+    "title": "Une campagne écartée, et conservée",
+    "tag": "charge 7,8",
+    "body": "Le protocole demandait une charge inférieure à 3 au départ. La première campagne a commencé à 7,8. Elle donnait une victoire nette à `SCHED_BATCH` : p99 multiplié par 0,39, intervalle [0,19 ; 0,79]. La condition était écrite avant, mais pas comme règle d’exclusion ; la campagne a été écartée, ses données gardées, et tout a été refait.",
+    "cards": [
+     "integrity",
+     "lab-notebook",
+     "provenance"
+    ],
+    "layers": []
+   },
+   {
+    "id": "look",
+    "phase": "analyse",
+    "title": "Regarder chaque essai avant toute moyenne",
+    "tag": "14 points chacun",
+    "body": "Avec la politique par défaut, le p99 va de 7,5 à 582 µs d’un tour à l’autre. Un essai unique aurait pu montrer n’importe quoi. Avec `nice 19`, douze tours sur quatorze restent sous 20 µs, et un monte à 887 µs.",
+    "figure": "runs",
+    "cards": [
+     "raw-data-variability",
+     "reading-quantiles",
+     "tail-uncertainty"
+    ],
+    "layers": []
+   },
+   {
+    "id": "effects",
+    "phase": "analyse",
+    "title": "Donner la taille de l’effet, et son incertitude",
+    "tag": "÷11, ou inconnu",
+    "body": "`nice 19` divise le p99 par 11 environ : rapport 0,087, intervalle [0,037 ; 0,212]. H2 est soutenue. Pour `SCHED_BATCH`, le rapport est de 0,99, intervalle [0,36 ; 2,68] : les données permettent aussi bien un gain de presque trois fois qu’une perte de presque trois fois. H1 est incertaine, et la belle victoire de la campagne écartée a disparu.",
+    "figure": "forest",
+    "cards": [
+     "effect-size-intervals",
+     "multiple-tests",
+     "negative-results"
+    ],
+    "layers": []
+   },
+   {
+    "id": "cost",
+    "phase": "analyse",
+    "title": "Vérifier le prix",
+    "tag": "−0,6 %, peut-être −2,3 %",
+    "body": "Avec `nice 19`, le débit est multiplié par 0,994, intervalle [0,977 ; 1,006]. La promesse était « à moins de 2 % », et 0,977 tombe juste dehors. H3 est donc incertaine pour `nice 19`, d’un cheveu, et c’est ce qu’il faut écrire. Déplacer la limite à 3 % après coup rendrait la phrase plus belle et sans valeur.",
+    "cards": [
+     "fair-comparison",
+     "exploratory-confirmatory"
+    ],
+    "layers": []
+   },
+   {
+    "id": "conditions",
+    "phase": "analyse",
+    "title": "Trouver où ça cesse d’être vrai",
+    "tag": "5 charges",
+    "body": "La question était « dans quelles conditions ». Une seconde série, exploratoire, compare les deux politiques de 0 à 96 threads. Jusqu’à 24, un par CPU, rien ne les sépare. L’écart s’ouvre quand des threads doivent se partager un CPU, et à 96 même `nice 19` laisse passer un p99 de 2,1 ms.",
+    "figure": "sweep",
+    "cards": [
+     "sweep-ablation",
+     "micro-macro",
+     "validity-bias"
+    ],
+    "layers": []
+   },
+   {
+    "id": "claim",
+    "phase": "publish",
+    "title": "Écrire une phrase qui tient",
+    "tag": "avec ses conditions",
+    "body": "« Sur un Ryzen 9 3900X sous Linux 7.3.7, à côté de 48 threads de calcul, passer ces threads à nice 19 a divisé par 11 environ (intervalle à 95 % : 4,7 à 27) le retard p99 au réveil de quatre tâches périodiques de 2 ms, sur 14 tours. » Long, et défendable. « nice accélère Linux » est court, et faux.",
+    "cards": [
+     "writing-paper",
+     "systems-claims",
+     "ai-disclosure"
+    ],
+    "layers": []
+   },
+   {
+    "id": "release",
+    "phase": "publish",
+    "title": "Donner de quoi être contredit",
+    "tag": "une commande",
+    "body": "Protocole, programme, données brutes des deux campagnes, script d’analyse : tout se télécharge plus bas. `python3 analyze.py` redonne les chiffres de cette page. `python3 run.py` en donnera d’autres, sur une autre machine, et c’est le but.",
+    "code": {
+     "caption": "Refaire l’analyse, puis la mesure",
+     "text": "python3 analyze.py\npython3 run.py 14 my-runs.jsonl.gz"
+    },
+    "cards": [
+     "artifacts",
+     "repeat-reproduce-replicate",
+     "preprint-review"
+    ],
+    "layers": []
+   }
+  ],
+  "takeaways": [
+   "Une bonne question accepte « non » pour réponse. Écris quel résultat le donnerait, avant de mesurer.",
+   "Changer une seule chose, mélanger l’ordre, répéter des tours entiers.",
+   "Soupçonner d’abord la sonde. Une constante dans les résultats vient souvent d’elle.",
+   "Donner un effet avec son intervalle. « Incertain » est un résultat ; « aucune différence » se démontre.",
+   "Une règle d’exclusion s’écrit avant les résultats, et ce qui est exclu se garde.",
+   "Une affirmation porte ses conditions : machine, charge, version, nombre d’essais."
+  ]
+ }
+}

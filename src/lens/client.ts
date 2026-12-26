@@ -3,6 +3,8 @@
 // cards one at a time, and the orientation ranking. Same graph as the maker's
 // portfolio. The page reads without it; only the graph needs it.
 
+import { docHref, docName, type DocPage } from '../doc/render.ts'
+import { NODE_CARDS } from '../foundations/from.ts'
 import docNames from '../doc/names.json' with { type: 'json' }
 import { expand, expander } from '../glossary/expand.ts'
 import { initPage } from '../page.ts'
@@ -542,6 +544,12 @@ class LensView {
       this.sub(this.t('On the Hardware page', 'Sur la page Matériel'))
       const ul = el('ul', { class: 'tags' }, pn)
       for (const h of n.hw) el('a', { class: 'layer-tag', href: `${this.fr ? '/fr' : ''}/library/hardware/#hw-${h}` }, el('li', {}, ul), (docNames.hardware[this.fr ? 'fr' : 'en'] as Record<string, string>)[h] ?? h)
+    }
+    const deep = NODE_CARDS[document.body.dataset.view ?? '']?.[n.id]
+    if (deep) {
+      this.sub(this.t('Scientific foundations', 'Fondements scientifiques'))
+      const ul = el('ul', { class: 'tags' }, pn)
+      for (const ref of deep) { const [page, id] = ref.split(':') as [DocPage, string]; el('a', { class: 'layer-tag', href: docHref(page, id, this.fr ? 'fr' : 'en') }, el('li', {}, ul), docName(page, id, this.fr ? 'fr' : 'en')) }
     }
     if (n.train) { this.sub(this.t('Where to practise', 'S’entraîner')); el('p', {}, pn).innerHTML = x(n.train) }
   }

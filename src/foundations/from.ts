@@ -1,0 +1,93 @@
+// The way in from the rest of the library: which events, people and nodes of the maps
+// lead to a card of the scientific foundations pages ("page:id"), only where the card
+// explains the very thing named. The documentation pages use their cards' own `xref`.
+
+export const EVENT_CARDS: Record<string, string[]> = {
+  syllogism: ['mathematics:propositions'],
+  elements: ['mathematics:proof-methods', 'mathematics:primes-gcd'],
+  binary: ['mathematics:bases'],
+  'laws-of-thought': ['mathematics:boolean-algebra'],
+  begriffsschrift: ['mathematics:quantifiers', 'theoretical-cs:first-order-logic'],
+  incompleteness: ['theoretical-cs:proof-systems'],
+  'computable-numbers': ['theoretical-cs:turing-machines', 'theoretical-cs:halting-problem'],
+  'switching-circuits': ['mathematics:boolean-algebra'],
+  'information-theory': ['mathematics:entropy', 'mathematics:channel-capacity'],
+  'hamming-code': ['mathematics:coding-compression'],
+  lisp: ['theoretical-cs:lambda-calculus'],
+  algol: ['theoretical-cs:context-free-grammars'],
+  rsa: ['mathematics:modular-arithmetic', 'mathematics:primes-gcd'],
+  'lamport-clocks': ['theoretical-cs:partial-order-time'],
+  paxos: ['formal-methods:consensus-protocols', 'theoretical-cs:impossibility'],
+  backprop: ['mathematics:derivatives-gradient'],
+  cuda: ['theoretical-cs:parallel-models'],
+}
+
+export const FIGURE_CARDS: Record<string, string[]> = {
+  euclid: ['mathematics:proof-methods', 'mathematics:primes-gcd'],
+  chrysippus: ['mathematics:propositions'],
+  'george-boole': ['mathematics:boolean-algebra'],
+  'georg-cantor': ['mathematics:sets', 'mathematics:functions'],
+  'gottlob-frege': ['mathematics:quantifiers'],
+  'david-hilbert': ['theoretical-cs:decidable-recognizable'],
+  'kurt-godel': ['theoretical-cs:proof-systems'],
+  'alan-turing': ['theoretical-cs:turing-machines', 'theoretical-cs:halting-problem'],
+  'alonzo-church': ['theoretical-cs:lambda-calculus', 'theoretical-cs:church-turing'],
+  'claude-shannon': ['mathematics:entropy', 'mathematics:channel-capacity'],
+  'richard-hamming': ['mathematics:coding-compression'],
+  'edsger-dijkstra': ['algorithms:shortest-paths', 'formal-methods:mutual-exclusion'],
+  'tony-hoare': ['formal-methods:hoare-logic', 'algorithms:comparison-sorts'],
+  'donald-knuth': ['algorithms:asymptotic'],
+  'john-backus': ['theoretical-cs:context-free-grammars'],
+  'john-mccarthy': ['theoretical-cs:lambda-calculus'],
+  'leslie-lamport': ['theoretical-cs:partial-order-time', 'formal-methods:tla-plus'],
+  'ron-rivest': ['mathematics:modular-arithmetic'],
+}
+
+// by view (src/pages.ts), then by node
+export const NODE_CARDS: Record<string, Record<string, string[]>> = {
+  security: {
+    'l07-formal-sec': ['formal-methods:rtl-verification'],
+    'l12-static-analysis': ['formal-methods:abstract-interpretation', 'formal-methods:symbolic-execution'],
+    'l12-fuzzing': ['formal-methods:fuzzing-properties'],
+    'x1-weak-rsa': ['mathematics:modular-arithmetic', 'mathematics:primes-gcd'],
+    'x1-hash-collision': ['mathematics:pigeonhole', 'mathematics:counting'],
+    'c-regex': ['theoretical-cs:regular-expressions'],
+    'c-gradient': ['mathematics:derivatives-gradient'],
+  },
+  systems: {
+    'chip-formal-verif': ['formal-methods:rtl-verification'],
+    'c-scheduler': ['algorithms:basic-policies', 'algorithms:fairness-starvation', 'formal-methods:scheduler-invariants'],
+    'c-allocators': ['algorithms:allocators'],
+    'os-allocator-design': ['algorithms:allocators'],
+    'c-page-cache': ['algorithms:page-replacement'],
+    'os-lock-contention': ['algorithms:locks-contention'],
+    'os-deadlock': ['formal-methods:deadlock-starvation'],
+    'os-rcu-lockfree': ['algorithms:aba-reclamation', 'algorithms:lock-free-queues'],
+    'languages-build-graph': ['mathematics:dags', 'algorithms:topological-sort'],
+    'languages-fuzzing': ['formal-methods:fuzzing-properties'],
+    'c-complexity': ['algorithms:asymptotic'],
+    'c-data-structures': ['algorithms:arrays-lists', 'algorithms:hash-tables', 'algorithms:balanced-trees'],
+    'foundations-algorithmic-dos': ['algorithms:hash-tables'],
+    'foundations-benchmarking': ['research-methodology:variables-baseline', 'research-methodology:machine-noise', 'research-methodology:effect-size-intervals'],
+    'c-btree-lsm': ['algorithms:b-trees'],
+    'c-consensus': ['formal-methods:consensus-protocols', 'theoretical-cs:impossibility'],
+    'mem-cache-blocking': ['algorithms:cache-locality'],
+  },
+  embedded: {
+    'chip-design-formal': ['formal-methods:rtl-verification'],
+    'c-priority-scheduling': ['algorithms:basic-policies', 'algorithms:edf'],
+    'firmware-isr-race': ['formal-methods:interleavings'],
+    'languages-static-analysis': ['formal-methods:abstract-interpretation'],
+    'memory-static-allocation': ['algorithms:allocators'],
+    'c-probability': ['mathematics:random-variables'],
+  },
+  ai: {
+    'c-gradient-descent': ['mathematics:convexity-descent'],
+    'c-linear-algebra': ['mathematics:vectors-matrices', 'mathematics:linear-maps'],
+    'c-probability': ['mathematics:random-variables', 'mathematics:distributions'],
+    'c-bayes': ['mathematics:conditional-bayes'],
+    'c-statistics': ['mathematics:confidence-intervals', 'mathematics:hypothesis-tests'],
+    'c-embeddings': ['mathematics:vectors-matrices'],
+    'foundations-gradient-check': ['mathematics:numerical-stability'],
+  },
+}

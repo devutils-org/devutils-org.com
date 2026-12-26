@@ -13,12 +13,15 @@ import { words } from '../i18n.ts'
 import { stack, rails, allLayers, layerOf, type Layer, type T } from './layers.ts'
 import { figures, figureOf, yearLabel, type Figure } from './figures.ts'
 import { events, periods, type Event } from './events.ts'
+import { FOUNDATIONS } from '../foundations/list.ts'
+import { EVENT_CARDS, FIGURE_CARDS } from '../foundations/from.ts'
+import { docHref, docName, type DocPage } from '../doc/render.ts'
 import { eventStories, lives, type Three } from './stories.ts'
 
-export type View = 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+export type View = 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
 // the views that bring their own title, lede and main
-type Lens = 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
-const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', making: 'library-making-of', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', product: 'library-product-owner', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', performance: 'library-performance', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu', ram: 'library-hardware-ram', ssd: 'library-hardware-ssd', nic: 'library-hardware-nic', gpu: 'library-hardware-gpu', motherboard: 'library-hardware-motherboard', display: 'library-hardware-display', psu: 'library-hardware-psu', wifi: 'library-hardware-wifi', keyboard: 'library-hardware-keyboard', npu: 'library-hardware-npu', audio: 'library-hardware-audio', mouse: 'library-hardware-mouse', hdd: 'library-hardware-hdd', cooling: 'library-hardware-cooling', tpm: 'library-hardware-tpm', camera: 'library-hardware-camera', usb: 'library-hardware-usb', battery: 'library-hardware-battery', touch: 'library-hardware-touch', gps: 'library-hardware-gps' }
+type Lens = 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+const keys: Record<View, string> = { map: 'library', history: 'library-history', figures: 'library-figures', making: 'library-making-of', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', product: 'library-product-owner', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', performance: 'library-performance', mathematics: 'library-mathematics', theory: 'library-theoretical-cs', algorithms: 'library-algorithms', research: 'library-research-methodology', formal: 'library-formal-methods', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu', ram: 'library-hardware-ram', ssd: 'library-hardware-ssd', nic: 'library-hardware-nic', gpu: 'library-hardware-gpu', motherboard: 'library-hardware-motherboard', display: 'library-hardware-display', psu: 'library-hardware-psu', wifi: 'library-hardware-wifi', keyboard: 'library-hardware-keyboard', npu: 'library-hardware-npu', audio: 'library-hardware-audio', mouse: 'library-hardware-mouse', hdd: 'library-hardware-hdd', cooling: 'library-hardware-cooling', tpm: 'library-hardware-tpm', camera: 'library-hardware-camera', usb: 'library-hardware-usb', battery: 'library-hardware-battery', touch: 'library-hardware-touch', gps: 'library-hardware-gps' }
 
 const html = String.raw
 
@@ -48,7 +51,7 @@ function words2(lang: Lang) {
   return {
     t,
     library: t('Library', 'Bibliothèque'),
-    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), making: t('How it is made', 'Comment c’est fait'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), product: t('Product Owner', 'Product Owner'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), performance: t('Performance', 'Performance'), sysarch: t('System architecture', 'Architecture système'), cpu: t('Anatomy of a CPU', 'Anatomie d’un CPU'), ram: t('Anatomy of RAM', 'Anatomie de la RAM'), ssd: t('Anatomy of an SSD', 'Anatomie d’un SSD'), nic: t('Anatomy of a network card', 'Anatomie d’une carte réseau'), gpu: t('Anatomy of a GPU', 'Anatomie d’un GPU'), motherboard: t('Anatomy of a motherboard', 'Anatomie d’une carte mère'), display: t('Anatomy of a display', 'Anatomie d’un écran'), psu: t('Anatomy of a power supply', 'Anatomie d’une alimentation'), wifi: t('Anatomy of a Wi-Fi chip', 'Anatomie d’une puce Wi-Fi'), keyboard: t('Anatomy of a keyboard', 'Anatomie d’un clavier'), npu: t('Anatomy of an AI accelerator', 'Anatomie d’un accélérateur IA'), audio: t('Anatomy of a sound card', 'Anatomie d’une carte son'), mouse: t('Anatomy of a mouse', 'Anatomie d’une souris'), hdd: t('Anatomy of a hard drive', 'Anatomie d’un disque dur'), cooling: t('Anatomy of a cooler', 'Anatomie d’un refroidissement'), tpm: t('Anatomy of a security chip', 'Anatomie d’une puce de sécurité'), camera: t('Anatomy of a camera', 'Anatomie d’une caméra'), usb: t('Anatomy of USB and Thunderbolt', 'Anatomie de l’USB et du Thunderbolt'), battery: t('Anatomy of a battery', 'Anatomie d’une batterie'), touch: t('Anatomy of a touchscreen', 'Anatomie d’un écran tactile'), gps: t('Anatomy of a GPS receiver', 'Anatomie d’un récepteur GPS') } satisfies Record<View, string>,
+    views: { map: t('Computing stack', 'Pile informatique'), history: t('History', 'Histoire'), figures: t('Figures', 'Figures'), making: t('How it is made', 'Comment c’est fait'), security: t('Security', 'Sécurité'), systems: t('Systems engineering', 'Ingénierie système'), sysdesign: t('System design', 'System design'), ux: t('UX & design', 'UX & design'), product: t('Product Owner', 'Product Owner'), ai: t('AI', 'IA'), hardware: t('Hardware', 'Matériel'), embedded: t('Embedded', 'Embarqué'), infra: t('Infra & DevOps', 'Infra & DevOps'), architecture: t('Code architecture', 'Architecture du code'), testing: t('Testing', 'Tests'), performance: t('Performance', 'Performance'), mathematics: t('Mathematics', 'Mathématiques'), theory: t('Theoretical CS', 'Informatique théorique'), algorithms: t('Algorithms', 'Algorithmes'), research: t('Research method', 'Méthode de recherche'), formal: t('Formal methods', 'Méthodes formelles'), sysarch: t('System architecture', 'Architecture système'), cpu: t('Anatomy of a CPU', 'Anatomie d’un CPU'), ram: t('Anatomy of RAM', 'Anatomie de la RAM'), ssd: t('Anatomy of an SSD', 'Anatomie d’un SSD'), nic: t('Anatomy of a network card', 'Anatomie d’une carte réseau'), gpu: t('Anatomy of a GPU', 'Anatomie d’un GPU'), motherboard: t('Anatomy of a motherboard', 'Anatomie d’une carte mère'), display: t('Anatomy of a display', 'Anatomie d’un écran'), psu: t('Anatomy of a power supply', 'Anatomie d’une alimentation'), wifi: t('Anatomy of a Wi-Fi chip', 'Anatomie d’une puce Wi-Fi'), keyboard: t('Anatomy of a keyboard', 'Anatomie d’un clavier'), npu: t('Anatomy of an AI accelerator', 'Anatomie d’un accélérateur IA'), audio: t('Anatomy of a sound card', 'Anatomie d’une carte son'), mouse: t('Anatomy of a mouse', 'Anatomie d’une souris'), hdd: t('Anatomy of a hard drive', 'Anatomie d’un disque dur'), cooling: t('Anatomy of a cooler', 'Anatomie d’un refroidissement'), tpm: t('Anatomy of a security chip', 'Anatomie d’une puce de sécurité'), camera: t('Anatomy of a camera', 'Anatomie d’une caméra'), usb: t('Anatomy of USB and Thunderbolt', 'Anatomie de l’USB et du Thunderbolt'), battery: t('Anatomy of a battery', 'Anatomie d’une batterie'), touch: t('Anatomy of a touchscreen', 'Anatomie d’un écran tactile'), gps: t('Anatomy of a GPS receiver', 'Anatomie d’un récepteur GPS') } satisfies Record<View, string>,
     layers: t('Layers', 'Couches'),
     takes: t('Takes', 'Reçoit'),
     gives: t('Gives', 'Donne'),
@@ -71,6 +74,19 @@ function layerTag(id: string, lang: Lang) {
   const layer = layerOf(id)
   return `<a class="layer-tag" href="${href('map', lang, id)}" style="--lc:${colorOf(id)}"><i aria-hidden="true"></i>${tx(layer.name, lang)}</a>`
 }
+
+// the cards of the scientific foundations that explain an event or a person's work
+function deeper(refs: string[] | undefined, lang: Lang, w: ReturnType<typeof words2>) {
+  if (!refs) return ''
+  const link = (ref: string) => { const [page, id] = ref.split(':') as [DocPage, string]; return `<li><a href="${docHref(page, id, lang)}">${esc(docName(page, id, lang))}</a></li>` }
+  return `<h4>${w.t('Understand it in depth', 'Le comprendre en profondeur')}</h4><ul class="ties">${refs.map(link).join('')}</ul>`
+}
+
+// the five pages under every layer, on the map
+const foundationsBand = (lang: Lang, w: ReturnType<typeof words2>) => html`<nav class="found-band" aria-labelledby="found-title">
+  <h2 id="found-title">${w.t('Scientific foundations', 'Fondements scientifiques')}</h2>
+  <ul>${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/"><b>${tx(f.name, lang)}</b><span>${tx(f.line, lang)}</span></a></li>`).join('')}</ul>
+</nav>`
 
 // ----- the map -----
 
@@ -97,6 +113,7 @@ function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
     </dl>
     <h3 class="sr">${w.ideas}</h3>
     <dl class="ideas">${l.concepts.map(([term, line]) => `<div><dt>${x(tx(term, lang))}</dt><dd>${x(tx(line, lang))}</dd></div>`).join('')}</dl>
+    ${l.id === 'foundations' ? html`<ul class="to-security to-found">${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/">${tx(f.name, lang)} ${icon('arrow-right')}</a></li>`).join('')}</ul>` : ''}
     ${l.id === 'security' ? html`<p class="to-security"><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')} ${icon('arrow-right')}</a></p>` : ''}
   </section>`
 }
@@ -109,7 +126,8 @@ function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
       <h2 class="beside">${w.beside}</h2>
       ${rails.map((l) => layerSection(l, lang, w)).join('')}
     </div>
-  </div>`
+  </div>
+  ${foundationsBand(lang, w)}`
 }
 
 // three titled paragraphs, side by side when there is room
@@ -131,6 +149,7 @@ function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
       <p>${x(tx(e.line, lang))}</p>
       ${story([w.t('Before', 'Avant'), w.t('What happens', 'Ce qui se passe'), w.t('What it changes', 'Ce que ça change')], eventStories[e.id][lang], x)}
       ${e.figures.length ? `<h4>${w.people}</h4><ul class="ties">${e.figures.map((id) => `<li><a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a> <span>${x(tx(figureOf(id).gave, lang))}</span></li>`).join('')}</ul>` : ''}
+      ${deeper(EVENT_CARDS[e.id], lang, w)}
       <p class="meta">${layerTag(e.layer, lang)}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
     </div>
   </li>`
@@ -160,6 +179,7 @@ function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
     <p>${x(tx(f.gave, lang))}</p>
     ${story([w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
     ${seen.length ? `<h4>${w.milestones}</h4><ul class="ties">${seen.map((e) => `<li><a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a> <span>${x(tx(e.line, lang))}</span></li>`).join('')}</ul>` : ''}
+    ${deeper(FIGURE_CARDS[f.id], lang, w)}
     <p class="meta"><a class="src" href="${lives[f.id].source}">${w.source} ${icon('arrow-up-right')}</a></p>
   </li>`
 }

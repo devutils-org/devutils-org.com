@@ -1,0 +1,25 @@
+$ python3 alu.py
+wired as planned: unsat 
+one wire crossed: sat [b = True, c = False, a = False]
+
+$ python3 midpoint.py
+(lo + hi) / 2     : sat, lo=536870912 hi=1610612736 mid=-1073741824
+lo + (hi - lo) / 2: unsat, always between lo and hi
+
+$ python3 loop.py
+2s = i(i-1) and i <= n
+   true at the start proved
+   kept by a turn    proved
+   enough at the end proved
+2s = i(i-1) alone
+   true at the start proved
+   kept by a turn    proved
+   enough at the end fails: [n = -3, i = 0, s = 0]
+
+$ python3 paths.py
+i<0  >=cap impossible path
+i<0  <cap  wrong for [i = -2, cap = 1]
+i>=0 >=cap wrong for [i = 2, cap = 1]
+i>=0 <cap  correct for every input
+
+z3 5.5.0 python 3.14.10

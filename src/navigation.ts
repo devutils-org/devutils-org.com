@@ -51,12 +51,13 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   const librarySections: [string, string, [string, string, string][]][] = [
     ['Overview', 'Vue d’ensemble', [['library', 'Computing stack', 'Pile informatique'], ['library-history', 'History', 'Histoire'], ['library-figures', 'Figures', 'Figures'], ['library-making-of', 'How it is made', 'Comment c’est fait']]],
     ['Documentation', 'Documentation', [['library-hardware', 'Hardware', 'Matériel'], ['library-architecture', 'Code architecture', 'Architecture du code'], ['library-system-architecture', 'System architecture', 'Architecture système'], ['library-testing', 'Testing', 'Tests'], ['library-performance', 'Performance', 'Performance']]],
+    ['Scientific foundations', 'Fondements scientifiques', [['library-mathematics', 'Mathematics', 'Mathématiques'], ['library-theoretical-cs', 'Theoretical CS', 'Informatique théorique'], ['library-algorithms', 'Algorithms', 'Algorithmes'], ['library-research-methodology', 'Research method', 'Méthode de recherche'], ['library-formal-methods', 'Formal methods', 'Méthodes formelles']]],
     ['Trades', 'Métiers', [['library-security', 'Security', 'Sécurité'], ['library-embedded', 'Embedded', 'Embarqué'], ['library-systems', 'Systems engineering', 'Ingénierie système'], ['library-infra', 'Infra & DevOps', 'Infra & DevOps'], ['library-system-design', 'System design', 'System design'], ['library-ux', 'UX & design', 'UX & design'], ['library-product-owner', 'Product Owner', 'Product Owner'], ['library-ai', 'AI', 'IA']]],
   ]
   const section = (title: string, items: string, cls = '') => `<div class="nav-section${cls}"><p class="nav-h">${title}</p><div class="nav-list">${items}</div></div>`
-  const [overview, documentation, trades] = librarySections.map(([en, french, views]) => section(t(en, french), views.map(([key, en, french]) => item(entry(key, lang).href, `${navIcon(NAV_ICONS[key])}${t(en, french)}`)).join('')))
+  const [overview, documentation, foundations, trades] = librarySections.map(([en, french, views]) => section(t(en, french), views.map(([key, en, french]) => item(entry(key, lang).href, `${navIcon(NAV_ICONS[key])}${t(en, french)}`)).join('')))
   const components = section(t('Components', 'Composants'), GROUPS.map((g) => `<div><p>${g[lang]}</p>${COMPONENTS.filter((c) => c.group === g.id).map((c) => item(componentHref(c, lang), `${navIcon(c.icon)}${c.name[lang]}`)).join('')}</div>`).join(''), ' nav-components')
-  const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}</div>${trades}${components}</div>`
+  const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}</div><div class="nav-stack">${foundations}${trades}</div>${components}</div>`
 
   const design = entry('design', lang)
   const tile = (key: string) => `<i style="--tc:var(--cyan)" aria-hidden="true">${navIcon(NAV_ICONS[key])}</i>`

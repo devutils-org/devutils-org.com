@@ -1,0 +1,19 @@
+[tasks]
+good
+bug
+
+[options]
+good: mode prove
+bug: mode bmc
+depth 10
+
+[engines]
+smtbmc z3
+
+[script]
+good: read -formal fifo.v
+bug: read -formal -DBUG fifo.v
+prep -top fifo
+
+[files]
+fifo.v
