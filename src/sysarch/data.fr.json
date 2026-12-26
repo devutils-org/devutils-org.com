@@ -127,7 +127,7 @@
    "avoid": "Ces chiffres sont indicatifs, datés pour certains (les disques et réseaux ont progressé, la vitesse de la lumière non) : ils servent à raisonner, pas à remplacer une mesure. Les latences en queue de distribution (p99) en production sont souvent bien pires que ces valeurs typiques.",
    "code": {
     "caption": "Les repères à connaître, arrondis à l'ordre de grandeur (valeurs typiques, variables selon le matériel).",
-    "text": "Référence L1 du processeur ............... ~1 ns\nAccès mémoire vive (RAM) ................. ~100 ns\nCompresser 1 Ko (algorithme rapide) ...... ~quelques µs\nLire 1 Mo séquentiellement en RAM ........ ~quelques µs à ~10 µs\nLecture aléatoire sur SSD ................ ~16 à 100 µs\nAller-retour réseau dans un datacenter ... ~500 µs\nLire 1 Mo séquentiellement sur SSD ....... ~quelques centaines de µs à 1 ms\nRecherche (seek) sur disque dur .......... ~2 à 10 ms\nAller-retour Europe ↔ Californie ......... ~150 ms\n\nRègle mentale : RAM ≈ 1 000 × plus rapide qu'un aller-retour réseau local,\nqui est lui-même ≈ 300 × plus rapide qu'un aller-retour intercontinental."
+    "text": "Référence L1 du processeur ............... ~1 ns\nAccès mémoire vive (RAM) ................. ~100 ns\nCompresser 1 Ko (algorithme rapide) ...... ~quelques µs\nLire 1 Mo séquentiellement en RAM ........ ~quelques dizaines de µs\nLecture aléatoire sur SSD ................ ~16 à 100 µs\nAller-retour réseau dans un datacenter ... ~500 µs\nLire 1 Mo séquentiellement sur SSD ....... ~quelques centaines de µs à 1 ms\nRecherche (seek) sur disque dur .......... ~2 à 10 ms\nAller-retour Europe ↔ Californie ......... ~150 ms\n\nRègle mentale : RAM ≈ 5 000 × plus rapide qu'un aller-retour réseau local,\nqui est lui-même ≈ 300 × plus rapide qu'un aller-retour intercontinental."
    },
    "inside": [
     "Mémoire ≫ réseau local ≫ disque mécanique ≈ réseau lointain : chaque saut coûte un à trois ordres de grandeur.",
@@ -164,7 +164,7 @@
     "Le problème N+1 des ORM : 100 requêtes de ~1 ms au lieu d'une seule jointure.",
     "Les CDN (Cloudflare, Akamai, CloudFront) existent d'abord parce qu'un aller-retour intercontinental coûte plus de 100 ms."
    ],
-   "myth": "« Le réseau est rapide, un appel de plus ne coûte rien » → c'est la première des « fallacies of distributed computing » attribuées à Peter Deutsch et James Gosling chez Sun : la latence n'est jamais nulle.",
+   "myth": "« Le réseau est rapide, un appel de plus ne coûte rien » → c'est la deuxième des « fallacies of distributed computing » attribuées à Peter Deutsch et James Gosling chez Sun : la latence n'est jamais nulle.",
    "further": [
     "Peter Norvig, « Teach Yourself Programming in Ten Years » (norvig.com)",
     "Jeff Dean, « Designs, Lessons and Advice from Building Large Distributed Systems », LADIS 2009",
@@ -482,7 +482,7 @@
    "numbers": [
     {
      "k": "Ordre de grandeur",
-     "v": "Les plus grosses instances des clouds publics atteignent plusieurs centaines de vCPU et plusieurs téraoctets de RAM."
+     "v": "Les plus grosses instances des clouds publics atteignent près de 2 000 vCPU et une trentaine de téraoctets de RAM."
     },
     {
      "k": "Origine",
@@ -585,7 +585,7 @@
    "avoid": "La passerelle devient un composant critique et un risque de goulot : si elle tombe, tout tombe ; si on y met de la logique métier, elle devient un monolithe caché que toutes les équipes doivent modifier. Pour une application unique, un simple reverse proxy suffit, une API gateway complète est superflue.",
    "code": {
     "caption": "nginx en reverse proxy : TLS, fichiers statiques, routage de deux services et limitation de débit.",
-    "text": "limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;\n\nserver {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;\n\n    location /assets/ {\n        root /var/www;                 # servi sans toucher l'application\n        expires 1y;\n    }\n\n    location /api/orders/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://orders:3001; # service des commandes\n    }\n\n    location /api/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://users:3000;  # service des utilisateurs\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}"
+    "text": "limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;\n\nserver {\n    listen 443 ssl;\n    http2 on;\n    server_name example.com;\n    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;\n\n    location /assets/ {\n        root /var/www;                 # servi sans toucher l'application\n        expires 1y;\n    }\n\n    location /api/orders/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://orders:3001; # service des commandes\n    }\n\n    location /api/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://users:3000;  # service des utilisateurs\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}"
    },
    "inside": [
     "Le reverse proxy parle au nom des serveurs ; le proxy classique parle au nom des clients.",
@@ -937,7 +937,7 @@
    "avoid": "Il faut gérer l'état des tâches, les échecs partiels, les doublons (retry après un traitement à moitié fait), le suivi côté client et un composant de plus à surveiller. Pour une tâche de quelques dizaines de millisecondes que l'utilisateur attend de toute façon, le détour par un worker ajoute de la latence sans bénéfice.",
    "code": {
     "caption": "Une file de jobs BullMQ : l'API enfile avec retries, un worker séparé traite avec une concurrence limitée.",
-    "text": "import { Queue, Worker } from 'bullmq';\n\nconst connection = { host: 'redis', port: 6379 };\nexport const thumbnails = new Queue('thumbnails', { connection });\n\n// Côté API : enfile et répond 202 immédiatement\nexport async function requestThumbnail(imageKey: string) {\n  const job = await thumbnails.add('resize', { imageKey }, {\n    jobId: `thumb:${imageKey}`,                  // dédoublonne les demandes\n    attempts: 5,\n    backoff: { type: 'exponential', delay: 2000 },\n    removeOnComplete: 1000,\n  });\n  return job.id;\n}\n\n// Processus worker, déployé et scalé séparément\nnew Worker('thumbnails', async (job) => {\n  const { imageKey } = job.data as { imageKey: string };\n  await job.updateProgress(10);\n  await resizeAndUpload(imageKey);              // idempotent : écrase la même clé\n  return { done: true };\n}, { connection, concurrency: 4 });\n\ndeclare function resizeAndUpload(key: string): Promise<void>;"
+    "text": "import { Queue, Worker } from 'bullmq';\n\nconst connection = { host: 'redis', port: 6379 };\nexport const thumbnails = new Queue('thumbnails', { connection });\n\n// Côté API : enfile et répond 202 immédiatement\nexport async function requestThumbnail(imageKey: string) {\n  const job = await thumbnails.add('resize', { imageKey }, {\n    jobId: `thumb-${imageKey}`,                  // dédoublonne les demandes\n    attempts: 5,\n    backoff: { type: 'exponential', delay: 2000 },\n    removeOnComplete: 1000,\n  });\n  return job.id;\n}\n\n// Processus worker, déployé et scalé séparément\nnew Worker('thumbnails', async (job) => {\n  const { imageKey } = job.data as { imageKey: string };\n  await job.updateProgress(10);\n  await resizeAndUpload(imageKey);              // idempotent : écrase la même clé\n  return { done: true };\n}, { connection, concurrency: 4 });\n\ndeclare function resizeAndUpload(key: string): Promise<void>;"
    },
    "inside": [
     "Tout ce qui est long, lourd ou dépend d'un service externe lent sort de la requête web.",
@@ -989,7 +989,7 @@
     "Le stockage objet range des fichiers (objets) identifiés par une clé dans des conteneurs (buckets), et les expose par une API HTTP : PUT pour écrire, GET pour lire. Il n'y a ni dossiers réels, ni modification partielle : on remplace un objet entier. En échange, la capacité est pratiquement illimitée, la durabilité très élevée et le coût au gigaoctet faible.",
     "C'est l'endroit naturel des fichiers uploadés par les utilisateurs, des médias, des exports, des sauvegardes et des données analytiques. Les garder sur le disque local du serveur web empêche de le scaler (le fichier n'existe que sur une machine) et les met en danger si la machine meurt.",
     "Le bon schéma d'upload évite de faire transiter les fichiers par l'API : le serveur génère une URL présignée (signée, limitée dans le temps et à une clé), le navigateur envoie le fichier directement au stockage, puis un événement déclenche le traitement (miniature, antivirus, transcodage). Pour la lecture, un CDN se place devant le bucket.",
-    "Amazon S3 (2006) a fixé le standard : son API est devenue la lingua franca, reprise par Google Cloud Storage (mode interopérable), Cloudflare R2, Backblaze B2, Scaleway, ou MinIO en auto-hébergé."
+    "Amazon S3 (2006) a fixé le standard : son API est devenue la lingua franca, reprise par Google Cloud Storage (mode interopérable), Cloudflare R2, Backblaze B2, Scaleway, ou MinIO en auto-hébergé (son dépôt public n'est plus maintenu)."
    ],
    "focus": "Le symptôme : les fichiers uploadés disparaissent quand une requête tombe sur un autre serveur, le disque du serveur se remplit, les sauvegardes de la base deviennent énormes parce qu'on y stocke des images en BLOB, et le serveur d'application passe son temps à relayer des mégaoctets.",
    "avoid": "Pas de requêtes sur le contenu, pas de modification partielle, une latence par objet plus élevée qu'un disque local : ce n'est ni une base de données ni un système de fichiers. La facture peut surprendre à cause des frais de sortie (egress) et des nombreuses petites requêtes. Les buckets publics mal configurés sont une source classique de fuites de données.",
@@ -1168,7 +1168,7 @@
    "avoid": "Choisir NoSQL « pour scaler » sans en avoir besoin fait perdre les jointures, les contraintes et souvent les transactions, et oblige à connaître toutes ses requêtes à l'avance. À l'inverse, une base relationnelle unique devient pénible quand le volume impose de la partitionner à la main ; c'est là qu'une base conçue pour la répartition commence à valoir son coût.",
    "code": {
     "caption": "La même commande modélisée en relationnel, en document (MongoDB) et en colonnes larges (Cassandra), où la requête dicte le schéma.",
-    "text": "-- Relationnel : données normalisées, jointure à la lecture\nSELECT o.id, o.created_at, i.sku, i.qty\nFROM orders o JOIN order_items i ON i.order_id = o.id\nWHERE o.customer_id = 42;\n\n// Document (MongoDB) : la commande et ses lignes stockées ensemble\ndb.orders.insertOne({\n  _id: 1001, customerId: 42, createdAt: new Date(),\n  items: [ { sku: \"A12\", qty: 2 }, { sku: \"B07\", qty: 1 } ]\n});\ndb.orders.createIndex({ customerId: 1 });\ndb.orders.find({ customerId: 42 });   // une lecture, pas de jointure\n\n-- Colonnes larges (Cassandra, CQL) : une table par requête\nCREATE TABLE orders_by_customer (\n  customer_id bigint, created_at timestamp, order_id bigint, total int,\n  PRIMARY KEY ((customer_id), created_at)\n) WITH CLUSTERING ORDER BY (created_at DESC);"
+    "text": "-- Relationnel : données normalisées, jointure à la lecture\nSELECT o.id, o.created_at, i.sku, i.qty\nFROM orders o JOIN order_items i ON i.order_id = o.id\nWHERE o.customer_id = 42;\n\n// Document (MongoDB) : la commande et ses lignes stockées ensemble\ndb.orders.insertOne({\n  _id: 1001, customerId: 42, createdAt: new Date(),\n  items: [ { sku: \"A12\", qty: 2 }, { sku: \"B07\", qty: 1 } ]\n});\ndb.orders.createIndex({ customerId: 1 });\ndb.orders.find({ customerId: 42 });   // une lecture, pas de jointure\n\n-- Colonnes larges (Cassandra, CQL) : une table par requête\nCREATE TABLE orders_by_customer (\n  customer_id bigint, created_at timestamp, order_id bigint, total int,\n  PRIMARY KEY ((customer_id), created_at, order_id)\n) WITH CLUSTERING ORDER BY (created_at DESC);"
    },
    "inside": [
     "SQL : normaliser, joindre à la lecture, faire respecter le schéma et les transactions par la base.",
@@ -1523,7 +1523,7 @@
    "avoid": "CAP est un résultat sur un modèle très précis (linéarisabilité, disponibilité totale) ; il ne dit rien des performances ordinaires ni des nombreux niveaux de cohérence intermédiaires, et sert souvent d'argument marketing approximatif. Pour un système sur une seule base dans un seul datacenter, la question ne se pose presque pas : PACELC et les modèles de cohérence sont des outils plus utiles au quotidien.",
    "code": {
     "caption": "Dans Cassandra, le compromis entre disponibilité, latence et cohérence se règle requête par requête (cqlsh).",
-    "text": "-- Chaque donnée est copiée 3 fois dans chacun des deux datacenters\nCREATE KEYSPACE shop WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'eu': 3, 'us': 3};\n\n-- ONE : un seul réplica suffit. Rapide et disponible même si\n-- deux nœuds sont tombés, mais une lecture peut être périmée.\nCONSISTENCY ONE;\nINSERT INTO shop.carts (user_id, item, qty) VALUES (42, 'A12', 1);\n\n-- LOCAL_QUORUM : 2 réplicas sur 3 du datacenter local.\n-- Écrire ET lire en quorum garantit W + R > N : on lit la dernière écriture.\nCONSISTENCY LOCAL_QUORUM;\nSELECT * FROM shop.carts WHERE user_id = 42;\n\n-- ALL : les 3 réplicas doivent répondre. Si un seul est injoignable,\n-- la requête échoue : on a préféré la cohérence à la disponibilité.\nCONSISTENCY ALL;\nSELECT * FROM shop.carts WHERE user_id = 42;"
+    "text": "-- Chaque donnée est copiée 3 fois dans chacun des deux datacenters\nCREATE KEYSPACE shop WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'eu': 3, 'us': 3};\n\n-- ONE : un seul réplica suffit. Rapide et disponible même si\n-- deux nœuds sont tombés, mais une lecture peut être périmée.\nCONSISTENCY ONE;\nINSERT INTO shop.carts (user_id, item, qty) VALUES (42, 'A12', 1);\n\n-- LOCAL_QUORUM : 2 réplicas sur 3 du datacenter local.\n-- Écrire ET lire en quorum garantit W + R > N : on lit la dernière écriture.\nCONSISTENCY LOCAL_QUORUM;\nSELECT * FROM shop.carts WHERE user_id = 42;\n\n-- ALL : les 6 réplicas (des deux datacenters) doivent répondre. Si un seul est injoignable,\n-- la requête échoue : on a préféré la cohérence à la disponibilité.\nCONSISTENCY ALL;\nSELECT * FROM shop.carts WHERE user_id = 42;"
    },
    "inside": [
     "Les partitions réseau sont inévitables : le vrai choix se fait entre C et A pendant une partition.",
@@ -1902,7 +1902,7 @@
     },
     {
      "k": "Norme",
-     "v": "La sémantique HTTP (méthodes, codes, cache) est aujourd'hui décrite par la RFC 9110 (2022)"
+     "v": "La sémantique HTTP (méthodes, codes) est aujourd'hui décrite par la RFC 9110, et le cache par la RFC 9111 (2022)"
     }
    ],
    "links": [
@@ -2583,7 +2583,7 @@
    "avoid": "Des seuils mal réglés ouvrent le circuit pour un incident mineur ou trop tard. Un disjoncteur par instance de client voit une vision partielle de la santé du service. Inutile pour une dépendance appelée rarement ou dont l’échec doit de toute façon bloquer la requête ; il prend son sens quand on a une alternative de repli et un trafic soutenu.",
    "code": {
     "caption": "Un disjoncteur minimal à trois états : fermé, ouvert, semi-ouvert.",
-    "text": "type State = \"closed\" | \"open\" | \"half-open\";\n\nexport class CircuitBreaker {\n  private state: State = \"closed\";\n  private failures = 0, openedAt = 0;\n  constructor(private threshold = 5, private cooldownMs = 10_000) {}\n\n  async call<T>(fn: () => Promise<T>): Promise<T> {\n    if (this.state === \"open\") {\n      if (Date.now() - this.openedAt < this.cooldownMs) throw new Error(\"circuit ouvert : échec immédiat\");\n      this.state = \"half-open\"; // on laisse passer une requête d'essai\n    }\n    try {\n      const result = await fn();\n      this.state = \"closed\"; this.failures = 0;\n      return result;\n    } catch (err) {\n      this.failures++;\n      if (this.state === \"half-open\" || this.failures >= this.threshold) {\n        this.state = \"open\"; this.openedAt = Date.now();\n      }\n      throw err;\n    }\n  }\n}"
+    "text": "type State = \"closed\" | \"open\" | \"half-open\";\n\nexport class CircuitBreaker {\n  private state: State = \"closed\";\n  private failures = 0, openedAt = 0;\n  constructor(private threshold = 5, private cooldownMs = 10_000) {}\n\n  async call<T>(fn: () => Promise<T>): Promise<T> {\n    if (this.state === \"open\") {\n      if (Date.now() - this.openedAt < this.cooldownMs) throw new Error(\"circuit ouvert : échec immédiat\");\n      this.state = \"half-open\"; // on laisse passer des requêtes d'essai (un vrai disjoncteur en limite le nombre)\n    }\n    try {\n      const result = await fn();\n      this.state = \"closed\"; this.failures = 0;\n      return result;\n    } catch (err) {\n      this.failures++;\n      if (this.state === \"half-open\" || this.failures >= this.threshold) {\n        this.state = \"open\"; this.openedAt = Date.now();\n      }\n      throw err;\n    }\n  }\n}"
    },
    "inside": [
     "Trois états : fermé (tout passe), ouvert (tout échoue vite), semi-ouvert (quelques essais).",
@@ -2773,7 +2773,7 @@
     },
     {
      "k": "Ordre de grandeur",
-     "v": "D’après la documentation nginx, une zone de 1 Mo garde environ 16 000 états : 10 Mo suffisent pour environ 160 000 adresses IP."
+     "v": "D’après la documentation nginx, une zone de 1 Mo garde environ 8 000 états de 128 octets sur un serveur 64 bits : 10 Mo suffisent pour environ 80 000 adresses IP."
     },
     {
      "k": "Ordre de grandeur",
@@ -2979,7 +2979,7 @@
     "networks"
    ],
    "examples": [
-    "DynamoDB Global Tables répliquent une table entre régions en actif-actif, avec résolution « dernier écrivain gagne ».",
+    "DynamoDB Global Tables répliquent une table entre régions en actif-actif, avec résolution « dernier écrivain gagne » par défaut (un mode à cohérence forte existe aussi).",
     "Google Spanner offre des transactions cohérentes entre régions grâce à TrueTime."
    ],
    "myth": "« Multi-région = deux fois plus disponible » → sans tests de bascule et avec des dépendances cachées à une seule région (DNS, authentification, plan de contrôle), la seconde région ne sauve rien.",
@@ -3004,7 +3004,7 @@
    "avoid": "Un RPO proche de zéro et un RTO de quelques minutes exigent réplication synchrone, sites de secours chauds et exercices réguliers : très cher. Les sauvegardes elles-mêmes doivent être chiffrées, protégées contre l’effacement (immutabilité) et surveillées. Le bon niveau dépend de ce que coûte une heure de données perdues pour le métier.",
    "code": {
     "caption": "PostgreSQL avec pgBackRest : archivage continu du WAL, sauvegardes planifiées et restauration à un instant précis.",
-    "text": "# postgresql.conf : chaque segment de WAL part hors de la machine\nwal_level = replica\narchive_mode = on\narchive_command = 'pgbackrest --stanza=main archive-push %p'\n\n# Sauvegarde complète le dimanche, différentielle les autres nuits (cron)\npgbackrest --stanza=main --type=full backup\npgbackrest --stanza=main --type=diff backup\n\n# Exercice ou incident : restaurer juste avant l'erreur (PITR)\npgbackrest --stanza=main --delta \\\n  --type=time --target=\"2026-03-14 09:41:00+01\" \\\n  --target-action=promote restore\n\n# Vérifier régulièrement que les sauvegardes sont lisibles\npgbackrest --stanza=main check"
+    "text": "# postgresql.conf : chaque segment de WAL part hors de la machine\nwal_level = replica\narchive_mode = on\narchive_command = 'pgbackrest --stanza=main archive-push %p'\n\n# Sauvegarde complète le dimanche, différentielle les autres nuits (cron)\npgbackrest --stanza=main --type=full backup\npgbackrest --stanza=main --type=diff backup\n\n# Exercice ou incident : restaurer juste avant l'erreur (PITR)\npgbackrest --stanza=main --delta \\\n  --type=time --target=\"2026-03-14 09:41:00+01\" \\\n  --target-action=promote restore\n\n# Vérifier régulièrement le contenu du dépôt de sauvegardes\npgbackrest --stanza=main verify"
    },
    "inside": [
     "RPO = combien de données on peut perdre ; RTO = combien de temps on peut être arrêté.",
@@ -3423,7 +3423,7 @@
     "Le terme s'étend aux services gérés qui suivent le même principe : bases serverless, files, stockage objet. Une architecture serverless assemble surtout ces briques gérées avec un peu de code de liaison."
    ],
    "focus": "Un traitement qui tourne quelques minutes par jour (miniatures d'images, webhooks, export nocturne) occupe un serveur allumé 24 h sur 24, qu'il faut patcher et surveiller ; ou un pic soudain de trafic impose de surdimensionner. Le serverless absorbe les pics et coûte presque rien au repos.",
-   "avoid": "À trafic élevé et constant, le prix à l'invocation dépasse vite celui de serveurs dédiés. Limites dures (sur Lambda, 15 minutes maximum par exécution), cold starts, connexions à une base SQL qui explosent avec la concurrence, dépendance forte au fournisseur, et des tests locaux plus difficiles.",
+   "avoid": "À trafic élevé et constant, le prix à l'invocation dépasse vite celui de serveurs dédiés. Limites dures (sur Lambda, 30 minutes maximum par exécution pour les fonctions standard), cold starts, connexions à une base SQL qui explosent avec la concurrence, dépendance forte au fournisseur, et des tests locaux plus difficiles.",
    "code": {
     "caption": "Une fonction AWS Lambda déclenchée par une file SQS, qui signale individuellement les messages en échec pour qu'ils soient rejoués.",
     "text": "import type { SQSEvent, SQSBatchResponse } from \"aws-lambda\";\nimport { S3Client, GetObjectCommand, PutObjectCommand } from \"@aws-sdk/client-s3\";\nimport sharp from \"sharp\";\n\nconst s3 = new S3Client({}); // créé hors du handler : réutilisé entre invocations « chaudes »\n\nexport const handler = async (event: SQSEvent): Promise<SQSBatchResponse> => {\n  const failures: { itemIdentifier: string }[] = [];\n  for (const record of event.Records) {\n    try {\n      const { bucket, key } = JSON.parse(record.body);\n      const obj = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));\n      const input = Buffer.from(await obj.Body!.transformToByteArray());\n      const thumb = await sharp(input).resize(320).webp().toBuffer();\n      await s3.send(new PutObjectCommand({ Bucket: bucket, Key: `thumbs/${key}.webp`, Body: thumb }));\n    } catch {\n      failures.push({ itemIdentifier: record.messageId });\n    }\n  }\n  return { batchItemFailures: failures }; // nécessite ReportBatchItemFailures sur le déclencheur\n};"
@@ -3442,7 +3442,7 @@
     },
     {
      "k": "Ordre de grandeur",
-     "v": "Durée maximale d'une exécution Lambda : 15 minutes ; cold start : de quelques dizaines de millisecondes à quelques secondes selon le runtime"
+     "v": "Durée maximale d'une exécution Lambda : 30 minutes pour les fonctions standard ; cold start : de quelques dizaines de millisecondes à quelques secondes selon le runtime"
     }
    ],
    "links": [
@@ -3533,7 +3533,7 @@
    "line": "Séparer le modèle qui écrit les données de ceux qui les lisent, et faire circuler entre services le journal des changements pour que chacun construise sa propre vue.",
    "what": [
     "CQRS sépare le chemin d'écriture (les commandes, qui valident les règles métier) du chemin de lecture (les requêtes, servies par des modèles optimisés pour l'affichage). L'event sourcing va plus loin : l'état n'est pas stocké, il est reconstruit à partir de la suite des événements qui l'ont produit.",
-    "À l'échelle d'un système, cela devient un patron de communication : le service propriétaire écrit, publie ses événements dans un journal durable (Kafka, EventStoreDB), et d'autres services construisent des projections, c'est-à-dire leurs propres tables de lecture (un index Elasticsearch, une vue dénormalisée dans Redis, un entrepôt analytique).",
+    "À l'échelle d'un système, cela devient un patron de communication : le service propriétaire écrit, publie ses événements dans un journal durable (Kafka, KurrentDB (ex-EventStoreDB)), et d'autres services construisent des projections, c'est-à-dire leurs propres tables de lecture (un index Elasticsearch, une vue dénormalisée dans Redis, un entrepôt analytique).",
     "Chaque projection peut être jetée et reconstruite en rejouant le journal depuis le début. On peut ainsi ajouter une nouvelle vue des données six mois plus tard, ou corriger un bug de projection en la recalculant.",
     "Le prix est la cohérence à terme : entre l'écriture et la mise à jour de la projection, il y a un délai. L'interface doit en tenir compte (afficher le résultat de la commande localement, ou attendre que la projection ait atteint une version donnée)."
    ],
@@ -3557,7 +3557,7 @@
     },
     {
      "k": "Outils réels",
-     "v": "Apache Kafka, EventStoreDB, Axon Framework, Debezium pour dériver des événements d'une base existante"
+     "v": "Apache Kafka, KurrentDB (ex-EventStoreDB), Axon Framework, Debezium pour dériver des événements d'une base existante"
     }
    ],
    "links": [
@@ -3654,7 +3654,7 @@
    "line": "Concevoir un service comme bit.ly : transformer une longue URL en code court, puis rediriger très vite des milliards de clics.",
    "what": [
     "C’est l’étude de cas d’échauffement classique, parce que le produit tient en deux opérations : créer un lien court (écriture) et le suivre (lecture + redirection). On commence par les besoins : longueur du code, liens personnalisés, expiration, statistiques de clics, volume attendu.",
-    "Les estimations orientent tout. Disons 100 millions de nouveaux liens par mois et un ratio lecture/écriture de 100 pour 1 : environ 40 créations et 4 000 redirections par seconde en moyenne, avec des pics plusieurs fois supérieurs. Chaque lien pèse quelques centaines d’octets : quelques dizaines de Go par an, ça tient sur une seule base. Le vrai sujet est donc la lecture.",
+    "Les estimations orientent tout. Disons 100 millions de nouveaux liens par mois et un ratio lecture/écriture de 100 pour 1 : environ 40 créations et 4 000 redirections par seconde en moyenne, avec des pics plusieurs fois supérieurs. Chaque lien pèse quelques centaines d’octets : quelques centaines de Go par an, ça tient encore sur une seule base. Le vrai sujet est donc la lecture.",
     "Le cœur du design est la génération du code. Trois options : hacher l’URL et tronquer (risque de collisions à gérer), tirer un code aléatoire et vérifier l’unicité, ou encoder en base 62 un identifiant numérique unique (séquence, ou générateur distribué de type Snowflake). Avec 62 caractères, 7 positions donnent environ 3 500 milliards de codes.",
     "Côté lecture : un cache (Redis) devant la base, car une petite fraction des liens reçoit l’essentiel des clics ; un CDN ou des points de présence proches des utilisateurs ; et le choix 301 (permanent, mis en cache par le navigateur, moins de charge mais plus de statistiques) ou 302 (chaque clic repasse par le service). Les clics sont envoyés dans une file et agrégés de façon asynchrone pour ne pas ralentir la redirection."
    ],

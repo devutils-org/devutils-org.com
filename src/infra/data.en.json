@@ -2968,7 +2968,7 @@
    "label": "YAML pitfalls",
    "layer": "languages",
    "type": "probleme",
-   "desc": "YAML guesses types: depending on the spec version and the library, \"NO\" (Norway's country code) can become the boolean false and \"010\" an octal number. A tab or a one-space shift changes the structure with no visible error; the file stays valid but no longer means the same thing.",
+   "desc": "YAML guesses types: depending on the spec version and the library, \"NO\" (Norway's country code) can become the boolean false and \"010\" an octal number. A shift of a few spaces can change the structure with no visible error: the file stays valid but no longer means the same thing. A tab in the indentation is forbidden and makes parsing fail.",
    "disc": [
     "devops",
     "kubernetes",
@@ -3277,7 +3277,7 @@
    "label": "Redis",
    "layer": "data",
    "type": "outil",
-   "desc": "Redis is an in-memory key-value store, used as a cache, a lightweight message queue or session storage. Since everything is in RAM, you must watch memory and choose an eviction policy; persistence to disk (RDB, AOF) is optional. After Redis changed its license in 2024, the Valkey fork appeared under the Linux Foundation.",
+   "desc": "Redis is an in-memory key-value store, used as a cache, a lightweight message queue or session storage. Since everything is in RAM, you must watch memory and choose an eviction policy; persistence to disk (RDB, AOF) is optional. After Redis changed its license in 2024, the Valkey fork appeared under the Linux Foundation; since version 8, Redis is again available under an open source license (AGPLv3).",
    "disc": [
     "dba-ops",
     "sre",
@@ -4260,7 +4260,7 @@
    "label": "Automatic certificates (ACME)",
    "layer": "networks",
    "type": "technique",
-   "desc": "The ACME protocol, popularized by the free Let's Encrypt authority, lets you obtain and renew a certificate with no human intervention by proving you control the domain (HTTP-01 or DNS-01 challenge). Let's Encrypt certificates last 90 days, which is precisely what forces you to automate renewal rather than think about it once a year.",
+   "desc": "The ACME protocol, popularized by the free Let's Encrypt authority, lets you obtain and renew a certificate with no human intervention by proving you control the domain (HTTP-01 or DNS-01 challenge). Let's Encrypt certificates last 90 days (64 from February 2027, 45 from February 2028), which is precisely what forces you to automate renewal rather than think about it once a year.",
    "disc": [
     "sysadmin",
     "devsecops",
@@ -5930,7 +5930,7 @@
    "label": "DORA metrics",
    "layer": "applications",
    "type": "pratique",
-   "desc": "Four metrics from the DORA research program (the book Accelerate, 2018): deployment frequency, lead time from commit to production, change failure rate, and time to restore service after a failure. They show that speed and stability go together instead of competing.",
+   "desc": "Metrics from the DORA research program, four at first (the book Accelerate, 2018): deployment frequency, lead time from commit to production, change failure rate, and recovery time after a failed deployment. A fifth, the deployment rework rate, was added in 2024. They show that speed and stability go together instead of competing.",
    "disc": [
     "release-eng",
     "sre",
@@ -7052,7 +7052,7 @@
    "label": "SLSA provenance",
    "layer": "security",
    "type": "technique",
-   "desc": "SLSA is an OpenSSF framework that defines requirement levels for builds: scripted build, signed provenance, isolated build that the developer cannot tamper with. Provenance is an attestation stating which source code and which pipeline produced the artifact.",
+   "desc": "SLSA is an OpenSSF framework that defines requirement levels for builds: provenance exists, provenance signed by a hosted build platform, hardened platform whose builds cannot be tampered with. Provenance is an attestation stating which source code and which pipeline produced the artifact.",
    "disc": [
     "devsecops",
     "release-eng",
@@ -7326,13 +7326,13 @@
    "projects42": [
     "born2beroot",
     "personal project: a Windows Server lab in VMs with an Active Directory domain, GPOs and two joined client machines",
-    "personal project: a free Microsoft 365 developer tenant with Intune and a few compliance policies"
+    "personal project: a Microsoft 365 trial tenant with Intune and a few compliance policies (the free developer tenant now requires an eligible subscription)"
    ],
    "start": [
     "Install a free evaluation of Windows Server in a VM and create an Active Directory domain",
     "Join a client machine, write three GPOs and test them",
     "Learn PowerShell by automating account creation from a CSV",
-    "Open a Microsoft 365 developer tenant and configure Entra ID and Intune in it",
+    "Open a Microsoft 365 trial tenant and configure Entra ID and Intune in it",
     "Aim for MD-102 or SC-300 depending on whether you prefer endpoints or identity"
    ],
    "platforms": [
@@ -7344,7 +7344,7 @@
    "certs": [
     "Microsoft MD-102 (Endpoint Administrator)",
     "Microsoft SC-300 (Identity and Access Administrator)",
-    "Microsoft MS-102 (Microsoft 365 Administrator)",
+    "Microsoft AB-650 (replaces MS-102, retired in November 2026)",
     "ITIL 4 Foundation"
    ],
    "jobs": [
@@ -7546,7 +7546,7 @@
     "VMware VCP-DCV",
     "Veeam VMCE",
     "storage vendor certifications (NetApp NCDA)",
-    "Red Hat Certified Specialist in Virtualization"
+    "RHCSA (Red Hat's virtualization specialist exam is retired)"
    ],
    "jobs": [
     "Virtualization engineer",
@@ -7604,7 +7604,7 @@
    ],
    "platforms": [
     "Cloud Resume Challenge (Forrest Brazeal)",
-    "AWS Skill Builder, Microsoft Learn, Google Cloud Skills Boost",
+    "AWS Skill Builder, Microsoft Learn, Google Skills",
     "AWS Well-Architected Framework",
     "Terraform: Up & Running (Yevgeniy Brikman)",
     "roadmap.sh (AWS, DevOps)"
@@ -7683,7 +7683,7 @@
    "certs": [
     "HashiCorp Terraform Associate",
     "Red Hat RHCE (Ansible)",
-    "AWS DevOps Engineer Professional or Azure AZ-400 (with experience)",
+    "AWS DevOps Engineer Professional (with experience); Azure AZ-400 retires on 1 February 2027",
     "CKA"
    ],
    "jobs": [
@@ -7752,7 +7752,7 @@
     "GitLab Certified CI/CD Associate",
     "GitHub Actions certification",
     "Certified Argo Project Associate (CAPA)",
-    "Azure AZ-400"
+    "Azure AZ-400 (retires on 1 February 2027)"
    ],
    "jobs": [
     "Release engineer",
@@ -7915,7 +7915,7 @@
    "id": "sre",
    "label": "SRE: reliability",
    "pitch": "Apply software engineering to operations: measure reliability, reduce outages and manual work, lead incident response.",
-   "day": "Define SLOs (reliability targets) with product teams, track error budgets, run incident management and then write a blameless postmortem, automate repetitive manual work (toil), do capacity planning. Deliverables are SLOs, dashboards, postmortems, automation code and reliability improvements. On-call is at the core of the job. Tools: Prometheus, Grafana, an on-call tool (PagerDuty, Opsgenie), Kubernetes, Go or Python, load testing and chaos engineering tools.",
+   "day": "Define SLOs (reliability targets) with product teams, track error budgets, run incident management and then write a blameless postmortem, automate repetitive manual work (toil), do capacity planning. Deliverables are SLOs, dashboards, postmortems, automation code and reliability improvements. On-call is at the core of the job. Tools: Prometheus, Grafana, an on-call tool (PagerDuty, Jira Service Management), Kubernetes, Go or Python, load testing and chaos engineering tools.",
    "mindset": "Someone who likes understanding why systems fail, reasons in probabilities and trade-offs, keeps a cool head in the middle of an outage and prefers fixing the cause rather than the symptom.",
    "base": [
     "Solid programming",
@@ -8085,7 +8085,7 @@
    ],
    "certs": [
     "CKS",
-    "AWS Security Specialty or Azure AZ-500",
+    "AWS Security Specialty or Microsoft SC-500 (successor to AZ-500)",
     "CompTIA Security+",
     "Certified DevSecOps Professional (Practical DevSecOps)"
    ],
@@ -8908,7 +8908,7 @@
     "phase": "le-deploiement",
     "title": "The canary: 10% of traffic",
     "tag": "≈ 15 to 60 min",
-    "body": "Argo Rollouts (or Flagger) replaces the standard Deployment: it starts a few pods of the new version and first sends them a small share of traffic, here 10%. Between each step (10%, 25%, 50%, 100%), it queries Prometheus to compare the error rate and latency against thresholds set in advance. If a threshold is crossed, the rollout stops without human intervention.",
+    "body": "Argo Rollouts replaces the standard Deployment (Flagger, instead, drives the existing one): it starts a few pods of the new version and first sends them a small share of traffic, here 10%. Between each step (10%, 25%, 50%, 100%), it queries Prometheus to compare the error rate and latency against thresholds set in advance. If a threshold is crossed, the rollout stops without human intervention.",
     "cards": [
      "applications-canary",
      "c-deploy-strategy",
@@ -9055,7 +9055,7 @@
     "phase": "quand-ca-casse",
     "title": "The alert: p99 shoots up",
     "tag": "≈ 5 to 15 min after the step",
-    "body": "The store's SLO says: 99% of cart requests under 500 ms over 30 days. With the canary at 25%, the error budget burns much faster than expected: a burn rate alert fires through Alertmanager, which pages on-call via PagerDuty or Opsgenie. You alert on this symptom that customers feel, not on every CPU at 80%, to avoid alert storms.",
+    "body": "The store's SLO says: 99% of cart requests under 500 ms over 30 days. With the canary at 25%, the error budget burns much faster than expected: a burn rate alert fires through Alertmanager, which pages on-call via PagerDuty or Jira Service Management. You alert on this symptom that customers feel, not on every CPU at 80%, to avoid alert storms.",
     "cards": [
      "foundations-tail-latency",
      "foundations-burn-rate-alerting",

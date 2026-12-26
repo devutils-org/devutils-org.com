@@ -267,7 +267,7 @@
     "Intel et AMD : BCLK de 100 MHz multipliée par un ratio réglable (par exemple ×57 pour 5,7 GHz)",
     "AMD Zen : horloges séparées pour les cœurs, l'Infinity Fabric (FCLK) et le contrôleur mémoire (UCLK)",
     "AMD Zen : étirement d'horloge (clock stretching) quand la tension chute",
-    "Apple M-series : fréquence des cœurs P de ≈ 3,2 à 4,4 GHz selon la génération"
+    "Apple M-series : fréquence des cœurs P de ≈ 3,2 à 4,6 GHz selon la génération"
    ],
    "myth": "« Toute la puce tourne à la fréquence affichée » → seuls les cœurs actifs l'atteignent, et pas tous en même temps ; le cache, l'interconnexion, le contrôleur mémoire et le GPU ont chacun leur propre horloge, souvent bien plus lente.",
    "further": [
@@ -1094,7 +1094,7 @@
    "line": "Le bloc qui traduit les instructions du programme en micro-opérations simples que le reste du cœur sait exécuter.",
    "what": [
     "Les instructions du jeu x86-64 sont riches et irrégulières : une seule peut lire la mémoire, calculer et écrire le résultat. Le moteur d'exécution, lui, ne manipule que des micro-opérations (µops) simples, chacune faisant une seule chose : un chargement, une addition, un stockage. Le décodeur fait la traduction, et c'est là que la complexité de l'ISA se paie.",
-    "Il est fait de plusieurs décodeurs en parallèle (4 à 8 sur x86, jusqu'à 10 environ sur les cœurs Apple). Sur x86, la difficulté vient des longueurs variables : il faut savoir où finit une instruction pour trouver la suivante, d'où le pré-décodage, des bits de frontière stockés avec le cache, et sur Zen 5 deux groupes de décodeurs qui travaillent sur deux blocs différents. Les instructions courantes donnent 1 ou 2 µops ; les rares instructions complexes (`rep movsb`, `cpuid`, divisions anciennes) sont lues dans une ROM de microcode qui envoie une longue séquence de µops.",
+    "Il est fait de plusieurs décodeurs en parallèle (4 à 8 sur x86, jusqu'à 10 environ sur les cœurs Apple). Sur x86, la difficulté vient des longueurs variables : il faut savoir où finit une instruction pour trouver la suivante, d'où le pré-décodage, des bits de frontière stockés avec le cache, et sur Zen 5 deux groupes de décodeurs, un pour chacun des deux fils du cœur. Les instructions courantes donnent 1 ou 2 µops ; les rares instructions complexes (`rep movsb`, `cpuid`, divisions anciennes) sont lues dans une ROM de microcode qui envoie une longue séquence de µops.",
     "Le décodeur fait aussi l'inverse du découpage : la fusion. Une comparaison suivie d'un saut conditionnel (`cmp` + `jne`) devient une seule µop (macro-fusion), et un chargement suivi d'une addition peut voyager comme une seule µop jusqu'à l'ordonnanceur (micro-fusion). Les µops produites partent vers la file de µops, et souvent aussi vers le cache de µops pour éviter de refaire ce travail."
    ],
    "focus": "Le décodeur trouve où commence `add rax, [rbx+8]` et la découpe en deux µops : un chargement depuis `rbx+8`, puis une addition dans `rax`. Il les range aussi dans le cache de micro-opérations : aux tours suivants de la boucle, ce travail est sauté.",
@@ -1109,7 +1109,7 @@
    "numbers": [
     {
      "k": "Largeur",
-     "v": "≈ 4 à 8 instructions par cycle sur x86 (Zen 4 : 4, Golden Cove : 6, Lion Cove : 8) ; ≈ 8 à 10 sur Apple M"
+     "v": "≈ 4 à 9 instructions par cycle sur x86 (Zen 4 : 4, Golden Cove : 6, Lion Cove : 8) ; ≈ 8 à 10 sur Apple M"
     },
     {
      "k": "µops par instruction",
@@ -1136,7 +1136,7 @@
    ],
    "examples": [
     "Intel Golden Cove : 6 décodeurs, contre 4 pendant des années",
-    "AMD Zen 5 : deux groupes de 4 décodeurs, chacun sur un fil d'exécution ou une branche",
+    "AMD Zen 5 : deux groupes de 4 décodeurs, un par fil d'exécution (un fil seul n'en utilise qu'un)",
     "Apple M1 : 8 décodeurs de large, M4 environ 10",
     "Intel Gracemont (cœur E) : deux groupes de 3 décodeurs sans cache de µops"
    ],
@@ -1311,7 +1311,7 @@
    ],
    "examples": [
     "IBM System/360 Model 91 (1967) : première forme de renommage, l'algorithme de Tomasulo",
-    "Intel Pentium Pro (1995) : premier x86 à renommage et exécution dans le désordre",
+    "Intel Pentium Pro (1995) : premier x86 d'Intel à renommage et exécution dans le désordre (le Nx586 de NexGen le faisait en 1994)",
     "AMD Zen 5 : renommage de 8 µops par cycle",
     "Intel Golden Cove : élimination des `mov` et de certaines additions au renommage"
    ],
@@ -1344,7 +1344,7 @@
    "numbers": [
     {
      "k": "Entrées",
-     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), ≈ 500 à 580 (Golden Cove, Lion Cove), ≈ 600 et plus mesurés sur Apple M"
+     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), 640 (Zen 6), ≈ 500 à 580 (Golden Cove, Lion Cove), ≈ 600 et plus mesurés sur Apple M"
     },
     {
      "k": "Retrait",
@@ -1509,7 +1509,7 @@
     "Le domaine vectoriel est presque un second back-end : son propre fichier de registres (des centaines d'entrées de 256 ou 512 bits), son ordonnanceur et ses unités. On y trouve des FMA (multiplication et addition fusionnées, `a×b+c` en une seule opération, ≈ 4 cycles), des additionneurs, des unités de permutation qui mélangent les éléments, des unités de conversion et, sur certains cœurs, des blocs pour l'AES. C'est aussi là que s'exécutent les calculs flottants ordinaires, un seul nombre à la fois.",
     "C'est de loin la partie la plus large du cœur : un chemin de 512 bits demande des fils énormes et beaucoup d'énergie. D'où des choix différents : Zen 4 exécute l'AVX-512 en deux moitiés de 256 bits, Zen 5 a un vrai chemin de 512 bits sur ses versions de bureau et serveur, Intel a désactivé l'AVX-512 sur ses puces grand public récentes."
    ],
-   "focus": "Écrite telle quelle, `add rax, [rbx+8]` additionne un prix à la fois. Vectorisée avec AVX2, la boucle aurait chargé et additionné huit prix de 32 bits d'un coup dans un registre de 256 bits.",
+   "focus": "Écrite telle quelle, `add rax, [rbx+8]` additionne un prix à la fois. Vectorisée avec AVX2, la boucle aurait chargé et additionné quatre prix de 64 bits d'un coup dans un registre de 256 bits (huit s'ils étaient sur 32 bits).",
    "avoid": "Il faut que les données soient rangées de façon contiguë et que la boucle soit sans dépendance gênante pour que le compilateur vectorise. Les unités larges consomment beaucoup : certains processeurs Intel baissaient leur fréquence pendant l'AVX-512. Mélanger mal SSE et AVX peut aussi coûter des pénalités.",
    "inside": [
     "Fichier de registres vectoriels (128 à 512 bits par registre)",
@@ -1534,7 +1534,7 @@
     },
     {
      "k": "Registres vectoriels",
-     "v": "32 registres AVX-512 visibles ; ≈ 200 à 350 physiques"
+     "v": "32 registres AVX-512 visibles ; ≈ 190 à 380 physiques"
     }
    ],
    "links": [
@@ -1638,7 +1638,7 @@
    "name": "Fichier de registres",
    "line": "La petite mémoire ultra-rapide, au cœur du moteur d'exécution, qui contient toutes les valeurs en cours de calcul.",
    "what": [
-    "Le fichier de registres physiques contient les valeurs de tous les registres renommés : à la fois celles que le programme voit (`rax`, `rbx`...) et toutes les versions temporaires des instructions en vol. Un cœur récent a un fichier pour les entiers (≈ 200 à 300 registres de 64 bits) et un autre pour les vecteurs et les flottants (≈ 200 à 350 registres de 256 ou 512 bits), plus de petits fichiers pour les indicateurs et les masques.",
+    "Le fichier de registres physiques contient les valeurs de tous les registres renommés : à la fois celles que le programme voit (`rax`, `rbx`...) et toutes les versions temporaires des instructions en vol. Un cœur récent a un fichier pour les entiers (≈ 200 à 300 registres de 64 bits) et un autre pour les vecteurs et les flottants (≈ 190 à 380 registres de 256 ou 512 bits), plus de petits fichiers pour les indicateurs et les masques.",
     "Sa particularité est le nombre de ports. Une ALU lit deux sources et écrit un résultat ; avec 6 ALU, 3 chargements et 2 stockages qui travaillent au même cycle, il faut de l'ordre de 15 ports de lecture et 8 d'écriture. Chaque port ajoute des fils et des transistors à chaque cellule : la surface d'un fichier de registres grandit à peu près comme le carré du nombre de ports. Les concepteurs le découpent donc en copies ou en bancs, et comptent sur le réseau de contournement pour que la plupart des opérandes ne soient pas lus dans le fichier.",
     "Il est fait de cellules mémoire proches de la SRAM, mais avec plus de transistors par bit à cause des ports multiples. Il doit répondre en une fraction de cycle : c'est l'une des structures les plus chaudes du cœur."
    ],
@@ -1654,11 +1654,11 @@
    "numbers": [
     {
      "k": "Registres entiers physiques",
-     "v": "≈ 220 à 300 sur x86 récent (Zen 4 : 224, Golden Cove : 280) ; ≈ 380 mesurés sur Apple M1"
+     "v": "≈ 220 à 350 sur x86 récent (Zen 4 : 224, Golden Cove : 280, Zen 6 : 352) ; ≈ 380 mesurés sur Apple M1"
     },
     {
      "k": "Registres vectoriels physiques",
-     "v": "≈ 190 à 350 de 256 ou 512 bits"
+     "v": "≈ 190 à 380 de 256 ou 512 bits"
     },
     {
      "k": "Ports",
@@ -2235,7 +2235,7 @@
     },
     {
      "k": "Origine",
-     "v": "IBM 360/91 (1967) ; premier x86 : Pentium Pro (1995), fenêtre de 40 µops"
+     "v": "IBM 360/91 (1967) ; premier x86 d'Intel : Pentium Pro (1995), fenêtre de 40 µops"
     }
    ],
    "links": [
@@ -2254,7 +2254,7 @@
     "chip-design"
    ],
    "examples": [
-    "Intel Pentium Pro (1995) : premier x86 dans le désordre",
+    "Intel Pentium Pro (1995) : premier x86 d'Intel dans le désordre",
     "Intel Atom Bonnell (2008) : retour à un cœur dans l'ordre pour économiser l'énergie",
     "ARM Cortex-A520 : petit cœur dans l'ordre à côté de cœurs X dans le désordre",
     "Apple M : fenêtres parmi les plus grandes mesurées"
@@ -2620,7 +2620,7 @@
     },
     {
      "k": "Transistors par puce",
-     "v": "≈ 10 à 30 milliards pour une puce de PC ; plus de 90 milliards pour les plus grosses (Apple M3 Max)"
+     "v": "≈ 10 à 30 milliards pour une puce de PC ; 92 milliards pour l'Apple M3 Max, 184 milliards pour le M3 Ultra à deux puces"
     },
     {
      "k": "Tension de commande",
@@ -2715,7 +2715,7 @@
     "Intel 7 : Alder Lake et Raptor Lake ; Intel 18A pour les générations suivantes",
     "AMD Ryzen : cœurs en « 4 nm », puce d'entrées-sorties en « 6 nm »"
    ],
-   "myth": "« La loi de Moore dit que la fréquence double tous les deux ans » → elle parle du nombre de transistors par puce ; la fréquence plafonne vers 5 à 6 GHz depuis le milieu des années 2000, et les gains viennent surtout de la densité.",
+   "myth": "« La loi de Moore dit que la fréquence double tous les deux ans » → elle parle du nombre de transistors par puce ; la fréquence n'augmente que très lentement depuis le milieu des années 2000 (d'environ 4 GHz à 5 ou 6 GHz aujourd'hui), et les gains viennent surtout de la densité.",
    "further": [
     "Chris Miller, « Chip War »",
     "WikiChip : fiches sur chaque nœud de TSMC, Samsung et Intel",
@@ -2724,7 +2724,7 @@
   }
  ],
  "journey": {
-  "scenario": "Dans le navigateur, le moteur JavaScript exécute une boucle qui fait `total += prix`. Compilée à la volée, cette ligne devient quelques instructions x86-64, dont `add rax, [rbx+8]` : lire un nombre en mémoire et l'ajouter à un registre. On suit cette instruction sur un cœur cadencé à 4 GHz, soit un cycle toutes les 0,25 nanoseconde, en zoomant du boîtier posé sur la carte mère jusqu'au transistor.",
+  "scenario": "Dans le navigateur, le moteur JavaScript exécute une boucle qui fait `total += prix`. Compilée à la volée, et simplifiée ici en entiers de 64 bits (les nombres JavaScript sont normalement à virgule flottante), cette ligne devient quelques instructions x86-64, dont `add rax, [rbx+8]` : lire un nombre en mémoire et l'ajouter à un registre. On suit cette instruction sur un cœur cadencé à 4 GHz, soit un cycle toutes les 0,25 nanoseconde, en zoomant du boîtier posé sur la carte mère jusqu'au transistor.",
   "phases": [
    {
     "id": "package",
@@ -3028,9 +3028,9 @@
    {
     "id": "c19",
     "phase": "pipeline",
-    "title": "Huit prix d'un coup, et deux fils par cœur",
+    "title": "Quatre prix d'un coup, et deux fils par cœur",
     "tag": "AVX2 : 256 bits · SMT : 2 fils",
-    "body": "Avec des instructions vectorielles, le compilateur aurait pu additionner huit prix à la fois dans un registre de 256 bits. Et si le cœur attend la mémoire, le SMT (Hyper-Threading chez Intel) lui permet de faire avancer un second fil d'exécution, par exemple celui d'un autre onglet, avec les mêmes unités.",
+    "body": "Avec des instructions vectorielles, le compilateur aurait pu additionner quatre prix de 64 bits à la fois dans un registre de 256 bits. Et si le cœur attend la mémoire, le SMT (Hyper-Threading chez Intel) lui permet de faire avancer un second fil d'exécution, par exemple celui d'un autre onglet, avec les mêmes unités.",
     "cards": [
      "vector-unit",
      "smt",

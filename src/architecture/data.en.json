@@ -1560,7 +1560,7 @@
     "Global access hides dependencies and complicates testing.",
     "An ES module is already evaluated only once.",
     "Prefer \"a single instance, created and injected at startup\".",
-    "Beware of multi-threaded or multi-worker code: \"unique\" only means per process."
+    "Beware of multi-threaded or multi-worker code: \"unique\" only means per process, or even per worker thread in Node.js."
    ],
    "numbers": [
     {
@@ -2416,7 +2416,7 @@
    "line": "Store not the current state of the data, but the list of everything that happened to it, and recompute the state by replaying that list.",
    "what": [
     "In a classic system, you store the current state: an account balance is a column you overwrite. With event sourcing, you store only the events, in order and never modified: account opened, deposit of 100, withdrawal of 30. The state (balance = 70) is obtained by replaying the events.",
-    "This is how an accounting ledger works, or Git, which stores commits rather than “current” files. Martin Fowler described the pattern in 2005; Greg Young popularized it from the late 2000s on, in connection with DDD and CQRS.",
+    "This is how an accounting ledger works, or, in part, Git, which keeps its whole history (but as a full snapshot per commit, not as events to replay). Martin Fowler described the pattern in 2005; Greg Young popularized it from the late 2000s on, in connection with DDD and CQRS.",
     "The event log becomes the source of truth. Projections (read views) are derived from it and can be rebuilt at any time, including new views over past history. You get a full audit trail, the ability to answer “what was the state on March 3?”, and to replay a bug.",
     "To avoid replaying millions of events, snapshots (periodic captures of the state) are used. And since events are never deleted, their format must be versioned carefully."
    ],
@@ -2460,7 +2460,7 @@
    ],
    "examples": [
     "Accounting ledgers, the historical model for the principle",
-    "Git, which rebuilds the file tree from commit history",
+    "Bank statements, where the balance follows from the list of transactions",
     "EventStoreDB, a database designed specifically for this style"
    ],
    "myth": "“Event sourcing and event-driven architecture are the same thing” → you can publish events between services without using them as the source of truth; event sourcing is about how state is stored.",
@@ -3055,7 +3055,7 @@
    "what": [
     "A monorepo is a single repository that contains several projects: applications, shared libraries, tools. The opposite is the polyrepo, one repository per project. A monorepo is not a monolith: the projects it contains can be deployed separately.",
     "The benefits: a change that touches a library and its users lands in a single atomic commit; everyone uses the same version of internal dependencies; refactoring across projects is simple; code visibility is complete. Google described its giant single repository in a 2016 article (Potvin and Levenberg).",
-    "The costs grow with size: slow builds and CI if you rebuild everything, access rights that are harder to manage, and project boundaries that must be enforced. Hence specialized tools that compute the dependency graph between projects, rebuild only what is affected, and cache the results: Bazel, Nx, Turborepo, and pnpm, npm, or Yarn workspaces.",
+    "The costs grow with size: slow builds and CI if you rebuild everything, access rights that are harder to manage, and project boundaries that must be enforced. Hence specialized tools that compute the dependency graph between projects, rebuild only what is affected, and cache the results: Bazel, Nx, Turborepo, often on top of pnpm, npm, or Yarn workspaces, which link the packages together.",
     "A monorepo is a decision about how source code is organized, not about runtime architecture; but it makes dependencies between modules very easy, so it requires explicit boundary rules."
    ],
    "focus": "With one repository per package, changing a shared library means publishing a version, then opening a pull request in every consuming repository; versions drift apart, and some teams stay stuck for months on an old, incompatible version.",
@@ -3231,7 +3231,7 @@
    "numbers": [
     {
      "k": "Origin",
-     "v": "Neal Ford, Rebecca Parsons & Patrick Kua, Building Evolutionary Architectures (O'Reilly, 2017; 2nd edition with Pramod Sadalage, 2023)"
+     "v": "Neal Ford, Rebecca Parsons & Patrick Kua, Building Evolutionary Architectures (O'Reilly, 2017; 2nd edition with Pramod Sadalage, 2022)"
     },
     {
      "k": "Real tools",
@@ -3258,7 +3258,7 @@
     "Spring Modulith provides a module structure verification that runs as a test"
    ],
    "further": [
-    "Neal Ford, Rebecca Parsons, Patrick Kua & Pramod Sadalage, Building Evolutionary Architectures, 2nd ed. (2023)",
+    "Neal Ford, Rebecca Parsons, Patrick Kua & Pramod Sadalage, Building Evolutionary Architectures, 2nd ed. (2022)",
     "ArchUnit documentation (archunit.org)",
     "dependency-cruiser documentation"
    ]
@@ -3434,7 +3434,7 @@
    "examples": [
     "Rename Symbol and Extract Function in VS Code, provided by the TypeScript language service.",
     "jscodeshift (Meta) for applying codemods to a large codebase.",
-    "Emily Bache's Gilded Rose kata, a classic refactoring exercise."
+    "The Gilded Rose kata (Terry Hughes, popularized by Emily Bache), a classic refactoring exercise."
    ],
    "myth": "\"We'll take a refactoring week later\" → refactoring is most effective in small touches, at the moment you change the code in question; big postponed overhauls rarely happen.",
    "further": [
@@ -3548,7 +3548,7 @@
     "languages"
    ],
    "examples": [
-    "The Gilded Rose kata (Emily Bache), an exercise in taking over legacy code.",
+    "The Gilded Rose kata (Terry Hughes, popularized by Emily Bache), an exercise in taking over legacy code.",
     "Approval testing tools (ApprovalTests) to pin down the output of old code.",
     "Gradual modernization of COBOL systems in banking and insurance."
    ],
@@ -4025,7 +4025,7 @@
     "phase": "domain",
     "title": "An order that protects its own rules",
     "tag": "aggregate + value object",
-    "body": "The rules were checked in the use cases, and a new import script had bypassed them by modifying line items directly. We make Order an aggregate that guards its invariants: lines can only be added to a draft order, and a quantity is always positive. The amount becomes a Money value object, immutable and in cents, which finally fixes the rounding errors from the start. We ask the order to act instead of reading its fields to decide on its behalf.",
+    "body": "The rules were checked in the use cases, and a new import script had bypassed them by modifying line items directly. We make Order an aggregate that guards its invariants: lines can only be added to a draft order, and a quantity is always positive. The amount becomes a Money value object, immutable and in cents, which now guarantees everywhere the whole-cent amounts introduced with the pricing function. We ask the order to act instead of reading its fields to decide on its behalf.",
     "code": {
      "caption": "orders/domain/order.ts",
      "text": "export class Order {\n  private constructor(\n    readonly id: OrderId,\n    private readonly lines: OrderLine[],\n    private status: 'draft' | 'placed' | 'paid',\n  ) {}\n\n  addLine(sku: Sku, qty: number, unitPrice: Money): void {\n    if (this.status !== 'draft') throw new OrderAlreadyPlaced(this.id);\n    if (!Number.isInteger(qty) || qty <= 0) throw new InvalidQuantity(qty);\n    this.lines.push(new OrderLine(sku, qty, unitPrice));\n  }\n\n  total(discount: Discount): Money {\n    return discount.applyTo(Money.sum(this.lines.map((l) => l.subtotal())));\n  }\n}"

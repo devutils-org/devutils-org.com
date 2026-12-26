@@ -143,7 +143,7 @@
     },
     {
      "k": "Trophée",
-     "v": "Kent C. Dodds, « The Testing Trophy and Testing Classifications » (2018)"
+     "v": "Kent C. Dodds, « The Testing Trophy and Testing Classifications » (2021 ; idée de 2018)"
     },
     {
      "k": "Nid d’abeille",
@@ -327,7 +327,7 @@
    "numbers": [
     {
      "k": "FIRST",
-     "v": "Fast, Independent, Repeatable, Self-validating, Timely : Tim Ottinger et Jeff Langr, repris dans Robert C. Martin, Clean Code (2008), chapitre 9"
+     "v": "Fast, Independent, Repeatable, Self-validating, Timely : Brett Schuchert et Tim Ottinger, repris dans Robert C. Martin, Clean Code (2008), chapitre 9"
     },
     {
      "k": "Outils",
@@ -1040,11 +1040,11 @@
    "focus": "Ils attrapent les erreurs de validation, de sérialisation, de codes de statut, de contrôle d’accès et d’écart à la spécification. Ils ne voient pas les problèmes d’interface utilisateur ni, s’ils tournent sur une base vide, les problèmes de performance sur des volumes réels.",
    "avoid": "Écrire à la main des centaines de requêtes qui vérifient chaque champ de chaque réponse crée une suite lourde à maintenir à chaque évolution d’API. Les assertions doivent porter sur ce qui compte, et les cas exhaustifs gagnent à être générés.",
    "code": {
-    "caption": "Des tests d’API avec supertest : création réussie, validation refusée et ressource absente, sans démarrer de vrai port réseau.",
+    "caption": "Des tests d’API avec supertest : création réussie, validation refusée et ressource absente, sans avoir à choisir ni à gérer un port.",
     "text": "import request from 'supertest';\nimport { it, expect } from 'vitest';\nimport { createApp } from './app';\nimport { inMemoryDb } from './testing/in-memory-db';\n\nconst app = createApp({ db: inMemoryDb() });\n\nit('POST /todos crée une tâche et renvoie 201', async () => {\n  const res = await request(app)\n    .post('/todos')\n    .send({ title: 'Écrire les tests' })\n    .expect(201);\n  expect(res.body).toMatchObject({ title: 'Écrire les tests', done: false });\n  expect(typeof res.body.id).toBe('string');\n});\n\nit('POST /todos refuse un titre vide (400)', async () => {\n  await request(app).post('/todos').send({ title: '' }).expect(400);\n});\n\nit('GET /todos/inconnu renvoie 404', async () => {\n  await request(app).get('/todos/inconnu').expect(404);\n});"
    },
    "inside": [
-    "Démarrer le service (en mémoire avec supertest, ou déployé dans un environnement de test).",
+    "Démarrer le service (lancé par supertest, ou déployé dans un environnement de test).",
     "Envoyer des requêtes couvrant les cas nominaux et les cas d’erreur.",
     "Vérifier statut, en-têtes et corps, de préférence contre le schéma de l’API.",
     "Contrôler les effets de bord quand ils comptent (ligne créée, message publié).",
@@ -1098,7 +1098,7 @@
    "focus": "Il attrape les cas limites auxquels personne n’a pensé : collection vide, valeurs extrêmes, caractères spéciaux, doublons, combinaisons rares. Il laisse passer les bugs qui respectent la propriété écrite : une propriété trop faible (« le résultat est un tableau ») ne protège de presque rien.",
    "avoid": "Les propriétés sont plus longues à concevoir que des exemples, et un code fortement couplé aux I/O s’y prête mal. Les exécutions aléatoires rallongent la suite ; on fixe un nombre de tirages raisonnable et on enregistre la graine (seed) pour rejouer un échec.",
    "code": {
-    "caption": "Avec fast-check et Vitest, on vérifie qu’un tri conserve la longueur et produit une suite ordonnée, pour des centaines de listes générées.",
+    "caption": "Avec fast-check et Vitest, on vérifie qu’un tri conserve la longueur et produit une suite ordonnée, pour une centaine de listes générées par propriété.",
     "text": "import { describe, it, expect } from 'vitest';\nimport fc from 'fast-check';\n\nfunction sortNumbers(xs: number[]): number[] {\n  return [...xs].sort((a, b) => a - b);\n}\n\ndescribe('sortNumbers', () => {\n  it('produit une liste ordonnée de même longueur', () => {\n    fc.assert(\n      fc.property(fc.array(fc.integer()), (xs) => {\n        const sorted = sortNumbers(xs);\n        expect(sorted).toHaveLength(xs.length);\n        for (let i = 1; i < sorted.length; i++) {\n          expect(sorted[i - 1]).toBeLessThanOrEqual(sorted[i]);\n        }\n      }),\n    );\n  });\n\n  it('est idempotent', () => {\n    fc.assert(fc.property(fc.array(fc.integer()), (xs) =>\n      expect(sortNumbers(sortNumbers(xs))).toEqual(sortNumbers(xs))));\n  });\n});"
    },
    "inside": [
@@ -1219,7 +1219,7 @@
    "what": [
     "Le fuzzing consiste à générer automatiquement des millions d’entrées, souvent absurdes, et à les envoyer à un programme (un parseur, un décodeur d’image, une API) en surveillant les plantages, les blocages, les fuites mémoire ou les exceptions inattendues. On ne vérifie pas une réponse précise : on cherche ce qui ne devrait jamais arriver.",
     "Les fuzzers modernes sont guidés par la couverture : ils instrumentent le programme, gardent les entrées qui atteignent du code jamais vu et les font muter (inverser des octets, insérer, recombiner). Petit à petit, ils « apprennent » la forme des entrées valides et descendent profondément dans le code, sans grammaire écrite à la main.",
-    "Le terme vient d’une expérience de Barton Miller à l’université du Wisconsin, à la fin des années 1980 : envoyer du bruit aléatoire aux utilitaires Unix en plantait une part importante. AFL (Michał Zalewski, 2013) puis libFuzzer ont rendu le fuzzing guidé par la couverture accessible, et OSS-Fuzz (Google, 2016) l’applique en continu à des centaines de projets open source.",
+    "Le terme vient d’une expérience de Barton Miller à l’université du Wisconsin, à la fin des années 1980 : envoyer du bruit aléatoire aux utilitaires Unix en plantait une part importante. AFL (Michał Zalewski, 2013) puis libFuzzer ont rendu le fuzzing guidé par la couverture accessible, et OSS-Fuzz (Google, 2016) l’applique en continu à un millier de projets open source.",
     "C’est un cousin du property-based testing : le fuzzing vise surtout la robustesse et la sécurité sur des entrées brutes (octets), là où le PBT vérifie des propriétés métier sur des données structurées."
    ],
    "focus": "Il trouve les crashs, débordements de mémoire, boucles infinies, exceptions non gérées et dénis de service sur des entrées hostiles : exactement ce qu’exploite un attaquant. Il ne détecte pas un résultat faux mais plausible, sauf si l’on ajoute une assertion ou un oracle (comparaison avec une autre implémentation).",
@@ -1737,7 +1737,7 @@
    "what": [
     "Les tests, même très nombreux, n’explorent qu’une partie des exécutions possibles. Edsger Dijkstra le rappelait : les tests peuvent montrer la présence de bugs, jamais leur absence. La vérification formelle cherche au contraire une garantie complète, en s’appuyant sur une spécification écrite dans un langage mathématique.",
     "Il en existe deux grandes familles. Le model checking explore automatiquement tous les états d’un modèle (souvent d’une conception, pas du code) : TLA+ de Leslie Lamport, ou Alloy, sont utilisés pour vérifier des algorithmes distribués. La preuve de programmes démontre que le code lui-même respecte des préconditions, postconditions et invariants, avec des assistants comme Coq (renommé Rocq), Isabelle, Lean, ou des langages vérifiés comme Dafny.",
-    "Les fondations remontent à la logique de Hoare (1969). Longtemps réservée au ferroviaire, à l’aéronautique ou aux micro-noyaux, elle s’est diffusée dans l’industrie logicielle : Amazon a publié en 2015 son usage de TLA+ sur des services comme S3 et DynamoDB, et des projets comme seL4 ou CompCert ont été prouvés corrects de bout en bout."
+    "Les fondations remontent à la logique de Hoare (1969). Longtemps réservée au ferroviaire, à l’aéronautique ou aux micro-noyaux, elle s’est diffusée dans l’industrie logicielle : Amazon a publié en 2015 son usage de TLA+ sur des services comme S3 et DynamoDB, et des projets comme seL4 ou CompCert ont vu leur cœur prouvé correct, sous des hypothèses explicites."
    ],
    "focus": "Il trouve les bugs de conception les plus subtils, notamment dans la concurrence et les systèmes distribués : courses critiques, interblocages, violations d’invariants qui n’apparaissent qu’après des dizaines d’étapes improbables. Il ne protège pas d’une spécification fausse ni de l’écart entre le modèle vérifié et le code réellement déployé.",
    "avoid": "C’est exigeant : il faut apprendre un nouveau langage et une manière de raisonner, et prouver du code réel coûte bien plus cher que l’écrire. Pour la plupart des applications, on le réserve à un cœur critique (protocole, algorithme de consensus, moteur de règles financières) ; ailleurs, property-based testing et typage fort offrent un meilleur rapport effort/gain.",
@@ -2004,7 +2004,7 @@
     "Dependabot ou `npm audit` pour les dépendances vulnérables.",
     "ZAP en mode « baseline scan » dans un pipeline contre la préproduction."
    ],
-   "myth": "« Le scanner ne trouve rien, donc c’est sûr » → les scanners voient les classes de failles connues ; le contrôle d’accès cassé, première catégorie du Top 10 OWASP 2021, se teste surtout à la main.",
+   "myth": "« Le scanner ne trouve rien, donc c’est sûr » → les scanners voient les classes de failles connues ; le contrôle d’accès cassé, première catégorie du Top 10 OWASP (2021 et 2025), se teste surtout à la main.",
    "further": [
     "OWASP, Web Security Testing Guide (WSTG)",
     "OWASP, Application Security Verification Standard (ASVS)",
@@ -2024,7 +2024,7 @@
    "focus": "Les outils automatiques attrapent les erreurs mécaniques (contrastes, libellés, rôles ARIA, structure des titres). Ils laissent passer ce qui demande du jugement : un texte alternatif présent mais inutile, un parcours clavier illogique, une annonce de lecteur d’écran confuse.",
    "avoid": "Un rapport axe vide ne veut pas dire « accessible » : il veut dire « aucune erreur détectable automatiquement ». Les audits manuels prennent du temps et demandent une compétence spécifique. Ajouter l’accessibilité en fin de projet coûte bien plus cher que de la tester dès les composants.",
    "code": {
-    "caption": "Playwright avec @axe-core/playwright : analyse WCAG A/AA automatique, plus une vérification clavier écrite à la main.",
+    "caption": "Playwright avec @axe-core/playwright : analyse WCAG 2.0 A/AA automatique (ajouter wcag21a, wcag21aa et wcag22aa pour la 2.2), plus une vérification clavier écrite à la main.",
     "text": "import { test, expect } from '@playwright/test'\nimport AxeBuilder from '@axe-core/playwright'\n\ntest('la page de connexion n’a pas de violation WCAG A/AA détectable', async ({ page }) => {\n  await page.goto('/login')\n  const results = await new AxeBuilder({ page })\n    .withTags(['wcag2a', 'wcag2aa'])\n    .analyze()\n  expect(results.violations).toEqual([])\n})\n\ntest('le formulaire se parcourt au clavier', async ({ page }) => {\n  await page.goto('/login')\n  await page.keyboard.press('Tab')\n  await expect(page.getByLabel('E-mail')).toBeFocused()\n  await page.keyboard.press('Tab')\n  await expect(page.getByLabel('Mot de passe')).toBeFocused()\n})"
    },
    "inside": [
@@ -2144,7 +2144,7 @@
    "numbers": [
     {
      "k": "Origine",
-     "v": "Netflix, Chaos Monkey (présenté en 2011 dans le billet « The Netflix Simian Army », publié en open source en 2012)."
+     "v": "Netflix, Chaos Monkey (présenté en décembre 2010, étendu en 2011 dans le billet « The Netflix Simian Army », publié en open source en 2012)."
     },
     {
      "k": "Principes",
@@ -2344,7 +2344,7 @@
    "further": [
     "Dan North, « Introducing BDD » (2006)",
     "Gojko Adzic, Specification by Example (Manning, 2011)",
-    "Seb Rose, Gáspár Nagy, The BDD Books : Discovery (2017)"
+    "Seb Rose, Gáspár Nagy, The BDD Books : Discovery (2018)"
    ]
   },
   {
@@ -3073,7 +3073,7 @@
     "phase": "clavier",
     "title": "Une propriété trouve le panier vide",
     "tag": "attrapé en 30 s",
-    "body": "Au lieu d'exemples choisis à la main, Léa énonce une propriété : « pour tout panier, les frais sont un entier de centimes, positif ou nul ». fast-check génère des centaines de paniers aléatoires et tombe vite sur un contre-exemple, puis le réduit (shrinking) au plus simple : items: []. Poids 0, donc kg = 0, donc GRILLE[-1], donc undefined. Le panier vide existe bel et bien : c'est celui d'un client qui a tout retiré, ou qui n'a acheté qu'un e-book.",
+    "body": "Au lieu d'exemples choisis à la main, Léa énonce une propriété : « pour tout panier, les frais sont un entier de centimes, positif ou nul ». fast-check génère une centaine de paniers aléatoires et tombe vite sur un contre-exemple, puis le réduit (shrinking) au plus simple : items: []. Poids 0, donc kg = 0, donc GRILLE[-1], donc undefined. Le panier vide existe bel et bien : c'est celui d'un client qui a tout retiré, ou qui n'a acheté qu'un e-book.",
     "code": {
      "caption": "Property-based testing avec fast-check",
      "text": "import fc from 'fast-check';\nimport { it, expect } from 'vitest';\n\nconst item = fc.record({\n  sku: fc.string(),\n  priceCents: fc.integer({ min: 0, max: 20_000 }),\n  weightGrams: fc.option(fc.integer({ min: 0, max: 30_000 }), { nil: undefined }),\n});\nconst cart = fc.array(item).map((items) => ({\n  items,\n  subtotalCents: items.reduce((s, i) => s + i.priceCents, 0),\n}));\n\nit('les frais sont toujours un entier positif ou nul', () => {\n  fc.assert(fc.property(cart, (c) => {\n    const fee = shippingCents(c);\n    expect(Number.isInteger(fee) && fee >= 0).toBe(true);\n  }));\n});\n// Counterexample: [{\"items\":[],\"subtotalCents\":0}]  (shrunk 5 time(s))"
@@ -3092,7 +3092,7 @@
     "body": "Sur la marketplace, les frais sont répartis entre vendeurs au prorata : Math.round(fee * part) pour chacun. La propriété « la somme des parts égale toujours le total » tombe immédiatement : 1000 centimes partagés entre trois vendeurs égaux donnent 333 + 333 + 333 = 999. Un centime, ce n'est rien, sauf multiplié par des milliers de commandes et confronté à une comptabilité qui doit tomber juste. Correction : calculer en centimes entiers et distribuer le reste (méthode du plus fort reste).",
     "code": {
      "caption": "Un invariant plutôt qu'un exemple",
-     "text": "it('la répartition retombe exactement sur le total', () => {\n  const sellers = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 8 });\n  fc.assert(fc.property(fc.nat(100_000), sellers, (fee, subtotals) => {\n    const parts = splitFee(fee, subtotals);\n    expect(parts.every(Number.isInteger)).toBe(true);\n    expect(parts.reduce((a, b) => a + b, 0)).toBe(fee);\n  }));\n});\n// Counterexample: [1000, [1, 1, 1]]  -> somme 999"
+     "text": "it('la répartition retombe exactement sur le total', () => {\n  const sellers = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1, maxLength: 8 });\n  fc.assert(fc.property(fc.nat(100_000), sellers, (fee, subtotals) => {\n    const parts = splitFee(fee, subtotals);\n    expect(parts.every(Number.isInteger)).toBe(true);\n    expect(parts.reduce((a, b) => a + b, 0)).toBe(fee);\n  }));\n});\n// ex. 1000 centimes sur [1, 1, 1] -> somme 999 (fast-check réduit à un cas plus petit)"
     },
     "cards": [
      "property-based"
@@ -3190,10 +3190,10 @@
     "phase": "preprod",
     "title": "Le sélecteur de livraison est muet",
     "tag": "attrapé en préprod",
-    "body": "Le nouveau choix « Standard / Express » est une rangée de div cliquables, sans rôle ni étiquette. À la souris, tout fonctionne ; au clavier, impossible d'y accéder ; un lecteur d'écran n'annonce rien. Un contrôle axe-core branché dans le test Playwright le signale aussitôt. L'outil automatique attrape une partie des problèmes seulement : un passage au clavier et au lecteur d'écran reste nécessaire.",
+    "body": "Le nouveau choix « Standard / Express » est une div avec role=\"listbox\", sans étiquette, qui contient de simples div cliquables. À la souris, tout fonctionne ; au clavier, impossible d'y accéder ; un lecteur d'écran n'annonce rien. Un contrôle axe-core branché dans le test Playwright le signale aussitôt. L'outil automatique attrape une partie des problèmes seulement : un passage au clavier et au lecteur d'écran reste nécessaire.",
     "code": {
      "caption": "axe-core dans un test Playwright",
-     "text": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('le choix de livraison est accessible', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .include('#shipping-options')\n    .analyze();\n  expect(results.violations).toEqual([]);\n});\n// Échec : violations 'aria-required-children', 'label'..."
+     "text": "import { test, expect } from '@playwright/test';\nimport AxeBuilder from '@axe-core/playwright';\n\ntest('le choix de livraison est accessible', async ({ page }) => {\n  await page.goto('/checkout');\n  const results = await new AxeBuilder({ page })\n    .include('#shipping-options')\n    .analyze();\n  expect(results.violations).toEqual([]);\n});\n// Échec : violations 'aria-required-children', 'aria-input-field-name'"
     },
     "cards": [
      "accessibility-testing",

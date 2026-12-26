@@ -267,7 +267,7 @@
     "Intel and AMD: 100 MHz BCLK times an adjustable ratio (for example ×57 for 5.7 GHz)",
     "AMD Zen: separate clocks for the cores, the Infinity Fabric (FCLK) and the memory controller (UCLK)",
     "AMD Zen: clock stretching when the voltage drops",
-    "Apple M-series: P-core frequency of ≈ 3.2 to 4.4 GHz depending on the generation"
+    "Apple M-series: P-core frequency of ≈ 3.2 to 4.6 GHz depending on the generation"
    ],
    "myth": "\"The whole chip runs at the advertised frequency\" → only active cores reach it, and not all at once; the cache, the interconnect, the memory controller and the GPU each have their own clock, often much slower.",
    "further": [
@@ -1094,7 +1094,7 @@
    "line": "The block that translates the program's instructions into simple micro-operations the rest of the core knows how to run.",
    "what": [
     "x86-64 instructions are rich and irregular: one of them can read memory, compute and write the result. The execution engine only handles micro-operations (µops), each doing one thing: a load, an add, a store. The decoder does the translation, and it is where the complexity of the ISA gets paid for.",
-    "It is made of several decoders side by side (4 to 8 on x86, up to about 10 on Apple cores). On x86 the hard part is variable length: you have to know where one instruction ends to find the next, hence pre-decode, boundary bits stored alongside the cache, and on Zen 5 two decode clusters working on two different blocks. Common instructions produce 1 or 2 µops; the rare complex ones (`rep movsb`, `cpuid`, legacy divisions) are read from a microcode ROM that streams out a long sequence of µops.",
+    "It is made of several decoders side by side (4 to 8 on x86, up to about 10 on Apple cores). On x86 the hard part is variable length: you have to know where one instruction ends to find the next, hence pre-decode, boundary bits stored alongside the cache, and on Zen 5 two decode clusters, one for each of the core's two threads. Common instructions produce 1 or 2 µops; the rare complex ones (`rep movsb`, `cpuid`, legacy divisions) are read from a microcode ROM that streams out a long sequence of µops.",
     "The decoder also does the opposite of splitting: fusion. A compare followed by a conditional jump (`cmp` + `jne`) becomes a single µop (macro-fusion), and a load followed by an add can travel as one µop up to the scheduler (micro-fusion). The resulting µops go to the µop queue, and often into the µop cache as well so the work is not redone."
    ],
    "focus": "The decoder finds where `add rax, [rbx+8]` starts and splits it into two µops: a load from `rbx+8`, then an add into `rax`. It also stores them in the micro-op cache, so on later iterations of the loop this work is skipped.",
@@ -1109,7 +1109,7 @@
    "numbers": [
     {
      "k": "Width",
-     "v": "≈ 4 to 8 instructions per cycle on x86 (Zen 4: 4, Golden Cove: 6, Lion Cove: 8); ≈ 8 to 10 on Apple M"
+     "v": "≈ 4 to 9 instructions per cycle on x86 (Zen 4: 4, Golden Cove: 6, Lion Cove: 8); ≈ 8 to 10 on Apple M"
     },
     {
      "k": "µops per instruction",
@@ -1136,7 +1136,7 @@
    ],
    "examples": [
     "Intel Golden Cove: 6 decoders, after years at 4",
-    "AMD Zen 5: two clusters of 4 decoders, each on one thread or one branch path",
+    "AMD Zen 5: two clusters of 4 decoders, one per thread (a single thread uses only one of them)",
     "Apple M1: 8-wide decode, M4 about 10",
     "Intel Gracemont (E-core): two clusters of 3 decoders and no µop cache"
    ],
@@ -1311,7 +1311,7 @@
    ],
    "examples": [
     "IBM System/360 Model 91 (1967): an early form of renaming, Tomasulo's algorithm",
-    "Intel Pentium Pro (1995): first x86 with renaming and out-of-order execution",
+    "Intel Pentium Pro (1995): Intel's first x86 with renaming and out-of-order execution (NexGen's Nx586 did it in 1994)",
     "AMD Zen 5: renames 8 µops per cycle",
     "Intel Golden Cove: eliminates `mov`s and some adds at rename"
    ],
@@ -1344,7 +1344,7 @@
    "numbers": [
     {
      "k": "Entries",
-     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), ≈ 500 to 580 (Golden Cove, Lion Cove), ≈ 600 or more measured on Apple M"
+     "v": "≈ 320 (Zen 4), ≈ 450 (Zen 5), 640 (Zen 6), ≈ 500 to 580 (Golden Cove, Lion Cove), ≈ 600 or more measured on Apple M"
     },
     {
      "k": "Retirement",
@@ -1509,7 +1509,7 @@
     "The vector domain is almost a second back-end: its own register file (hundreds of 256- or 512-bit entries), its own scheduler and its own units. It holds FMAs (`a×b+c` in one operation, ≈ 4 cycles), adders, shuffle units that rearrange elements, conversion units and, on some cores, AES blocks. It is also where ordinary floating-point math runs, one number at a time.",
     "It is by far the widest part of the core: a 512-bit datapath needs huge wiring and a lot of power. Hence different choices: Zen 4 runs AVX-512 as two 256-bit halves, Zen 5 has a true 512-bit datapath on its desktop and server parts, and Intel has disabled AVX-512 on its recent consumer chips."
    ],
-   "focus": "As written, `add rax, [rbx+8]` adds one price at a time. Vectorised with AVX2, the loop would have loaded and added eight 32-bit prices at once in a 256-bit register.",
+   "focus": "As written, `add rax, [rbx+8]` adds one price at a time. Vectorised with AVX2, the loop would have loaded and added four 64-bit prices at once in a 256-bit register (eight if they were 32-bit).",
    "avoid": "Data must be laid out contiguously and the loop free of awkward dependencies for the compiler to vectorise it. Wide units draw a lot of power: some Intel processors used to lower their clock during AVX-512. Mixing SSE and AVX carelessly can also incur penalties.",
    "inside": [
     "Vector register file (128 to 512 bits per register)",
@@ -1534,7 +1534,7 @@
     },
     {
      "k": "Vector registers",
-     "v": "32 visible AVX-512 registers; ≈ 200 to 350 physical"
+     "v": "32 visible AVX-512 registers; ≈ 190 to 380 physical"
     }
    ],
    "links": [
@@ -1638,7 +1638,7 @@
    "name": "Register file",
    "line": "The tiny, ultra-fast memory at the heart of the execution engine that holds every value being computed.",
    "what": [
-    "The physical register file holds the values of all renamed registers: both the ones the program sees (`rax`, `rbx`...) and every temporary version belonging to instructions in flight. A recent core has one file for integers (≈ 200 to 300 64-bit registers) and another for vectors and floating point (≈ 200 to 350 registers of 256 or 512 bits), plus small files for flags and masks.",
+    "The physical register file holds the values of all renamed registers: both the ones the program sees (`rax`, `rbx`...) and every temporary version belonging to instructions in flight. A recent core has one file for integers (≈ 200 to 300 64-bit registers) and another for vectors and floating point (≈ 190 to 380 registers of 256 or 512 bits), plus small files for flags and masks.",
     "What sets it apart is the number of ports. An ALU reads two sources and writes one result; with 6 ALUs, 3 loads and 2 stores working in the same cycle, you need on the order of 15 read ports and 8 write ports. Every port adds wires and transistors to every cell: a register file's area grows roughly with the square of its port count. Designers therefore split it into copies or banks, and rely on the bypass network so that most operands are never read from the file.",
     "It is built from memory cells close to SRAM, but with more transistors per bit because of the many ports. It must answer in a fraction of a cycle: it is one of the hottest structures in the core."
    ],
@@ -1654,11 +1654,11 @@
    "numbers": [
     {
      "k": "Physical integer registers",
-     "v": "≈ 220 to 300 on recent x86 (Zen 4: 224, Golden Cove: 280); ≈ 380 measured on Apple M1"
+     "v": "≈ 220 to 350 on recent x86 (Zen 4: 224, Golden Cove: 280, Zen 6: 352); ≈ 380 measured on Apple M1"
     },
     {
      "k": "Physical vector registers",
-     "v": "≈ 190 to 350 of 256 or 512 bits"
+     "v": "≈ 190 to 380 of 256 or 512 bits"
     },
     {
      "k": "Ports",
@@ -2235,7 +2235,7 @@
     },
     {
      "k": "Origin",
-     "v": "IBM 360/91 (1967); first x86: Pentium Pro (1995), 40-µop window"
+     "v": "IBM 360/91 (1967); first Intel x86: Pentium Pro (1995), 40-µop window"
     }
    ],
    "links": [
@@ -2254,7 +2254,7 @@
     "chip-design"
    ],
    "examples": [
-    "Intel Pentium Pro (1995): first out-of-order x86",
+    "Intel Pentium Pro (1995): Intel's first out-of-order x86",
     "Intel Atom Bonnell (2008): back to an in-order core to save power",
     "ARM Cortex-A520: small in-order core next to out-of-order X cores",
     "Apple M: among the largest windows ever measured"
@@ -2620,7 +2620,7 @@
     },
     {
      "k": "Transistors per chip",
-     "v": "≈ 10 to 30 billion for a PC chip; over 90 billion for the largest (Apple M3 Max)"
+     "v": "≈ 10 to 30 billion for a PC chip; 92 billion for the Apple M3 Max, 184 billion for the two-die M3 Ultra"
     },
     {
      "k": "Drive voltage",
@@ -2715,7 +2715,7 @@
     "Intel 7: Alder Lake and Raptor Lake; Intel 18A for later generations",
     "AMD Ryzen: cores on \"4 nm\", I/O die on \"6 nm\""
    ],
-   "myth": "\"Moore's law says frequency doubles every two years\" → it is about the number of transistors per chip; frequency has plateaued around 5 to 6 GHz since the mid-2000s, and the gains come mostly from density.",
+   "myth": "\"Moore's law says frequency doubles every two years\" → it is about the number of transistors per chip; frequency has grown very slowly since the mid-2000s (from about 4 GHz to 5 or 6 GHz today), and the gains come mostly from density.",
    "further": [
     "Chris Miller, \"Chip War\"",
     "WikiChip: pages on each TSMC, Samsung and Intel node",
@@ -2724,7 +2724,7 @@
   }
  ],
  "journey": {
-  "scenario": "In the browser, the JavaScript engine runs a loop that does `total += prix`. Compiled on the fly, this line becomes a few x86-64 instructions, including `add rax, [rbx+8]`: read a number from memory and add it to a register. We follow this instruction on a core clocked at 4 GHz, one cycle every 0.25 nanoseconds, zooming in from the package on the motherboard down to the transistor.",
+  "scenario": "In the browser, the JavaScript engine runs a loop that does `total += prix`. Compiled on the fly, and simplified here to 64-bit integers (JavaScript numbers are normally floating-point), this line becomes a few x86-64 instructions, including `add rax, [rbx+8]`: read a number from memory and add it to a register. We follow this instruction on a core clocked at 4 GHz, one cycle every 0.25 nanoseconds, zooming in from the package on the motherboard down to the transistor.",
   "phases": [
    {
     "id": "package",
@@ -3028,9 +3028,9 @@
    {
     "id": "c19",
     "phase": "pipeline",
-    "title": "Eight prices at once, and two threads per core",
+    "title": "Four prices at once, and two threads per core",
     "tag": "AVX2: 256 bits · SMT: 2 threads",
-    "body": "With vector instructions, the compiler could have added eight prices at once in a 256-bit register. And when the core is waiting on memory, SMT (Hyper-Threading at Intel) lets it advance a second thread, for instance another tab's, using the same units.",
+    "body": "With vector instructions, the compiler could have added four 64-bit prices at once in a 256-bit register. And when the core is waiting on memory, SMT (Hyper-Threading at Intel) lets it advance a second thread, for instance another tab's, using the same units.",
     "cards": [
      "vector-unit",
      "smt",

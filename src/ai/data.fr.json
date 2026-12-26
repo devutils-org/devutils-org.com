@@ -543,7 +543,7 @@
    "label": "Packaging 2.5D (CoWoS)",
    "layer": "fabrication",
    "type": "technique",
-   "desc": "Pour obtenir une bande passante énorme, on place la puce de calcul et plusieurs piles de HBM côte à côte sur un interposeur en silicium qui les relie par des milliers de connexions. Cette étape d'assemblage est aussi complexe que la gravure elle-même.",
+   "desc": "Pour obtenir une bande passante énorme, on place la puce de calcul et plusieurs piles de HBM côte à côte sur un interposeur en silicium qui les relie par des milliers de connexions. Cette étape d'assemblage est délicate, et sa capacité limitée a freiné la production de GPU.",
    "disc": [
     "ml-infra"
    ],
@@ -1099,7 +1099,7 @@
    "label": "GPU sous-utilisé",
    "layer": "architecture",
    "type": "probleme",
-   "desc": "Un GPU très cher peut passer une grande partie du temps à attendre : chargement de données trop lent, batch trop petit, trop de petits kernels, synchronisations avec le CPU. Le symptôme est un entraînement lent alors que nvidia-smi n'affiche pas 100 %.",
+   "desc": "Un GPU très cher peut passer une grande partie du temps à attendre : chargement de données trop lent, batch trop petit, trop de petits kernels, synchronisations avec le CPU. Le symptôme est un entraînement lent ; nvidia-smi peut afficher moins de 100 %, mais 100 % ne prouve rien : cela dit seulement qu'un kernel tournait.",
    "disc": [
     "ml-engineer",
     "ml-infra",
@@ -2215,7 +2215,7 @@
    "label": "Poids pickle et code arbitraire",
    "layer": "languages",
    "type": "probleme",
-   "desc": "Les anciens fichiers de poids PyTorch (.pt, .bin) utilisent pickle, qui peut exécuter du code au chargement. Télécharger un modèle d'inconnu et le charger revient à exécuter son code.",
+   "desc": "Les anciens fichiers de poids PyTorch (.pt, .bin) utilisent pickle, qui peut exécuter du code au chargement. Avant PyTorch 2.6, ou avec weights_only=False, charger un modèle d'inconnu revient à exécuter son code.",
    "disc": [
     "ai-safety",
     "mlops",
@@ -4868,7 +4868,7 @@
    "label": "Encodage positionnel",
    "layer": "ai",
    "type": "technique",
-   "desc": "L'attention seule ne connaît pas l'ordre des tokens : « le chat mange la souris » et l'inverse se ressembleraient. On ajoute donc à chaque embedding un vecteur qui encode sa position (sinusoïdes dans l'article original, positions apprises ou RoPE dans les modèles plus récents).",
+   "desc": "L'attention seule ne connaît pas l'ordre des tokens : « le chat mange la souris » et l'inverse se ressembleraient. Il faut donc injecter la position : un vecteur ajouté à chaque embedding (sinusoïdes dans l'article original, ou positions apprises) ou, dans les modèles plus récents, une rotation des requêtes et des clés (RoPE).",
    "disc": [
     "nlp-llm",
     "ml-research"
@@ -5385,7 +5385,7 @@
    "label": "LoRA",
    "layer": "ai",
    "type": "technique",
-   "desc": "Au lieu de modifier tous les poids, LoRA gèle le modèle et ajoute de petites matrices de faible rang qu'on entraîne seules. On fine-tune un gros modèle avec une fraction de la mémoire, et l'adaptateur obtenu pèse quelques mégaoctets.",
+   "desc": "Au lieu de modifier tous les poids, LoRA gèle le modèle et ajoute de petites matrices de faible rang qu'on entraîne seules. On fine-tune un gros modèle avec une fraction de la mémoire, et l'adaptateur obtenu pèse de quelques mégaoctets à quelques centaines.",
    "disc": [
     "ml-engineer",
     "nlp-llm",
@@ -6403,7 +6403,7 @@
    "label": "Softmax stable (log-sum-exp)",
    "layer": "foundations",
    "type": "technique",
-   "desc": "Calculer un softmax naïvement fait exploser exp() dès que les scores dépassent quelques centaines. L'astuce consiste à soustraire le score maximum avant l'exponentielle, ce qui ne change pas le résultat mathématique mais évite le débordement ; les frameworks combinent aussi softmax et log pour la même raison.",
+   "desc": "Calculer un softmax naïvement fait exploser exp() dès qu'un score dépasse environ 88 en FP32, ou 11 en FP16. L'astuce consiste à soustraire le score maximum avant l'exponentielle, ce qui ne change pas le résultat mathématique mais évite le débordement ; les frameworks combinent aussi softmax et log pour la même raison.",
    "disc": [
     "ml-engineer",
     "ml-research",
@@ -6645,7 +6645,7 @@
     "NumPy",
     "PyTorch"
    ],
-   "train": "Reprendre « Attention Is All You Need » (2017) et réimplémenter l'équation de l'attention ; site Papers with Code ; « The Annotated Transformer » (Harvard NLP).",
+   "train": "Reprendre « Attention Is All You Need » (2017) et réimplémenter l'équation de l'attention ; Hugging Face Papers ; « The Annotated Transformer » (Harvard NLP).",
    "level": 3,
    "examples": "« Attention Is All You Need » (Vaswani et al., 2017) : l'équation de l'attention tient en une ligne et se code en quelques lignes de NumPy."
   },
@@ -6970,12 +6970,12 @@
     "3Blue1Brown : séries algèbre linéaire et réseaux de neurones",
     "Kaggle (Learn et compétitions)",
     "Made With ML (Goku Mohandas)",
-    "Papers with Code"
+    "Hugging Face Papers"
    ],
    "certs": [
-    "AWS Certified Machine Learning – Specialty (ou son successeur ML Engineer – Associate)",
+    "AWS Certified Machine Learning Engineer – Associate (l'ancien examen Specialty a fermé en mars 2026)",
     "Google Cloud Professional Machine Learning Engineer",
-    "Azure AI Engineer Associate",
+    "Azure AI Apps and Agents Developer Associate",
     "Ces certifications aident surtout en ESN et chez les intégrateurs ; les équipes produit recrutent d'abord sur projets et expérience"
    ],
    "jobs": [
@@ -7043,7 +7043,7 @@
    ],
    "certs": [
     "Pas de certification incontournable : le domaine recrute surtout sur projets, portfolio et entretiens techniques",
-    "Les certifications cloud (Google Professional Data Engineer, Azure Data Scientist Associate) peuvent aider en ESN"
+    "Les certifications cloud (par exemple Google Professional Data Engineer) peuvent aider en ESN"
    ],
    "jobs": [
     "Data Scientist",
@@ -7102,7 +7102,7 @@
     "Understanding Deep Learning de Simon Prince (gratuit)",
     "Karpathy « Neural Networks: Zero to Hero »",
     "CS231n et CS224n (Stanford, en ligne)",
-    "Papers with Code et arXiv",
+    "Hugging Face Papers et arXiv",
     "Vidéos Machine Learnia (la carte de l'IA) pour une vue d'ensemble"
    ],
    "certs": [
@@ -7166,7 +7166,7 @@
     "Computer Vision: Algorithms and Applications de Richard Szeliski (gratuit)",
     "Documentation OpenCV et PyTorch",
     "Kaggle (compétitions d'images)",
-    "Papers with Code"
+    "Hugging Face Papers"
    ],
    "certs": [
     "Pas de certification de référence : le recrutement se fait sur projets, démonstrateurs et parfois publications",
@@ -7292,7 +7292,7 @@
     "Vidéos Machine Learnia (la carte de l'IA) pour les fondements"
    ],
    "certs": [
-    "Les certifications cloud orientées IA (Azure AI Engineer Associate, AWS Certified AI Practitioner) existent mais pèsent peu : le recrutement se fait surtout sur produits livrés et démonstrations"
+    "Les certifications cloud orientées IA (Azure AI Apps and Agents Developer Associate, AWS Certified AI Practitioner) existent mais pèsent peu : le recrutement se fait surtout sur produits livrés et démonstrations"
    ],
    "jobs": [
     "AI Engineer",
@@ -7666,7 +7666,7 @@
     "Think DSP (Allen Downey, gratuit)",
     "Speech and Language Processing de Jurafsky et Martin",
     "3Blue1Brown sur la transformée de Fourier",
-    "Papers with Code (parole et audio)"
+    "Hugging Face Papers et arXiv (parole et audio)"
    ],
    "certs": [
     "Pas de certification reconnue : le domaine recrute sur projets, publications et souvent sur master ou doctorat spécialisé"
@@ -7714,13 +7714,13 @@
    ],
    "start": [
     "Suivre Karpathy « Zero to Hero » pour comprendre les modèles de l'intérieur",
-    "Suivre le cursus AI Safety Fundamentals (BlueDot Impact)",
+    "Suivre le cours Technical AI Safety (BlueDot Impact, ex-AI Safety Fundamentals)",
     "Construire et publier une petite évaluation reproductible",
     "Étudier l'interprétabilité avec la bibliothèque TransformerLens et les tutoriels ARENA",
     "Lire l'AI Act et les cadres d'évaluation publiés par les instituts de sécurité de l'IA"
    ],
    "platforms": [
-    "AI Safety Fundamentals (BlueDot Impact)",
+    "Technical AI Safety (BlueDot Impact)",
     "ARENA (exercices d'interprétabilité et d'évaluation)",
     "OWASP Top 10 for LLM Applications",
     "MITRE ATLAS",

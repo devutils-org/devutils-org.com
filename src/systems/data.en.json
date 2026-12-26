@@ -313,7 +313,7 @@
    "label": "PUE & datacenter efficiency",
    "layer": "physics",
    "type": "concept",
-   "desc": "PUE is the ratio of a datacenter's total energy to the energy used by IT equipment alone. A PUE of 1.1 means 10% of the energy goes to cooling, electrical losses, and so on.",
+   "desc": "PUE is the ratio of a datacenter's total energy to the energy used by IT equipment alone. A PUE of 1.1 means cooling, electrical losses, and so on add 10% on top of the IT equipment's energy.",
    "disc": [
     "infra"
    ],
@@ -5115,7 +5115,7 @@
    "label": "Qdiscs & AQM (fq_codel)",
    "layer": "networks",
    "type": "technique",
-   "desc": "Linux qdiscs (configured with tc) decide the order and pace of transmission. AQMs such as CoDel drop or mark packets as soon as queueing delay exceeds a target; fq_codel adds fair per-flow queuing, and fq provides the pacing BBR relies on.",
+   "desc": "Linux qdiscs (configured with tc) decide the order and pace of transmission. AQMs such as CoDel drop or mark packets as soon as queueing delay exceeds a target; fq_codel adds fair per-flow queuing, and fq can provide the pacing BBR relies on (otherwise TCP paces internally).",
    "disc": [
     "networking",
     "perf"
@@ -5503,7 +5503,7 @@
     "c-sql",
     "c-threads"
    ],
-   "train": "Chapter 7 of Designing Data-Intensive Applications (Kleppmann), CMU 15-445",
+   "train": "Chapter 8 of Designing Data-Intensive Applications (Kleppmann, 2nd ed.), CMU 15-445",
    "level": 2
   },
   {
@@ -5519,7 +5519,7 @@
     "protoc",
     "jq"
    ],
-   "train": "Chapter 4 of Designing Data-Intensive Applications; write a simple binary encoder in C",
+   "train": "Chapter 5 of Designing Data-Intensive Applications (2nd ed.); write a simple binary encoder in C",
    "level": 1
   },
   {
@@ -5672,7 +5672,7 @@
     "Elle",
     "Hermitage"
    ],
-   "train": "Rerun the tests from the Hermitage repository (Kleppmann) on PostgreSQL and MySQL; chapter 7 of DDIA",
+   "train": "Rerun the tests from the Hermitage repository (Kleppmann) on PostgreSQL and MySQL; chapter 8 of DDIA (2nd ed.)",
    "level": 3,
    "examples": "A Critique of ANSI SQL Isolation Levels (Berenson et al., 1995), which notably describes write skew"
   },
@@ -5834,7 +5834,7 @@
     "protoc",
     "Apache Avro"
    ],
-   "train": "Enable buf breaking in the CI of a Protobuf project; chapter 4 of DDIA",
+   "train": "Enable buf breaking in the CI of a Protobuf project; chapter 5 of DDIA (2nd ed.)",
    "level": 2
   },
   {
@@ -5963,7 +5963,7 @@
     "c-tcp-ip",
     "c-transactions"
    ],
-   "train": "Chapter 5 of Designing Data-Intensive Applications; Fly.io Gossip Glomers challenges (Maelstrom)",
+   "train": "Chapter 6 of Designing Data-Intensive Applications (2nd ed.); Fly.io Gossip Glomers challenges (Maelstrom)",
    "level": 2
   },
   {
@@ -5982,7 +5982,7 @@
     "chrony",
     "ptp4l"
    ],
-   "train": "Paper Time, Clocks, and the Ordering of Events in a Distributed System (Lamport, 1978); chapter 8 of DDIA",
+   "train": "Paper Time, Clocks, and the Ordering of Events in a Distributed System (Lamport, 1978); chapter 9 of DDIA (2nd ed.)",
    "level": 2,
    "examples": "Google Spanner's TrueTime (OSDI 2012) exposes bounded uncertainty on the current time"
   },
@@ -6019,7 +6019,7 @@
    "deps": [
     "c-replication"
    ],
-   "train": "Chapter 9 of DDIA; jepsen.io/consistency, which maps the consistency models",
+   "train": "Chapter 10 of DDIA (2nd ed.); jepsen.io/consistency, which maps the consistency models",
    "level": 2,
    "examples": "Brewer's conjecture (2000), proven by Gilbert and Lynch (2002); PACELC (Abadi, 2010)"
   },
@@ -6222,7 +6222,7 @@
     "Cassandra",
     "CockroachDB"
    ],
-   "train": "MIT 6.5840, lab 5 (sharded key-value store); chapter 6 of DDIA",
+   "train": "MIT 6.5840, lab 5 (sharded key-value store); chapter 7 of DDIA (2nd ed.)",
    "level": 2,
    "examples": "Consistent hashing (Karger et al., 1997), adopted by Amazon Dynamo (SOSP 2007)"
   },
@@ -6365,7 +6365,7 @@
    "label": "Tail latency",
    "layer": "distributed",
    "type": "probleme",
-   "desc": "When a request fans out to dozens of servers, its latency is that of the slowest one: a single server's p99 becomes the typical latency of the whole. GC, compactions, or noisy neighbors are enough to degrade the entire service.",
+   "desc": "When a request fans out to a hundred servers, its latency is that of the slowest one: a single server's p99 becomes the typical latency of the whole. GC, compactions, or noisy neighbors are enough to degrade the entire service.",
    "disc": [
     "perf",
     "distributed"
@@ -6408,7 +6408,7 @@
     "ptp4l",
     "timedatectl"
    ],
-   "train": "Configure chrony on several VMs and track the offset with chronyc tracking; chapter 8 of DDIA",
+   "train": "Configure chrony on several VMs and track the offset with chronyc tracking; chapter 9 of DDIA (2nd ed.)",
    "level": 2,
    "examples": "Cloudflare (January 1, 2017): the leap second produces a negative duration in its Go DNS server and causes resolution failures"
   },
@@ -6621,7 +6621,7 @@
    "label": "Perceived latency & percentiles",
    "layer": "applications",
    "type": "concept",
-   "desc": "Users do not see the average but the worst cases: reason in percentiles (p50, p99, p99.9) and in per-step time budgets. A page that calls 100 services almost always hits the p99 of one of them, hence the importance of tail latency.",
+   "desc": "Users do not see the average but the worst cases: reason in percentiles (p50, p99, p99.9) and in per-step time budgets. A page that calls 100 services has about a 63% chance of hitting the p99 of at least one of them, hence the importance of tail latency.",
    "disc": [
     "perf",
     "sre"
@@ -7437,7 +7437,7 @@
    "label": "Cluster energy & cost",
    "layer": "ai",
    "type": "probleme",
-   "desc": "A recent datacenter GPU draws up to several hundred watts (700 W for an H100 SXM): power and cooling become design constraints, and cost is measured in GPU-hours. The goal is to raise effective utilization (MFU) rather than add hardware.",
+   "desc": "A datacenter GPU draws from several hundred watts to more than a kilowatt (700 W for an H100 SXM, about 1,000 W or more for the Blackwell generation): power and cooling become design constraints, and cost is measured in GPU-hours. The goal is to raise effective utilization (MFU) rather than add hardware.",
    "disc": [
     "ml-systems",
     "infra",
@@ -7708,7 +7708,7 @@
     "CKA",
     "LFCS",
     "RHCSA",
-    "Associate-level cloud certifications (AWS SysOps Administrator, Azure Administrator, Google Associate Cloud Engineer)"
+    "Associate-level cloud certifications (AWS CloudOps Engineer, formerly SysOps Administrator, Azure Administrator, Google Associate Cloud Engineer)"
    ],
    "jobs": [
     "SRE (Site Reliability Engineer)",
@@ -7890,7 +7890,7 @@
     "Write a simple file system with FUSE",
     "Do the file system labs of MIT 6.S081 (xv6)",
     "Benchmark disks with fio and observe the block layer with bpftrace",
-    "Contribute to a storage project (Ceph, OpenZFS, Btrfs, MinIO, SeaweedFS)"
+    "Contribute to a storage project (Ceph, OpenZFS, Btrfs, SeaweedFS)"
    ],
    "platforms": [
     "OSTEP, Persistence part",
@@ -7901,7 +7901,7 @@
     "Systems Performance (disk and file system chapters)"
    ],
    "certs": [
-    "Few certifications are relevant for development: the field mostly hires on proof of work (hobby file system, contributions to Ceph/ZFS). On the administration side, there are vendor certifications (Red Hat Ceph Storage, NetApp)."
+    "Few certifications are relevant for development: the field mostly hires on proof of work (hobby file system, contributions to Ceph/ZFS). On the administration side, there are vendor certifications (NetApp, for example)."
    ],
    "jobs": [
     "Storage engineer",

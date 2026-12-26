@@ -127,7 +127,7 @@
    "avoid": "These numbers are indicative, and some are dated (disks and networks have improved, the speed of light has not): they are for reasoning, not a substitute for measurement. Tail latencies (p99) in production are often much worse than these typical values.",
    "code": {
     "caption": "The reference points to know, rounded to the order of magnitude (typical values, varying with hardware).",
-    "text": "CPU L1 cache reference ................... ~1 ns\nMain memory (RAM) access ................. ~100 ns\nCompress 1 KB (fast algorithm) ........... ~a few µs\nRead 1 MB sequentially from RAM .......... ~a few µs to ~10 µs\nRandom read on SSD ....................... ~16 to 100 µs\nNetwork round trip within a datacenter ... ~500 µs\nRead 1 MB sequentially from SSD .......... ~a few hundred µs to 1 ms\nHard disk seek ........................... ~2 to 10 ms\nRound trip Europe ↔ California ........... ~150 ms\n\nRule of thumb: RAM ≈ 1,000 × faster than a local network round trip,\nwhich is itself ≈ 300 × faster than an intercontinental round trip."
+    "text": "CPU L1 cache reference ................... ~1 ns\nMain memory (RAM) access ................. ~100 ns\nCompress 1 KB (fast algorithm) ........... ~a few µs\nRead 1 MB sequentially from RAM .......... ~a few tens of µs\nRandom read on SSD ....................... ~16 to 100 µs\nNetwork round trip within a datacenter ... ~500 µs\nRead 1 MB sequentially from SSD .......... ~a few hundred µs to 1 ms\nHard disk seek ........................... ~2 to 10 ms\nRound trip Europe ↔ California ........... ~150 ms\n\nRule of thumb: RAM ≈ 5,000 × faster than a local network round trip,\nwhich is itself ≈ 300 × faster than an intercontinental round trip."
    },
    "inside": [
     "Memory ≫ local network ≫ spinning disk ≈ distant network: each hop costs one to three orders of magnitude.",
@@ -164,7 +164,7 @@
     "The ORM N+1 problem: 100 queries of ~1 ms instead of a single join.",
     "CDNs (Cloudflare, Akamai, CloudFront) exist first and foremost because an intercontinental round trip costs more than 100 ms."
    ],
-   "myth": "\"The network is fast, one more call costs nothing\" → this is the first of the \"fallacies of distributed computing\" attributed to Peter Deutsch and James Gosling at Sun: latency is never zero.",
+   "myth": "\"The network is fast, one more call costs nothing\" → this is the second of the \"fallacies of distributed computing\" attributed to Peter Deutsch and James Gosling at Sun: latency is never zero.",
    "further": [
     "Peter Norvig, \"Teach Yourself Programming in Ten Years\" (norvig.com)",
     "Jeff Dean, \"Designs, Lessons and Advice from Building Large Distributed Systems\", LADIS 2009",
@@ -482,7 +482,7 @@
    "numbers": [
     {
      "k": "Order of magnitude",
-     "v": "The largest public cloud instances reach several hundred vCPUs and several terabytes of RAM."
+     "v": "The largest public cloud instances reach nearly 2,000 vCPUs and about 30 terabytes of RAM."
     },
     {
      "k": "Origin",
@@ -585,7 +585,7 @@
    "avoid": "The gateway becomes a critical component and a potential bottleneck: if it goes down, everything goes down; if business logic is put in it, it becomes a hidden monolith that every team has to modify. For a single application, a simple reverse proxy is enough; a full API gateway is overkill.",
    "code": {
     "caption": "nginx as a reverse proxy: TLS, static files, routing to two services and rate limiting.",
-    "text": "limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;\n\nserver {\n    listen 443 ssl http2;\n    server_name example.com;\n    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;\n\n    location /assets/ {\n        root /var/www;                 # served without touching the application\n        expires 1y;\n    }\n\n    location /api/orders/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://orders:3001; # orders service\n    }\n\n    location /api/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://users:3000;  # users service\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}"
+    "text": "limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;\n\nserver {\n    listen 443 ssl;\n    http2 on;\n    server_name example.com;\n    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;\n\n    location /assets/ {\n        root /var/www;                 # served without touching the application\n        expires 1y;\n    }\n\n    location /api/orders/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://orders:3001; # orders service\n    }\n\n    location /api/ {\n        limit_req zone=api burst=40 nodelay;\n        proxy_pass http://users:3000;  # users service\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}"
    },
    "inside": [
     "A reverse proxy acts on behalf of the servers; a forward proxy acts on behalf of the clients.",
@@ -937,7 +937,7 @@
    "avoid": "You have to manage job state, partial failures, duplicates (a retry after half-finished work), client-side progress tracking, and one more component to monitor. For a task of a few tens of milliseconds that the user waits for anyway, the detour through a worker adds latency for no benefit.",
    "code": {
     "caption": "A BullMQ job queue: the API enqueues with retries, a separate worker processes with bounded concurrency.",
-    "text": "import { Queue, Worker } from 'bullmq';\n\nconst connection = { host: 'redis', port: 6379 };\nexport const thumbnails = new Queue('thumbnails', { connection });\n\n// API side: enqueue and respond 202 immediately\nexport async function requestThumbnail(imageKey: string) {\n  const job = await thumbnails.add('resize', { imageKey }, {\n    jobId: `thumb:${imageKey}`,                  // deduplicates requests\n    attempts: 5,\n    backoff: { type: 'exponential', delay: 2000 },\n    removeOnComplete: 1000,\n  });\n  return job.id;\n}\n\n// Worker process, deployed and scaled separately\nnew Worker('thumbnails', async (job) => {\n  const { imageKey } = job.data as { imageKey: string };\n  await job.updateProgress(10);\n  await resizeAndUpload(imageKey);              // idempotent: overwrites the same key\n  return { done: true };\n}, { connection, concurrency: 4 });\n\ndeclare function resizeAndUpload(key: string): Promise<void>;"
+    "text": "import { Queue, Worker } from 'bullmq';\n\nconst connection = { host: 'redis', port: 6379 };\nexport const thumbnails = new Queue('thumbnails', { connection });\n\n// API side: enqueue and respond 202 immediately\nexport async function requestThumbnail(imageKey: string) {\n  const job = await thumbnails.add('resize', { imageKey }, {\n    jobId: `thumb-${imageKey}`,                  // deduplicates requests\n    attempts: 5,\n    backoff: { type: 'exponential', delay: 2000 },\n    removeOnComplete: 1000,\n  });\n  return job.id;\n}\n\n// Worker process, deployed and scaled separately\nnew Worker('thumbnails', async (job) => {\n  const { imageKey } = job.data as { imageKey: string };\n  await job.updateProgress(10);\n  await resizeAndUpload(imageKey);              // idempotent: overwrites the same key\n  return { done: true };\n}, { connection, concurrency: 4 });\n\ndeclare function resizeAndUpload(key: string): Promise<void>;"
    },
    "inside": [
     "Anything long, heavy, or dependent on a slow external service moves out of the web request.",
@@ -989,7 +989,7 @@
     "Object storage keeps files (objects) identified by a key inside containers (buckets), and exposes them through an HTTP API: PUT to write, GET to read. There are no real folders and no partial updates: you replace a whole object. In exchange, capacity is practically unlimited, durability is very high, and cost per gigabyte is low.",
     "It is the natural home for user uploads, media, exports, backups, and analytics data. Keeping them on the web server's local disk prevents scaling it (the file exists on only one machine) and puts them at risk if the machine dies.",
     "The right upload pattern keeps files from passing through the API: the server generates a presigned URL (signed, time-limited, and scoped to one key), the browser sends the file directly to storage, then an event triggers processing (thumbnail, antivirus, transcoding). For reads, a CDN sits in front of the bucket.",
-    "Amazon S3 (2006) set the standard: its API became the lingua franca, adopted by Google Cloud Storage (interoperability mode), Cloudflare R2, Backblaze B2, Scaleway, or MinIO for self-hosting."
+    "Amazon S3 (2006) set the standard: its API became the lingua franca, adopted by Google Cloud Storage (interoperability mode), Cloudflare R2, Backblaze B2, Scaleway, or MinIO for self-hosting (its public repository is no longer maintained)."
    ],
    "focus": "The symptom: uploaded files disappear when a request lands on another server, the server's disk fills up, database backups become huge because images are stored as BLOBs, and the application server spends its time relaying megabytes.",
    "avoid": "No queries on content, no partial updates, higher per-object latency than a local disk: it is neither a database nor a file system. The bill can be a surprise because of egress fees and many small requests. Misconfigured public buckets are a classic source of data leaks.",
@@ -1168,7 +1168,7 @@
    "avoid": "Choosing NoSQL “to scale” without needing it costs you joins, constraints, and often transactions, and forces you to know all your queries in advance. Conversely, a single relational database becomes painful when volume forces you to partition it by hand; that is when a database designed for distribution starts to be worth its cost.",
    "code": {
     "caption": "The same order modeled in relational, document (MongoDB), and wide-column (Cassandra) form, where the query dictates the schema.",
-    "text": "-- Relational: normalized data, join at read time\nSELECT o.id, o.created_at, i.sku, i.qty\nFROM orders o JOIN order_items i ON i.order_id = o.id\nWHERE o.customer_id = 42;\n\n// Document (MongoDB): the order and its line items stored together\ndb.orders.insertOne({\n  _id: 1001, customerId: 42, createdAt: new Date(),\n  items: [ { sku: \"A12\", qty: 2 }, { sku: \"B07\", qty: 1 } ]\n});\ndb.orders.createIndex({ customerId: 1 });\ndb.orders.find({ customerId: 42 });   // one read, no join\n\n-- Wide column (Cassandra, CQL): one table per query\nCREATE TABLE orders_by_customer (\n  customer_id bigint, created_at timestamp, order_id bigint, total int,\n  PRIMARY KEY ((customer_id), created_at)\n) WITH CLUSTERING ORDER BY (created_at DESC);"
+    "text": "-- Relational: normalized data, join at read time\nSELECT o.id, o.created_at, i.sku, i.qty\nFROM orders o JOIN order_items i ON i.order_id = o.id\nWHERE o.customer_id = 42;\n\n// Document (MongoDB): the order and its line items stored together\ndb.orders.insertOne({\n  _id: 1001, customerId: 42, createdAt: new Date(),\n  items: [ { sku: \"A12\", qty: 2 }, { sku: \"B07\", qty: 1 } ]\n});\ndb.orders.createIndex({ customerId: 1 });\ndb.orders.find({ customerId: 42 });   // one read, no join\n\n-- Wide column (Cassandra, CQL): one table per query\nCREATE TABLE orders_by_customer (\n  customer_id bigint, created_at timestamp, order_id bigint, total int,\n  PRIMARY KEY ((customer_id), created_at, order_id)\n) WITH CLUSTERING ORDER BY (created_at DESC);"
    },
    "inside": [
     "SQL: normalize, join at read time, let the database enforce the schema and transactions.",
@@ -1523,7 +1523,7 @@
    "avoid": "CAP is a result about a very precise model (linearizability, total availability); it says nothing about ordinary performance or the many intermediate consistency levels, and it is often used as a loose marketing argument. For a system on a single database in a single datacenter, the question barely arises: PACELC and consistency models are more useful day-to-day tools.",
    "code": {
     "caption": "In Cassandra, the tradeoff between availability, latency, and consistency is tuned per request (cqlsh).",
-    "text": "-- Each piece of data is copied 3 times in each of the two datacenters\nCREATE KEYSPACE shop WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'eu': 3, 'us': 3};\n\n-- ONE: a single replica is enough. Fast and available even if\n-- two nodes are down, but a read may be stale.\nCONSISTENCY ONE;\nINSERT INTO shop.carts (user_id, item, qty) VALUES (42, 'A12', 1);\n\n-- LOCAL_QUORUM: 2 out of 3 replicas in the local datacenter.\n-- Writing AND reading at quorum guarantees W + R > N: you read the latest write.\nCONSISTENCY LOCAL_QUORUM;\nSELECT * FROM shop.carts WHERE user_id = 42;\n\n-- ALL: all 3 replicas must respond. If even one is unreachable,\n-- the request fails: consistency was chosen over availability.\nCONSISTENCY ALL;\nSELECT * FROM shop.carts WHERE user_id = 42;"
+    "text": "-- Each piece of data is copied 3 times in each of the two datacenters\nCREATE KEYSPACE shop WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'eu': 3, 'us': 3};\n\n-- ONE: a single replica is enough. Fast and available even if\n-- two nodes are down, but a read may be stale.\nCONSISTENCY ONE;\nINSERT INTO shop.carts (user_id, item, qty) VALUES (42, 'A12', 1);\n\n-- LOCAL_QUORUM: 2 out of 3 replicas in the local datacenter.\n-- Writing AND reading at quorum guarantees W + R > N: you read the latest write.\nCONSISTENCY LOCAL_QUORUM;\nSELECT * FROM shop.carts WHERE user_id = 42;\n\n-- ALL: all 6 replicas (both datacenters) must respond. If even one is unreachable,\n-- the request fails: consistency was chosen over availability.\nCONSISTENCY ALL;\nSELECT * FROM shop.carts WHERE user_id = 42;"
    },
    "inside": [
     "Network partitions are inevitable: the real choice is between C and A during a partition.",
@@ -1902,7 +1902,7 @@
     },
     {
      "k": "Standard",
-     "v": "HTTP semantics (methods, status codes, caching) are now defined by RFC 9110 (2022)"
+     "v": "HTTP semantics (methods, status codes) are now defined by RFC 9110, and caching by RFC 9111 (2022)"
     }
    ],
    "links": [
@@ -2583,7 +2583,7 @@
    "avoid": "Badly tuned thresholds open the circuit over a minor incident, or too late. A breaker per client instance only sees a partial view of the service's health. Pointless for a dependency that is rarely called or whose failure must block the request anyway; it makes sense when you have a fallback and sustained traffic.",
    "code": {
     "caption": "A minimal breaker with three states: closed, open, half-open.",
-    "text": "type State = \"closed\" | \"open\" | \"half-open\";\n\nexport class CircuitBreaker {\n  private state: State = \"closed\";\n  private failures = 0, openedAt = 0;\n  constructor(private threshold = 5, private cooldownMs = 10_000) {}\n\n  async call<T>(fn: () => Promise<T>): Promise<T> {\n    if (this.state === \"open\") {\n      if (Date.now() - this.openedAt < this.cooldownMs) throw new Error(\"circuit open: failing fast\");\n      this.state = \"half-open\"; // let one trial request through\n    }\n    try {\n      const result = await fn();\n      this.state = \"closed\"; this.failures = 0;\n      return result;\n    } catch (err) {\n      this.failures++;\n      if (this.state === \"half-open\" || this.failures >= this.threshold) {\n        this.state = \"open\"; this.openedAt = Date.now();\n      }\n      throw err;\n    }\n  }\n}"
+    "text": "type State = \"closed\" | \"open\" | \"half-open\";\n\nexport class CircuitBreaker {\n  private state: State = \"closed\";\n  private failures = 0, openedAt = 0;\n  constructor(private threshold = 5, private cooldownMs = 10_000) {}\n\n  async call<T>(fn: () => Promise<T>): Promise<T> {\n    if (this.state === \"open\") {\n      if (Date.now() - this.openedAt < this.cooldownMs) throw new Error(\"circuit open: failing fast\");\n      this.state = \"half-open\"; // let trial requests through (a real breaker limits how many)\n    }\n    try {\n      const result = await fn();\n      this.state = \"closed\"; this.failures = 0;\n      return result;\n    } catch (err) {\n      this.failures++;\n      if (this.state === \"half-open\" || this.failures >= this.threshold) {\n        this.state = \"open\"; this.openedAt = Date.now();\n      }\n      throw err;\n    }\n  }\n}"
    },
    "inside": [
     "Three states: closed (everything passes), open (everything fails fast), half-open (a few trials).",
@@ -2773,7 +2773,7 @@
     },
     {
      "k": "Order of magnitude",
-     "v": "According to the nginx documentation, a 1 MB zone holds about 16,000 states: 10 MB is enough for about 160,000 IP addresses."
+     "v": "According to the nginx documentation, a 1 MB zone holds about 8,000 states of 128 bytes on a 64-bit server: 10 MB is enough for about 80,000 IP addresses."
     },
     {
      "k": "Order of magnitude",
@@ -2979,7 +2979,7 @@
     "networks"
    ],
    "examples": [
-    "DynamoDB Global Tables replicate a table across regions in active-active mode, with \"last writer wins\" resolution.",
+    "DynamoDB Global Tables replicate a table across regions in active-active mode, with \"last writer wins\" resolution by default (a strongly consistent mode also exists).",
     "Google Spanner offers consistent transactions across regions thanks to TrueTime."
    ],
    "myth": "\"Multi-region = twice as available\" → without failover tests, and with hidden dependencies on a single region (DNS, authentication, control plane), the second region saves nothing.",
@@ -3004,7 +3004,7 @@
    "avoid": "An RPO close to zero and an RTO of a few minutes require synchronous replication, hot standby sites and regular drills: very expensive. Backups themselves must be encrypted, protected against deletion (immutability) and monitored. The right level depends on what an hour of lost data costs the business.",
    "code": {
     "caption": "PostgreSQL with pgBackRest: continuous WAL archiving, scheduled backups and point-in-time restore.",
-    "text": "# postgresql.conf: every WAL segment leaves the machine\nwal_level = replica\narchive_mode = on\narchive_command = 'pgbackrest --stanza=main archive-push %p'\n\n# Full backup on Sunday, differential the other nights (cron)\npgbackrest --stanza=main --type=full backup\npgbackrest --stanza=main --type=diff backup\n\n# Drill or incident: restore to just before the mistake (PITR)\npgbackrest --stanza=main --delta \\\n  --type=time --target=\"2026-03-14 09:41:00+01\" \\\n  --target-action=promote restore\n\n# Regularly check that backups are readable\npgbackrest --stanza=main check"
+    "text": "# postgresql.conf: every WAL segment leaves the machine\nwal_level = replica\narchive_mode = on\narchive_command = 'pgbackrest --stanza=main archive-push %p'\n\n# Full backup on Sunday, differential the other nights (cron)\npgbackrest --stanza=main --type=full backup\npgbackrest --stanza=main --type=diff backup\n\n# Drill or incident: restore to just before the mistake (PITR)\npgbackrest --stanza=main --delta \\\n  --type=time --target=\"2026-03-14 09:41:00+01\" \\\n  --target-action=promote restore\n\n# Regularly verify the contents of the backup repository\npgbackrest --stanza=main verify"
    },
    "inside": [
     "RPO = how much data you can lose; RTO = how long you can be down.",
@@ -3423,7 +3423,7 @@
     "The term extends to managed services that follow the same principle: serverless databases, queues, object storage. A serverless architecture mostly assembles these managed components with a bit of glue code."
    ],
    "focus": "A job that runs a few minutes a day (image thumbnails, webhooks, a nightly export) occupies a server running 24/7 that has to be patched and monitored; or a sudden traffic spike forces you to overprovision. Serverless absorbs spikes and costs almost nothing when idle.",
-   "avoid": "At high, steady traffic, per-invocation pricing quickly exceeds the cost of dedicated servers. Hard limits (on Lambda, 15 minutes max per execution), cold starts, SQL database connections that explode with concurrency, strong vendor lock-in, and harder local testing.",
+   "avoid": "At high, steady traffic, per-invocation pricing quickly exceeds the cost of dedicated servers. Hard limits (on Lambda, 30 minutes max per execution for standard functions), cold starts, SQL database connections that explode with concurrency, strong vendor lock-in, and harder local testing.",
    "code": {
     "caption": "An AWS Lambda function triggered by an SQS queue, which reports failed messages individually so they get retried.",
     "text": "import type { SQSEvent, SQSBatchResponse } from \"aws-lambda\";\nimport { S3Client, GetObjectCommand, PutObjectCommand } from \"@aws-sdk/client-s3\";\nimport sharp from \"sharp\";\n\nconst s3 = new S3Client({}); // created outside the handler: reused across \"warm\" invocations\n\nexport const handler = async (event: SQSEvent): Promise<SQSBatchResponse> => {\n  const failures: { itemIdentifier: string }[] = [];\n  for (const record of event.Records) {\n    try {\n      const { bucket, key } = JSON.parse(record.body);\n      const obj = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));\n      const input = Buffer.from(await obj.Body!.transformToByteArray());\n      const thumb = await sharp(input).resize(320).webp().toBuffer();\n      await s3.send(new PutObjectCommand({ Bucket: bucket, Key: `thumbs/${key}.webp`, Body: thumb }));\n    } catch {\n      failures.push({ itemIdentifier: record.messageId });\n    }\n  }\n  return { batchItemFailures: failures }; // requires ReportBatchItemFailures on the trigger\n};"
@@ -3442,7 +3442,7 @@
     },
     {
      "k": "Order of magnitude",
-     "v": "Maximum Lambda execution time: 15 minutes; cold start: from a few tens of milliseconds to a few seconds depending on the runtime"
+     "v": "Maximum Lambda execution time: 30 minutes for standard functions; cold start: from a few tens of milliseconds to a few seconds depending on the runtime"
     }
    ],
    "links": [
@@ -3533,7 +3533,7 @@
    "line": "Separate the model that writes data from the ones that read it, and stream the change log between services so each one builds its own view.",
    "what": [
     "CQRS separates the write path (commands, which enforce business rules) from the read path (queries, served by models optimized for display). Event sourcing goes further: state is not stored, it is rebuilt from the sequence of events that produced it.",
-    "At system scale this becomes a communication pattern: the owning service writes, publishes its events to a durable log (Kafka, EventStoreDB), and other services build projections, meaning their own read tables (an Elasticsearch index, a denormalized view in Redis, an analytics warehouse).",
+    "At system scale this becomes a communication pattern: the owning service writes, publishes its events to a durable log (Kafka, KurrentDB (formerly EventStoreDB)), and other services build projections, meaning their own read tables (an Elasticsearch index, a denormalized view in Redis, an analytics warehouse).",
     "Each projection can be thrown away and rebuilt by replaying the log from the beginning. This lets you add a new view of the data six months later, or fix a projection bug by recomputing it.",
     "The cost is eventual consistency: there is a delay between the write and the projection update. The UI has to account for it (show the command's result locally, or wait until the projection reaches a given version)."
    ],
@@ -3557,7 +3557,7 @@
     },
     {
      "k": "Real tools",
-     "v": "Apache Kafka, EventStoreDB, Axon Framework, Debezium for deriving events from an existing database"
+     "v": "Apache Kafka, KurrentDB (formerly EventStoreDB), Axon Framework, Debezium for deriving events from an existing database"
     }
    ],
    "links": [
@@ -3654,7 +3654,7 @@
    "line": "Design a service like bit.ly: turn a long URL into a short code, then redirect billions of clicks very fast.",
    "what": [
     "This is the classic warm-up case study, because the product comes down to two operations: create a short link (write) and follow it (read + redirect). Start with the requirements: code length, custom links, expiration, click statistics, expected volume.",
-    "The estimates drive everything. Say 100 million new links per month and a 100:1 read/write ratio: about 40 creations and 4,000 redirects per second on average, with peaks several times higher. Each link weighs a few hundred bytes: a few tens of GB per year, which fits in a single database. The real problem is reads.",
+    "The estimates drive everything. Say 100 million new links per month and a 100:1 read/write ratio: about 40 creations and 4,000 redirects per second on average, with peaks several times higher. Each link weighs a few hundred bytes: a few hundred GB per year, which still fits in a single database. The real problem is reads.",
     "The core of the design is code generation. Three options: hash the URL and truncate (collisions must be handled), draw a random code and check uniqueness, or base62-encode a unique numeric ID (a sequence, or a distributed Snowflake-style generator). With 62 characters, 7 positions give about 3.5 trillion codes.",
     "On the read side: a cache (Redis) in front of the database, because a small fraction of links gets most of the clicks; a CDN or points of presence close to users; and the choice between 301 (permanent, cached by the browser, less load but fewer statistics) and 302 (every click goes back through the service). Clicks are sent to a queue and aggregated asynchronously so they do not slow down the redirect."
    ],
