@@ -2,6 +2,7 @@
 // (src/components/list.ts), one per page key of src/pages.ts.
 export const NAV_ICONS: Record<string, string> = {
   library: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5',
+  'library-story': 'M6 21V3M6 7c0 6 11 4 11 10M17 17v4M6 5h.01M17 19h.01M14.5 3H20M14.5 7H20',
   'library-history': 'M12 21a9 9 0 1 0-9-9M3 7v5h5M12 7.5V12l3 2',
   'library-figures': 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
   'library-making-of': 'M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3M13 20h7',

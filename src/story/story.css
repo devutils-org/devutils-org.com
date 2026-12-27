@@ -1,0 +1,59 @@
+/* The story: a commit graph whose lines meet, then chapters to read. */
+
+.st-graph h2, .st-side h2 { margin: 0; color: var(--fg); font-size: 28px; line-height: 1.15; font-weight: 500; letter-spacing: -0.03em; }
+.st-graph > p { margin: 10px 0 24px; color: var(--muted); max-width: 44rem; }
+.st-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+.st-key li::before { content: ''; display: inline-block; width: 14px; height: 2px; margin-right: 8px; vertical-align: middle; background: var(--c); }
+.st-log { max-width: 56rem; margin: 0; padding: 0; list-style: none; }
+.st-log li { position: relative; display: grid; grid-template-columns: 72px 6.5rem minmax(0, 1fr) auto; gap: 0 20px; padding: 9px 0; line-height: 26px; }
+.st-rail { position: relative; }
+.st-rail > * { position: absolute; }
+/* the lines run through the row's padding, so that they join from row to row */
+.st-rail i { width: 2px; margin-left: -1px; background: var(--c); }
+.st-rail .up { top: -9px; height: 22px; }
+.st-rail .down { top: 13px; bottom: -9px; }
+.st-rail .cut { bottom: 4px; }
+.st-rail svg { left: 0; top: -9px; overflow: visible; }
+.st-rail b { top: 8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--bg); }
+.st-merge .st-rail b { top: 6px; width: 14px; height: 14px; margin-left: -7px; background: var(--bg); border: 3px solid var(--c); }
+.st-open .st-rail i { top: -9px; bottom: -9px; background: linear-gradient(var(--c) 50%, #0000 0) 0 0 / 2px 8px; }
+.st-year { font: 400 14px/26px var(--mono); color: var(--muted); white-space: nowrap; }
+.st-what a { color: var(--text); text-decoration: none; }
+.st-what a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+.st-merge .st-what a { color: var(--fg); font-weight: 600; }
+.st-what span { display: block; color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 40rem; }
+.st-lane { color: var(--muted); font-size: 13px; }
+
+.st-chapter { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 42rem); gap: 20px 64px; padding-top: 104px; scroll-margin-top: 0; }
+.st-side > * { position: static; }
+.st-side p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.st-text p { margin: 0 0 18px; }
+.st-text a, .st-rows a, .st-end a { color: var(--fg); text-decoration: underline; text-decoration-color: #ffffff3d; text-underline-offset: 4px; }
+:is(.st-text, .st-rows, .st-end) a:hover { text-decoration-color: currentColor; }
+.st-text .st-gives { margin: 26px 0; color: var(--fg); font-size: 20px; line-height: 1.45; letter-spacing: -0.01em; }
+.st-text .st-src { margin: 0; color: var(--muted); font-size: 14px; }
+.st-text .st-src a { color: var(--muted); }
+.st-text .st-src a:hover { color: var(--fg); }
+.st-text pre { margin: 0 0 20px; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); overflow-x: auto; font: 400 15px/1.6 var(--mono); color: var(--fg); }
+.st-text pre code { font: inherit; }
+.st-rows { margin: 0; }
+.st-rows div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.st-rows div:first-child { padding-top: 0; }
+.st-rows dt { color: var(--fg); font-weight: 600; }
+.st-rows dt small { margin-left: 8px; font: 400 13px var(--mono); }
+.st-rows .yes { color: #9fe8c2; }
+.st-rows .no { color: #f0c48a; }
+.st-rows dd { margin: 4px 0 0; }
+.st-end { margin: 88px 0 0; max-width: 44rem; color: var(--muted); }
+
+@media (width <= 860px) {
+  .st-chapter { grid-template-columns: minmax(0, 1fr); padding-top: 72px; }
+}
+@media (width <= 640px) {
+  .st-log li { grid-template-columns: 72px minmax(0, 1fr); gap: 0 14px; }
+  .st-rail { grid-row: 1 / span 2; }
+  .st-what { grid-column: 2; }
+  .st-lane { display: none; }
+  .st-graph h2, .st-side h2 { font-size: 25px; }
+  .st-text .st-gives { font-size: 18px; }
+}

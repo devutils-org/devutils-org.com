@@ -37,7 +37,7 @@ interface Page extends Words {
   // the brand on its social visuals
   brand?: string
   // a library view (src/stack/render.ts), instead of a content module
-  view?: 'map' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+  view?: 'map' | 'story' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
   fr: Words
 }
 
@@ -293,6 +293,12 @@ const written: Page[] = [
     title: 'Library — The computing stack, on one map · devutils',
     description: 'The computing stack from physics to AI on one map: what each layer does, what it relies on, what it gives the layer above, and who shaped it.',
     fr: { title: 'Bibliothèque — La pile informatique, sur une carte · devutils', description: 'La pile informatique de la physique à l’IA sur une seule carte : ce que fait chaque couche, ce sur quoi elle repose, ce qu’elle donne, et qui l’a façonnée.' },
+  },
+  {
+    key: 'library-story', file: 'library/from-aristotle-to-linus-torvalds/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/story/story.css'], view: 'story',
+    title: 'From Aristotle to Linus Torvalds — The story · devutils',
+    description: 'How logic, mathematics, electricity and engineering met to give the computer, then Unix and Linux: 23 centuries in one sourced, readable story.',
+    fr: { title: 'D’Aristote à Linus Torvalds — Le récit · devutils', description: 'Comment la logique, les maths, l’électricité et l’ingénierie se sont rejointes pour donner l’ordinateur, puis Unix et Linux : 23 siècles en un récit sourcé.' },
   },
   {
     key: 'library-history', file: 'library/history/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/doc/explorer.css'], view: 'history',

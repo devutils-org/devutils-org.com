@@ -40,6 +40,7 @@ import kyberFr from './contributions/kyber.fr.ts'
 
 import { blogPage, minishellPage } from './blog/content.ts'
 import { stackHtml } from './stack/render.ts'
+import { storyHtml } from './story/render.ts'
 import { makingHtml } from './making/render.ts'
 import { securityHtml } from './security/render.ts'
 import { systemsHtml } from './systems/render.ts'
@@ -123,6 +124,8 @@ const content: Record<string, Record<string, string>> = {
   'design-fr': toolPageHtml(designFr),
   library: stackHtml('map', 'en'),
   'library-fr': stackHtml('map', 'fr'),
+  'library-story': storyHtml('en'),
+  'library-story-fr': storyHtml('fr'),
   'library-history': stackHtml('history', 'en'),
   'library-history-fr': stackHtml('history', 'fr'),
   'library-figures': stackHtml('figures', 'en'),
