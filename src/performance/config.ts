@@ -2,6 +2,7 @@
 // sentence of the page; the cards and the running story are in data.*.json.
 
 import type { Lang } from '../i18n.ts'
+import { RELATED, type Manual } from '../doc/manual.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -19,22 +20,24 @@ export function performanceWords(lang: Lang): DocWords {
     title: t('Finding out why it is slow.', 'Trouver pourquoi c’est lent.'),
     lede: t('Performance engineering is an investigation: a complaint, measurements, a cause, a fix, and the proof that it worked. Here are three, measured for real, then what you need to lead your own.', 'La performance est une enquête : une plainte, des mesures, une cause, une correction, et la preuve que ça a marché. En voici trois, mesurées pour de vrai, puis de quoi mener les siennes.'),
     journeyTitle: t('Three investigations', 'Trois enquêtes'),
-    catalogTitle: t('Methods, tools and traps', 'Méthodes, outils et pièges'),
-    catalogIntro: t('To be opened when needed. The methods owe much to Brendan Gregg and his book <i>Systems Performance</i>, the reference on the subject.', 'À ouvrir au besoin. Les méthodes doivent beaucoup à Brendan Gregg et à son livre <i>Systems Performance</i>, la référence sur le sujet.'),
-    focus: t('What it is for', 'À quoi ça sert'),
-    avoid: t('Watch out', 'Attention'),
-    code: t('In practice', 'En pratique'),
-    inside: t('Step by step', 'Pas à pas'),
-    numbers: t('Landmarks', 'Repères'),
-    links: t('Linked to', 'Lié à'),
-    xref: t('Elsewhere in the library', 'Ailleurs dans la bibliothèque'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Notions at work', 'Notions en jeu'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
 }
 
 export const performanceConfig: DocConfig = { page: 'performance', prefix: 'perf', families: FAMILIES, words: performanceWords }
+
+export const performanceManual: Manual = {
+  story: ['Three investigations', 'Trois enquêtes'],
+  items: ['methods, tools and traps', 'méthodes, outils et pièges'],
+  intro: ['The methods owe much to Brendan Gregg and his book <i>Systems Performance</i>, the reference on the subject.', 'Les méthodes doivent beaucoup à Brendan Gregg et à son livre <i>Systems Performance</i>, la référence sur le sujet.'],
+  parts: [
+    ['problem', ['What it is for', 'À quoi ça sert']],
+    ['how', ['How it works', 'Fonctionnement']],
+    ['ideas', ['Step by step', 'Pas à pas']],
+    ['example', ['On the command line', 'En ligne de commande']],
+    ['limits', ['Watch out', 'Attention']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['landmarks', ['Landmarks', 'Repères']],
+    ...RELATED,
+  ],
+}

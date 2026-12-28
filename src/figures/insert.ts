@@ -19,7 +19,3 @@ export function withFigures(html: string, manifest: Manifest, page: string, rest
     return end < 0 ? out : out.slice(0, end + 5) + slot(base, f, rest) + out.slice(end + 5)
   }, html)
 }
-
-// a page's markup, by element id
-export const figuresIn = (parts: Record<string, string>, manifest: Manifest, page: string, rest?: Rest) =>
-  Object.fromEntries(Object.entries(parts).map(([id, html]) => [id, withFigures(html, manifest, page, rest)]))

@@ -1,11 +1,6 @@
-// The cooler anatomy page in the browser: the doc page script and the figures.
+// The cooler anatomy page in the browser: the manual and its figures.
 
 import type { Lang } from '../i18n.ts'
-import { initDoc } from '../doc/client.ts'
-import { initFigures } from '../figures/figures.ts'
-import '../figures/figures.css'
+import { initAnatomy } from '../components/client.ts'
 
-export const initCooling = async (lang: Lang) => {
-  await initDoc(async () => (await import('./render.ts')).coolingHtml(lang))
-  initFigures(lang)
-}
+export const initCooling = (lang: Lang) => initAnatomy(lang, async () => (await import('./render.ts')).coolingHtml(lang))

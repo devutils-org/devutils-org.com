@@ -1,26 +1,23 @@
 // The Product Owner page at build time: one request followed to its result, who
 // decides what, the job in sourced figures, a developer's share of it, then one
-// card per notion through the doc page renderer.
+// article per notion, laid out as a manual.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
+import { manualMain, type Own } from '../doc/manual.ts'
 import { stackHtml } from '../stack/render.ts'
-import { productConfig, productWords } from './config.ts'
+import { productConfig, productManual } from './config.ts'
 import { numbersSection } from './numbers.ts'
 
 const html = String.raw
 export const productData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
 
-export function productHtml(lang: Lang) {
-  const w = productWords(lang)
+// the page's own articles, between the story and the tools of the job
+function job(lang: Lang): Own[] {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  const section = (id: string, title: string, intro: string, body: string) => html`<section class="sec-chapter" id="${id}" aria-labelledby="${id}-title">
-    <div class="sec-head"><h2 id="${id}-title">${title}</h2><p>${intro}</p></div>
-    ${body}
-  </section>`
+  const section = (id: string, name: string, lead: string, body: string): Own => ({ id, name, lead, body })
   const table = (head: string[], rows: string[][]) => html`<div class="po-table"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c, i) => `<td data-label="${head[i + 1]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   const card = (id: string, en: string, fr: string) => `<a href="#po-${id}">${t(en, fr)}</a>`
 
@@ -52,7 +49,8 @@ export function productHtml(lang: Lang) {
     ],
   ))
 
-  const step = (title: string, text: string, say: string) => `<li><h3>${title}</h3><p>${text}</p><p class="po-out"><b>${t('What to say', 'Ce que tu peux dire')}</b> ${say}</p></li>`
+  let steps = 0
+  const step = (title: string, text: string, say: string) => `<li><h3 id="job-step-${++steps}">${title}</h3><p>${text}</p><p class="po-out"><b>${t('What to say', 'Ce que tu peux dire')}</b> ${say}</p></li>`
   const start = section('start', t('Your share of product, from the next ticket', 'Ta part de produit, dès le prochain ticket'), t('No title and no permission needed: six moments in a developer’s ordinary work where product comes in.', 'Pas besoin du titre ni d’une autorisation : six moments du travail normal d’un dev où le produit entre en jeu.'), html`<ol class="po-steps">
     ${step(t('Before starting, ask who it is for', 'Avant de commencer, demander pour qui'), t(`Who has the problem, how often, and what do they do today? If the ticket does not say, it lacks a ${card('problem-statement', 'problem', '')}, only a solution is written there.`, `Qui a le problème, à quelle fréquence, et comment fait-il aujourd’hui ? Si le ticket ne le dit pas, il lui manque un ${card('problem-statement', '', 'problème')} : seule une solution y est écrite.`), t('“Who asked for this, and what were they trying to do?”', '« Qui a demandé ça, et qu’est-ce qu’il essayait de faire ? »'))}
     ${step(t('See one user for yourself', 'Voir un utilisateur de tes yeux'), t(`Half an hour in a ${card('user-interview', 'user interview', '')}, listening. You will code the rest of the subject differently.`, `Une demi-heure dans un ${card('user-interview', '', 'entretien utilisateur')}, à écouter. Tu coderas la suite du sujet autrement.`), t('“Can I sit in on the next call? I will only take notes.”', '« Je peux assister au prochain appel ? Je prends juste des notes. »'))}
@@ -61,12 +59,11 @@ export function productHtml(lang: Lang) {
     ${step(t('Ship with the measurement', 'Livrer avec la mesure'), t(`In the same pull request: the event or the query that will tell whether people use it. See ${card('product-analytics', 'usage data', '')}.`, `Dans la même pull request : l’événement ou la requête qui dira si les gens s’en servent. Voir les ${card('product-analytics', '', 'données d’usage')}.`), t('“In a month, which number will tell us it was a good idea?”', '« Dans un mois, quel chiffre nous dira que c’était une bonne idée ? »'))}
     ${step(t('Come back a month later', 'Revenir un mois après'), t(`Look at the number, call someone who does not use it, then ${card('product-review', 'keep, improve or remove', '')}.`, `Regarder le chiffre, appeler quelqu’un qui ne s’en sert pas, puis ${card('product-review', '', 'garder, améliorer ou retirer')}.`), t('“Three people out of twelve use it. Do we improve it or take it out?”', '« Trois personnes sur douze s’en servent. On améliore ou on retire ? »'))}
   </ol>
-  <div class="po-limit"><h3>${t('And where it stops', 'Et là où ça s’arrête')}</h3>
+  <div class="po-limit"><h3 id="job-limit">${t('And where it stops', 'Et là où ça s’arrête')}</h3>
     <p>${t(`Thinking about the product is part of a developer’s work. Holding the whole role on top of the code and the ${infra} is another matter: interviews, trade-offs and follow-up take real hours. If you are asked for all three, ask two things: how much time is set aside for it, and whether you truly get to decide. Without the second, you are a ${card('proxy-po', 'messenger', '')}.`, `Penser au produit fait partie du travail d’un dev. Tenir le rôle entier en plus du code et de ${infra}, c’est autre chose : les entretiens, les arbitrages et le suivi prennent de vraies heures. Si on te demande les trois, pose deux questions : combien de temps est prévu pour ça, et est-ce que tu décides vraiment ? Sans la deuxième, tu es un ${card('proxy-po', '', 'messager')}.`)}</p>
   </div>`)
 
-  // the story and the cards come from one renderer; the page's own sections go between them
-  const doc = docMain(productConfig, productData(lang), lang)
-  const at = doc.indexOf('<section class="sec-chapter" id="catalog"')
-  return stackHtml('product', lang, { title: w.title, lede: w.lede, main: doc.slice(0, at) + decides + bridge + start + numbersSection(lang) + doc.slice(at) })
+  return [decides, bridge, start, numbersSection(lang)]
 }
+
+export const productHtml = (lang: Lang) => stackHtml('product', lang, manualMain(productConfig, productData(lang), lang, { ...productManual, before: { name: ['The job, up close', 'Le métier de près'], items: job } }))

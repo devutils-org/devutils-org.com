@@ -6,7 +6,7 @@ import type { Lang } from '../i18n.ts'
 import { linkToolMentions } from '../mentions.ts'
 import { legalLinks } from '../legal.ts'
 import { esc, icon, spaced } from '../html.ts'
-import { expander } from '../glossary/expand.ts'
+import { decode, decoded, expander } from '../glossary/expand.ts'
 import { globalNavigation } from '../navigation.ts'
 import { pageOf, route, translation } from '../pages.ts'
 import { words } from '../i18n.ts'
@@ -16,12 +16,15 @@ import { events, periods, type Event } from './events.ts'
 import { FOUNDATIONS } from '../foundations/list.ts'
 import { EVENT_CARDS, FIGURE_CARDS } from '../foundations/from.ts'
 import { docHref, docName, type DocPage } from '../doc/render.ts'
+import { frame, heading, index, indexSection, link, list, overview, overviewName, part, refs } from '../doc/frame.ts'
+import { SHELVES, shelfHref, shelfPage, type ShelfPage } from '../library-shelf.ts'
+import { COMPONENTS } from '../components/list.ts'
 import { eventStories, lives, type Three } from './stories.ts'
 
 export type View = 'map' | 'story' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
 // the views that bring their own title, lede and main
 type Lens = 'story' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
-const keys: Record<View, string> = { map: 'library', story: 'library-story', history: 'library-history', figures: 'library-figures', making: 'library-making-of', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', product: 'library-product-owner', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', performance: 'library-performance', mathematics: 'library-mathematics', theory: 'library-theoretical-cs', algorithms: 'library-algorithms', research: 'library-research-methodology', formal: 'library-formal-methods', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu', ram: 'library-hardware-ram', ssd: 'library-hardware-ssd', nic: 'library-hardware-nic', gpu: 'library-hardware-gpu', motherboard: 'library-hardware-motherboard', display: 'library-hardware-display', psu: 'library-hardware-psu', wifi: 'library-hardware-wifi', keyboard: 'library-hardware-keyboard', npu: 'library-hardware-npu', audio: 'library-hardware-audio', mouse: 'library-hardware-mouse', hdd: 'library-hardware-hdd', cooling: 'library-hardware-cooling', tpm: 'library-hardware-tpm', camera: 'library-hardware-camera', usb: 'library-hardware-usb', battery: 'library-hardware-battery', touch: 'library-hardware-touch', gps: 'library-hardware-gps' }
+export const keys: Record<View, string> = { map: 'library', story: 'library-story', history: 'library-history', figures: 'library-figures', making: 'library-making-of', security: 'library-security', systems: 'library-systems', sysdesign: 'library-system-design', ux: 'library-ux', product: 'library-product-owner', ai: 'library-ai', hardware: 'library-hardware', embedded: 'library-embedded', infra: 'library-infra', architecture: 'library-architecture', testing: 'library-testing', performance: 'library-performance', mathematics: 'library-mathematics', theory: 'library-theoretical-cs', algorithms: 'library-algorithms', research: 'library-research-methodology', formal: 'library-formal-methods', sysarch: 'library-system-architecture', cpu: 'library-hardware-cpu', ram: 'library-hardware-ram', ssd: 'library-hardware-ssd', nic: 'library-hardware-nic', gpu: 'library-hardware-gpu', motherboard: 'library-hardware-motherboard', display: 'library-hardware-display', psu: 'library-hardware-psu', wifi: 'library-hardware-wifi', keyboard: 'library-hardware-keyboard', npu: 'library-hardware-npu', audio: 'library-hardware-audio', mouse: 'library-hardware-mouse', hdd: 'library-hardware-hdd', cooling: 'library-hardware-cooling', tpm: 'library-hardware-tpm', camera: 'library-hardware-camera', usb: 'library-hardware-usb', battery: 'library-hardware-battery', touch: 'library-hardware-touch', gps: 'library-hardware-gps' }
 
 const html = String.raw
 
@@ -70,23 +73,10 @@ function words2(lang: Lang) {
 const tx = (text: T, lang: Lang) => text[lang === 'fr' ? 1 : 0]
 const href = (view: View, lang: Lang, hash = '') => `${route(pageOf(keys[view], lang))}${hash ? `#${hash}` : ''}`
 
-function layerTag(id: string, lang: Lang) {
-  const layer = layerOf(id)
-  return `<a class="layer-tag" href="${href('map', lang, id)}" style="--lc:${colorOf(id)}"><i aria-hidden="true"></i>${tx(layer.name, lang)}</a>`
+// the articles of the scientific foundations that explain an event or a person's work
+function deeper(id: string, cards: string[] | undefined, lang: Lang, w: ReturnType<typeof words2>) {
+  return part(`deeper-${id}`, w.t('Understand it in depth', 'Le comprendre en profondeur'), (cards ? list(cards.map((ref) => { const [page, card] = ref.split(':') as [DocPage, string]; return link(docHref(page, card, lang), docName(page, card, lang)) })) : ''))
 }
-
-// the cards of the scientific foundations that explain an event or a person's work
-function deeper(refs: string[] | undefined, lang: Lang, w: ReturnType<typeof words2>) {
-  if (!refs) return ''
-  const link = (ref: string) => { const [page, id] = ref.split(':') as [DocPage, string]; return `<li><a href="${docHref(page, id, lang)}">${esc(docName(page, id, lang))}</a></li>` }
-  return `<h4>${w.t('Understand it in depth', 'Le comprendre en profondeur')}</h4><ul class="ties">${refs.map(link).join('')}</ul>`
-}
-
-// the five pages under every layer, on the map
-const foundationsBand = (lang: Lang, w: ReturnType<typeof words2>) => html`<nav class="found-band" aria-labelledby="found-title">
-  <h2 id="found-title">${w.t('Scientific foundations', 'Fondements scientifiques')}</h2>
-  <ul>${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/"><b>${tx(f.name, lang)}</b><span>${tx(f.line, lang)}</span></a></li>`).join('')}</ul>
-</nav>`
 
 // ----- the map -----
 
@@ -100,103 +90,104 @@ function diagram(lang: Lang, w: ReturnType<typeof words2>) {
   </nav>`
 }
 
-function layerSection(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
-  const num = indexOf(l.id)
+function layerBody(l: Layer, lang: Lang, w: ReturnType<typeof words2>) {
   // acronyms spelled out once per layer (src/glossary/expand.ts)
   const x = expander(lang, 'stack')
-  return html`<section class="layer" id="${l.id}" style="--lc:${colorOf(l.id)}" aria-labelledby="${l.id}-title">
-    <h2 id="${l.id}-title">${num ? `<span class="num">${num}</span>` : `<span class="num rail-mark" aria-hidden="true"></span>`}${tx(l.name, lang)}</h2>
-    <p class="layer-line">${x(tx(l.line, lang))}</p>
-    <dl class="between">
-      <div><dt>${icon('arrow-down')} ${w.takes}</dt><dd>${x(tx(l.takes, lang))}</dd></div>
-      <div><dt><span class="up">${icon('arrow-down')}</span> ${w.gives}</dt><dd>${x(tx(l.gives, lang))}</dd></div>
+  const root = lang === 'fr' ? '/fr' : ''
+  const born = events.filter((e) => e.layer === l.id).map((e) => link(href('history', lang, e.id), tx(e.title, lang)))
+  const people = figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year).map((f) => link(href('figures', lang, f.id), f.name))
+  return html`${heading(l.id, tx(l.name, lang), x(tx(l.line, lang)))}
+    <dl class="dm-facts">
+      <div><dt>${w.takes}</dt><dd>${x(tx(l.takes, lang))}</dd></div>
+      <div><dt>${w.gives}</dt><dd>${x(tx(l.gives, lang))}</dd></div>
     </dl>
-    <h3 class="sr">${w.ideas}</h3>
-    <dl class="ideas">${l.concepts.map(([term, line]) => `<div><dt>${x(tx(term, lang))}</dt><dd>${x(tx(line, lang))}</dd></div>`).join('')}</dl>
-    ${l.id === 'foundations' ? html`<ul class="to-security to-found">${FOUNDATIONS.map((f) => `<li><a href="${lang === 'fr' ? '/fr' : ''}/library/${f.page}/">${tx(f.name, lang)} ${icon('arrow-right')}</a></li>`).join('')}</ul>` : ''}
-    ${l.id === 'security' ? html`<p class="to-security"><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')} ${icon('arrow-right')}</a></p>` : ''}
-  </section>`
+    ${part(`ideas-${l.id}`, w.ideas, `<div class="dm-index">${index(l.concepts.map(([term, line]) => [x(tx(term, lang)), x(tx(line, lang))]))}</div>`)}
+    ${part(`history-${l.id}`, w.t('How it came about', 'Comment elle s’est faite'), (born.length ? `<p>${w.milestones}</p>${list(born)}` : '') + refs(w.people, people, lang))}
+    ${l.id === 'foundations' ? part('foundations-pages', w.t('To study them', 'Pour les étudier'), `<ul class="dm-related">${FOUNDATIONS.map((f) => `<li><a href="${root}/library/${f.page}/">${tx(f.name, lang)}</a><span>${tx(f.line, lang)}</span></li>`).join('')}</ul>`) : ''}
+    ${l.id === 'security' ? part('security-page', w.t('The whole map', 'La carte complète'), `<p><a href="${href('security', lang)}">${w.t('Security across the whole stack: attacks, flaws, defences, prerequisites and specialties, on one graph', 'La sécurité sur toute la pile : attaques, failles, défenses, prérequis et spécialités, sur un graphe')}</a></p>`) : ''}`
 }
 
-function mapMain(lang: Lang, w: ReturnType<typeof words2>) {
-  return html`<div class="atlas">
-    <aside class="atlas-side">${diagram(lang, w)}</aside>
-    <div class="atlas-body">
-      ${stack.map((l) => layerSection(l, lang, w)).join('')}
-      <h2 class="beside">${w.beside}</h2>
-      ${rails.map((l) => layerSection(l, lang, w)).join('')}
-    </div>
-  </div>
-  ${foundationsBand(lang, w)}`
+function mapMain(lang: Lang, w: ReturnType<typeof words2>, title: string, lede: string) {
+  const entry = (l: Layer) => ({ id: l.id, name: tx(l.name, lang), k: l.id, note: indexOf(l.id), body: layerBody(l, lang, w) })
+  const shelf = (id: string, name: string, pages: readonly ShelfPage[]) => indexSection(`shelf-${id}`, name, '', pages.map((p) => [link(shelfHref(p, lang), tx(p.name, lang)), tx(p.line, lang)]))
+  return frame({
+    key: keys.map,
+    sections: [
+      { entries: [overview(overviewName(lang), title, lede, html`
+        ${diagram(lang, w)}
+        <h2 id="pages">${w.t('All the pages of the Library', 'Toutes les pages de la Bibliothèque')}</h2>
+        ${SHELVES.map((s) => shelf(s.id, tx(s.name, lang), s.pages.filter((p) => p.key !== 'library'))).join('')}
+        ${shelf('components', w.t('Components, drawn from the inside', 'Composants, dessinés de l’intérieur'), COMPONENTS.map((c) => shelfPage(c.key)))}`)] },
+      { name: w.layers, open: true, entries: stack.map(entry) },
+      { name: w.beside, open: true, entries: rails.map(entry) },
+    ],
+  }, lang)
 }
 
-// three titled paragraphs, side by side when there is room
-const story = (titles: Three, text: Three, x: (s: string) => string) =>
-  `<div class="story">${text.map((p, i) => `<section><h4>${titles[i]}</h4><p>${x(p)}</p></section>`).join('')}</div>`
+// three titled paragraphs
+const story = (id: string, titles: Three, text: Three, x: (s: string) => string) => text.map((p, i) => part(`${id}-${i + 1}`, titles[i], `<p>${x(p)}</p>`)).join('')
+const ties = (rows: [link: string, line: string][]) => (rows.length ? `<ul class="dm-related">${rows.map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join('')}</ul>` : '')
+const source = (url: string, w: ReturnType<typeof words2>) => `<p class="dm-refs dm-source"><a href="${url}">${w.source} ${icon('arrow-up-right')}</a></p>`
 
-// ----- the history -----
+// ----- the history: one period after the other, one article per event -----
 
-function filters(lang: Lang, w: ReturnType<typeof words2>, used: Set<string>) {
-  return `<div class="finder"><label><span class="sr">${w.filter}</span><select class="km-sel" id="event-layer"><option value="">${w.t('All layers', 'Toutes les couches')}</option>${allLayers.filter((l) => used.has(l.id)).map((l) => `<option value="${l.id}">${tx(l.name, lang)}</option>`).join('')}</select></label></div>`
-}
-
-function eventItem(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
+function eventBody(e: Event, lang: Lang, w: ReturnType<typeof words2>) {
   const x = expander(lang, 'history')
-  return html`<li class="event" id="${e.id}" data-layer="${e.layer}" data-year="${String(e.year).replace('-', '−')}" style="--lc:${colorOf(e.layer)}">
-    <p class="year">${yearLabel(e.year, e.circa, lang)}</p>
-    <div class="event-body">
-      <h3>${x(tx(e.title, lang))}</h3>
-      <p>${x(tx(e.line, lang))}</p>
-      ${story([w.t('Before', 'Avant'), w.t('What happens', 'Ce qui se passe'), w.t('What it changes', 'Ce que ça change')], eventStories[e.id][lang], x)}
-      ${e.figures.length ? `<h4>${w.people}</h4><ul class="ties">${e.figures.map((id) => `<li><a href="${href('figures', lang, id)}">${esc(figureOf(id).name)}</a> <span>${x(tx(figureOf(id).gave, lang))}</span></li>`).join('')}</ul>` : ''}
-      ${deeper(EVENT_CARDS[e.id], lang, w)}
-      <p class="meta">${layerTag(e.layer, lang)}<a class="src" href="${e.source}">${w.source} ${icon('arrow-up-right')}</a></p>
-    </div>
-  </li>`
+  return html`${heading(e.id, x(tx(e.title, lang)))}
+    <p class="dm-year">${yearLabel(e.year, e.circa, lang)}, ${link(href('map', lang, e.layer), tx(layerOf(e.layer).name, lang))}</p>
+    <p class="dm-lead">${x(tx(e.line, lang))}</p>
+    ${decoded(tx(e.title, lang), lang, 'history')}
+    ${story(e.id, [w.t('Before', 'Avant'), w.t('What happens', 'Ce qui se passe'), w.t('What it changes', 'Ce que ça change')], eventStories[e.id][lang], x)}
+    ${part(`people-${e.id}`, w.people, ties(e.figures.map((id) => [link(href('figures', lang, id), figureOf(id).name), x(tx(figureOf(id).gave, lang))])))}
+    ${deeper(e.id, EVENT_CARDS[e.id], lang, w)}
+    ${source(e.source, w)}`
 }
 
-// one period at a time, its events as a list and one of them open (src/stack/client.ts)
-function historyMain(lang: Lang, w: ReturnType<typeof words2>) {
+function historyMain(lang: Lang, w: ReturnType<typeof words2>, title: string, lede: string) {
   const groups = periods.map((p, i) => ({ p, id: `period-${i + 1}`, list: events.filter((e) => e.year >= p.from && e.year <= p.to) })).filter((g) => g.list.length)
   const span = (p: (typeof periods)[number]) => Number.isFinite(p.from) ? `${p.from}–${Number.isFinite(p.to) ? p.to : ''}` : `${w.t('until', 'jusqu’à')} ${p.to + 1}`
-  return html`<div class="reading">
-    <div class="xp-tools"><nav class="jump" aria-label="${w.t('Periods', 'Périodes')}">${groups.map(({ p, id }) => `<a href="#${id}"><span>${tx(p.name, lang)}</span> <small>${span(p)}</small></a>`).join('')}</nav>
-    ${filters(lang, w, new Set(events.map((e) => e.layer)))}</div>
-    ${groups.map(({ p, id, list }) => html`<section class="period" id="${id}">
-      <h2>${tx(p.name, lang)} <small>${span(p)}</small></h2>
-      <ol class="timeline">${list.map((e) => eventItem(e, lang, w)).join('')}</ol>
-    </section>`).join('')}
-  </div>`
+  const year = (e: Event) => yearLabel(e.year, e.circa, lang)
+  return frame({
+    key: keys.history,
+    find: w.t('Event, person, layer', 'Titre, nom, couche'),
+    sections: [
+      { entries: [overview(overviewName(lang), title, lede, groups.map(({ p, id, list }) => indexSection(id, tx(p.name, lang), span(p), list.map((e) => [`<small>${year(e)}</small> ${link(`#${e.id}`, tx(e.title, lang))}`, expander(lang, 'history')(tx(e.line, lang))]))).join(''))] },
+      ...groups.map(({ p, list }, i) => ({
+        name: tx(p.name, lang), open: i === 0 ? true as const : undefined,
+        entries: list.map((e) => ({ id: e.id, name: tx(e.title, lang), note: String(e.year).replace('-', '−'), k: `${tx(layerOf(e.layer).name, lang)} ${e.figures.map((id) => figureOf(id).name).join(' ')} ${decode(tx(e.title, lang), lang, 'history').flat().join(' ')}`, body: eventBody(e, lang, w) })),
+      })),
+    ],
+  }, lang)
 }
 
-// ----- the figures -----
+// ----- the figures: one layer after the other, one article per person -----
 
-function figureItem(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
+function figureBody(f: Figure, lang: Lang, w: ReturnType<typeof words2>) {
   const seen = events.filter((e) => e.figures.includes(f.id))
   const x = expander(lang, 'figures')
-  return html`<li class="figure" id="${f.id}" data-year="${String(f.year).replace('-', '−')}" style="--lc:${colorOf(f.layer)}">
-    <h3>${esc(f.name)} <small>${yearLabel(f.year, f.circa, lang)}</small></h3>
-    <p>${x(tx(f.gave, lang))}</p>
-    ${story([w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
-    ${seen.length ? `<h4>${w.milestones}</h4><ul class="ties">${seen.map((e) => `<li><a href="${href('history', lang, e.id)}">${tx(e.title, lang)}, ${yearLabel(e.year, e.circa, lang)}</a> <span>${x(tx(e.line, lang))}</span></li>`).join('')}</ul>` : ''}
-    ${deeper(FIGURE_CARDS[f.id], lang, w)}
-    <p class="meta"><a class="src" href="${lives[f.id].source}">${w.source} ${icon('arrow-up-right')}</a></p>
-  </li>`
+  return html`${heading(f.id, esc(f.name))}
+    <p class="dm-year">${yearLabel(f.year, f.circa, lang)}, ${link(href('map', lang, f.layer), tx(layerOf(f.layer).name, lang))}</p>
+    <p class="dm-lead">${x(tx(f.gave, lang))}</p>
+    ${story(f.id, [w.t('Path', 'Parcours'), w.t('Work', 'Travaux'), w.t('What remains', 'Ce qu’il en reste')], lives[f.id][lang], x)}
+    ${part(`events-${f.id}`, w.milestones, ties(seen.map((e) => [`${link(href('history', lang, e.id), tx(e.title, lang))}, ${yearLabel(e.year, e.circa, lang)}`, x(tx(e.line, lang))])))}
+    ${deeper(f.id, FIGURE_CARDS[f.id], lang, w)}
+    ${source(lives[f.id].source, w)}`
 }
 
-function figuresMain(lang: Lang, w: ReturnType<typeof words2>) {
+function figuresMain(lang: Lang, w: ReturnType<typeof words2>, title: string, lede: string) {
   const groups = allLayers.map((l) => ({ l, list: figures.filter((f) => f.layer === l.id).sort((a, b) => a.year - b.year) })).filter((g) => g.list.length)
-  return html`<div class="reading">
-    <div class="xp-tools"><nav class="jump" aria-label="${w.layers}">${groups.map(({ l }) => `<a href="#layer-${l.id}" style="--lc:${colorOf(l.id)}"><i aria-hidden="true"></i><span>${tx(l.name, lang)}</span></a>`).join('')}</nav>
-    <div class="finder">
-      <label class="search-box"><span class="sr">${w.search}</span>${icon('search')}<input type="search" id="figure-search" placeholder="${w.search}" autocomplete="off" spellcheck="false" /></label>
-    </div></div>
-    <p class="none" id="figure-none" role="status" hidden>${w.none}</p>
-    ${groups.map(({ l, list }) => html`<section class="figure-group" id="layer-${l.id}" style="--lc:${colorOf(l.id)}">
-      <h2>${indexOf(l.id) ? `<span class="num">${indexOf(l.id)}</span>` : ''}${tx(l.name, lang)}</h2>
-      <ol class="figure-list">${list.map((f) => figureItem(f, lang, w)).join('')}</ol>
-    </section>`).join('')}
-  </div>`
+  const known = (f: Figure) => events.filter((e) => e.figures.includes(f.id)).map((e) => tx(e.title, lang)).join(' ')
+  return frame({
+    key: keys.figures,
+    find: w.t('Name or work', 'Nom ou travaux'),
+    sections: [
+      { entries: [overview(overviewName(lang), title, lede, groups.map(({ l, list }) => indexSection(`layer-${l.id}`, tx(l.name, lang), '', list.map((f) => [link(`#${f.id}`, f.name), expander(lang, 'figures')(tx(f.gave, lang))]))).join(''))] },
+      ...groups.map(({ l, list }, i) => ({
+        name: tx(l.name, lang), open: i === 0 ? true as const : undefined,
+        entries: list.map((f) => ({ id: f.id, name: f.name, note: String(f.year).replace('-', '−'), k: `${known(f)} ${tx(f.gave, lang)}`, body: figureBody(f, lang, w) })),
+      })),
+    ],
+  }, lang)
 }
 
 // ----- the frame -----
@@ -207,13 +198,14 @@ const intro: Record<Exclude<View, Lens>, (w: ReturnType<typeof words2>) => [stri
   figures: (w) => [w.t('The people behind each layer.', 'Les personnes derrière chaque couche.'), w.t('Grouped by the layer they shaped, each with what they brought.', 'Rangées par couche, chacune avec ce qu’elle a apporté.')],
 }
 
-// a lens view (src/lens/render.ts) brings its own title, lede and main, so its data stays out of the other views' scripts
-export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string; lede: string; main: string; trail?: string }) {
+// main: what a page of its own brings (its overview holds its title), so that its data stays out of the other views' scripts
+export function stackHtml(view: View, lang: Lang = 'en', main?: string) {
   const w = words2(lang)
   const here = pageOf(keys[view], lang)
   const other = translation(here)
   const lw = words[lang]
-  const [title, lede] = lens ? [lens.title, lens.lede] : intro[view as Exclude<View, Lens>](w)
+  const own = { map: mapMain, history: historyMain, figures: figuresMain }
+  const body = main ?? own[view as Exclude<View, Lens>](lang, w, ...intro[view as Exclude<View, Lens>](w))
   return {
     nav: html`
     <div class="logo">
@@ -222,12 +214,7 @@ export function stackHtml(view: View, lang: Lang = 'en', lens?: { title: string;
     ${globalNavigation(lang, 'library', keys[view])}
     <a class="lang-switch" href="${route(other)}" hreflang="${other.lang}" lang="${other.lang}" title="${lw.other.title}">${lw.other.label}</a>
     <a class="github" href="https://github.com/devutils-org">GitHub <span>${icon('arrow-up-right')}</span></a>`,
-    main: spaced(linkToolMentions(html`
-    <header class="stack-head">
-      ${lens?.trail ?? ''}<h1>${title}</h1>
-      <p class="lede">${lede}</p>
-    </header>
-    ${view === 'map' ? mapMain(lang, w) : view === 'history' ? historyMain(lang, w) : lens ? lens.main : figuresMain(lang, w)}`, { lang }), lang),
+    main: spaced(linkToolMentions(body, { lang }), lang),
     footer: html`
     <a class="logo" href="${route(pageOf('main', lang))}"><img class="logo-icon" src="/mark.svg" alt="" /> devutils</a>
     <span>${w.library} · ${w.views[view]}</span>

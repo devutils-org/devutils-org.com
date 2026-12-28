@@ -3,6 +3,7 @@
 // the figures of the job in numbers.ts.
 
 import type { Lang } from '../i18n.ts'
+import { RELATED, type Manual } from '../doc/manual.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -20,22 +21,23 @@ export function productWords(lang: Lang): DocWords {
     title: t('Product Owner, seen from development.', 'Product Owner, vu depuis le dev.'),
     lede: t('More and more is expected from developers: the code, the infrastructure, and now the product. Here is what the Product Owner’s job really consists of, so you know what you are being asked for, and what it takes.', 'On attend de plus en plus d’un dev : le code, l’infra, et maintenant le produit. Voici en quoi consiste vraiment le métier de Product Owner, pour savoir ce qu’on te demande et ce que ça implique.'),
     journeyTitle: t('One request, up to the measured result', 'Une demande, jusqu’au résultat mesuré'),
-    catalogTitle: t('The tools of the job', 'Les outils du métier'),
-    catalogIntro: t('One card per notion: what it is, what it means for a developer, its limits, and often an example to copy.', 'Une fiche par notion : ce que c’est, ce que ça veut dire pour un dev, ses limites, et souvent un exemple à reprendre.'),
-    focus: t('For a developer', 'Pour un dev'),
-    avoid: t('Limits', 'Limites'),
-    code: t('Example', 'Exemple'),
-    inside: t('In practice', 'Concrètement'),
-    numbers: t('Landmarks', 'Repères'),
-    links: t('Linked to', 'Lié à'),
-    xref: t('On other pages', 'Sur d’autres pages'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Notions at work', 'Notions en jeu'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
 }
 
 export const productConfig: DocConfig = { page: 'product-owner', prefix: 'po', families: FAMILIES, words: productWords }
+
+export const productManual: Manual = {
+  story: ['From request to result', 'De la demande au résultat'],
+  items: ['tools of the job', 'outils du métier'],
+  parts: [
+    ['how', ['What it is', 'Ce que c’est']],
+    ['role', ['For a developer', 'Pour un dev']],
+    ['ideas', ['In concrete terms', 'Concrètement']],
+    ['example', ['Example', 'Exemple']],
+    ['limits', ['Limits', 'Limites']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['landmarks', ['Landmarks', 'Repères']],
+    ...RELATED,
+  ],
+}

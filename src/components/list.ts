@@ -1,5 +1,5 @@
 // The anatomy pages of the components of a computer: one list read by the
-// Library menu, the foot of the Hardware page and the foot of each
+// Library menu, the Hardware page and the foot of each
 // anatomy page. Adding a component is one entry here plus its page.
 
 import type { Lang } from '../i18n.ts'
@@ -154,33 +154,4 @@ export const COMPONENTS: Component[] = [
 
 const root = (lang: Lang) => (lang === 'fr' ? '/fr' : '')
 
-// an entry by its page key
-export const componentOf = (key: string) => {
-  const c = COMPONENTS.find((c) => c.key === key)
-  if (!c) throw new Error(`no component ${key}`)
-  return c
-}
-
 export const componentHref = (c: Component, lang: Lang) => `${root(lang)}/library/${c.url}/`
-
-const cards = (list: Component[], lang: Lang) => `<ul>${list.map((c) => `<li><a href="${componentHref(c, lang)}"><b>${c.name[lang]}</b><span>${c.line[lang]}</span></a></li>`).join('')}</ul>`
-
-// the foot of the Hardware page: one card per drawn component, by group
-export function componentsBand(lang: Lang) {
-  const fr = lang === 'fr'
-  return `<section class="sec-chapter cmp-foot" id="components" aria-labelledby="cmp-band-h"><div class="sec-head"><h2 id="cmp-band-h">${fr ? 'Anatomies des composants' : 'Anatomy of the components'}</h2><p>${fr ? 'Chaque composant ouvert et dessiné niveau par niveau.' : 'Each component opened up and drawn level by level.'}</p></div>${GROUPS.map((g) => `<h3>${g[lang]}</h3>${cards(COMPONENTS.filter((c) => c.group === g.id), lang)}`).join('')}</section>`
-}
-
-// the trail above an anatomy page's title
-export function componentTrail(c: Component, lang: Lang) {
-  const fr = lang === 'fr'
-  return `<nav class="cmp-trail" aria-label="${fr ? 'Fil d’Ariane' : 'Breadcrumb'}"><a href="${root(lang)}/library/">${fr ? 'Bibliothèque' : 'Library'}</a><span aria-hidden="true">›</span><a href="${root(lang)}/library/hardware/">${fr ? 'Matériel' : 'Hardware'}</a><span aria-hidden="true">›</span><span aria-current="page">${c.name[lang]}</span></nav>`
-}
-
-// the foot of an anatomy page: its neighbours in the machine, and the way to all the others
-export function componentsFoot(current: string, lang: Lang) {
-  const fr = lang === 'fr'
-  const { group } = componentOf(current)
-  const near = COMPONENTS.filter((c) => c.group === group && c.key !== current)
-  return `<section class="sec-chapter cmp-foot" aria-labelledby="cmp-foot-h"><div class="sec-head"><h2 id="cmp-foot-h">${GROUPS.find((g) => g.id === group)![lang]}</h2></div>${cards(near, lang)}<p><a class="sec-btn small" href="${root(lang)}/library/hardware/#components">${fr ? 'Tous les composants' : 'All the components'}</a></p></section>`
-}

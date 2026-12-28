@@ -1,14 +1,15 @@
 // A lens view in the browser: the Obsidian-style graph (an SVG force layout
-// with one hub per layer, or per specialty), its side panel, the specialty
-// cards one at a time, and the orientation ranking. Same graph as the maker's
-// portfolio. The page reads without it; only the graph needs it.
+// with one hub per layer, or per specialty), its side panel, and the orientation
+// ranking. Same graph as the maker's portfolio. The articles around it are the
+// manual's (src/doc/manual-client.ts); only the graph needs this script.
 
 import { docHref, docName, type DocPage } from '../doc/render.ts'
 import { NODE_CARDS } from '../foundations/from.ts'
 import docNames from '../doc/names.json' with { type: 'json' }
-import { expand, expander } from '../glossary/expand.ts'
-import { initPage } from '../page.ts'
-import { initExplorers } from '../doc/explorer.ts'
+import { decoded, expand, expander } from '../glossary/expand.ts'
+import { initDoc } from '../doc/client.ts'
+import { initManual } from '../doc/manual-client.ts'
+import type { Deck } from '../figures/deck.ts'
 import type { Lang } from '../i18n.ts'
 import { allLayers, rails, stack } from '../stack/layers.ts'
 import { colorOf } from '../stack/render.ts'
@@ -33,7 +34,6 @@ function sv(tag: string, attrs: Attrs = {}, parent?: Element, text?: string): SV
   if (parent) parent.appendChild(e)
   return e
 }
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 interface GNode {
@@ -61,13 +61,11 @@ interface GNode {
 interface GEdge { a: string; b: string; spoke: boolean; main: boolean; line?: SVGElement }
 
 // fill: the page's HTML, for the dev server, which serves the empty frame (the build fills it beforehand)
-export async function initLens(cfg: LensConfig, lang: Lang, load: () => Promise<LensData>, fill: () => Promise<Record<string, string>>) {
-  if (!document.querySelector('#main')?.firstElementChild) {
-    for (const [id, markup] of Object.entries(await fill())) document.getElementById(id)!.innerHTML = markup
-  }
-  initPage({ scenes: {}, three: false })
-  initExplorers(lang)
+export async function initLens(cfg: LensConfig, lang: Lang, load: () => Promise<LensData>, fill: () => Promise<Record<string, string>>): Promise<Deck | undefined> {
+  await initDoc(fill)
+  const deck = initManual(lang)
   new LensView(cfg, lang, await load())
+  return deck
 }
 
 class LensView {
@@ -131,9 +129,8 @@ class LensView {
       for (const x of n.deps) this.dependents.get(x)!.push(n.id)
       for (const c of n.counters ?? []) this.protects.get(c)?.push(n.id)
     }
-    this.specCards()
+    this.mapLinks()
     this.quiz()
-    this.layerButtons()
     this.graph()
   }
 
@@ -145,23 +142,18 @@ class LensView {
   }
   tr(t: readonly [string, string]) { return t[this.fr ? 1 : 0] }
 
-  // ---------------------------------------------------------------- specialties: src/doc/explorer.ts shows one at a time
-  specCards() {
-    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-spec-map]')) {
-      b.hidden = false
-      b.addEventListener('click', () => { this.toMap(); this.setMode('spec', `spec:${b.dataset.specMap}`) })
-    }
-    // a node named in the journey opens its card on the graph
+  // ---------------------------------------------------------------- from the articles to the graph and back
+  // a link of an article names what the graph should show: layer:, spec: or node:
+  mapLinks() {
     document.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest?.('#journey a[href^="#n-"]') as HTMLAnchorElement | null
-      if (!a) return
-      e.preventDefault(); this.toMap(); this.select(a.getAttribute('href')!.slice(3))
-    })
+      const to = (e.target as Element).closest?.<HTMLElement>('[data-map]')?.dataset.map
+      if (!to || e.metaKey || e.ctrlKey || e.shiftKey) return
+      if (to.startsWith('node:')) this.select(to.slice(5))
+      else if (to.startsWith('layer:')) this.setMode('layer', to.slice(6))
+      else this.setMode('spec', to)
+    }, { capture: true })
   }
-  showSpec(id: string) {
-    document.querySelector<HTMLAnchorElement>(`#specialties .xp-list a[href="#spec-${CSS.escape(id)}"]`)?.click()
-    document.getElementById('specialties')?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' })
-  }
+  showSpec(id: string) { document.querySelector<HTMLAnchorElement>(`.dm-list a[href="#spec-${CSS.escape(id)}"]`)?.click() }
 
   // ---------------------------------------------------------------- orientation
   quiz() {
@@ -186,7 +178,6 @@ class LensView {
         for (const [k, v] of Object.entries(a.points)) if (pts.has(k)) pts.set(k, pts.get(k)! + v)
       }
       bars.textContent = ''
-      qs.forEach((_, i) => document.querySelector(`#orientation .xp-list a[href="#qz-${i}"]`)?.toggleAttribute('data-done', !!qs[i].answers[answers[i]]))
       note.textContent = n
         ? this.t(`${n} answer${n > 1 ? 's' : ''} out of ${qs.length}. Click a branch to read its card.`, `${n} réponse${n > 1 ? 's' : ''} sur ${qs.length}. Clique une branche pour lire sa fiche.`)
         : this.t('Answer the questions: the ranking updates with every answer.', 'Réponds aux questions : le classement se met à jour à chaque réponse.')
@@ -211,16 +202,6 @@ class LensView {
     score()
   }
 
-  // each layer of the list opens on the map
-  layerButtons() {
-    for (const li of document.querySelectorAll<HTMLElement>('.sec-layer')) {
-      const id = li.id.replace(/^layer-/, '')
-      const b = el('button', { type: 'button', class: 'sec-btn small' }, li.querySelector('.sec-row')!, this.t('On the map', 'Sur la carte'))
-      b.addEventListener('click', () => { this.toMap(); this.setMode('layer', id) })
-    }
-  }
-  toMap() { document.getElementById('graph')?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' }) }
-
   // ---------------------------------------------------------------- graph: data for the current mode, filter and focus
   hubsFor(mode: 'layer' | 'spec'): GNode[] {
     const blank = { hubs: [], r: 11, lw: 0, x: 0, y: 0, vx: 0, vy: 0 }
@@ -241,6 +222,7 @@ class LensView {
   }
 
   build() {
+    if (!this.GW) return // not on show yet: it is built when its size is known
     let hubs = this.hubsFor(this.mode)
     let list: SecNode[]
     const on = (n: SecNode) => this.typesOn.has(n.type)
@@ -522,6 +504,7 @@ class LensView {
     if (n.level) { grp.append(` · ${[this.t('beginner', 'débutant'), this.t('intermediate', 'intermédiaire'), this.t('advanced', 'avancé')][n.level - 1]} `); this.meter(n.level, grp) }
     const x = expander((this.fr ? 'fr' : 'en'), this.cfg.view)
     el('p', {}, pn).innerHTML = x(n.desc)
+    pn.querySelector('h3')!.insertAdjacentHTML('afterend', decoded(n.label, this.fr ? 'fr' : 'en', this.cfg.view))
     if (n.examples) { const p = el('p', {}, pn); el('b', {}, p, this.t('Real case: ', 'Cas réel : ')); p.insertAdjacentHTML('beforeend', x(n.examples)) }
     if (n.disc?.length) { this.sub(this.tr(this.cfg.branches ?? ['Specialties', 'Spécialités'])); this.tags(n.disc) }
     const deps = n.deps ?? []
@@ -702,7 +685,9 @@ class LensView {
       if (first) {
         this.syncMode(); this.syncFocus(); this.build()
         const start = this.byId.get(this.cfg.startNode) ?? this.d.nodes[0]
-        if (start) this.panelNode(start)
+        if (this.focus) this.selectHub(this.focus)
+        else if (this.selected) this.select(this.selected)
+        else if (start) this.panelNode(start)
       } else { this.view = this.home(); this.apply() }
     }
     const graphResize = new ResizeObserver(fit)

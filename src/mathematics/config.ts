@@ -3,7 +3,6 @@
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, Family } from '../doc/types.ts'
-import { foundationWords } from '../foundations/page.ts'
 import { richText } from '../foundations/math.ts'
 import { figures } from './figures.ts'
 
@@ -25,13 +24,11 @@ export const FAMILIES: Family[] = [
 
 export function mathematicsWords(lang: Lang) {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  return foundationWords(lang, {
+  return {
     title: t('Reasoning about programs, with proof.', 'Raisonner sur les programmes, preuves à l’appui.'),
     lede: t('A scheduler is measured: a few tasks, their dependencies, their waits. Making sense of it takes logic, graphs, probability and statistics. Here is that mathematics, starting from the measurements and coming back to them.', 'On mesure un ordonnanceur : quelques tâches, leurs dépendances, leurs attentes. En tirer du sens demande de la logique, des graphes, des probabilités et des statistiques. Voici ces mathématiques, en partant des mesures et en y revenant.'),
     journeyTitle: t('One latency measurement, all the way through', 'Une mesure de latence, de bout en bout'),
-    catalogTitle: t('The tools, one by one', 'Les outils, un par un'),
-    catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
-  })
+  }
 }
 
 export const mathematicsConfig: DocConfig = { page: 'mathematics', prefix: 'math', families: FAMILIES, words: mathematicsWords, rich: richText('math'), figures }

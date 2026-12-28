@@ -1,11 +1,6 @@
-// The hardware view in the browser: the doc page script.
+// The hardware view in the browser: a manual whose chapters are drawings.
 
 import type { Lang } from '../i18n.ts'
-import { initDoc } from '../doc/client.ts'
-import { initFigures } from '../figures/figures.ts'
-import '../figures/figures.css'
+import { initAnatomy } from '../components/client.ts'
 
-export const initHardware = async (lang: Lang) => {
-  await initDoc(async () => (await import('./render.ts')).hardwareHtml(lang))
-  initFigures(lang)
-}
+export const initHardware = (lang: Lang) => initAnatomy(lang, async () => (await import('./render.ts')).hardwareHtml(lang))

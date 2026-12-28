@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import glossary from './acronyms.json' with { type: 'json' }
-import { expander, type Glossary } from './expand.ts'
+import { decode, expander, gloss, NAMES, type Glossary } from './expand.ts'
 import { securityData } from '../security/render.ts'
 import { systemsData } from '../systems/render.ts'
 import { sysdesignData } from '../sysdesign/render.ts'
@@ -90,4 +90,29 @@ test('glossary: every acronym shows its expansion on hover, never inside code, n
   assert.match(out, new RegExp(`<abbr class="acr" tabindex="0" data-x="[^"]*" aria-label="[^"]*">${term}s</abbr> again`))
   assert.match(out, new RegExp(`<code>${term}</code>`))
   assert.ok(!out.includes(`(${x})`))
+})
+
+test('names: every code name is said in both languages, and only on pages that exist', () => {
+  for (const [name, n] of Object.entries(NAMES)) {
+    assert.ok(n.en && n.fr, name)
+    for (const p of n.on ?? []) assert.ok(p in pages || p in stackPages, `${name}: unknown page ${p}`)
+  }
+})
+
+test('names: a title made of codes says what it is, one that says it already is left alone', () => {
+  assert.deepEqual(decode('CoWoS', 'fr', 'ai').map(([t]) => t), ['CoWoS'])
+  assert.match(gloss('gRPC', 'fr', 'sysdesign')!, /appels entre services/)
+  assert.equal(gloss('gRPC et ses messages', 'fr', 'sysdesign'), undefined)
+  assert.deepEqual(decode('Board Support Package (BSP)', 'en', 'embedded'), [])
+  assert.deepEqual(decode('CPU', 'en', 'hardware/cpu'), [])
+})
+
+// a name in capitals or digits that nobody explains is what a newcomer trips on
+test('names: a card or a node whose name is only a code is explained', () => {
+  const bare = /^[A-Za-z]*[A-Z0-9][A-Z0-9a-z.+-]*$/, missing: string[] = []
+  for (const [page, data] of Object.entries(pages)) {
+    const d = data('fr') as { cards?: { name: string }[]; nodes?: { label: string }[] }
+    for (const name of [...(d.cards ?? []).map((c) => c.name), ...(d.nodes ?? []).map((n) => n.label)]) if (bare.test(name) && /[A-Z0-9].*[A-Z0-9]/.test(name) && page.split('/').at(-1) !== name.toLowerCase() && !decode(name, 'fr', page).length) missing.push(`${page}: ${name}`)
+  }
+  assert.deepEqual(missing, [], 'say what it is in src/glossary/names.json')
 })

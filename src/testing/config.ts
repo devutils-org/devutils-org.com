@@ -3,6 +3,7 @@
 // sentence of the page; the cards and the running story are in data.*.json.
 
 import type { Lang } from '../i18n.ts'
+import { RELATED, type Manual } from '../doc/manual.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -18,24 +19,25 @@ export function testingWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     title: t('Testing, far beyond unit and end-to-end.', 'Les tests, bien au-delà de l’unitaire et de l’end-to-end.'),
-    lede: t('Most people know unit tests and end-to-end tests. Testing is much wider: contracts, properties, mutations, fuzzing, load, accessibility, chaos, and tests that decide whether code written by an AI can be trusted. First the life of a bug and the nets that catch it, then a card per kind of test: what it catches, what it misses, and an example in TypeScript.', 'On connaît surtout les tests unitaires et les tests end-to-end. Le test est bien plus large : contrats, propriétés, mutations, fuzzing, charge, accessibilité, chaos, et des tests qui décident si l’on peut faire confiance à du code écrit par une IA. D’abord la vie d’un bug et les filets qui l’attrapent, puis une fiche par type de test : ce qu’il attrape, ce qu’il laisse passer, et un exemple en TypeScript.'),
+    lede: t('Contracts, properties, mutations, fuzzing, load, accessibility, chaos, code written by an AI: there is a test for each way of going wrong. First the life of a bug and the nets that catch it, then each kind of test, with what it catches, what it misses and an example in TypeScript.', 'Contrats, propriétés, mutations, fuzzing, charge, accessibilité, chaos, code écrit par une IA : à chaque façon de mal tourner, son test. D’abord la vie d’un bug et les filets qui l’attrapent, puis chaque type de test, avec ce qu’il attrape, ce qu’il laisse passer et un exemple en TypeScript.'),
     journeyTitle: t('The life of a bug', 'La vie d’un bug'),
-    catalogTitle: t('Every kind of test', 'Tous les tests'),
-    catalogIntro: t('One card per kind of test or practice, by family: what it is, what it catches, how it works, an example in TypeScript, its limits, and what it is linked to — here and on the Code architecture page.', 'Une fiche par type de test ou pratique, par famille : ce que c’est, ce que ça attrape, comment ça marche, un exemple en TypeScript, ses limites, et ce à quoi c’est lié — ici et sur la page Architecture du code.'),
-    focus: t('What it catches', 'Ce que ça attrape'),
-    avoid: t('Limits', 'Limites'),
-    code: t('Example', 'Exemple'),
-    inside: t('How it works', 'Comment ça marche'),
-    numbers: t('Landmarks', 'Repères'),
-    links: t('Linked to', 'Lié à'),
-    xref: t('On the Code architecture page', 'Sur la page Architecture du code'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Tests at work', 'Tests en jeu'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
 }
 
 export const testingConfig: DocConfig = { page: 'testing', prefix: 'card', families: FAMILIES, words: testingWords }
+
+export const testingManual: Manual = {
+  story: ['The life of a bug', 'La vie d’un bug'],
+  items: ['kinds of test and practices', 'types de test et pratiques'],
+  parts: [
+    ['problem', ['What it catches', 'Ce que ça attrape']],
+    ['how', ['How it works', 'Fonctionnement']],
+    ['example', ['Example', 'Exemple']],
+    ['ideas', ['Key points', 'L’essentiel']],
+    ['limits', ['What it misses', 'Ce que ça laisse passer']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['landmarks', ['Landmarks', 'Repères']],
+    ...RELATED,
+  ],
+}

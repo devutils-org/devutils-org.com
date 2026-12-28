@@ -1,5 +1,5 @@
 // A documentation page of the library (Hardware, Code architecture, Testing):
-// one folding card per notion, grouped by family, and a running story whose steps
+// one card per notion, grouped by family, and a running story whose steps
 // point at the cards. The data is
 // in src/<page>/data.*.json; the words and families in src/<page>/config.ts.
 
@@ -112,22 +112,10 @@ export interface Family {
 export interface DocWords {
   title: string
   lede: string
+  // the title of the running story
   journeyTitle: string
-  catalogTitle: string
-  catalogIntro: string
-  focus: string
-  avoid: string
-  code: string
-  inside: string
-  numbers: string
-  links: string
-  xref: string
-  layers: string
-  examples: string
-  myth: string
-  further: string
-  chips: string
-  takeaways: string
+  // what Card.focus says on the anatomy of a component: "For one instruction"
+  focus?: string
 }
 
 export interface DocConfig {

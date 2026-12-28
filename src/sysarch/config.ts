@@ -4,6 +4,7 @@
 // in data.*.json.
 
 import type { Lang } from '../i18n.ts'
+import type { Manual } from '../doc/manual.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -20,24 +21,27 @@ export function sysarchWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     title: t('System architecture, from one server to millions of users.', 'L’architecture système, d’un serveur à des millions d’utilisateurs.'),
-    lede: t('How an application that fits on one machine becomes a system that serves millions: load balancers, caches, replicas, queues, sharding, retries and circuit breakers, several regions. Each brick arrives when a real pain calls for it, and each one has a price. Each card says what problem a brick solves, shows it in code or configuration, and says when not to use it.', 'Comment une application qui tient sur une machine devient un système qui en sert des millions : répartiteurs de charge, caches, réplicas, files, partitionnement, retries et circuit breakers, plusieurs régions. Chaque brique arrive quand une vraie douleur l’appelle, et chacune a un prix. Chaque fiche dit quel problème une brique résout, la montre en code ou en configuration, et dit quand ne pas l’utiliser.'),
+    lede: t('Load balancer, cache, replicas, queues, sharding: each piece lifts one limit and brings one cost. For each, the problem it solves, how it works, an example, and when to do without it.', 'Répartiteur de charge, cache, réplicas, files, partitionnement : chaque brique lève une limite et apporte un coût. Pour chacune, le problème qu’elle résout, son fonctionnement, un exemple et les cas où s’en passer.'),
     journeyTitle: t('From one server to millions of users', 'D’un serveur à des millions d’utilisateurs'),
-    catalogTitle: t('Every notion', 'Toutes les notions'),
-    catalogIntro: t('One card per notion, by family: what it is, the problem it solves, an example in code or configuration, when to avoid it, and what it is linked to — here and on the Code architecture and Testing pages.', 'Une fiche par notion, par famille : ce que c’est, le problème qu’elle résout, un exemple en code ou en configuration, quand l’éviter, et ce à quoi elle est liée — ici et sur les pages Architecture du code et Tests.'),
-    focus: t('The problem it solves', 'Le problème qu’elle résout'),
-    avoid: t('When to avoid it', 'Quand l’éviter'),
-    code: t('Example', 'Exemple'),
-    inside: t('Key ideas', 'Les idées clés'),
-    numbers: t('Landmarks', 'Repères'),
-    links: t('Linked to', 'Liée à'),
-    xref: t('Elsewhere in the Library', 'Ailleurs dans la Bibliothèque'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Notions at work', 'Notions en jeu'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
+}
+
+export const sysarchManual: Manual = {
+  story: ['The story of a ticketing site', 'L’histoire d’une billetterie'],
+  storyTitle: ['A ticketing site that grows', 'Une billetterie qui grandit'],
+  items: ['notions', 'notions'],
+  parts: [
+    ['problem', ['The problem', 'Le problème']],
+    ['how', ['How it works', 'Fonctionnement']],
+    ['example', ['Example', 'Exemple']],
+    ['ideas', ['Key points', 'L’essentiel']],
+    ['limits', ['Limits', 'Limites']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['landmarks', ['Landmarks', 'Repères']],
+    ['related', ['Related notions', 'Notions liées']],
+    ['further', ['Further reading', 'Pour aller plus loin']],
+  ],
 }
 
 export const sysarchConfig: DocConfig = { page: 'system-architecture', prefix: 'card', families: FAMILIES, words: sysarchWords }

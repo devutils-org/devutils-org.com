@@ -7,6 +7,7 @@ import { esc } from '../html.ts'
 import { expander } from '../glossary/expand.ts'
 import { pageOf, route } from '../pages.ts'
 import { stackHtml } from '../stack/render.ts'
+import { frame, heading, link, overview, overviewName, refs, type Entry } from '../doc/frame.ts'
 import { LANES, commits, chapters, links, myths, type Commit } from './content.ts'
 
 const html = String.raw
@@ -51,44 +52,37 @@ export function storyHtml(lang: Lang) {
     }).join(''))
   }
 
-  const main = html`<section class="st-graph" aria-labelledby="graph-title">
-    <h2 id="graph-title">${t('Four lines that end up meeting', 'Quatre lignes qui finissent par se rejoindre')}</h2>
+  const first = overview(overviewName(lang), t('From Aristotle to Linus Torvalds.', 'D’Aristote à Linus Torvalds.'),
+    t('Twenty-three centuries separate the first study of reasoning from the Linux kernel. Hardly anyone along the way was aiming for the computer. Here is how philosophy, mathematics, physics and engineering came to meet in one.', 'Vingt-trois siècles séparent la première étude du raisonnement du noyau Linux. Presque personne, en chemin, ne visait l’ordinateur. Voici comment la philosophie, les mathématiques, la physique et l’ingénierie ont fini par s’y rencontrer.'), html`
+    <h2 id="graph">${t('Four lines that end up meeting', 'Quatre lignes qui finissent par se rejoindre')}</h2>
     <p>${t('Read it like <code>git log --graph --reverse</code>, oldest first. A line is a subject, not a family tree: the people on it often never read one another.', 'À lire comme un <code>git log --graph --reverse</code>, du plus ancien au plus récent. Une ligne est un sujet, pas un arbre généalogique : souvent, les personnes qui s’y suivent ne se sont pas lues.')}</p>
     <ul class="st-key" aria-hidden="true">${LANES.map((l) => `<li style="--c:${l.color}">${tx(l.name)}</li>`).join('')}</ul>
-    <ol class="st-log">${graph(lang, tx)}</ol>
-  </section>
-  ${chapters.map((c) => {
+    <ol class="st-log">${graph(lang, tx)}</ol>`)
+
+  const told: Entry[] = chapters.map((c) => {
     const w = writer()
-    return html`<section class="st-chapter" id="${c.id}" aria-labelledby="${c.id}-title">
-    <div class="st-side"><h2 id="${c.id}-title">${esc(tx(c.title))}</h2><p>${tx(c.years)}</p></div>
-    <div class="st-text">
+    return { id: c.id, name: tx(c.title), body: html`${heading(c.id, esc(tx(c.title)))}<p class="dm-when">${tx(c.years)}</p>
       ${c.text.map((p) => `<p>${w(tx(p))}</p>`).join('')}
       <p class="st-gives">${esc(tx(c.gives))}</p>
-      <p class="st-src">${t('Sources:', 'Sources :')} ${c.sources.map(([name, url]) => `<a href="${esc(url)}">${esc(name)}</a>`).join(' · ')}</p>
-    </div>
-  </section>`
-  }).join('')}
-  <section class="st-chapter" id="today" aria-labelledby="today-title">
-    <div class="st-side"><h2 id="today-title">${t('All of it, in one command', 'Tout cela, dans une commande')}</h2></div>
-    <div class="st-text">
+      ${refs('Sources', c.sources.map(([name, url]) => link(esc(url), name)), lang)}` }
+  })
+
+  const after: Entry[] = [
+    { id: 'today', name: t('All of it, in one command', 'Tout cela, dans une commande'), body: heading('today', t('All of it, in one command', 'Tout cela, dans une commande')) + html`
       <pre><code>echo $((8 + 4 + 1)) &gt; ${t('thirteen', 'treize')}.txt</code></pre>
       <p>${t('The shell, a program written in C, reads a formal language and applies its rules. The processor adds in binary, with transistors arranged as Boole’s operations. The program and its data share one memory. To write the file, the shell asks the kernel, which keeps every program in its own space and shares out the processor.', 'Le shell, un programme écrit en C, lit un langage formel et en applique les règles. Le processeur additionne en binaire, avec des transistors disposés selon les opérations de Boole. Le programme et ses données partagent une même mémoire. Pour écrire le fichier, le shell s’adresse au noyau, qui garde chaque programme dans son espace et répartit le processeur.')}</p>
-      <p>${t(`How to share it out is still an open question, and the one Aegis works on. To see these layers one by one, open <a href="${page('library')}">the computing stack</a>.`, `Comment bien le répartir reste une question ouverte, celle sur laquelle travaille Aegis. Pour voir ces couches une à une, ouvrir <a href="${page('library')}">la pile informatique</a>.`)}</p>
-    </div>
-  </section>
-  <section class="st-chapter" id="influence" aria-labelledby="influence-title">
-    <div class="st-side"><h2 id="influence-title">${t('Who really influenced whom', 'Qui a vraiment influencé qui')}</h2><p>${t('Two ideas can look alike without one coming from the other.', 'Deux idées peuvent se ressembler sans que l’une vienne de l’autre.')}</p></div>
-    <dl class="st-rows">${links.map((l) => { const w = writer(); return `<div><dt>${esc(tx(l.from))} <small class="${l.known ? 'yes' : 'no'}">${l.known ? t('documented', 'attesté') : t('not shown', 'non établi')}</small></dt><dd>${w(tx(l.text))}</dd></div>` }).join('')}</dl>
-  </section>
-  <section class="st-chapter" id="shortcuts" aria-labelledby="shortcuts-title">
-    <div class="st-side"><h2 id="shortcuts-title">${t('Often said, not quite true', 'Souvent dit, pas tout à fait vrai')}</h2></div>
-    <dl class="st-rows">${myths.map((m) => { const w = writer(); return `<div><dt>${esc(tx(m.said))}</dt><dd>${w(tx(m.text))}</dd></div>` }).join('')}</dl>
-  </section>
-  <p class="st-end">${t(`This story follows logic, computability, hardware and Unix. It leaves out much of the rest: other traditions of mathematics, databases, graphics, the Web, most of AI. <a href="${page('library-history')}">The history, event by event</a>, covers more of it, and <a href="${page('library-figures')}">the figures</a> say who did what.`, `Ce récit suit la logique, la calculabilité, le matériel et Unix. Il laisse de côté une grande partie du reste : d’autres traditions mathématiques, les bases de données, le graphisme, le Web, l’essentiel de l’IA. <a href="${page('library-history')}">L’histoire, événement par événement</a>, en couvre davantage, et <a href="${page('library-figures')}">les figures</a> disent qui a fait quoi.`)}</p>`
+      <p>${t(`How to share it out is still an open question, and the one Aegis works on. To see these layers one by one, open <a href="${page('library')}">the computing stack</a>.`, `Comment bien le répartir reste une question ouverte, celle sur laquelle travaille Aegis. Pour voir ces couches une à une, ouvrir <a href="${page('library')}">la pile informatique</a>.`)}</p>` },
+    { id: 'influence', name: t('Who really influenced whom', 'Qui a vraiment influencé qui'), body: heading('influence', t('Who really influenced whom', 'Qui a vraiment influencé qui'), t('Two ideas can look alike without one coming from the other.', 'Deux idées peuvent se ressembler sans que l’une vienne de l’autre.')) + html`<dl class="st-rows">${links.map((l) => { const w = writer(); return `<div><dt>${esc(tx(l.from))} <small class="${l.known ? 'yes' : 'no'}">${l.known ? t('documented', 'attesté') : t('not shown', 'non établi')}</small></dt><dd>${w(tx(l.text))}</dd></div>` }).join('')}</dl>` },
+    { id: 'shortcuts', name: t('Often said, not quite true', 'Souvent dit, pas tout à fait vrai'), body: heading('shortcuts', t('Often said, not quite true', 'Souvent dit, pas tout à fait vrai')) + html`<dl class="st-rows">${myths.map((m) => { const w = writer(); return `<div><dt>${esc(tx(m.said))}</dt><dd>${w(tx(m.text))}</dd></div>` }).join('')}</dl>
+      <p class="st-end">${t(`This story follows logic, computability, hardware and Unix. It leaves out much of the rest: other traditions of mathematics, databases, graphics, the Web, most of AI. <a href="${page('library-history')}">The history, event by event</a>, covers more of it, and <a href="${page('library-figures')}">the figures</a> say who did what.`, `Ce récit suit la logique, la calculabilité, le matériel et Unix. Il laisse de côté une grande partie du reste : d’autres traditions mathématiques, les bases de données, le graphisme, le Web, l’essentiel de l’IA. <a href="${page('library-history')}">L’histoire, événement par événement</a>, en couvre davantage, et <a href="${page('library-figures')}">les figures</a> disent qui a fait quoi.`)}</p>` },
+  ]
 
-  return stackHtml('story', lang, {
-    title: t('From Aristotle to Linus Torvalds.', 'D’Aristote à Linus Torvalds.'),
-    lede: t('Twenty-three centuries separate the first study of reasoning from the Linux kernel. Hardly anyone along the way was aiming for the computer. Here is how philosophy, mathematics, physics and engineering came to meet in one.', 'Vingt-trois siècles séparent la première étude du raisonnement du noyau Linux. Presque personne, en chemin, ne visait l’ordinateur. Voici comment la philosophie, les mathématiques, la physique et l’ingénierie ont fini par s’y rencontrer.'),
-    main,
-  })
+  return stackHtml('story', lang, frame({
+    key: 'library-story', flow: true,
+    sections: [
+      { entries: [first] },
+      { name: t('The chapters', 'Les chapitres'), open: true, entries: told },
+      { name: t('To go over it again', 'Pour y revenir'), open: true, entries: after },
+    ],
+  }, lang))
 }

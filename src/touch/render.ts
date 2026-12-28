@@ -1,21 +1,13 @@
 // The touchscreen anatomy page at build time: one tap followed from the fingertip to the button that reacts,
-// and one card per part, through the doc page renderer, with an isometric figure under each zoom level.
+// and one card per part, laid out as a manual, with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
-import { stackHtml } from '../stack/render.ts'
-import { touchConfig, touchWords } from './config.ts'
+import { anatomyHtml } from '../components/page.ts'
+import { touchConfig } from './config.ts'
 import figures from './figures.json' with { type: 'json' }
-import { withFigures } from '../figures/insert.ts'
-import { componentOf, componentTrail, componentsFoot } from '../components/list.ts'
-
-const KEY = 'library-hardware-touch'
 
 export const touchData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
-export function touchHtml(lang: Lang) {
-  const w = touchWords(lang)
-  return stackHtml('touch', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(touchConfig, touchData(lang), lang), figures, 'hardware/touch', 'bright') + componentsFoot(KEY, lang), trail: componentTrail(componentOf(KEY), lang) })
-}
+export const touchHtml = (lang: Lang) => anatomyHtml('touch', touchConfig, touchData(lang), figures, lang)

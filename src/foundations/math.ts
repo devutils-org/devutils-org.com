@@ -33,8 +33,12 @@ export function refHref(ref: string, prefix: string, lang: Lang) {
 const PARTS = /(`[^`\n]+`|\$\$[^$]+\$\$|(?<!\\)\$[^$\n]+(?<!\\)\$|\[[^\]\n]+\]\((?:https?:|\/|[a-z])[^)\s]*\)|\*\*[^*\n]+\*\*)/
 
 // x spells out the acronyms of the plain text (src/glossary/expand.ts)
-// a sign never leaves the formula it touches for the next line
-const glue = (markup: string) => markup.replace(/([(«“]\s?)?(<math>(?:(?!<\/math>).)*<\/math>)([).,;:!?…’”]+)?/gs, (all, before = '', math, after = '') => (before || after ? `<span class="fx-glue">${before}${math}${after}</span>` : all))
+// a sign never leaves the formula it touches for the next line, and a formula too long
+// for a phone takes a line of its own there, which scrolls
+const glue = (markup: string) => markup.replace(/([(«“]\s?)?(<math>(?:(?!<\/math>).)*<\/math>)([).,;:!?…’”]+)?/gs, (all, before = '', math, after = '') => {
+  if (math.replace(/<[^>]+>/g, '').length > 22) return `<span class="fx-glue fx-long" tabindex="0">${all}</span>`
+  return before || after ? `<span class="fx-glue">${all}</span>` : all
+})
 export const richText = (prefix: string) => (x: (s: string) => string, lang: Lang) => (text: string) => glue(text.split(PARTS).map((part, i) => {
   if (i % 2 === 0) return x(part.replaceAll('\\$', '$'))
   if (part.startsWith('$$')) return tex(part.slice(2, -2).trim(), true)

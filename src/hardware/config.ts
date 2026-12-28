@@ -2,6 +2,8 @@
 // and how the page was made.
 
 import type { Lang } from '../i18n.ts'
+import type { Manual } from '../doc/manual.ts'
+import { componentsIndex } from '../components/contents.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -24,29 +26,32 @@ export const LABELS: Record<string, string> = {
   tpm: 'SPI / LPC', 'embedded-controller': 'eSPI / LPC', display: 'HDMI / DP / eDP', 'access-point': 'radio',
 }
 
+export const hardwareManual: Manual = {
+  story: ['The path of a request', 'Le trajet d’une requête'],
+  storyTitle: ['The path of a request, drawn', 'Le trajet d’une requête, en schémas'],
+  items: ['components', 'composants'],
+  drawn: true,
+  label: ['Connection', 'Liaison'],
+  extra: componentsIndex,
+  parts: [
+    ['how', ['How it works', 'Fonctionnement']],
+    ['role', ['In a request', 'Dans une requête']],
+    ['ideas', ['Inside', 'Ce qu’il y a dedans']],
+    ['landmarks', ['Orders of magnitude', 'Ordres de grandeur']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['related', ['Wired to', 'Relié à']],
+    ['further', ['Further reading', 'Pour aller plus loin']],
+  ],
+}
+
 export const hardwareConfig: DocConfig = { page: 'hardware', prefix: 'hw', families: FAMILIES, labels: LABELS, words: (lang) => hardwareWords(lang) }
 
-export function hardwareWords(lang: Lang): DocWords & { t: (en: string, fr: string) => string } {
+export function hardwareWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
-    t,
     title: t('Hardware, from the chip to the request.', 'Le matériel, de la puce à la requête.'),
-    lede: t('What a CPU, RAM, a disk, a network card and the rest really are, how they are wired together, and everything that works, from the keyboard to a server and back, behind one ordinary request. Small embedded devices included.', 'Ce que sont vraiment un CPU, la RAM, un disque, une carte réseau et tout le reste, comment ils sont reliés, et tout ce qui travaille, du clavier jusqu’à un serveur et retour, derrière une requête banale. Petits appareils embarqués compris.'),
+    lede: t('What is inside a computer, how the parts are wired together, and which ones work when a page is requested, from the keyboard to the server and back.', 'Ce qu’il y a dans un ordinateur, comment les pièces sont reliées, et lesquelles travaillent quand on demande une page, du clavier au serveur et retour.'),
     journeyTitle: t('Behind one request', 'Derrière une requête'),
-    catalogTitle: t('Every component', 'Tous les composants'),
-    catalogIntro: t('One card per component, by family: what it is, how it works, its part in a request, what is inside, a few orders of magnitude and what it is wired to.', 'Une fiche par composant, par famille : ce que c’est, comment ça marche, son rôle dans une requête, ce qu’il y a dedans, quelques ordres de grandeur et ce à quoi il est relié.'),
-    focus: t('In a request', 'Dans une requête'),
-    inside: t('Inside', 'Dedans'),
-    numbers: t('Orders of magnitude', 'Ordres de grandeur'),
-    links: t('Wired to', 'Relié à'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Hardware at work', 'Matériel en jeu'),
-    avoid: '',
-    code: '',
-    xref: t('On other pages', 'Sur d’autres pages'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
 }

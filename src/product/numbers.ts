@@ -3,6 +3,7 @@
 // people as a whole; almost none asks Product Owners alone, and the page says so.
 
 import type { Lang } from '../i18n.ts'
+import type { Own } from '../doc/manual.ts'
 
 type T = readonly [en: string, fr: string]
 interface Fact { n: T; text: T; source: string; who: T; url: string }
@@ -45,13 +46,16 @@ const GROUPS: { title: T; facts: Fact[] }[] = [
 ]
 
 const html = String.raw
-export function numbersSection(lang: Lang) {
+export function numbersSection(lang: Lang): Own {
   const i = lang === 'fr' ? 1 : 0
   const t = (en: string, fr: string) => (i ? fr : en)
   const src = (name: string, who: string, url: string) => `<small><a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>, ${who}</small>`
-  return html`<section class="sec-chapter" id="numbers" aria-labelledby="numbers-title">
-    <div class="sec-head"><h2 id="numbers-title">${t('The job in figures', 'Le métier en chiffres')}</h2><p>${t('Nearly every survey asks product people as a whole, Product Owners and Product Managers together. Those who answer chose to. Read them as directions, not as exact measurements.', 'Presque toutes les enquêtes interrogent les gens du produit dans leur ensemble, Product Owners et Product Managers confondus. Et ceux qui répondent l’ont choisi. À lire comme des tendances, pas comme des mesures exactes.')}</p></div>
-    <div class="po-facts">${GROUPS.map((g) => `<div><h3>${g.title[i]}</h3><dl>${g.facts.map((f) => `<div><dt>${f.n[i]}</dt><dd>${f.text[i]} ${src(f.source, f.who[i], f.url)}</dd></div>`).join('')}</dl></div>`).join('')}</div>
-    <p class="po-note">${t('You will often read that “64% of features are rarely or never used”. The figure comes from a 2002 talk about', 'On lit souvent que « 64 % des fonctionnalités ne servent jamais ou presque ». Le chiffre vient d’une conférence de 2002 portant sur')} <a href="https://mountaingoatsoftware.com/blog/are-64-of-features-really-rarely-or-never-used" target="_blank" rel="noopener noreferrer">${t('four in-house applications', 'quatre applications internes')}</a>.</p>
-  </section>`
+  return {
+    id: 'numbers',
+    name: t('The job in figures', 'Le métier en chiffres'),
+    lead: t('Nearly every survey asks product people as a whole, Product Owners and Product Managers together. Those who answer chose to. Read them as directions, not as exact measurements.', 'Presque toutes les enquêtes interrogent les gens du produit dans leur ensemble, Product Owners et Product Managers confondus. Et ceux qui répondent l’ont choisi. À lire comme des tendances, pas comme des mesures exactes.'),
+    body: html`
+    <div class="po-facts">${GROUPS.map((g, n) => `<div><h3 id="numbers-${n + 1}">${g.title[i]}</h3><dl>${g.facts.map((f) => `<div><dt>${f.n[i]}</dt><dd>${f.text[i]} ${src(f.source, f.who[i], f.url)}</dd></div>`).join('')}</dl></div>`).join('')}</div>
+    <p class="po-note">${t('You will often read that “64% of features are rarely or never used”. The figure comes from a 2002 talk about', 'On lit souvent que « 64 % des fonctionnalités ne servent jamais ou presque ». Le chiffre vient d’une conférence de 2002 portant sur')} <a href="https://mountaingoatsoftware.com/blog/are-64-of-features-really-rarely-or-never-used" target="_blank" rel="noopener noreferrer">${t('four in-house applications', 'quatre applications internes')}</a>.</p>`,
+  }
 }

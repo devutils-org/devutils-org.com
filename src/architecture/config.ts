@@ -3,6 +3,7 @@
 // and the running story are in data.*.json.
 
 import type { Lang } from '../i18n.ts'
+import { RELATED, type Manual } from '../doc/manual.ts'
 import type { DocConfig, DocWords, Family } from '../doc/types.ts'
 
 export const FAMILIES: Family[] = [
@@ -18,24 +19,25 @@ export function architectureWords(lang: Lang): DocWords {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
   return {
     title: t('Code architecture, from the function to the application.', 'L’architecture du code, de la fonction à l’application.'),
-    lede: t('Not databases, servers or front ends, but how code is shaped inside an application so that it stays easy to change: SOLID and the other principles, design patterns, layered, hexagonal and clean architecture, Domain-Driven Design, and how code ages. Each card says what problem a notion solves, shows it in TypeScript, and says when not to use it.', 'Ni base de données, ni serveur, ni front-end : comment le code est organisé à l’intérieur d’une application pour rester facile à changer. SOLID et les autres principes, les design patterns, les architectures en couches, hexagonale et clean, le Domain-Driven Design, et la façon dont le code vieillit. Chaque fiche dit quel problème une notion résout, la montre en TypeScript, et dit quand ne pas l’utiliser.'),
+    lede: t('How code is shaped inside an application so that it stays easy to change: principles, design patterns, layered and hexagonal architecture, Domain-Driven Design. For each notion, the problem it solves, an example in TypeScript, and when to do without it.', 'Comment organiser le code d’une application pour qu’il reste facile à changer : principes, design patterns, architectures en couches et hexagonale, Domain-Driven Design. Pour chaque notion, le problème qu’elle résout, un exemple en TypeScript et les cas où s’en passer.'),
     journeyTitle: t('One feature, restructured step by step', 'Une fonctionnalité, restructurée pas à pas'),
-    catalogTitle: t('Every notion', 'Toutes les notions'),
-    catalogIntro: t('One card per notion, by family: what it is, the problem it solves, an example in TypeScript, when to avoid it, and what it is linked to — here and on the Testing page.', 'Une fiche par notion, par famille : ce que c’est, le problème qu’elle résout, un exemple en TypeScript, quand l’éviter, et ce à quoi elle est liée — ici et sur la page Tests.'),
-    focus: t('The problem it solves', 'Le problème qu’elle résout'),
-    avoid: t('When to avoid it', 'Quand l’éviter'),
-    code: t('Example', 'Exemple'),
-    inside: t('Key ideas', 'Les idées clés'),
-    numbers: t('Landmarks', 'Repères'),
-    links: t('Linked to', 'Liée à'),
-    xref: t('On the Testing page', 'Sur la page Tests'),
-    layers: t('Layers of the stack', 'Couches de la pile'),
-    examples: t('In real life', 'En vrai'),
-    myth: t('Common belief', 'Idée reçue'),
-    further: t('To go further', 'Pour aller plus loin'),
-    chips: t('Notions at work', 'Notions en jeu'),
-    takeaways: t('What to remember', 'Ce qu’il faut retenir'),
   }
 }
 
 export const architectureConfig: DocConfig = { page: 'architecture', prefix: 'card', families: FAMILIES, words: architectureWords }
+
+export const architectureManual: Manual = {
+  story: ['A feature, step by step', 'Une fonctionnalité, pas à pas'],
+  items: ['notions', 'notions'],
+  parts: [
+    ['problem', ['The problem', 'Le problème']],
+    ['how', ['How it works', 'Fonctionnement']],
+    ['example', ['Example', 'Exemple']],
+    ['ideas', ['Key points', 'L’essentiel']],
+    ['limits', ['When to do without it', 'Quand s’en passer']],
+    ['belief', ['Common belief', 'Idée reçue']],
+    ['practice', ['In practice', 'Dans la pratique']],
+    ['landmarks', ['Landmarks', 'Repères']],
+    ...RELATED,
+  ],
+}

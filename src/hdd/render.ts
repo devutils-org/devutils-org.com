@@ -1,21 +1,13 @@
 // The hard drive anatomy page at build time: one random read followed from the request to the magnetic grains,
-// and one card per part, through the doc page renderer, with an isometric figure under each zoom level.
+// and one card per part, laid out as a manual, with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
-import { stackHtml } from '../stack/render.ts'
-import { hddConfig, hddWords } from './config.ts'
+import { anatomyHtml } from '../components/page.ts'
+import { hddConfig } from './config.ts'
 import figures from './figures.json' with { type: 'json' }
-import { withFigures } from '../figures/insert.ts'
-import { componentOf, componentTrail, componentsFoot } from '../components/list.ts'
-
-const KEY = 'library-hardware-hdd'
 
 export const hddData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
-export function hddHtml(lang: Lang) {
-  const w = hddWords(lang)
-  return stackHtml('hdd', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(hddConfig, hddData(lang), lang), figures, 'hardware/hdd', 'bright') + componentsFoot(KEY, lang), trail: componentTrail(componentOf(KEY), lang) })
-}
+export const hddHtml = (lang: Lang) => anatomyHtml('hdd', hddConfig, hddData(lang), figures, lang)

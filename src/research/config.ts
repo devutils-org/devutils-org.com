@@ -3,7 +3,6 @@
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, Family } from '../doc/types.ts'
-import { foundationWords } from '../foundations/page.ts'
 import { richText } from '../foundations/math.ts'
 import { figures } from './figures.ts'
 
@@ -22,13 +21,11 @@ export const FAMILIES: Family[] = [
 
 export function researchWords(lang: Lang) {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  return foundationWords(lang, {
+  return {
     title: t('From “it is faster” to a result others can check.', 'De « c’est plus rapide » à un résultat vérifiable.'),
     lede: t('When does a scheduling strategy improve interactive latency without costing too much throughput? The question looks simple. Answering it properly takes a hypothesis, a protocol, honest statistics and a file someone else can rerun.', 'Dans quelles conditions une stratégie d’ordonnancement améliore-t-elle la latence interactive sans trop coûter en débit ? La question a l’air simple. Y répondre correctement demande une hypothèse, un protocole, des statistiques honnêtes et de quoi tout refaire.'),
     journeyTitle: t('One question, up to the paper', 'Une question, jusqu’à l’article'),
-    catalogTitle: t('Method, step by step', 'La méthode, étape par étape'),
-    catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
-  })
+  }
 }
 
 export const researchConfig: DocConfig = { page: 'research-methodology', prefix: 'res', families: FAMILIES, words: researchWords, rich: richText('res'), figures }

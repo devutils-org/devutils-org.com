@@ -10,7 +10,8 @@
 
 import type { Lang } from '../i18n.ts'
 import { spaced } from '../html.ts'
-import { initDeck, type Deck } from './deck.ts'
+import type { Deck } from './deck.ts'
+export type { Deck }
 
 type Point = [number, number, number]
 interface Step { id: string; n: number; cards: string[]; read: string; hold: number; path: Point[] }
@@ -48,10 +49,10 @@ const words = (lang: Lang) => {
   }
 }
 
-export function initFigures(lang: Lang) {
+// deck: what leads from one drawing to the next (src/doc/manual-client.ts)
+export function initFigures(lang: Lang, deck: Deck | null = null) {
   const slots = [...document.querySelectorAll<HTMLElement>('.hwf[data-file][data-base]')]
   if (!slots.length) return
-  const deck = initDeck((slot) => void files(slot, lang).catch(() => {}))
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); void load(e.target as HTMLElement, lang, deck) }
   }, { rootMargin: '800px 0px' })

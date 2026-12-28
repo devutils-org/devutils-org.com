@@ -165,26 +165,3 @@ test('the page on how the library is made says it is AI, shows the prompt and li
     for (const c of COMPONENTS) assert.ok(main.includes(`href="${componentHref(c, lang)}"`), c.name[lang])
   }
 })
-
-test('every library page that shows a journey or cards loads the doc page styles', async () => {
-  const { pages: site } = await import('../pages.ts')
-  const { embeddedHtml } = await import('../embedded/render.ts')
-  const { infraHtml } = await import('../infra/render.ts')
-  const { securityHtml } = await import('../security/render.ts')
-  const { systemsHtml } = await import('../systems/render.ts')
-  const { sysdesignHtml } = await import('../sysdesign/render.ts')
-  const { uxHtml } = await import('../ux/render.ts')
-  const { aiHtml } = await import('../ai/render.ts')
-  const renders: Record<string, (l: Lang) => Record<string, string>> = {
-    'library-embedded': embeddedHtml, 'library-infra': infraHtml, 'library-security': securityHtml, 'library-systems': systemsHtml,
-    'library-system-design': sysdesignHtml, 'library-ux': uxHtml, 'library-product-owner': productHtml, 'library-ai': aiHtml,
-    'library-hardware': hardwareHtml, 'library-architecture': architectureHtml, 'library-testing': testingHtml, 'library-performance': performanceHtml, 'library-mathematics': mathematicsHtml, 'library-theoretical-cs': theoryHtml, 'library-algorithms': algorithmsHtml, 'library-research-methodology': researchHtml, 'library-formal-methods': formalHtml, 'library-system-architecture': sysarchHtml, 'library-hardware-cpu': cpuHtml,
-    'library-hardware-ram': ramHtml, 'library-hardware-ssd': ssdHtml, 'library-hardware-nic': nicHtml, 'library-hardware-gpu': gpuHtml, 'library-hardware-motherboard': motherboardHtml, 'library-hardware-display': displayHtml, 'library-hardware-psu': psuHtml, 'library-hardware-wifi': wifiHtml, 'library-hardware-keyboard': keyboardHtml, 'library-hardware-npu': npuHtml, 'library-hardware-audio': audioHtml, 'library-hardware-mouse': mouseHtml, 'library-hardware-hdd': hddHtml, 'library-hardware-cooling': coolingHtml, 'library-hardware-tpm': tpmHtml, 'library-hardware-camera': cameraHtml, 'library-hardware-usb': usbHtml, 'library-hardware-battery': batteryHtml, 'library-hardware-touch': touchHtml, 'library-hardware-gps': gpsHtml,
-  }
-  for (const [key, render] of Object.entries(renders)) {
-    const main = Object.values(render('en')).join('')
-    if (!/class="hw-(steps|card)/.test(main)) continue
-    const page = site.find((p) => p.key === key)
-    assert.ok(page?.css?.includes('/src/doc/doc.css'), `${key} shows a journey or cards without /src/doc/doc.css`)
-  }
-})

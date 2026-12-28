@@ -6,15 +6,9 @@ import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
-import { stackHtml } from '../stack/render.ts'
-import { cpuConfig, cpuWords } from './config.ts'
+import { anatomyHtml } from '../components/page.ts'
+import { cpuConfig } from './config.ts'
 import figures from './figures.json' with { type: 'json' }
-import { withFigures } from '../figures/insert.ts'
-import { COMPONENTS, componentTrail, componentsFoot } from '../components/list.ts'
 
 export const cpuData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
-export function cpuHtml(lang: Lang) {
-  const w = cpuWords(lang)
-  return stackHtml('cpu', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(cpuConfig, cpuData(lang), lang), figures, 'hardware/cpu', 'bright') + componentsFoot('library-hardware-cpu', lang), trail: componentTrail(COMPONENTS[0], lang) })
-}
+export const cpuHtml = (lang: Lang) => anatomyHtml('cpu', cpuConfig, cpuData(lang), figures, lang)

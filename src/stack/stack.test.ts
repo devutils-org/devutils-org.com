@@ -57,7 +57,7 @@ test('each view renders, and every in-page link has its target', () => {
   for (const lang of ['en', 'fr'] as const) {
     const pages = { map: stackHtml('map', lang).main, history: stackHtml('history', lang).main, figures: stackHtml('figures', lang).main }
     for (const [view, main] of Object.entries(pages)) {
-      assert.match(main, /<h1>/)
+      assert.match(main, /<h1 id="overview-name">/)
       const ids = new Set([...main.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
       for (const [, id] of main.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `${lang} ${view}: #${id} has no target`)
     }

@@ -3,7 +3,6 @@
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, Family } from '../doc/types.ts'
-import { foundationWords } from '../foundations/page.ts'
 import { richText } from '../foundations/math.ts'
 import { figures } from './figures.ts'
 
@@ -21,13 +20,11 @@ export const FAMILIES: Family[] = [
 
 export function theoryWords(lang: Lang) {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  return foundationWords(lang, {
+  return {
     title: t('What a machine can and cannot compute.', 'Ce qu’une machine peut calculer, et ce qu’elle ne peut pas.'),
     lede: t('Checking a string is easy, until the machine doing it runs out of memory. From there, each chapter gives it a little more power, up to the question no program can answer.', 'Valider une chaîne est facile, jusqu’à ce que la machine manque de mémoire. De là, chaque chapitre lui donne un peu plus de pouvoir, jusqu’à la question à laquelle aucun programme ne peut répondre.'),
     journeyTitle: t('From a string to the limits of computing', 'D’une chaîne aux limites du calcul'),
-    catalogTitle: t('Models, limits, proofs', 'Modèles, limites, preuves'),
-    catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
-  })
+  }
 }
 
 export const theoryConfig: DocConfig = { page: 'theoretical-cs', prefix: 'tcs', families: FAMILIES, words: theoryWords, rich: richText('tcs'), figures }

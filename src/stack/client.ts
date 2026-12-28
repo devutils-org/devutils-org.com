@@ -1,9 +1,7 @@
-// The library in the browser: the site's navigation, one layer of the map at a
-// time (src/doc/explorer.ts), the history's layer filter and the figures'
-// search. Everything reads without it.
+// The library in the browser: each page loads its own module; the map, the
+// history and the figures need nothing more than the manual (src/doc/manual-client.ts).
 
-import { initPage } from '../page.ts'
-import { explore, initExplorers } from '../doc/explorer.ts'
+import { initText } from '../doc/client.ts'
 import type { View } from './render.ts'
 import type { Lang } from '../i18n.ts'
 
@@ -177,47 +175,6 @@ export async function initStack() {
     void import('../ai/client.ts').then((m) => m.initAi(lang))
     return
   }
-  if (!document.querySelector('#main')?.firstElementChild) {
-    // only in development: a built page carries its markup, and the long texts stay out of its script
-    const { stackHtml } = await import('./render.ts')
-    for (const [id, markup] of Object.entries(stackHtml(view, lang))) document.getElementById(id)!.innerHTML = markup
-  }
-  initPage({ scenes: {}, three: false })
-  if (view === 'map') initExplorers(lang)
-  if (view === 'history') readHistory(lang)
-  if (view === 'figures') readFigures(lang)
-}
-
-// one period, one event
-function readHistory(lang: Lang) {
-  const root = document.querySelector<HTMLElement>('.reading'), pick = document.querySelector<HTMLSelectElement>('#event-layer')
-  if (!root || !pick) return
-  const keep = explore({
-    root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.period')], items: [...root.querySelectorAll<HTMLElement>('.event')], after: ':scope > h2',
-    name: (i) => `<span>${i.querySelector('h3')!.textContent}</span><small>${i.dataset.year}</small>`,
-    reset: () => { pick.value = ''; filter() },
-  }, lang)
-  const filter = () => { keep?.((i) => !pick.value || i.dataset.layer === pick.value) }
-  pick.addEventListener('change', filter)
-}
-
-// one layer, one person
-function readFigures(lang: Lang) {
-  const root = document.querySelector<HTMLElement>('.reading'), input = document.querySelector<HTMLInputElement>('#figure-search')
-  const none = document.querySelector<HTMLElement>('#figure-none')
-  if (!root || !input || !none) return
-  const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  const keep = explore({
-    root, nav: root.querySelector<HTMLElement>('.jump'), groups: [...root.querySelectorAll<HTMLElement>('.figure-group')], items: [...root.querySelectorAll<HTMLElement>('.figure')], after: ':scope > h2',
-    name: (i) => { const h = i.querySelector('h3')!; return `<span>${h.firstChild!.textContent}</span><small>${i.dataset.year}</small>` },
-    reset: () => { input.value = ''; filter() },
-  }, lang)
-  const texts = new Map([...root.querySelectorAll<HTMLElement>('.figure')].map((i) => [i, fold(i.textContent ?? '')]))
-  const filter = () => {
-    const q = fold(input.value.trim())
-    const found = !!keep?.((i) => !q || texts.get(i)!.includes(q))
-    none.hidden = found
-    root.classList.toggle('xp-empty', !found)
-  }
-  input.addEventListener('input', filter)
+  // only in development: a built page carries its markup, and the long texts stay out of its script
+  await initText(lang, async () => (await import('./render.ts')).stackHtml(view, lang))
 }

@@ -65,7 +65,7 @@ test(`${name}: every node sits on a layer of the library, and its links point to
 test(`${name}: the view renders in both languages, and every in-page link has its target`, () => {
   for (const lang of ['en', 'fr'] as const) {
     const { main } = render(lang)
-    assert.match(main, /<h1>/)
+    assert.match(main, /<h1 id="overview-name">/)
     const ids = new Set([...main.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
     for (const [, id] of main.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `${lang}: #${id} has no target`)
   }

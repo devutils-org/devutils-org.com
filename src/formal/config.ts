@@ -3,7 +3,6 @@
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, Family } from '../doc/types.ts'
-import { foundationWords } from '../foundations/page.ts'
 import { richText } from '../foundations/math.ts'
 import { figures } from './figures.ts'
 
@@ -24,13 +23,11 @@ export const FAMILIES: Family[] = [
 
 export function formalWords(lang: Lang) {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  return foundationWords(lang, {
+  return {
     title: t('Saying what must be true, and checking it.', 'Dire ce qui doit être vrai, et le vérifier.'),
     lede: t('Two producers and a consumer share a bounded queue. All its tests pass, and it is wrong. A model of a few lines finds the order of events that breaks it; the rest of the page explains how, and what such a proof is worth.', 'Deux producteurs et un consommateur partagent une file bornée. Tous ses tests passent, et elle est fausse. Un modèle de quelques lignes trouve l’ordre d’événements qui la casse ; le reste de la page explique comment, et ce que vaut une telle preuve.'),
     journeyTitle: t('A bounded queue, from bug to proof', 'Une file bornée, du bug à la preuve'),
-    catalogTitle: t('Specifying, checking, proving', 'Spécifier, vérifier, prouver'),
-    catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
-  })
+  }
 }
 
 export const formalConfig: DocConfig = { page: 'formal-methods', prefix: 'fm', families: FAMILIES, words: formalWords, rich: richText('fm'), figures }

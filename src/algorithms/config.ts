@@ -3,7 +3,6 @@
 
 import type { Lang } from '../i18n.ts'
 import type { DocConfig, Family } from '../doc/types.ts'
-import { foundationWords } from '../foundations/page.ts'
 import { richText } from '../foundations/math.ts'
 import { figures } from './figures.ts'
 
@@ -24,13 +23,11 @@ export const FAMILIES: Family[] = [
 
 export function algorithmsWords(lang: Lang) {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  return foundationWords(lang, {
+  return {
     title: t('Choosing an algorithm, and proving it right.', 'Choisir un algorithme, et le prouver correct.'),
     lede: t('A task queue starts as an array and ends up shared between processors. At each step something breaks, and a new structure answers it. Each one comes with its invariant, its cost, and Rust or C that was run.', 'Une file de tâches commence en tableau et finit partagée entre processeurs. À chaque étape quelque chose casse, et une nouvelle structure y répond. Chacune vient avec son invariant, son coût, et du Rust ou du C exécuté.'),
     journeyTitle: t('A task queue, rebuilt step by step', 'Une file de tâches, reconstruite pas à pas'),
-    catalogTitle: t('Structures and methods', 'Structures et méthodes'),
-    catalogIntro: t('Each card opens on the idea, then gives the exact statement, an example that was checked, its limits and exercises with their answers.', 'Chaque fiche commence par l’idée, puis donne l’énoncé exact, un exemple vérifié, ses limites et des exercices corrigés.'),
-  })
+  }
 }
 
 export const algorithmsConfig: DocConfig = { page: 'algorithms', prefix: 'algo', families: FAMILIES, words: algorithmsWords, rich: richText('algo'), figures }

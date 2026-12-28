@@ -1,21 +1,13 @@
 // The USB and Thunderbolt anatomy page at build time: one external drive followed from the plug to the first byte copied,
-// with one card per part, through the doc page renderer, and an isometric figure under each zoom level.
+// with one card per part, laid out as a manual, and an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
-import { stackHtml } from '../stack/render.ts'
-import { usbConfig, usbWords } from './config.ts'
+import { anatomyHtml } from '../components/page.ts'
+import { usbConfig } from './config.ts'
 import figures from './figures.json' with { type: 'json' }
-import { withFigures } from '../figures/insert.ts'
-import { componentOf, componentTrail, componentsFoot } from '../components/list.ts'
-
-const KEY = 'library-hardware-usb'
 
 export const usbData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
-export function usbHtml(lang: Lang) {
-  const w = usbWords(lang)
-  return stackHtml('usb', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(usbConfig, usbData(lang), lang), figures, 'hardware/usb', 'bright') + componentsFoot(KEY, lang), trail: componentTrail(componentOf(KEY), lang) })
-}
+export const usbHtml = (lang: Lang) => anatomyHtml('usb', usbConfig, usbData(lang), figures, lang)

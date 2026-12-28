@@ -1,15 +1,15 @@
 // The performance page at build time: three investigations, the bend that explains
 // the first, four requests taken apart, where to look on a machine, settings whose
 // effect was measured (Omniscient, docs/scenarios/vertical.md and advice.md), how
-// long things take, then one card per notion through the doc page renderer.
+// long things take, then one article per notion, laid out as a manual.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
+import { manualMain, type Own } from '../doc/manual.ts'
 import { stackHtml } from '../stack/render.ts'
-import { performanceConfig, performanceWords } from './config.ts'
+import { performanceConfig, performanceManual } from './config.ts'
 import { BEFORE, LADDER, PARIS_NEW_YORK } from './measured.ts'
 
 const html = String.raw
@@ -46,13 +46,10 @@ function bend(lang: Lang) {
   </figure>`
 }
 
-export function performanceHtml(lang: Lang) {
-  const w = performanceWords(lang)
+// the page's own articles, between its investigations and its methods
+function measured(lang: Lang): Own[] {
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
-  const section = (id: string, title: string, intro: string, body: string) => html`<section class="sec-chapter" id="${id}" aria-labelledby="${id}-title">
-    <div class="sec-head"><h2 id="${id}-title">${title}</h2><p>${intro}</p></div>
-    ${body}
-  </section>`
+  const section = (id: string, name: string, lead: string, body: string): Own => ({ id, name, lead, body })
   const table = (cls: string, head: string[], rows: string[][]) => html`<div class="po-table ${cls}"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c, i) => `<td data-label="${head[i + 1]}"><div>${c}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   const card = (id: string, en: string, fr: string) => `<a href="#perf-${id}">${t(en, fr)}</a>`
 
@@ -101,8 +98,7 @@ export function performanceHtml(lang: Lang) {
     t('A nanosecond means nothing to anyone. So let one last a second. Measured on the same machine as the investigation, except the last row, computed from the speed of light in fibre.', 'Une nanoseconde ne parle à personne. Faisons-la donc durer une seconde. Mesuré sur la même machine que l’enquête, sauf la dernière ligne, calculée d’après la vitesse de la lumière dans la fibre.'),
     table('perf-ladder', [t('Operation', 'Opération'), t('Real time', 'Temps réel'), t('If 1 ns lasted 1 s', 'Si 1 ns durait 1 s')], rows.map((r) => [r[lang], duration(r.ns, lang), stretched(r.ns, lang)])))
 
-  // the story and the cards come from one renderer; the page's own sections go between them
-  const doc = docMain(performanceConfig, performanceData(lang), lang)
-  const at = doc.indexOf('<section class="sec-chapter" id="catalog"')
-  return stackHtml('performance', lang, { title: w.title, lede: w.lede, main: doc.slice(0, at) + queue + same + where + settings + ladder + doc.slice(at) })
+  return [queue, same, where, settings, ladder]
 }
+
+export const performanceHtml = (lang: Lang) => stackHtml('performance', lang, manualMain(performanceConfig, performanceData(lang), lang, { ...performanceManual, before: { name: ['Measured for real', 'Mesuré pour de vrai'], items: measured } }))

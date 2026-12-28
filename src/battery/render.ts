@@ -1,22 +1,14 @@
 // The battery anatomy page at build time: one lithium ion followed from the charger to the graphite and back,
-// and one card per part, through the doc page renderer,
+// and one card per part, laid out as a manual,
 // with an isometric figure under each zoom level.
 
 import en from './data.en.json' with { type: 'json' }
 import fr from './data.fr.json' with { type: 'json' }
 import type { Lang } from '../i18n.ts'
 import type { DocData } from '../doc/types.ts'
-import { docMain } from '../doc/render.ts'
-import { stackHtml } from '../stack/render.ts'
-import { batteryConfig, batteryWords } from './config.ts'
+import { anatomyHtml } from '../components/page.ts'
+import { batteryConfig } from './config.ts'
 import figures from './figures.json' with { type: 'json' }
-import { withFigures } from '../figures/insert.ts'
-import { componentOf, componentTrail, componentsFoot } from '../components/list.ts'
-
-const KEY = 'library-hardware-battery'
 
 export const batteryData = (lang: Lang) => (lang === 'fr' ? fr : en) as unknown as DocData
-export function batteryHtml(lang: Lang) {
-  const w = batteryWords(lang)
-  return stackHtml('battery', lang, { title: w.title, lede: w.lede, main: withFigures(docMain(batteryConfig, batteryData(lang), lang), figures, 'hardware/battery', 'bright') + componentsFoot(KEY, lang), trail: componentTrail(componentOf(KEY), lang) })
-}
+export const batteryHtml = (lang: Lang) => anatomyHtml('battery', batteryConfig, batteryData(lang), figures, lang)

@@ -1,6 +1,6 @@
-// The testing page in the browser: the doc page script.
+// The testing page in the browser: a manual.
 
 import type { Lang } from '../i18n.ts'
-import { initDoc } from '../doc/client.ts'
+import { initText } from '../doc/client.ts'
 
-export const initTesting = (lang: Lang) => initDoc(async () => (await import('./render.ts')).testingHtml(lang))
+export const initTesting = (lang: Lang) => initText(lang, async () => (await import('./render.ts')).testingHtml(lang))

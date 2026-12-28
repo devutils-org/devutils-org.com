@@ -1,11 +1,11 @@
-// The scientific foundations pages in the browser: the doc page script, drawings whose
+// The scientific foundations pages in the browser: the manual, drawings whose
 // states follow one another, and a button to copy each program.
 
 import type { Lang } from '../i18n.ts'
-import { initDoc } from '../doc/client.ts'
+import { initText } from '../doc/client.ts'
 
 export async function initFoundation(lang: Lang, fill: () => Promise<Record<string, string>>) {
-  await initDoc(fill)
+  await initText(lang, fill)
   const t = (en: string, fr: string) => (lang === 'fr' ? fr : en)
 
   for (const fig of document.querySelectorAll<HTMLElement>('.fx-frames')) {

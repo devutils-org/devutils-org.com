@@ -1,11 +1,6 @@
-// The camera anatomy page in the browser: the doc page script and the figures.
+// The camera anatomy page in the browser: the manual and its figures.
 
 import type { Lang } from '../i18n.ts'
-import { initDoc } from '../doc/client.ts'
-import { initFigures } from '../figures/figures.ts'
-import '../figures/figures.css'
+import { initAnatomy } from '../components/client.ts'
 
-export const initCamera = async (lang: Lang) => {
-  await initDoc(async () => (await import('./render.ts')).cameraHtml(lang))
-  initFigures(lang)
-}
+export const initCamera = (lang: Lang) => initAnatomy(lang, async () => (await import('./render.ts')).cameraHtml(lang))
