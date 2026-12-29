@@ -7,9 +7,9 @@ export default {
   id: 'vmanyware',
   nav: [['Definition', '#definition'], ['Status', '#status']],
   hero: {
-    title: ['Your homelab.', 'From anywhere.'],
-    copy: 'Stop rebuilding the same VMs by hand.<br />Describe an environment once, recreate it from desktop or phone.',
-    primary: 'Run it locally',
+    title: ['Your homelab.', 'From your phone.'],
+    copy: 'Stop rebuilding the same VMs by hand.<br />Describe an environment once, create it on your own Proxmox from your iPhone.',
+    primary: 'Try it on your iPhone',
   },
   sections: [
     {
@@ -17,7 +17,7 @@ export default {
       id: 'definition',
       scene: 'definition',
       title: ['Define once.', 'Recreate anytime.'],
-      text: 'You keep rebuilding the same environments on your Proxmox host. VMAnyware turns each one into a file you keep: delete the instance, keep its definition, recreate it when you need it again.',
+      text: 'You keep rebuilding the same environments on your Proxmox host. VMAnyware turns each one into a file you keep: delete the machine, keep its definition, recreate it when you need it again.',
       tabs: [
         {
           name: 'Environment',
@@ -45,59 +45,42 @@ spec:
     snapshotAfterProvisioning: false`,
         },
         {
-          name: 'Templates',
-          label: 'examples/templates.yaml',
-          caption: 'The explicit image-to-template catalog the provisioning preview reads. Example values, not verified against a real homelab.',
-          text: `apiVersion: vmanyware.dev/v1
-kind: TemplateCatalog
-images:
-  - image: debian-13
-    node: pve-test
-    templateVmid: 9000
-    templateVersion: debian-13-cloud-20261016
-    storage: local-lvm
-    bridge: vmbr0
-    diskDevice: scsi0
-    sourceDiskGiB: 8
-    guestUser: debian`,
-        },
-        {
           name: 'Develop',
           label: 'make',
-          caption: 'The local demo: the API in one terminal, the native window in another.',
+          caption: 'Build the app for an iPhone from a Mac, and run the checks. No VMAnyware server is involved.',
           text: `$ make doctor           # local tool availability, no credentials or network
 $ make install-client
-$ make server           # local Axum API on 127.0.0.1:8080
-$ make dev              # native Tauri window
-$ make check            # frontend build/tests, Rust fmt/clippy/tests`,
+$ make ios-iphone       # then Run in Xcode on your iPhone
+$ make check-client     # frontend build and tests, client Rust tests`,
         },
       ],
-      fine: 'Versioned YAML, validated strictly by the control plane, stored independently of any VM.',
+      fine: 'Versioned YAML, validated strictly by the app, stored on the device apart from any VM.',
     },
     {
       type: 'table',
       id: 'status',
       scene: 'status',
-      title: ['Built and tested here.', 'Not yet on a real Proxmox.'],
-      text: 'The app talks to a control plane you host, which drives your Proxmox VE. Everything below passes against a simulated provider or a local SSH server. The full journey on a real Proxmox machine is what remains to be accepted.',
-      head: ['Step', 'What it does', 'Still to validate'],
+      title: ['Tested on a real Proxmox.', 'From an iPhone.'],
+      text: 'The app talks straight to your Proxmox VE over verified HTTPS, with an API token limited to what it needs: no VMAnyware server and no account. In December 2026 every step below passed on a home Proxmox from an iPhone 15, on a server prepared from nothing with the app’s own guide.',
+      head: ['Step', 'What it does', 'On a real Proxmox'],
       rows: [
-        ['Define', 'Strict YAML, stored apart from any VM, with inspection of saved definitions.', '—'],
-        ['Create, recreate', 'Clone a template, set its resources, run Cloud-Init, follow the job until the VM is ready.', 'Real templates and guests.'],
-        ['Install', 'Packages and a final snapshot, reviewed first, with recovery after a lost reply.', 'Installation in a real guest.'],
-        ['Connect', 'An SSH terminal, with the host key confirmed and the app’s own key encrypted.', 'A real guest, Android Keystore and the other systems’ key stores.'],
-        ['Stop, restore, delete', 'The definition survives the VM. After a restart, an uncertain operation is never replayed.', 'Restoring a real guest’s state.'],
-        ['Install the app', 'Linux server archives and debug Android APKs (ARM64, x86_64) build.', 'Running the current APK, a production deployment, iOS and Windows.'],
+        ['Prepare', 'The in-app guide builds a Debian 13 template, a user, a token and its grants, checks the effective rights, and removes them all at the end.', 'Passed twice from zero; the removal step left nothing behind.'],
+        ['Define', 'Strict YAML, kept on the device apart from any VM.', 'Passed.'],
+        ['Create, recreate', 'A step-by-step wizard clones the template, sets its resources, runs Cloud-Init and packages and waits for the guest. A creation left unfinished stays flagged until you finish or delete it.', 'Passed, including a recreation from a kept definition.'],
+        ['Connect', 'An SSH terminal, with the host key checked against the guest agent and a key of the device’s own.', 'Passed over Wi-Fi and over 4G through a VPN.'],
+        ['Snapshot, restore', 'Disk snapshots and rollback, each reviewed first.', 'Passed: a changed file came back.'],
+        ['Start, stop, delete', 'Graceful shutdown and deletion after a review. An operation whose outcome is uncertain is never replayed.', 'Passed.'],
+        ['Install the app', 'iPhone: TestFlight beta, build 0.1.0 (5), for invited testers.', 'Android, macOS, Linux and Windows are not validated yet.'],
       ],
-      fine: 'No vendor cloud or account: least-privilege credentials, verified TLS certificates and SSH host keys, no Proxmox admin API exposed. Clients connect over your LAN or VPN.',
+      fine: 'No vendor cloud or account: a least-privilege token, verified TLS certificates and SSH host keys. Reach the server over your LAN or a VPN. Limits: creation only from the guide’s Debian 13 template; the app is in English, partly translated into French.',
     },
     {
       type: 'start',
       scene: 'start',
-      title: ['Try the local demo', 'without Proxmox.'],
-      text: 'Run the API and the native window side by side, then check the local service.',
-      installDoc: '#install',
-      small: 'Node.js 22.12+, Rust 1.99.1 and the Tauri prerequisites · iOS needs Xcode, Android its SDK/NDK',
+      title: ['Try it on your iPhone', 'with your own Proxmox.'],
+      text: 'Build it from the repository with Xcode, then follow the setup guide inside the app: it prepares the template, the token and the certificate step by step.',
+      installDoc: 'docs/iphone-first-test.md',
+      small: 'Node.js 22.12+, Rust 1.99.1, Xcode and an iPhone · Proxmox VE reachable over your LAN or a VPN',
     },
   ],
 } satisfies Page

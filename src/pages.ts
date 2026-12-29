@@ -153,7 +153,7 @@ const written: Page[] = [
     key: 'vmanyware',
     file: 'tools/vmanyware/index.html',
     title: 'VMAnyware — Proxmox Linux environments for your homelab',
-    description: 'Define a Linux environment once, provision it on your own Proxmox, and reach it from desktop or phone. In development. Local lifecycle validated; provisioning in progress.',
+    description: 'Define a Linux environment once, create it on your own Proxmox and reach it over SSH from your iPhone. iPhone beta, tested end to end on a real Proxmox.',
     shape: 'vmanyware',
     css: toolCss,
     content: '/src/toolpage/vmanyware.ts',
@@ -161,7 +161,7 @@ const written: Page[] = [
     brand: 'VMAnyware',
     fr: {
       title: 'VMAnyware — Environnements Linux sur Proxmox pour votre homelab',
-      description: 'Un projet d’environnements Linux sur Proxmox, accessibles depuis ordinateur ou téléphone. Cycle de vie validé en local ; provisionnement en développement.',
+      description: 'Décrivez un environnement Linux une fois, créez-le sur votre propre Proxmox et connectez-vous en SSH depuis votre iPhone. Bêta iPhone, testée de bout en bout sur un vrai Proxmox.',
     },
   },
   {

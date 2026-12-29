@@ -9,9 +9,9 @@ export default {
   lang: 'fr',
   nav: [['Définition', '#definition'], ['État', '#status']],
   hero: {
-    title: ['Votre homelab.', 'De partout.'],
-    copy: 'Arrêtez de reconstruire les mêmes VM à la main.<br />Décrivez un environnement une fois, recréez-le depuis l’ordinateur ou le téléphone.',
-    primary: 'L’essayer en local',
+    title: ['Votre homelab.', 'Depuis votre téléphone.'],
+    copy: 'Arrêtez de reconstruire les mêmes VM à la main.<br />Décrivez un environnement une fois, créez-le sur votre propre Proxmox depuis votre iPhone.',
+    primary: 'L’essayer sur iPhone',
   },
   sections: [
     {
@@ -19,7 +19,7 @@ export default {
       id: 'definition',
       scene: 'definition',
       title: ['Décrire une fois.', 'Recréer à volonté.'],
-      text: 'Vous reconstruisez sans cesse les mêmes environnements sur votre serveur Proxmox. VMAnyware fait de chacun un fichier que vous gardez : supprimez l’instance, gardez sa définition, recréez-la quand vous en avez de nouveau besoin.',
+      text: 'Vous reconstruisez sans cesse les mêmes environnements sur votre serveur Proxmox. VMAnyware fait de chacun un fichier que vous gardez : supprimez la machine, gardez sa définition, recréez-la quand vous en avez de nouveau besoin.',
       tabs: [
         {
           name: 'Environnement',
@@ -47,59 +47,42 @@ spec:
     snapshotAfterProvisioning: false`,
         },
         {
-          name: 'Modèles',
-          label: 'examples/templates.yaml',
-          caption: 'Le catalogue explicite images → modèles que lit l’aperçu de création. Des valeurs d’exemple, non vérifiées sur un vrai homelab.',
-          text: `apiVersion: vmanyware.dev/v1
-kind: TemplateCatalog
-images:
-  - image: debian-13
-    node: pve-test
-    templateVmid: 9000
-    templateVersion: debian-13-cloud-20261016
-    storage: local-lvm
-    bridge: vmbr0
-    diskDevice: scsi0
-    sourceDiskGiB: 8
-    guestUser: debian`,
-        },
-        {
           name: 'Développer',
           label: 'make',
-          caption: 'La démo locale : l’API dans un terminal, la fenêtre native dans un autre.',
+          caption: 'Compiler l’application pour un iPhone depuis un Mac, et lancer les vérifications. Aucun serveur VMAnyware n’intervient.',
           text: `$ make doctor           # local tool availability, no credentials or network
 $ make install-client
-$ make server           # local Axum API on 127.0.0.1:8080
-$ make dev              # native Tauri window
-$ make check            # frontend build/tests, Rust fmt/clippy/tests`,
+$ make ios-iphone       # then Run in Xcode on your iPhone
+$ make check-client     # frontend build and tests, client Rust tests`,
         },
       ],
-      fine: 'Du YAML versionné, validé strictement par le serveur de contrôle, rangé indépendamment de toute machine virtuelle.',
+      fine: 'Du YAML versionné, validé strictement par l’application, rangé sur l’appareil à part de toute machine virtuelle.',
     },
     {
       type: 'table',
       id: 'status',
       scene: 'status',
-      title: ['Construit et testé ici.', 'Pas encore sur un vrai Proxmox.'],
-      text: 'L’application parle à un serveur de contrôle que vous hébergez, qui pilote votre Proxmox VE. Tout ce qui suit passe face à un fournisseur simulé ou à un serveur SSH local. Le parcours complet sur une vraie machine Proxmox reste à valider.',
-      head: ['Étape', 'Ce qu’elle fait', 'Reste à valider'],
+      title: ['Testé sur un vrai Proxmox.', 'Depuis un iPhone.'],
+      text: 'L’application parle directement à votre Proxmox VE en HTTPS vérifié, avec un jeton d’API limité à ce dont elle a besoin : ni serveur VMAnyware, ni compte. En décembre 2026, chaque étape ci-dessous a passé sur un Proxmox personnel depuis un iPhone 15, sur un serveur préparé de zéro avec le guide de l’application.',
+      head: ['Étape', 'Ce qu’elle fait', 'Sur un vrai Proxmox'],
       rows: [
-        ['Décrire', 'Du YAML strict, rangé à part de toute machine virtuelle, avec inspection des définitions enregistrées.', '—'],
-        ['Créer, recréer', 'Cloner un modèle, régler ses ressources, lancer Cloud-Init, suivre la tâche jusqu’à ce que la machine soit prête.', 'De vrais modèles et de vraies machines.'],
-        ['Installer', 'Des paquets et un instantané final, relus d’abord, avec reprise après une réponse perdue.', 'L’installation dans une vraie machine.'],
-        ['Se connecter', 'Un terminal SSH, avec la clé de l’hôte confirmée et la clé de l’application chiffrée.', 'Une vraie machine, Android Keystore et les coffres des autres systèmes.'],
-        ['Arrêter, restaurer, supprimer', 'La définition survit à la machine. Après un redémarrage, une opération incertaine n’est jamais rejouée.', 'La restauration de l’état d’une vraie machine.'],
-        ['Installer l’application', 'Les archives du serveur Linux et les APK Android de debug (ARM64, x86_64) se compilent.', 'L’exécution de l’APK actuel, un déploiement réel, iOS et Windows.'],
+        ['Préparer', 'Le guide intégré crée un modèle Debian 13, un utilisateur, un jeton et ses droits, vérifie les droits effectifs, puis retire le tout à la fin.', 'Réussi deux fois en partant de zéro ; l’étape de retrait n’a rien laissé.'],
+        ['Décrire', 'Du YAML strict, gardé sur l’appareil à part de toute machine virtuelle.', 'Réussi.'],
+        ['Créer, recréer', 'Un assistant pas à pas clone le modèle, règle ses ressources, lance Cloud-Init et les paquets, puis attend la machine. Une création restée inachevée reste signalée jusqu’à ce que vous la terminiez ou la supprimiez.', 'Réussi, y compris une recréation depuis une définition gardée.'],
+        ['Se connecter', 'Un terminal SSH, avec la clé de l’hôte vérifiée auprès de l’agent invité et une clé propre à l’appareil.', 'Réussi en Wi-Fi et en 4G via un VPN.'],
+        ['Instantané, restauration', 'Instantanés du disque et retour en arrière, chacun relu d’abord.', 'Réussi : un fichier modifié est revenu.'],
+        ['Démarrer, arrêter, supprimer', 'Arrêt propre et suppression après relecture. Une opération au résultat incertain n’est jamais rejouée.', 'Réussi.'],
+        ['Installer l’application', 'iPhone : bêta TestFlight, build 0.1.0 (5), pour des testeurs invités.', 'Android, macOS, Linux et Windows ne sont pas encore validés.'],
       ],
-      fine: 'Sans cloud ni compte chez un fournisseur : identifiants aux droits minimaux, certificats TLS et clés d’hôte SSH vérifiés, aucune API d’administration Proxmox exposée. Les applications se connectent par votre réseau local ou votre VPN.',
+      fine: 'Sans cloud ni compte chez un fournisseur : un jeton aux droits minimaux, des certificats TLS et des clés d’hôte SSH vérifiés. Joignez le serveur par votre réseau local ou un VPN. Limites : création uniquement depuis le modèle Debian 13 du guide ; l’application est en anglais, en partie traduite en français.',
     },
     {
       type: 'start',
       scene: 'start',
-      title: ['Essayez la démo locale', 'sans Proxmox.'],
-      text: 'Lancez l’API et la fenêtre native côte à côte, puis vérifiez le service local.',
-      installDoc: '#install',
-      small: 'Node.js 22.12+, Rust 1.99.1 et les prérequis de Tauri · iOS demande Xcode, Android son SDK/NDK',
+      title: ['Essayez-le sur iPhone', 'avec votre propre Proxmox.'],
+      text: 'Compilez-le depuis le dépôt avec Xcode, puis suivez le guide de configuration dans l’application : il prépare le modèle, le jeton et le certificat pas à pas.',
+      installDoc: 'docs/iphone-first-test.md',
+      small: 'Node.js 22.12+, Rust 1.99.1, Xcode et un iPhone · Proxmox VE joignable par votre réseau local ou un VPN',
     },
   ],
 } satisfies Page

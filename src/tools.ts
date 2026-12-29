@@ -191,11 +191,11 @@ export const tools: Tool[] = [
     line: 'Your homelab, from anywhere.',
     body:
       'Turns an environment into a versioned file: delete the VM, keep its definition, recreate it when you need it again. ' +
-      'Self-hosted on your own Proxmox, with a native app for desktop and phone. No vendor cloud, no mandatory account.',
-    step: 'Describe an environment once, provision it on your own Proxmox host, and reach it over SSH from desktop or phone.',
-    flowDetail: 'Native/generated-provider checks cover provisioning, lifecycle, SSH and recovery. Declared packages/final snapshots and recorded stage views pass joined Linux native journeys with explicit review. Current Android runtime and real homelab acceptance remain open.',
-    status: 'Dev',
-    statusNote: 'native/API workflows tested · real homelab acceptance pending',
+      'An iPhone app that talks straight to your own Proxmox: no VMAnyware server, no vendor cloud, no account.',
+    step: 'Describe an environment once, create it on your own Proxmox host, and reach it over SSH from your iPhone.',
+    flowDetail: 'Setup from nothing, creation, SSH, snapshot and restore, deletion and recreation passed on a home Proxmox from an iPhone in December 2026. Android and desktop builds are not validated yet.',
+    status: 'Beta',
+    statusNote: 'iPhone, TestFlight · tested on a real Proxmox',
     license: 'MIT / Apache-2.0',
     command: null,
     repo: 'VMAnyware',
@@ -204,11 +204,11 @@ export const tools: Tool[] = [
       line: 'Votre homelab, de partout.',
       body:
         'Fait d’un environnement un fichier versionné : supprimez la VM, gardez sa définition, recréez-la quand vous en avez besoin. ' +
-        'Hébergé sur votre propre Proxmox, avec une application native pour ordinateur et téléphone. Ni cloud imposé, ni compte obligatoire.',
-      step: 'Décrire un environnement une fois, le créer sur votre propre serveur Proxmox, et s’y connecter en SSH depuis l’ordinateur ou le téléphone.',
-      flowDetail: 'Les parcours natifs et les tests avec fournisseur simulé couvrent création, cycle de vie, SSH et reprise. Paquets, snapshot final et lecture des étapes passent les parcours Linux natifs avec revue explicite. L’APK actuel et le homelab réel restent à valider.',
-      status: 'Dév',
-      statusNote: 'parcours natifs/API testés · validation réelle en attente',
+        'Une application iPhone qui parle directement à votre propre Proxmox : ni serveur VMAnyware, ni cloud imposé, ni compte.',
+      step: 'Décrire un environnement une fois, le créer sur votre propre serveur Proxmox, et s’y connecter en SSH depuis votre iPhone.',
+      flowDetail: 'Préparation de zéro, création, SSH, instantané et restauration, suppression et recréation ont passé sur un Proxmox personnel depuis un iPhone en décembre 2026. Les versions Android et ordinateur ne sont pas encore validées.',
+      status: 'Bêta',
+      statusNote: 'iPhone, TestFlight · testé sur un vrai Proxmox',
     },
   },
   {

@@ -175,17 +175,16 @@ npm test
 
 ### VMAnyware status synchronization
 
-The VMAnyware tool page and tool index distinguish native/generated-provider
-integration from real infrastructure acceptance. Source: VMAnyware STATE.md and
-ADRs 0074–0087, reviewed 2026-10-21. Current copy includes remote lifecycle/status,
-SSH, snapshots/deletion/recreation, durable recovery, joined Linux native package/final-snapshot
-support, safe provisioning failure messages, recorded stage views and refreshed
-Linux/Android test artifacts. The exact extracted server passes a joined native journey.
-Optional Linux Secret Service unlock-secret controls pass the complete owned
-WebView/production IPC/vault/terminal journey, plus backend and browser checks. Existing artifacts
-predate these vault commands. Exact-current Android execution, real homelab/guest behavior and production/platform acceptance
-remain open. Do not infer an audited completion percentage or a release candidate.
-
+The VMAnyware tool page and tool index distinguish real infrastructure evidence
+from local checks. Source: VMAnyware STATE.md and ADRs 0099–0150, reviewed
+2026-12-29. VMAnyware is now a direct client: the iPhone app talks to Proxmox
+over verified HTTPS with a least-privilege token, with no VMAnyware server. The
+owner's field tests of December 2026 on a home Proxmox, from an iPhone 15,
+passed setup from nothing with the in-app guide, creation through the wizard,
+SSH with a verified host key, snapshot and restore, deletion, recreation from a
+kept definition and the removal step. TestFlight build 0.1.0 (5) is the beta
+for invited testers. Android, macOS, Linux and Windows are not validated with
+the direct client. Do not infer an audited completion percentage or a release.
 
 ### Open-source contribution records
 
