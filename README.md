@@ -117,9 +117,11 @@ it to `src/pages.ts` and `src/prerender.ts`, and create `tools/<id>/index.html`
 as a one-line placeholder like the others. The home card links to it by
 itself; `npm test` says what is missing.
 
-Deploy: `.github/workflows/pages.yml` publishes `dist/` to GitHub Pages on
-each push to `main`. For the org root URL, the repository is
-`devutils-org/devutils-org.com`.
+Deploy: devutils-org.com is served by the Coolify resource `devutils-site` on
+the DevUtils VPS, built from `main` with the `Dockerfile`. A push does not
+redeploy it: run `scripts/coolify.sh deploy <uuid>` from `devutils-infra` on the
+VPS (see its `docs/operations.md`). `.github/workflows/pages.yml` still publishes
+the same `dist/` to GitHub Pages on each push to `main`.
 
 ## Measuring the site
 
