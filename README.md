@@ -154,8 +154,8 @@ repository links remain disabled while it is unavailable publicly.
 Every tool page has a target selector backed by `src/practice/cases.ts`.
 Each entry names the target, type of evidence, problem, finding, result,
 limits and source document. Documented demonstrations and sandbox checks
-are labelled as such; they are not customer deployments. VMAnyware currently
-has one documented integration case. Add a target only when its evidence is
+are labelled as such; they are not customer deployments. VMAnyware has
+a real-infrastructure field test and an integration case. Add a target only when its evidence is
 available.
 
 `src/practice/practice.ts` renders the shared section and handles its tabs;
