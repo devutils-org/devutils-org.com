@@ -34,6 +34,7 @@ export const SHELVES: Shelf[] = [
   },
   {
     id: 'foundations', name: ['Scientific foundations', 'Fondements scientifiques'], pages: [
+      { key: 'library-roadmap', name: ['Where to start', 'Par où commencer'], line: ['The five pages below in six stages: what to read, and in what order.', 'Les cinq pages ci-dessous en six étapes : quoi lire, et dans quel ordre.'] },
       foundation('mathematics', ['Mathematics', 'Mathématiques']),
       foundation('theoretical-cs', ['Theoretical CS', 'Informatique théorique']),
       foundation('algorithms', ['Algorithms', 'Algorithmes']),

@@ -37,7 +37,7 @@ interface Page extends Words {
   // the brand on its social visuals
   brand?: string
   // a library view (src/stack/render.ts), instead of a content module
-  view?: 'map' | 'story' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
+  view?: 'map' | 'story' | 'history' | 'figures' | 'making' | 'security' | 'systems' | 'sysdesign' | 'ux' | 'product' | 'ai' | 'hardware' | 'embedded' | 'infra' | 'architecture' | 'testing' | 'performance' | 'roadmap' | 'mathematics' | 'theory' | 'algorithms' | 'research' | 'formal' | 'sysarch' | 'cpu' | 'ram' | 'ssd' | 'nic' | 'gpu' | 'motherboard' | 'display' | 'psu' | 'wifi' | 'keyboard' | 'npu' | 'audio' | 'mouse' | 'hdd' | 'cooling' | 'tpm' | 'camera' | 'usb' | 'battery' | 'touch' | 'gps'
   fr: Words
 }
 
@@ -515,6 +515,12 @@ const written: Page[] = [
     title: 'Performance engineering — Why is it slow? · devutils',
     description: 'Three real performance investigations from complaint to proof, then the methods, Linux tools and traps: USE, percentiles, queues, flame graphs, load tests.',
     fr: { title: 'Performance — Trouver pourquoi c’est lent · devutils', description: 'Trois vraies enquêtes de performance, de la plainte à la preuve, puis les méthodes, outils Linux et pièges : USE, percentiles, files, flame graphs, tests de charge.' },
+  },
+  {
+    key: 'library-roadmap', file: 'library/where-to-start/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/doc/doc.css', '/src/doc/manual.css', '/src/product/product.css', '/src/roadmap/roadmap.css'], view: 'roadmap',
+    title: 'Where to start — A roadmap for the scientific pages · devutils',
+    description: 'Mathematics, algorithms, theory, research and formal methods in the right order: six stages, what to read in each, and when to move on to the next.',
+    fr: { title: 'Par où commencer — La roadmap des sciences · devutils', description: 'Mathématiques, algorithmes, théorie, recherche et méthodes formelles dans le bon ordre : six étapes, les fiches à lire, et quand passer à la suivante.' },
   },
   {
     key: 'library-mathematics', file: 'library/mathematics/index.html', shape: 'mark', css: ['/src/toolpage/components.css', '/src/stack/stack.css', '/src/lens/lens.css', '/src/doc/doc.css', '/src/doc/manual.css', '/src/product/product.css', '/src/foundations/foundations.css'], view: 'mathematics',

@@ -1,5 +1,5 @@
 // The five scientific foundations pages: what each one is about, what each takes from
-// the others, and four orders in which to read them. A card is named "page:id".
+// the others. A card is named "page:id". The order to read them in: src/roadmap/content.ts.
 
 import type { T } from '../doc/types.ts'
 
@@ -30,12 +30,4 @@ export const BRIDGES: { from: string; to: string; why: T }[] = [
   { from: 'algorithms:ring-buffer', to: 'formal-methods:tla-plus', why: ['The same bounded queue, programmed then specified.', 'La même file bornée, programmée puis spécifiée.'] },
   { from: 'algorithms:asymptotic', to: 'performance:complexity', why: ['A growth rate is a model; a duration is measured.', 'Une croissance est un modèle ; une durée se mesure.'] },
   { from: 'algorithms:measuring', to: 'research-methodology:variables-baseline', why: ['Comparing two versions is an experiment.', 'Comparer deux versions est une expérience.'] },
-]
-
-export const PATHS: { name: T; steps: string[] }[] = [
-  { name: ['What can be computed', 'Ce qui se calcule'], steps: ['mathematics:propositions', 'mathematics:sets', 'mathematics:induction', 'theoretical-cs:dfa', 'theoretical-cs:halting-problem', 'theoretical-cs:p-np'] },
-  { name: ['Systems', 'Systèmes'], steps: ['mathematics:graphs', 'algorithms:graph-traversal', 'algorithms:atomics-memory-models', 'formal-methods:loop-invariants', 'formal-methods:model-checking'] },
-  { name: ['Research', 'Recherche'], steps: ['mathematics:random-variables', 'mathematics:confidence-intervals', 'mathematics:mm1-saturation', 'research-methodology:variables-baseline', 'research-methodology:effect-size-intervals', 'research-methodology:writing-paper'] },
-  { name: ['Hardware', 'Matériel'], steps: ['mathematics:boolean-algebra', 'formal-methods:models-satisfaction', 'formal-methods:sat-solving', 'formal-methods:rtl-verification'] },
-  { name: ['AI', 'IA'], steps: ['mathematics:vectors-matrices', 'mathematics:derivatives-gradient', 'mathematics:convexity-descent', 'hardware/npu:systolic-array'] },
 ]

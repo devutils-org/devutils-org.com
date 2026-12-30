@@ -14,6 +14,10 @@ export async function initStack() {
     void import('../story/client.ts').then((m) => m.initStory(lang))
     return
   }
+  if (view === 'roadmap') {
+    void import('../roadmap/client.ts').then((m) => m.initRoadmap(lang))
+    return
+  }
   if (view === 'making') {
     void import('../making/client.ts').then((m) => m.initMaking(lang))
     return

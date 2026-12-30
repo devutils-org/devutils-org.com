@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import type { DocConfig, DocData } from '../doc/types.ts'
 import type { Lang } from '../i18n.ts'
-import { BRIDGES, PATHS } from './list.ts'
+import { BRIDGES } from './list.ts'
 import { tex } from './math.ts'
 import { EVENT_CARDS, FIGURE_CARDS, NODE_CARDS } from './from.ts'
 import { events } from '../stack/events.ts'
@@ -83,8 +83,8 @@ test('foundations: what to read first exists and never goes round in a circle', 
   for (const n of needs.keys()) visit(n, [])
 })
 
-test('foundations: the bridges and the reading orders name cards that exist', () => {
-  for (const ref of [...BRIDGES.flatMap((b) => [b.from, b.to]), ...PATHS.flatMap((p) => p.steps)]) assert.ok(all.has(ref) || known(ref), ref)
+test('foundations: the bridges name cards that exist', () => {
+  for (const ref of [...BRIDGES.flatMap((b) => [b.from, b.to])]) assert.ok(all.has(ref) || known(ref), ref)
 })
 
 test('foundations: the events, people and nodes that lead here exist, and so do their cards', () => {
