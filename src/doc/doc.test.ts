@@ -70,6 +70,14 @@ import { touchConfig } from '../touch/config.ts'
 import { touchData, touchHtml } from '../touch/render.ts'
 import { gpsConfig } from '../gps/config.ts'
 import { gpsData, gpsHtml } from '../gps/render.ts'
+import { baremetalConfig } from '../baremetal/config.ts'
+import { baremetalData, baremetalHtml } from '../baremetal/render.ts'
+import { unoConfig } from '../uno/config.ts'
+import { unoData, unoHtml } from '../uno/render.ts'
+import { nucleoConfig } from '../nucleo/config.ts'
+import { nucleoData, nucleoHtml } from '../nucleo/render.ts'
+import { basysConfig } from '../basys/config.ts'
+import { basysData, basysHtml } from '../basys/render.ts'
 
 const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, string>][] = [
   [hardwareConfig, hardwareData, hardwareHtml],
@@ -104,6 +112,10 @@ const pages: [DocConfig, (l: Lang) => DocData, (l: Lang) => Record<string, strin
   [batteryConfig, batteryData, batteryHtml],
   [touchConfig, touchData, touchHtml],
   [gpsConfig, gpsData, gpsHtml],
+  [baremetalConfig, baremetalData, baremetalHtml],
+  [unoConfig, unoData, unoHtml],
+  [nucleoConfig, nucleoData, nucleoHtml],
+  [basysConfig, basysData, basysHtml],
 ]
 const dataOf = Object.fromEntries(pages.map(([c, d]) => [c.page, d])) as Record<DocPage, (l: Lang) => DocData>
 

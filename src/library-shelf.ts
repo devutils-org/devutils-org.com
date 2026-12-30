@@ -33,6 +33,14 @@ export const SHELVES: Shelf[] = [
     ],
   },
   {
+    id: 'boards', name: ['Boards, from zero', 'Cartes, de zéro'], pages: [
+      { key: 'library-bare-metal', name: ['Bare-metal basics', 'Bases du bare-metal'], line: ['What to know before the first LED: voltage, binary, C, linker, registers, circuits.', 'Ce qu’il faut savoir avant la première LED : tension, binaire, C, linker, registres, circuits.'] },
+      { key: 'library-boards-arduino-uno', name: ['Arduino Uno', 'Arduino Uno'], line: ['An 8-bit chip simple enough to be known whole, and ten steps to program it bare.', 'Une puce 8 bits assez simple pour être connue en entier, et dix étapes pour la programmer à nu.'] },
+      { key: 'library-boards-nucleo-f401re', name: ['STM32 Nucleo', 'STM32 Nucleo'], line: ['A 32-bit Cortex-M4 and its probe, from the reset to interrupts.', 'Un Cortex-M4 32 bits et sa sonde, du reset aux interruptions.'] },
+      { key: 'library-boards-basys-3', name: ['Basys 3 FPGA', 'FPGA Basys 3'], line: ['A chip whose circuit you draw yourself, from a wire to a serial link.', 'Une puce dont on dessine soi-même le circuit, du simple fil à la liaison série.'] },
+    ],
+  },
+  {
     id: 'foundations', name: ['Scientific foundations', 'Fondements scientifiques'], pages: [
       { key: 'library-roadmap', name: ['Where to start', 'Par où commencer'], line: ['The five pages below in six stages: what to read, and in what order.', 'Les cinq pages ci-dessous en six étapes : quoi lire, et dans quel ordre.'] },
       foundation('mathematics', ['Mathematics', 'Mathématiques']),

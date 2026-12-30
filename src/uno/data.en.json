@@ -1,0 +1,1844 @@
+{
+  "cards": [
+    {
+      "id": "regulator-5v",
+      "family": "power",
+      "name": "Round socket and 5 V regulator",
+      "line": "The second way in for power: a mains adapter, brought down to 5 volts by a small black part.",
+      "what": [
+        "The round black socket sits in the corner of the board, on the same edge as the USB socket. It takes a 2.1 × 5.5 mm plug, with the plus in the centre. A diode, `D1`, lets the current in and blocks it if the plug is wired the wrong way round. What comes after the diode is called VIN; it is also brought out on the header.",
+        "Behind it, the regulator `U1` holds its output at 5 volts whatever comes in. It does so by burning the difference: with 12 V in and 5 V out, 7 volts are lost as heat inside it. Two round metal cans, `PC1` and `PC2`, are 47 µF capacitors: small reserves that smooth the input and the output."
+      ],
+      "focus": "It does nothing here: the round socket is empty and the board lives on USB. For the whole roadmap, the USB cable is enough.",
+      "avoid": "Stay between 7 and 12 V. Heat is the real limit: 200 mA drawn from 12 V make 1.4 W in a part with no radiator but the copper of the board. The 5V pin of the header is after the regulator: feeding the board through it bypasses every protection.",
+      "inside": [
+        "Socket `X1`, 2.1 × 5.5 mm, plus in the centre",
+        "Diode `D1` against reversed polarity",
+        "Regulator `U1`, a 1117 with a metal tab",
+        "Capacitors `PC1` and `PC2`, 47 µF"
+      ],
+      "numbers": [
+        {
+          "k": "Recommended input",
+          "v": "7 to 12 V"
+        },
+        {
+          "k": "Output",
+          "v": "5 V"
+        },
+        {
+          "k": "Absolute limit of the NCP1117",
+          "v": "20 V at the input"
+        },
+        {
+          "k": "Voltage it needs for itself",
+          "v": "up to 1.2 V at 800 mA"
+        }
+      ],
+      "links": [
+        "power-switch",
+        "polyfuse",
+        "regulator-3v3",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware/psu:efficiency"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "NCP1117ST50T3G on the schematic Rev3e",
+        "SPX1117M3-L-5 in the board’s manual"
+      ],
+      "myth": "“A 12 V supply gives more power than a 7 V one” → the board still receives 5 V. The rest only heats the regulator.",
+      "further": [
+        "onsemi, NCP1117 data sheet",
+        "Arduino, UNO R3 manual, “Ratings” chapter"
+      ]
+    },
+    {
+      "id": "polyfuse",
+      "family": "power",
+      "name": "Resettable fuse",
+      "line": "A fuse that cuts the USB current when too much flows, then recovers by itself once cold.",
+      "what": [
+        "It is the flat part marked `F1`, right behind the USB socket. All the current that the computer supplies goes through it. It is made of plastic loaded with carbon. Cold, the grains touch and the current passes. If too much current flows, it heats up, the plastic swells, the grains move apart and the resistance climbs.",
+        "Once the fault is gone and the part has cooled, the board works again. Nothing has to be replaced."
+      ],
+      "focus": "The 5 volts of the USB cable go through it first. The LED asks for about 3 mA: it does not even notice.",
+      "avoid": "It is slow, and it protects the computer more than the chip. Between 0.5 and 1 A nothing is guaranteed, and a pin of the chip dies far below: 40 mA. It is not in the path of the round socket.",
+      "inside": [
+        "Conductive plastic",
+        "Two metal ends soldered to the board"
+      ],
+      "numbers": [
+        {
+          "k": "Current it always lets through",
+          "v": "0.5 A at 23 °C"
+        },
+        {
+          "k": "Current that always trips it",
+          "v": "1 A at 23 °C"
+        },
+        {
+          "k": "Time to trip",
+          "v": "0.15 s at most, at 8 A"
+        }
+      ],
+      "links": [
+        "usb-socket",
+        "power-switch",
+        "output-driver"
+      ],
+      "xref": [
+        "bare-metal:voltage-current"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Bourns MF-MSMF050-2",
+        "The same kind of part in many USB hubs"
+      ],
+      "myth": "“The fuse protects the pins” → it only watches the total coming from USB. A pin can be destroyed long before it reacts.",
+      "further": [
+        "Bourns, MF-MSMF series data sheet"
+      ]
+    },
+    {
+      "id": "power-switch",
+      "family": "power",
+      "name": "Automatic choice of the source",
+      "line": "A comparator and a transistor that disconnect USB as soon as a mains adapter is plugged in.",
+      "what": [
+        "Two sources must never push against each other. A transistor, `T1`, sits between the USB 5 volts and the board’s 5 volts, like a tap. The one who turns it is half of a small eight-legged chip, `U5`, used as a comparator: it looks at two voltages and says which is higher.",
+        "On one side, VIN cut in two by a pair of equal 10 kΩ resistors. On the other, the 3.3 volts of the board. If half of VIN goes above 3.3 V, so if VIN goes above 6.6 V, the output rises and the tap closes: the round socket feeds everything. Otherwise the output stays low and USB passes."
+      ],
+      "focus": "The round socket is empty, VIN stays well below 6.6 V: the transistor conducts and USB feeds the board.",
+      "avoid": "An adapter of 6 V sits just below the threshold: the regulator lacks margin and USB stays connected. Hence the 7 V of the manual.",
+      "inside": [
+        "Divider `RN1A`, `RN1B`: twice 10 kΩ",
+        "Comparator `U5A`, half of an LMV358",
+        "Transistor `T1`, an FDN340P"
+      ],
+      "numbers": [
+        {
+          "k": "Tipping point",
+          "v": "VIN = 2 × 3.3 = 6.6 V"
+        },
+        {
+          "k": "Resistance of the open tap",
+          "v": "0.07 Ω at most, with 4.5 V of command"
+        },
+        {
+          "k": "Loss at 100 mA",
+          "v": "≈ 7 mV"
+        }
+      ],
+      "links": [
+        "polyfuse",
+        "regulator-5v",
+        "regulator-3v3",
+        "led-buffer"
+      ],
+      "xref": [
+        "hardware/usb:power-switch"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "The other half of the same chip drives the LED L",
+        "Laptops, which switch from battery to mains the same way"
+      ],
+      "myth": "“USB and an adapter must not be plugged in together” → this circuit exists for that. What must be avoided is feeding the 5V pin while USB is plugged in.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zones A2 to B3",
+        "onsemi, FDN340P data sheet"
+      ]
+    },
+    {
+      "id": "regulator-3v3",
+      "family": "power",
+      "name": "3.3 V regulator",
+      "line": "A tiny part that makes 3.3 volts from the 5, for modules that cannot stand more.",
+      "what": [
+        "It is `U2`, a black part with five legs near the round metal cans. Many sensors and radio modules run on 3.3 V; the board offers that voltage on the pin marked 3.3V.",
+        "The two microcontrollers do not use it: they run on 5 V. On this board the 3.3 V has a second job, as the reference for the choice of the power source."
+      ],
+      "focus": "It gives the comparator its 3.3 volts of reference. Without it, the board could not decide where to take its power.",
+      "avoid": "Arduino limits this pin to 50 mA, although the part alone could give 150. And a 3.3 V supply pin does not make the other pins 3.3 V: they still output 5 V.",
+      "inside": [
+        "Regulator `U2`",
+        "Output capacitor `C3`, 1 µF"
+      ],
+      "numbers": [
+        {
+          "k": "Output",
+          "v": "3.3 V"
+        },
+        {
+          "k": "Limit given by Arduino",
+          "v": "50 mA"
+        },
+        {
+          "k": "Limit of the part",
+          "v": "150 mA"
+        }
+      ],
+      "links": [
+        "power-switch",
+        "regulator-5v",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "LP2985-33DBVR on the schematic Rev3e"
+      ],
+      "myth": "“With a 3.3V pin, the Uno can talk to a 3.3 V board” → its outputs rise to 5 V. The levels must be adapted.",
+      "further": [
+        "Texas Instruments, LP2985 data sheet",
+        "Arduino, UNO R3 pinout, “Maximum current” notes"
+      ]
+    },
+    {
+      "id": "usb-socket",
+      "family": "link",
+      "name": "USB socket",
+      "line": "The large metal square: it brings in the 5 volts and carries the program.",
+      "what": [
+        "It is a type B socket, the square one of printers. Four contacts inside: 5 volts, ground, and two data wires, D− and D+, which always work as a pair.",
+        "Behind it, the 5 volts leave for the fuse. The two data wires each cross a 22 Ω resistor and reach the bridge, the only chip on the board that understands USB. Two small parts, `Z1` and `Z2`, absorb static shocks."
+      ],
+      "focus": "Everything enters here: the power that will light the LED, and the bytes of the program that will ask for it.",
+      "avoid": "Many cables sold with lamps and batteries only have the two power wires. The green light comes on, but no serial port appears: change the cable first.",
+      "inside": [
+        "Metal shell, connected to ground through `L1`",
+        "Four contacts: 5 V, D−, D+, ground",
+        "Resistors `RN3`, 22 Ω",
+        "Protections `Z1` and `Z2`"
+      ],
+      "numbers": [
+        {
+          "k": "Voltage",
+          "v": "5 V, 5.5 V at most"
+        },
+        {
+          "k": "Fuse behind it",
+          "v": "500 mA"
+        },
+        {
+          "k": "Speed of the data wires",
+          "v": "12 Mbit/s"
+        }
+      ],
+      "links": [
+        "polyfuse",
+        "usb-bridge",
+        "power-switch"
+      ],
+      "xref": [
+        "hardware/usb:older-plugs",
+        "hardware/usb:usb2-pair"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Cable “USB A to USB B”, with data wires",
+        "With a recent laptop: a USB-C to USB-B cable, or an adapter"
+      ],
+      "myth": "“If the green light is on, the cable is good” → it only proves that two of the four wires work.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zone D1"
+      ]
+    },
+    {
+      "id": "usb-bridge",
+      "family": "link",
+      "name": "USB bridge (ATmega16U2)",
+      "line": "A second microcontroller whose only job is to translate USB into something the main chip understands.",
+      "what": [
+        "The ATmega328P does not speak USB. The small square chip `U3`, near the socket, does it in its place. For the computer it is a serial port; for the main chip, two wires that carry one bit after the other. It has its own memory, its own program, written at the factory, and its own crystal: the large shiny metal can.",
+        "It drives two yellow LEDs, `TX` and `RX`, lit for an instant whenever bytes pass. The names take the computer’s side: RX blinks when bytes come from the computer, TX when they leave for it. It also commands the wire that restarts the main chip."
+      ],
+      "focus": "It receives our program through USB and passes it on, byte by byte, to pin `PD0` of the main chip.",
+      "avoid": "Its two wires are also pins 0 and 1 of the header, each through 1 kΩ. Anything wired on those two pins can prevent flashing: unplug it first.",
+      "inside": [
+        "A microcontroller of the same family, with a USB block",
+        "16 KB of flash, 512 bytes of SRAM",
+        "Crystal `Y1`, 16 MHz",
+        "Its own programming connector, `ICSP1`",
+        "LEDs `TX` and `RX`"
+      ],
+      "numbers": [
+        {
+          "k": "Package",
+          "v": "32 pads, no legs"
+        },
+        {
+          "k": "Identity seen by the computer",
+          "v": "`2341:0043` on most R3 boards"
+        },
+        {
+          "k": "Port name",
+          "v": "`/dev/cu.usbmodem…` on macOS, `/dev/ttyACM0` on Linux"
+        }
+      ],
+      "links": [
+        "usb-socket",
+        "usart",
+        "auto-reset",
+        "resonator",
+        "icsp",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:terminal-tools",
+        "hardware/usb:class-driver"
+      ],
+      "layers": [
+        "firmware",
+        "circuits"
+      ],
+      "examples": [
+        "ATmega16U2-MU(R) on the official board",
+        "CH340 on many copies: the port then has another name"
+      ],
+      "myth": "“The Uno has one microcontroller” → it has two, of the same family. We only program the large one.",
+      "further": [
+        "Microchip, ATmega8U2/16U2/32U2 data sheet",
+        "Arduino, `arduino-usbserial` source code, in the ArduinoCore-avr repository"
+      ]
+    },
+    {
+      "id": "auto-reset",
+      "family": "link",
+      "name": "Automatic reset",
+      "line": "A capacitor that lets the computer press the reset button from a distance.",
+      "what": [
+        "To write a program, the chip must have just restarted. When a program on the computer opens the serial port, it lowers a control line called DTR. The bridge copies it onto one of its pins. Between that pin and the main chip’s RESET pin there is a capacitor, `C5`, of 100 nF.",
+        "A capacitor passes a change, not a steady level. When DTR falls, RESET is pulled down with it; then a 10 kΩ resistor brings it back up to 5 V in about a millisecond. The chip has restarted, and DTR can stay low without holding it down."
+      ],
+      "focus": "It is what starts the transfer: the port opens, DTR falls, the chip restarts and the bootloader listens.",
+      "avoid": "Opening a serial terminal restarts the program too. It is not a crash. The solder bridge `RESET-EN` can be cut to prevent it, but then flashing needs a press on the button at the right moment.",
+      "inside": [
+        "DTR line, pin `PD7` of the bridge",
+        "Capacitor `C5`, 100 nF",
+        "Resistor `RN1D`, 10 kΩ to 5 V",
+        "Solder bridge `RESET-EN`",
+        "Diode `D2`, which clips the spike above 5 V"
+      ],
+      "numbers": [
+        {
+          "k": "Time scale",
+          "v": "10 kΩ × 100 nF = 1 ms"
+        },
+        {
+          "k": "Shortest low level that counts",
+          "v": "2.5 µs"
+        }
+      ],
+      "links": [
+        "usb-bridge",
+        "reset-button",
+        "bootloader"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "`avrdude -c arduino` toggles DTR and RTS by itself"
+      ],
+      "myth": "“My program restarts by itself when I open the terminal, so it is buggy” → the terminal pulled the reset wire.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zones C4 and C5",
+        "avrdude, source file `arduino.c`"
+      ]
+    },
+    {
+      "id": "bootloader",
+      "family": "link",
+      "name": "Bootloader (Optiboot)",
+      "line": "A tiny program already in the chip, which receives yours and writes it in memory.",
+      "what": [
+        "A chip cannot normally be written without a special tool. Arduino put in it, at the factory, a program of less than 512 bytes named Optiboot. It sits at the very end of the flash, from address `0x7E00`. After a reset, it is the one that runs first.",
+        "It blinks the LED L three times, then listens to the serial link for about a second. If the computer speaks its language, it receives the program in blocks of 128 bytes and writes them. If nobody speaks, it restarts the chip and jumps to address 0, where our program begins. At power-on it does not wait: it jumps at once."
+      ],
+      "focus": "It receives our program, stores it in flash from address 0, then hands over.",
+      "avoid": "It takes 512 bytes: 32,256 remain for us. It leaves the reset cause register `MCUSR` at zero, so our program can no longer read it. And it can neither write the fuses nor replace itself: the board stays recoverable as long as only the bootloader is used.",
+      "inside": [
+        "Reading `MCUSR`: was it the button or DTR?",
+        "Serial link at 115,200 bit/s",
+        "Page erase and write, with `spm`",
+        "Watchdog, which gets it out of the wait"
+      ],
+      "numbers": [
+        {
+          "k": "Address in bytes",
+          "v": "`0x7E00` to `0x7FFF`"
+        },
+        {
+          "k": "The same in words of 16 bits",
+          "v": "`0x3F00` to `0x3FFF`"
+        },
+        {
+          "k": "Size reserved",
+          "v": "512 bytes"
+        },
+        {
+          "k": "Wait after a reset",
+          "v": "≈ 1 s"
+        }
+      ],
+      "links": [
+        "flash",
+        "fuses",
+        "auto-reset",
+        "usart",
+        "vectors"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "firmware",
+        "memory"
+      ],
+      "examples": [
+        "`optiboot_atmega328.hex`, in the ArduinoCore-avr repository",
+        "On the computer’s side: `avrdude -c arduino`"
+      ],
+      "myth": "“The three blinks come from my program” → they come from the bootloader. They appear after a reset even if our program does nothing.",
+      "further": [
+        "Arduino, `optiboot.c` and its Makefile, in the ArduinoCore-avr repository",
+        "ATmega328P data sheet, chapter 27, “Boot Loader Support”"
+      ]
+    },
+    {
+      "id": "headers",
+      "family": "board",
+      "name": "Pin headers",
+      "line": "The two black rows along the edges, where wires are pushed in without soldering.",
+      "what": [
+        "Each hole holds a small metal spring joined by a track to a leg of the chip, or to a supply. The numbers printed beside them, 0 to 13 and A0 to A5, are Arduino’s. The chip does not know them: it only knows its ports and its bits. The pin marked 13 is bit 5 of port B, written PB5.",
+        "Pins 0 to 7 are port D, 8 to 13 are port B, A0 to A5 are port C. The other holes give the supplies: 5V, 3.3V, GND (the common zero), VIN, and also RESET, AREF and IOREF."
+      ],
+      "focus": "Pin 13 is the same wire as the one that goes to the LED L. A multimeter between 13 and GND measures what the chip outputs.",
+      "avoid": "A wire between 5V and GND is a short circuit. A pin set as an output must never be joined directly to 5V or GND. And between pins 7 and 8 the gap is not the usual step: a plain strip of pins does not fit across.",
+      "inside": [
+        "Digital side: 10 + 8 holes",
+        "Power side: 8 holes, one of them not connected",
+        "Analog side: 6 holes",
+        "SDA and SCL, copies of A4 and A5"
+      ],
+      "numbers": [
+        {
+          "k": "Step between two holes",
+          "v": "2.54 mm"
+        },
+        {
+          "k": "Advised current per pin",
+          "v": "20 mA at most"
+        },
+        {
+          "k": "Input and output pins",
+          "v": "20: 14 digital, 6 analog"
+        }
+      ],
+      "links": [
+        "atmega328p",
+        "port-b",
+        "led-l",
+        "usb-bridge",
+        "adc"
+      ],
+      "xref": [
+        "bare-metal:breadboard-wiring",
+        "bare-metal:gpio"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Male jumper wires",
+        "Shields, boards that plug in on top"
+      ],
+      "myth": "“D13 is a register or a name of the chip” → it is ink on the board. The data sheet never mentions it.",
+      "further": [
+        "Arduino, UNO R3 full pinout",
+        "ATmega328P data sheet, chapter 1, “Pin Configurations”"
+      ]
+    },
+    {
+      "id": "reset-button",
+      "family": "board",
+      "name": "Reset button",
+      "line": "The only button of the board: it restarts the chip, without erasing anything.",
+      "what": [
+        "It sits in the corner, next to the USB socket. Pressed, it joins the RESET pin to ground. As long as that pin is low, the chip is stopped and all its pins let go: they become inputs. On release, it starts from the beginning.",
+        "A 10 kΩ resistor holds RESET at 5 V the rest of the time. Without it, a simple parasite could restart the chip."
+      ],
+      "focus": "It does the same thing as the DTR wire during flashing. Pressing it also shows the three blinks of the bootloader, then our program starts again.",
+      "avoid": "A program cannot read it: the chip no longer runs while it is pressed. For a button of one’s own, one must be wired on a breadboard.",
+      "inside": [
+        "Push button to ground",
+        "Resistor `RN1D`, 10 kΩ",
+        "Diode `D2`",
+        "Copy of the wire on the RESET hole"
+      ],
+      "numbers": [
+        {
+          "k": "Shortest press that counts",
+          "v": "2.5 µs"
+        },
+        {
+          "k": "Resistor inside the chip",
+          "v": "30 to 60 kΩ"
+        },
+        {
+          "k": "Delay before the start",
+          "v": "≈ 65 ms, set by the fuses"
+        }
+      ],
+      "links": [
+        "auto-reset",
+        "bootloader",
+        "atmega328p",
+        "fuses"
+      ],
+      "xref": [
+        "hardware/motherboard:reset-signal",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Pressing it by hand to start a flash if DTR does not work"
+      ],
+      "myth": "“Reset erases my program” → the flash keeps it. Only the SRAM starts from scratch.",
+      "further": [
+        "ATmega328P data sheet, chapter 11, “System Control and Reset”"
+      ]
+    },
+    {
+      "id": "resonator",
+      "family": "board",
+      "name": "The two 16 MHz clocks",
+      "line": "Two small parts that vibrate 16 million times per second, one for each microcontroller.",
+      "what": [
+        "The large oval metal can near the USB socket is a quartz crystal. It is tempting to believe that it paces the main chip. The schematic says otherwise: it belongs to the USB bridge, because USB demands an accurate rhythm.",
+        "The main chip has a much smaller part beside it, a few millimetres long: a ceramic resonator. It is a piece of ceramic that vibrates when it is excited, with its two capacitors already inside. It is cheaper than quartz, and less exact."
+      ],
+      "focus": "Each vibration makes our program advance by one step: 62.5 billionths of a second.",
+      "avoid": "Do not count on it to keep time: an error of 0.5 % already makes 7 minutes per day. That is enough for a blink or a serial link, not for a clock.",
+      "inside": [
+        "Ceramic resonator, wired to `XTAL1` and `XTAL2` (`PB6` and `PB7`)",
+        "Resistor `R2`, 1 MΩ",
+        "Crystal `Y1` of the bridge, with `C9` and `C11`, 22 pF"
+      ],
+      "numbers": [
+        {
+          "k": "Frequency",
+          "v": "16 MHz"
+        },
+        {
+          "k": "One period",
+          "v": "1 / 16,000,000 = 62.5 ns"
+        },
+        {
+          "k": "Limit of the chip",
+          "v": "20 MHz, from 4.5 V"
+        }
+      ],
+      "links": [
+        "clock",
+        "usb-bridge",
+        "atmega328p",
+        "usart"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "hardware/motherboard:clock-generator"
+      ],
+      "layers": [
+        "devices",
+        "physics"
+      ],
+      "examples": [
+        "Murata CSTCE16M0V53-R0 for the main chip",
+        "ECS-160-20-4X-DU for the bridge"
+      ],
+      "myth": "“The shiny can is the clock of the ATmega328P” → it is that of the USB bridge.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zones D2 and D5",
+        "ATmega328P data sheet, chapter 9, “Low Power Crystal Oscillator”"
+      ]
+    },
+    {
+      "id": "icsp",
+      "family": "board",
+      "name": "Programming connectors (ICSP)",
+      "line": "Two groups of six pins that allow writing a chip without going through its bootloader.",
+      "what": [
+        "The group at the end of the board, opposite the USB socket, belongs to the main chip. The other, near the USB socket, belongs to the bridge. An external tool, the programmer, plugs in there; it holds the chip in reset and writes its memories directly.",
+        "It is the way in that always works, and the only one that reaches the fuses. It is therefore also the one that can make a board unusable. The course never needs it."
+      ],
+      "focus": "It does not serve here: our program goes through USB. But its SCK pin is the same wire as PB5 and pin 13.",
+      "avoid": "Writing through this connector normally erases the bootloader first. Putting it back needs a programmer.",
+      "inside": [
+        "MISO, MOSI, SCK: the three data wires",
+        "RESET",
+        "5 V and ground"
+      ],
+      "numbers": [
+        {
+          "k": "Pins",
+          "v": "2 × 3, 2.54 mm apart"
+        },
+        {
+          "k": "Pins used on the main chip",
+          "v": "`PB3`, `PB4`, `PB5`, RESET"
+        }
+      ],
+      "links": [
+        "fuses",
+        "bootloader",
+        "port-b",
+        "usb-bridge"
+      ],
+      "xref": [
+        "bare-metal:flashing",
+        "hardware:serial-buses"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "USBasp, Atmel-ICE",
+        "A second Uno turned into a programmer"
+      ],
+      "myth": "“These pins are needed to program in bare metal” → no: bare metal means without a library, not without a bootloader.",
+      "further": [
+        "ATmega328P data sheet, chapter 28, “Serial Downloading”"
+      ]
+    },
+    {
+      "id": "atmega328p",
+      "family": "board",
+      "name": "The main chip, ATmega328P",
+      "line": "The long chip with 28 legs: the little computer that runs our program.",
+      "what": [
+        "Everything needed to run a program is inside: a core that calculates, a memory that keeps the program, another for the values that change, and blocks that count, measure or communicate. It is called a microcontroller. No screen, no system: it executes one program, ours, from power-on.",
+        "On this version of the board, it stands on a socket: it can be pulled out and replaced. A half-moon notch marks the side of leg 1. Legs are counted from there, down one side and up the other. In the name, AT stands for Atmel, its maker before Microchip, and 32 announces 32 KB of flash."
+      ],
+      "focus": "Our program lives in it. Its leg 19 is PB5, the start of the wire that leads to the LED.",
+      "avoid": "Above 6 V of supply, or beyond 0.5 V above the supply on a pin, it may be damaged for good. The current in its supply and ground legs must stay below 200 mA.",
+      "inside": [
+        "8-bit AVR core",
+        "Flash, SRAM, EEPROM",
+        "Ports B, C and D",
+        "Three timers, USART, SPI, I²C, ADC",
+        "Watchdog, voltage monitor"
+      ],
+      "numbers": [
+        {
+          "k": "Memories",
+          "v": "32 KB of flash, 2 KB of SRAM, 1 KB of EEPROM"
+        },
+        {
+          "k": "Supply",
+          "v": "1.8 to 5.5 V; 5 V on this board"
+        },
+        {
+          "k": "Frequency",
+          "v": "20 MHz at most, 16 here"
+        },
+        {
+          "k": "Signature",
+          "v": "`1E 95 0F`"
+        }
+      ],
+      "links": [
+        "avr-core",
+        "flash",
+        "sram",
+        "port-b",
+        "resonator",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:microcontroller",
+        "bare-metal:reading-datasheet",
+        "hardware:mcu"
+      ],
+      "layers": [
+        "architecture",
+        "devices"
+      ],
+      "examples": [
+        "ATmega328P-PU: the version with legs, on this board",
+        "UNO R3 SMD: same chip, small square package soldered on"
+      ],
+      "myth": "“The Uno is an Arduino processor” → Arduino makes the board. The chip comes from Microchip and is found in many other devices.",
+      "further": [
+        "Microchip, data sheet DS40002061B: watch for the 328P row in each table"
+      ]
+    },
+    {
+      "id": "avr-core",
+      "family": "core",
+      "name": "AVR core",
+      "line": "The part that reads the instructions one by one and carries them out.",
+      "what": [
+        "The core repeats the same gesture: fetch an instruction in flash, do what it says, move to the next. While it executes one, it is already fetching the following one: hence one simple instruction per tick of the clock.",
+        "It works on 8 bits, so on numbers from 0 to 255. For a larger number, it needs several instructions. It has 32 small boxes of one byte, the registers `r0` to `r31`, where every calculation is done. Another register, `SREG`, keeps the outcome of the last calculation and the master switch of the interrupts."
+      ],
+      "focus": "It executes two decisive instructions: one makes PB5 an output, the other raises it to 5 volts.",
+      "avoid": "A 16-bit variable is read in two steps. If an interrupt changes it in between, the value read never existed. The compiler also counts on `r1` holding zero: the startup code must see to it.",
+      "inside": [
+        "32 registers of 8 bits",
+        "Calculating unit",
+        "Program counter, 14 bits",
+        "`SREG`, the state register",
+        "`SP`, the stack pointer"
+      ],
+      "numbers": [
+        {
+          "k": "Duration of a simple instruction",
+          "v": "1 cycle = 62.5 ns"
+        },
+        {
+          "k": "Instructions",
+          "v": "131"
+        },
+        {
+          "k": "Entry into an interrupt",
+          "v": "4 cycles, then 3 for the jump"
+        }
+      ],
+      "links": [
+        "flash",
+        "sram",
+        "data-bus",
+        "vectors",
+        "clock"
+      ],
+      "xref": [
+        "hardware/cpu:pipeline",
+        "hardware/cpu:register-file",
+        "bare-metal:disassembly"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "`ldi`: put a number in a register, 1 cycle",
+        "`sbi`: set one bit of an I/O register, 2 cycles",
+        "`jmp`: continue elsewhere, 3 cycles"
+      ],
+      "myth": "“8 bits means it cannot count above 255” → it can, in several steps, with a carry, as on paper.",
+      "further": [
+        "ATmega328P data sheet, chapter 7, “AVR CPU Core”",
+        "Microchip, AVR Instruction Set Manual"
+      ]
+    },
+    {
+      "id": "flash",
+      "family": "core",
+      "name": "Flash, the program memory",
+      "line": "The memory that keeps the program, even unplugged.",
+      "what": [
+        "The program is written there once and read at every start. An AVR instruction is 2 or 4 bytes long, so this memory is arranged in words of 16 bits: 16,384 words, that is 32,768 bytes.",
+        "Hence a trap: the same place has two addresses. The data sheet counts in words, the tools (`avr-objdump`, the linker script, the HEX file) count in bytes. Word `0x3F00` is byte `0x7E00`: multiply by two.",
+        "Flash and SRAM are two separate worlds, each with its own address 0. It is called a Harvard architecture. An ordinary C pointer looks in the SRAM world. To read a constant in flash, a special instruction is needed, `lpm`."
+      ],
+      "focus": "Our program is there, from address 0. The bootloader occupies the last 512 bytes.",
+      "avoid": "It wears out: 10,000 writes guaranteed per page. Flashing by hand never gets there; a loop that writes to flash would, in minutes.",
+      "inside": [
+        "256 pages of 128 bytes",
+        "Application section, from `0x0000`",
+        "Bootloader section, at the end",
+        "Instruction `lpm` to read it, `spm` to write it"
+      ],
+      "numbers": [
+        {
+          "k": "Size",
+          "v": "32,768 bytes, 32,256 for us"
+        },
+        {
+          "k": "Page",
+          "v": "128 bytes = 64 words"
+        },
+        {
+          "k": "Erase or write a page",
+          "v": "3.7 to 4.5 ms each"
+        },
+        {
+          "k": "Endurance",
+          "v": "10,000 cycles"
+        }
+      ],
+      "links": [
+        "bootloader",
+        "vectors",
+        "sram",
+        "avr-core",
+        "eeprom"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "bare-metal:linker-script",
+        "hardware:firmware-flash"
+      ],
+      "layers": [
+        "memory",
+        "devices"
+      ],
+      "examples": [
+        "The sections `.text` and the initial values of `.data`",
+        "In avr-libc: `PROGMEM` and `pgm_read_byte`"
+      ],
+      "myth": "“A `const` array stays in flash” → on this chip, by default, it is copied to SRAM at startup, because pointers look there.",
+      "further": [
+        "ATmega328P data sheet, chapter 8, “AVR Memories”",
+        "avr-libc manual, “Data in Program Space”"
+      ]
+    },
+    {
+      "id": "vectors",
+      "family": "core",
+      "name": "Vector table",
+      "line": "A list of 26 jumps at the start of the memory: where to go at startup, and where to go for each event.",
+      "what": [
+        "When an event occurs (a restart, a timer that ends, a byte received), the core goes to a fixed address, different for each event. There are 26 of them, one after the other from address 0. The first is the restart.",
+        "On this chip, each place holds an instruction, usually a `jmp` of 4 bytes to the function wanted. On the STM32 board, the same places hold addresses, not instructions, and the first is the top of the stack. Copying one table onto the other cannot work."
+      ],
+      "focus": "The very first instruction of our program is in place number 1: a jump to our startup code.",
+      "avoid": "A place left without a jump, when its interrupt is switched on, sends the core to execute anything. The numbers in the data sheet are word addresses: double them to find them in the disassembly.",
+      "inside": [
+        "Place 1: restart",
+        "Places 2 to 6: changes on pins",
+        "Places 8 to 17: timers",
+        "Places 19 to 21: serial link",
+        "Place 22: ADC"
+      ],
+      "numbers": [
+        {
+          "k": "Places",
+          "v": "26"
+        },
+        {
+          "k": "Size of the table",
+          "v": "26 × 4 = 104 bytes"
+        },
+        {
+          "k": "Priority",
+          "v": "the lowest address first"
+        }
+      ],
+      "links": [
+        "flash",
+        "avr-core",
+        "bootloader",
+        "timers",
+        "usart"
+      ],
+      "xref": [
+        "bare-metal:interrupts",
+        "bare-metal:startup-code"
+      ],
+      "layers": [
+        "architecture",
+        "firmware"
+      ],
+      "examples": [
+        "`TIMER1_COMPA`, word `0x0016`, so byte `0x002C`",
+        "`USART_RX`, word `0x0024`, so byte `0x0048`"
+      ],
+      "myth": "“After a reset, the chip always starts at address 0” → on the Uno, a fuse sends it to the bootloader first, which then jumps to 0.",
+      "further": [
+        "ATmega328P data sheet, chapter 12, “Interrupts”, table 12-6"
+      ]
+    },
+    {
+      "id": "sram",
+      "family": "core",
+      "name": "SRAM, the working memory",
+      "line": "2,048 bytes for everything that changes while the program runs.",
+      "what": [
+        "The variables are there. The memory is fast and does not wear out, but forgets everything without power. At startup its content is random: the startup code must put the initial values there itself.",
+        "It starts at address `0x0100`, not 0: the first 256 addresses are those of the 32 registers of the core and of the registers of the peripherals. The global variables settle at the bottom. The stack, which keeps the return addresses, starts from the top, at `0x08FF`, and comes down towards them."
+      ],
+      "focus": "Our program hardly uses it: the stack keeps a two-byte return address, and that is all.",
+      "avoid": "Nothing stops the stack from walking over the variables. No error message: values change by themselves. A text of 100 characters written in the code costs 101 bytes here, out of 2,048.",
+      "inside": [
+        "`.data`: globals with a starting value",
+        "`.bss`: globals that start at zero",
+        "Free space",
+        "Stack, coming down from `0x08FF`"
+      ],
+      "numbers": [
+        {
+          "k": "Addresses",
+          "v": "`0x0100` to `0x08FF`"
+        },
+        {
+          "k": "Size",
+          "v": "2,048 bytes"
+        },
+        {
+          "k": "One access",
+          "v": "2 cycles = 125 ns"
+        }
+      ],
+      "links": [
+        "data-bus",
+        "flash",
+        "avr-core",
+        "eeprom"
+      ],
+      "xref": [
+        "bare-metal:stack",
+        "bare-metal:memory-flash-ram",
+        "hardware:sram"
+      ],
+      "layers": [
+        "memory",
+        "architecture"
+      ],
+      "examples": [
+        "The linker script adds `0x800000` to these addresses to tell them from those of the flash"
+      ],
+      "myth": "“A global variable starts at zero by magic” → a loop of the startup code writes the zeros. Without it, it holds anything.",
+      "further": [
+        "ATmega328P data sheet, chapter 8, figure 8-3, “Data Memory Map”",
+        "avr-libc manual, “Memory Sections”"
+      ]
+    },
+    {
+      "id": "eeprom",
+      "family": "core",
+      "name": "EEPROM, the notebook",
+      "line": "1,024 bytes that the program can write itself and find again after a power cut.",
+      "what": [
+        "It is used for settings: a threshold, a counter, a name. It is written byte by byte, without going through the bootloader.",
+        "It is a third world of addresses, apart from flash and SRAM. It is reached through a small counter: put the address in one register, the value in another, then ask for the write with two bits, in a set order and within four cycles."
+      ],
+      "focus": "Our program does not use it. The LED has nothing to remember.",
+      "avoid": "100,000 writes per byte: a loop that saves at each turn wears it out in minutes. A voltage drop during a write can corrupt it.",
+      "inside": [
+        "Address register `EEAR`",
+        "Data register `EEDR`",
+        "Control register `EECR`"
+      ],
+      "numbers": [
+        {
+          "k": "Size",
+          "v": "1,024 bytes"
+        },
+        {
+          "k": "Endurance",
+          "v": "100,000 cycles"
+        }
+      ],
+      "links": [
+        "flash",
+        "sram",
+        "data-bus"
+      ],
+      "layers": [
+        "memory"
+      ],
+      "examples": [
+        "A natural extra exercise once the timer and the button work"
+      ],
+      "myth": "“It is erased when a program is flashed” → through the bootloader, only the flash pages received are rewritten.",
+      "further": [
+        "ATmega328P data sheet, chapter 8, “EEPROM Data Memory”"
+      ]
+    },
+    {
+      "id": "data-bus",
+      "family": "core",
+      "name": "Data bus and its addresses",
+      "line": "Eight wires that link the core to everything else, each block answering to its address.",
+      "what": [
+        "To light a pin, the core writes a byte at an address, exactly as it would in memory. A block recognises its address and takes the byte: this is how a program touches the outside world.",
+        "The first 64 registers of the peripherals have two addresses. The short instructions `in`, `out`, `sbi` and `cbi` use the I/O address, from `0x00` to `0x3F`. A C pointer, `lds` and `sts` use the data address, which is `0x20` further. The data sheet gives both: `0x05 (0x25)` for `PORTB`. The one in brackets is the pointer’s."
+      ],
+      "focus": "The two decisive bits cross it: one for the direction register, one for the output register.",
+      "avoid": "Mixing the two addresses writes elsewhere without any error: data address `0x05` is the core’s register `r5`. Beyond `0x5F` (timer 1, serial link, ADC), only the data address exists.",
+      "inside": [
+        "`0x00` to `0x1F`: the 32 registers of the core",
+        "`0x20` to `0x5F`: 64 I/O registers",
+        "`0x60` to `0xFF`: 160 extended registers",
+        "`0x100` to `0x8FF`: SRAM"
+      ],
+      "numbers": [
+        {
+          "k": "Width",
+          "v": "8 bits"
+        },
+        {
+          "k": "Offset between the two addresses",
+          "v": "`0x20`, that is 32"
+        },
+        {
+          "k": "Reach of `sbi` and `cbi`",
+          "v": "I/O addresses `0x00` to `0x1F`"
+        }
+      ],
+      "links": [
+        "avr-core",
+        "port-b",
+        "sram",
+        "timers",
+        "usart",
+        "adc"
+      ],
+      "xref": [
+        "bare-metal:memory-mapped-registers",
+        "bare-metal:pointers-addresses"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "`PORTB`: `0x05` for `sbi`, `0x25` for a pointer",
+        "`UDR0`: `0xC6` only"
+      ],
+      "myth": "“A register is a variable” → writing in it can start a motor, and two successive reads can give two values.",
+      "further": [
+        "ATmega328P data sheet, chapter 8, “I/O Memory”, and chapter 36, “Register Summary”"
+      ]
+    },
+    {
+      "id": "fuses",
+      "family": "core",
+      "name": "Fuses and lock bits",
+      "line": "Deep settings of the chip, that the program cannot change, and that must not be touched.",
+      "what": [
+        "Three bytes kept apart from the memories. They say which clock to use, where to start after a reset, how much room to leave for the bootloader, below which voltage to stop. In these bytes, a 0 means “active” and a 1 “inactive”: the reverse of the usual reading.",
+        "A fourth byte, the lock bits, forbids certain writes. Arduino uses it to protect the bootloader from a program that would go wrong."
+      ],
+      "focus": "One of them, `BOOTRST`, makes the chip start in the bootloader. Others choose the 16 MHz resonator.",
+      "avoid": "Never write them during the course. A wrong clock, or reset disabled, and the chip no longer answers without an external programmer, sometimes a high-voltage one. The bootloader has no command to write them: staying with `-c arduino` is a protection.",
+      "inside": [
+        "Low byte: clock and start delay",
+        "High byte: bootloader, reset, programming",
+        "Extended byte: voltage threshold",
+        "Lock bits"
+      ],
+      "numbers": [
+        {
+          "k": "Values set by Arduino",
+          "v": "`0xFF`, `0xDE`, `0xFD`"
+        },
+        {
+          "k": "Voltage threshold chosen",
+          "v": "2.7 V"
+        },
+        {
+          "k": "New chip from Microchip",
+          "v": "1 MHz, internal clock, no bootloader"
+        }
+      ],
+      "links": [
+        "bootloader",
+        "clock",
+        "icsp",
+        "reset-button"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "firmware",
+        "security"
+      ],
+      "examples": [
+        "The three values are in `boards.txt`, in the ArduinoCore-avr repository"
+      ],
+      "myth": "“A fuse burns once and for all” → the name is old. They can be rewritten, but only from outside, if the chip still answers.",
+      "further": [
+        "ATmega328P data sheet, chapter 28, “Fuse Bits”, tables 28-6, 28-8 and 28-9"
+      ]
+    },
+    {
+      "id": "clock",
+      "family": "periph",
+      "name": "Clock distribution",
+      "line": "The rhythm of the resonator, shared out to every block of the chip.",
+      "what": [
+        "The oscillator keeps the resonator vibrating and turns its wave into clean ticks. A first divider, which can slow the whole chip down, is left at 1. The ticks then go to the core, the memories, the timers, the serial link and the ADC.",
+        "Each peripheral divides them again according to its needs: 16 million per second is far too fast for a blink. Unlike on the STM32, nothing has to be switched on before using a port: the clock already arrives there."
+      ],
+      "focus": "Two cycles, 125 billionths of a second: the time for one instruction to raise PB5.",
+      "avoid": "The chip has no idea of its own frequency. If the code assumes 8 MHz, everything is twice too fast: delays, serial link, timers.",
+      "inside": [
+        "Oscillator on `XTAL1` and `XTAL2`",
+        "General divider, register `CLKPR`",
+        "Clocks of the core, of the flash, of the I/O, of the ADC",
+        "A separate oscillator for the watchdog"
+      ],
+      "numbers": [
+        {
+          "k": "Frequency of the core",
+          "v": "16 MHz"
+        },
+        {
+          "k": "One cycle",
+          "v": "62.5 ns"
+        },
+        {
+          "k": "In one second",
+          "v": "16 million cycles"
+        }
+      ],
+      "links": [
+        "resonator",
+        "timers",
+        "avr-core",
+        "usart",
+        "fuses"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "bare-metal:busy-wait-delay"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "Half a second of waiting: 8 million cycles"
+      ],
+      "myth": "“The LED blinks at 16 MHz” → that is the pace of the instructions. The blink depends on how many the program counts.",
+      "further": [
+        "ATmega328P data sheet, chapter 9, “System Clock and Clock Options”"
+      ]
+    },
+    {
+      "id": "timers",
+      "family": "periph",
+      "name": "The three timers",
+      "line": "Counters that advance by themselves while the core does something else.",
+      "what": [
+        "A timer adds 1 at each tick it receives. A divider placed before it, the prescaler, slows the ticks down: by 8, 64, 256 or 1,024. When the count reaches the value chosen, the timer raises a flag, starts again from zero, and can call the core.",
+        "Timers 0 and 2 count on 8 bits, up to 255. Timer 1 counts on 16 bits, up to 65,535: it is the one for long intervals. Each can also drive two pins directly, for PWM: these are the six pins marked with a `~`."
+      ],
+      "focus": "They sleep during this journey: the LED stays lit. They come in when it has to blink without occupying the core.",
+      "avoid": "The interval is the value plus 1: the count starts at zero. A flag is cleared by writing a 1 in it, not a 0. And pin 13 has no PWM.",
+      "inside": [
+        "Prescaler",
+        "Counter `TCNTn`",
+        "Compare values `OCRnA` and `OCRnB`",
+        "Flags `TIFRn`, permissions `TIMSKn`"
+      ],
+      "numbers": [
+        {
+          "k": "One tick of timer 1, divided by 1,024",
+          "v": "64 µs"
+        },
+        {
+          "k": "Its longest interval",
+          "v": "65,536 × 64 µs ≈ 4.19 s"
+        },
+        {
+          "k": "PWM pins",
+          "v": "3, 5, 6, 9, 10, 11"
+        }
+      ],
+      "links": [
+        "clock",
+        "vectors",
+        "data-bus",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:hardware-timer",
+        "bare-metal:pwm",
+        "bare-metal:interrupts"
+      ],
+      "layers": [
+        "logic",
+        "firmware"
+      ],
+      "examples": [
+        "Timer 1: precise blinking",
+        "Timers 0 and 2: brightness of an LED"
+      ],
+      "myth": "“A timer measures seconds” → it counts ticks. The seconds are a calculation done on paper beforehand.",
+      "further": [
+        "ATmega328P data sheet, chapters 15 to 18"
+      ]
+    },
+    {
+      "id": "usart",
+      "family": "periph",
+      "name": "Serial link (USART)",
+      "line": "The block that sends and receives bytes, one bit after the other, on two wires.",
+      "what": [
+        "It takes a byte, adds a start bit in front and a stop bit behind, and sends the ten bits at a regular pace on pin `PD1`. In the other direction, it watches `PD0`, recognises the start bit and rebuilds the byte.",
+        "There is no shared clock wire: both ends must have agreed on the speed. The block obtains it by dividing the 16 MHz, and the division rarely falls exactly right. At 115,200 bit/s the usual setting is 2.1 % too fast. The bridge makes the same calculation from the same frequency, hence the same error: they understand each other."
+      ],
+      "focus": "It is through it that the bootloader receives our program, before our program exists.",
+      "avoid": "It outputs 5 V. Before joining it to the Nucleo or the Basys 3, its output must be lowered to 3.3 V. In the other direction, 3.3 V is just enough: the chip reads a high level from 3.0 V.",
+      "inside": [
+        "Speed divider `UBRR0`",
+        "Data register `UDR0`",
+        "Flags in `UCSR0A`",
+        "Pins `PD0` (receive) and `PD1` (send)"
+      ],
+      "numbers": [
+        {
+          "k": "One byte at 115,200 bit/s",
+          "v": "10 bits ≈ 87 µs"
+        },
+        {
+          "k": "Recommended error",
+          "v": "± 2 % at most, ± 1.5 % in double speed"
+        },
+        {
+          "k": "Maximum speed here",
+          "v": "2 Mbit/s"
+        }
+      ],
+      "links": [
+        "usb-bridge",
+        "bootloader",
+        "clock",
+        "vectors",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "logic",
+        "firmware"
+      ],
+      "examples": [
+        "`picocom -b 9600` on the computer’s side"
+      ],
+      "myth": "“If strange characters arrive, the cable is bad” → it is nearly always the speed that differs between the two ends.",
+      "further": [
+        "ATmega328P data sheet, chapter 20, “USART0”, tables 20-1 and 20-7"
+      ]
+    },
+    {
+      "id": "adc",
+      "family": "periph",
+      "name": "Voltage measurement (ADC)",
+      "line": "The block that turns a voltage into a number from 0 to 1,023.",
+      "what": [
+        "A pin normally reads only high or low. This block measures in between, on the six pins A0 to A5. It compares the voltage with a reference and proceeds by halves: above or below half? then half of the half, ten times in a row.",
+        "There is only one converter for all the pins: a selector connects them to it in turn. The reference is 5 V if the supply is chosen, or an internal 1.1 V for small voltages."
+      ],
+      "focus": "It does not take part in our LED. It serves at the end of the roadmap, to set the brightness of another LED.",
+      "avoid": "Never more than 5 V on A0 to A5, nor below 0. If a voltage is wired to AREF, do not select an internal reference: both would be shorted together. A source of more than 10 kΩ gives late readings.",
+      "inside": [
+        "Selector of the pin, `ADMUX`",
+        "Capacitor that holds the voltage, 14 pF",
+        "Comparator",
+        "Result `ADCL` and `ADCH`",
+        "Filtered supply AVCC (`L2`, `C10`)"
+      ],
+      "numbers": [
+        {
+          "k": "Smallest step, with 5 V",
+          "v": "5 / 1,024 ≈ 4.9 mV"
+        },
+        {
+          "k": "One measurement",
+          "v": "13 ticks of its own clock"
+        },
+        {
+          "k": "Its clock, for 10 good bits",
+          "v": "50 to 200 kHz"
+        }
+      ],
+      "links": [
+        "headers",
+        "clock",
+        "data-bus",
+        "timers"
+      ],
+      "xref": [
+        "bare-metal:adc",
+        "hardware:adc-dac"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "A potentiometer of 10 kΩ between 5V and GND",
+        "A light sensor in a divider"
+      ],
+      "myth": "“The measurement is exact to 4.9 mV” → it is compared with the 5 V of USB, which varies. The number is only as true as the reference.",
+      "further": [
+        "ATmega328P data sheet, chapter 24, “Analog-to-Digital Converter”"
+      ]
+    },
+    {
+      "id": "port-b",
+      "family": "pin",
+      "name": "Port B and its three registers",
+      "line": "Three bytes where each bit commands one pin: its direction, its level, its reading.",
+      "what": [
+        "A port groups up to eight pins. Bit 5 of each register concerns PB5. `DDRB` says the direction: 1 for output, 0 for input. `PORTB` says the level when the pin is an output. `PINB` gives what is really on the pin.",
+        "`PORTB` has a second role: if the pin is an input, a 1 connects a resistor of 20 to 50 kΩ to the supply inside the chip, the pull-up. And writing a 1 in `PINB` reverses the output: a peculiarity of this family."
+      ],
+      "table": {
+        "caption": "The four states of a pin",
+        "head": [
+          "`DDRB`",
+          "`PORTB`",
+          "The pin"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "Input, connected to nothing"
+          ],
+          [
+            "0",
+            "1",
+            "Input, held high by the pull-up"
+          ],
+          [
+            "1",
+            "0",
+            "Output at 0 V"
+          ],
+          [
+            "1",
+            "1",
+            "Output at 5 V"
+          ]
+        ]
+      },
+      "focus": "Bit 5 at 1 in `DDRB`, bit 5 at 1 in `PORTB`: the pin is an output at 5 volts.",
+      "avoid": "Writing the whole byte changes the eight pins at once. Bits 6 and 7 of port B are taken by the resonator. After a reset everything is at 0: all pins are inputs.",
+      "inside": [
+        "`DDRB`, the direction",
+        "`PORTB`, the level or the pull-up",
+        "`PINB`, the reading",
+        "A double latch that steadies the reading"
+      ],
+      "numbers": [
+        {
+          "k": "PINB",
+          "v": "`0x03`, pointer `0x23`"
+        },
+        {
+          "k": "DDRB",
+          "v": "`0x04`, pointer `0x24`"
+        },
+        {
+          "k": "PORTB",
+          "v": "`0x05`, pointer `0x25`"
+        }
+      ],
+      "links": [
+        "data-bus",
+        "output-driver",
+        "headers",
+        "led-l"
+      ],
+      "xref": [
+        "bare-metal:gpio",
+        "bare-metal:masks-shifts",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "Ports C and D: same three registers, other addresses",
+        "Port C only has seven pins, one of which is RESET"
+      ],
+      "myth": "“Setting `PORTB` is enough to light the LED” → without the direction bit, only the pull-up is connected.",
+      "further": [
+        "ATmega328P data sheet, chapter 14, “I/O-Ports”, table 14-1"
+      ]
+    },
+    {
+      "id": "output-driver",
+      "family": "pin",
+      "name": "The transistors of the pin",
+      "line": "Two switches at the end of the wire: one towards 5 V, the other towards 0 V.",
+      "what": [
+        "The register only holds information. To push current outside, two much larger transistors take over. One joins the pin to the supply, the other to ground, never both at once. As an input, both are open: the pin floats.",
+        "These switches are not perfect: the more current is asked, the more the voltage drops. The maker guarantees 4.2 V at least when 20 mA come out, for a supply of 5 V. Two diodes also link the pin to the supply and to ground, to absorb small overshoots."
+      ],
+      "focus": "The upper transistor closes: PB5 rises to nearly 5 V. It hardly works, since the amplifier behind takes almost no current.",
+      "avoid": "40 mA per pin is the point of destruction, not a target: stay at 20 mA. Per group of pins, the sum also has a limit: 150 mA going out, 100 mA coming in. A motor or a relay never connects directly.",
+      "inside": [
+        "Transistor towards 5 V",
+        "Transistor towards ground",
+        "Pull-up resistor, 20 to 50 kΩ",
+        "Two protection diodes"
+      ],
+      "numbers": [
+        {
+          "k": "Advised current",
+          "v": "20 mA at most"
+        },
+        {
+          "k": "Absolute limit",
+          "v": "40 mA per pin"
+        },
+        {
+          "k": "High level at 20 mA",
+          "v": "4.2 V at least, up to 85 °C"
+        },
+        {
+          "k": "Low level at 20 mA",
+          "v": "0.9 V at most, up to 85 °C"
+        }
+      ],
+      "links": [
+        "port-b",
+        "led-buffer",
+        "headers",
+        "atmega328p"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:led-resistor",
+        "hardware/cpu:transistor"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "An external LED with 330 Ω: about 9 mA",
+        "The same without a resistor: beyond the limit"
+      ],
+      "myth": "“The chip decides how much current it sends” → it sets a voltage. The current is decided by what is connected.",
+      "further": [
+        "ATmega328P data sheet, chapter 29, “Absolute Maximum Ratings”, and table 30-1 with its notes 3 and 4"
+      ]
+    },
+    {
+      "id": "led-buffer",
+      "family": "pin",
+      "name": "The amplifier before the LED",
+      "line": "A small chip that copies the voltage of pin 13 for the LED, without taking anything from the pin.",
+      "what": [
+        "It is the second half of `U5`, the eight-legged chip that also chooses the power source. Its output is joined to one of its inputs: wired that way, an operational amplifier gives out the voltage it receives. It is called a follower.",
+        "Why this detour? Pin 13 is also SCK, a fast wire used by many modules. If the LED were hanging directly on it, it would draw current from it all the time. Here the LED takes its current from the amplifier, and pin 13 stays free."
+      ],
+      "focus": "It receives the 5 volts of PB5 and feeds the resistor of the LED in its place.",
+      "avoid": "If pin 13 is an input connected to nothing, the amplifier copies an unknown voltage: the LED may glow or flicker without the program having asked for anything. This detail depends on the revision: check it on the schematic of one’s own board, above all with a copy.",
+      "inside": [
+        "Input from PB5, net `SCK`",
+        "Output looped back to the other input",
+        "Output net `L13`, towards the resistor"
+      ],
+      "numbers": [
+        {
+          "k": "Current taken from the pin",
+          "v": "≈ 15 nA typical, 0.25 µA at most at 25 °C"
+        },
+        {
+          "k": "Current given to the LED",
+          "v": "≈ 2 to 3 mA"
+        }
+      ],
+      "links": [
+        "output-driver",
+        "led-l",
+        "power-switch",
+        "icsp"
+      ],
+      "xref": [
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "`U5B`, half of an LMV358, on the schematic Rev3e"
+      ],
+      "myth": "“Pin 13 has a built-in resistor for an external LED” → the resistor is behind the amplifier. An LED wired on hole 13 needs its own.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zones B4 and B5",
+        "Texas Instruments, LMV358 data sheet"
+      ]
+    },
+    {
+      "id": "led-l",
+      "family": "pin",
+      "name": "LED L and its resistor",
+      "line": "The small yellow light marked L: the first thing a program can show.",
+      "what": [
+        "It is beside pin 13, on the USB side. Current crosses it in one direction only, from the amplifier to ground, and makes it shine. So a high level lights it, a low level turns it off. It is not so everywhere: the `TX` and `RX` LEDs of the same board are wired the other way and light on a low level.",
+        "A 1 kΩ resistor in front of it limits the current. With 5 V behind it and about 2 V kept by the LED, 3 V remain for the resistor, so 3 mA. It is little, and it is enough to see it."
+      ],
+      "focus": "The end of the journey: 3 thousandths of an ampere, and the light comes on.",
+      "avoid": "It also belongs to the bootloader, which blinks it at each reset. Before concluding, wait for two seconds after the reset.",
+      "inside": [
+        "Resistor `RN2A`, 1 kΩ",
+        "Yellow LED `L`",
+        "Return to ground"
+      ],
+      "numbers": [
+        {
+          "k": "Current, assuming 2 V on the LED",
+          "v": "(5 − 2) / 1,000 = 3 mA"
+        },
+        {
+          "k": "Level that lights it",
+          "v": "high"
+        }
+      ],
+      "links": [
+        "led-buffer",
+        "port-b",
+        "headers",
+        "bootloader"
+      ],
+      "xref": [
+        "bare-metal:led-resistor",
+        "bare-metal:resistance-ohm"
+      ],
+      "layers": [
+        "devices",
+        "physics"
+      ],
+      "examples": [
+        "Green LED `ON`: joined to 5 V, no program can turn it off",
+        "LEDs `TX` and `RX`: commanded by the bridge"
+      ],
+      "myth": "“A LED lights when the program writes 1” → it depends on the wiring. On other boards, it is 0.",
+      "further": [
+        "Arduino, UNO-TH Rev3e schematic, zones B4 and B5"
+      ]
+    }
+  ],
+  "journey": {
+    "scenario": "An Uno R3 is connected to a computer by its USB cable, and by nothing else. A small program has just been compiled. It asks for one thing: light the LED marked L. We follow the current, then the program, down to the two transistors that light it. The values come from the official schematic (Rev3e) and from the chip’s data sheet; the board was not measured.",
+    "phases": [
+      {
+        "id": "board",
+        "name": "The board, part by part"
+      },
+      {
+        "id": "program",
+        "name": "The program, from USB to flash"
+      },
+      {
+        "id": "chip",
+        "name": "Inside the chip"
+      },
+      {
+        "id": "pin",
+        "name": "The pin and the LED"
+      }
+    ],
+    "steps": [
+      {
+        "id": "u01",
+        "phase": "board",
+        "title": "The current comes in through USB",
+        "tag": "5 V · 500 mA",
+        "body": "The cable brings 5 volts, that is a push, and a return wire, ground, which counts as zero. Right behind the socket, a flat part lets the current through as long as it stays reasonable: 0.5 ampere. Above, it heats up and blocks, then recovers once cold. The green light ON says one thing only: the 5 volts are there.",
+        "cards": [
+          "usb-socket",
+          "polyfuse"
+        ],
+        "layers": [
+          "circuits",
+          "physics"
+        ]
+      },
+      {
+        "id": "u02",
+        "phase": "board",
+        "title": "A comparator chooses the source",
+        "tag": "round socket above 6.6 V → USB cut off",
+        "body": "The board has a second way in, the round socket, with its regulator that brings 7 to 12 volts down to 5. So that the two sources do not push against each other, a small chip compares half of the round socket’s voltage with 3.3 volts. Here the round socket is empty: the transistor placed after the fuse conducts, and USB feeds the whole board.",
+        "cards": [
+          "power-switch",
+          "regulator-5v",
+          "regulator-3v3"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u03",
+        "phase": "board",
+        "title": "Two small computers, not one",
+        "tag": "28 legs · 32 pads",
+        "body": "The long chip on its socket is the ATmega328P: our program will run in it. The small square one near the USB socket is another microcontroller of the same family. It already has its program, written at the factory, and a single task: translate USB into a simple link on two wires, because the large one does not know USB.",
+        "cards": [
+          "atmega328p",
+          "usb-bridge"
+        ],
+        "layers": [
+          "architecture",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u04",
+        "phase": "board",
+        "title": "One clock each",
+        "tag": "16 MHz = one tick every 62.5 ns",
+        "body": "A microcontroller moves forward one step at each tick of a clock. The large shiny can is a quartz crystal, but it belongs to the USB bridge. The main chip’s own is a tiny rectangle placed beside it: a ceramic resonator. Both vibrate 16 million times per second.",
+        "cards": [
+          "resonator"
+        ],
+        "layers": [
+          "devices",
+          "physics"
+        ]
+      },
+      {
+        "id": "u05",
+        "phase": "board",
+        "title": "13, SCK and PB5: one and the same wire",
+        "tag": "pin 13 = PB5 = leg 19",
+        "body": "Leg 19 of the chip is called PB5 in its data sheet. A track joins it to the hole marked 13, to a pin of the six-pin connector where it is called SCK, and to the circuit of the LED L. Three names, one wire. Our program will only know the first: PB5.",
+        "cards": [
+          "headers",
+          "icsp",
+          "led-l"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u06",
+        "phase": "program",
+        "title": "The bytes arrive in single file",
+        "tag": "115,200 bit/s · one byte ≈ 87 µs",
+        "body": "On the computer, the program is a file of numbers. `avrdude` reads it and sends it through the serial port. The bytes cross the USB cable in packets; the bridge unpacks them and pushes them out one bit after the other, on a single wire, towards leg 2 of the main chip. The yellow light RX blinks at each passage.",
+        "cards": [
+          "usb-socket",
+          "usb-bridge"
+        ],
+        "layers": [
+          "firmware",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u07",
+        "phase": "program",
+        "title": "But first, restart the chip",
+        "tag": "10 kΩ × 100 nF = 1 ms",
+        "body": "Before the first byte, the computer lowers a line named DTR. The bridge copies it onto one of its legs. A capacitor passes this sudden drop to the RESET leg, then a resistor brings it back up in about a millisecond. The chip has restarted, as if someone had pressed the button.",
+        "cards": [
+          "auto-reset",
+          "reset-button"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u08",
+        "phase": "program",
+        "title": "The bootloader wakes up first",
+        "tag": "512 bytes, from 0x7E00",
+        "body": "A deep setting of the chip, a fuse, makes it start not at address 0 but at the very end of its memory. A small program lives there, the bootloader. It blinks the LED L three times, listens to its serial link and answers the computer, which checks that it has the right chip in front of it: `1E 95 0F`.",
+        "cards": [
+          "bootloader",
+          "fuses",
+          "usart"
+        ],
+        "layers": [
+          "firmware",
+          "memory"
+        ]
+      },
+      {
+        "id": "u09",
+        "phase": "program",
+        "title": "Page by page into the flash",
+        "tag": "128 bytes · 3.7 to 4.5 ms per operation",
+        "body": "The flash is not written byte by byte. The bootloader fills a block of 128 bytes in working memory, erases the matching page, then writes it in one go. It begins at address 0. Our program is so short that one or two pages are enough. The computer then reads everything back to compare.",
+        "cards": [
+          "flash",
+          "sram",
+          "bootloader"
+        ],
+        "layers": [
+          "memory",
+          "firmware"
+        ]
+      },
+      {
+        "id": "u10",
+        "phase": "program",
+        "title": "And it hands over",
+        "tag": "restart, then jump to address 0",
+        "body": "The transfer is over. The bootloader arms an internal alarm, the watchdog, which restarts the chip after a few thousandths of a second. It wakes up again, sees that this time nobody pulled the RESET leg, and jumps at once to address 0. From here on, it is our program that runs.",
+        "cards": [
+          "bootloader",
+          "vectors"
+        ],
+        "layers": [
+          "firmware"
+        ]
+      },
+      {
+        "id": "u11",
+        "phase": "chip",
+        "title": "The first word is a jump",
+        "tag": "26 places of 4 bytes = 104 bytes",
+        "body": "At address 0 is a table of 26 places, one per event. Each holds an instruction. The first corresponds to the restart: it says “jump to the startup code”. The core reads it in flash, obeys, and lands on the lines we wrote ourselves.",
+        "cards": [
+          "vectors",
+          "flash",
+          "avr-core"
+        ],
+        "layers": [
+          "architecture",
+          "firmware"
+        ]
+      },
+      {
+        "id": "u12",
+        "phase": "chip",
+        "title": "One instruction per tick, or nearly",
+        "tag": "1 cycle = 62.5 ns",
+        "body": "The ticks of the resonator reach the core and every block. At each one, the core executes an instruction and already fetches the next. The simple ones take one tick, a jump takes three. Nothing else runs in the chip: no system, no other program.",
+        "cards": [
+          "clock",
+          "avr-core"
+        ],
+        "layers": [
+          "logic",
+          "architecture"
+        ]
+      },
+      {
+        "id": "u13",
+        "phase": "chip",
+        "title": "A return address on the stack",
+        "tag": "stack: from 0x08FF downwards",
+        "body": "The startup code prepares the ground, then calls `main`. To know where to come back, the core notes the address of the next instruction at the top of the SRAM: two bytes, in an area called the stack. It is all the working memory our program needs.",
+        "cards": [
+          "sram",
+          "avr-core"
+        ],
+        "layers": [
+          "memory",
+          "architecture"
+        ]
+      },
+      {
+        "id": "u14",
+        "phase": "chip",
+        "title": "Two bits cross the bus",
+        "tag": "2 cycles = 125 ns per bit",
+        "body": "The core now writes in two registers of port B, as one writes in a memory. Each has its address; the block recognises it and keeps the byte. First the bit that says “PB5 is an output”, then the one that says “at 5 volts”. The short instruction `sbi` changes a single bit without touching the seven others.",
+        "cards": [
+          "data-bus",
+          "port-b",
+          "avr-core"
+        ],
+        "layers": [
+          "architecture",
+          "logic"
+        ]
+      },
+      {
+        "id": "u15",
+        "phase": "pin",
+        "title": "Two bits decide everything",
+        "tag": "direction = 1 · level = 1",
+        "body": "Behind the leg PB5, two tiny memories of one bit each hold their value until the next write. One is the direction, the other the level. Both at 1: the pin is an output, and it must rise. The core can now do something else, the LED will stay as it is.",
+        "cards": [
+          "port-b"
+        ],
+        "layers": [
+          "logic"
+        ]
+      },
+      {
+        "id": "u16",
+        "phase": "pin",
+        "title": "The upper transistor closes",
+        "tag": "≥ 4.2 V at 20 mA · never 40 mA",
+        "body": "Two much larger transistors are at the end of the wire. The upper one joins the pin to 5 volts, the lower one to ground. The two bits close the upper one and leave the other open. The voltage of PB5 goes from 0 to almost 5 volts, and with it that of hole 13.",
+        "cards": [
+          "output-driver",
+          "headers"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u17",
+        "phase": "pin",
+        "title": "An amplifier copies the voltage",
+        "tag": "taken from the pin: less than 1 µA",
+        "body": "On the Uno R3, the LED does not hang directly on the pin. Half of the small eight-legged chip copies the voltage of PB5 and supplies the current itself. The pin gives almost nothing: it stays free for what is wired on hole 13.",
+        "cards": [
+          "led-buffer"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u18",
+        "phase": "pin",
+        "title": "3 milliamps, and light",
+        "tag": "(5 − 2) V / 1,000 Ω = 3 mA",
+        "body": "The current crosses a 1,000 ohm resistor, which limits it, then the LED, which turns it into light, and returns to ground. If the LED keeps about 2 volts, 3 remain for the resistor: 3 thousandths of an ampere. Turning it off means putting the level bit back to 0: the lower transistor closes and the voltage falls.",
+        "cards": [
+          "led-l"
+        ],
+        "layers": [
+          "devices",
+          "physics"
+        ]
+      }
+    ],
+    "takeaways": [
+      "The board is a chip and what it needs around it: a clean 5 volts, a clock, a way to restart it and a translator for USB.",
+      "The number printed on the board and the name in the data sheet are two things. Pin 13 is PB5: a program only knows ports and bits.",
+      "A small program is already there, at the end of the flash. It receives ours and writes it. As long as we go through it, the board stays recoverable.",
+      "Commanding the outside world means writing a bit at an address. Two bits are enough for the LED: the direction, then the level.",
+      "Watch the addresses: flash is counted in words in the data sheet and in bytes in the tools, and an I/O register has two addresses, 32 apart."
+    ]
+  }
+}

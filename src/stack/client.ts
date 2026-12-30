@@ -139,6 +139,22 @@ export async function initStack() {
     void import('../gps/client.ts').then((m) => m.initGps(lang))
     return
   }
+  if (view === 'baremetal') {
+    void import('../baremetal/client.ts').then((m) => m.initBaremetal(lang))
+    return
+  }
+  if (view === 'uno') {
+    void import('../uno/client.ts').then((m) => m.initUno(lang))
+    return
+  }
+  if (view === 'nucleo') {
+    void import('../nucleo/client.ts').then((m) => m.initNucleo(lang))
+    return
+  }
+  if (view === 'basys') {
+    void import('../basys/client.ts').then((m) => m.initBasys(lang))
+    return
+  }
   if (view === 'sysarch') {
     void import('../sysarch/client.ts').then((m) => m.initSysarch(lang))
     return

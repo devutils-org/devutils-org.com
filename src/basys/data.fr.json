@@ -1,0 +1,2077 @@
+{
+  "cards": [
+    {
+      "id": "power-input",
+      "family": "power",
+      "name": "Arrivée du courant",
+      "line": "L’endroit où la carte reçoit ses 5 volts, et le petit pont qui choisit d’où ils viennent.",
+      "what": [
+        "Switchs vers soi, tout est en haut à gauche. La prise micro-USB `J4`, marquée PROG, apporte 5 V en même temps que les données : un seul câble suffit. Juste à côté, deux broches nommées `J6` acceptent une alimentation extérieure de 5 V.",
+        "Un jumper est un petit capuchon qui relie deux broches voisines. Celui de `JP2`, dans le coin, choisit la source : USB ou EXT. L’interrupteur `SW16` ne coupe pas les 5 V : il donne aux régulateurs l’ordre de démarrer ou de s’arrêter.",
+        "Une page du manuel appelle ce jumper `JP3`, une autre `JP2`. Le schéma et la carte disent `JP2`."
+      ],
+      "focus": "Le câble USB branché, le capuchon sur USB et `SW16` sur ON : la carte est prête à recevoir le circuit.",
+      "avoid": "Sur `J6`, rien ne protège d’une erreur : 5,5 V au maximum, et le plus sur la broche EXT. Une pile de 9 V détruit la carte.",
+      "inside": [
+        "Prise micro-USB `J4`",
+        "Broches `J6`, EXT et GND",
+        "Jumper `JP2`, USB ou EXT",
+        "Interrupteur `SW16`"
+      ],
+      "numbers": [
+        {
+          "k": "Tension par `J6`",
+          "v": "4,5 à 5,5 V"
+        },
+        {
+          "k": "Courant conseillé par `J6`",
+          "v": "au moins 1 A"
+        },
+        {
+          "k": "Câble",
+          "v": "USB vers micro-USB, avec les données"
+        }
+      ],
+      "links": [
+        "regulators",
+        "usb-bridge",
+        "big-sockets"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware:usb"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Port USB d’un ordinateur",
+        "Bloc secteur 5 V, 2 A",
+        "Boîtier de piles sous 5,5 V"
+      ],
+      "myth": "« Tous les câbles micro-USB se valent » → certains n’ont que les deux fils du courant. La carte s’allume, mais l’ordinateur ne la voit pas.",
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "regulators",
+      "family": "power",
+      "name": "Régulateurs de tension",
+      "line": "Les circuits qui fabriquent, à partir de 5 V, les trois tensions plus basses dont la puce a besoin.",
+      "what": [
+        "Un régulateur est une pièce qui garde une tension fixe à sa sortie, même quand le courant demandé change. Ceux-ci découpent les 5 V à toute vitesse et lissent le résultat avec une bobine et des condensateurs : peu d’énergie part en chaleur.",
+        "Le `LTC3633` en fait deux : 3,3 V pour les broches, les LED et la mémoire, et 1,0 V pour la logique de la puce. Le `LTC3621` fabrique 1,8 V pour ses circuits auxiliaires. Le schéma montre qu’ils démarrent l’un après l’autre : 1,0 V, puis 1,8 V, puis 3,3 V.",
+        "Quand les 3,3 V sont bons, la LED `LD20` s’allume, dans le coin en haut à gauche."
+      ],
+      "focus": "Les calculs du circuit se font sous 1,0 V. LD0, elle, est poussée par les 3,3 V.",
+      "avoid": "Ne jamais relier 5 V à une broche marquée 3V3 : on alimenterait la carte par la sortie de son régulateur.",
+      "inside": [
+        "`LTC3633`, deux sorties",
+        "`LTC3621`, une sortie",
+        "Trois bobines",
+        "Condensateurs de lissage",
+        "`LD20`, témoin de bonne tension"
+      ],
+      "numbers": [
+        {
+          "k": "3,3 V",
+          "v": "jusqu’à 2 A"
+        },
+        {
+          "k": "1,8 V",
+          "v": "jusqu’à 300 mA"
+        },
+        {
+          "k": "1,0 V, sur le schéma",
+          "v": "1 A"
+        },
+        {
+          "k": "1,0 V, dans le tableau du manuel",
+          "v": "2 A"
+        }
+      ],
+      "links": [
+        "power-input",
+        "fpga-chip",
+        "io-bank"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware/motherboard:vrm"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "`LTC3633` de Linear Technology",
+        "`LTC3621` de Linear Technology"
+      ],
+      "sources": [
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "usb-bridge",
+      "family": "link",
+      "name": "Pont USB",
+      "line": "La puce qui traduit l’USB de l’ordinateur en deux liaisons simples : une pour configurer, une pour discuter.",
+      "what": [
+        "L’USB est trop compliqué pour être branché directement. Le `FT2232HQ`, le carré noir sous la prise `J4`, contient deux canaux qui ne se gênent pas.",
+        "Le premier parle JTAG, une liaison à quatre fils faite pour tester et charger des puces : c’est par elle que la configuration entre. Le second est un port série : l’ordinateur le voit comme un fichier dans `/dev`.",
+        "Ses fils portent des noms trompeurs. Sur le schéma, `UART_TXD_IN` arrive sur la broche `B18` et `UART_RXD_OUT` part de `A18`. Le fichier de contraintes les appelle `RsRx` et `RsTx`. Une seule règle à retenir : le FPGA écoute sur `B18` et parle sur `A18`."
+      ],
+      "focus": "Il reçoit le fichier du circuit par l’USB et le pousse, bit après bit, dans le FPGA.",
+      "avoid": "Mettre une sortie du FPGA sur `B18` fait lutter deux sorties l’une contre l’autre : le pont y pousse déjà un niveau.",
+      "inside": [
+        "Canal JTAG, quatre fils",
+        "Canal série, deux fils",
+        "`LD17`, réception",
+        "`LD18`, émission"
+      ],
+      "numbers": [
+        {
+          "k": "Entrée série du FPGA",
+          "v": "`B18`"
+        },
+        {
+          "k": "Sortie série du FPGA",
+          "v": "`A18`"
+        },
+        {
+          "k": "Charger un circuit non compressé",
+          "v": "≈ 5 s"
+        }
+      ],
+      "links": [
+        "power-input",
+        "config-memory",
+        "bitstream",
+        "prog-done"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:terminal-tools",
+        "hardware:usb"
+      ],
+      "layers": [
+        "devices",
+        "firmware"
+      ],
+      "examples": [
+        "`FT2232HQ` de FTDI",
+        "ST-LINK de la carte Nucleo, même rôle",
+        "`ATmega16U2` de l’Arduino Uno, partie série seulement"
+      ],
+      "myth": "« TX se relie à la broche dont le nom contient TX » → chaque nom est donné du point de vue de quelqu’un. Ici, le manuel prend celui de l’ordinateur.",
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "bitstream",
+      "family": "link",
+      "name": "Bitstream, le fichier du circuit",
+      "line": "Le fichier qui dit à chaque interrupteur de la puce s’il est ouvert ou fermé.",
+      "what": [
+        "Sur un microcontrôleur, on charge un programme : une suite d’ordres que le processeur exécute un par un. Un FPGA n’a pas de processeur et n’exécute rien. Le fichier `.bit` décrit un branchement : le contenu des petites tables, le réglage des broches, les fils à relier.",
+        "Il se fabrique en quatre temps. La synthèse traduit le Verilog en tables et en bascules. Le placement leur donne une place dans la puce. Le routage choisit les fils. La dernière étape écrit le fichier.",
+        "« Bare metal » veut dire ici : écrire soi-même le circuit, les contraintes et chaque commande du build, sans bloc tout fait ni projet caché derrière une interface graphique."
+      ],
+      "focus": "Presque tout le fichier décrit des cases inutilisées : notre circuit tient dans un seul slice.",
+      "avoid": "Un fichier fait pour une autre puce est refusé. Un fichier fait pour cette puce avec de mauvaises broches est accepté, et peut mettre une sortie face à une autre sortie.",
+      "inside": [
+        "En-tête et mot de synchronisation",
+        "Numéro de la puce visée",
+        "Données de configuration",
+        "Contrôle d’erreur",
+        "Ordre de démarrage"
+      ],
+      "numbers": [
+        {
+          "k": "Taille",
+          "v": "17 536 096 bits"
+        },
+        {
+          "k": "En octets",
+          "v": "≈ 2,2 Mo"
+        },
+        {
+          "k": "Compressé",
+          "v": "jusqu’à 10 fois moins, selon le circuit"
+        }
+      ],
+      "links": [
+        "config-memory",
+        "usb-bridge",
+        "spi-flash",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:synthesis-bitstream",
+        "bare-metal:circuit-not-program",
+        "bare-metal:constraints"
+      ],
+      "layers": [
+        "chip-design",
+        "logic"
+      ],
+      "examples": [
+        "Vivado d’AMD",
+        "Yosys, puis nextpnr d’openXC7"
+      ],
+      "myth": "« Le FPGA exécute mon Verilog » → le Verilog a disparu après la synthèse. Il ne reste que des tables, des bascules et des fils.",
+      "sources": [
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        },
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "mode-jumper",
+      "family": "link",
+      "name": "Jumper de mode",
+      "line": "Le petit capuchon qui dit à la puce où chercher son circuit quand elle s’allume.",
+      "what": [
+        "`JP1` est une rangée de quatre broches, à droite de la grosse prise USB. Le capuchon en relie deux. Les trois places sont écrites à côté : QSPI, JTAG et USB.",
+        "Ce choix change le niveau de deux des trois broches de mode du FPGA. QSPI : la puce lit elle-même la mémoire flash de la carte. JTAG : elle attend qu’un ordinateur la charge. USB : un microcontrôleur lui envoie le fichier trouvé sur une clé.",
+        "Le chargement par JTAG marche dans les trois positions, dès que la carte est allumée."
+      ],
+      "focus": "En position JTAG, la puce reste vide à l’allumage : la LED ne peut venir que de notre fichier.",
+      "avoid": "Déplacer le capuchon ne change rien tout de suite : la puce relit ses broches de mode à l’allumage ou après un appui sur PROG.",
+      "inside": [
+        "Quatre broches",
+        "Un capuchon",
+        "Trois résistances de 1 kΩ qui fixent les niveaux au repos"
+      ],
+      "numbers": [
+        {
+          "k": "Broches de mode",
+          "v": "3"
+        },
+        {
+          "k": "Positions",
+          "v": "3"
+        }
+      ],
+      "links": [
+        "spi-flash",
+        "config-memory",
+        "big-sockets",
+        "prog-done"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "Broches BOOT0 et BOOT1 d’un STM32, même idée"
+      ],
+      "table": {
+        "caption": "Ce que lisent les broches de mode",
+        "head": [
+          "Position",
+          "M2 M1 M0",
+          "D’où vient le circuit"
+        ],
+        "rows": [
+          [
+            "QSPI",
+            "0 0 1",
+            "mémoire flash de la carte"
+          ],
+          [
+            "JTAG",
+            "1 0 1",
+            "ordinateur, par `J4`"
+          ],
+          [
+            "USB",
+            "1 1 1",
+            "clé USB, dans la prise `J2`"
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "spi-flash",
+      "family": "link",
+      "name": "Mémoire flash de la carte",
+      "line": "La mémoire qui garde un circuit quand la carte est éteinte.",
+      "what": [
+        "Le FPGA oublie tout sans courant. Cette puce séparée, elle, se souvient. Quatre fils de données la relient au FPGA, qui peut la relire seul à l’allumage si `JP1` est sur QSPI.",
+        "En usine, Digilent y met une démonstration : les LED suivent les switchs et l’afficheur compte. C’est utile pour vérifier une carte neuve.",
+        "L’ordinateur ne l’atteint pas directement. L’outil charge d’abord dans le FPGA un circuit provisoire, qui sert de passage vers la flash."
+      ],
+      "focus": "Elle ne sert pas dans ce trajet : notre circuit va dans la mémoire volatile et disparaît quand on éteint.",
+      "avoid": "Écrire dans la flash efface la démonstration d’usine, et la mémoire s’use à force d’effacements. On n’y écrit qu’un circuit déjà vérifié, volontairement.",
+      "inside": [
+        "Fil de sélection",
+        "Fil d’horloge",
+        "Quatre fils de données",
+        "Secteurs, à effacer avant d’écrire"
+      ],
+      "numbers": [
+        {
+          "k": "Taille",
+          "v": "32 Mbit, soit 4 Mio"
+        },
+        {
+          "k": "Un circuit non compressé en prend",
+          "v": "≈ 52 %"
+        },
+        {
+          "k": "Temps d’écriture",
+          "v": "jusqu’à 1 ou 2 min"
+        },
+        {
+          "k": "Temps de relecture",
+          "v": "< 1 s"
+        }
+      ],
+      "links": [
+        "mode-jumper",
+        "config-memory",
+        "bitstream"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "hardware/motherboard:spi-flash"
+      ],
+      "layers": [
+        "memory",
+        "devices"
+      ],
+      "examples": [
+        "Spansion `S25FL032`, sur certaines cartes",
+        "Macronix `MX25L3233F`, sur d’autres"
+      ],
+      "worked": {
+        "title": "Combien de temps pour relire le circuit",
+        "status": "computed",
+        "steps": [
+          "Il y a 17 536 096 bits à lire.",
+          "Quatre fils à 33 MHz donnent 4 × 33 = 132 millions de bits par seconde. 33 est la valeur du fichier de contraintes de Digilent.",
+          "17 536 096 ÷ 132 000 000 ≈ 0,13 s, sans compter le démarrage."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "prog-done",
+      "family": "link",
+      "name": "Bouton PROG et témoin DONE",
+      "line": "Le bouton rouge qui vide la puce, et la LED qui dit qu’elle est pleine.",
+      "what": [
+        "Les deux sont en haut à droite. Quand un fichier entier est arrivé sans erreur, la puce libère sa broche DONE et la LED `LD19` s’allume.",
+        "Le bouton PROG n’est pas un bouton de remise à zéro du circuit : il efface la configuration. La puce tente aussitôt d’en charger une autre, selon la position de `JP1`. En position JTAG, elle reste vide.",
+        "Un circuit qui a besoin d’un retour à zéro doit prévoir le sien, sur un bouton ordinaire."
+      ],
+      "focus": "DONE s’allume juste avant que LD0 obéisse à notre circuit.",
+      "avoid": "DONE allumée prouve que le fichier est entré, pas que le circuit est juste.",
+      "inside": [
+        "Bouton rouge PROG",
+        "LED `LD19`",
+        "Résistance qui tire DONE vers 3,3 V"
+      ],
+      "numbers": [
+        {
+          "k": "Broche PROG",
+          "v": "`V10`, active à l’état bas"
+        },
+        {
+          "k": "Broche DONE",
+          "v": "`U12`"
+        }
+      ],
+      "links": [
+        "config-memory",
+        "mode-jumper",
+        "leds"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "Bouton RESET d’une Nucleo : lui garde le programme"
+      ],
+      "sources": [
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "switches",
+      "family": "touch",
+      "name": "Switchs",
+      "line": "Seize petits leviers qui donnent chacun un 1 ou un 0 fixe.",
+      "what": [
+        "Ils occupent tout le bord bas de la carte. `SW0` est à droite, `SW15` à gauche. Le nom de la broche est imprimé à côté de chacun.",
+        "Un switch relie sa ligne à 3,3 V en position haute, à 0 V en position basse. Elle n’est donc jamais flottante : aucune résistance de rappel n’est nécessaire.",
+        "Entre le switch et la puce, une résistance de 10 kΩ protège des erreurs. Si la broche est déclarée par mégarde en sortie, le courant reste minuscule."
+      ],
+      "focus": "`SW0` et `SW1` sont les deux entrées de notre circuit : LD0 s’allume quand les deux sont levés.",
+      "avoid": "Un switch rebondit comme un bouton : pendant un court instant, il donne plusieurs changements.",
+      "inside": [
+        "Levier et contact glissant",
+        "Une borne à 3,3 V, une borne à 0 V",
+        "Résistance en série de 10 kΩ"
+      ],
+      "numbers": [
+        {
+          "k": "`SW0`",
+          "v": "`V17`"
+        },
+        {
+          "k": "`SW1`",
+          "v": "`V16`"
+        },
+        {
+          "k": "Levé",
+          "v": "1, soit 3,3 V"
+        },
+        {
+          "k": "Baissé",
+          "v": "0, soit 0 V"
+        }
+      ],
+      "links": [
+        "leds",
+        "buttons",
+        "io-buffer",
+        "io-bank"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Interrupteur à glissière"
+      ],
+      "worked": {
+        "title": "Le courant si la broche est mise en sortie par erreur",
+        "status": "computed",
+        "steps": [
+          "Pire cas : la broche pousse 3,3 V et le switch tire vers 0 V.",
+          "I = U ÷ R = 3,3 ÷ 10 000 = 0,33 mA.",
+          "Une broche réglée d’origine supporte bien plus : rien ne casse."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "buttons",
+      "family": "touch",
+      "name": "Boutons-poussoirs",
+      "line": "Cinq boutons en croix qui donnent 1 tant qu’on appuie.",
+      "what": [
+        "Ils sont à droite, au-dessus des LED : haut, bas, gauche, droite et centre. Au repos, une résistance de 10 kΩ tire la ligne vers 0 V. Appuyé, le bouton la relie à 3,3 V.",
+        "C’est l’inverse du bouton bleu de la Nucleo, qui donne 0 quand on appuie. On dit que ceux-ci sont actifs à l’état haut.",
+        "Le schéma ne montre aucun condensateur pour lisser le signal. Les rebonds du contact arrivent donc tels quels dans la puce."
+      ],
+      "focus": "Ils ne servent pas dans notre circuit. Ils arrivent à l’étape où l’on apprend à lire un signal qui change n’importe quand.",
+      "avoid": "Un appui n’est pas aligné sur l’horloge : il doit passer par deux bascules avant d’être utilisé.",
+      "inside": [
+        "Contact à ressort",
+        "Résistance de rappel de 10 kΩ vers 0 V",
+        "Résistance en série de 10 kΩ"
+      ],
+      "numbers": [
+        {
+          "k": "Centre",
+          "v": "`U18`"
+        },
+        {
+          "k": "Haut · bas",
+          "v": "`T18` · `U17`"
+        },
+        {
+          "k": "Gauche · droite",
+          "v": "`W19` · `T17`"
+        },
+        {
+          "k": "Appuyé",
+          "v": "1"
+        }
+      ],
+      "links": [
+        "switches",
+        "flip-flops",
+        "io-buffer"
+      ],
+      "xref": [
+        "bare-metal:contact-bounce",
+        "bare-metal:metastability",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Poussoir `PTA-142`"
+      ],
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "leds",
+      "family": "touch",
+      "name": "LED utilisateur",
+      "line": "Seize points lumineux : un 1 sur la broche allume, un 0 éteint.",
+      "what": [
+        "Elles forment une ligne juste au-dessus des switchs. LD0 est tout à droite, au-dessus de `SW0`.",
+        "Chaque LED est branchée entre une broche du FPGA et 0 V, avec une résistance de 330 Ω du côté de la broche. Quand la broche donne 3,3 V, le courant traverse la résistance, puis la LED, et rejoint GND, le 0 V commun. On dit que la LED est active à l’état haut.",
+        "La résistance fixe le courant. Sans elle, une LED en laisse passer autant qu’on lui en donne et finit par griller, avec la broche."
+      ],
+      "focus": "LD0, sur la broche `U16`, est le bout du trajet.",
+      "avoid": "Les autres LED de la carte ne sont pas commandées par le circuit : `LD16` à `LD20` signalent l’état de la carte.",
+      "inside": [
+        "Résistance de 330 Ω",
+        "LED",
+        "Retour vers GND"
+      ],
+      "numbers": [
+        {
+          "k": "LD0",
+          "v": "`U16`"
+        },
+        {
+          "k": "Résistance",
+          "v": "330 Ω"
+        },
+        {
+          "k": "Courant",
+          "v": "≈ 4 mA"
+        },
+        {
+          "k": "S’allume avec",
+          "v": "1"
+        }
+      ],
+      "links": [
+        "io-buffer",
+        "switches",
+        "seven-segment"
+      ],
+      "xref": [
+        "bare-metal:led-resistor",
+        "bare-metal:resistance-ohm"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "LED de la broche 13 de l’Arduino Uno",
+        "LED `LD2` de la Nucleo"
+      ],
+      "worked": {
+        "title": "Le courant dans LD0",
+        "status": "illustrative",
+        "steps": [
+          "On suppose que la LED garde environ 2 V à ses bornes. La vraie valeur dépend du modèle de LED.",
+          "Il reste 3,3 − 2 = 1,3 V pour la résistance.",
+          "I = U ÷ R = 1,3 ÷ 330 ≈ 0,004 A, soit 4 mA. La broche est réglée d’origine pour 12 mA."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "seven-segment",
+      "family": "touch",
+      "name": "Afficheur 7 segments",
+      "line": "Quatre chiffres faits de petites barres lumineuses, qui partagent les mêmes fils.",
+      "what": [
+        "Il est à gauche, au-dessus des LED. Chaque chiffre a sept barres et un point, donc huit LED. Trente-deux LED demanderaient trente-deux broches. Ici, douze suffisent : huit cathodes communes aux quatre chiffres, et une anode par chiffre. L’anode est le côté plus d’une LED, la cathode son côté moins.",
+        "On allume un chiffre à la fois, très vite, et l’œil voit les quatre ensemble.",
+        "Tout est actif à l’état bas. Une cathode à 0 laisse passer le courant de sa barre. Une anode ne vient pas directement de la puce : un transistor, utilisé comme interrupteur, fournit le courant du chiffre entier, et il se ferme quand sa broche est à 0."
+      ],
+      "focus": "Il reste éteint tant que ses anodes sont à 1. Il sert plus tard, avec un compteur.",
+      "avoid": "Un chiffre rafraîchi trop lentement clignote : vers 45 fois par seconde, on le voit. Digilent conseille un tour complet toutes les 1 à 16 ms.",
+      "inside": [
+        "Quatre anodes, `AN0` à droite",
+        "Sept cathodes `CA` à `CG` et le point `DP`",
+        "Quatre transistors, 2,2 kΩ sur leur commande",
+        "100 Ω sur chaque cathode"
+      ],
+      "numbers": [
+        {
+          "k": "Anodes `AN0` à `AN3`",
+          "v": "`U2` `U4` `V4` `W4`"
+        },
+        {
+          "k": "Segment A",
+          "v": "`W7`"
+        },
+        {
+          "k": "Actif",
+          "v": "0, partout"
+        },
+        {
+          "k": "Tour complet",
+          "v": "1 à 16 ms"
+        }
+      ],
+      "links": [
+        "leds",
+        "io-buffer",
+        "flip-flops"
+      ],
+      "xref": [
+        "bare-metal:display-multiplexing"
+      ],
+      "layers": [
+        "devices",
+        "circuits",
+        "logic"
+      ],
+      "examples": [
+        "Réveil",
+        "Compteur de pompe à essence"
+      ],
+      "worked": {
+        "title": "Le temps d’un chiffre",
+        "status": "computed",
+        "steps": [
+          "On choisit un tour complet en 8 ms.",
+          "Chaque chiffre a 8 ÷ 4 = 2 ms.",
+          "À 100 MHz, un battement dure 10 ns : 2 ms ÷ 10 ns = 200 000 battements."
+        ]
+      },
+      "myth": "« AN0 à 1 allume le premier chiffre » → le manuel dit que l’anode doit être haute, mais c’est l’anode de l’afficheur. Le transistor inverse : la broche doit être à 0.",
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "big-sockets",
+      "family": "touch",
+      "name": "Prises VGA et USB hôte",
+      "line": "Les deux grosses prises du haut : une pour un écran, une pour un clavier, une souris ou une clé.",
+      "what": [
+        "La prise VGA envoie une image à un écran ancien. Quatorze broches la commandent : quatre par couleur et deux signaux de synchronisation. Des résistances de valeurs différentes mélangent les quatre bits d’une couleur en une seule tension : seize niveaux.",
+        "La prise USB carrée, `J2`, n’est pas reliée au FPGA. Un petit microcontrôleur, le `PIC24FJ128`, s’occupe de l’USB. Il donne au FPGA le signal simple d’un vieux clavier, en deux fils. Il sait aussi lire un circuit sur une clé et le charger, si `JP1` est sur USB."
+      ],
+      "focus": "Elles ne servent pas dans ce trajet. Une image VGA est un bon projet une fois les compteurs compris.",
+      "avoid": "Ne pas confondre les deux prises USB : la grande ne configure pas la carte depuis un ordinateur et ne l’alimente pas.",
+      "inside": [
+        "Trois groupes de quatre résistances",
+        "Prise VGA à 15 contacts",
+        "Microcontrôleur `PIC24FJ128`",
+        "`LD16`, témoin BUSY"
+      ],
+      "numbers": [
+        {
+          "k": "Couleurs possibles",
+          "v": "4 096"
+        },
+        {
+          "k": "Tension d’une couleur",
+          "v": "0 à 0,7 V"
+        },
+        {
+          "k": "Signaux clavier et souris",
+          "v": "`C17` et `B17`"
+        }
+      ],
+      "links": [
+        "mode-jumper",
+        "power-input",
+        "mmcm"
+      ],
+      "xref": [
+        "hardware:display",
+        "hardware:keyboard"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Écran à prise VGA",
+        "Clavier USB",
+        "Clé USB en FAT32"
+      ],
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "pmod",
+      "family": "touch",
+      "name": "Connecteurs Pmod",
+      "line": "Quatre rangées de trous où brancher des modules ou des fils, en 3,3 V seulement.",
+      "what": [
+        "Ce sont les blocs noirs des deux côtés : `JA` et `JXADC` à gauche, `JB` et `JC` à droite. Chacun a deux rangées de six trous : huit signaux, deux masses, deux 3,3 V. La masse est le 0 V commun.",
+        "Sur `JA`, `JB` et `JC`, chaque signal traverse une résistance de 200 Ω et une diode de protection. Cela atténue un accident bref, sans rendre l’entrée compatible avec 5 V.",
+        "`JXADC` peut aussi mesurer une tension : ses paires rejoignent le convertisseur analogique de la puce, qui travaille sur une étendue de 1 V."
+      ],
+      "focus": "Rien n’y est branché ici. C’est par eux que la Basys 3 parlera à la Nucleo.",
+      "avoid": "Pas de 5 V. Une broche alimentée en 3,3 V accepte au plus 3,85 V avant la limite de destruction, et 3,5 V en usage normal. La sortie d’un Arduino Uno est à 5 V : il faut un adaptateur de niveau.",
+      "inside": [
+        "Huit signaux : trous 1 à 4 et 7 à 10",
+        "Masse : trous 5 et 11",
+        "3,3 V : trous 6 et 12",
+        "200 Ω en série, 100 Ω sur `JXADC`"
+      ],
+      "numbers": [
+        {
+          "k": "Limite de destruction",
+          "v": "3,85 V"
+        },
+        {
+          "k": "Limite en usage normal",
+          "v": "3,5 V"
+        },
+        {
+          "k": "Écart entre les trous",
+          "v": "2,54 mm"
+        },
+        {
+          "k": "Premier signal de `JA`",
+          "v": "`J1`"
+        }
+      ],
+      "links": [
+        "io-bank",
+        "io-buffer",
+        "regulators"
+      ],
+      "xref": [
+        "bare-metal:mixing-voltages",
+        "bare-metal:breadboard-wiring"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Modules Pmod de Digilent",
+        "Fils mâles de plaque d’essai"
+      ],
+      "worked": {
+        "title": "D’où vient la limite",
+        "status": "computed",
+        "steps": [
+          "La fiche de la puce fixe la tension d’entrée maximale à celle de la banque plus 0,55 V.",
+          "3,3 + 0,55 = 3,85 V. En usage normal, c’est la banque plus 0,20 V : 3,5 V.",
+          "5 V dépasse les deux."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "DS181, caractéristiques électriques de l’Artix-7",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "oscillator",
+      "family": "clock",
+      "name": "Oscillateur",
+      "line": "La petite pièce qui bat cent millions de fois par seconde et donne le rythme à tout le circuit.",
+      "what": [
+        "Un oscillateur produit un signal qui passe de 0 à 1 et de 1 à 0, toujours au même rythme. Celui-ci arrive sur la broche `W5`, choisie parce qu’elle a un accès direct au réseau d’horloge de la puce.",
+        "Ici, le battement vient d’une minuscule lame de silicium qui vibre, et non d’un quartz : c’est ce que dit la référence `DSC1033` du schéma.",
+        "La carte n’a que cette horloge pour le FPGA. Les rythmes plus lents se fabriquent dans la puce, avec un compteur ou un bloc spécialisé."
+      ],
+      "focus": "À chacun de ses fronts montants, la bascule qui commande LD0 relit la réponse de la LUT.",
+      "avoid": "Déclarer la broche ne suffit pas. Sans la contrainte de période, l’outil ne sait pas que le circuit doit suivre 100 MHz et ne vérifie rien.",
+      "inside": [
+        "Résonateur en silicium",
+        "Sortie à 3,3 V vers `W5`",
+        "Condensateur de 100 nF"
+      ],
+      "numbers": [
+        {
+          "k": "Fréquence",
+          "v": "100 MHz"
+        },
+        {
+          "k": "Période",
+          "v": "10 ns"
+        },
+        {
+          "k": "Broche",
+          "v": "`W5`, banque 34"
+        }
+      ],
+      "links": [
+        "clock-buffer",
+        "mmcm",
+        "flip-flops",
+        "carry-chain"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "bare-metal:counter-divider",
+        "hardware:clock"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "`DSC1033`, 100 MHz",
+        "Quartz de 16 MHz de l’Arduino Uno"
+      ],
+      "worked": {
+        "title": "Faire clignoter une fois par seconde",
+        "status": "computed",
+        "steps": [
+          "Une seconde contient 100 000 000 périodes de 10 ns.",
+          "La LED change d’état toutes les demi-secondes : il faut compter jusqu’à 50 000 000.",
+          "2²⁵ = 33 554 432 est trop petit, 2²⁶ = 67 108 864 suffit : le compteur a besoin de 26 bits."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "Manuel de référence de la Basys 3",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "clock-buffer",
+      "family": "clock",
+      "name": "Tampon d’horloge global",
+      "line": "L’amplificateur qui envoie le même battement partout dans la puce, presque au même instant.",
+      "what": [
+        "Si l’horloge passait par les fils ordinaires, une bascule la verrait plus tôt qu’une autre et lirait une valeur déjà changée. La puce a donc des fils réservés à l’horloge, en forme d’arbre.",
+        "Pour y entrer, un signal passe par un tampon appelé BUFG. Vivado en place un tout seul quand une horloge arrive sur une broche prévue pour cela, comme `W5`.",
+        "La puce est découpée en régions d’horloge. Chacune peut recevoir jusqu’à 12 de ces lignes."
+      ],
+      "focus": "Il porte les 100 MHz de `W5` jusqu’à notre unique bascule.",
+      "avoid": "Fabriquer une horloge lente avec la sortie d’un compteur la fait passer par les fils ordinaires. Mieux vaut garder les 100 MHz partout et n’agir qu’un battement sur N.",
+      "inside": [
+        "Entrée depuis une broche ou un bloc d’horloge",
+        "Tampon au centre de la puce",
+        "Colonne verticale",
+        "Branches horizontales par région"
+      ],
+      "numbers": [
+        {
+          "k": "Lignes globales",
+          "v": "32"
+        },
+        {
+          "k": "Lignes par région",
+          "v": "12 au plus"
+        }
+      ],
+      "links": [
+        "oscillator",
+        "mmcm",
+        "flip-flops",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:timing-slack"
+      ],
+      "layers": [
+        "circuits",
+        "chip-design"
+      ],
+      "examples": [
+        "Primitive `BUFG` de Vivado"
+      ],
+      "sources": [
+        {
+          "t": "UG472, horloges",
+          "u": "https://docs.amd.com/v/u/en-US/ug472_7Series_Clocking"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "mmcm",
+      "family": "clock",
+      "name": "Blocs MMCM et PLL",
+      "line": "Les blocs qui fabriquent une nouvelle fréquence à partir des 100 MHz.",
+      "what": [
+        "Un compteur sait ralentir, pas accélérer. Ces blocs, eux, règlent un oscillateur interne pour qu’il batte exactement N fois pendant que l’horloge d’entrée bat D fois. Ils savent donc multiplier et diviser.",
+        "La puce a cinq groupes, faits chacun d’un MMCM et d’une PLL. Le MMCM est le plus complet des deux.",
+        "Un signal nommé LOCKED annonce que la nouvelle horloge est stable. Avant lui, elle ne doit rien commander."
+      ],
+      "focus": "Inutile ici : notre circuit bat directement à 100 MHz.",
+      "avoid": "Deux horloges différentes ne se passent pas un signal sans précaution : il faut le synchroniser, comme un bouton.",
+      "inside": [
+        "Diviseur d’entrée",
+        "Comparateur de phase",
+        "Oscillateur réglable",
+        "Diviseurs de sortie",
+        "Signal LOCKED"
+      ],
+      "numbers": [
+        {
+          "k": "Groupes dans la puce",
+          "v": "5"
+        },
+        {
+          "k": "Contenu d’un groupe",
+          "v": "1 MMCM et 1 PLL"
+        }
+      ],
+      "links": [
+        "oscillator",
+        "clock-buffer",
+        "big-sockets"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Primitives `MMCME2_BASE` et `PLLE2_BASE`",
+        "Générateur d’horloge d’un STM32"
+      ],
+      "sources": [
+        {
+          "t": "UG472, horloges",
+          "u": "https://docs.amd.com/v/u/en-US/ug472_7Series_Clocking"
+        },
+        {
+          "t": "DS180, vue d’ensemble de la série 7",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "fpga-chip",
+      "family": "fabric",
+      "name": "Puce Artix-7",
+      "line": "Une puce livrée sans fonction, pleine de petites tables et de fils à relier.",
+      "what": [
+        "C’est le carré noir au centre de la carte. Un processeur a un circuit fixe et change de programme. Un FPGA fait l’inverse : on choisit le circuit lui-même. FPGA veut dire « réseau de portes programmable sur place ».",
+        "Son nom complet se lit par morceaux : `xc7a35t` est le modèle, `cpg236` le boîtier, `-1` la classe de vitesse, la plus lente de la famille. Il faut donner ce nom entier à l’outil.",
+        "Sous le boîtier de 10 mm de côté, des billes de soudure espacées de 0,5 mm remplacent les pattes. Une broche porte le nom de sa rangée et de sa colonne : `U16`, `V17`, `W5`."
+      ],
+      "focus": "Notre circuit y occupe une LUT, une bascule et trois broches, plus celle de l’horloge.",
+      "avoid": "Les billes sont invisibles et minuscules : une broche détruite ne se répare pas.",
+      "inside": [
+        "5 200 slices",
+        "50 blocs mémoire",
+        "90 blocs de calcul",
+        "5 groupes d’horloge",
+        "Un convertisseur analogique 12 bits",
+        "106 broches utilisables dans ce boîtier"
+      ],
+      "numbers": [
+        {
+          "k": "LUT à 6 entrées",
+          "v": "20 800"
+        },
+        {
+          "k": "Bascules",
+          "v": "41 600"
+        },
+        {
+          "k": "Mémoire en blocs",
+          "v": "1 800 Kbit"
+        },
+        {
+          "k": "Tension de la logique",
+          "v": "1,0 V"
+        }
+      ],
+      "links": [
+        "slice",
+        "io-bank",
+        "config-memory",
+        "block-ram",
+        "dsp"
+      ],
+      "xref": [
+        "bare-metal:circuit-not-program",
+        "hardware:fpga",
+        "hardware/cpu:die"
+      ],
+      "layers": [
+        "chip-design",
+        "logic"
+      ],
+      "examples": [
+        "Artix-7 d’AMD",
+        "iCE40 et ECP5 de Lattice",
+        "Cyclone d’Altera"
+      ],
+      "myth": "« 33 280 cellules logiques » → c’est une unité de catalogue. La puce contient 20 800 tables réelles.",
+      "sources": [
+        {
+          "t": "DS180, vue d’ensemble de la série 7",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        },
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "config-memory",
+      "family": "fabric",
+      "name": "Mémoire de configuration",
+      "line": "Les millions de cases qui retiennent le circuit tant que la carte est allumée.",
+      "what": [
+        "Chaque case retient un bit. Reliée à une table, elle donne une réponse. Reliée à un croisement de fils, elle l’ouvre ou le ferme. L’ensemble des cases est le circuit.",
+        "Ces cases sont de la SRAM : très rapide, mais vide sans courant. À l’arrivée du fichier, la puce vérifie d’abord qu’il lui est destiné, range les données, puis contrôle qu’aucun bit n’est faux.",
+        "Vient alors le démarrage, dans cet ordre : la broche DONE est libérée, les sorties se branchent, les bascules se mettent à suivre l’horloge."
+      ],
+      "focus": "Quelques dizaines de cases, sur plus de 17 millions, suffisent à dire « LD0 s’allume quand SW0 et SW1 sont levés ».",
+      "avoid": "Débrancher la carte efface tout. C’est aussi une sécurité : un circuit raté ne survit pas à l’extinction.",
+      "inside": [
+        "Cases de SRAM",
+        "Trames, le plus petit paquet que l’on écrit",
+        "Registre `IDCODE`, le numéro de la puce",
+        "Séquence de démarrage"
+      ],
+      "numbers": [
+        {
+          "k": "Taille du fichier",
+          "v": "17 536 096 bits"
+        },
+        {
+          "k": "Fin du numéro de la puce",
+          "v": "`362D093`"
+        },
+        {
+          "k": "Sans courant",
+          "v": "tout est perdu"
+        }
+      ],
+      "links": [
+        "bitstream",
+        "spi-flash",
+        "prog-done",
+        "lut6",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "hardware:sram",
+        "hardware/cpu:sram-cell"
+      ],
+      "layers": [
+        "memory",
+        "circuits"
+      ],
+      "examples": [
+        "Puces de la série 7",
+        "Fusibles définitifs d’autres FPGA, écrits une seule fois"
+      ],
+      "sources": [
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "routing",
+      "family": "fabric",
+      "name": "Fils et aiguillages",
+      "line": "Le quadrillage de fils déjà posés dans la puce, avec des aiguillages à chaque carrefour.",
+      "what": [
+        "On n’ajoute aucun fil dans un FPGA : ils sont tous là, de longueurs différentes. À côté de chaque groupe de slices, une matrice d’aiguillage relie les uns aux autres, selon les bits de configuration.",
+        "Le routeur cherche un chemin pour chaque signal, sans que deux signaux partagent un fil. C’est comme tracer des itinéraires dans une ville dont on choisit les feux.",
+        "Un fil long et plusieurs aiguillages prennent du temps, souvent plus que les tables elles-mêmes."
+      ],
+      "focus": "Les fils amènent `SW0` et `SW1` à la LUT, puis la réponse jusqu’à la broche `U16`.",
+      "avoid": "Le même Verilog peut donner un trajet différent après un petit changement : on se fie au rapport de timing, pas à l’essai de la veille.",
+      "inside": [
+        "Fils courts vers les voisins",
+        "Fils longs à travers la puce",
+        "Matrice d’aiguillage",
+        "Un bit de configuration par point de contact"
+      ],
+      "numbers": [
+        {
+          "k": "Part dans le retard total",
+          "v": "souvent la moitié ou plus"
+        },
+        {
+          "k": "Qui choisit le chemin",
+          "v": "le routeur"
+        }
+      ],
+      "links": [
+        "slice",
+        "config-memory",
+        "io-buffer",
+        "clock-buffer"
+      ],
+      "xref": [
+        "bare-metal:synthesis-bitstream",
+        "bare-metal:timing-slack"
+      ],
+      "layers": [
+        "chip-design",
+        "circuits"
+      ],
+      "examples": [
+        "Commande `route_design` de Vivado",
+        "`nextpnr` dans la chaîne libre"
+      ],
+      "sources": [
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "slice",
+      "family": "fabric",
+      "name": "Slice",
+      "line": "La brique de base du FPGA : quatre petites tables et huit cases mémoire côte à côte.",
+      "what": [
+        "Une table, appelée LUT, calcule. Une bascule retient. Un slice réunit les deux, car presque tout circuit calcule quelque chose puis le garde jusqu’au battement suivant.",
+        "Il contient aussi de quoi réunir plusieurs tables et une chaîne de retenue pour additionner. Les huit bascules partagent la même horloge, la même remise à zéro et la même autorisation.",
+        "Deux slices forment un bloc nommé CLB. Dans certains slices, les tables servent aussi de petites mémoires : ce sont les SLICEM. Les autres sont des SLICEL."
+      ],
+      "focus": "Notre circuit utilise une LUT et une bascule d’un seul slice. Les 5 199 autres restent au repos.",
+      "inside": [
+        "4 LUT à 6 entrées",
+        "8 bascules",
+        "3 multiplexeurs pour réunir les LUT",
+        "1 chaîne de retenue sur 4 bits"
+      ],
+      "numbers": [
+        {
+          "k": "Slices",
+          "v": "5 200"
+        },
+        {
+          "k": "SLICEL",
+          "v": "3 600"
+        },
+        {
+          "k": "SLICEM",
+          "v": "1 600"
+        },
+        {
+          "k": "Slices par CLB",
+          "v": "2"
+        }
+      ],
+      "links": [
+        "lut6",
+        "flip-flops",
+        "carry-chain",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:lut",
+        "bare-metal:flip-flop"
+      ],
+      "layers": [
+        "logic",
+        "chip-design"
+      ],
+      "examples": [
+        "Rapport `report_utilization` de Vivado, qui les compte"
+      ],
+      "sources": [
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "lut6",
+      "family": "fabric",
+      "name": "LUT à six entrées",
+      "line": "Une table de 64 réponses toutes prêtes : les entrées choisissent laquelle sort.",
+      "what": [
+        "Six entrées qui valent 0 ou 1 font 64 cas possibles. La LUT garde une réponse pour chaque cas, dans 64 bits de configuration. Elle ne calcule pas : elle regarde dans la table.",
+        "Le temps de réponse est donc le même pour une fonction simple ou compliquée. Une formule plus longue demande plusieurs LUT à la suite, et c’est là que le temps s’allonge.",
+        "La même LUT peut aussi se couper en deux tables de cinq entrées, si elles utilisent les mêmes signaux."
+      ],
+      "focus": "Ici, deux entrées seulement comptent : la table répond 1 quand `SW0` et `SW1` valent 1, et 0 dans les trois autres cas.",
+      "avoid": "Une formule incomplète oblige l’outil à garder l’ancienne valeur : il ajoute une mémoire non voulue, appelée latch, et le signale par un avertissement.",
+      "inside": [
+        "64 bits de configuration",
+        "6 entrées, A1 à A6",
+        "2 sorties, O6 et O5"
+      ],
+      "numbers": [
+        {
+          "k": "LUT dans la puce",
+          "v": "20 800"
+        },
+        {
+          "k": "Réponses par LUT",
+          "v": "64"
+        },
+        {
+          "k": "Temps de traversée, classe -1",
+          "v": "≈ 0,13 ns"
+        }
+      ],
+      "links": [
+        "slice",
+        "flip-flops",
+        "config-memory",
+        "carry-chain"
+      ],
+      "xref": [
+        "bare-metal:lut",
+        "bare-metal:truth-table-gates"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "Primitive `LUT6` dans un schéma de Vivado"
+      ],
+      "table": {
+        "caption": "La partie utile de notre table",
+        "head": [
+          "SW1",
+          "SW0",
+          "LD0"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        },
+        {
+          "t": "DS181, caractéristiques électriques de l’Artix-7",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "flip-flops",
+      "family": "fabric",
+      "name": "Bascules",
+      "line": "Les cases qui retiennent un bit et ne le changent qu’au battement de l’horloge.",
+      "what": [
+        "Une bascule regarde son entrée au moment précis où l’horloge monte de 0 à 1, recopie la valeur, puis ignore l’entrée jusqu’au front suivant.",
+        "Elles découpent le temps : entre deux fronts, les LUT ont 10 ns pour donner une réponse stable. Le rapport de timing vérifie ce délai pour tous les chemins.",
+        "Dans un slice, quatre des huit peuvent aussi devenir des latchs. Leur valeur au démarrage vient du bitstream : un registre peut commencer à 0 ou à 1 sans bouton de remise à zéro."
+      ],
+      "focus": "Elle garde la réponse de la LUT et la présente à la broche de LD0, au rythme de 100 MHz.",
+      "avoid": "Si l’entrée change pile au moment du front, la sortie peut hésiter. C’est la métastabilité ; deux bascules à la suite la rendent très improbable.",
+      "inside": [
+        "Entrée D, sortie Q",
+        "Horloge",
+        "Autorisation CE",
+        "Mise à 0 ou à 1 SR",
+        "Valeur de départ, dans le bitstream"
+      ],
+      "numbers": [
+        {
+          "k": "Bascules dans la puce",
+          "v": "41 600"
+        },
+        {
+          "k": "Par slice",
+          "v": "8"
+        },
+        {
+          "k": "Du front à la sortie, classe -1",
+          "v": "≈ 0,53 ns"
+        }
+      ],
+      "links": [
+        "slice",
+        "lut6",
+        "clock-buffer",
+        "buttons"
+      ],
+      "xref": [
+        "bare-metal:flip-flop",
+        "bare-metal:metastability",
+        "bare-metal:timing-slack",
+        "hardware/cpu:flip-flop"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "Primitive `FDRE` dans un schéma de Vivado"
+      ],
+      "sources": [
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        },
+        {
+          "t": "DS181, caractéristiques électriques de l’Artix-7",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "carry-chain",
+      "family": "fabric",
+      "name": "Chaîne de retenue",
+      "line": "Le raccourci qui fait passer la retenue d’une addition d’un bit au suivant.",
+      "what": [
+        "Pour ajouter 1 à un nombre, il faut parfois propager une retenue du premier bit au dernier, comme de 999 à 1 000. Par les fils ordinaires, ce serait lent.",
+        "Chaque slice possède donc une petite chaîne directe sur quatre bits, reliée à celle du slice du dessus. Un compteur de 26 bits en empile sept.",
+        "On ne la demande pas : la synthèse la choisit en voyant une addition ou une comparaison."
+      ],
+      "focus": "Elle ne sert pas pour deux switchs. Elle apparaît dès le premier compteur.",
+      "inside": [
+        "Quatre étages par slice",
+        "Une entrée de retenue en bas",
+        "Une sortie de retenue en haut"
+      ],
+      "numbers": [
+        {
+          "k": "Bits par slice",
+          "v": "4"
+        },
+        {
+          "k": "Pour un compteur de 26 bits",
+          "v": "7 slices"
+        }
+      ],
+      "links": [
+        "slice",
+        "lut6",
+        "oscillator"
+      ],
+      "xref": [
+        "bare-metal:counter-divider",
+        "hardware/cpu:adder"
+      ],
+      "layers": [
+        "logic"
+      ],
+      "examples": [
+        "Primitive `CARRY4` dans un schéma de Vivado"
+      ],
+      "worked": {
+        "title": "Combien de slices pour 26 bits",
+        "status": "computed",
+        "steps": [
+          "Une chaîne couvre 4 bits.",
+          "26 ÷ 4 = 6,5. On arrondit vers le haut : 7 slices empilés."
+        ]
+      },
+      "sources": [
+        {
+          "t": "UG474, blocs logiques",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "block-ram",
+      "family": "fabric",
+      "name": "Blocs mémoire",
+      "line": "Cinquante petites mémoires posées en colonnes au milieu de la logique.",
+      "what": [
+        "Retenir mille octets dans des bascules en consommerait 8 000. Ces blocs font mieux : chacun garde 36 kilobits et peut se couper en deux moitiés indépendantes de 18.",
+        "Chaque bloc a deux accès. Deux parties du circuit peuvent lire ou écrire en même temps, même avec des horloges différentes.",
+        "La lecture suit l’horloge : on donne l’adresse, la donnée sort après le front suivant. Le contenu de départ peut venir du bitstream, pour stocker une police de caractères ou un son."
+      ],
+      "focus": "Aucun n’est utilisé pour allumer une LED.",
+      "avoid": "Écrire du Verilog qui lit sans attendre l’horloge empêche la synthèse de choisir ces blocs : elle prend alors des centaines de LUT.",
+      "inside": [
+        "Deux moitiés de 18 Kbit",
+        "Deux accès indépendants",
+        "Registre de sortie facultatif",
+        "Mode file d’attente"
+      ],
+      "numbers": [
+        {
+          "k": "Blocs",
+          "v": "50 de 36 Kbit"
+        },
+        {
+          "k": "Total",
+          "v": "1 800 Kbit"
+        },
+        {
+          "k": "En octets",
+          "v": "≈ 225 Kio, bits de parité compris"
+        }
+      ],
+      "links": [
+        "fpga-chip",
+        "slice",
+        "dsp"
+      ],
+      "xref": [
+        "hardware:sram"
+      ],
+      "layers": [
+        "memory",
+        "logic"
+      ],
+      "examples": [
+        "Tampon d’image",
+        "File d’attente d’une liaison série",
+        "Mémoire d’un petit processeur"
+      ],
+      "sources": [
+        {
+          "t": "UG473, blocs mémoire",
+          "u": "https://docs.amd.com/v/u/en-US/ug473_7Series_Memory_Resources"
+        },
+        {
+          "t": "DS180, vue d’ensemble de la série 7",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "dsp",
+      "family": "fabric",
+      "name": "Blocs de calcul DSP",
+      "line": "Quatre-vingt-dix multiplicateurs tout faits, pour les calculs sur des signaux.",
+      "what": [
+        "Multiplier avec des LUT en demande des centaines. Ces blocs contiennent un vrai multiplicateur, de 25 bits par 18, suivi d’un additionneur qui accumule sur 48 bits.",
+        "Multiplier puis ajouter, encore et encore, est le cœur d’un filtre audio ou d’un traitement d’image. En donnant un calcul par battement à chaque bloc, on en fait quatre-vingt-dix en même temps."
+      ],
+      "focus": "Aucun n’est utilisé ici. Une multiplication dans le Verilog suffit à en faire apparaître un.",
+      "inside": [
+        "Additionneur d’entrée",
+        "Multiplicateur 25 × 18",
+        "Additionneur sur 48 bits",
+        "Registres entre les étages"
+      ],
+      "numbers": [
+        {
+          "k": "Blocs",
+          "v": "90"
+        },
+        {
+          "k": "Multiplicateur",
+          "v": "25 × 18 bits"
+        },
+        {
+          "k": "Accumulateur",
+          "v": "48 bits"
+        }
+      ],
+      "links": [
+        "fpga-chip",
+        "block-ram",
+        "slice"
+      ],
+      "layers": [
+        "logic"
+      ],
+      "examples": [
+        "Filtre audio",
+        "Redimensionnement d’image"
+      ],
+      "sources": [
+        {
+          "t": "DS180, vue d’ensemble de la série 7",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        },
+        {
+          "t": "UG479, blocs de calcul",
+          "u": "https://docs.amd.com/v/u/en-US/ug479_7Series_DSP48E1"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "io-bank",
+      "family": "edge",
+      "name": "Banques de broches",
+      "line": "Des groupes de broches qui partagent la même tension.",
+      "what": [
+        "Les broches sont réparties en banques numérotées. Toutes celles d’une banque reçoivent la même alimentation, appelée VCCO, et parlent donc à la même tension.",
+        "Sur la Basys 3, toutes les banques utilisées sont en 3,3 V : 14, 16, 34 et 35, ainsi que la banque 0, réservée à la configuration. C’est pourquoi chaque ligne du fichier de contraintes répète `LVCMOS33` : des 0 et des 1 en 3,3 V.",
+        "Avec ce réglage, une entrée lit 0 sous 0,8 V et 1 au-dessus de 2,0 V. Entre les deux, rien n’est promis."
+      ],
+      "focus": "`U16`, `V17` et `V16` sont dans la banque 14 ; l’horloge `W5` est dans la banque 34.",
+      "avoid": "Oublier `IOSTANDARD` : Vivado refuse alors d’écrire le bitstream plutôt que de deviner la tension.",
+      "inside": [
+        "Banque 14 : LED, switchs, boutons, VGA, `JC`",
+        "Banque 16 : `JB`, port série, clavier",
+        "Banque 34 : horloge, afficheur",
+        "Banque 35 : `JA`, `JXADC`",
+        "Banque 0 : configuration"
+      ],
+      "numbers": [
+        {
+          "k": "VCCO",
+          "v": "3,3 V partout"
+        },
+        {
+          "k": "Lu comme 0",
+          "v": "< 0,8 V"
+        },
+        {
+          "k": "Lu comme 1",
+          "v": "> 2,0 V"
+        },
+        {
+          "k": "VCCO, limite de destruction",
+          "v": "3,6 V"
+        }
+      ],
+      "links": [
+        "io-buffer",
+        "regulators",
+        "pmod",
+        "fpga-chip"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:constraints",
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "`LVCMOS33`, sur cette carte",
+        "`LVCMOS18`, pour des puces en 1,8 V"
+      ],
+      "sources": [
+        {
+          "t": "Schéma de la Basys 3, révision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "DS181, caractéristiques électriques de l’Artix-7",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "io-buffer",
+      "family": "edge",
+      "name": "Tampon de broche",
+      "line": "L’étage entre la logique fragile et le monde extérieur : il écoute ou il pousse.",
+      "what": [
+        "Derrière chaque broche se trouvent un tampon d’entrée et un tampon de sortie. Le premier transforme la tension de la broche en 0 ou en 1 pour la logique à 1,0 V. Le second fait l’inverse, avec assez de force pour une LED.",
+        "La sortie contient deux transistors : celui du haut relie la broche à 3,3 V, celui du bas à 0 V. Un seul conduit à la fois. Quand aucun ne conduit, la broche est lâchée : c’est l’état des broches d’une puce vide.",
+        "La force et la vitesse se règlent dans les contraintes. Par défaut : 12 mA et une pente lente, qui fait moins de parasites."
+      ],
+      "focus": "Le transistor du haut de `U16` se ferme et laisse passer le courant de LD0.",
+      "avoid": "Deux sorties reliées qui ne sont pas d’accord font un court-circuit. Un moteur ou un relais ne se branche jamais directement sur une broche.",
+      "inside": [
+        "Tampon d’entrée, `IBUF`",
+        "Tampon de sortie, `OBUF`",
+        "Transistor vers 3,3 V",
+        "Transistor vers 0 V",
+        "Résistance de rappel réglable",
+        "Diodes de protection"
+      ],
+      "numbers": [
+        {
+          "k": "Forces possibles en 3,3 V",
+          "v": "4, 8, 12 ou 16 mA"
+        },
+        {
+          "k": "Par défaut",
+          "v": "12 mA, pente lente"
+        },
+        {
+          "k": "Retard de sortie, classe -1",
+          "v": "≈ 3,5 ns"
+        },
+        {
+          "k": "Courant dans la diode de protection",
+          "v": "10 mA au plus"
+        }
+      ],
+      "links": [
+        "io-bank",
+        "leds",
+        "switches",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:gpio",
+        "bare-metal:led-resistor",
+        "hardware/cpu:transistor"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "Primitives `IBUF` et `OBUF`",
+        "Broche d’un microcontrôleur, même principe"
+      ],
+      "sources": [
+        {
+          "t": "UG471, entrées et sorties",
+          "u": "https://docs.amd.com/v/u/en-US/ug471_7Series_SelectIO"
+        },
+        {
+          "t": "DS181, caractéristiques électriques de l’Artix-7",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    }
+  ],
+  "journey": {
+    "scenario": "Une Basys 3 sort de sa boîte. On veut que la LED LD0 s’allume quand les switchs SW0 et SW1 sont levés tous les deux. Sur un microcontrôleur, on écrirait un programme. Ici, il n’y en a pas : un FPGA n’exécute rien. On lui envoie une configuration, un fichier qui branche entre eux des morceaux de circuit déjà présents dans la puce. On suit ce fichier du câble USB à la puce, puis le signal, des deux switchs à la LED. Le circuit garde sa réponse dans une bascule, au rythme de l’horloge, pour passer par toutes les pièces importantes.",
+    "phases": [
+      {
+        "id": "board",
+        "name": "La carte"
+      },
+      {
+        "id": "program",
+        "name": "Le trajet de la configuration"
+      },
+      {
+        "id": "chip",
+        "name": "Dans la puce"
+      },
+      {
+        "id": "pin",
+        "name": "De la table à la LED"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b01",
+        "phase": "board",
+        "title": "Un seul câble pour tout",
+        "tag": "5 V et des données",
+        "body": "Le câble se branche en haut à gauche, dans la petite prise marquée PROG. Il apporte 5 volts, la tension de l’USB, et les données. La grande prise USB de droite sert à autre chose. Un petit capuchon, sur `JP2`, dit à la carte de prendre son courant sur l’USB. L’interrupteur voisin la met en marche.",
+        "cards": [
+          "power-input",
+          "usb-bridge"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "b02",
+        "phase": "board",
+        "title": "5 volts deviennent 3,3, 1,8 et 1,0",
+        "tag": "1,0 V, puis 1,8 V, puis 3,3 V",
+        "body": "La puce ne supporterait pas 5 volts. Deux régulateurs fabriquent des tensions plus basses : 1,0 volt pour ses calculs, 1,8 pour ses circuits auxiliaires, 3,3 pour ses broches et les LED. Ils démarrent l’un après l’autre. La LED du coin, `LD20`, s’allume quand les 3,3 volts sont là.",
+        "cards": [
+          "regulators",
+          "power-input"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "b03",
+        "phase": "board",
+        "title": "Au centre, une puce qui ne sait rien faire",
+        "tag": "10 × 10 mm · 106 broches utilisables",
+        "body": "Le carré noir est le FPGA. Il contient des milliers de petites tables et de cases mémoire, reliées par des fils munis d’aiguillages. Tant que personne ne les règle, il ne se passe rien. Ses contacts sont des billes cachées dessous. Chacune a un nom, comme une case de bataille navale : `U16` pour LD0.",
+        "cards": [
+          "fpga-chip"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "b04",
+        "phase": "board",
+        "title": "Deux switchs, une LED",
+        "tag": "V17 et V16 entrent · U16 sort",
+        "body": "Les seize switchs bordent le bas de la carte. `SW0`, tout à droite, est relié à la broche `V17`, et son voisin `SW1` à `V16`. Levé, un switch donne 3,3 volts : c’est un 1. Baissé, il donne 0 volt : c’est un 0. LD0 est juste au-dessus de `SW0`. Ces fils-là sont fixes, gravés dans la carte.",
+        "cards": [
+          "switches",
+          "leds"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "b05",
+        "phase": "board",
+        "title": "Un battement toutes les 10 nanosecondes",
+        "tag": "100 MHz sur W5",
+        "body": "Près de la puce, un oscillateur passe de 0 à 1 cent millions de fois par seconde. Son signal entre par la broche `W5`. C’est le métronome du circuit : la réponse envoyée à LD0 ne changera qu’à ses battements. Une nanoseconde est un milliardième de seconde.",
+        "cards": [
+          "oscillator",
+          "fpga-chip"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "p01",
+        "phase": "program",
+        "title": "Du texte à un plan de branchement",
+        "tag": "17 536 096 bits",
+        "body": "Sur l’ordinateur, le circuit est décrit en Verilog, un langage fait pour cela. Un outil le traduit en tables et en bascules, leur choisit une place, trace les fils, puis écrit un fichier `.bit`. Ce n’est pas une suite d’ordres : chaque bit règle un interrupteur de la puce. Sa taille est toujours la même, même pour une seule LED.",
+        "cards": [
+          "bitstream"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "p02",
+        "phase": "program",
+        "title": "Le pont USB passe à quatre fils",
+        "tag": "USB → JTAG · ≈ 5 s",
+        "body": "Le fichier entre par la prise USB. La puce `FT2232HQ`, juste derrière, le remet en file et le pousse bit après bit vers le FPGA. Elle utilise JTAG, une liaison à quatre fils : un pour l’horloge, un pour le mode, un pour l’aller et un pour le retour. Compter environ cinq secondes sans compression.",
+        "cards": [
+          "usb-bridge",
+          "bitstream"
+        ],
+        "layers": [
+          "devices",
+          "firmware"
+        ]
+      },
+      {
+        "id": "p03",
+        "phase": "program",
+        "title": "Des millions de cases se remplissent",
+        "tag": "numéro de la puce, données, contrôle",
+        "body": "La puce vérifie d’abord que le fichier est bien pour elle. Puis les bits remplissent, rangée par rangée, une mémoire répandue sur toute sa surface. Un code de contrôle détecte les erreurs. Cette mémoire est rapide mais fragile : débrancher la carte l’efface. On peut donc se tromper sans rien garder.",
+        "cards": [
+          "config-memory",
+          "fpga-chip"
+        ],
+        "layers": [
+          "memory",
+          "circuits"
+        ]
+      },
+      {
+        "id": "p04",
+        "phase": "program",
+        "title": "DONE s’allume, le circuit existe",
+        "tag": "DONE, puis les sorties, puis les bascules",
+        "body": "Tout est juste : la puce libère sa broche DONE et la LED `LD19` s’allume, en haut à droite. Les sorties se branchent, puis les bascules commencent à suivre l’horloge. Aucun programme ne démarre. Le circuit est là, entier, et réagit aux switchs. Le bouton rouge PROG viderait la puce.",
+        "cards": [
+          "prog-done",
+          "config-memory"
+        ],
+        "layers": [
+          "circuits",
+          "firmware"
+        ]
+      },
+      {
+        "id": "p05",
+        "phase": "program",
+        "title": "Et au prochain allumage ?",
+        "tag": "JP1 : QSPI, JTAG ou USB",
+        "body": "Notre circuit aura disparu. Le capuchon `JP1` dit alors à la puce où en chercher un. Sur JTAG, elle attend l’ordinateur. Sur QSPI, elle relit seule la mémoire flash de la carte, qui n’oublie pas. D’usine, celle-ci contient une démonstration. On n’écrit dedans qu’à la fin, un circuit déjà vérifié.",
+        "cards": [
+          "mode-jumper",
+          "spi-flash"
+        ],
+        "layers": [
+          "memory",
+          "firmware"
+        ]
+      },
+      {
+        "id": "c01",
+        "phase": "chip",
+        "title": "Des colonnes, comme une ville bien rangée",
+        "tag": "5 200 slices · 50 mémoires · 90 calculateurs",
+        "body": "Le couvercle est retiré et la puce agrandie. Presque toute la surface est couverte de briques identiques, les slices. Des colonnes de mémoires et de multiplicateurs les séparent. Les broches sont groupées sur les côtés. Notre circuit n’occupera qu’un seul slice : le reste attend.",
+        "cards": [
+          "slice",
+          "block-ram",
+          "dsp",
+          "fpga-chip"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "c02",
+        "phase": "chip",
+        "title": "L’horloge a ses propres avenues",
+        "tag": "32 lignes réservées",
+        "body": "Le battement venu de `W5` monte dans un gros amplificateur, au centre. De là, des fils réservés le portent dans toute la puce, presque au même instant. À côté, cinq groupes de blocs sauraient fabriquer d’autres fréquences. Ici, 100 MHz conviennent.",
+        "cards": [
+          "clock-buffer",
+          "mmcm"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "c03",
+        "phase": "chip",
+        "title": "Deux tensions deviennent deux bits",
+        "tag": "< 0,8 V : 0 · > 2,0 V : 1",
+        "body": "Les fils des deux switchs arrivent sur la banque 14, un groupe de broches alimenté en 3,3 volts. Derrière chaque broche, un tampon compare la tension reçue. Sous 0,8 volt, il annonce 0. Au-dessus de 2,0, il annonce 1. La logique, elle, travaille à 1,0 volt.",
+        "cards": [
+          "io-bank",
+          "io-buffer"
+        ],
+        "layers": [
+          "circuits",
+          "devices"
+        ]
+      },
+      {
+        "id": "c04",
+        "phase": "chip",
+        "title": "Un itinéraire parmi des milliers",
+        "tag": "aucun fil ajouté, des aiguillages réglés",
+        "body": "Tous les fils sont déjà dans la puce. À chaque carrefour, des aiguillages réglés par la configuration les relient. Nos deux bits suivent ainsi un chemin choisi par le routeur, jusqu’à un slice. Le trajet prend du temps, souvent plus que le calcul lui-même : l’outil le vérifie.",
+        "cards": [
+          "routing",
+          "slice"
+        ],
+        "layers": [
+          "chip-design"
+        ]
+      },
+      {
+        "id": "q01",
+        "phase": "pin",
+        "title": "La réponse était déjà écrite",
+        "tag": "64 réponses · ≈ 0,13 ns",
+        "body": "Dans le slice, une table garde 64 réponses. Les entrées ne calculent rien : elles désignent une case. Deux seulement comptent ici. 0 et 0 : la case dit 0. 1 et 0, ou 0 et 1 : encore 0. 1 et 1 : la case dit 1. C’est la configuration qui a rempli ces cases, tout à l’heure.",
+        "cards": [
+          "lut6",
+          "slice"
+        ],
+        "layers": [
+          "logic"
+        ]
+      },
+      {
+        "id": "q02",
+        "phase": "pin",
+        "title": "La bascule attend le battement",
+        "tag": "≈ 0,53 ns après le front",
+        "body": "La réponse attend devant une bascule, une case qui retient un bit. Au moment où l’horloge monte, la bascule recopie la valeur et la garde. Le reste du temps, elle ignore son entrée. Le prochain front viendra dans 10 nanosecondes : c’est le temps accordé à tout calcul placé avant elle.",
+        "cards": [
+          "flip-flops",
+          "clock-buffer"
+        ],
+        "layers": [
+          "logic",
+          "circuits"
+        ]
+      },
+      {
+        "id": "q03",
+        "phase": "pin",
+        "title": "Un petit bit commande un vrai courant",
+        "tag": "1,0 V → 3,3 V · 12 mA au réglage d’origine",
+        "body": "Le bit ressort du slice et rejoint la broche `U16`. Là, deux gros transistors attendent, l’un relié à 3,3 volts, l’autre à 0. Pour un 1, celui du haut se ferme, comme un interrupteur. La broche monte à presque 3,3 volts et peut fournir assez de courant pour une LED.",
+        "cards": [
+          "io-buffer",
+          "io-bank",
+          "routing"
+        ],
+        "layers": [
+          "circuits",
+          "devices"
+        ]
+      },
+      {
+        "id": "q04",
+        "phase": "pin",
+        "title": "330 ohms, puis la lumière",
+        "tag": "≈ 4 mA",
+        "body": "Le courant sort de la puce, traverse une résistance de 330 ohms qui le limite, puis la LED, et rejoint GND, le retour commun à 0 volt. LD0 brille. Si `SW1` redescend, la table répond 0 ; au battement suivant, la broche retombe à 0 volt et la LED s’éteint. À l’œil, c’est immédiat.",
+        "cards": [
+          "leds"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "q05",
+        "phase": "pin",
+        "title": "Rien ne s’exécute, tout est là",
+        "tag": "chaque morceau travaille en même temps",
+        "body": "Aucune boucle ne surveille les switchs. La table répond sans cesse et la bascule recopie à chaque front, même si rien ne change. Un second circuit, à côté, travaillerait en même temps sans ralentir celui-ci. C’est la grande différence avec un processeur : on ajoute du matériel, pas des lignes à exécuter.",
+        "cards": [
+          "lut6",
+          "flip-flops",
+          "leds"
+        ],
+        "layers": [
+          "logic",
+          "architecture"
+        ]
+      }
+    ],
+    "takeaways": [
+      "Un FPGA n’exécute pas de programme. Le fichier `.bit` règle des tables, des bascules et des aiguillages.",
+      "Tout ce qui est chargé par JTAG disparaît à l’extinction. Seule la mémoire flash garde un circuit.",
+      "LD0 s’allume avec un 1. L’afficheur 7 segments, lui, s’allume avec des 0.",
+      "Toutes les broches sont en 3,3 volts. 5 volts sur un connecteur Pmod peuvent détruire la puce.",
+      "Entre deux battements, il y a 10 nanosecondes. Le rapport de timing dit si chaque chemin y tient."
+    ]
+  }
+}

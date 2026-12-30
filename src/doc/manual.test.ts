@@ -11,7 +11,7 @@ import { events } from '../stack/events.ts'
 import { figures } from '../stack/figures.ts'
 import { allLayers } from '../stack/layers.ts'
 
-const manuals = ['hardware', 'architecture', 'sysarch', 'testing', 'performance', 'product', 'mathematics', 'theory', 'algorithms', 'research', 'formal', ...COMPONENTS.map((c) => c.url.split('/')[1])]
+const manuals = ['hardware', 'architecture', 'sysarch', 'testing', 'performance', 'product', 'mathematics', 'theory', 'algorithms', 'research', 'formal', 'baremetal', 'uno', 'nucleo', 'basys', ...COMPONENTS.map((c) => c.url.split('/')[1])]
 const lenses = ['security', 'systems', 'sysdesign', 'ux', 'ai', 'embedded', 'infra']
 const views = Object.keys(keys) as View[]
 
@@ -74,7 +74,7 @@ test('the map, the history and the figures have one article per layer, event and
 })
 
 test('every drawn chapter holds the slot of its drawing, right before its steps', async () => {
-  for (const view of ['hardware', 'embedded', 'infra', ...COMPONENTS.map((c) => c.url.split('/')[1])]) {
+  for (const view of ['hardware', 'embedded', 'infra', 'uno', 'nucleo', 'basys', ...COMPONENTS.map((c) => c.url.split('/')[1])]) {
     const main = await mainOf(view as View, 'fr')
     const chapters = main.split('<article class="dm-doc drawn wide" id="').slice(1)
     assert.ok(chapters.length >= 4, view)

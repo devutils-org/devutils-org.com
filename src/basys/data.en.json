@@ -1,0 +1,2077 @@
+{
+  "cards": [
+    {
+      "id": "power-input",
+      "family": "power",
+      "name": "Power input",
+      "line": "Where the board gets its 5 volts, and the small bridge that chooses where they come from.",
+      "what": [
+        "With the switches towards the reader, everything is at the top left. The micro-USB socket `J4`, marked PROG, brings 5 V along with the data: one cable is enough. Right beside it, two pins named `J6` accept an external 5 V supply.",
+        "A jumper is a small cap that joins two neighbouring pins. The one on `JP2`, in the corner, chooses the source: USB or EXT. The switch `SW16` does not cut the 5 V: it tells the regulators to start or to stop.",
+        "One page of the manual calls this jumper `JP3`, another `JP2`. The schematic and the board say `JP2`."
+      ],
+      "focus": "USB cable plugged in, cap on USB and `SW16` on ON: the board is ready to receive the circuit.",
+      "avoid": "On `J6` nothing guards against a mistake: 5.5 V at most, with the plus on the EXT pin. A 9 V battery destroys the board.",
+      "inside": [
+        "Micro-USB socket `J4`",
+        "Pins `J6`, EXT and GND",
+        "Jumper `JP2`, USB or EXT",
+        "Switch `SW16`"
+      ],
+      "numbers": [
+        {
+          "k": "Voltage on `J6`",
+          "v": "4.5 to 5.5 V"
+        },
+        {
+          "k": "Advised current on `J6`",
+          "v": "at least 1 A"
+        },
+        {
+          "k": "Cable",
+          "v": "USB to micro-USB, with data wires"
+        }
+      ],
+      "links": [
+        "regulators",
+        "usb-bridge",
+        "big-sockets"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware:usb"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "A computer’s USB port",
+        "A 5 V, 2 A mains adapter",
+        "A battery holder under 5.5 V"
+      ],
+      "myth": "“All micro-USB cables are the same” → some only have the two power wires. The board lights up, but the computer does not see it.",
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "regulators",
+      "family": "power",
+      "name": "Voltage regulators",
+      "line": "The circuits that make, from 5 V, the three lower voltages the chip needs.",
+      "what": [
+        "A regulator is a part that keeps a fixed voltage at its output, even when the current drawn changes. These chop the 5 V very fast and smooth the result with a coil and capacitors: little energy is lost as heat.",
+        "The `LTC3633` makes two: 3.3 V for the pins, the LEDs and the memory, and 1.0 V for the logic of the chip. The `LTC3621` makes 1.8 V for its auxiliary circuits. The schematic shows that they start one after the other: 1.0 V, then 1.8 V, then 3.3 V.",
+        "When the 3.3 V is good, the LED `LD20` lights up, in the top left corner."
+      ],
+      "focus": "The circuit works at 1.0 V. LD0 is pushed by the 3.3 V.",
+      "avoid": "Never connect 5 V to a pin marked 3V3: that would feed the board through the output of its regulator.",
+      "inside": [
+        "`LTC3633`, two outputs",
+        "`LTC3621`, one output",
+        "Three coils",
+        "Smoothing capacitors",
+        "`LD20`, good-voltage light"
+      ],
+      "numbers": [
+        {
+          "k": "3.3 V",
+          "v": "up to 2 A"
+        },
+        {
+          "k": "1.8 V",
+          "v": "up to 300 mA"
+        },
+        {
+          "k": "1.0 V, on the schematic",
+          "v": "1 A"
+        },
+        {
+          "k": "1.0 V, in the manual’s table",
+          "v": "2 A"
+        }
+      ],
+      "links": [
+        "power-input",
+        "fpga-chip",
+        "io-bank"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware/motherboard:vrm"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "`LTC3633` from Linear Technology",
+        "`LTC3621` from Linear Technology"
+      ],
+      "sources": [
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "usb-bridge",
+      "family": "link",
+      "name": "USB bridge",
+      "line": "The chip that turns the computer’s USB into two simple links: one to configure, one to talk.",
+      "what": [
+        "USB is too complicated to be wired directly. The `FT2232HQ`, the black square below the `J4` socket, holds two channels that do not disturb each other.",
+        "The first speaks JTAG, a four-wire link made for testing and loading chips: the configuration comes in through it. The second is a serial port: the computer sees it as a file in `/dev`.",
+        "Its wires have misleading names. On the schematic, `UART_TXD_IN` arrives on pin `B18` and `UART_RXD_OUT` leaves from `A18`. The constraints file calls them `RsRx` and `RsTx`. One rule to remember: the FPGA listens on `B18` and talks on `A18`."
+      ],
+      "focus": "It receives the circuit’s file over USB and pushes it, bit after bit, into the FPGA.",
+      "avoid": "Putting an FPGA output on `B18` makes two outputs fight each other: the bridge already drives a level there.",
+      "inside": [
+        "JTAG channel, four wires",
+        "Serial channel, two wires",
+        "`LD17`, receive",
+        "`LD18`, transmit"
+      ],
+      "numbers": [
+        {
+          "k": "Serial input of the FPGA",
+          "v": "`B18`"
+        },
+        {
+          "k": "Serial output of the FPGA",
+          "v": "`A18`"
+        },
+        {
+          "k": "Loading an uncompressed circuit",
+          "v": "≈ 5 s"
+        }
+      ],
+      "links": [
+        "power-input",
+        "config-memory",
+        "bitstream",
+        "prog-done"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:terminal-tools",
+        "hardware:usb"
+      ],
+      "layers": [
+        "devices",
+        "firmware"
+      ],
+      "examples": [
+        "`FT2232HQ` from FTDI",
+        "ST-LINK on the Nucleo board, same job",
+        "`ATmega16U2` on the Arduino Uno, serial part only"
+      ],
+      "myth": "“TX goes to the pin whose name contains TX” → each name is given from someone’s point of view. Here the manual takes the computer’s.",
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "bitstream",
+      "family": "link",
+      "name": "Bitstream, the file of the circuit",
+      "line": "The file that tells every switch in the chip whether it is open or closed.",
+      "what": [
+        "On a microcontroller, one loads a program: a list of orders the processor carries out one by one. An FPGA has no processor and runs nothing. The `.bit` file describes wiring: the content of the small tables, the settings of the pins, the wires to join.",
+        "It is made in four stages. Synthesis turns the Verilog into tables and flip-flops. Placement gives each of them a spot in the chip. Routing picks the wires. The last stage writes the file.",
+        "“Bare metal” means here: writing the circuit, the constraints and every build command oneself, with no ready-made block and no project hidden behind a graphical interface."
+      ],
+      "focus": "Nearly all of the file describes unused cells: our circuit fits in a single slice.",
+      "avoid": "A file made for another chip is refused. A file made for this chip with the wrong pins is accepted, and may set one output against another.",
+      "inside": [
+        "Header and synchronisation word",
+        "Number of the target chip",
+        "Configuration data",
+        "Error check",
+        "Start-up order"
+      ],
+      "numbers": [
+        {
+          "k": "Size",
+          "v": "17,536,096 bits"
+        },
+        {
+          "k": "In bytes",
+          "v": "≈ 2.2 MB"
+        },
+        {
+          "k": "Compressed",
+          "v": "up to 10 times less, depending on the circuit"
+        }
+      ],
+      "links": [
+        "config-memory",
+        "usb-bridge",
+        "spi-flash",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:synthesis-bitstream",
+        "bare-metal:circuit-not-program",
+        "bare-metal:constraints"
+      ],
+      "layers": [
+        "chip-design",
+        "logic"
+      ],
+      "examples": [
+        "AMD’s Vivado",
+        "Yosys, then nextpnr from openXC7"
+      ],
+      "myth": "“The FPGA runs my Verilog” → the Verilog is gone after synthesis. Only tables, flip-flops and wires are left.",
+      "sources": [
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        },
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "mode-jumper",
+      "family": "link",
+      "name": "Mode jumper",
+      "line": "The small cap that tells the chip where to look for its circuit when it powers up.",
+      "what": [
+        "`JP1` is a row of four pins, to the right of the large USB socket. The cap joins two of them. The three places are printed beside it: QSPI, JTAG and USB.",
+        "This choice changes the level of two of the FPGA’s three mode pins. QSPI: the chip reads the board’s flash memory by itself. JTAG: it waits for a computer to load it. USB: a microcontroller sends it the file found on a memory stick.",
+        "Loading over JTAG works in all three positions, as soon as the board is on."
+      ],
+      "focus": "In the JTAG position the chip stays empty at power-up: the LED can only come from our file.",
+      "avoid": "Moving the cap changes nothing right away: the chip reads its mode pins again at power-up or after a press on PROG.",
+      "inside": [
+        "Four pins",
+        "One cap",
+        "Three 1 kΩ resistors that set the resting levels"
+      ],
+      "numbers": [
+        {
+          "k": "Mode pins",
+          "v": "3"
+        },
+        {
+          "k": "Positions",
+          "v": "3"
+        }
+      ],
+      "links": [
+        "spi-flash",
+        "config-memory",
+        "big-sockets",
+        "prog-done"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "BOOT0 and BOOT1 pins of an STM32, same idea"
+      ],
+      "table": {
+        "caption": "What the mode pins read",
+        "head": [
+          "Position",
+          "M2 M1 M0",
+          "Where the circuit comes from"
+        ],
+        "rows": [
+          [
+            "QSPI",
+            "0 0 1",
+            "the board’s flash memory"
+          ],
+          [
+            "JTAG",
+            "1 0 1",
+            "computer, through `J4`"
+          ],
+          [
+            "USB",
+            "1 1 1",
+            "memory stick, in the `J2` socket"
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "spi-flash",
+      "family": "link",
+      "name": "The board’s flash memory",
+      "line": "The memory that keeps a circuit while the board is off.",
+      "what": [
+        "The FPGA forgets everything without power. This separate chip remembers. Four data wires link it to the FPGA, which can read it back alone at power-up if `JP1` is on QSPI.",
+        "At the factory, Digilent puts a demonstration in it: the LEDs follow the switches and the display counts. That is useful for checking a new board.",
+        "The computer cannot reach it directly. The tool first loads a temporary circuit into the FPGA, which serves as a passage to the flash."
+      ],
+      "focus": "It plays no part in this journey: our circuit goes into volatile memory and vanishes when the board is switched off.",
+      "avoid": "Writing to the flash erases the factory demonstration, and the memory wears out with repeated erasing. Only write a circuit already checked, on purpose.",
+      "inside": [
+        "Select wire",
+        "Clock wire",
+        "Four data wires",
+        "Sectors, to erase before writing"
+      ],
+      "numbers": [
+        {
+          "k": "Size",
+          "v": "32 Mbit, that is 4 MiB"
+        },
+        {
+          "k": "An uncompressed circuit takes",
+          "v": "≈ 52%"
+        },
+        {
+          "k": "Writing time",
+          "v": "up to 1 or 2 min"
+        },
+        {
+          "k": "Reading back",
+          "v": "< 1 s"
+        }
+      ],
+      "links": [
+        "mode-jumper",
+        "config-memory",
+        "bitstream"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "hardware/motherboard:spi-flash"
+      ],
+      "layers": [
+        "memory",
+        "devices"
+      ],
+      "examples": [
+        "Spansion `S25FL032`, on some boards",
+        "Macronix `MX25L3233F`, on others"
+      ],
+      "worked": {
+        "title": "How long it takes to read the circuit back",
+        "status": "computed",
+        "steps": [
+          "There are 17,536,096 bits to read.",
+          "Four wires at 33 MHz give 4 × 33 = 132 million bits per second. 33 is the value in Digilent’s constraints file.",
+          "17,536,096 ÷ 132,000,000 ≈ 0.13 s, not counting the start."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "prog-done",
+      "family": "link",
+      "name": "PROG button and DONE light",
+      "line": "The red button that empties the chip, and the LED that says it is full.",
+      "what": [
+        "Both are at the top right. When a whole file has arrived without error, the chip releases its DONE pin and the LED `LD19` lights up.",
+        "The PROG button is not a reset button for the circuit: it erases the configuration. The chip then tries at once to load another one, according to the position of `JP1`. In the JTAG position it stays empty.",
+        "A circuit that needs a reset must provide its own, on an ordinary button."
+      ],
+      "focus": "DONE lights up just before LD0 obeys our circuit.",
+      "avoid": "DONE being lit proves that the file went in, not that the circuit is right.",
+      "inside": [
+        "Red PROG button",
+        "LED `LD19`",
+        "Resistor that pulls DONE up to 3.3 V"
+      ],
+      "numbers": [
+        {
+          "k": "PROG pin",
+          "v": "`V10`, active low"
+        },
+        {
+          "k": "DONE pin",
+          "v": "`U12`"
+        }
+      ],
+      "links": [
+        "config-memory",
+        "mode-jumper",
+        "leds"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "RESET button of a Nucleo: that one keeps the program"
+      ],
+      "sources": [
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "switches",
+      "family": "touch",
+      "name": "Slide switches",
+      "line": "Sixteen small levers, each giving a steady 1 or 0.",
+      "what": [
+        "They fill the whole bottom edge of the board. `SW0` is on the right, `SW15` on the left. The name of the pin is printed beside each.",
+        "A switch connects its line to 3.3 V when up, to 0 V when down. The line never floats, so no pull resistor is needed.",
+        "Between the switch and the chip, a 10 kΩ resistor protects against mistakes. If the pin is declared as an output by accident, the current stays tiny."
+      ],
+      "focus": "`SW0` and `SW1` are the two inputs of our circuit: LD0 lights up when both are up.",
+      "avoid": "A switch bounces like a button: for a short moment it gives several changes.",
+      "inside": [
+        "Lever and sliding contact",
+        "One terminal at 3.3 V, one at 0 V",
+        "10 kΩ series resistor"
+      ],
+      "numbers": [
+        {
+          "k": "`SW0`",
+          "v": "`V17`"
+        },
+        {
+          "k": "`SW1`",
+          "v": "`V16`"
+        },
+        {
+          "k": "Up",
+          "v": "1, that is 3.3 V"
+        },
+        {
+          "k": "Down",
+          "v": "0, that is 0 V"
+        }
+      ],
+      "links": [
+        "leds",
+        "buttons",
+        "io-buffer",
+        "io-bank"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Slide switch"
+      ],
+      "worked": {
+        "title": "The current if the pin is made an output by mistake",
+        "status": "computed",
+        "steps": [
+          "Worst case: the pin pushes 3.3 V and the switch pulls to 0 V.",
+          "I = U ÷ R = 3.3 ÷ 10,000 = 0.33 mA.",
+          "A pin with its default setting can take far more: nothing breaks."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "buttons",
+      "family": "touch",
+      "name": "Push buttons",
+      "line": "Five buttons in a cross that give 1 for as long as they are pressed.",
+      "what": [
+        "They are on the right, above the LEDs: up, down, left, right and centre. At rest, a 10 kΩ resistor pulls the line to 0 V. When pressed, the button connects it to 3.3 V.",
+        "This is the opposite of the Nucleo’s blue button, which gives 0 when pressed. These are said to be active high.",
+        "The schematic shows no capacitor to smooth the signal. The bounces of the contact therefore reach the chip as they are."
+      ],
+      "focus": "They are not used in our circuit. They come in at the step where one learns to read a signal that may change at any time.",
+      "avoid": "A press is not lined up with the clock: it must go through two flip-flops before being used.",
+      "inside": [
+        "Spring contact",
+        "10 kΩ pull resistor to 0 V",
+        "10 kΩ series resistor"
+      ],
+      "numbers": [
+        {
+          "k": "Centre",
+          "v": "`U18`"
+        },
+        {
+          "k": "Up · down",
+          "v": "`T18` · `U17`"
+        },
+        {
+          "k": "Left · right",
+          "v": "`W19` · `T17`"
+        },
+        {
+          "k": "Pressed",
+          "v": "1"
+        }
+      ],
+      "links": [
+        "switches",
+        "flip-flops",
+        "io-buffer"
+      ],
+      "xref": [
+        "bare-metal:contact-bounce",
+        "bare-metal:metastability",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "`PTA-142` push button"
+      ],
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "leds",
+      "family": "touch",
+      "name": "User LEDs",
+      "line": "Sixteen points of light: a 1 on the pin turns it on, a 0 turns it off.",
+      "what": [
+        "They form a line just above the switches. LD0 is on the far right, above `SW0`.",
+        "Each LED is wired between an FPGA pin and 0 V, with a 330 Ω resistor on the side of the pin. When the pin gives 3.3 V, the current goes through the resistor, then the LED, and joins GND, the common 0 V. The LED is said to be active high.",
+        "The resistor sets the current. Without it, an LED lets through as much as it is given and ends up burning out, along with the pin."
+      ],
+      "focus": "LD0, on pin `U16`, is the end of the journey.",
+      "avoid": "The board’s other LEDs are not controlled by the circuit: `LD16` to `LD20` report the state of the board.",
+      "inside": [
+        "330 Ω resistor",
+        "LED",
+        "Return to GND"
+      ],
+      "numbers": [
+        {
+          "k": "LD0",
+          "v": "`U16`"
+        },
+        {
+          "k": "Resistor",
+          "v": "330 Ω"
+        },
+        {
+          "k": "Current",
+          "v": "≈ 4 mA"
+        },
+        {
+          "k": "Lights up with",
+          "v": "1"
+        }
+      ],
+      "links": [
+        "io-buffer",
+        "switches",
+        "seven-segment"
+      ],
+      "xref": [
+        "bare-metal:led-resistor",
+        "bare-metal:resistance-ohm"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "The LED on pin 13 of the Arduino Uno",
+        "The `LD2` LED of the Nucleo"
+      ],
+      "worked": {
+        "title": "The current in LD0",
+        "status": "illustrative",
+        "steps": [
+          "Assume the LED keeps about 2 V across it. The true value depends on the LED model.",
+          "That leaves 3.3 − 2 = 1.3 V for the resistor.",
+          "I = U ÷ R = 1.3 ÷ 330 ≈ 0.004 A, that is 4 mA. The pin’s default setting is 12 mA."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "seven-segment",
+      "family": "touch",
+      "name": "Seven-segment display",
+      "line": "Four digits made of small bars of light, which share the same wires.",
+      "what": [
+        "It is on the left, above the LEDs. Each digit has seven bars and a dot, so eight LEDs. Thirty-two LEDs would need thirty-two pins. Here twelve are enough: eight cathodes shared by the four digits, and one anode per digit. The anode is the plus side of an LED, the cathode its minus side.",
+        "One digit is lit at a time, very fast, and the eye sees all four together.",
+        "Everything is active low. A cathode at 0 lets the current of its bar through. An anode does not come straight from the chip: a transistor, used as a switch, supplies the current of the whole digit, and it closes when its pin is at 0."
+      ],
+      "focus": "It stays dark as long as its anodes are at 1. It is used later, with a counter.",
+      "avoid": "A digit refreshed too slowly flickers: around 45 times a second, it shows. Digilent advises a full round every 1 to 16 ms.",
+      "inside": [
+        "Four anodes, `AN0` on the right",
+        "Seven cathodes `CA` to `CG` and the dot `DP`",
+        "Four transistors, 2.2 kΩ on their control",
+        "100 Ω on each cathode"
+      ],
+      "numbers": [
+        {
+          "k": "Anodes `AN0` to `AN3`",
+          "v": "`U2` `U4` `V4` `W4`"
+        },
+        {
+          "k": "Segment A",
+          "v": "`W7`"
+        },
+        {
+          "k": "Active",
+          "v": "0, everywhere"
+        },
+        {
+          "k": "Full round",
+          "v": "1 to 16 ms"
+        }
+      ],
+      "links": [
+        "leds",
+        "io-buffer",
+        "flip-flops"
+      ],
+      "xref": [
+        "bare-metal:display-multiplexing"
+      ],
+      "layers": [
+        "devices",
+        "circuits",
+        "logic"
+      ],
+      "examples": [
+        "Alarm clock",
+        "Petrol pump counter"
+      ],
+      "worked": {
+        "title": "The time of one digit",
+        "status": "computed",
+        "steps": [
+          "Choose a full round in 8 ms.",
+          "Each digit gets 8 ÷ 4 = 2 ms.",
+          "At 100 MHz one beat lasts 10 ns: 2 ms ÷ 10 ns = 200,000 beats."
+        ]
+      },
+      "myth": "“AN0 at 1 lights the first digit” → the manual says the anode must be high, but that is the anode of the display. The transistor inverts: the pin must be at 0.",
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "big-sockets",
+      "family": "touch",
+      "name": "VGA and USB host sockets",
+      "line": "The two large sockets at the top: one for a screen, one for a keyboard, a mouse or a memory stick.",
+      "what": [
+        "The VGA socket sends a picture to an older screen. Fourteen pins drive it: four per colour and two synchronisation signals. Resistors of different values mix the four bits of a colour into one voltage: sixteen levels.",
+        "The square USB socket, `J2`, is not wired to the FPGA. A small microcontroller, the `PIC24FJ128`, handles the USB. It gives the FPGA the simple signal of an old keyboard, on two wires. It can also read a circuit from a memory stick and load it, if `JP1` is on USB."
+      ],
+      "focus": "They are not used in this journey. A VGA picture is a good project once counters are understood.",
+      "avoid": "Do not mix up the two USB sockets: the large one neither configures the board from a computer nor powers it.",
+      "inside": [
+        "Three groups of four resistors",
+        "15-contact VGA socket",
+        "`PIC24FJ128` microcontroller",
+        "`LD16`, BUSY light"
+      ],
+      "numbers": [
+        {
+          "k": "Possible colours",
+          "v": "4,096"
+        },
+        {
+          "k": "Voltage of a colour",
+          "v": "0 to 0.7 V"
+        },
+        {
+          "k": "Keyboard and mouse signals",
+          "v": "`C17` and `B17`"
+        }
+      ],
+      "links": [
+        "mode-jumper",
+        "power-input",
+        "mmcm"
+      ],
+      "xref": [
+        "hardware:display",
+        "hardware:keyboard"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "A screen with a VGA socket",
+        "A USB keyboard",
+        "A FAT32 memory stick"
+      ],
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "pmod",
+      "family": "touch",
+      "name": "Pmod connectors",
+      "line": "Four rows of holes for plugging in modules or wires, at 3.3 V only.",
+      "what": [
+        "These are the black blocks on both sides: `JA` and `JXADC` on the left, `JB` and `JC` on the right. Each has two rows of six holes: eight signals, two grounds, two 3.3 V. Ground is the common 0 V.",
+        "On `JA`, `JB` and `JC`, each signal goes through a 200 Ω resistor and a protection diode. That softens a brief accident, without making the input fit for 5 V.",
+        "`JXADC` can also measure a voltage: its pairs reach the chip’s analog converter, which works over a 1 V range."
+      ],
+      "focus": "Nothing is plugged in here. Through them the Basys 3 will talk to the Nucleo.",
+      "avoid": "No 5 V. A pin powered at 3.3 V takes at most 3.85 V before the destruction limit, and 3.5 V in normal use. The output of an Arduino Uno is at 5 V: a level adapter is needed.",
+      "inside": [
+        "Eight signals: holes 1 to 4 and 7 to 10",
+        "Ground: holes 5 and 11",
+        "3.3 V: holes 6 and 12",
+        "200 Ω in series, 100 Ω on `JXADC`"
+      ],
+      "numbers": [
+        {
+          "k": "Destruction limit",
+          "v": "3.85 V"
+        },
+        {
+          "k": "Limit in normal use",
+          "v": "3.5 V"
+        },
+        {
+          "k": "Gap between holes",
+          "v": "2.54 mm"
+        },
+        {
+          "k": "First signal of `JA`",
+          "v": "`J1`"
+        }
+      ],
+      "links": [
+        "io-bank",
+        "io-buffer",
+        "regulators"
+      ],
+      "xref": [
+        "bare-metal:mixing-voltages",
+        "bare-metal:breadboard-wiring"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Digilent Pmod modules",
+        "Male breadboard wires"
+      ],
+      "worked": {
+        "title": "Where the limit comes from",
+        "status": "computed",
+        "steps": [
+          "The chip’s data sheet sets the maximum input voltage at that of the bank plus 0.55 V.",
+          "3.3 + 0.55 = 3.85 V. In normal use it is the bank plus 0.20 V: 3.5 V.",
+          "5 V is above both."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        },
+        {
+          "t": "DS181, Artix-7 electrical characteristics",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "oscillator",
+      "family": "clock",
+      "name": "Oscillator",
+      "line": "The small part that beats a hundred million times a second and sets the pace of the whole circuit.",
+      "what": [
+        "An oscillator produces a signal that goes from 0 to 1 and from 1 to 0, always at the same pace. This one arrives on pin `W5`, chosen because it has direct access to the chip’s clock network.",
+        "Here the beat comes from a tiny vibrating sliver of silicon, not from a quartz crystal: that is what the part number `DSC1033` on the schematic says.",
+        "The board has only this clock for the FPGA. Slower paces are made inside the chip, with a counter or a dedicated block."
+      ],
+      "focus": "At each of its rising edges, the flip-flop that controls LD0 reads the LUT’s answer again.",
+      "avoid": "Declaring the pin is not enough. Without the period constraint, the tool does not know the circuit must keep up with 100 MHz and checks nothing.",
+      "inside": [
+        "Silicon resonator",
+        "3.3 V output to `W5`",
+        "100 nF capacitor"
+      ],
+      "numbers": [
+        {
+          "k": "Frequency",
+          "v": "100 MHz"
+        },
+        {
+          "k": "Period",
+          "v": "10 ns"
+        },
+        {
+          "k": "Pin",
+          "v": "`W5`, bank 34"
+        }
+      ],
+      "links": [
+        "clock-buffer",
+        "mmcm",
+        "flip-flops",
+        "carry-chain"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "bare-metal:counter-divider",
+        "hardware:clock"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "`DSC1033`, 100 MHz",
+        "16 MHz crystal of the Arduino Uno"
+      ],
+      "worked": {
+        "title": "Blinking once a second",
+        "status": "computed",
+        "steps": [
+          "One second holds 100,000,000 periods of 10 ns.",
+          "The LED changes state every half second: count up to 50,000,000.",
+          "2²⁵ = 33,554,432 is too small, 2²⁶ = 67,108,864 is enough: the counter needs 26 bits."
+        ]
+      },
+      "sources": [
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "Basys 3 reference manual",
+          "u": "https://digilent.com/reference/programmable-logic/basys-3/reference-manual"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "clock-buffer",
+      "family": "clock",
+      "name": "Global clock buffer",
+      "line": "The amplifier that sends the same beat everywhere in the chip, at almost the same instant.",
+      "what": [
+        "If the clock travelled on ordinary wires, one flip-flop would see it earlier than another and read a value that has already changed. So the chip has wires reserved for the clock, shaped like a tree.",
+        "To get in, a signal goes through a buffer called BUFG. Vivado places one by itself when a clock arrives on a pin meant for it, such as `W5`.",
+        "The chip is split into clock regions. Each can take up to 12 of these lines."
+      ],
+      "focus": "It carries the 100 MHz from `W5` to our single flip-flop.",
+      "avoid": "Making a slow clock from the output of a counter sends it through ordinary wires. It is better to keep 100 MHz everywhere and act only one beat in N.",
+      "inside": [
+        "Input from a pin or a clock block",
+        "Buffer at the centre of the chip",
+        "Vertical spine",
+        "Horizontal branches per region"
+      ],
+      "numbers": [
+        {
+          "k": "Global lines",
+          "v": "32"
+        },
+        {
+          "k": "Lines per region",
+          "v": "12 at most"
+        }
+      ],
+      "links": [
+        "oscillator",
+        "mmcm",
+        "flip-flops",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:timing-slack"
+      ],
+      "layers": [
+        "circuits",
+        "chip-design"
+      ],
+      "examples": [
+        "`BUFG` primitive in Vivado"
+      ],
+      "sources": [
+        {
+          "t": "UG472, clocks",
+          "u": "https://docs.amd.com/v/u/en-US/ug472_7Series_Clocking"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "mmcm",
+      "family": "clock",
+      "name": "MMCM and PLL blocks",
+      "line": "The blocks that make a new frequency from the 100 MHz.",
+      "what": [
+        "A counter can slow down, not speed up. These blocks tune an internal oscillator so that it beats exactly N times while the input clock beats D times. So they can multiply and divide.",
+        "The chip has five groups, each made of one MMCM and one PLL. The MMCM is the more complete of the two.",
+        "A signal named LOCKED announces that the new clock is stable. Before that it must not drive anything."
+      ],
+      "focus": "Not needed here: our circuit beats directly at 100 MHz.",
+      "avoid": "Two different clocks cannot pass a signal without care: it must be synchronised, like a button.",
+      "inside": [
+        "Input divider",
+        "Phase comparator",
+        "Tunable oscillator",
+        "Output dividers",
+        "LOCKED signal"
+      ],
+      "numbers": [
+        {
+          "k": "Groups in the chip",
+          "v": "5"
+        },
+        {
+          "k": "Content of a group",
+          "v": "1 MMCM and 1 PLL"
+        }
+      ],
+      "links": [
+        "oscillator",
+        "clock-buffer",
+        "big-sockets"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "`MMCME2_BASE` and `PLLE2_BASE` primitives",
+        "Clock generator of an STM32"
+      ],
+      "sources": [
+        {
+          "t": "UG472, clocks",
+          "u": "https://docs.amd.com/v/u/en-US/ug472_7Series_Clocking"
+        },
+        {
+          "t": "DS180, 7 series overview",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "fpga-chip",
+      "family": "fabric",
+      "name": "Artix-7 chip",
+      "line": "A chip delivered with no function, full of small tables and wires to join.",
+      "what": [
+        "It is the black square at the centre of the board. A processor has a fixed circuit and changes program. An FPGA does the opposite: one chooses the circuit itself. FPGA stands for “field-programmable gate array”.",
+        "Its full name reads in pieces: `xc7a35t` is the model, `cpg236` the package, `-1` the speed class, the slowest of the family. The tool needs this whole name.",
+        "Under the 10 mm package, solder balls 0.5 mm apart replace the legs. A pin is named after its row and column: `U16`, `V17`, `W5`."
+      ],
+      "focus": "Our circuit uses one LUT, one flip-flop and three pins, plus the clock’s.",
+      "avoid": "The balls are hidden and tiny: a destroyed pin cannot be repaired.",
+      "inside": [
+        "5,200 slices",
+        "50 memory blocks",
+        "90 DSP blocks",
+        "5 clock groups",
+        "One 12-bit analog converter",
+        "106 usable pins in this package"
+      ],
+      "numbers": [
+        {
+          "k": "6-input LUTs",
+          "v": "20,800"
+        },
+        {
+          "k": "Flip-flops",
+          "v": "41,600"
+        },
+        {
+          "k": "Block memory",
+          "v": "1,800 Kbit"
+        },
+        {
+          "k": "Logic voltage",
+          "v": "1.0 V"
+        }
+      ],
+      "links": [
+        "slice",
+        "io-bank",
+        "config-memory",
+        "block-ram",
+        "dsp"
+      ],
+      "xref": [
+        "bare-metal:circuit-not-program",
+        "hardware:fpga",
+        "hardware/cpu:die"
+      ],
+      "layers": [
+        "chip-design",
+        "logic"
+      ],
+      "examples": [
+        "AMD’s Artix-7",
+        "Lattice’s iCE40 and ECP5",
+        "Altera’s Cyclone"
+      ],
+      "myth": "“33,280 logic cells” → this is a catalogue unit. The chip holds 20,800 real tables.",
+      "sources": [
+        {
+          "t": "DS180, 7 series overview",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        },
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "config-memory",
+      "family": "fabric",
+      "name": "Configuration memory",
+      "line": "The millions of cells that hold the circuit for as long as the board is on.",
+      "what": [
+        "Each cell holds one bit. Tied to a table, it gives an answer. Tied to a crossing of wires, it opens or closes it. All the cells together are the circuit.",
+        "These cells are SRAM: very fast, but empty without power. When the file arrives, the chip first checks that it is meant for it, stores the data, then checks that no bit is wrong.",
+        "Then comes the start-up, in this order: the DONE pin is released, the outputs are connected, the flip-flops begin to follow the clock."
+      ],
+      "focus": "A few dozen cells out of more than 17 million are enough to say “LD0 lights up when SW0 and SW1 are up”.",
+      "avoid": "Unplugging the board erases everything. That is also a safety net: a bad circuit does not survive power-off.",
+      "inside": [
+        "SRAM cells",
+        "Frames, the smallest packet written",
+        "`IDCODE` register, the chip’s number",
+        "Start-up sequence"
+      ],
+      "numbers": [
+        {
+          "k": "File size",
+          "v": "17,536,096 bits"
+        },
+        {
+          "k": "End of the chip’s number",
+          "v": "`362D093`"
+        },
+        {
+          "k": "Without power",
+          "v": "all is lost"
+        }
+      ],
+      "links": [
+        "bitstream",
+        "spi-flash",
+        "prog-done",
+        "lut6",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "hardware:sram",
+        "hardware/cpu:sram-cell"
+      ],
+      "layers": [
+        "memory",
+        "circuits"
+      ],
+      "examples": [
+        "7 series chips",
+        "Permanent fuses of other FPGAs, written only once"
+      ],
+      "sources": [
+        {
+          "t": "UG470, configuration",
+          "u": "https://docs.amd.com/v/u/en-US/ug470_7Series_Config"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "routing",
+      "family": "fabric",
+      "name": "Wires and switches",
+      "line": "The grid of wires already laid in the chip, with switches at every crossroads.",
+      "what": [
+        "No wire is ever added in an FPGA: they are all there, of different lengths. Beside each group of slices, a switch matrix joins them to one another, according to the configuration bits.",
+        "The router looks for a path for each signal, with no two signals sharing a wire. It is like planning routes in a city whose traffic lights one gets to choose.",
+        "A long wire and several switches take time, often more than the tables themselves."
+      ],
+      "focus": "The wires bring `SW0` and `SW1` to the LUT, then the answer to pin `U16`.",
+      "avoid": "The same Verilog can give a different path after a small change: trust the timing report, not yesterday’s test.",
+      "inside": [
+        "Short wires to the neighbours",
+        "Long wires across the chip",
+        "Switch matrix",
+        "One configuration bit per contact point"
+      ],
+      "numbers": [
+        {
+          "k": "Share of the total delay",
+          "v": "often half or more"
+        },
+        {
+          "k": "Who picks the path",
+          "v": "the router"
+        }
+      ],
+      "links": [
+        "slice",
+        "config-memory",
+        "io-buffer",
+        "clock-buffer"
+      ],
+      "xref": [
+        "bare-metal:synthesis-bitstream",
+        "bare-metal:timing-slack"
+      ],
+      "layers": [
+        "chip-design",
+        "circuits"
+      ],
+      "examples": [
+        "`route_design` command in Vivado",
+        "`nextpnr` in the open flow"
+      ],
+      "sources": [
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "slice",
+      "family": "fabric",
+      "name": "Slice",
+      "line": "The basic brick of the FPGA: four small tables and eight memory cells side by side.",
+      "what": [
+        "A table, called a LUT, computes. A flip-flop remembers. A slice brings the two together, because almost every circuit computes something and then keeps it until the next beat.",
+        "It also holds the means to join several tables and a carry chain for adding. The eight flip-flops share the same clock, the same reset and the same enable.",
+        "Two slices form a block named CLB. In some slices the tables can also serve as small memories: these are SLICEM. The others are SLICEL."
+      ],
+      "focus": "Our circuit uses one LUT and one flip-flop of a single slice. The other 5,199 stay idle.",
+      "inside": [
+        "4 six-input LUTs",
+        "8 flip-flops",
+        "3 multiplexers to join the LUTs",
+        "1 carry chain over 4 bits"
+      ],
+      "numbers": [
+        {
+          "k": "Slices",
+          "v": "5,200"
+        },
+        {
+          "k": "SLICEL",
+          "v": "3,600"
+        },
+        {
+          "k": "SLICEM",
+          "v": "1,600"
+        },
+        {
+          "k": "Slices per CLB",
+          "v": "2"
+        }
+      ],
+      "links": [
+        "lut6",
+        "flip-flops",
+        "carry-chain",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:lut",
+        "bare-metal:flip-flop"
+      ],
+      "layers": [
+        "logic",
+        "chip-design"
+      ],
+      "examples": [
+        "Vivado’s `report_utilization` report, which counts them"
+      ],
+      "sources": [
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "lut6",
+      "family": "fabric",
+      "name": "Six-input LUT",
+      "line": "A table of 64 ready-made answers: the inputs choose which one comes out.",
+      "what": [
+        "Six inputs worth 0 or 1 make 64 possible cases. The LUT keeps an answer for each case, in 64 configuration bits. It does not compute: it looks in the table.",
+        "So the response time is the same for a simple function or a complicated one. A longer formula needs several LUTs one after another, and that is where the time grows.",
+        "The same LUT can also split into two five-input tables, if they use the same signals."
+      ],
+      "focus": "Here only two inputs matter: the table answers 1 when `SW0` and `SW1` are 1, and 0 in the three other cases.",
+      "avoid": "An incomplete formula forces the tool to keep the old value: it adds an unwanted memory, called a latch, and reports it with a warning.",
+      "inside": [
+        "64 configuration bits",
+        "6 inputs, A1 to A6",
+        "2 outputs, O6 and O5"
+      ],
+      "numbers": [
+        {
+          "k": "LUTs in the chip",
+          "v": "20,800"
+        },
+        {
+          "k": "Answers per LUT",
+          "v": "64"
+        },
+        {
+          "k": "Time through it, class -1",
+          "v": "≈ 0.13 ns"
+        }
+      ],
+      "links": [
+        "slice",
+        "flip-flops",
+        "config-memory",
+        "carry-chain"
+      ],
+      "xref": [
+        "bare-metal:lut",
+        "bare-metal:truth-table-gates"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "`LUT6` primitive in a Vivado schematic"
+      ],
+      "table": {
+        "caption": "The useful part of our table",
+        "head": [
+          "SW1",
+          "SW0",
+          "LD0"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        },
+        {
+          "t": "DS181, Artix-7 electrical characteristics",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "flip-flops",
+      "family": "fabric",
+      "name": "Flip-flops",
+      "line": "The cells that hold one bit and change it only on the beat of the clock.",
+      "what": [
+        "A flip-flop looks at its input at the exact moment the clock rises from 0 to 1, copies the value, then ignores the input until the next edge.",
+        "They slice time: between two edges, the LUTs have 10 ns to give a steady answer. The timing report checks this delay for every path.",
+        "In a slice, four of the eight can also become latches. Their value at start-up comes from the bitstream: a register can begin at 0 or at 1 without a reset button."
+      ],
+      "focus": "It keeps the LUT’s answer and presents it to LD0’s pin, at the pace of 100 MHz.",
+      "avoid": "If the input changes right at the edge, the output may hesitate. This is metastability; two flip-flops in a row make it very unlikely.",
+      "inside": [
+        "Input D, output Q",
+        "Clock",
+        "Enable CE",
+        "Set or reset SR",
+        "Starting value, in the bitstream"
+      ],
+      "numbers": [
+        {
+          "k": "Flip-flops in the chip",
+          "v": "41,600"
+        },
+        {
+          "k": "Per slice",
+          "v": "8"
+        },
+        {
+          "k": "From edge to output, class -1",
+          "v": "≈ 0.53 ns"
+        }
+      ],
+      "links": [
+        "slice",
+        "lut6",
+        "clock-buffer",
+        "buttons"
+      ],
+      "xref": [
+        "bare-metal:flip-flop",
+        "bare-metal:metastability",
+        "bare-metal:timing-slack",
+        "hardware/cpu:flip-flop"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "`FDRE` primitive in a Vivado schematic"
+      ],
+      "sources": [
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        },
+        {
+          "t": "DS181, Artix-7 electrical characteristics",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "carry-chain",
+      "family": "fabric",
+      "name": "Carry chain",
+      "line": "The shortcut that passes the carry of an addition from one bit to the next.",
+      "what": [
+        "To add 1 to a number, a carry must sometimes travel from the first bit to the last, as from 999 to 1,000. Over ordinary wires that would be slow.",
+        "So each slice has a small direct chain over four bits, linked to that of the slice above. A 26-bit counter stacks seven of them.",
+        "One does not ask for it: synthesis picks it when it sees an addition or a comparison."
+      ],
+      "focus": "It is not used for two switches. It appears with the first counter.",
+      "inside": [
+        "Four stages per slice",
+        "A carry input at the bottom",
+        "A carry output at the top"
+      ],
+      "numbers": [
+        {
+          "k": "Bits per slice",
+          "v": "4"
+        },
+        {
+          "k": "For a 26-bit counter",
+          "v": "7 slices"
+        }
+      ],
+      "links": [
+        "slice",
+        "lut6",
+        "oscillator"
+      ],
+      "xref": [
+        "bare-metal:counter-divider",
+        "hardware/cpu:adder"
+      ],
+      "layers": [
+        "logic"
+      ],
+      "examples": [
+        "`CARRY4` primitive in a Vivado schematic"
+      ],
+      "worked": {
+        "title": "How many slices for 26 bits",
+        "status": "computed",
+        "steps": [
+          "One chain covers 4 bits.",
+          "26 ÷ 4 = 6.5. Round up: 7 stacked slices."
+        ]
+      },
+      "sources": [
+        {
+          "t": "UG474, logic blocks",
+          "u": "https://docs.amd.com/r/en-US/ug474_7Series_CLB"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "block-ram",
+      "family": "fabric",
+      "name": "Block RAM",
+      "line": "Fifty small memories set in columns amid the logic.",
+      "what": [
+        "Holding a thousand bytes in flip-flops would use 8,000 of them. These blocks do better: each keeps 36 kilobits and can split into two independent halves of 18.",
+        "Each block has two ports. Two parts of the circuit can read or write at the same time, even with different clocks.",
+        "Reading follows the clock: give the address, and the data comes out after the next edge. The starting content can come from the bitstream, to store a character font or a sound."
+      ],
+      "focus": "None is used to light an LED.",
+      "avoid": "Writing Verilog that reads without waiting for the clock stops synthesis from choosing these blocks: it then takes hundreds of LUTs.",
+      "inside": [
+        "Two 18 Kbit halves",
+        "Two independent ports",
+        "Optional output register",
+        "Queue mode"
+      ],
+      "numbers": [
+        {
+          "k": "Blocks",
+          "v": "50 of 36 Kbit"
+        },
+        {
+          "k": "Total",
+          "v": "1,800 Kbit"
+        },
+        {
+          "k": "In bytes",
+          "v": "≈ 225 KiB, parity bits included"
+        }
+      ],
+      "links": [
+        "fpga-chip",
+        "slice",
+        "dsp"
+      ],
+      "xref": [
+        "hardware:sram"
+      ],
+      "layers": [
+        "memory",
+        "logic"
+      ],
+      "examples": [
+        "Image buffer",
+        "Queue for a serial link",
+        "Memory of a small processor"
+      ],
+      "sources": [
+        {
+          "t": "UG473, block memory",
+          "u": "https://docs.amd.com/v/u/en-US/ug473_7Series_Memory_Resources"
+        },
+        {
+          "t": "DS180, 7 series overview",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "dsp",
+      "family": "fabric",
+      "name": "DSP blocks",
+      "line": "Ninety ready-made multipliers, for computing on signals.",
+      "what": [
+        "Multiplying with LUTs takes hundreds of them. These blocks hold a real multiplier, 25 bits by 18, followed by an adder that accumulates over 48 bits.",
+        "Multiply then add, again and again, is the heart of an audio filter or of image processing. Giving each block one operation per beat makes ninety of them at the same time."
+      ],
+      "focus": "None is used here. One multiplication in the Verilog is enough to make one appear.",
+      "inside": [
+        "Input adder",
+        "25 × 18 multiplier",
+        "48-bit adder",
+        "Registers between the stages"
+      ],
+      "numbers": [
+        {
+          "k": "Blocks",
+          "v": "90"
+        },
+        {
+          "k": "Multiplier",
+          "v": "25 × 18 bits"
+        },
+        {
+          "k": "Accumulator",
+          "v": "48 bits"
+        }
+      ],
+      "links": [
+        "fpga-chip",
+        "block-ram",
+        "slice"
+      ],
+      "layers": [
+        "logic"
+      ],
+      "examples": [
+        "Audio filter",
+        "Image resizing"
+      ],
+      "sources": [
+        {
+          "t": "DS180, 7 series overview",
+          "u": "https://docs.amd.com/v/u/en-US/ds180_7Series_Overview"
+        },
+        {
+          "t": "UG479, DSP blocks",
+          "u": "https://docs.amd.com/v/u/en-US/ug479_7Series_DSP48E1"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "io-bank",
+      "family": "edge",
+      "name": "Pin banks",
+      "line": "Groups of pins that share the same voltage.",
+      "what": [
+        "The pins are split into numbered banks. All those in a bank get the same supply, called VCCO, and so speak at the same voltage.",
+        "On the Basys 3 every bank in use is at 3.3 V: 14, 16, 34 and 35, as well as bank 0, reserved for configuration. This is why every line of the constraints file repeats `LVCMOS33`: 0s and 1s at 3.3 V.",
+        "With this setting, an input reads 0 below 0.8 V and 1 above 2.0 V. In between, nothing is promised."
+      ],
+      "focus": "`U16`, `V17` and `V16` are in bank 14; the clock `W5` is in bank 34.",
+      "avoid": "Forgetting `IOSTANDARD`: Vivado then refuses to write the bitstream rather than guess the voltage.",
+      "inside": [
+        "Bank 14: LEDs, switches, buttons, VGA, `JC`",
+        "Bank 16: `JB`, serial port, keyboard",
+        "Bank 34: clock, display",
+        "Bank 35: `JA`, `JXADC`",
+        "Bank 0: configuration"
+      ],
+      "numbers": [
+        {
+          "k": "VCCO",
+          "v": "3.3 V everywhere"
+        },
+        {
+          "k": "Read as 0",
+          "v": "< 0.8 V"
+        },
+        {
+          "k": "Read as 1",
+          "v": "> 2.0 V"
+        },
+        {
+          "k": "VCCO, destruction limit",
+          "v": "3.6 V"
+        }
+      ],
+      "links": [
+        "io-buffer",
+        "regulators",
+        "pmod",
+        "fpga-chip"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:constraints",
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "`LVCMOS33`, on this board",
+        "`LVCMOS18`, for 1.8 V chips"
+      ],
+      "sources": [
+        {
+          "t": "Basys 3 schematic, revision D (PDF)",
+          "u": "https://digilent.com/reference/_media/reference/programmable-logic/basys-3/basys-3-sch-public-rev-d.pdf"
+        },
+        {
+          "t": "DS181, Artix-7 electrical characteristics",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    },
+    {
+      "id": "io-buffer",
+      "family": "edge",
+      "name": "Pin buffer",
+      "line": "The stage between the fragile logic and the outside world: it listens or it pushes.",
+      "what": [
+        "Behind each pin sit an input buffer and an output buffer. The first turns the voltage on the pin into a 0 or a 1 for the 1.0 V logic. The second does the opposite, with enough strength for an LED.",
+        "The output holds two transistors: the upper one connects the pin to 3.3 V, the lower one to 0 V. Only one conducts at a time. When neither does, the pin is let go: this is the state of the pins of an empty chip.",
+        "Strength and speed are set in the constraints. By default: 12 mA and a slow slope, which makes less interference."
+      ],
+      "focus": "The upper transistor of `U16` closes and lets LD0’s current through.",
+      "avoid": "Two joined outputs that disagree make a short circuit. A motor or a relay is never wired directly to a pin.",
+      "inside": [
+        "Input buffer, `IBUF`",
+        "Output buffer, `OBUF`",
+        "Transistor to 3.3 V",
+        "Transistor to 0 V",
+        "Selectable pull resistor",
+        "Protection diodes"
+      ],
+      "numbers": [
+        {
+          "k": "Possible strengths at 3.3 V",
+          "v": "4, 8, 12 or 16 mA"
+        },
+        {
+          "k": "Default",
+          "v": "12 mA, slow slope"
+        },
+        {
+          "k": "Output delay, class -1",
+          "v": "≈ 3.5 ns"
+        },
+        {
+          "k": "Current in the protection diode",
+          "v": "10 mA at most"
+        }
+      ],
+      "links": [
+        "io-bank",
+        "leds",
+        "switches",
+        "routing"
+      ],
+      "xref": [
+        "bare-metal:gpio",
+        "bare-metal:led-resistor",
+        "hardware/cpu:transistor"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "`IBUF` and `OBUF` primitives",
+        "A microcontroller pin, same principle"
+      ],
+      "sources": [
+        {
+          "t": "UG471, inputs and outputs",
+          "u": "https://docs.amd.com/v/u/en-US/ug471_7Series_SelectIO"
+        },
+        {
+          "t": "DS181, Artix-7 electrical characteristics",
+          "u": "https://docs.amd.com/v/u/en-US/ds181_Artix_7_Data_Sheet"
+        }
+      ],
+      "further": []
+    }
+  ],
+  "journey": {
+    "scenario": "A Basys 3 comes out of its box. The goal is for the LED LD0 to light up when the switches SW0 and SW1 are both up. On a microcontroller one would write a program. Here there is none: an FPGA runs nothing. It is sent a configuration, a file that wires together pieces of circuit already present in the chip. We follow this file from the USB cable to the chip, then the signal, from the two switches to the LED. The circuit keeps its answer in a flip-flop, at the pace of the clock, so as to pass through all the important parts.",
+    "phases": [
+      {
+        "id": "board",
+        "name": "The board"
+      },
+      {
+        "id": "program",
+        "name": "The path of the configuration"
+      },
+      {
+        "id": "chip",
+        "name": "Inside the chip"
+      },
+      {
+        "id": "pin",
+        "name": "From the table to the LED"
+      }
+    ],
+    "steps": [
+      {
+        "id": "b01",
+        "phase": "board",
+        "title": "One cable for everything",
+        "tag": "5 V and data",
+        "body": "The cable goes into the top left, in the small socket marked PROG. It brings 5 volts, the voltage of USB, and the data. The large USB socket on the right is for something else. A small cap, on `JP2`, tells the board to take its power from USB. The switch beside it turns the board on.",
+        "cards": [
+          "power-input",
+          "usb-bridge"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "b02",
+        "phase": "board",
+        "title": "5 volts become 3.3, 1.8 and 1.0",
+        "tag": "1.0 V, then 1.8 V, then 3.3 V",
+        "body": "The chip could not take 5 volts. Two regulators make lower voltages: 1.0 volt for its computing, 1.8 for its auxiliary circuits, 3.3 for its pins and the LEDs. They start one after the other. The LED in the corner, `LD20`, lights up when the 3.3 volts are there.",
+        "cards": [
+          "regulators",
+          "power-input"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "b03",
+        "phase": "board",
+        "title": "At the centre, a chip that can do nothing",
+        "tag": "10 × 10 mm · 106 usable pins",
+        "body": "The black square is the FPGA. It holds thousands of small tables and memory cells, joined by wires fitted with switches. Until someone sets them, nothing happens. Its contacts are balls hidden underneath. Each has a name, like a square in a game of battleships: `U16` for LD0.",
+        "cards": [
+          "fpga-chip"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "b04",
+        "phase": "board",
+        "title": "Two switches, one LED",
+        "tag": "V17 and V16 in · U16 out",
+        "body": "The sixteen switches line the bottom of the board. `SW0`, on the far right, is wired to pin `V17`, and its neighbour `SW1` to `V16`. Up, a switch gives 3.3 volts: a 1. Down, it gives 0 volts: a 0. LD0 is just above `SW0`. These wires are fixed, etched into the board.",
+        "cards": [
+          "switches",
+          "leds"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "b05",
+        "phase": "board",
+        "title": "One beat every 10 nanoseconds",
+        "tag": "100 MHz on W5",
+        "body": "Near the chip, an oscillator goes from 0 to 1 a hundred million times a second. Its signal enters through pin `W5`. It is the circuit’s metronome: the answer sent to LD0 will only change on its beats. A nanosecond is a billionth of a second.",
+        "cards": [
+          "oscillator",
+          "fpga-chip"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "p01",
+        "phase": "program",
+        "title": "From text to a wiring plan",
+        "tag": "17,536,096 bits",
+        "body": "On the computer, the circuit is described in Verilog, a language made for this. A tool translates it into tables and flip-flops, picks a spot for them, draws the wires, then writes a `.bit` file. It is not a list of orders: each bit sets a switch in the chip. Its size is always the same, even for a single LED.",
+        "cards": [
+          "bitstream"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "p02",
+        "phase": "program",
+        "title": "The USB bridge moves to four wires",
+        "tag": "USB → JTAG · ≈ 5 s",
+        "body": "The file enters through the USB socket. The `FT2232HQ` chip, right behind it, lines it up and pushes it bit after bit into the FPGA. It uses JTAG, a four-wire link: one for the clock, one for the mode, one for the way in and one for the way back. Allow about five seconds without compression.",
+        "cards": [
+          "usb-bridge",
+          "bitstream"
+        ],
+        "layers": [
+          "devices",
+          "firmware"
+        ]
+      },
+      {
+        "id": "p03",
+        "phase": "program",
+        "title": "Millions of cells fill up",
+        "tag": "chip number, data, check",
+        "body": "The chip first checks that the file is meant for it. Then the bits fill, row by row, a memory spread over its whole surface. A check code detects errors. This memory is fast but fragile: unplugging the board erases it. So a mistake leaves nothing behind.",
+        "cards": [
+          "config-memory",
+          "fpga-chip"
+        ],
+        "layers": [
+          "memory",
+          "circuits"
+        ]
+      },
+      {
+        "id": "p04",
+        "phase": "program",
+        "title": "DONE lights up, the circuit exists",
+        "tag": "DONE, then the outputs, then the flip-flops",
+        "body": "All is correct: the chip releases its DONE pin and the LED `LD19` lights up, at the top right. The outputs are connected, then the flip-flops begin to follow the clock. No program starts. The circuit is there, whole, and reacts to the switches. The red PROG button would empty the chip.",
+        "cards": [
+          "prog-done",
+          "config-memory"
+        ],
+        "layers": [
+          "circuits",
+          "firmware"
+        ]
+      },
+      {
+        "id": "p05",
+        "phase": "program",
+        "title": "And at the next power-up?",
+        "tag": "JP1: QSPI, JTAG or USB",
+        "body": "Our circuit will be gone. The cap on `JP1` then tells the chip where to look for one. On JTAG, it waits for the computer. On QSPI, it reads back the board’s flash memory on its own, which does not forget. From the factory it holds a demonstration. Write to it only at the end, with a circuit already checked.",
+        "cards": [
+          "mode-jumper",
+          "spi-flash"
+        ],
+        "layers": [
+          "memory",
+          "firmware"
+        ]
+      },
+      {
+        "id": "c01",
+        "phase": "chip",
+        "title": "Columns, like a tidy city",
+        "tag": "5,200 slices · 50 memories · 90 DSP blocks",
+        "body": "The lid is off and the chip enlarged. Almost the whole surface is covered with identical bricks, the slices. Columns of memories and multipliers separate them. The pins are grouped along the sides. Our circuit will take only one slice: the rest waits.",
+        "cards": [
+          "slice",
+          "block-ram",
+          "dsp",
+          "fpga-chip"
+        ],
+        "layers": [
+          "chip-design",
+          "logic"
+        ]
+      },
+      {
+        "id": "c02",
+        "phase": "chip",
+        "title": "The clock has its own avenues",
+        "tag": "32 reserved lines",
+        "body": "The beat from `W5` climbs into a large amplifier, at the centre. From there, reserved wires carry it across the whole chip, at almost the same instant. Beside it, five groups of blocks could make other frequencies. Here 100 MHz will do.",
+        "cards": [
+          "clock-buffer",
+          "mmcm"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "c03",
+        "phase": "chip",
+        "title": "Two voltages become two bits",
+        "tag": "< 0.8 V: 0 · > 2.0 V: 1",
+        "body": "The wires of the two switches reach bank 14, a group of pins powered at 3.3 volts. Behind each pin, a buffer compares the voltage it receives. Below 0.8 volt, it announces 0. Above 2.0, it announces 1. The logic itself works at 1.0 volt.",
+        "cards": [
+          "io-bank",
+          "io-buffer"
+        ],
+        "layers": [
+          "circuits",
+          "devices"
+        ]
+      },
+      {
+        "id": "c04",
+        "phase": "chip",
+        "title": "One route among thousands",
+        "tag": "no wire added, only switches set",
+        "body": "All the wires are already in the chip. At each crossroads, switches set by the configuration join them. So our two bits follow a path chosen by the router, up to one slice. The trip takes time, often more than the computing itself: the tool checks it.",
+        "cards": [
+          "routing",
+          "slice"
+        ],
+        "layers": [
+          "chip-design"
+        ]
+      },
+      {
+        "id": "q01",
+        "phase": "pin",
+        "title": "The answer was already written",
+        "tag": "64 answers · ≈ 0.13 ns",
+        "body": "In the slice, a table keeps 64 answers. The inputs compute nothing: they point at a cell. Only two of them matter here. 0 and 0: the cell says 0. 1 and 0, or 0 and 1: still 0. 1 and 1: the cell says 1. The configuration filled these cells, a moment ago.",
+        "cards": [
+          "lut6",
+          "slice"
+        ],
+        "layers": [
+          "logic"
+        ]
+      },
+      {
+        "id": "q02",
+        "phase": "pin",
+        "title": "The flip-flop waits for the beat",
+        "tag": "≈ 0.53 ns after the edge",
+        "body": "The answer waits in front of a flip-flop, a cell that holds one bit. At the moment the clock rises, the flip-flop copies the value and keeps it. The rest of the time it ignores its input. The next edge will come in 10 nanoseconds: that is the time given to any computing placed before it.",
+        "cards": [
+          "flip-flops",
+          "clock-buffer"
+        ],
+        "layers": [
+          "logic",
+          "circuits"
+        ]
+      },
+      {
+        "id": "q03",
+        "phase": "pin",
+        "title": "A small bit controls a real current",
+        "tag": "1.0 V → 3.3 V · 12 mA default setting",
+        "body": "The bit leaves the slice and reaches pin `U16`. There, two large transistors wait, one tied to 3.3 volts, the other to 0. For a 1, the upper one closes, like a switch. The pin rises to almost 3.3 volts and can supply enough current for an LED.",
+        "cards": [
+          "io-buffer",
+          "io-bank",
+          "routing"
+        ],
+        "layers": [
+          "circuits",
+          "devices"
+        ]
+      },
+      {
+        "id": "q04",
+        "phase": "pin",
+        "title": "330 ohms, then light",
+        "tag": "≈ 4 mA",
+        "body": "The current leaves the chip, goes through a 330 ohm resistor that limits it, then through the LED, and joins GND, the common return at 0 volts. LD0 shines. If `SW1` goes down, the table answers 0; on the next beat the pin falls to 0 volts and the LED goes out. To the eye, it is immediate.",
+        "cards": [
+          "leds"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "q05",
+        "phase": "pin",
+        "title": "Nothing runs, everything is there",
+        "tag": "every piece works at the same time",
+        "body": "No loop watches the switches. The table answers all the time and the flip-flop copies at every edge, even if nothing changes. A second circuit, beside it, would work at the same time without slowing this one down. This is the great difference with a processor: one adds hardware, not lines to run.",
+        "cards": [
+          "lut6",
+          "flip-flops",
+          "leds"
+        ],
+        "layers": [
+          "logic",
+          "architecture"
+        ]
+      }
+    ],
+    "takeaways": [
+      "An FPGA runs no program. The `.bit` file sets tables, flip-flops and switches.",
+      "Whatever is loaded over JTAG vanishes at power-off. Only the flash memory keeps a circuit.",
+      "LD0 lights up with a 1. The seven-segment display lights up with 0s.",
+      "All pins are at 3.3 volts. 5 volts on a Pmod connector can destroy the chip.",
+      "Between two beats there are 10 nanoseconds. The timing report says whether every path fits."
+    ]
+  }
+}

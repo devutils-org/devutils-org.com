@@ -120,7 +120,7 @@ export interface DocWords {
 
 export interface DocConfig {
   // the library page key of src/pages.ts and its path
-  page: 'mathematics' | 'theoretical-cs' | 'algorithms' | 'research-methodology' | 'formal-methods' | 'hardware' | 'architecture' | 'testing' | 'performance' | 'system-architecture' | 'product-owner' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard' | 'hardware/display' | 'hardware/psu' | 'hardware/wifi' | 'hardware/keyboard' | 'hardware/npu' | 'hardware/audio' | 'hardware/mouse' | 'hardware/hdd' | 'hardware/cooling' | 'hardware/tpm' | 'hardware/camera' | 'hardware/usb' | 'hardware/battery' | 'hardware/touch' | 'hardware/gps'
+  page: 'mathematics' | 'theoretical-cs' | 'algorithms' | 'research-methodology' | 'formal-methods' | 'hardware' | 'architecture' | 'testing' | 'performance' | 'system-architecture' | 'product-owner' | 'hardware/cpu' | 'hardware/ram' | 'hardware/ssd' | 'hardware/nic' | 'hardware/gpu' | 'hardware/motherboard' | 'hardware/display' | 'hardware/psu' | 'hardware/wifi' | 'hardware/keyboard' | 'hardware/npu' | 'hardware/audio' | 'hardware/mouse' | 'hardware/hdd' | 'hardware/cooling' | 'hardware/tpm' | 'hardware/camera' | 'hardware/usb' | 'hardware/battery' | 'hardware/touch' | 'hardware/gps' | 'bare-metal' | 'boards/arduino-uno' | 'boards/nucleo-f401re' | 'boards/basys-3'
   // the anchor prefix of a card: #<prefix>-<id>
   prefix: string
   families: Family[]

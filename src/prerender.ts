@@ -74,6 +74,10 @@ import { usbHtml } from './usb/render.ts'
 import { batteryHtml } from './battery/render.ts'
 import { touchHtml } from './touch/render.ts'
 import { gpsHtml } from './gps/render.ts'
+import { baremetalHtml } from './baremetal/render.ts'
+import { unoHtml } from './uno/render.ts'
+import { nucleoHtml } from './nucleo/render.ts'
+import { basysHtml } from './basys/render.ts'
 import { testingHtml } from './testing/render.ts'
 import { performanceHtml } from './performance/render.ts'
 import { mathematicsHtml } from './mathematics/render.ts'
@@ -213,6 +217,14 @@ const content: Record<string, Record<string, string>> = {
   'library-hardware-touch-fr': touchHtml('fr'),
   'library-hardware-gps': gpsHtml('en'),
   'library-hardware-gps-fr': gpsHtml('fr'),
+  'library-bare-metal': baremetalHtml('en'),
+  'library-bare-metal-fr': baremetalHtml('fr'),
+  'library-boards-arduino-uno': unoHtml('en'),
+  'library-boards-arduino-uno-fr': unoHtml('fr'),
+  'library-boards-nucleo-f401re': nucleoHtml('en'),
+  'library-boards-nucleo-f401re-fr': nucleoHtml('fr'),
+  'library-boards-basys-3': basysHtml('en'),
+  'library-boards-basys-3-fr': basysHtml('fr'),
 }
 
 for (const name of Object.keys(content)) {

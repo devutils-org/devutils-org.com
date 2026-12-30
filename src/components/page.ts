@@ -8,13 +8,14 @@ import { manualMain, type Manual } from '../doc/manual.ts'
 import { withFigures, type Manifest } from '../figures/insert.ts'
 import { stackHtml, type View } from '../stack/render.ts'
 import { componentsBeside } from './contents.ts'
+import { COMPONENTS } from './list.ts'
 
-const anatomyManual = (cfg: DocConfig): Manual => ({
+export const anatomyManual = (cfg: DocConfig): Manual => ({
   story: ['Level by level', 'Niveau par niveau'],
   items: ['parts and ideas', 'pièces et idées'],
   drawn: true,
   label: ['In short', 'En bref'],
-  extra: componentsBeside(cfg.page),
+  extra: COMPONENTS.some((c) => c.url === cfg.page) ? componentsBeside(cfg.page) : undefined,
   parts: [
     ['how', ['How it works', 'Fonctionnement']],
     ['role', [cfg.words('en').focus!, cfg.words('fr').focus!]],

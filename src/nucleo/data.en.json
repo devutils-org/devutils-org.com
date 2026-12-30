@@ -1,0 +1,1958 @@
+{
+ "cards": [
+  {
+   "id": "usb-connector",
+   "family": "probe",
+   "name": "USB connector CN1",
+   "line": "The socket that brings in both the current and the program.",
+   "what": [
+    "It is a USB Mini-B socket, on the short top edge of the board, sticking out slightly. It is not wired to the STM32F401: it leads to the other chip, the ST-LINK one. Two of its contacts carry data, two others carry 5 V and ground.",
+    "Once plugged in, the board shows up on the computer as several devices at once: a programming probe, a serial port and, if the option is on, a small disk. A single cable is therefore enough to power it, program it and talk to it."
+   ],
+   "focus": "The program that will light LD2 comes in here, cut into USB packets.",
+   "avoid": "Some cables only charge and have no data wires: the board lights up, but the computer sees nothing. On a plain charger, with no computer to grant the 300 mA, the STM32 half stays off.",
+   "inside": [
+    "5 V contact, called `U5V` on the schematic",
+    "D+ and D− data pair",
+    "Ground and shell"
+   ],
+   "numbers": [
+    {
+     "k": "Type",
+     "v": "USB Mini-B"
+    },
+    {
+     "k": "Current requested from the computer",
+     "v": "300 mA (100 mA with JP1 fitted)"
+    },
+    {
+     "k": "Voltage",
+     "v": "5 V"
+    }
+   ],
+   "links": [
+    "st-link",
+    "power-jumpers",
+    "status-leds",
+    "virtual-com-port"
+   ],
+   "xref": [
+    "hardware/usb:enumeration",
+    "bare-metal:terminal-tools"
+   ],
+   "layers": [
+    "devices",
+    "networks"
+   ],
+   "examples": [
+    "“Type-A to Mini-B” cable, like those of older cameras",
+    "USB-C to USB-A adapter on a recent computer"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.5.1",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "st-link",
+   "family": "probe",
+   "name": "ST-LINK/V2-1 probe",
+   "line": "A second chip, on the same board, whose job is to program and watch the first one.",
+   "what": [
+    "The whole top strip, above the slots cut in the board, is a tool of its own. Its chip, U2, is an STM32F103CBT6: a complete microcontroller, with its own 8 MHz crystal and its own regulator. ST put software in it that speaks USB on one side and SWD, the debug language of Arm chips, on the other.",
+    "The computer asks it things like “write these bytes at this address” or “stop the core”. The probe does it without the target chip needing any program at all. That is why an empty or crashed chip can always be programmed again."
+   ],
+   "focus": "It receives the file over USB and writes it into the flash of the STM32F401. Then it releases reset, and plays no further part in lighting the LED.",
+   "avoid": "The strip can be snapped off along the slots to keep a smaller board. ST planned for it, but it is final: power and SWD must then be wired by hand.",
+   "inside": [
+    "U2, the probe’s microcontroller",
+    "X1, its 8 MHz crystal",
+    "U1, its 3.3 V regulator",
+    "CN4, a six-pin SWD output for another board",
+    "CN3, the probe’s serial port"
+   ],
+   "numbers": [
+    {
+     "k": "Chip",
+     "v": "STM32F103CBT6"
+    },
+    {
+     "k": "Protocol to the target",
+     "v": "SWD only"
+    },
+    {
+     "k": "Lowest target voltage",
+     "v": "3 V"
+    },
+    {
+     "k": "USB identifier, in OpenOCD’s list",
+     "v": "`0483:374b`"
+    }
+   ],
+   "links": [
+    "usb-connector",
+    "cn2-jumpers",
+    "virtual-com-port",
+    "mco-hse",
+    "status-leds"
+   ],
+   "xref": [
+    "bare-metal:flashing",
+    "bare-metal:debugging"
+   ],
+   "layers": [
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "OpenOCD, a free tool that can talk to it",
+    "GDB, connected to OpenOCD",
+    "A separate ST-LINK/V2 probe, sold in its own case"
+   ],
+   "myth": "“The ST-LINK is part of the STM32F401” → no, it is another chip with its own program. That program is never touched.",
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.4",
+    "ST, UM1075, ST-LINK/V2 user manual",
+    "OpenOCD User’s Guide"
+   ]
+  },
+  {
+   "id": "cn2-jumpers",
+   "family": "probe",
+   "name": "CN2 jumpers and the SWD link",
+   "line": "Two small plastic bridges that connect the probe to the chip on the board.",
+   "what": [
+    "A jumper is a cap with a strip of metal inside: placed on two pins, it joins them. CN2 carries two of them, on a row of four pins, at the upper left of the ST-LINK chip. One joins `SWCLK`, the other `SWDIO`.",
+    "SWD needs only these two wires. `SWCLK` beats time, `SWDIO` carries the bits, one way then the other. On the chip they arrive at PA14 and PA13. Right from reset, these two pins are already set for that use."
+   ],
+   "focus": "The program crosses them bit by bit to go from one half of the board to the other.",
+   "avoid": "A program that changes the mode of PA13 or PA14 cuts the probe off from the chip. The way out is to connect while reset is held.",
+   "inside": [
+    "`SWCLK` jumper, to PA14",
+    "`SWDIO` jumper, to PA13",
+    "`NRST`, the reset wire, which goes through solder bridge SB12"
+   ],
+   "numbers": [
+    {
+     "k": "Both jumpers fitted",
+     "v": "the probe targets the chip on the board (factory setting)"
+    },
+    {
+     "k": "Both jumpers removed",
+     "v": "the probe targets an external board, through CN4"
+    },
+    {
+     "k": "Chip pins",
+     "v": "PA13 and PA14"
+    }
+   ],
+   "links": [
+    "st-link",
+    "stm32-package",
+    "reset-button",
+    "flash"
+   ],
+   "xref": [
+    "bare-metal:flashing"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "`Error: init mode failed` in OpenOCD when a jumper is missing",
+    "Programming another STM32 board from CN4"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, sections 7.4.4 and 7.4.5",
+    "ST, RM0368, reference manual: chapter 23, Debug support"
+   ]
+  },
+  {
+   "id": "virtual-com-port",
+   "family": "probe",
+   "name": "Virtual COM port",
+   "line": "The path the chip can use to send text to the computer, with no extra cable.",
+   "what": [
+    "The probe also acts as an interpreter for a serial link. What the STM32F401 sends on PA2 reaches the ST-LINK chip, which passes it on over USB. The computer sees an ordinary serial port. What is typed on the keyboard goes the other way and arrives on PA3.",
+    "Two solder bridges, SB13 and SB14, closed at the factory under the board, make this link. In return, SB62 and SB63 are open: positions D0 and D1 of the Arduino connectors are therefore wired to nothing."
+   ],
+   "focus": "It is not used for this LED yet. Later it will let the program say what it is doing.",
+   "avoid": "A module plugged into D0 and D1 receives nothing with the factory bridges. Choosing another USART is better than moving solder.",
+   "inside": [
+    "PA2, transmit side of `USART2`",
+    "PA3, receive side of `USART2`",
+    "SB13 and SB14, closed",
+    "SB62 and SB63, open"
+   ],
+   "numbers": [
+    {
+     "k": "Name on macOS",
+     "v": "`/dev/cu.usbmodem…`"
+    },
+    {
+     "k": "Name on Linux",
+     "v": "usually `/dev/ttyACM0`"
+    },
+    {
+     "k": "Pins",
+     "v": "PA2 and PA3"
+    }
+   ],
+   "links": [
+    "usart2",
+    "st-link",
+    "usb-connector",
+    "headers"
+   ],
+   "xref": [
+    "bare-metal:serial-uart",
+    "bare-metal:terminal-tools"
+   ],
+   "layers": [
+    "devices",
+    "networks"
+   ],
+   "examples": [
+    "Printing the value of a sensor",
+    "Sending a letter to switch the LED on"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.10",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "power-jumpers",
+   "family": "power",
+   "name": "Jumpers JP5, JP6 and JP1",
+   "line": "Three small bridges that decide where the current comes from, and whether the chip gets any.",
+   "what": [
+    "JP5 picks the source of the 5 V. In position `U5V` it is USB. In position `E5V` it is an external supply. JP6, marked `IDD`, sits on the path of the chip’s 3.3 V. It is removed to put an ammeter in its place and read what the chip draws.",
+    "JP1, near the USB socket, changes the current requested from the computer: 300 mA without it, 100 mA with it. It is off when the board ships. Between the socket and JP5, a transistor, T2, lets the 5 V through only once the request is accepted."
+   ],
+   "focus": "JP5 on `U5V` and JP6 fitted: that is what it takes for PA5 to be able to rise to 3.3 V.",
+   "avoid": "With no JP6 and no ammeter, the chip has no power, although LD3 stays on. With an external supply, ST asks for it to be connected before the USB cable.",
+   "inside": [
+    "JP5: pin 1 `U5V`, pin 2 to the board, pin 3 `E5V`",
+    "JP6: 3.3 V on one side, the chip’s supply on the other",
+    "JP1: 100 mA or 300 mA",
+    "T2, the switch driven by the probe"
+   ],
+   "numbers": [
+    {
+     "k": "Factory setting",
+     "v": "JP1 off, JP5 on `U5V`, JP6 on"
+    },
+    {
+     "k": "Maximum on USB, extensions included",
+     "v": "300 mA"
+    },
+    {
+     "k": "E5V",
+     "v": "4.75 to 5.25 V, 500 mA"
+    }
+   ],
+   "links": [
+    "regulators",
+    "usb-connector",
+    "status-leds",
+    "stm32-package"
+   ],
+   "xref": [
+    "bare-metal:multimeter"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Measuring consumption with an ammeter on JP6",
+    "Powering a stand-alone board through `E5V`"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, sections 7.5 and 7.8",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "regulators",
+   "family": "power",
+   "name": "Regulators U4 and U3",
+   "line": "The parts that make the 3.3 V the chip needs, out of the 5 V.",
+   "what": [
+    "U4, a tiny LD39050 below the slots, takes in 5 V and gives out a steady 3.3 V. The difference leaves as heat. Solder bridge SB2 joins its output to the rest of the board. From there the 3.3 V goes to the connectors, then to the chip through JP6.",
+    "U3, larger, with a metal tab, is used only when the board is powered through the `VIN` pin. It brings 7 to 12 V down to 5 V. The chip does one more stage of its own: its internal regulator goes down to about 1.2 V for the core."
+   ],
+   "focus": "The current of LD2 comes from U4: 3.3 V, through JP6, the chip, then PA5.",
+   "avoid": "The 3V3 pin is tied directly to the chip’s supply. Putting 5 V on it exceeds the absolute limit of 4 V and can destroy it.",
+   "inside": [
+    "U4, LD39050PU33R: 5 V to 3.3 V",
+    "U3, LD1117S50TR: `VIN` to 5 V",
+    "D4, a diode that prevents flow back to U3",
+    "Capacitors that smooth out sudden demands"
+   ],
+   "numbers": [
+    {
+     "k": "U4 output",
+     "v": "3.3 V, 500 mA at most"
+    },
+    {
+     "k": "VIN input",
+     "v": "7 to 12 V"
+    },
+    {
+     "k": "Current on VIN",
+     "v": "800 mA at 7 V, 250 mA above 9 V"
+    },
+    {
+     "k": "Core voltage",
+     "v": "≈ 1.2 V"
+    }
+   ],
+   "links": [
+    "power-jumpers",
+    "stm32-package",
+    "headers",
+    "pin-limits"
+   ],
+   "xref": [
+    "bare-metal:voltage-current",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Powering a small sensor from the 3V3 pin",
+    "A 9 V battery on `VIN`, for a short trial"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, sections 7.5.2 to 7.5.4",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "stm32-package",
+   "family": "board",
+   "name": "The STM32F401RET6 chip",
+   "line": "The black square in the middle of the larger half: the complete computer being programmed.",
+   "what": [
+    "U5 is a square plastic package, 10 mm a side, with 16 leads per edge, 64 in all. Inside, a single piece of silicon carries the processor, the memories and the peripherals. A small round dimple marks the corner of lead 1; counting then goes anticlockwise.",
+    "The name reads in pieces. `F4` is the family with a Cortex-M4 core, `01` the model, `R` the 64-lead package, `E` the 512 KB of flash, `T` the kind of package. A lead has two names: its physical number, 21, and its logical name, PA5, the one the registers use."
+   ],
+   "focus": "Everything happens between this chip and its lead 21.",
+   "avoid": "A finger charged with static electricity can damage it. Touch an earthed metal object first, and hold the board by its edges.",
+   "inside": [
+    "16 leads per side",
+    "All of port A, almost all of B, all of C, and part of D and H",
+    "Supply leads spread over the four sides",
+    "100 nF capacitors right beside them"
+   ],
+   "numbers": [
+    {
+     "k": "Package",
+     "v": "LQFP64, 10 × 10 mm"
+    },
+    {
+     "k": "Highest frequency",
+     "v": "84 MHz"
+    },
+    {
+     "k": "Supply",
+     "v": "1.7 to 3.6 V; 3.3 V here"
+    },
+    {
+     "k": "Absolute limit",
+     "v": "4 V"
+    }
+   ],
+   "links": [
+    "cortex-m4",
+    "flash",
+    "sram",
+    "pin-limits",
+    "headers"
+   ],
+   "xref": [
+    "bare-metal:microcontroller",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "The same board design also carries an STM32F411RE or an STM32L476RG"
+   ],
+   "further": [
+    "ST, STM32F401xD/xE datasheet (DS10086): chapters 4 and 7",
+    "ST, UM1724, Nucleo-64 boards user manual, figure 3"
+   ]
+  },
+  {
+   "id": "user-led",
+   "family": "board",
+   "name": "User LED LD2",
+   "line": "The small green light the program can switch on.",
+   "what": [
+    "LD2 sits below the black button, beside its resistor R31. The path is simple: pin PA5, a solder bridge, R31, the LED, then ground. When PA5 is at 3.3 V, a current runs through the LED and it shines. At 0 V nothing pushes the current any more and it goes out.",
+    "The resistor sets that current. The schematic says 510 Ω. If the LED keeps about 2 V for itself, 1.3 V remains across R31, so 1.3 ÷ 510 ≈ 2.5 mA. The schematic does not name the LED: those 2 V are a common assumption for a green one."
+   ],
+   "focus": "This is the one being followed. High level: on. Low level: off.",
+   "avoid": "PA5 is also position D13 on the connectors. A module plugged in there shares the pin with the LED.",
+   "inside": [
+    "SB42, which joins PA5 to D13",
+    "SB21, which joins D13 to R31",
+    "R31, 510 Ω",
+    "LD2, green, to ground"
+   ],
+   "numbers": [
+    {
+     "k": "Pin",
+     "v": "PA5, lead 21"
+    },
+    {
+     "k": "Polarity",
+     "v": "on when high"
+    },
+    {
+     "k": "Resistor",
+     "v": "510 Ω"
+    },
+    {
+     "k": "Current",
+     "v": "≈ 2.5 mA, if the LED keeps 2 V"
+    }
+   ],
+   "links": [
+    "gpio-port",
+    "pin-driver",
+    "headers",
+    "pin-limits",
+    "status-leds"
+   ],
+   "xref": [
+    "bare-metal:led-resistor",
+    "bare-metal:resistance-ohm"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Blinking it, almost everyone’s first program",
+    "Dimming it with a timer"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.6",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "user-button",
+   "family": "board",
+   "name": "Blue button B1",
+   "line": "A button the program can read: pressed, or not.",
+   "what": [
+    "B1 is wired to PC13. A 4.7 kΩ resistor, R30, pulls the pin up to 3.3 V. At rest, the reading is therefore 1. Pressing ties the pin to ground: the reading is 0. It is the opposite of what one often expects.",
+    "A 100 nF capacitor and a 100 Ω resistor go with the button and round off the changes. With R30, the way back up takes about half a millisecond. The shortest bounces are therefore already softened, not the longest ones."
+   ],
+   "focus": "It does nothing for this LED. It becomes its control at the button step.",
+   "avoid": "PC13 must not be used to light an LED: ST limits its current to 3 mA and rules it out as a source.",
+   "inside": [
+    "R30, 4.7 kΩ to 3.3 V",
+    "C15, 100 nF, with R29, 100 Ω",
+    "SB17, the bridge to PC13"
+   ],
+   "numbers": [
+    {
+     "k": "Pin",
+     "v": "PC13, lead 2"
+    },
+    {
+     "k": "At rest",
+     "v": "1 (3.3 V)"
+    },
+    {
+     "k": "Pressed",
+     "v": "0 (0 V)"
+    },
+    {
+     "k": "Way back up",
+     "v": "4.7 kΩ × 100 nF ≈ 0.5 ms"
+    }
+   ],
+   "links": [
+    "exti",
+    "gpio-port",
+    "reset-button",
+    "nvic"
+   ],
+   "xref": [
+    "bare-metal:pull-up",
+    "bare-metal:contact-bounce"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Changing the speed of a blink",
+    "Triggering an interrupt"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.7",
+    "ST, MB1136 C-04 schematic"
+   ]
+  },
+  {
+   "id": "reset-button",
+   "family": "board",
+   "name": "Black button B2 and reset",
+   "line": "The button that takes the chip back to its starting point.",
+   "what": [
+    "B2 ties the `NRST` pin to ground. As long as it is at 0 V, the chip is frozen. When it rises, every peripheral is back at its original setting and the program starts again from the beginning. The flash keeps its contents.",
+    "The probe pulls on the same wire when it programs. Inside, a pull-up resistor keeps `NRST` high the rest of the time. Switching the power on has the same effect as a press."
+   ],
+   "focus": "It is when `NRST` is released that the LED’s program comes to life.",
+   "avoid": "A module placed on the board can keep B2 pressed. The chip then looks dead. ST’s advice is to remove the button’s cap in that case.",
+   "inside": [
+    "B2, black cap",
+    "C14, 100 nF",
+    "SB12, to the probe"
+   ],
+   "numbers": [
+    {
+     "k": "Pin",
+     "v": "`NRST`, lead 7"
+    },
+    {
+     "k": "Active",
+     "v": "at 0 V"
+    },
+    {
+     "k": "Clock on restart",
+     "v": "16 MHz, internal"
+    }
+   ],
+   "links": [
+    "vector-table",
+    "st-link",
+    "user-button",
+    "hsi"
+   ],
+   "xref": [
+    "bare-metal:startup-code"
+   ],
+   "layers": [
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "Restarting a program without unplugging the cable",
+    "Regaining control of a chip that cut SWD off"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.7",
+    "ST, RM0368, reference manual: section 6.1, Reset"
+   ]
+  },
+  {
+   "id": "status-leds",
+   "family": "board",
+   "name": "Status lights LD1 and LD3",
+   "line": "Two lights the program does not control: they tell whether the board has power and whether the probe is working.",
+   "what": [
+    "LD3, red, on the left above the chip, is wired to the 5 V of the larger half. When lit, it means that this part has power. LD1, near the USB socket, belongs to the probe and changes colour.",
+    "Blinking red: the board is waiting for the computer. Steady red: the USB link is ready. Red and green alternating: exchange with the chip. Steady green: exchange succeeded. Orange: failure."
+   ],
+   "focus": "Look at these two before blaming the program.",
+   "avoid": "LD3 does not prove that the chip gets 3.3 V: it sits before the regulator and before JP6.",
+   "inside": [
+    "LD3, red, through R32 (1 kΩ)",
+    "LD1, two LEDs in one package"
+   ],
+   "numbers": [
+    {
+     "k": "LD3 on",
+     "v": "5 V present"
+    },
+    {
+     "k": "LD1 steady red",
+     "v": "USB ready"
+    },
+    {
+     "k": "LD1 green",
+     "v": "last exchange succeeded"
+    },
+    {
+     "k": "LD1 orange",
+     "v": "communication failure"
+    }
+   ],
+   "links": [
+    "st-link",
+    "power-jumpers",
+    "user-led",
+    "usb-connector"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "LD3 off on a charger: the computer’s agreement is missing",
+    "LD1 blinking forever: the system has not recognised the board"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.6"
+   ]
+  },
+  {
+   "id": "headers",
+   "family": "board",
+   "name": "Arduino and morpho connectors",
+   "line": "The rows of holes and pins that bring out almost every lead of the chip.",
+   "what": [
+    "The black sockets with holes, CN5, CN6, CN8 and CN9, are placed as on an Arduino Uno and reuse its names, D0 to D15 and A0 to A5. On the outside, the two double rows of 38 pins, CN7 and CN10, are ST’s morpho connectors. They give access to every useful lead.",
+    "One wire therefore has several names. PA5, lead 21 of the chip, comes out as D13 on CN5 (pin 6) and on CN10 (pin 11). That is where the tip of a voltmeter goes, the other one on `GND`."
+   ],
+   "focus": "The voltage that lights LD2 can be measured at D13.",
+   "avoid": "The shape is that of a Uno, the voltage is not: outputs here are at 3.3 V. A stray screw or wire between two neighbouring morpho pins makes a short circuit.",
+   "inside": [
+    "CN6: supplies and reset",
+    "CN8: A0 to A5",
+    "CN5 and CN9: D0 to D15",
+    "CN7 and CN10: morpho, 2 × 19 pins each"
+   ],
+   "numbers": [
+    {
+     "k": "PA5",
+     "v": "D13: CN5 pin 6, CN10 pin 11"
+    },
+    {
+     "k": "PC13",
+     "v": "CN7 pin 23"
+    },
+    {
+     "k": "Ground",
+     "v": "CN6 pins 6 and 7"
+    },
+    {
+     "k": "Pitch",
+     "v": "2.54 mm"
+    }
+   ],
+   "links": [
+    "user-led",
+    "regulators",
+    "pin-limits",
+    "adc1"
+   ],
+   "xref": [
+    "bare-metal:breadboard-wiring",
+    "bare-metal:multimeter",
+    "bare-metal:mixing-voltages"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "A potentiometer between 3V3 and `GND`, its middle on A0",
+    "A module made for the Arduino Uno, if it accepts 3.3 V"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, figure 17, tables 16 and 29"
+   ]
+  },
+  {
+   "id": "cortex-m4",
+   "family": "core",
+   "name": "Cortex-M4 core",
+   "line": "The part that reads instructions one by one and carries them out.",
+   "what": [
+    "ST did not design this core: Arm did, and sells it to many makers. It works on 32-bit words and has sixteen registers, slots it reaches at once. Three have a fixed role: `SP` points at the top of the stack, `LR` holds the return address, `PC` the current instruction.",
+    "It only understands Thumb, a set of 16-bit or 32-bit instructions. That is why the address of a function, stored in a table, always ends with a bit at 1: that bit announces Thumb. The core knows nothing of LEDs or pins: all it can do is read and write at addresses."
+   ],
+   "focus": "It carries out a few memory writes. One of them switches the LED on.",
+   "avoid": "A floating-point instruction before the unit is enabled causes a UsageFault error, which turns into a HardFault if nothing handles it.",
+   "inside": [
+    "Sixteen 32-bit registers",
+    "Floating-point unit, off at start",
+    "NVIC interrupt controller",
+    "24-bit SysTick counter",
+    "Debug unit tied to SWD"
+   ],
+   "numbers": [
+    {
+     "k": "Clock at start",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Highest clock",
+     "v": "84 MHz"
+    },
+    {
+     "k": "A simple instruction",
+     "v": "≈ 1 cycle, or 62.5 ns at 16 MHz"
+    }
+   ],
+   "links": [
+    "vector-table",
+    "bus-matrix",
+    "nvic",
+    "flash",
+    "hsi"
+   ],
+   "xref": [
+    "bare-metal:microcontroller",
+    "hardware:cpu-core",
+    "bare-metal:disassembly"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "The compiler option `-mcpu=cortex-m4 -mthumb`",
+    "The same core at NXP, Nordic or Texas Instruments"
+   ],
+   "further": [
+    "ST, PM0214, Cortex-M4 programming manual: chapter 2, The Cortex-M4 processor"
+   ]
+  },
+  {
+   "id": "flash",
+   "family": "core",
+   "name": "Flash memory, 512 KB",
+   "line": "The place where the program stays, even without power.",
+   "what": [
+    "The flash starts at address `0x08000000` and ends at `0x0807FFFF`. The program is read in place, without being copied. To write it, a whole block called a sector is first erased, which sets all its bits to 1. Writing then means turning some of them to 0.",
+    "It is cut into eight unequal sectors: four of 16 KB, one of 64 KB, three of 128 KB. Each read brings back 128 bits at once. Above 30 MHz it cannot keep up with the core any more: it must be given wait cycles, in `FLASH_ACR`."
+   ],
+   "focus": "The LED program easily fits in the first sector, from `0x08000000` on.",
+   "avoid": "The option bytes can lock the chip: protection level 2 is final. No step of the roadmap needs to touch them.",
+   "inside": [
+    "Sectors 0 to 3: 16 KB",
+    "Sector 4: 64 KB",
+    "Sectors 5 to 7: 128 KB",
+    "System memory at `0x1FFF0000`: ST’s bootloader",
+    "Option bytes, to be left alone"
+   ],
+   "numbers": [
+    {
+     "k": "Addresses",
+     "v": "`0x08000000` to `0x0807FFFF`"
+    },
+    {
+     "k": "Erasing 16 KB",
+     "v": "≈ 0.25 to 0.4 s, depending on the write width"
+    },
+    {
+     "k": "Writing a word",
+     "v": "≈ 16 µs"
+    },
+    {
+     "k": "Guaranteed endurance",
+     "v": "10,000 erase cycles"
+    },
+    {
+     "k": "Wait at 84 MHz and 3.3 V",
+     "v": "2 cycles"
+    }
+   ],
+   "links": [
+    "sram",
+    "vector-table",
+    "bus-matrix",
+    "st-link",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:memory-flash-ram",
+    "bare-metal:linker-script",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "devices"
+   ],
+   "examples": [
+    "The `FLASH` line of a linker script",
+    "A `const` table of constants"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 3, Embedded flash memory interface",
+    "ST, STM32F401xD/xE datasheet (DS10086): section 6.3.12, Memory characteristics"
+   ]
+  },
+  {
+   "id": "sram",
+   "family": "core",
+   "name": "SRAM, 96 KB",
+   "line": "The working memory: fast, but empty each time the power comes on.",
+   "what": [
+    "It runs from `0x20000000` to `0x20017FFF`. It holds the program’s variables and the stack, the space where functions put their temporary notes. The core reads and writes it without waiting, even at 84 MHz.",
+    "When the power comes on, its contents are random. The first lines of the program have to copy in the variables that have a starting value, and set the others to zero. Nobody does it for them when working without a library."
+   ],
+   "focus": "The stack starts at the very top, at `0x20018000`, and grows down. Lighting the LED uses only a few bytes of it.",
+   "avoid": "Nothing stops the stack from growing down into the variables and overwriting them. No message reports it.",
+   "inside": [
+    "Variables at the bottom",
+    "Stack at the top, growing down",
+    "Free space in between"
+   ],
+   "numbers": [
+    {
+     "k": "Addresses",
+     "v": "`0x20000000` to `0x20017FFF`"
+    },
+    {
+     "k": "Size",
+     "v": "96 KB, or 98,304 bytes"
+    },
+    {
+     "k": "Wait cycles",
+     "v": "0"
+    }
+   ],
+   "links": [
+    "flash",
+    "vector-table",
+    "cortex-m4",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:stack",
+    "bare-metal:startup-code",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory"
+   ],
+   "examples": [
+    "A buffer that keeps the last bytes received",
+    "A millisecond counter"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: section 2.3.1, Embedded SRAM"
+   ]
+  },
+  {
+   "id": "vector-table",
+   "family": "core",
+   "name": "Vector table and BOOT0",
+   "line": "A list of addresses, at the very start of the program, that the chip reads before any instruction.",
+   "what": [
+    "At reset, the core reads two 32-bit words. The first, at address 0, goes into `SP`: it is the top of the stack. The second, at address 4, goes into `PC`: it is the address of the first function. The next slots give, in a fixed order, the function to call for each error and each interrupt.",
+    "Address 0 is not real memory: it is a window. The `BOOT0` pin decides what shows through it. At 0, as on this board thanks to resistor R33, the flash shows. At 1, either the bootloader written by ST at the factory or the SRAM shows, depending on `BOOT1`."
+   ],
+   "focus": "Two correct words at the start of the flash, and the LED program starts. A single wrong one, and nothing happens.",
+   "avoid": "One forgotten slot in the middle shifts all the following ones: the wrong function gets called. Slot 0 in the RM0368 table is marked “Reserved”: it is indeed the one for the stack.",
+   "inside": [
+    "Slot 0: top of the stack",
+    "Slot 1: `Reset`",
+    "Slots 2 to 15: errors and events of the core",
+    "From slot 16: peripheral interrupts"
+   ],
+   "numbers": [
+    {
+     "k": "Size of a slot",
+     "v": "4 bytes"
+    },
+    {
+     "k": "Slot of the interrupt at position n",
+     "v": "address `0x40` + 4 × n"
+    },
+    {
+     "k": "Last bit of a function address",
+     "v": "always 1 (Thumb)"
+    }
+   ],
+   "links": [
+    "flash",
+    "sram",
+    "reset-button",
+    "nvic",
+    "cortex-m4"
+   ],
+   "xref": [
+    "bare-metal:startup-code",
+    "bare-metal:linker-script"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "TIM2, position 28: `0x40` + 4 × 28 = `0xB0`",
+    "Reading the first two words with `arm-none-eabi-objdump -s`"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: section 2.4, Boot configuration, and table 38",
+    "ST, PM0214, Cortex-M4 programming manual: section 2.3.4, Vector table"
+   ]
+  },
+  {
+   "id": "bus-matrix",
+   "family": "core",
+   "name": "Buses and address map",
+   "line": "The network of wires that takes every read and every write to the right place.",
+   "what": [
+    "The core has three outputs: one for instructions, one for constants stored in flash, one for everything else. A central switchyard, the matrix, connects them to the memories and the peripherals. The address, and nothing else, picks the destination.",
+    "The peripherals sit behind three branches. AHB1 carries the pin ports and the clock control. APB1 carries `TIM2` to `TIM5` and `USART2`. APB2 carries `TIM1`, the ADC, `EXTI` and `SYSCFG`. The branch matters: it sets the peripheral’s clock and the register that switches it on."
+   ],
+   "focus": "A write to `0x4002…` goes neither to flash nor to SRAM: it leaves for AHB1 and reaches port A.",
+   "avoid": "Writing to an address where there is nothing causes a core error, often seen as a HardFault.",
+   "inside": [
+    "I-bus: instructions",
+    "D-bus: constants in flash",
+    "S-bus: SRAM and peripherals",
+    "AHB1, APB1, APB2: the branches"
+   ],
+   "numbers": [
+    {
+     "k": "Flash",
+     "v": "`0x08000000`"
+    },
+    {
+     "k": "SRAM",
+     "v": "`0x20000000`"
+    },
+    {
+     "k": "APB1",
+     "v": "from `0x40000000`, 42 MHz at most"
+    },
+    {
+     "k": "APB2",
+     "v": "from `0x40010000`, 84 MHz at most"
+    },
+    {
+     "k": "AHB1",
+     "v": "from `0x40020000`, 84 MHz at most"
+    }
+   ],
+   "links": [
+    "cortex-m4",
+    "flash",
+    "sram",
+    "gpio-port",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:memory-mapped-registers",
+    "bare-metal:pointers-addresses"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Table 1 of RM0368, to be kept open at all times"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: sections 2.1 to 2.3"
+   ]
+  },
+  {
+   "id": "nvic",
+   "family": "core",
+   "name": "NVIC interrupt controller",
+   "line": "The doorkeeper that decides whether a request may interrupt the running program.",
+   "what": [
+    "Each peripheral has a call wire to the NVIC, with a number: its position. If that position is allowed and nothing more urgent is running, the core puts eight registers on the stack, reads an address in the vector table and jumps to the function it names. On return, it carries on where it was.",
+    "A position is allowed in the `NVIC_ISER` registers, 32 positions per register. Position 28 is therefore in `NVIC_ISER0`, position 40 in `NVIC_ISER1`, at bit 8. Allowing a position is not enough: the peripheral must also be set to call."
+   ],
+   "focus": "An LED lit by a plain write does not need it. The button and the timer do.",
+   "avoid": "If the function does not clear the request in the peripheral, it is called again without end and the main program stops advancing.",
+   "inside": [
+    "Allow: `NVIC_ISER`",
+    "Forbid: `NVIC_ICER`",
+    "Pending: `NVIC_ISPR`, `NVIC_ICPR`",
+    "Priorities: `NVIC_IPR`"
+   ],
+   "numbers": [
+    {
+     "k": "Interrupts on this chip",
+     "v": "52"
+    },
+    {
+     "k": "Priority levels",
+     "v": "16, 0 being the most urgent"
+    },
+    {
+     "k": "Position of TIM2",
+     "v": "28"
+    },
+    {
+     "k": "Position of USART2",
+     "v": "38"
+    },
+    {
+     "k": "Position of EXTI lines 10 to 15",
+     "v": "40"
+    }
+   ],
+   "links": [
+    "exti",
+    "timers",
+    "vector-table",
+    "cortex-m4",
+    "usart2"
+   ],
+   "xref": [
+    "bare-metal:interrupts",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Reacting to a button without watching it",
+    "Counting milliseconds in the background"
+   ],
+   "further": [
+    "ST, PM0214, Cortex-M4 programming manual: section 4.3, NVIC",
+    "ST, RM0368, reference manual: chapter 10, Interrupts and events"
+   ]
+  },
+  {
+   "id": "hsi",
+   "family": "clock",
+   "name": "Internal HSI clock, 16 MHz",
+   "line": "The beat that moves the chip forward as soon as the power comes on.",
+   "what": [
+    "HSI is a small oscillating circuit etched into the chip, made of resistors and capacitors. It needs no outside part and starts in a few microseconds. After every reset, it is always the one that paces the core and the buses, with no division.",
+    "It is less accurate than a crystal and drifts with temperature. ST trims it at the factory to within 1%, at 25 °C. For a blinking LED that is invisible. For a serial link it is still acceptable at room temperature. For a watch it is not."
+   ],
+   "focus": "It paces the whole LED program. One cycle lasts 62.5 ns.",
+   "avoid": "Many calculations found online assume 84 MHz. With no setup, the chip runs at 16 MHz: a blink planned for 84 MHz would be about five times too slow.",
+   "inside": [
+    "A resistor-capacitor oscillator",
+    "A factory setting, `HSICAL`",
+    "A “ready” bit, `HSIRDY`"
+   ],
+   "numbers": [
+    {
+     "k": "Frequency",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Period",
+     "v": "62.5 ns"
+    },
+    {
+     "k": "Accuracy at 25 °C, chip not soldered",
+     "v": "± 1%"
+    },
+    {
+     "k": "Accuracy from −10 to 85 °C",
+     "v": "± 4%"
+    },
+    {
+     "k": "Start-up",
+     "v": "≈ 2.2 µs"
+    }
+   ],
+   "links": [
+    "rcc",
+    "mco-hse",
+    "timers",
+    "reset-button"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "All the first trials of the roadmap"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: section 6.2.2, HSI clock",
+    "ST, STM32F401xD/xE datasheet (DS10086): table 39"
+   ]
+  },
+  {
+   "id": "mco-hse",
+   "family": "clock",
+   "name": "External HSE clock and MCO",
+   "line": "A more accurate beat, lent by the probe.",
+   "what": [
+    "The chip accepts an outside clock on pin PH0. There are two ways to provide one. A crystal placed beside it, which the chip makes vibrate itself. Or a signal already made elsewhere, which only has to be let in: that is `bypass` mode, set by the `HSEBYP` bit.",
+    "On this board the crystal’s place, X3, is empty. From revision C-02 on, the probe sends its own 8 MHz signal, called MCO, through SB16 and SB50. So `bypass` is the one to choose. On revision C-01 that wire is not connected: there is no HSE. The revision is printed on a sticker, on the back."
+   ],
+   "focus": "The LED does without it: it runs on the internal clock.",
+   "avoid": "In crystal mode, `HSERDY` may never go to 1, and a program that waits for it with no limit hangs. If the probe strip is snapped off, MCO goes with it.",
+   "inside": [
+    "X1, the probe’s crystal",
+    "SB16 and SB50, the MCO bridges",
+    "X3, empty place",
+    "X2, 32.768 kHz crystal, for timekeeping (C-02 and later)"
+   ],
+   "numbers": [
+    {
+     "k": "MCO signal",
+     "v": "8 MHz, cannot be changed"
+    },
+    {
+     "k": "Pin",
+     "v": "PH0, lead 5"
+    },
+    {
+     "k": "Revision C-01",
+     "v": "HSE not connected"
+    },
+    {
+     "k": "Revision C-02 and later",
+     "v": "HSE through MCO"
+    }
+   ],
+   "links": [
+    "st-link",
+    "rcc",
+    "hsi",
+    "usart2"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency",
+    "hardware:clock"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Reaching 84 MHz with good accuracy",
+    "Providing the exact 48 MHz that USB requires"
+   ],
+   "further": [
+    "ST, UM1724, Nucleo-64 boards user manual, section 7.9",
+    "ST, RM0368, reference manual: section 6.2.1, HSE clock"
+   ]
+  },
+  {
+   "id": "rcc",
+   "family": "clock",
+   "name": "RCC: clock taps and PLL",
+   "line": "The block that hands out the clock, and cuts it off from everything not in use.",
+   "what": [
+    "Each peripheral has a tap: one bit in an enable register. At start, almost all are closed, to save energy. A peripheral with no clock ignores what is written to it, with no error message. Opening the tap is therefore always the first move.",
+    "RCC also picks the general source, HSI or HSE, and contains the PLL, a circuit that multiplies a frequency. The input is divided by M to get 1 to 2 MHz, multiplied by N, then divided by P. Example: 16 MHz ÷ 8 × 192 ÷ 8 = 48 MHz."
+   ],
+   "focus": "It opens the clock of port A. Without that, PA5 does not move.",
+   "avoid": "About two cycles are needed between opening and the first access: ST advises reading the register back right after. To speed up, the flash wait cycles are set before raising the frequency, never after.",
+   "inside": [
+    "`RCC_AHB1ENR`: pin ports, DMA",
+    "`RCC_APB1ENR`: `TIM2` to `TIM5`, `USART2`",
+    "`RCC_APB2ENR`: `TIM1`, `ADC1`, `SYSCFG`",
+    "`RCC_CR`, `RCC_PLLCFGR`, `RCC_CFGR`: sources and PLL"
+   ],
+   "numbers": [
+    {
+     "k": "Base",
+     "v": "`0x40023800`"
+    },
+    {
+     "k": "Multiplier input",
+     "v": "1 to 2 MHz"
+    },
+    {
+     "k": "Multiplier output",
+     "v": "192 to 432 MHz"
+    },
+    {
+     "k": "P",
+     "v": "2, 4, 6 or 8"
+    },
+    {
+     "k": "Ceilings",
+     "v": "84 MHz; 42 MHz for APB1"
+    }
+   ],
+   "links": [
+    "hsi",
+    "mco-hse",
+    "gpio-port",
+    "timers",
+    "flash"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency",
+    "bare-metal:memory-mapped-registers"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "The first register of any STM32 program",
+    "Going from 16 to 84 MHz"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 6, Reset and clock control",
+    "ST, ES0299, STM32F401xD/xE errata sheet: section 2.2.7"
+   ]
+  },
+  {
+   "id": "gpio-port",
+   "family": "io",
+   "name": "GPIO port A and its registers",
+   "line": "The group of sixteen pins the LED’s one belongs to, and the slots that control them.",
+   "what": [
+    "A port gathers sixteen pins, numbered 0 to 15. PA5 reads: port A, pin 5. Every port has the same registers, at the same distance from its base address. `MODER` gives each pin’s role on two bits: `00` input, `01` output, `10` alternate function, `11` analog.",
+    "`ODR` holds the levels to put out, `IDR` the levels read. `BSRR` changes `ODR` without reading it: writing 1 in its lower half sets a pin to 1, writing 1 in its upper half sets it to 0, writing 0 changes nothing. An interrupt therefore cannot slip in halfway."
+   ],
+   "focus": "The pair of bits for pin 5 makes it an output; one bit of `BSRR` makes it rise.",
+   "avoid": "At reset, `MODER` of port A is not zero: pins 13 to 15 are used for debugging. Writing a whole value over it cuts the probe off. Only the two bits concerned are changed.",
+   "inside": [
+    "`MODER`: role, 2 bits per pin",
+    "`OTYPER`, `OSPEEDR`, `PUPDR`: type, speed, pull",
+    "`IDR`: what is read",
+    "`ODR`: what is put out",
+    "`BSRR`: set to 1 or 0 without reading",
+    "`AFRL`, `AFRH`: choice of alternate function"
+   ],
+   "numbers": [
+    {
+     "k": "Base of port A",
+     "v": "`0x40020000`"
+    },
+    {
+     "k": "Next port",
+     "v": "+ `0x400`"
+    },
+    {
+     "k": "Example: pin 9 in MODER",
+     "v": "bits 19 and 18"
+    },
+    {
+     "k": "MODER of port A at reset",
+     "v": "`0xA8000000`"
+    }
+   ],
+   "links": [
+    "pin-driver",
+    "rcc",
+    "user-led",
+    "exti",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:gpio",
+    "bare-metal:masks-shifts",
+    "hardware:gpio"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Reading port C to know the state of the button",
+    "Driving eight LEDs with a single write"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 8, General-purpose I/Os"
+   ]
+  },
+  {
+   "id": "pin-driver",
+   "family": "io",
+   "name": "Output stage of a pin",
+   "line": "The two switches that connect the lead to 3.3 V or to ground.",
+   "what": [
+    "Behind each lead are two transistors in series. The upper one, a P-MOS, connects it to the supply. The lower one, an N-MOS, connects it to ground. The bit in `ODR` chooses: at 1 the upper one conducts, at 0 the lower one. Never both.",
+    "As an input, both are off. A detector with two thresholds, the Schmitt trigger, turns the voltage into a 0 or a 1. Two internal resistors of about 40 kΩ can pull the pin up or down. Protection diodes absorb small discharges."
+   ],
+   "focus": "The P-MOS of PA5 conducts: the 3.3 V reaches lead 21.",
+   "avoid": "Tying two outputs together makes a short circuit as soon as one is at 1 and the other at 0.",
+   "inside": [
+    "P-MOS, to 3.3 V",
+    "N-MOS, to ground",
+    "Schmitt trigger",
+    "Pull resistors that can be switched out",
+    "Protection diodes"
+   ],
+   "numbers": [
+    {
+     "k": "High level, up to 8 mA",
+     "v": "at least 2.9 V"
+    },
+    {
+     "k": "Low level, up to 8 mA",
+     "v": "at most 0.4 V"
+    },
+    {
+     "k": "Read as 0",
+     "v": "below 0.99 V (0.3 × 3.3)"
+    },
+    {
+     "k": "Read as 1",
+     "v": "above 2.31 V (0.7 × 3.3)"
+    },
+    {
+     "k": "Internal pull",
+     "v": "30 to 50 kΩ"
+    }
+   ],
+   "links": [
+    "gpio-port",
+    "pin-limits",
+    "user-led",
+    "stm32-package"
+   ],
+   "xref": [
+    "bare-metal:logic-levels",
+    "bare-metal:pull-up",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "`open-drain` mode: only the N-MOS works, useful when several share one wire"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: sections 8.3.9 and 8.3.10",
+    "ST, STM32F401xD/xE datasheet (DS10086): tables 54 and 55"
+   ]
+  },
+  {
+   "id": "pin-limits",
+   "family": "io",
+   "name": "Pin limits and 5 V",
+   "line": "What a pin can take, and what destroys it.",
+   "what": [
+    "A pin can supply or absorb 8 mA while keeping good levels, 20 mA with degraded ones. 25 mA is the absolute limit. All pins together must stay under 120 mA. PC13, PC14 and PC15 are exceptions: 3 mA, and never to light an LED.",
+    "Outputs are at 3.3 V, but the datasheet marks every input-output pin of this package “FT”: as a digital input it tolerates 5 V. Four conditions: the chip has power, the pin is not in analog mode, its internal pull resistors are off, and PC14, PC15, PH0, PH1 are not used as an oscillator."
+   ],
+   "focus": "2.5 mA for LD2: very far from the limit, thanks to R31.",
+   "avoid": "With the board unplugged, a 5 V signal on a pin exceeds the limit: the chip’s supply is at 0 V. So whatever is at 5 V gets switched off first. A negative voltage is never allowed.",
+   "inside": [
+    "Limit per pin",
+    "Limit for all of them",
+    "Pins PC13 to PC15",
+    "5 V tolerance, under conditions",
+    "`BOOT0`, which is not an FT pin"
+   ],
+   "numbers": [
+    {
+     "k": "Normal current",
+     "v": "8 mA"
+    },
+    {
+     "k": "Absolute limit",
+     "v": "25 mA per pin, 120 mA in all"
+    },
+    {
+     "k": "PC13 to PC15",
+     "v": "3 mA"
+    },
+    {
+     "k": "FT input",
+     "v": "supply + 4 V at most, absolute limit"
+    },
+    {
+     "k": "Analog input",
+     "v": "0 to 3.3 V"
+    }
+   ],
+   "links": [
+    "pin-driver",
+    "adc1",
+    "headers",
+    "regulators",
+    "user-button"
+   ],
+   "xref": [
+    "bare-metal:mixing-voltages",
+    "bare-metal:resistance-ohm",
+    "bare-metal:reading-datasheet"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "External LED: always a resistor, 330 Ω to 1 kΩ",
+    "Motor or relay: through a transistor, never directly"
+   ],
+   "myth": "“A 5 V tolerant chip can drive 5 V” → no: it accepts 5 V as an input, but never puts out more than 3.3 V.",
+   "further": [
+    "ST, STM32F401xD/xE datasheet (DS10086): tables 8, 11, 12, 54 and 55"
+   ]
+  },
+  {
+   "id": "timers",
+   "family": "io",
+   "name": "Timers and SysTick",
+   "line": "Counters that measure time on their own, while the program does something else.",
+   "what": [
+    "A timer is a counter that advances on every beat. A first setting, `PSC`, slows that beat by dividing it by `PSC` + 1. A second one, `ARR`, sets the value where the counter goes back to zero. At each return, the `UIF` bit goes to 1. Some can also drive a pin directly.",
+    "Their clock follows a tricky rule. If the bus is not divided, the timer gets the bus frequency. If it is divided, the timer gets twice that. At 84 MHz with APB1 divided by 2, the bus is at 42 MHz but `TIM2` counts at 84 MHz. SysTick, for its part, is a counter in the core, simple and 24 bits wide."
+   ],
+   "focus": "To light LD2 it is of no use. To blink it accurately, it replaces waiting in a loop.",
+   "avoid": "`UIF` is cleared by writing 0 to it, whereas the pending bits of `EXTI` are cleared by writing 1. The exact letters are printed under each bit: `rc_w0` or `rc_w1`.",
+   "inside": [
+    "`PSC`: division, on 16 bits",
+    "`ARR`: last value",
+    "`CNT`: current value",
+    "`SR`, bit `UIF`: one lap is done",
+    "Four channels on `TIM2` to `TIM5`"
+   ],
+   "numbers": [
+    {
+     "k": "TIM2 and TIM5",
+     "v": "32 bits"
+    },
+    {
+     "k": "TIM3 and TIM4",
+     "v": "16 bits"
+    },
+    {
+     "k": "Clock at start",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Length of a lap",
+     "v": "(`PSC` + 1) × (`ARR` + 1) ÷ clock"
+    },
+    {
+     "k": "SysTick, 24 bits at 16 MHz",
+     "v": "≈ 1.05 s at most"
+    }
+   ],
+   "links": [
+    "rcc",
+    "nvic",
+    "hsi",
+    "user-led",
+    "exti"
+   ],
+   "xref": [
+    "bare-metal:hardware-timer",
+    "bare-metal:pwm"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Example: 16 MHz, `PSC` = 1599, `ARR` = 99 → one lap every 10 ms",
+    "PA5 is also channel 1 of `TIM2`"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 13, General-purpose timers, and section 6.2, Clocks",
+    "ST, PM0214, Cortex-M4 programming manual: section 4.5, SysTick timer"
+   ]
+  },
+  {
+   "id": "exti",
+   "family": "io",
+   "name": "EXTI and SYSCFG",
+   "line": "The detector that notices a pin has just changed.",
+   "what": [
+    "EXTI watches numbered lines. Line 13 looks after pin 13, but of one port at a time: `SYSCFG_EXTICR` picks which. The expected direction comes next, rising (`RTSR`) or falling (`FTSR`), then the line is allowed in `IMR`.",
+    "When the change comes, the line’s bit goes to 1 in `PR` and a request leaves for the NVIC. Lines 10 to 15 share a single entry: the function called has to check which one spoke, then clear its bit, by writing 1 to it."
+   ],
+   "focus": "It is not used to light the LED. It will be used to control it with a press.",
+   "avoid": "SYSCFG has its own clock tap too. If it is forgotten, the choice of port is ignored and line 13 listens to PA13. For `PR`, writing with `|=` clears every pending request, not just one.",
+   "inside": [
+    "`SYSCFG_EXTICR`: which port for which line",
+    "`EXTI_RTSR`, `EXTI_FTSR`: rising, falling",
+    "`EXTI_IMR`: lines allowed",
+    "`EXTI_PR`: lines pending"
+   ],
+   "numbers": [
+    {
+     "k": "Lines tied to pins",
+     "v": "16, from 0 to 15"
+    },
+    {
+     "k": "Button B1",
+     "v": "line 13, falling when pressed"
+    },
+    {
+     "k": "NVIC entry",
+     "v": "`EXTI15_10`, position 40"
+    },
+    {
+     "k": "Bases",
+     "v": "`0x40013C00` and `0x40013800`"
+    }
+   ],
+   "links": [
+    "user-button",
+    "nvic",
+    "gpio-port",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:interrupts",
+    "bare-metal:contact-bounce"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "A button that answers at once",
+    "A sensor that reports a reading is ready"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapters 7 and 10"
+   ]
+  },
+  {
+   "id": "usart2",
+   "family": "io",
+   "name": "USART2, the serial link",
+   "line": "The block that sends and receives bytes, one bit after another.",
+   "what": [
+    "A byte is dropped in `DR`. The block adds a start bit and a stop bit, then sends the whole thing out on PA2 at the agreed pace. The other way round, it rebuilds the byte arriving on PA3 and reports it with the `RXNE` bit. `TXE` says that the next one can be dropped.",
+    "The pace comes from the APB1 clock, divided by the value in `BRR`. With 16 MHz and 9,600 bits per second, RM0368 gives 104.1875, and an error of 0.02%. The two pins switch to alternate function, number 7."
+   ],
+   "focus": "It will be able to announce “LED on” in the terminal.",
+   "avoid": "Changing the clock without redoing `BRR` gives unreadable characters. The HSI error adds to that of the calculation.",
+   "inside": [
+    "`SR`: `TXE`, `TC`, `RXNE`, errors",
+    "`DR`: the byte",
+    "`BRR`: the pace",
+    "`CR1`: on, transmit, receive"
+   ],
+   "numbers": [
+    {
+     "k": "Pins",
+     "v": "PA2 (transmit), PA3 (receive)"
+    },
+    {
+     "k": "Bus",
+     "v": "APB1, 16 MHz at start"
+    },
+    {
+     "k": "Error at 115,200, with 16 MHz",
+     "v": "0.08%"
+    },
+    {
+     "k": "Base",
+     "v": "`0x40004400`"
+    }
+   ],
+   "links": [
+    "virtual-com-port",
+    "rcc",
+    "gpio-port",
+    "nvic"
+   ],
+   "xref": [
+    "bare-metal:serial-uart",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "architecture",
+    "networks"
+   ],
+   "examples": [
+    "A log of what the program does",
+    "A menu driven from the keyboard"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 19, USART",
+    "ST, STM32F401xD/xE datasheet (DS10086): table 9, Alternate function mapping"
+   ]
+  },
+  {
+   "id": "adc1",
+   "family": "io",
+   "name": "ADC1 converter",
+   "line": "The block that turns a voltage into a number.",
+   "what": [
+    "It compares the pin’s voltage with the reference, 3.3 V here, and answers with a number from 0 to 4095. A value of 2048 therefore means about 1.65 V. It first charges a tiny capacitor with the voltage being measured, then finds the number bit by bit.",
+    "One measurement at a time, but sixteen inputs to choose from. Position A0 of the board is PA0, input 0. A weak source, such as a high-value potentiometer, needs a longer charging time, adjustable from 3 to 480 cycles."
+   ],
+   "focus": "Wired to a potentiometer, it will give the brightness wanted for LD2.",
+   "avoid": "In analog mode the 5 V tolerance is gone: never more than 3.3 V on the input.",
+   "inside": [
+    "Input selector",
+    "Sampling capacitor",
+    "Bit-by-bit search, 12 cycles",
+    "`ADC_DR`, the result"
+   ],
+   "numbers": [
+    {
+     "k": "Resolution",
+     "v": "12 bits: 0 to 4095"
+    },
+    {
+     "k": "One step",
+     "v": "3.3 V ÷ 4096 ≈ 0.8 mV"
+    },
+    {
+     "k": "Clock",
+     "v": "36 MHz at most"
+    },
+    {
+     "k": "Duration",
+     "v": "charging + 12 cycles"
+    },
+    {
+     "k": "A0",
+     "v": "PA0, input 0"
+    }
+   ],
+   "links": [
+    "pin-limits",
+    "timers",
+    "headers",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:adc",
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "A 10 kΩ potentiometer",
+    "A light sensor"
+   ],
+   "further": [
+    "ST, RM0368, reference manual: chapter 11, ADC",
+    "ST, STM32F401xD/xE datasheet (DS10086): section 6.3.20"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "A single LED is followed: LD2, the small green light on the board. A program of a few lines has just been written on the computer; it has to switch it on. The board is a NUCLEO-F401RE, model MB1136 revision C, as it comes out of its box: factory jumpers, USB cable plugged in, internal 16 MHz clock. No library, no operating system: only writes to addresses.",
+  "phases": [
+   {
+    "id": "board",
+    "name": "The whole board"
+   },
+   {
+    "id": "program",
+    "name": "The path of the program"
+   },
+   {
+    "id": "chip",
+    "name": "Inside the chip"
+   },
+   {
+    "id": "pin",
+    "name": "From the pin to the light"
+   }
+  ],
+  "steps": [
+   {
+    "id": "n01",
+    "phase": "board",
+    "title": "Two boards in one",
+    "tag": "70 × 82.5 mm",
+    "body": "At the top, a strip with the USB socket: this is the ST-LINK probe, the tool that programs. Below it, the larger part, with the black square in the middle: this is the STM32F401 chip, the one being programmed. Slots separate them, and the strip can even be snapped off. Two microcontrollers, two roles; a program is only written for the second.",
+    "cards": [
+     "st-link",
+     "stm32-package"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "n02",
+    "phase": "board",
+    "title": "The 5 V comes in over USB",
+    "tag": "5 V · 300 mA at most",
+    "body": "The probe starts first and asks the computer for 300 mA. If it agrees, the probe closes a switch, transistor T2, and the 5 V enters the larger part. It goes through jumper JP5, which chooses between USB and an external supply. Red LED LD3 comes on: this half has power.",
+    "cards": [
+     "usb-connector",
+     "power-jumpers",
+     "status-leds"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "n03",
+    "phase": "board",
+    "title": "From 5 V to 3.3 V",
+    "tag": "5 V → 3.3 V · 500 mA at most",
+    "body": "The chip cannot take 5 V: above 4 V on its supply it can be destroyed. A small regulator, U4, therefore makes 3.3 V. This 3.3 V goes through one last jumper, JP6, before entering the chip. If JP6 is removed, everything looks normal, LD3 included, but the chip is off.",
+    "cards": [
+     "regulators",
+     "power-jumpers"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "n04",
+    "phase": "board",
+    "title": "Two buttons",
+    "tag": "B1 pressed = 0 · B2 = reset",
+    "body": "The black button, B2, takes the chip back to its starting point. The blue one, B1, does nothing by itself: it changes the voltage of pin PC13, and it is up to the program to read it. Mind the direction: a resistor pulls this pin up to 3.3 V, and pressing ties it to ground. Pressed therefore reads 0.",
+    "cards": [
+     "user-button",
+     "reset-button"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n05",
+    "phase": "board",
+    "title": "The LED, at the end of a track",
+    "tag": "PA5 = D13 = LD2",
+    "body": "LD2 is the small green LED below the black button. A copper track leaves lead 21 of the chip, named PA5. It reaches the connector, where it is called D13, then a 510 Ω resistor and the LED. Three names, one wire. All it takes for LD2 to shine is PA5 at 3.3 V.",
+    "cards": [
+     "user-led",
+     "headers"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "n06",
+    "phase": "program",
+    "title": "The file leaves the computer",
+    "tag": "a few hundred bytes",
+    "body": "The compiler produced an ELF file: the bytes of the program, and the address where each one has to go. A tool such as OpenOCD opens it and sends these bytes down the USB cable. They do not reach the target chip: they first reach the probe’s chip, behind the socket.",
+    "cards": [
+     "usb-connector"
+    ],
+    "layers": [
+     "firmware",
+     "networks"
+    ]
+   },
+   {
+    "id": "n07",
+    "phase": "program",
+    "title": "The probe translates",
+    "tag": "USB → SWD",
+    "body": "The probe’s chip receives orders: “stop the core”, “write these bytes at this address”. It translates them into SWD, the debug language of Arm chips. Meanwhile LD1, near the socket, alternates red and green. The target chip needs no program to answer: this door is wired into the silicon.",
+    "cards": [
+     "st-link",
+     "status-leds"
+    ],
+    "layers": [
+     "firmware",
+     "devices"
+    ]
+   },
+   {
+    "id": "n08",
+    "phase": "program",
+    "title": "Two wires, two jumpers",
+    "tag": "SWCLK → PA14 · SWDIO → PA13",
+    "body": "The crossing from one half to the other goes through the two jumpers of CN2. One carries the beat, the other the bits. Both tracks end at PA14 and PA13. Without these jumpers, the probe is cut off from the chip: the computer still sees it, but it finds nobody at the other end.",
+    "cards": [
+     "cn2-jumpers",
+     "stm32-package"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "n09",
+    "phase": "program",
+    "title": "Erase, then write",
+    "tag": "0x08000000 · ≈ 0.3 s, then 16 µs per word",
+    "body": "Flash is erased in blocks. The first one, 16 KB, is set back to 1 in about a quarter of a second. The bytes are then written into it from address 0x08000000, one word after another. The tool can read everything back to compare. From then on, the program stays, even without power.",
+    "cards": [
+     "flash"
+    ],
+    "layers": [
+     "memory",
+     "devices"
+    ]
+   },
+   {
+    "id": "n10",
+    "phase": "program",
+    "title": "Letting go of reset",
+    "tag": "NRST: 0 V → 3.3 V",
+    "body": "The probe holds the NRST wire at 0 V, which freezes the chip, then lets go of it. It is exactly what a press on the black button does. At that moment, the probe has finished its work. A board powered some other way would do the same with no computer.",
+    "cards": [
+     "reset-button",
+     "st-link"
+    ],
+    "layers": [
+     "firmware"
+    ]
+   },
+   {
+    "id": "n11",
+    "phase": "chip",
+    "title": "Two words before the first instruction",
+    "tag": "address 0: stack · address 4: start",
+    "body": "The core begins by reading two numbers at the start of the flash. The first says where to put the stack: 0x20018000, the top of the SRAM. The second says at which address to begin. Its last bit is 1, to announce Thumb code. If either is wrong, the program does not start, and nothing explains why.",
+    "cards": [
+     "vector-table",
+     "cortex-m4",
+     "sram"
+    ],
+    "layers": [
+     "architecture",
+     "firmware"
+    ]
+   },
+   {
+    "id": "n12",
+    "phase": "chip",
+    "title": "Sixteen million beats per second",
+    "tag": "16 MHz · 62.5 ns per cycle",
+    "body": "Nothing moves without a clock. At start, the internal oscillator, HSI, beats at 16 MHz. One cycle lasts 62.5 billionths of a second. The RCC block hands this beat out to the core and the buses. The chip can go up to 84 MHz, but it has to be asked; for an LED it is pointless.",
+    "cards": [
+     "hsi",
+     "rcc"
+    ],
+    "layers": [
+     "circuits",
+     "architecture"
+    ]
+   },
+   {
+    "id": "n13",
+    "phase": "chip",
+    "title": "Instructions come out of the flash",
+    "tag": "128 bits per read",
+    "body": "The core asks for an address, the bus matrix routes it to the flash, and sixteen bytes come back at once: four to eight instructions. The program is not copied into SRAM: it is read where it lies. The core carries them out one by one.",
+    "cards": [
+     "flash",
+     "bus-matrix",
+     "cortex-m4"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "n14",
+    "phase": "chip",
+    "title": "Opening the clock of port A",
+    "tag": "one bit of RCC_AHB1ENR",
+    "body": "Port A is still asleep: its clock is cut, to save energy. As long as it is, everything written to it is lost. The program’s first useful write therefore goes to RCC, to set one bit to 1. It is a common omission, and it produces no message.",
+    "cards": [
+     "rcc",
+     "gpio-port"
+    ],
+    "layers": [
+     "architecture",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n15",
+    "phase": "chip",
+    "title": "An address that is not memory",
+    "tag": "0x4002… → AHB1 → port A",
+    "body": "The core then writes to an address that starts with 0x4002. To the core it is a write like any other. The matrix sees that this address is neither in flash nor in SRAM, and sends it down the AHB1 bus. At the end there is no memory, but the settings of port A.",
+    "cards": [
+     "bus-matrix",
+     "gpio-port"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "n16",
+    "phase": "pin",
+    "title": "PA5 becomes an output",
+    "tag": "MODER: two bits per pin",
+    "body": "At start PA5 is an input: it listens and pushes no current. The MODER register sets aside two bits for each pin. The program changes the two that concern pin 5, and only those. Pins 13 and 14, in the same register, are used by the probe.",
+    "cards": [
+     "gpio-port"
+    ],
+    "layers": [
+     "logic",
+     "architecture"
+    ]
+   },
+   {
+    "id": "n17",
+    "phase": "pin",
+    "title": "One bit goes to 1",
+    "tag": "BSRR → ODR",
+    "body": "The program writes a single 1 into BSRR, at the place of pin 5. This register keeps nothing: it passes the order on to ODR, where bit 5 goes to 1 and stays there. The fifteen other pins have not moved, because a 0 written into BSRR changes nothing.",
+    "cards": [
+     "gpio-port",
+     "pin-driver"
+    ],
+    "layers": [
+     "logic"
+    ]
+   },
+   {
+    "id": "n18",
+    "phase": "pin",
+    "title": "The upper transistor conducts",
+    "tag": "PA5: 0 V → ≈ 3.3 V",
+    "body": "This bit controls two transistors behind the lead. The lower one switches off, the upper one conducts and ties the lead to 3.3 V. A voltmeter between D13 and GND would then show a little under 3.3 V. This is the border: numbers before it, a voltage after it.",
+    "cards": [
+     "pin-driver"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "n19",
+    "phase": "pin",
+    "title": "The current goes through the LED",
+    "tag": "(3.3 − 2) ÷ 510 ≈ 2.5 mA",
+    "body": "The current leaves through lead 21, goes through R31, then LD2, and reaches ground. If the LED keeps 2 V, 1.3 V is left across the 510 Ω: about 2.5 mA. The pin can easily supply 8, and 25 is the limit never to exceed. LD2 shines.",
+    "cards": [
+     "user-led",
+     "pin-limits"
+    ],
+    "layers": [
+     "physics",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n20",
+    "phase": "pin",
+    "title": "Switching it off, the same way",
+    "tag": "PA5: 3.3 V → 0 V",
+    "body": "A 1 written sixteen places higher in BSRR puts the ODR bit back to 0. The upper transistor switches off, the lower one conducts: the lead is at 0 V, and no current runs through the LED any more. Starting over without waiting would give an invisible blink; time is needed in between.",
+    "cards": [
+     "pin-driver",
+     "gpio-port",
+     "user-led"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   }
+  ],
+  "takeaways": [
+   "The board carries two microcontrollers: the probe, which programs, and the STM32F401, which gets programmed.",
+   "Three sets of jumpers must be in place for everything to work: CN2 (both), JP5 on U5V, and JP6.",
+   "The chip starts from two words: the top of the stack, then the start address.",
+   "A peripheral with no clock does not answer: RCC first, always.",
+   "Lighting the LED means writing one bit at an address; all the rest is wiring."
+  ]
+ }
+}

@@ -1,0 +1,1844 @@
+{
+  "cards": [
+    {
+      "id": "regulator-5v",
+      "family": "power",
+      "name": "Prise ronde et régulateur 5 V",
+      "line": "La deuxième entrée du courant : un bloc secteur, ramené à 5 volts par une petite pièce noire.",
+      "what": [
+        "La prise ronde noire est dans un coin de la carte, sur le même bord que la prise USB. Elle reçoit une fiche de 2,1 × 5,5 mm, le plus au centre. Une diode, `D1`, laisse entrer le courant et le bloque si la fiche est câblée à l’envers. Ce qui sort de la diode s’appelle VIN ; on le retrouve aussi sur le connecteur.",
+        "Derrière, le régulateur `U1` tient sa sortie à 5 volts, quoi qu’il arrive en entrée. Il le fait en brûlant la différence : avec 12 V en entrée et 5 V en sortie, 7 volts se perdent en chaleur dans la pièce. Deux petites boîtes rondes en métal, `PC1` et `PC2`, sont des condensateurs de 47 µF : de petites réserves qui lissent l’entrée et la sortie."
+      ],
+      "focus": "Il ne sert pas ici : la prise ronde est vide et la carte vit sur l’USB. Pour toute la roadmap, le câble USB suffit.",
+      "avoid": "Rester entre 7 et 12 V. La vraie limite est la chaleur : 200 mA tirés depuis 12 V font 1,4 W dans une pièce qui n’a pour radiateur que le cuivre de la carte. La broche 5V du connecteur est après le régulateur : alimenter la carte par là contourne toutes les protections.",
+      "inside": [
+        "Prise `X1`, 2,1 × 5,5 mm, plus au centre",
+        "Diode `D1` contre l’inversion",
+        "Régulateur `U1`, un 1117 à languette métallique",
+        "Condensateurs `PC1` et `PC2`, 47 µF"
+      ],
+      "numbers": [
+        {
+          "k": "Entrée conseillée",
+          "v": "7 à 12 V"
+        },
+        {
+          "k": "Sortie",
+          "v": "5 V"
+        },
+        {
+          "k": "Limite absolue du NCP1117",
+          "v": "20 V en entrée"
+        },
+        {
+          "k": "Tension qu’il garde pour lui",
+          "v": "jusqu’à 1,2 V à 800 mA"
+        }
+      ],
+      "links": [
+        "power-switch",
+        "polyfuse",
+        "regulator-3v3",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:voltage-current",
+        "hardware/psu:efficiency"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "NCP1117ST50T3G sur le schéma Rev3e",
+        "SPX1117M3-L-5 dans le manuel de la carte"
+      ],
+      "myth": "« Un bloc de 12 V donne plus de puissance qu’un bloc de 7 V » → la carte reçoit toujours 5 V. Le reste ne fait que chauffer le régulateur.",
+      "further": [
+        "onsemi, datasheet du NCP1117",
+        "Arduino, manuel de l’UNO R3, chapitre « Ratings »"
+      ]
+    },
+    {
+      "id": "polyfuse",
+      "family": "power",
+      "name": "Fusible réarmable",
+      "line": "Un fusible qui coupe le courant de l’USB quand il en passe trop, puis se remet tout seul une fois froid.",
+      "what": [
+        "C’est la pièce plate marquée `F1`, juste derrière la prise USB. Tout le courant fourni par l’ordinateur passe par elle. Elle est faite de plastique chargé de carbone. À froid, les grains se touchent et le courant passe. S’il en passe trop, elle chauffe, le plastique gonfle, les grains s’écartent et la résistance grimpe.",
+        "Une fois le défaut retiré et la pièce refroidie, la carte repart. Il n’y a rien à remplacer."
+      ],
+      "focus": "Les 5 volts du câble USB passent d’abord par lui. La LED demande environ 3 mA : il ne les remarque même pas.",
+      "avoid": "Il est lent, et il protège l’ordinateur plus que la puce. Entre 0,5 et 1 A, rien n’est garanti, et une broche de la puce meurt bien avant : 40 mA. Il n’est pas sur le chemin de la prise ronde.",
+      "inside": [
+        "Plastique conducteur",
+        "Deux extrémités métalliques soudées à la carte"
+      ],
+      "numbers": [
+        {
+          "k": "Courant qu’il laisse toujours passer",
+          "v": "0,5 A à 23 °C"
+        },
+        {
+          "k": "Courant qui le fait toujours couper",
+          "v": "1 A à 23 °C"
+        },
+        {
+          "k": "Temps de coupure",
+          "v": "0,15 s au plus, à 8 A"
+        }
+      ],
+      "links": [
+        "usb-socket",
+        "power-switch",
+        "output-driver"
+      ],
+      "xref": [
+        "bare-metal:voltage-current"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Bourns MF-MSMF050-2",
+        "Le même genre de pièce dans beaucoup de hubs USB"
+      ],
+      "myth": "« Le fusible protège les broches » → il ne surveille que le total venu de l’USB. Une broche peut être détruite bien avant qu’il réagisse.",
+      "further": [
+        "Bourns, datasheet de la série MF-MSMF"
+      ]
+    },
+    {
+      "id": "power-switch",
+      "family": "power",
+      "name": "Choix automatique de la source",
+      "line": "Un comparateur et un transistor qui débranchent l’USB dès qu’un bloc secteur est branché.",
+      "what": [
+        "Deux sources ne doivent jamais se pousser l’une contre l’autre. Un transistor, `T1`, se trouve entre les 5 volts de l’USB et les 5 volts de la carte, comme un robinet. Celui qui le tourne est la moitié d’une petite puce à huit pattes, `U5`, montée en comparateur : elle regarde deux tensions et dit laquelle est la plus haute.",
+        "D’un côté, VIN coupé en deux par une paire de résistances égales de 10 kΩ. De l’autre, les 3,3 volts de la carte. Si la moitié de VIN dépasse 3,3 V, donc si VIN dépasse 6,6 V, la sortie monte et le robinet se ferme : la prise ronde alimente tout. Sinon la sortie reste basse et l’USB passe."
+      ],
+      "focus": "La prise ronde est vide, VIN reste bien sous 6,6 V : le transistor conduit et l’USB alimente la carte.",
+      "avoid": "Un bloc de 6 V est juste sous le seuil : le régulateur manque de marge et l’USB reste branché. D’où les 7 V du manuel.",
+      "inside": [
+        "Diviseur `RN1A`, `RN1B` : deux fois 10 kΩ",
+        "Comparateur `U5A`, moitié d’un LMV358",
+        "Transistor `T1`, un FDN340P"
+      ],
+      "numbers": [
+        {
+          "k": "Point de bascule",
+          "v": "VIN = 2 × 3,3 = 6,6 V"
+        },
+        {
+          "k": "Résistance du robinet ouvert",
+          "v": "0,07 Ω au plus, avec 4,5 V de commande"
+        },
+        {
+          "k": "Perte à 100 mA",
+          "v": "≈ 7 mV"
+        }
+      ],
+      "links": [
+        "polyfuse",
+        "regulator-5v",
+        "regulator-3v3",
+        "led-buffer"
+      ],
+      "xref": [
+        "hardware/usb:power-switch"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "L’autre moitié de la même puce commande la LED L",
+        "Les ordinateurs portables, qui passent de la batterie au secteur de la même façon"
+      ],
+      "myth": "« Il ne faut pas brancher l’USB et un bloc secteur en même temps » → ce circuit est là pour ça. Ce qu’il faut éviter, c’est d’alimenter la broche 5V pendant que l’USB est branché.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zones A2 à B3",
+        "onsemi, datasheet du FDN340P"
+      ]
+    },
+    {
+      "id": "regulator-3v3",
+      "family": "power",
+      "name": "Régulateur 3,3 V",
+      "line": "Une pièce minuscule qui fabrique 3,3 volts à partir des 5, pour les modules qui ne supportent pas plus.",
+      "what": [
+        "C’est `U2`, une pièce noire à cinq pattes près des boîtes rondes en métal. Beaucoup de capteurs et de modules radio fonctionnent en 3,3 V ; la carte offre cette tension sur la broche marquée 3.3V.",
+        "Les deux microcontrôleurs ne s’en servent pas : ils tournent en 5 V. Sur cette carte, le 3,3 V a un second emploi, celui de référence pour le choix de la source."
+      ],
+      "focus": "Il donne au comparateur ses 3,3 volts de référence. Sans lui, la carte ne saurait pas décider où prendre son courant.",
+      "avoid": "Arduino limite cette broche à 50 mA, alors que la pièce seule pourrait en donner 150. Et une broche d’alimentation à 3,3 V ne met pas les autres broches à 3,3 V : elles sortent toujours 5 V.",
+      "inside": [
+        "Régulateur `U2`",
+        "Condensateur de sortie `C3`, 1 µF"
+      ],
+      "numbers": [
+        {
+          "k": "Sortie",
+          "v": "3,3 V"
+        },
+        {
+          "k": "Limite donnée par Arduino",
+          "v": "50 mA"
+        },
+        {
+          "k": "Limite de la pièce",
+          "v": "150 mA"
+        }
+      ],
+      "links": [
+        "power-switch",
+        "regulator-5v",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "LP2985-33DBVR sur le schéma Rev3e"
+      ],
+      "myth": "« Avec une broche 3.3V, l’Uno peut parler à une carte en 3,3 V » → ses sorties montent à 5 V. Il faut adapter les niveaux.",
+      "further": [
+        "Texas Instruments, datasheet du LP2985",
+        "Arduino, brochage de l’UNO R3, notes « Maximum current »"
+      ]
+    },
+    {
+      "id": "usb-socket",
+      "family": "link",
+      "name": "Prise USB",
+      "line": "Le gros carré de métal : il amène les 5 volts et transporte le programme.",
+      "what": [
+        "C’est une prise de type B, la carrée des imprimantes. Quatre contacts à l’intérieur : 5 volts, masse, et deux fils de données, D− et D+, qui travaillent toujours à deux.",
+        "Derrière elle, les 5 volts partent vers le fusible. Les deux fils de données traversent chacun une résistance de 22 Ω et arrivent au pont, la seule puce de la carte qui comprend l’USB. Deux petites pièces, `Z1` et `Z2`, absorbent les décharges d’électricité statique."
+      ],
+      "focus": "Tout entre par ici : le courant qui allumera la LED, et les octets du programme qui le demandera.",
+      "avoid": "Beaucoup de câbles vendus avec des lampes ou des batteries n’ont que les deux fils d’alimentation. Le voyant vert s’allume, mais aucun port série n’apparaît : changer d’abord de câble.",
+      "inside": [
+        "Coque métallique, reliée à la masse par `L1`",
+        "Quatre contacts : 5 V, D−, D+, masse",
+        "Résistances `RN3`, 22 Ω",
+        "Protections `Z1` et `Z2`"
+      ],
+      "numbers": [
+        {
+          "k": "Tension",
+          "v": "5 V, 5,5 V au plus"
+        },
+        {
+          "k": "Fusible derrière",
+          "v": "500 mA"
+        },
+        {
+          "k": "Vitesse des fils de données",
+          "v": "12 Mbit/s"
+        }
+      ],
+      "links": [
+        "polyfuse",
+        "usb-bridge",
+        "power-switch"
+      ],
+      "xref": [
+        "hardware/usb:older-plugs",
+        "hardware/usb:usb2-pair"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Câble « USB A vers USB B », avec les fils de données",
+        "Avec un portable récent : un câble USB-C vers USB-B, ou un adaptateur"
+      ],
+      "myth": "« Si le voyant vert est allumé, le câble est bon » → cela prouve seulement que deux des quatre fils marchent.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zone D1"
+      ]
+    },
+    {
+      "id": "usb-bridge",
+      "family": "link",
+      "name": "Pont USB (ATmega16U2)",
+      "line": "Un second microcontrôleur, dont le seul travail est de traduire l’USB en quelque chose que la puce principale comprend.",
+      "what": [
+        "L’ATmega328P ne parle pas USB. La petite puce carrée `U3`, près de la prise, le fait à sa place. Pour l’ordinateur, elle est un port série ; pour la puce principale, deux fils qui transportent un bit après l’autre. Elle a sa propre mémoire, son propre programme, écrit en usine, et son propre quartz : la grosse capsule de métal brillant.",
+        "Elle commande deux LED jaunes, `TX` et `RX`, allumées un instant quand des octets passent. RX clignote quand des octets viennent de l’ordinateur, TX quand ils partent vers lui. Elle commande aussi le fil qui redémarre la puce principale."
+      ],
+      "focus": "Il reçoit notre programme par l’USB et le transmet, octet par octet, à la broche `PD0` de la puce principale.",
+      "avoid": "Ses deux fils sont aussi les broches 0 et 1 du connecteur, chacun à travers 1 kΩ. Tout ce qui est câblé sur ces deux broches peut empêcher de flasher : le débrancher d’abord.",
+      "inside": [
+        "Un microcontrôleur de la même famille, avec un bloc USB",
+        "16 Ko de flash, 512 octets de SRAM",
+        "Quartz `Y1`, 16 MHz",
+        "Son propre connecteur de programmation, `ICSP1`",
+        "LED `TX` et `RX`"
+      ],
+      "numbers": [
+        {
+          "k": "Boîtier",
+          "v": "32 plots, sans pattes"
+        },
+        {
+          "k": "Identité vue par l’ordinateur",
+          "v": "`2341:0043` sur la plupart des R3"
+        },
+        {
+          "k": "Nom du port",
+          "v": "`/dev/cu.usbmodem…` sur macOS, `/dev/ttyACM0` sur Linux"
+        }
+      ],
+      "links": [
+        "usb-socket",
+        "usart",
+        "auto-reset",
+        "resonator",
+        "icsp",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:terminal-tools",
+        "hardware/usb:class-driver"
+      ],
+      "layers": [
+        "firmware",
+        "circuits"
+      ],
+      "examples": [
+        "ATmega16U2-MU(R) sur la carte officielle",
+        "CH340 sur beaucoup de copies : le port porte alors un autre nom"
+      ],
+      "myth": "« L’Uno a un microcontrôleur » → elle en a deux, de la même famille. On ne programme que le grand.",
+      "further": [
+        "Microchip, datasheet des ATmega8U2/16U2/32U2",
+        "Arduino, code source `arduino-usbserial`, dans le dépôt ArduinoCore-avr"
+      ]
+    },
+    {
+      "id": "auto-reset",
+      "family": "link",
+      "name": "Reset automatique",
+      "line": "Un condensateur qui permet à l’ordinateur d’appuyer sur reset à distance.",
+      "what": [
+        "Pour écrire un programme, il faut que la puce vienne de redémarrer. Quand un logiciel de l’ordinateur ouvre le port série, il abaisse une ligne de contrôle appelée DTR. Le pont la recopie sur une de ses broches. Entre cette broche et la broche RESET de la puce principale, il y a un condensateur, `C5`, de 100 nF.",
+        "Un condensateur laisse passer un changement, pas un niveau fixe. Quand DTR descend, RESET est tiré vers le bas avec elle ; puis une résistance de 10 kΩ le ramène à 5 V en une milliseconde environ. La puce a redémarré, et DTR peut rester basse sans la bloquer."
+      ],
+      "focus": "C’est lui qui lance le transfert : le port s’ouvre, DTR descend, la puce redémarre et le bootloader écoute.",
+      "avoid": "Ouvrir un terminal série redémarre aussi le programme. Ce n’est pas un plantage. On peut couper le pont de soudure `RESET-EN` pour l’éviter, mais il faut alors appuyer sur le bouton au bon moment pour flasher.",
+      "inside": [
+        "Ligne DTR, broche `PD7` du pont",
+        "Condensateur `C5`, 100 nF",
+        "Résistance `RN1D`, 10 kΩ vers le 5 V",
+        "Pont de soudure `RESET-EN`",
+        "Diode `D2`, qui rabote la pointe au-dessus de 5 V"
+      ],
+      "numbers": [
+        {
+          "k": "Échelle de temps",
+          "v": "10 kΩ × 100 nF = 1 ms"
+        },
+        {
+          "k": "Niveau bas le plus court qui compte",
+          "v": "2,5 µs"
+        }
+      ],
+      "links": [
+        "usb-bridge",
+        "reset-button",
+        "bootloader"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "`avrdude -c arduino` bascule DTR et RTS tout seul"
+      ],
+      "myth": "« Mon programme redémarre quand j’ouvre le terminal, donc il a un bug » → c’est le terminal qui a tiré le fil de reset.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zones C4 et C5",
+        "avrdude, fichier source `arduino.c`"
+      ]
+    },
+    {
+      "id": "bootloader",
+      "family": "link",
+      "name": "Bootloader (Optiboot)",
+      "line": "Un tout petit programme déjà dans la puce, qui reçoit le nôtre et l’écrit en mémoire.",
+      "what": [
+        "Normalement, on n’écrit pas dans une puce sans outil spécial. Arduino y a mis en usine un programme de moins de 512 octets, nommé Optiboot. Il est tout au bout de la flash, à partir de l’adresse `0x7E00`. Après un reset, c’est lui qui s’exécute en premier.",
+        "Il fait clignoter la LED L trois fois, puis écoute la liaison série environ une seconde. Si l’ordinateur parle sa langue, il reçoit le programme par blocs de 128 octets et les écrit. Si personne ne parle, il redémarre la puce et saute à l’adresse 0, là où commence notre programme. À la mise sous tension, il n’attend pas : il saute tout de suite."
+      ],
+      "focus": "Il reçoit notre programme, le range en flash à partir de l’adresse 0, puis lui laisse la main.",
+      "avoid": "Il prend 512 octets : il nous en reste 32 256. Il laisse à zéro le registre `MCUSR`, qui dit la cause du reset : notre programme ne peut plus la lire. Et il ne peut ni écrire les fuses ni se remplacer lui-même : tant qu’on passe par lui, la carte reste récupérable.",
+      "inside": [
+        "Lecture de `MCUSR` : était-ce le bouton ou DTR ?",
+        "Liaison série à 115 200 bit/s",
+        "Effacement et écriture de page, avec `spm`",
+        "Watchdog, qui le sort de l’attente"
+      ],
+      "numbers": [
+        {
+          "k": "Adresse en octets",
+          "v": "`0x7E00` à `0x7FFF`"
+        },
+        {
+          "k": "La même en mots de 16 bits",
+          "v": "`0x3F00` à `0x3FFF`"
+        },
+        {
+          "k": "Taille réservée",
+          "v": "512 octets"
+        },
+        {
+          "k": "Attente après un reset",
+          "v": "≈ 1 s"
+        }
+      ],
+      "links": [
+        "flash",
+        "fuses",
+        "auto-reset",
+        "usart",
+        "vectors"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "firmware",
+        "memory"
+      ],
+      "examples": [
+        "`optiboot_atmega328.hex`, dans le dépôt ArduinoCore-avr",
+        "Du côté de l’ordinateur : `avrdude -c arduino`"
+      ],
+      "myth": "« Les trois clignotements viennent de mon programme » → ils viennent du bootloader. On les voit après un reset même si notre programme ne fait rien.",
+      "further": [
+        "Arduino, `optiboot.c` et son Makefile, dans le dépôt ArduinoCore-avr",
+        "Datasheet de l’ATmega328P, chapitre 27, « Boot Loader Support »"
+      ]
+    },
+    {
+      "id": "headers",
+      "family": "board",
+      "name": "Connecteurs de broches",
+      "line": "Les deux rangées noires le long des bords, où l’on enfonce des fils sans rien souder.",
+      "what": [
+        "Chaque trou contient un petit ressort de métal relié par une piste à une patte de la puce, ou à une alimentation. Les numéros imprimés à côté, de 0 à 13 et de A0 à A5, sont ceux d’Arduino. La puce ne les connaît pas : elle ne connaît que ses ports et ses bits. La broche marquée 13 est le bit 5 du port B, écrit PB5.",
+        "Les broches 0 à 7 sont le port D, 8 à 13 le port B, A0 à A5 le port C. Les autres trous donnent les alimentations : 5V, 3.3V, GND (le zéro commun), VIN, et aussi RESET, AREF et IOREF."
+      ],
+      "focus": "La broche 13 est le même fil que celui qui part vers la LED L. Un multimètre entre 13 et GND mesure ce que sort la puce.",
+      "avoid": "Un fil entre 5V et GND est un court-circuit. Une broche réglée en sortie ne doit jamais être reliée directement à 5V ou à GND. Et entre les broches 7 et 8, l’écart n’est pas le pas habituel : une barrette ordinaire ne tombe pas en face.",
+      "inside": [
+        "Côté numérique : 10 + 8 trous",
+        "Côté alimentation : 8 trous, dont un non relié",
+        "Côté analogique : 6 trous",
+        "SDA et SCL, copies de A4 et A5"
+      ],
+      "numbers": [
+        {
+          "k": "Pas entre deux trous",
+          "v": "2,54 mm"
+        },
+        {
+          "k": "Courant conseillé par broche",
+          "v": "20 mA au plus"
+        },
+        {
+          "k": "Broches d’entrée-sortie",
+          "v": "20 : 14 numériques, 6 analogiques"
+        }
+      ],
+      "links": [
+        "atmega328p",
+        "port-b",
+        "led-l",
+        "usb-bridge",
+        "adc"
+      ],
+      "xref": [
+        "bare-metal:breadboard-wiring",
+        "bare-metal:gpio"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "Fils de prototypage mâles",
+        "Shields, des cartes qui s’enfichent par-dessus"
+      ],
+      "myth": "« D13 est un nom de la puce » → c’est de l’encre sur la carte. La datasheet n’en parle jamais.",
+      "further": [
+        "Arduino, brochage complet de l’UNO R3",
+        "Datasheet de l’ATmega328P, chapitre 1, « Pin Configurations »"
+      ]
+    },
+    {
+      "id": "reset-button",
+      "family": "board",
+      "name": "Bouton reset",
+      "line": "Le seul bouton de la carte : il redémarre la puce, sans rien effacer.",
+      "what": [
+        "Il est dans le coin, à côté de la prise USB. Appuyé, il relie la broche RESET à la masse. Tant que cette broche est basse, la puce est arrêtée et toutes ses broches lâchent : elles deviennent des entrées. Au relâchement, elle repart du début.",
+        "Une résistance de 10 kΩ tient RESET à 5 V le reste du temps. Sans elle, un simple parasite pourrait redémarrer la puce."
+      ],
+      "focus": "Il fait la même chose que le fil DTR pendant le flash. Appuyer dessus montre aussi les trois clignotements du bootloader, puis notre programme repart.",
+      "avoid": "Un programme ne peut pas le lire : la puce ne tourne plus pendant qu’on appuie. Pour avoir un bouton à soi, il faut en câbler un sur une plaque d’essai.",
+      "inside": [
+        "Bouton poussoir vers la masse",
+        "Résistance `RN1D`, 10 kΩ",
+        "Diode `D2`",
+        "Copie du fil sur le trou RESET"
+      ],
+      "numbers": [
+        {
+          "k": "Appui le plus court qui compte",
+          "v": "2,5 µs"
+        },
+        {
+          "k": "Résistance dans la puce",
+          "v": "30 à 60 kΩ"
+        },
+        {
+          "k": "Délai avant le départ",
+          "v": "≈ 65 ms, réglé par les fuses"
+        }
+      ],
+      "links": [
+        "auto-reset",
+        "bootloader",
+        "atmega328p",
+        "fuses"
+      ],
+      "xref": [
+        "hardware/motherboard:reset-signal",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "circuits"
+      ],
+      "examples": [
+        "L’appuyer à la main pour lancer un flash si DTR ne marche pas"
+      ],
+      "myth": "« Reset efface mon programme » → la flash le garde. Seul le contenu de la SRAM repart de zéro.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 11, « System Control and Reset »"
+      ]
+    },
+    {
+      "id": "resonator",
+      "family": "board",
+      "name": "Les deux horloges à 16 MHz",
+      "line": "Deux petites pièces qui vibrent 16 millions de fois par seconde, une pour chaque microcontrôleur.",
+      "what": [
+        "La grosse capsule de métal ovale près de la prise USB est un quartz. Il est tentant de croire qu’elle rythme la puce principale. Le schéma dit autre chose : elle appartient au pont USB, car l’USB exige un rythme précis.",
+        "La puce principale a une pièce bien plus petite à côté d’elle, longue de quelques millimètres : un résonateur céramique. C’est un morceau de céramique qui vibre quand on l’excite, avec ses deux condensateurs déjà à l’intérieur. Il coûte moins cher qu’un quartz, et il est moins exact."
+      ],
+      "focus": "Chaque vibration fait avancer notre programme d’un pas : 62,5 milliardièmes de seconde.",
+      "avoid": "Ne pas compter dessus pour donner l’heure : une erreur de 0,5 % fait déjà 7 minutes par jour. Cela suffit pour un clignotement ou une liaison série, pas pour une horloge.",
+      "inside": [
+        "Résonateur céramique, câblé sur `XTAL1` et `XTAL2` (`PB6` et `PB7`)",
+        "Résistance `R2`, 1 MΩ",
+        "Quartz `Y1` du pont, avec `C9` et `C11`, 22 pF"
+      ],
+      "numbers": [
+        {
+          "k": "Fréquence",
+          "v": "16 MHz"
+        },
+        {
+          "k": "Une période",
+          "v": "1 / 16 000 000 = 62,5 ns"
+        },
+        {
+          "k": "Limite de la puce",
+          "v": "20 MHz, à partir de 4,5 V"
+        }
+      ],
+      "links": [
+        "clock",
+        "usb-bridge",
+        "atmega328p",
+        "usart"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "hardware/motherboard:clock-generator"
+      ],
+      "layers": [
+        "devices",
+        "physics"
+      ],
+      "examples": [
+        "Murata CSTCE16M0V53-R0 pour la puce principale",
+        "ECS-160-20-4X-DU pour le pont"
+      ],
+      "myth": "« La capsule brillante est l’horloge de l’ATmega328P » → c’est celle du pont USB.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zones D2 et D5",
+        "Datasheet de l’ATmega328P, chapitre 9, « Low Power Crystal Oscillator »"
+      ]
+    },
+    {
+      "id": "icsp",
+      "family": "board",
+      "name": "Connecteurs de programmation (ICSP)",
+      "line": "Deux groupes de six picots qui permettent d’écrire dans une puce sans passer par son bootloader.",
+      "what": [
+        "Le groupe au bout de la carte, à l’opposé de la prise USB, est celui de la puce principale. L’autre, près de la prise USB, est celui du pont. Un outil externe, le programmateur, se branche dessus ; il tient la puce en reset et écrit directement ses mémoires.",
+        "C’est l’entrée qui marche toujours, et la seule qui atteint les fuses. C’est donc aussi celle qui peut rendre une carte inutilisable. Le cours n’en a jamais besoin."
+      ],
+      "focus": "Il ne sert pas ici : notre programme passe par l’USB. Mais son picot SCK est le même fil que PB5 et la broche 13.",
+      "avoid": "Écrire par ce connecteur efface normalement d’abord le bootloader. Pour le remettre, il faut un programmateur.",
+      "inside": [
+        "MISO, MOSI, SCK : les trois fils de données",
+        "RESET",
+        "5 V et masse"
+      ],
+      "numbers": [
+        {
+          "k": "Picots",
+          "v": "2 × 3, espacés de 2,54 mm"
+        },
+        {
+          "k": "Broches utilisées sur la puce principale",
+          "v": "`PB3`, `PB4`, `PB5`, RESET"
+        }
+      ],
+      "links": [
+        "fuses",
+        "bootloader",
+        "port-b",
+        "usb-bridge"
+      ],
+      "xref": [
+        "bare-metal:flashing",
+        "hardware:serial-buses"
+      ],
+      "layers": [
+        "circuits",
+        "firmware"
+      ],
+      "examples": [
+        "USBasp, Atmel-ICE",
+        "Une seconde Uno transformée en programmateur"
+      ],
+      "myth": "« Il faut ces picots pour programmer en bare metal » → non : bare metal veut dire sans bibliothèque, pas sans bootloader.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 28, « Serial Downloading »"
+      ]
+    },
+    {
+      "id": "atmega328p",
+      "family": "board",
+      "name": "La puce principale, ATmega328P",
+      "line": "La longue puce à 28 pattes : le petit ordinateur qui exécute notre programme.",
+      "what": [
+        "Tout ce qu’il faut pour exécuter un programme est dedans : un cœur qui calcule, une mémoire qui garde le programme, une autre pour les valeurs qui changent, et des blocs qui comptent, mesurent ou communiquent. On appelle cela un microcontrôleur. Pas d’écran, pas de système : il exécute un seul programme, le nôtre, dès la mise sous tension.",
+        "Sur cette version de la carte, elle est posée sur un support : on peut la retirer et la remplacer. Une encoche en demi-lune marque le côté de la patte 1. On compte les pattes à partir de là, en descendant d’un côté et en remontant de l’autre. Dans le nom, AT vient d’Atmel, son fabricant avant Microchip, et 32 annonce 32 Ko de flash."
+      ],
+      "focus": "Notre programme vit dedans. Sa patte 19 est PB5, le début du fil qui mène à la LED.",
+      "avoid": "Au-dessus de 6 V d’alimentation, ou à plus de 0,5 V au-dessus de l’alimentation sur une broche, elle peut être abîmée pour de bon. Le courant dans ses pattes d’alimentation et de masse doit rester sous 200 mA.",
+      "inside": [
+        "Cœur AVR 8 bits",
+        "Flash, SRAM, EEPROM",
+        "Ports B, C et D",
+        "Trois timers, USART, SPI, I²C, ADC",
+        "Watchdog, surveillance de la tension"
+      ],
+      "numbers": [
+        {
+          "k": "Mémoires",
+          "v": "32 Ko de flash, 2 Ko de SRAM, 1 Ko d’EEPROM"
+        },
+        {
+          "k": "Alimentation",
+          "v": "1,8 à 5,5 V ; 5 V sur cette carte"
+        },
+        {
+          "k": "Fréquence",
+          "v": "20 MHz au plus, 16 ici"
+        },
+        {
+          "k": "Signature",
+          "v": "`1E 95 0F`"
+        }
+      ],
+      "links": [
+        "avr-core",
+        "flash",
+        "sram",
+        "port-b",
+        "resonator",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:microcontroller",
+        "bare-metal:reading-datasheet",
+        "hardware:mcu"
+      ],
+      "layers": [
+        "architecture",
+        "devices"
+      ],
+      "examples": [
+        "ATmega328P-PU : la version à pattes, sur cette carte",
+        "UNO R3 SMD : même puce, petit boîtier carré soudé"
+      ],
+      "myth": "« L’Uno a un processeur Arduino » → Arduino fait la carte. La puce vient de Microchip et se trouve dans beaucoup d’autres appareils.",
+      "further": [
+        "Microchip, datasheet DS40002061B : chercher la ligne 328P dans chaque tableau"
+      ]
+    },
+    {
+      "id": "avr-core",
+      "family": "core",
+      "name": "Cœur AVR",
+      "line": "La partie qui lit les instructions une par une et les exécute.",
+      "what": [
+        "Le cœur répète toujours le même geste : aller chercher une instruction en flash, faire ce qu’elle dit, passer à la suivante. Pendant qu’il en exécute une, il va déjà chercher la suivante : d’où une instruction simple par battement d’horloge.",
+        "Il travaille sur 8 bits, donc sur des nombres de 0 à 255. Pour un nombre plus grand, il lui faut plusieurs instructions. Il a 32 petites cases d’un octet, les registres `r0` à `r31`, où se font tous les calculs. Un autre registre, `SREG`, garde le bilan du dernier calcul et l’interrupteur général des interruptions."
+      ],
+      "focus": "Il exécute deux instructions décisives : l’une fait de PB5 une sortie, l’autre la met à 5 volts.",
+      "avoid": "Une variable de 16 bits se lit en deux fois. Si une interruption la change entre les deux, la valeur lue n’a jamais existé. Le compilateur compte aussi sur un zéro dans `r1` : c’est au code de démarrage de le mettre.",
+      "inside": [
+        "32 registres de 8 bits",
+        "Unité de calcul",
+        "Compteur de programme, 14 bits",
+        "`SREG`, le registre d’état",
+        "`SP`, le pointeur de pile"
+      ],
+      "numbers": [
+        {
+          "k": "Durée d’une instruction simple",
+          "v": "1 cycle = 62,5 ns"
+        },
+        {
+          "k": "Instructions",
+          "v": "131"
+        },
+        {
+          "k": "Entrée dans une interruption",
+          "v": "4 cycles, puis 3 pour le saut"
+        }
+      ],
+      "links": [
+        "flash",
+        "sram",
+        "data-bus",
+        "vectors",
+        "clock"
+      ],
+      "xref": [
+        "hardware/cpu:pipeline",
+        "hardware/cpu:register-file",
+        "bare-metal:disassembly"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "`ldi` : mettre un nombre dans un registre, 1 cycle",
+        "`sbi` : mettre à 1 un bit d’un registre d’entrée-sortie, 2 cycles",
+        "`jmp` : continuer ailleurs, 3 cycles"
+      ],
+      "myth": "« 8 bits, donc il ne compte pas au-delà de 255 » → si, en plusieurs fois, avec une retenue, comme à la main.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 7, « AVR CPU Core »",
+        "Microchip, AVR Instruction Set Manual"
+      ]
+    },
+    {
+      "id": "flash",
+      "family": "core",
+      "name": "Flash, la mémoire du programme",
+      "line": "La mémoire qui garde le programme, même débranchée.",
+      "what": [
+        "Le programme y est écrit une fois et relu à chaque démarrage. Une instruction AVR fait 2 ou 4 octets, donc cette mémoire est rangée en mots de 16 bits : 16 384 mots, soit 32 768 octets.",
+        "D’où un piège : un même endroit a deux adresses. La datasheet compte en mots, les outils (`avr-objdump`, le linker script, le fichier HEX) comptent en octets. Le mot `0x3F00` est l’octet `0x7E00` : on multiplie par deux.",
+        "Flash et SRAM sont deux mondes séparés, chacun avec sa propre adresse 0. On appelle cela une architecture Harvard. Un pointeur C ordinaire regarde dans le monde de la SRAM. Pour lire une constante en flash, il faut une instruction spéciale, `lpm`."
+      ],
+      "focus": "Notre programme y est, à partir de l’adresse 0. Le bootloader occupe les 512 derniers octets.",
+      "avoid": "Elle s’use : 10 000 écritures garanties par page. On n’y arrive jamais en flashant à la main ; une boucle qui écrirait en flash y arriverait en quelques minutes.",
+      "inside": [
+        "256 pages de 128 octets",
+        "Section application, à partir de `0x0000`",
+        "Section du bootloader, à la fin",
+        "Instruction `lpm` pour la lire, `spm` pour l’écrire"
+      ],
+      "numbers": [
+        {
+          "k": "Taille",
+          "v": "32 768 octets, 32 256 pour nous"
+        },
+        {
+          "k": "Page",
+          "v": "128 octets = 64 mots"
+        },
+        {
+          "k": "Effacer ou écrire une page",
+          "v": "3,7 à 4,5 ms chacun"
+        },
+        {
+          "k": "Endurance",
+          "v": "10 000 cycles"
+        }
+      ],
+      "links": [
+        "bootloader",
+        "vectors",
+        "sram",
+        "avr-core",
+        "eeprom"
+      ],
+      "xref": [
+        "bare-metal:memory-flash-ram",
+        "bare-metal:linker-script",
+        "hardware:firmware-flash"
+      ],
+      "layers": [
+        "memory",
+        "devices"
+      ],
+      "examples": [
+        "Les sections `.text` et les valeurs de départ de `.data`",
+        "Dans avr-libc : `PROGMEM` et `pgm_read_byte`"
+      ],
+      "myth": "« Un tableau `const` reste en flash » → sur cette puce, par défaut, il est copié en SRAM au démarrage, parce que les pointeurs regardent là.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 8, « AVR Memories »",
+        "Manuel d’avr-libc, « Data in Program Space »"
+      ]
+    },
+    {
+      "id": "vectors",
+      "family": "core",
+      "name": "Table des vecteurs",
+      "line": "Une liste de 26 sauts au début de la mémoire : où aller au démarrage, et où aller pour chaque événement.",
+      "what": [
+        "Quand un événement survient (un redémarrage, un timer qui finit, un octet reçu), le cœur va à une adresse fixe, différente pour chaque événement. Il y en a 26, l’une après l’autre à partir de l’adresse 0. La première est le redémarrage.",
+        "Sur cette puce, chaque place contient une instruction, en général un `jmp` de 4 octets vers la fonction voulue. Sur la carte STM32, les mêmes places contiennent des adresses, pas des instructions, et la première est le haut de la pile. Recopier la table de l’une sur l’autre ne peut pas marcher."
+      ],
+      "focus": "La toute première instruction de notre programme est à la place numéro 1 : un saut vers notre code de démarrage.",
+      "avoid": "Une place laissée sans saut, alors que son interruption est activée, envoie le cœur exécuter n’importe quoi. Les adresses de la datasheet sont en mots : les doubler pour les retrouver dans le désassemblage.",
+      "inside": [
+        "Place 1 : redémarrage",
+        "Places 2 à 6 : changements sur les broches",
+        "Places 8 à 17 : timers",
+        "Places 19 à 21 : liaison série",
+        "Place 22 : ADC"
+      ],
+      "numbers": [
+        {
+          "k": "Places",
+          "v": "26"
+        },
+        {
+          "k": "Taille de la table",
+          "v": "26 × 4 = 104 octets"
+        },
+        {
+          "k": "Priorité",
+          "v": "l’adresse la plus basse d’abord"
+        }
+      ],
+      "links": [
+        "flash",
+        "avr-core",
+        "bootloader",
+        "timers",
+        "usart"
+      ],
+      "xref": [
+        "bare-metal:interrupts",
+        "bare-metal:startup-code"
+      ],
+      "layers": [
+        "architecture",
+        "firmware"
+      ],
+      "examples": [
+        "`TIMER1_COMPA`, mot `0x0016`, donc octet `0x002C`",
+        "`USART_RX`, mot `0x0024`, donc octet `0x0048`"
+      ],
+      "myth": "« Après un reset, la puce démarre toujours à l’adresse 0 » → sur l’Uno, un fuse l’envoie d’abord au bootloader, qui saute ensuite à 0.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 12, « Interrupts », tableau 12-6"
+      ]
+    },
+    {
+      "id": "sram",
+      "family": "core",
+      "name": "SRAM, la mémoire de travail",
+      "line": "2 048 octets pour tout ce qui change pendant que le programme tourne.",
+      "what": [
+        "Les variables sont là. Cette mémoire est rapide et ne s’use pas, mais elle oublie tout sans courant. Au démarrage, son contenu est quelconque : c’est au code de démarrage d’y mettre les valeurs de départ.",
+        "Elle commence à l’adresse `0x0100`, pas à 0 : les 256 premières adresses sont celles des 32 registres du cœur et des registres des périphériques. Les variables globales s’installent en bas. La pile, qui garde les adresses de retour, part du haut, à `0x08FF`, et descend vers elles."
+      ],
+      "focus": "Notre programme s’en sert à peine : la pile garde une adresse de retour de deux octets, et c’est tout.",
+      "avoid": "Rien n’empêche la pile de marcher sur les variables. Aucun message d’erreur : des valeurs changent toutes seules. Un texte de 100 caractères écrit dans le code coûte ici 101 octets, sur 2 048.",
+      "inside": [
+        "`.data` : globales avec une valeur de départ",
+        "`.bss` : globales qui partent de zéro",
+        "Espace libre",
+        "Pile, qui descend depuis `0x08FF`"
+      ],
+      "numbers": [
+        {
+          "k": "Adresses",
+          "v": "`0x0100` à `0x08FF`"
+        },
+        {
+          "k": "Taille",
+          "v": "2 048 octets"
+        },
+        {
+          "k": "Un accès",
+          "v": "2 cycles = 125 ns"
+        }
+      ],
+      "links": [
+        "data-bus",
+        "flash",
+        "avr-core",
+        "eeprom"
+      ],
+      "xref": [
+        "bare-metal:stack",
+        "bare-metal:memory-flash-ram",
+        "hardware:sram"
+      ],
+      "layers": [
+        "memory",
+        "architecture"
+      ],
+      "examples": [
+        "Le linker script ajoute `0x800000` à ces adresses pour les distinguer de celles de la flash"
+      ],
+      "myth": "« Une variable globale vaut zéro au départ, par magie » → une boucle du code de démarrage écrit ces zéros. Sans elle, la variable contient n’importe quoi.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 8, figure 8-3, « Data Memory Map »",
+        "Manuel d’avr-libc, « Memory Sections »"
+      ]
+    },
+    {
+      "id": "eeprom",
+      "family": "core",
+      "name": "EEPROM, le carnet",
+      "line": "1 024 octets que le programme peut écrire lui-même et retrouver après une coupure.",
+      "what": [
+        "Elle sert aux réglages : un seuil, un compteur, un nom. On l’écrit octet par octet, sans passer par le bootloader.",
+        "C’est un troisième monde d’adresses, à part de la flash et de la SRAM. On y accède par un guichet : mettre l’adresse dans un registre, la valeur dans un autre, puis demander l’écriture avec deux bits, dans un ordre imposé et en moins de quatre cycles."
+      ],
+      "focus": "Notre programme ne s’en sert pas. La LED n’a rien à retenir.",
+      "avoid": "100 000 écritures par octet : une boucle qui sauvegarde à chaque tour l’use en quelques minutes. Une chute de tension pendant une écriture peut l’abîmer.",
+      "inside": [
+        "Registre d’adresse `EEAR`",
+        "Registre de données `EEDR`",
+        "Registre de contrôle `EECR`"
+      ],
+      "numbers": [
+        {
+          "k": "Taille",
+          "v": "1 024 octets"
+        },
+        {
+          "k": "Endurance",
+          "v": "100 000 cycles"
+        }
+      ],
+      "links": [
+        "flash",
+        "sram",
+        "data-bus"
+      ],
+      "layers": [
+        "memory"
+      ],
+      "examples": [
+        "Un exercice naturel en plus, une fois le timer et le bouton maîtrisés"
+      ],
+      "myth": "« Elle est effacée quand on flashe » → par le bootloader, seules les pages de flash reçues sont réécrites.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 8, « EEPROM Data Memory »"
+      ]
+    },
+    {
+      "id": "data-bus",
+      "family": "core",
+      "name": "Bus de données et ses adresses",
+      "line": "Huit fils qui relient le cœur à tout le reste, chaque bloc répondant à son adresse.",
+      "what": [
+        "Pour allumer une broche, le cœur écrit un octet à une adresse, exactement comme en mémoire. Un bloc reconnaît son adresse et prend l’octet : c’est ainsi qu’un programme touche le monde extérieur.",
+        "Les 64 premiers registres des périphériques ont deux adresses. Les instructions courtes `in`, `out`, `sbi` et `cbi` utilisent l’adresse d’entrée-sortie, de `0x00` à `0x3F`. Un pointeur C, `lds` et `sts` utilisent l’adresse de données, `0x20` plus loin. La datasheet donne les deux : `0x05 (0x25)` pour `PORTB`. Celle entre parenthèses est celle du pointeur."
+      ],
+      "focus": "Les deux bits décisifs y passent : un pour le registre de direction, un pour le registre de sortie.",
+      "avoid": "Confondre les deux adresses écrit ailleurs sans aucune erreur : l’adresse de données `0x05` est le registre `r5` du cœur. Au-delà de `0x5F` (timer 1, liaison série, ADC), seule l’adresse de données existe.",
+      "inside": [
+        "`0x00` à `0x1F` : les 32 registres du cœur",
+        "`0x20` à `0x5F` : 64 registres d’entrée-sortie",
+        "`0x60` à `0xFF` : 160 registres étendus",
+        "`0x100` à `0x8FF` : SRAM"
+      ],
+      "numbers": [
+        {
+          "k": "Largeur",
+          "v": "8 bits"
+        },
+        {
+          "k": "Écart entre les deux adresses",
+          "v": "`0x20`, soit 32"
+        },
+        {
+          "k": "Portée de `sbi` et `cbi`",
+          "v": "adresses d’entrée-sortie `0x00` à `0x1F`"
+        }
+      ],
+      "links": [
+        "avr-core",
+        "port-b",
+        "sram",
+        "timers",
+        "usart",
+        "adc"
+      ],
+      "xref": [
+        "bare-metal:memory-mapped-registers",
+        "bare-metal:pointers-addresses"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "`PORTB` : `0x05` pour `sbi`, `0x25` pour un pointeur",
+        "`UDR0` : `0xC6` seulement"
+      ],
+      "myth": "« Un registre est une variable » → y écrire peut faire démarrer un moteur, et deux lectures de suite peuvent donner deux valeurs.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 8, « I/O Memory », et chapitre 36, « Register Summary »"
+      ]
+    },
+    {
+      "id": "fuses",
+      "family": "core",
+      "name": "Fuses et lock bits",
+      "line": "Des réglages profonds de la puce, que le programme ne peut pas changer, et auxquels il ne faut pas toucher.",
+      "what": [
+        "Trois octets rangés à part des mémoires. Ils disent quelle horloge utiliser, où démarrer après un reset, combien de place laisser au bootloader, sous quelle tension s’arrêter. Dans ces octets, un 0 veut dire « actif » et un 1 « inactif » : l’inverse de la lecture habituelle.",
+        "Un quatrième octet, les lock bits, interdit certaines écritures. Arduino s’en sert pour protéger le bootloader d’un programme qui déraille."
+      ],
+      "focus": "L’un d’eux, `BOOTRST`, fait démarrer la puce dans le bootloader. D’autres choisissent le résonateur à 16 MHz.",
+      "avoid": "Ne jamais les écrire pendant le cours. Une mauvaise horloge, ou le reset désactivé, et la puce ne répond plus sans programmateur externe, parfois à haute tension. Le bootloader n’a pas de commande pour les écrire : rester avec `-c arduino` est une protection.",
+      "inside": [
+        "Octet bas : horloge et délai de départ",
+        "Octet haut : bootloader, reset, programmation",
+        "Octet étendu : seuil de tension",
+        "Lock bits"
+      ],
+      "numbers": [
+        {
+          "k": "Valeurs mises par Arduino",
+          "v": "`0xFF`, `0xDE`, `0xFD`"
+        },
+        {
+          "k": "Seuil de tension choisi",
+          "v": "2,7 V"
+        },
+        {
+          "k": "Puce neuve de Microchip",
+          "v": "1 MHz, horloge interne, sans bootloader"
+        }
+      ],
+      "links": [
+        "bootloader",
+        "clock",
+        "icsp",
+        "reset-button"
+      ],
+      "xref": [
+        "bare-metal:flashing"
+      ],
+      "layers": [
+        "firmware",
+        "security"
+      ],
+      "examples": [
+        "Les trois valeurs sont dans `boards.txt`, dans le dépôt ArduinoCore-avr"
+      ],
+      "myth": "« Un fuse grille une fois pour toutes » → le nom est ancien. On peut les réécrire, mais seulement de l’extérieur, si la puce répond encore.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 28, « Fuse Bits », tableaux 28-6, 28-8 et 28-9"
+      ]
+    },
+    {
+      "id": "clock",
+      "family": "periph",
+      "name": "Distribution de l’horloge",
+      "line": "Le rythme du résonateur, distribué à tous les blocs de la puce.",
+      "what": [
+        "L’oscillateur entretient la vibration du résonateur et change son onde en battements nets. Un premier diviseur, qui peut ralentir toute la puce, est laissé à 1. Les battements partent ensuite vers le cœur, les mémoires, les timers, la liaison série et l’ADC.",
+        "Chaque périphérique les divise à nouveau selon ses besoins : 16 millions par seconde, c’est bien trop rapide pour un clignotement. Contrairement au STM32, il n’y a rien à activer avant d’utiliser un port : l’horloge y arrive déjà."
+      ],
+      "focus": "Deux cycles, 125 milliardièmes de seconde : le temps qu’une instruction met PB5 à 1.",
+      "avoid": "La puce ignore sa propre fréquence. Si le code suppose 8 MHz, tout va deux fois trop vite : délais, liaison série, timers.",
+      "inside": [
+        "Oscillateur sur `XTAL1` et `XTAL2`",
+        "Diviseur général, registre `CLKPR`",
+        "Horloges du cœur, de la flash, des entrées-sorties, de l’ADC",
+        "Un oscillateur séparé pour le watchdog"
+      ],
+      "numbers": [
+        {
+          "k": "Fréquence du cœur",
+          "v": "16 MHz"
+        },
+        {
+          "k": "Un cycle",
+          "v": "62,5 ns"
+        },
+        {
+          "k": "En une seconde",
+          "v": "16 millions de cycles"
+        }
+      ],
+      "links": [
+        "resonator",
+        "timers",
+        "avr-core",
+        "usart",
+        "fuses"
+      ],
+      "xref": [
+        "bare-metal:clock-frequency",
+        "bare-metal:busy-wait-delay"
+      ],
+      "layers": [
+        "logic",
+        "circuits"
+      ],
+      "examples": [
+        "Une demi-seconde d’attente : 8 millions de cycles"
+      ],
+      "myth": "« La LED clignote à 16 MHz » → c’est la cadence des instructions. Le clignotement dépend du nombre que le programme en compte.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 9, « System Clock and Clock Options »"
+      ]
+    },
+    {
+      "id": "timers",
+      "family": "periph",
+      "name": "Les trois timers",
+      "line": "Des compteurs qui avancent tout seuls pendant que le cœur fait autre chose.",
+      "what": [
+        "Un timer ajoute 1 à chaque battement qu’il reçoit. Un diviseur placé devant, le prescaler, ralentit les battements : par 8, 64, 256 ou 1 024. Quand le compte atteint la valeur choisie, le timer lève un drapeau, repart de zéro, et peut appeler le cœur.",
+        "Les timers 0 et 2 comptent sur 8 bits, jusqu’à 255. Le timer 1 compte sur 16 bits, jusqu’à 65 535 : c’est celui des longs intervalles. Chacun peut aussi commander deux broches directement, pour la PWM : ce sont les six broches marquées d’un `~`."
+      ],
+      "focus": "Ils dorment pendant ce parcours : la LED reste allumée. Ils entrent en jeu quand il faut la faire clignoter sans occuper le cœur.",
+      "avoid": "L’intervalle compte la valeur plus 1 : on part de zéro. Un drapeau s’efface en y écrivant un 1, pas un 0. Et la broche 13 n’a pas de PWM.",
+      "inside": [
+        "Prescaler",
+        "Compteur `TCNTn`",
+        "Valeurs de comparaison `OCRnA` et `OCRnB`",
+        "Drapeaux `TIFRn`, autorisations `TIMSKn`"
+      ],
+      "numbers": [
+        {
+          "k": "Un pas du timer 1, divisé par 1 024",
+          "v": "64 µs"
+        },
+        {
+          "k": "Son plus long intervalle",
+          "v": "65 536 × 64 µs ≈ 4,19 s"
+        },
+        {
+          "k": "Broches PWM",
+          "v": "3, 5, 6, 9, 10, 11"
+        }
+      ],
+      "links": [
+        "clock",
+        "vectors",
+        "data-bus",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:hardware-timer",
+        "bare-metal:pwm",
+        "bare-metal:interrupts"
+      ],
+      "layers": [
+        "logic",
+        "firmware"
+      ],
+      "examples": [
+        "Timer 1 : clignotement précis",
+        "Timers 0 et 2 : luminosité d’une LED"
+      ],
+      "myth": "« Un timer mesure des secondes » → il compte des battements. Les secondes sont un calcul fait avant, sur le papier.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitres 15 à 18"
+      ]
+    },
+    {
+      "id": "usart",
+      "family": "periph",
+      "name": "Liaison série (USART)",
+      "line": "Le bloc qui envoie et reçoit des octets, un bit après l’autre, sur deux fils.",
+      "what": [
+        "Il prend un octet, ajoute un bit de départ devant et un bit de fin derrière, et envoie les dix bits à un rythme régulier sur la broche `PD1`. Dans l’autre sens, il guette `PD0`, reconnaît le bit de départ et reconstitue l’octet.",
+        "Il n’y a pas de fil d’horloge commun : les deux bouts doivent s’être mis d’accord sur la vitesse. Le bloc l’obtient en divisant les 16 MHz, et la division tombe rarement juste. À 115 200 bit/s, le réglage habituel va 2,1 % trop vite. Le pont fait le même calcul à partir de la même fréquence, donc la même erreur : ils se comprennent."
+      ],
+      "focus": "C’est par lui que le bootloader reçoit notre programme, avant que notre programme existe.",
+      "avoid": "Il sort du 5 V. Avant de le relier à la Nucleo ou à la Basys 3, il faut abaisser sa sortie à 3,3 V. Dans l’autre sens, 3,3 V suffisent tout juste : la puce lit un niveau haut à partir de 3,0 V.",
+      "inside": [
+        "Diviseur de vitesse `UBRR0`",
+        "Registre de données `UDR0`",
+        "Drapeaux dans `UCSR0A`",
+        "Broches `PD0` (réception) et `PD1` (émission)"
+      ],
+      "numbers": [
+        {
+          "k": "Un octet à 115 200 bit/s",
+          "v": "10 bits ≈ 87 µs"
+        },
+        {
+          "k": "Erreur conseillée",
+          "v": "± 2 % au plus, ± 1,5 % en double vitesse"
+        },
+        {
+          "k": "Vitesse maximale ici",
+          "v": "2 Mbit/s"
+        }
+      ],
+      "links": [
+        "usb-bridge",
+        "bootloader",
+        "clock",
+        "vectors",
+        "headers"
+      ],
+      "xref": [
+        "bare-metal:serial-uart",
+        "bare-metal:mixing-voltages"
+      ],
+      "layers": [
+        "logic",
+        "firmware"
+      ],
+      "examples": [
+        "`picocom -b 9600` du côté de l’ordinateur"
+      ],
+      "myth": "« Si des caractères bizarres arrivent, le câble est mauvais » → c’est presque toujours la vitesse qui diffère entre les deux bouts.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 20, « USART0 », tableaux 20-1 et 20-7"
+      ]
+    },
+    {
+      "id": "adc",
+      "family": "periph",
+      "name": "Mesure de tension (ADC)",
+      "line": "Le bloc qui transforme une tension en un nombre de 0 à 1 023.",
+      "what": [
+        "Une broche ne lit d’habitude que haut ou bas. Ce bloc mesure entre les deux, sur les six broches A0 à A5. Il compare la tension à une référence et procède par moitiés : au-dessus ou au-dessous de la moitié ? puis la moitié de la moitié, dix fois de suite.",
+        "Il n’y a qu’un convertisseur pour toutes les broches : un sélecteur les y relie à tour de rôle. La référence est de 5 V si l’on choisit l’alimentation, ou un 1,1 V interne pour les petites tensions."
+      ],
+      "focus": "Il ne participe pas à notre LED. Il sert à la fin de la roadmap, pour régler la luminosité d’une autre LED.",
+      "avoid": "Jamais plus de 5 V sur A0 à A5, ni moins de 0. Si une tension est câblée sur AREF, ne pas choisir une référence interne : les deux seraient en court-circuit. Une source de plus de 10 kΩ donne des mesures en retard.",
+      "inside": [
+        "Sélecteur de broche, `ADMUX`",
+        "Condensateur qui retient la tension, 14 pF",
+        "Comparateur",
+        "Résultat `ADCL` et `ADCH`",
+        "Alimentation filtrée AVCC (`L2`, `C10`)"
+      ],
+      "numbers": [
+        {
+          "k": "Plus petit pas, avec 5 V",
+          "v": "5 / 1 024 ≈ 4,9 mV"
+        },
+        {
+          "k": "Une mesure",
+          "v": "13 battements de sa propre horloge"
+        },
+        {
+          "k": "Son horloge, pour 10 bits justes",
+          "v": "50 à 200 kHz"
+        }
+      ],
+      "links": [
+        "headers",
+        "clock",
+        "data-bus",
+        "timers"
+      ],
+      "xref": [
+        "bare-metal:adc",
+        "hardware:adc-dac"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "Un potentiomètre de 10 kΩ entre 5V et GND",
+        "Un capteur de lumière dans un pont diviseur"
+      ],
+      "myth": "« La mesure est exacte à 4,9 mV » → elle est comparée au 5 V de l’USB, qui varie. Le nombre ne vaut que ce que vaut la référence.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 24, « Analog-to-Digital Converter »"
+      ]
+    },
+    {
+      "id": "port-b",
+      "family": "pin",
+      "name": "Le port B et ses trois registres",
+      "line": "Trois octets où chaque bit commande une broche : son sens, son niveau, sa lecture.",
+      "what": [
+        "Un port regroupe jusqu’à huit broches. Le bit 5 de chaque registre concerne PB5. `DDRB` dit le sens : 1 pour une sortie, 0 pour une entrée. `PORTB` dit le niveau quand la broche est une sortie. `PINB` donne ce qu’il y a vraiment sur la broche.",
+        "`PORTB` a un second rôle : si la broche est une entrée, un 1 branche à l’intérieur de la puce une résistance de 20 à 50 kΩ vers l’alimentation, le pull-up. Et écrire un 1 dans `PINB` inverse la sortie : une particularité de cette famille."
+      ],
+      "table": {
+        "caption": "Les quatre états d’une broche",
+        "head": [
+          "`DDRB`",
+          "`PORTB`",
+          "La broche"
+        ],
+        "rows": [
+          [
+            "0",
+            "0",
+            "Entrée, reliée à rien"
+          ],
+          [
+            "0",
+            "1",
+            "Entrée, tenue en haut par le pull-up"
+          ],
+          [
+            "1",
+            "0",
+            "Sortie à 0 V"
+          ],
+          [
+            "1",
+            "1",
+            "Sortie à 5 V"
+          ]
+        ]
+      },
+      "focus": "Bit 5 à 1 dans `DDRB`, bit 5 à 1 dans `PORTB` : la broche est une sortie à 5 volts.",
+      "avoid": "Écrire l’octet entier change les huit broches d’un coup. Les bits 6 et 7 du port B sont pris par le résonateur. Après un reset, tout est à 0 : toutes les broches sont des entrées.",
+      "inside": [
+        "`DDRB`, le sens",
+        "`PORTB`, le niveau ou le pull-up",
+        "`PINB`, la lecture",
+        "Une double bascule qui stabilise la lecture"
+      ],
+      "numbers": [
+        {
+          "k": "PINB",
+          "v": "`0x03`, pointeur `0x23`"
+        },
+        {
+          "k": "DDRB",
+          "v": "`0x04`, pointeur `0x24`"
+        },
+        {
+          "k": "PORTB",
+          "v": "`0x05`, pointeur `0x25`"
+        }
+      ],
+      "links": [
+        "data-bus",
+        "output-driver",
+        "headers",
+        "led-l"
+      ],
+      "xref": [
+        "bare-metal:gpio",
+        "bare-metal:masks-shifts",
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "architecture",
+        "logic"
+      ],
+      "examples": [
+        "Ports C et D : mêmes trois registres, autres adresses",
+        "Le port C n’a que sept broches, dont une est RESET"
+      ],
+      "myth": "« Mettre `PORTB` à 1 suffit pour allumer la LED » → sans le bit de direction, on ne fait que brancher le pull-up.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 14, « I/O-Ports », tableau 14-1"
+      ]
+    },
+    {
+      "id": "output-driver",
+      "family": "pin",
+      "name": "Les transistors de la broche",
+      "line": "Deux interrupteurs au bout du fil : un vers le 5 V, l’autre vers le 0 V.",
+      "what": [
+        "Le registre ne contient qu’une information. Pour pousser du courant dehors, deux transistors bien plus gros prennent le relais. L’un relie la broche à l’alimentation, l’autre à la masse, jamais les deux à la fois. En entrée, les deux sont ouverts : la broche flotte.",
+        "Ces interrupteurs ne sont pas parfaits : plus on demande de courant, plus la tension baisse. Le fabricant garantit au moins 4,2 V quand il sort 20 mA, pour une alimentation de 5 V. Deux diodes relient aussi la broche à l’alimentation et à la masse, pour absorber de petits dépassements."
+      ],
+      "focus": "Le transistor du haut se ferme : PB5 monte à presque 5 V. Il travaille à peine, car l’amplificateur derrière ne prend presque pas de courant.",
+      "avoid": "40 mA par broche est le seuil de destruction, pas un objectif : rester à 20 mA. Par groupe de broches, la somme a aussi une limite : 150 mA sortants, 100 mA entrants. Un moteur ou un relais ne se branche jamais en direct.",
+      "inside": [
+        "Transistor vers le 5 V",
+        "Transistor vers la masse",
+        "Résistance de pull-up, 20 à 50 kΩ",
+        "Deux diodes de protection"
+      ],
+      "numbers": [
+        {
+          "k": "Courant conseillé",
+          "v": "20 mA au plus"
+        },
+        {
+          "k": "Limite absolue",
+          "v": "40 mA par broche"
+        },
+        {
+          "k": "Niveau haut à 20 mA",
+          "v": "4,2 V au moins, jusqu’à 85 °C"
+        },
+        {
+          "k": "Niveau bas à 20 mA",
+          "v": "0,9 V au plus, jusqu’à 85 °C"
+        }
+      ],
+      "links": [
+        "port-b",
+        "led-buffer",
+        "headers",
+        "atmega328p"
+      ],
+      "xref": [
+        "bare-metal:logic-levels",
+        "bare-metal:led-resistor",
+        "hardware/cpu:transistor"
+      ],
+      "layers": [
+        "devices",
+        "circuits"
+      ],
+      "examples": [
+        "Une LED externe avec 330 Ω : environ 9 mA",
+        "La même sans résistance : au-delà de la limite"
+      ],
+      "myth": "« La puce décide du courant qu’elle envoie » → elle impose une tension. Le courant dépend de ce qu’on branche.",
+      "further": [
+        "Datasheet de l’ATmega328P, chapitre 29, « Absolute Maximum Ratings », et tableau 30-1 avec ses notes 3 et 4"
+      ]
+    },
+    {
+      "id": "led-buffer",
+      "family": "pin",
+      "name": "L’amplificateur devant la LED",
+      "line": "Une petite puce qui recopie la tension de la broche 13 pour la LED, sans rien prendre à la broche.",
+      "what": [
+        "C’est la seconde moitié de `U5`, la puce à huit pattes qui choisit aussi la source de courant. Sa sortie est reliée à une de ses entrées : câblé ainsi, un amplificateur opérationnel rend la tension qu’il reçoit. On l’appelle un suiveur.",
+        "Pourquoi ce détour ? La broche 13 est aussi SCK, un fil rapide dont se servent beaucoup de modules. Si la LED y pendait directement, elle lui prendrait du courant en permanence. Ici, la LED prend son courant à l’amplificateur, et la broche 13 reste libre."
+      ],
+      "focus": "Il reçoit les 5 volts de PB5 et alimente la résistance de la LED à sa place.",
+      "avoid": "Si la broche 13 est une entrée reliée à rien, l’amplificateur recopie une tension quelconque : la LED peut luire ou trembler sans que le programme ait rien demandé. Ce détail dépend de la révision : le vérifier sur le schéma de sa propre carte, surtout avec une copie.",
+      "inside": [
+        "Entrée venue de PB5, réseau `SCK`",
+        "Sortie rebouclée sur l’autre entrée",
+        "Réseau de sortie `L13`, vers la résistance"
+      ],
+      "numbers": [
+        {
+          "k": "Courant pris à la broche",
+          "v": "≈ 15 nA typique, 0,25 µA au plus à 25 °C"
+        },
+        {
+          "k": "Courant donné à la LED",
+          "v": "≈ 2 à 3 mA"
+        }
+      ],
+      "links": [
+        "output-driver",
+        "led-l",
+        "power-switch",
+        "icsp"
+      ],
+      "xref": [
+        "bare-metal:pull-up"
+      ],
+      "layers": [
+        "circuits",
+        "devices"
+      ],
+      "examples": [
+        "`U5B`, moitié d’un LMV358, sur le schéma Rev3e"
+      ],
+      "myth": "« La broche 13 a déjà une résistance pour une LED externe » → la résistance est derrière l’amplificateur. Une LED câblée sur le trou 13 a besoin de la sienne.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zones B4 et B5",
+        "Texas Instruments, datasheet du LMV358"
+      ]
+    },
+    {
+      "id": "led-l",
+      "family": "pin",
+      "name": "LED L et sa résistance",
+      "line": "La petite lumière jaune marquée L : la première chose qu’un programme peut montrer.",
+      "what": [
+        "Elle est à côté de la broche 13, du côté de l’USB. Le courant ne la traverse que dans un sens, de l’amplificateur vers la masse, et la fait briller. Un niveau haut l’allume donc, un niveau bas l’éteint. Ce n’est pas vrai partout : les LED `TX` et `RX` de la même carte sont câblées dans l’autre sens et s’allument au niveau bas.",
+        "Une résistance de 1 kΩ devant elle limite le courant. Avec 5 V derrière et environ 2 V gardés par la LED, il reste 3 V pour la résistance, donc 3 mA. C’est peu, et cela suffit pour la voir."
+      ],
+      "focus": "La fin du parcours : 3 millièmes d’ampère, et la lumière s’allume.",
+      "avoid": "Elle appartient aussi au bootloader, qui la fait clignoter à chaque reset. Avant de conclure, attendre deux secondes après le reset.",
+      "inside": [
+        "Résistance `RN2A`, 1 kΩ",
+        "LED jaune `L`",
+        "Retour à la masse"
+      ],
+      "numbers": [
+        {
+          "k": "Courant, si la LED garde 2 V",
+          "v": "(5 − 2) / 1 000 = 3 mA"
+        },
+        {
+          "k": "Niveau qui l’allume",
+          "v": "haut"
+        }
+      ],
+      "links": [
+        "led-buffer",
+        "port-b",
+        "headers",
+        "bootloader"
+      ],
+      "xref": [
+        "bare-metal:led-resistor",
+        "bare-metal:resistance-ohm"
+      ],
+      "layers": [
+        "devices",
+        "physics"
+      ],
+      "examples": [
+        "LED verte `ON` : reliée au 5 V, aucun programme ne peut l’éteindre",
+        "LED `TX` et `RX` : commandées par le pont"
+      ],
+      "myth": "« Une LED s’allume quand le programme écrit 1 » → cela dépend du câblage. Sur d’autres cartes, c’est 0.",
+      "further": [
+        "Arduino, schéma UNO-TH Rev3e, zones B4 et B5"
+      ]
+    }
+  ],
+  "journey": {
+    "scenario": "Une Uno R3 est reliée à un ordinateur par son câble USB, et par rien d’autre. Un petit programme vient d’être compilé. Il demande une seule chose : allumer la LED marquée L. On suit le courant, puis le programme, jusqu’aux deux transistors qui l’allument. Les valeurs viennent du schéma officiel (Rev3e) et de la datasheet de la puce ; la carte n’a pas été mesurée.",
+    "phases": [
+      {
+        "id": "board",
+        "name": "La carte, pièce par pièce"
+      },
+      {
+        "id": "program",
+        "name": "Le programme, de l’USB à la flash"
+      },
+      {
+        "id": "chip",
+        "name": "Dans la puce"
+      },
+      {
+        "id": "pin",
+        "name": "La broche et la LED"
+      }
+    ],
+    "steps": [
+      {
+        "id": "u01",
+        "phase": "board",
+        "title": "Le courant entre par l’USB",
+        "tag": "5 V · 500 mA",
+        "body": "Le câble apporte 5 volts, c’est-à-dire une poussée, et un fil de retour, la masse, qui compte pour zéro. Juste derrière la prise, une pièce plate laisse passer le courant tant qu’il reste raisonnable : 0,5 ampère. Au-delà, elle chauffe et bloque, puis se remet une fois froide. Le voyant vert ON ne dit qu’une chose : les 5 volts sont là.",
+        "cards": [
+          "usb-socket",
+          "polyfuse"
+        ],
+        "layers": [
+          "circuits",
+          "physics"
+        ]
+      },
+      {
+        "id": "u02",
+        "phase": "board",
+        "title": "Un comparateur choisit la source",
+        "tag": "prise ronde au-dessus de 6,6 V → USB coupé",
+        "body": "La carte a une deuxième entrée, la prise ronde, avec son régulateur qui ramène 7 à 12 volts à 5. Pour que les deux sources ne se poussent pas l’une contre l’autre, une petite puce compare la moitié de la tension de la prise ronde à 3,3 volts. Ici la prise ronde est vide : le transistor placé après le fusible conduit, et l’USB alimente toute la carte.",
+        "cards": [
+          "power-switch",
+          "regulator-5v",
+          "regulator-3v3"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u03",
+        "phase": "board",
+        "title": "Deux petits ordinateurs, pas un",
+        "tag": "28 pattes · 32 plots",
+        "body": "La longue puce sur son support est l’ATmega328P : notre programme tournera dedans. La petite carrée, près de la prise USB, est un autre microcontrôleur de la même famille. Elle a déjà son programme, écrit en usine, et une seule tâche : traduire l’USB en une liaison simple sur deux fils, parce que la grande ne connaît pas l’USB.",
+        "cards": [
+          "atmega328p",
+          "usb-bridge"
+        ],
+        "layers": [
+          "architecture",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u04",
+        "phase": "board",
+        "title": "Une horloge chacun",
+        "tag": "16 MHz = un battement toutes les 62,5 ns",
+        "body": "Un microcontrôleur avance d’un pas à chaque battement d’une horloge. La grosse capsule brillante est un quartz, mais elle appartient au pont USB. Celle de la puce principale est un minuscule rectangle posé à côté d’elle : un résonateur céramique. Les deux vibrent 16 millions de fois par seconde.",
+        "cards": [
+          "resonator"
+        ],
+        "layers": [
+          "devices",
+          "physics"
+        ]
+      },
+      {
+        "id": "u05",
+        "phase": "board",
+        "title": "13, SCK et PB5 : un seul et même fil",
+        "tag": "broche 13 = PB5 = patte 19",
+        "body": "La patte 19 de la puce s’appelle PB5 dans sa datasheet. Une piste la relie au trou marqué 13, à un picot du connecteur à six picots où elle s’appelle SCK, et au circuit de la LED L. Trois noms, un seul fil. Notre programme ne connaîtra que le premier : PB5.",
+        "cards": [
+          "headers",
+          "icsp",
+          "led-l"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u06",
+        "phase": "program",
+        "title": "Les octets arrivent en file",
+        "tag": "115 200 bit/s · un octet ≈ 87 µs",
+        "body": "Sur l’ordinateur, le programme est un fichier de nombres. `avrdude` le lit et l’envoie par le port série. Les octets traversent le câble USB par paquets ; le pont les déballe et les pousse un bit après l’autre, sur un seul fil, vers la patte 2 de la puce principale. Le voyant jaune RX clignote à chaque passage.",
+        "cards": [
+          "usb-socket",
+          "usb-bridge"
+        ],
+        "layers": [
+          "firmware",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u07",
+        "phase": "program",
+        "title": "Mais d’abord, redémarrer la puce",
+        "tag": "10 kΩ × 100 nF = 1 ms",
+        "body": "Avant le premier octet, l’ordinateur abaisse une ligne nommée DTR. Le pont la recopie sur une de ses pattes. Un condensateur transmet cette chute brusque à la patte RESET, puis une résistance la fait remonter en une milliseconde environ. La puce a redémarré, comme si quelqu’un avait appuyé sur le bouton.",
+        "cards": [
+          "auto-reset",
+          "reset-button"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u08",
+        "phase": "program",
+        "title": "Le bootloader se réveille en premier",
+        "tag": "512 octets, à partir de 0x7E00",
+        "body": "Un réglage profond de la puce, un fuse, la fait démarrer non pas à l’adresse 0, mais tout au bout de sa mémoire. Un petit programme y habite, le bootloader. Il fait clignoter la LED L trois fois, écoute sa liaison série et répond à l’ordinateur, qui vérifie qu’il a la bonne puce en face : `1E 95 0F`.",
+        "cards": [
+          "bootloader",
+          "fuses",
+          "usart"
+        ],
+        "layers": [
+          "firmware",
+          "memory"
+        ]
+      },
+      {
+        "id": "u09",
+        "phase": "program",
+        "title": "Page par page dans la flash",
+        "tag": "128 octets · 3,7 à 4,5 ms par opération",
+        "body": "La flash ne s’écrit pas octet par octet. Le bootloader remplit un bloc de 128 octets en mémoire de travail, efface la page voulue, puis l’écrit d’un coup. Il commence à l’adresse 0. Notre programme est si court qu’une ou deux pages suffisent. L’ordinateur relit ensuite le tout pour comparer.",
+        "cards": [
+          "flash",
+          "sram",
+          "bootloader"
+        ],
+        "layers": [
+          "memory",
+          "firmware"
+        ]
+      },
+      {
+        "id": "u10",
+        "phase": "program",
+        "title": "Et il laisse la main",
+        "tag": "redémarrage, puis saut à l’adresse 0",
+        "body": "Le transfert est fini. Le bootloader arme une alarme interne, le watchdog, qui redémarre la puce au bout de quelques millièmes de seconde. Il se réveille à nouveau, voit que cette fois personne n’a tiré la patte RESET, et saute aussitôt à l’adresse 0. À partir d’ici, c’est notre programme qui tourne.",
+        "cards": [
+          "bootloader",
+          "vectors"
+        ],
+        "layers": [
+          "firmware"
+        ]
+      },
+      {
+        "id": "u11",
+        "phase": "chip",
+        "title": "Le premier mot est un saut",
+        "tag": "26 places de 4 octets = 104 octets",
+        "body": "À l’adresse 0 se trouve une table de 26 places, une par événement. Chacune contient une instruction. La première correspond au redémarrage : elle dit « saute au code de démarrage ». Le cœur la lit en flash, obéit, et arrive sur les lignes que l’on a écrites soi-même.",
+        "cards": [
+          "vectors",
+          "flash",
+          "avr-core"
+        ],
+        "layers": [
+          "architecture",
+          "firmware"
+        ]
+      },
+      {
+        "id": "u12",
+        "phase": "chip",
+        "title": "Une instruction par battement, ou presque",
+        "tag": "1 cycle = 62,5 ns",
+        "body": "Les battements du résonateur arrivent au cœur et à chaque bloc. À chacun, le cœur exécute une instruction et va déjà chercher la suivante. Les plus simples prennent un battement, un saut en prend trois. Rien d’autre ne tourne dans la puce : ni système, ni autre programme.",
+        "cards": [
+          "clock",
+          "avr-core"
+        ],
+        "layers": [
+          "logic",
+          "architecture"
+        ]
+      },
+      {
+        "id": "u13",
+        "phase": "chip",
+        "title": "Une adresse de retour sur la pile",
+        "tag": "pile : depuis 0x08FF, vers le bas",
+        "body": "Le code de démarrage prépare le terrain, puis appelle `main`. Pour savoir où revenir, le cœur note l’adresse de l’instruction suivante tout en haut de la SRAM : deux octets, dans une zone appelée la pile. C’est toute la mémoire de travail dont notre programme a besoin.",
+        "cards": [
+          "sram",
+          "avr-core"
+        ],
+        "layers": [
+          "memory",
+          "architecture"
+        ]
+      },
+      {
+        "id": "u14",
+        "phase": "chip",
+        "title": "Deux bits traversent le bus",
+        "tag": "2 cycles = 125 ns par bit",
+        "body": "Le cœur écrit maintenant dans deux registres du port B, comme on écrit dans une mémoire. Chacun a son adresse ; le bloc la reconnaît et garde l’octet. D’abord le bit qui dit « PB5 est une sortie », puis celui qui dit « à 5 volts ». L’instruction courte `sbi` change un seul bit sans toucher aux sept autres.",
+        "cards": [
+          "data-bus",
+          "port-b",
+          "avr-core"
+        ],
+        "layers": [
+          "architecture",
+          "logic"
+        ]
+      },
+      {
+        "id": "u15",
+        "phase": "pin",
+        "title": "Deux bits décident de tout",
+        "tag": "sens = 1 · niveau = 1",
+        "body": "Derrière la patte PB5, deux minuscules mémoires d’un bit gardent chacune leur valeur jusqu’à la prochaine écriture. L’une est le sens, l’autre le niveau. Les deux à 1 : la broche est une sortie, et elle doit monter. Le cœur peut maintenant faire autre chose, la LED restera comme elle est.",
+        "cards": [
+          "port-b"
+        ],
+        "layers": [
+          "logic"
+        ]
+      },
+      {
+        "id": "u16",
+        "phase": "pin",
+        "title": "Le transistor du haut se ferme",
+        "tag": "≥ 4,2 V à 20 mA · jamais 40 mA",
+        "body": "Deux transistors bien plus gros sont au bout du fil. Celui du haut relie la broche au 5 volts, celui du bas à la masse. Les deux bits ferment celui du haut et laissent l’autre ouvert. La tension de PB5 passe de 0 à presque 5 volts, et avec elle celle du trou 13.",
+        "cards": [
+          "output-driver",
+          "headers"
+        ],
+        "layers": [
+          "devices",
+          "circuits"
+        ]
+      },
+      {
+        "id": "u17",
+        "phase": "pin",
+        "title": "Un amplificateur recopie la tension",
+        "tag": "pris à la broche : moins de 1 µA",
+        "body": "Sur l’Uno R3, la LED ne pend pas directement à la broche. La moitié de la petite puce à huit pattes recopie la tension de PB5 et fournit elle-même le courant. La broche ne donne presque rien : elle reste libre pour ce qu’on câble sur le trou 13.",
+        "cards": [
+          "led-buffer"
+        ],
+        "layers": [
+          "circuits"
+        ]
+      },
+      {
+        "id": "u18",
+        "phase": "pin",
+        "title": "3 milliampères, et de la lumière",
+        "tag": "(5 − 2) V / 1 000 Ω = 3 mA",
+        "body": "Le courant traverse une résistance de 1 000 ohms, qui le limite, puis la LED, qui en fait de la lumière, et retourne à la masse. Si la LED garde environ 2 volts, il en reste 3 pour la résistance : 3 millièmes d’ampère. L’éteindre, c’est remettre le bit de niveau à 0 : le transistor du bas se ferme et la tension tombe.",
+        "cards": [
+          "led-l"
+        ],
+        "layers": [
+          "devices",
+          "physics"
+        ]
+      }
+    ],
+    "takeaways": [
+      "La carte, c’est une puce et ce qu’il lui faut autour : un 5 volts propre, une horloge, de quoi la redémarrer et un traducteur pour l’USB.",
+      "Le numéro imprimé sur la carte et le nom de la datasheet sont deux choses. La broche 13 est PB5 : un programme ne connaît que des ports et des bits.",
+      "Un petit programme est déjà là, au bout de la flash. Il reçoit le nôtre et l’écrit. Tant qu’on passe par lui, la carte reste récupérable.",
+      "Commander le monde extérieur, c’est écrire un bit à une adresse. Deux bits suffisent pour la LED : le sens, puis le niveau.",
+      "Attention aux adresses : la flash se compte en mots dans la datasheet et en octets dans les outils, et un registre d’entrée-sortie a deux adresses, séparées de 32."
+    ]
+  }
+}

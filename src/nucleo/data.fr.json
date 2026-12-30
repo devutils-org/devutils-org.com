@@ -1,0 +1,1958 @@
+{
+ "cards": [
+  {
+   "id": "usb-connector",
+   "family": "probe",
+   "name": "Connecteur USB CN1",
+   "line": "La prise par où arrivent à la fois le courant et le programme.",
+   "what": [
+    "C’est une prise USB Mini-B, au milieu du petit côté haut de la carte, légèrement en saillie. Elle n’est pas reliée au STM32F401 : elle mène à l’autre puce, celle du ST-LINK. Deux de ses contacts portent les données, deux autres le 5 V et la masse.",
+    "Une fois branchée, la carte se présente à l’ordinateur comme plusieurs appareils à la fois : une sonde de programmation, un port série et, si l’option est active, un petit disque. Un seul câble suffit donc pour alimenter, programmer et discuter."
+   ],
+   "focus": "Le programme qui allumera LD2 entre par ici, découpé en paquets USB.",
+   "avoid": "Certains câbles ne servent qu’à la charge et n’ont pas de fils de données : la carte s’allume, mais l’ordinateur ne voit rien. Sur un simple chargeur, sans ordinateur pour accorder les 300 mA, la partie STM32 reste éteinte.",
+   "inside": [
+    "Contact 5 V, appelé `U5V` sur le schéma",
+    "Paire de données D+ et D−",
+    "Masse et blindage"
+   ],
+   "numbers": [
+    {
+     "k": "Type",
+     "v": "USB Mini-B"
+    },
+    {
+     "k": "Courant demandé à l’ordinateur",
+     "v": "300 mA (100 mA si JP1 est posé)"
+    },
+    {
+     "k": "Tension",
+     "v": "5 V"
+    }
+   ],
+   "links": [
+    "st-link",
+    "power-jumpers",
+    "status-leds",
+    "virtual-com-port"
+   ],
+   "xref": [
+    "hardware/usb:enumeration",
+    "bare-metal:terminal-tools"
+   ],
+   "layers": [
+    "devices",
+    "networks"
+   ],
+   "examples": [
+    "Câble « Type-A vers Mini-B », comme celui d’anciens appareils photo",
+    "Adaptateur USB-C vers USB-A sur un ordinateur récent"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.5.1",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "st-link",
+   "family": "probe",
+   "name": "Sonde ST-LINK/V2-1",
+   "line": "Une deuxième puce, sur la même carte, dont le métier est de programmer et de surveiller la première.",
+   "what": [
+    "Toute la bande du haut, au-dessus des fentes découpées dans la carte, est un outil à part entière. Sa puce, U2, est un STM32F103CBT6 : un microcontrôleur complet, avec son propre quartz de 8 MHz et son propre régulateur. ST y a mis un logiciel qui parle USB d’un côté et SWD, le langage de débogage des puces Arm, de l’autre.",
+    "L’ordinateur lui demande par exemple « écris ces octets à cette adresse » ou « arrête le cœur ». La sonde le fait sans que la puce visée ait besoin du moindre programme. C’est pour cela qu’une puce vide, ou plantée, peut toujours être reprogrammée."
+   ],
+   "focus": "Elle reçoit le fichier par l’USB et l’écrit dans la flash du STM32F401. Ensuite elle relâche le reset, et n’a plus aucun rôle dans l’allumage.",
+   "avoid": "La bande peut se casser le long des fentes pour garder une carte plus petite. C’est prévu par ST, mais définitif : il faut ensuite câbler l’alimentation et le SWD à la main.",
+   "inside": [
+    "U2, le microcontrôleur de la sonde",
+    "X1, son quartz de 8 MHz",
+    "U1, son régulateur 3,3 V",
+    "CN4, une sortie SWD à six broches pour une autre carte",
+    "CN3, le port série de la sonde"
+   ],
+   "numbers": [
+    {
+     "k": "Puce",
+     "v": "STM32F103CBT6"
+    },
+    {
+     "k": "Protocole vers la cible",
+     "v": "SWD uniquement"
+    },
+    {
+     "k": "Tension minimale de la cible",
+     "v": "3 V"
+    },
+    {
+     "k": "Identifiant USB, dans la liste d’OpenOCD",
+     "v": "`0483:374b`"
+    }
+   ],
+   "links": [
+    "usb-connector",
+    "cn2-jumpers",
+    "virtual-com-port",
+    "mco-hse",
+    "status-leds"
+   ],
+   "xref": [
+    "bare-metal:flashing",
+    "bare-metal:debugging"
+   ],
+   "layers": [
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "OpenOCD, outil libre qui sait lui parler",
+    "GDB, branché sur OpenOCD",
+    "Une sonde ST-LINK/V2 séparée, vendue en boîtier"
+   ],
+   "myth": "« Le ST-LINK fait partie du STM32F401 » → non, c’est une autre puce avec son propre programme. On ne touche jamais à ce programme-là.",
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.4",
+    "ST, UM1075, manuel du ST-LINK/V2",
+    "OpenOCD User’s Guide"
+   ]
+  },
+  {
+   "id": "cn2-jumpers",
+   "family": "probe",
+   "name": "Cavaliers CN2 et liaison SWD",
+   "line": "Deux petits ponts en plastique qui relient la sonde à la puce de la carte.",
+   "what": [
+    "Un cavalier est un capuchon avec une lame de métal à l’intérieur : posé sur deux broches, il les relie. CN2 en porte deux, sur une rangée de quatre broches, en haut à gauche de la puce du ST-LINK. L’un relie `SWCLK`, l’autre `SWDIO`.",
+    "SWD n’a besoin que de ces deux fils. `SWCLK` bat la mesure, `SWDIO` porte les bits, dans un sens puis dans l’autre. Côté puce, ils arrivent sur PA14 et PA13. Dès le reset, ces deux broches sont déjà réglées pour cet usage."
+   ],
+   "focus": "Le programme les traverse bit par bit pour passer d’une moitié de la carte à l’autre.",
+   "avoid": "Un programme qui change le mode de PA13 ou de PA14 coupe la sonde de la puce. On s’en sort en se connectant pendant que le reset est maintenu.",
+   "inside": [
+    "Cavalier `SWCLK`, vers PA14",
+    "Cavalier `SWDIO`, vers PA13",
+    "`NRST`, le fil de reset, qui passe par le pont de soudure SB12"
+   ],
+   "numbers": [
+    {
+     "k": "Deux cavaliers posés",
+     "v": "la sonde vise la puce de la carte (réglage d’usine)"
+    },
+    {
+     "k": "Deux cavaliers retirés",
+     "v": "la sonde vise une carte externe, par CN4"
+    },
+    {
+     "k": "Broches de la puce",
+     "v": "PA13 et PA14"
+    }
+   ],
+   "links": [
+    "st-link",
+    "stm32-package",
+    "reset-button",
+    "flash"
+   ],
+   "xref": [
+    "bare-metal:flashing"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "`Error: init mode failed` dans OpenOCD quand un cavalier manque",
+    "Programmer une autre carte STM32 depuis CN4"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, sections 7.4.4 et 7.4.5",
+    "ST, RM0368, manuel de référence : chapitre 23, Debug support"
+   ]
+  },
+  {
+   "id": "virtual-com-port",
+   "family": "probe",
+   "name": "Port série virtuel",
+   "line": "Le chemin par lequel la puce peut envoyer du texte à l’ordinateur, sans câble en plus.",
+   "what": [
+    "La sonde sert aussi d’interprète pour une liaison série. Ce que le STM32F401 émet sur PA2 arrive à la puce du ST-LINK, qui le renvoie par USB. L’ordinateur voit un port série ordinaire. Ce qui est tapé au clavier fait le chemin inverse et arrive sur PA3.",
+    "Deux ponts de soudure, SB13 et SB14, fermés en usine sous la carte, font cette liaison. En contrepartie, SB62 et SB63 sont ouverts : les emplacements D0 et D1 des connecteurs Arduino ne sont donc reliés à rien."
+   ],
+   "focus": "Pour cette LED, il ne sert pas encore. Plus tard, il permettra au programme de dire ce qu’il fait.",
+   "avoid": "Un module branché sur D0 et D1 ne reçoit rien avec les ponts d’usine. Mieux vaut choisir un autre USART que déplacer des soudures.",
+   "inside": [
+    "PA2, émission de `USART2`",
+    "PA3, réception de `USART2`",
+    "SB13 et SB14, fermés",
+    "SB62 et SB63, ouverts"
+   ],
+   "numbers": [
+    {
+     "k": "Nom sous macOS",
+     "v": "`/dev/cu.usbmodem…`"
+    },
+    {
+     "k": "Nom sous Linux",
+     "v": "`/dev/ttyACM0`, en général"
+    },
+    {
+     "k": "Broches",
+     "v": "PA2 et PA3"
+    }
+   ],
+   "links": [
+    "usart2",
+    "st-link",
+    "usb-connector",
+    "headers"
+   ],
+   "xref": [
+    "bare-metal:serial-uart",
+    "bare-metal:terminal-tools"
+   ],
+   "layers": [
+    "devices",
+    "networks"
+   ],
+   "examples": [
+    "Afficher la valeur d’un capteur",
+    "Envoyer une lettre pour allumer la LED"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.10",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "power-jumpers",
+   "family": "power",
+   "name": "Cavaliers JP5, JP6 et JP1",
+   "line": "Trois petits ponts qui décident d’où vient le courant, et si la puce en reçoit.",
+   "what": [
+    "JP5 choisit la source du 5 V. En position `U5V`, c’est l’USB. En position `E5V`, c’est une alimentation extérieure. JP6, marqué `IDD`, est posé sur le chemin du 3,3 V de la puce. On le retire pour mettre un ampèremètre à la place et lire ce que la puce consomme.",
+    "JP1, près de la prise USB, change le courant demandé à l’ordinateur : 300 mA sans lui, 100 mA avec lui. Il est retiré en sortie d’usine. Entre la prise et JP5, un transistor, T2, ne laisse passer le 5 V qu’une fois la demande acceptée."
+   ],
+   "focus": "JP5 sur `U5V` et JP6 posé : c’est la condition pour que PA5 puisse monter à 3,3 V.",
+   "avoid": "Sans JP6 et sans ampèremètre, la puce n’est plus alimentée, alors que LD3 reste allumée. Avec une alimentation extérieure, ST demande de la brancher avant le câble USB.",
+   "inside": [
+    "JP5 : broche 1 `U5V`, broche 2 vers la carte, broche 3 `E5V`",
+    "JP6 : 3,3 V d’un côté, alimentation de la puce de l’autre",
+    "JP1 : 100 mA ou 300 mA",
+    "T2, l’interrupteur commandé par la sonde"
+   ],
+   "numbers": [
+    {
+     "k": "Réglage d’usine",
+     "v": "JP1 retiré, JP5 sur `U5V`, JP6 posé"
+    },
+    {
+     "k": "Maximum sur l’USB, extensions comprises",
+     "v": "300 mA"
+    },
+    {
+     "k": "E5V",
+     "v": "4,75 à 5,25 V, 500 mA"
+    }
+   ],
+   "links": [
+    "regulators",
+    "usb-connector",
+    "status-leds",
+    "stm32-package"
+   ],
+   "xref": [
+    "bare-metal:multimeter"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Mesurer la consommation avec un ampèremètre sur JP6",
+    "Alimenter une carte autonome par `E5V`"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, sections 7.5 et 7.8",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "regulators",
+   "family": "power",
+   "name": "Régulateurs U4 et U3",
+   "line": "Les pièces qui fabriquent le 3,3 V dont la puce a besoin, à partir du 5 V.",
+   "what": [
+    "U4, un LD39050 minuscule placé entre les deux moitiés, reçoit 5 V et rend 3,3 V stables. La différence part en chaleur. Le pont de soudure SB2 relie sa sortie au reste de la carte. De là, le 3,3 V va aux connecteurs, puis à la puce à travers JP6.",
+    "U3, plus gros, avec une languette de métal, sert seulement si l’on alimente la carte par la broche `VIN`. Il ramène 7 à 12 V à 5 V. La puce refait encore une étape chez elle : son régulateur interne descend à environ 1,2 V pour le cœur."
+   ],
+   "focus": "Le courant de LD2 vient de U4 : 3,3 V, à travers JP6, la puce, puis PA5.",
+   "avoid": "La broche 3V3 est reliée directement à l’alimentation de la puce. Y mettre 5 V dépasse la limite absolue de 4 V et peut la détruire.",
+   "inside": [
+    "U4, LD39050PU33R : 5 V vers 3,3 V",
+    "U3, LD1117S50TR : `VIN` vers 5 V",
+    "D4, une diode qui empêche le retour vers U3",
+    "Condensateurs qui lissent les à-coups"
+   ],
+   "numbers": [
+    {
+     "k": "Sortie de U4",
+     "v": "3,3 V, 500 mA au plus"
+    },
+    {
+     "k": "Entrée VIN",
+     "v": "7 à 12 V"
+    },
+    {
+     "k": "Courant sur VIN",
+     "v": "800 mA à 7 V, 250 mA au-dessus de 9 V"
+    },
+    {
+     "k": "Tension du cœur",
+     "v": "≈ 1,2 V"
+    }
+   ],
+   "links": [
+    "power-jumpers",
+    "stm32-package",
+    "headers",
+    "pin-limits"
+   ],
+   "xref": [
+    "bare-metal:voltage-current",
+    "hardware:vrm"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Alimenter un petit capteur par la broche 3V3",
+    "Une pile de 9 V sur `VIN`, pour un essai court"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, sections 7.5.2 à 7.5.4",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "stm32-package",
+   "family": "board",
+   "name": "La puce STM32F401RET6",
+   "line": "Le carré noir au centre de la grande moitié : l’ordinateur complet que l’on programme.",
+   "what": [
+    "U5 est un boîtier plastique carré de 10 mm de côté, avec 16 pattes par bord, soit 64. Dedans, un seul morceau de silicium porte le processeur, les mémoires et les périphériques. Un petit rond en creux marque l’angle de la patte 1 ; on compte ensuite dans le sens inverse des aiguilles d’une montre.",
+    "Le nom se lit par morceaux. `F4` est la famille à cœur Cortex-M4, `01` le modèle, `R` le boîtier à 64 pattes, `E` les 512 Ko de flash, `T` le type de boîtier. Une patte porte deux noms : son numéro physique, 21, et son nom logique, PA5, celui qu’emploient les registres."
+   ],
+   "focus": "Tout se joue entre cette puce et sa patte 21.",
+   "avoid": "Un doigt chargé d’électricité statique peut l’abîmer. On touche d’abord un objet métallique relié à la terre, et on tient la carte par les bords.",
+   "inside": [
+    "16 pattes par côté",
+    "Port A complet, B presque complet, C complet, et une partie de D et de H",
+    "Pattes d’alimentation réparties sur les quatre côtés",
+    "Condensateurs de 100 nF juste à côté"
+   ],
+   "numbers": [
+    {
+     "k": "Boîtier",
+     "v": "LQFP64, 10 × 10 mm"
+    },
+    {
+     "k": "Fréquence maximale",
+     "v": "84 MHz"
+    },
+    {
+     "k": "Alimentation",
+     "v": "1,7 à 3,6 V ; 3,3 V ici"
+    },
+    {
+     "k": "Limite absolue",
+     "v": "4 V"
+    }
+   ],
+   "links": [
+    "cortex-m4",
+    "flash",
+    "sram",
+    "pin-limits",
+    "headers"
+   ],
+   "xref": [
+    "bare-metal:microcontroller",
+    "hardware:mcu"
+   ],
+   "layers": [
+    "devices",
+    "fabrication"
+   ],
+   "examples": [
+    "Le même schéma de carte porte aussi un STM32F411RE ou un STM32L476RG"
+   ],
+   "further": [
+    "ST, datasheet STM32F401xD/xE (DS10086) : chapitres 4 et 7",
+    "ST, UM1724, manuel des cartes Nucleo-64, figure 3"
+   ]
+  },
+  {
+   "id": "user-led",
+   "family": "board",
+   "name": "LED utilisateur LD2",
+   "line": "La petite lumière verte que le programme peut allumer.",
+   "what": [
+    "LD2 se trouve sous le bouton noir, à côté de sa résistance R31. Le chemin est simple : la broche PA5, un pont de soudure, R31, la LED, puis la masse. Quand PA5 est à 3,3 V, un courant traverse la LED et elle éclaire. À 0 V, plus rien ne pousse le courant et elle s’éteint.",
+    "La résistance fixe ce courant. Le schéma indique 510 Ω. Si la LED garde environ 2 V pour elle, il reste 1,3 V sur R31, donc 1,3 ÷ 510 ≈ 2,5 mA. Le schéma ne donne pas le modèle de la LED : ces 2 V sont une hypothèse courante pour une LED verte."
+   ],
+   "focus": "C’est elle que l’on suit. Niveau haut : allumée. Niveau bas : éteinte.",
+   "avoid": "PA5 est aussi la position D13 des connecteurs. Un module branché dessus partage la broche avec la LED.",
+   "inside": [
+    "SB42, qui relie PA5 à D13",
+    "SB21, qui relie D13 à R31",
+    "R31, 510 Ω",
+    "LD2, verte, vers la masse"
+   ],
+   "numbers": [
+    {
+     "k": "Broche",
+     "v": "PA5, patte 21"
+    },
+    {
+     "k": "Sens",
+     "v": "allumée à l’état haut"
+    },
+    {
+     "k": "Résistance",
+     "v": "510 Ω"
+    },
+    {
+     "k": "Courant",
+     "v": "≈ 2,5 mA, si la LED garde 2 V"
+    }
+   ],
+   "links": [
+    "gpio-port",
+    "pin-driver",
+    "headers",
+    "pin-limits",
+    "status-leds"
+   ],
+   "xref": [
+    "bare-metal:led-resistor",
+    "bare-metal:resistance-ohm"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "La faire clignoter, premier programme de presque tout le monde",
+    "Doser sa lumière avec un timer"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.6",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "user-button",
+   "family": "board",
+   "name": "Bouton bleu B1",
+   "line": "Un bouton que le programme peut lire : appuyé, ou non.",
+   "what": [
+    "B1 est relié à PC13. Une résistance de 4,7 kΩ, R30, tire la broche vers 3,3 V. Au repos, on lit donc 1. Appuyer relie la broche à la masse : on lit 0. C’est l’inverse de ce que l’on attend souvent.",
+    "Un condensateur de 100 nF et une résistance de 100 Ω accompagnent le bouton et arrondissent les transitions. Avec R30, la remontée prend environ une demi-milliseconde. Les rebonds les plus courts sont donc déjà adoucis, pas les plus longs."
+   ],
+   "focus": "Pour cette LED, il ne fait rien. Il deviendra sa commande à l’étape du bouton.",
+   "avoid": "PC13 ne doit pas servir à allumer une LED : ST limite son courant à 3 mA et interdit de l’utiliser comme source.",
+   "inside": [
+    "R30, 4,7 kΩ vers 3,3 V",
+    "C15, 100 nF, avec R29, 100 Ω",
+    "SB17, le pont vers PC13"
+   ],
+   "numbers": [
+    {
+     "k": "Broche",
+     "v": "PC13, patte 2"
+    },
+    {
+     "k": "Au repos",
+     "v": "1 (3,3 V)"
+    },
+    {
+     "k": "Appuyé",
+     "v": "0 (0 V)"
+    },
+    {
+     "k": "Remontée",
+     "v": "4,7 kΩ × 100 nF ≈ 0,5 ms"
+    }
+   ],
+   "links": [
+    "exti",
+    "gpio-port",
+    "reset-button",
+    "nvic"
+   ],
+   "xref": [
+    "bare-metal:pull-up",
+    "bare-metal:contact-bounce"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Changer la vitesse d’un clignotement",
+    "Déclencher une interruption"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.7",
+    "ST, schéma MB1136 C-04"
+   ]
+  },
+  {
+   "id": "reset-button",
+   "family": "board",
+   "name": "Bouton noir B2 et reset",
+   "line": "Le bouton qui remet la puce à son point de départ.",
+   "what": [
+    "B2 relie la broche `NRST` à la masse. Tant qu’elle est à 0 V, la puce est figée. Quand elle remonte, tous les périphériques sont revenus à leur réglage d’origine et le programme repart du début. La flash, elle, garde son contenu.",
+    "La sonde tire sur le même fil quand elle programme. À l’intérieur, une résistance de rappel maintient `NRST` à l’état haut le reste du temps. Mettre sous tension produit le même effet qu’un appui."
+   ],
+   "focus": "C’est au relâchement de `NRST` que le programme de la LED commence à vivre.",
+   "avoid": "Un module posé sur la carte peut appuyer sur B2 en permanence. La puce semble alors morte. ST conseille dans ce cas d’ôter le chapeau du bouton.",
+   "inside": [
+    "B2, chapeau noir",
+    "C14, 100 nF",
+    "SB12, vers la sonde"
+   ],
+   "numbers": [
+    {
+     "k": "Broche",
+     "v": "`NRST`, patte 7"
+    },
+    {
+     "k": "Actif",
+     "v": "à 0 V"
+    },
+    {
+     "k": "Horloge au redémarrage",
+     "v": "16 MHz, interne"
+    }
+   ],
+   "links": [
+    "vector-table",
+    "st-link",
+    "user-button",
+    "hsi"
+   ],
+   "xref": [
+    "bare-metal:startup-code"
+   ],
+   "layers": [
+    "devices",
+    "firmware"
+   ],
+   "examples": [
+    "Relancer un programme sans débrancher le câble",
+    "Reprendre la main sur une puce qui a coupé SWD"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.7",
+    "ST, RM0368, manuel de référence : section 6.1, Reset"
+   ]
+  },
+  {
+   "id": "status-leds",
+   "family": "board",
+   "name": "Voyants LD1 et LD3",
+   "line": "Deux lumières que le programme ne commande pas : elles disent si la carte est alimentée et si la sonde travaille.",
+   "what": [
+    "LD3, rouge, à gauche au-dessus de la puce, est branchée sur le 5 V de la grande moitié. Allumée, elle indique que cette partie est alimentée. LD1, près de la prise USB, appartient à la sonde et change de couleur.",
+    "Rouge clignotant : la carte attend l’ordinateur. Rouge fixe : la liaison USB est prête. Rouge et vert en alternance : échange avec la puce. Vert fixe : échange réussi. Orange : échec."
+   ],
+   "focus": "Avant d’accuser le programme, on regarde ces deux-là.",
+   "avoid": "LD3 ne prouve pas que la puce reçoit du 3,3 V : elle est placée avant le régulateur et avant JP6.",
+   "inside": [
+    "LD3, rouge, à travers R32 (1 kΩ)",
+    "LD1, deux LED dans un seul boîtier"
+   ],
+   "numbers": [
+    {
+     "k": "LD3 allumée",
+     "v": "5 V présent"
+    },
+    {
+     "k": "LD1 rouge fixe",
+     "v": "USB prêt"
+    },
+    {
+     "k": "LD1 verte",
+     "v": "dernier échange réussi"
+    },
+    {
+     "k": "LD1 orange",
+     "v": "échec de communication"
+    }
+   ],
+   "links": [
+    "st-link",
+    "power-jumpers",
+    "user-led",
+    "usb-connector"
+   ],
+   "layers": [
+    "devices"
+   ],
+   "examples": [
+    "LD3 éteinte sur un chargeur : il manque l’accord de l’ordinateur",
+    "LD1 qui clignote sans fin : le système n’a pas reconnu la carte"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.6"
+   ]
+  },
+  {
+   "id": "headers",
+   "family": "board",
+   "name": "Connecteurs Arduino et morpho",
+   "line": "Les rangées de trous et de broches qui sortent presque toutes les pattes de la puce.",
+   "what": [
+    "Les prises noires à trous, CN5, CN6, CN8 et CN9, sont placées comme sur une carte Arduino Uno et reprennent ses noms, D0 à D15 et A0 à A5. À l’extérieur, les deux doubles rangées de 38 broches, CN7 et CN10, sont les connecteurs morpho de ST. Elles donnent accès à toutes les pattes utiles.",
+    "Un même fil a donc plusieurs noms. PA5, patte 21 de la puce, sort en D13 sur CN5 (broche 6) et sur CN10 (broche 11). C’est là qu’on pose la pointe d’un voltmètre, l’autre sur `GND`."
+   ],
+   "focus": "La tension qui allume LD2 peut se mesurer en D13.",
+   "avoid": "La forme est celle d’un Uno, pas la tension : ici les sorties sont à 3,3 V. Une vis ou un fil qui traîne entre deux broches morpho voisines fait un court-circuit.",
+   "inside": [
+    "CN6 : alimentations et reset",
+    "CN8 : A0 à A5",
+    "CN5 et CN9 : D0 à D15",
+    "CN7 et CN10 : morpho, 2 × 19 broches chacun"
+   ],
+   "numbers": [
+    {
+     "k": "PA5",
+     "v": "D13 : CN5 broche 6, CN10 broche 11"
+    },
+    {
+     "k": "PC13",
+     "v": "CN7 broche 23"
+    },
+    {
+     "k": "Masse",
+     "v": "CN6 broches 6 et 7"
+    },
+    {
+     "k": "Pas",
+     "v": "2,54 mm"
+    }
+   ],
+   "links": [
+    "user-led",
+    "regulators",
+    "pin-limits",
+    "adc1"
+   ],
+   "xref": [
+    "bare-metal:breadboard-wiring",
+    "bare-metal:multimeter",
+    "bare-metal:mixing-voltages"
+   ],
+   "layers": [
+    "devices",
+    "circuits"
+   ],
+   "examples": [
+    "Un potentiomètre entre 3V3 et `GND`, milieu sur A0",
+    "Un module prévu pour l’Arduino Uno, s’il accepte 3,3 V"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, figure 17, tableaux 16 et 29"
+   ]
+  },
+  {
+   "id": "cortex-m4",
+   "family": "core",
+   "name": "Cœur Cortex-M4",
+   "line": "La partie qui lit les instructions une par une et les exécute.",
+   "what": [
+    "ST n’a pas dessiné ce cœur : c’est Arm, qui le vend à beaucoup de fabricants. Il travaille sur des mots de 32 bits et possède seize registres, des cases à accès immédiat. Trois ont un rôle fixe : `SP` indique le sommet de la pile, `LR` l’adresse de retour, `PC` l’instruction en cours.",
+    "Il ne comprend que Thumb, un jeu d’instructions de 16 ou 32 bits. C’est pourquoi l’adresse d’une fonction, rangée dans un tableau, se termine toujours par un bit à 1 : ce bit annonce du Thumb. Le cœur ne connaît ni LED ni broche : il ne sait que lire et écrire à des adresses."
+   ],
+   "focus": "Il exécute quelques écritures en mémoire. L’une d’elles allume la LED.",
+   "avoid": "Une instruction flottante avant d’avoir activé l’unité de calcul provoque une erreur de type UsageFault, qui devient HardFault si rien ne la traite.",
+   "inside": [
+    "Seize registres de 32 bits",
+    "Unité de calcul sur nombres à virgule, éteinte au départ",
+    "Contrôleur d’interruptions NVIC",
+    "Compteur SysTick de 24 bits",
+    "Unité de débogage reliée au SWD"
+   ],
+   "numbers": [
+    {
+     "k": "Fréquence au départ",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Fréquence maximale",
+     "v": "84 MHz"
+    },
+    {
+     "k": "Une instruction simple",
+     "v": "≈ 1 cycle, soit 62,5 ns à 16 MHz"
+    }
+   ],
+   "links": [
+    "vector-table",
+    "bus-matrix",
+    "nvic",
+    "flash",
+    "hsi"
+   ],
+   "xref": [
+    "bare-metal:microcontroller",
+    "hardware:cpu-core",
+    "bare-metal:disassembly"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "L’option `-mcpu=cortex-m4 -mthumb` du compilateur",
+    "Le même cœur chez NXP, Nordic ou Texas Instruments"
+   ],
+   "further": [
+    "ST, PM0214, manuel de programmation du Cortex-M4 : chapitre 2, The Cortex-M4 processor"
+   ]
+  },
+  {
+   "id": "flash",
+   "family": "core",
+   "name": "Mémoire flash, 512 Ko",
+   "line": "L’endroit où le programme reste, même sans courant.",
+   "what": [
+    "La flash commence à l’adresse `0x08000000` et se termine à `0x0807FFFF`. Le programme y est lu sur place, sans être recopié. Pour l’écrire, on efface d’abord un bloc entier, appelé secteur, ce qui met tous ses bits à 1. Écrire consiste ensuite à en faire passer certains à 0.",
+    "Elle est découpée en huit secteurs inégaux : quatre de 16 Ko, un de 64 Ko, trois de 128 Ko. Chaque lecture ramène 128 bits d’un coup. Au-dessus de 30 MHz, elle ne suit plus le cœur : il faut lui accorder des cycles d’attente, dans `FLASH_ACR`."
+   ],
+   "focus": "Le programme de la LED tient largement dans le premier secteur, à partir de `0x08000000`.",
+   "avoid": "Les octets d’option peuvent verrouiller la puce : le niveau 2 de protection est définitif. Aucune étape de la roadmap n’a besoin d’y toucher.",
+   "inside": [
+    "Secteurs 0 à 3 : 16 Ko",
+    "Secteur 4 : 64 Ko",
+    "Secteurs 5 à 7 : 128 Ko",
+    "Mémoire système en `0x1FFF0000` : le bootloader de ST",
+    "Octets d’option, à laisser tels quels"
+   ],
+   "numbers": [
+    {
+     "k": "Adresses",
+     "v": "`0x08000000` à `0x0807FFFF`"
+    },
+    {
+     "k": "Effacer 16 Ko",
+     "v": "≈ 0,25 à 0,4 s, selon la largeur d’écriture"
+    },
+    {
+     "k": "Écrire un mot",
+     "v": "≈ 16 µs"
+    },
+    {
+     "k": "Endurance garantie",
+     "v": "10 000 effacements"
+    },
+    {
+     "k": "Attente à 84 MHz et 3,3 V",
+     "v": "2 cycles"
+    }
+   ],
+   "links": [
+    "sram",
+    "vector-table",
+    "bus-matrix",
+    "st-link",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:memory-flash-ram",
+    "bare-metal:linker-script",
+    "hardware:nand-flash"
+   ],
+   "layers": [
+    "memory",
+    "devices"
+   ],
+   "examples": [
+    "La ligne `FLASH` d’un script d’édition de liens",
+    "Une table de constantes `const`"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 3, Embedded flash memory interface",
+    "ST, datasheet STM32F401xD/xE (DS10086) : section 6.3.12, Memory characteristics"
+   ]
+  },
+  {
+   "id": "sram",
+   "family": "core",
+   "name": "SRAM, 96 Ko",
+   "line": "La mémoire de travail : rapide, mais vide à chaque mise sous tension.",
+   "what": [
+    "Elle va de `0x20000000` à `0x20017FFF`. On y trouve les variables du programme et la pile, l’espace où les fonctions posent leurs notes temporaires. Le cœur y lit et y écrit sans attendre, même à 84 MHz.",
+    "À la mise sous tension, son contenu est quelconque. Ce sont les premières lignes du programme qui doivent y recopier les variables ayant une valeur de départ, et mettre les autres à zéro. Personne ne le fait à leur place quand on travaille sans bibliothèque."
+   ],
+   "focus": "La pile commence tout en haut, à `0x20018000`, et descend. Allumer la LED n’en consomme que quelques octets.",
+   "avoid": "Rien n’empêche la pile de descendre jusqu’aux variables et de les écraser. Aucun message ne le signale.",
+   "inside": [
+    "Variables en bas",
+    "Pile en haut, qui descend",
+    "Entre les deux, l’espace libre"
+   ],
+   "numbers": [
+    {
+     "k": "Adresses",
+     "v": "`0x20000000` à `0x20017FFF`"
+    },
+    {
+     "k": "Taille",
+     "v": "96 Ko, soit 98 304 octets"
+    },
+    {
+     "k": "Cycles d’attente",
+     "v": "0"
+    }
+   ],
+   "links": [
+    "flash",
+    "vector-table",
+    "cortex-m4",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:stack",
+    "bare-metal:startup-code",
+    "hardware:sram"
+   ],
+   "layers": [
+    "memory"
+   ],
+   "examples": [
+    "Un tampon qui garde les derniers octets reçus",
+    "Un compteur de millisecondes"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : section 2.3.1, Embedded SRAM"
+   ]
+  },
+  {
+   "id": "vector-table",
+   "family": "core",
+   "name": "Table des vecteurs et BOOT0",
+   "line": "Une liste d’adresses, au tout début du programme, que la puce lit avant la moindre instruction.",
+   "what": [
+    "Au reset, le cœur lit deux mots de 32 bits. Le premier, à l’adresse 0, va dans `SP` : c’est le sommet de la pile. Le second, à l’adresse 4, va dans `PC` : c’est l’adresse de la première fonction. Les cases suivantes donnent, dans un ordre fixé, la fonction à appeler pour chaque erreur et chaque interruption.",
+    "L’adresse 0 n’est pas une vraie mémoire : c’est une fenêtre. La broche `BOOT0` décide de ce qu’on y voit. À 0, ce qui est le cas sur cette carte grâce à la résistance R33, on y voit la flash. À 1, on y voit soit le bootloader écrit par ST en usine, soit la SRAM, selon `BOOT1`."
+   ],
+   "focus": "Deux mots corrects au début de la flash, et le programme de la LED démarre. Un seul faux, et rien ne se passe.",
+   "avoid": "Une case oubliée au milieu décale toutes les suivantes : la mauvaise fonction est appelée. La case 0 du tableau de RM0368 est marquée « Reserved » : c’est bien celle de la pile.",
+   "inside": [
+    "Case 0 : sommet de la pile",
+    "Case 1 : `Reset`",
+    "Cases 2 à 15 : erreurs et événements du cœur",
+    "À partir de la case 16 : interruptions des périphériques"
+   ],
+   "numbers": [
+    {
+     "k": "Taille d’une case",
+     "v": "4 octets"
+    },
+    {
+     "k": "Case d’une interruption de position n",
+     "v": "adresse `0x40` + 4 × n"
+    },
+    {
+     "k": "Dernier bit d’une adresse de fonction",
+     "v": "toujours 1 (Thumb)"
+    }
+   ],
+   "links": [
+    "flash",
+    "sram",
+    "reset-button",
+    "nvic",
+    "cortex-m4"
+   ],
+   "xref": [
+    "bare-metal:startup-code",
+    "bare-metal:linker-script"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "TIM2, position 28 : `0x40` + 4 × 28 = `0xB0`",
+    "Lire les deux premiers mots avec `arm-none-eabi-objdump -s`"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : section 2.4, Boot configuration, et tableau 38",
+    "ST, PM0214, manuel de programmation du Cortex-M4 : section 2.3.4, Vector table"
+   ]
+  },
+  {
+   "id": "bus-matrix",
+   "family": "core",
+   "name": "Bus et carte des adresses",
+   "line": "Le réseau de fils qui conduit chaque lecture et chaque écriture au bon endroit.",
+   "what": [
+    "Le cœur a trois sorties : une pour les instructions, une pour les constantes rangées en flash, une pour tout le reste. Un aiguillage central, la matrice, les relie aux mémoires et aux périphériques. C’est l’adresse, et elle seule, qui choisit la destination.",
+    "Les périphériques sont rangés derrière trois branches. AHB1 porte les ports de broches et la commande des horloges. APB1 porte `TIM2` à `TIM5` et `USART2`. APB2 porte `TIM1`, l’ADC, `EXTI` et `SYSCFG`. La branche compte : elle fixe l’horloge du périphérique et le registre qui l’allume."
+   ],
+   "focus": "Une écriture vers `0x4002…` ne va ni en flash ni en SRAM : elle sort vers AHB1 et atteint le port A.",
+   "avoid": "Écrire à une adresse où il n’y a rien provoque une erreur du cœur, souvent visible comme un HardFault.",
+   "inside": [
+    "I-bus : instructions",
+    "D-bus : constantes en flash",
+    "S-bus : SRAM et périphériques",
+    "AHB1, APB1, APB2 : les branches"
+   ],
+   "numbers": [
+    {
+     "k": "Flash",
+     "v": "`0x08000000`"
+    },
+    {
+     "k": "SRAM",
+     "v": "`0x20000000`"
+    },
+    {
+     "k": "APB1",
+     "v": "à partir de `0x40000000`, 42 MHz au plus"
+    },
+    {
+     "k": "APB2",
+     "v": "à partir de `0x40010000`, 84 MHz au plus"
+    },
+    {
+     "k": "AHB1",
+     "v": "à partir de `0x40020000`, 84 MHz au plus"
+    }
+   ],
+   "links": [
+    "cortex-m4",
+    "flash",
+    "sram",
+    "gpio-port",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:memory-mapped-registers",
+    "bare-metal:pointers-addresses"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Le tableau 1 de RM0368, à garder ouvert en permanence"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : sections 2.1 à 2.3"
+   ]
+  },
+  {
+   "id": "nvic",
+   "family": "core",
+   "name": "Contrôleur d’interruptions NVIC",
+   "line": "Le portier qui décide si une demande peut interrompre le programme en cours.",
+   "what": [
+    "Chaque périphérique dispose d’un fil d’appel vers le NVIC, avec un numéro : sa position. Si cette position est autorisée et si rien de plus urgent n’est en cours, le cœur range huit registres sur la pile, lit une adresse dans la table des vecteurs et saute à la fonction indiquée. Au retour, il reprend où il en était.",
+    "Une position s’autorise dans les registres `NVIC_ISER`, 32 positions par registre. La position 28 est donc dans `NVIC_ISER0`, la position 40 dans `NVIC_ISER1`, au bit 8. Autoriser une position ne suffit pas : le périphérique doit aussi être réglé pour appeler."
+   ],
+   "focus": "La LED allumée par une simple écriture n’a pas besoin de lui. Le bouton et le timer, si.",
+   "avoid": "Si la fonction n’efface pas la demande dans le périphérique, elle est rappelée sans fin et le programme principal n’avance plus.",
+   "inside": [
+    "Autoriser : `NVIC_ISER`",
+    "Interdire : `NVIC_ICER`",
+    "En attente : `NVIC_ISPR`, `NVIC_ICPR`",
+    "Priorités : `NVIC_IPR`"
+   ],
+   "numbers": [
+    {
+     "k": "Interruptions sur cette puce",
+     "v": "52"
+    },
+    {
+     "k": "Niveaux de priorité",
+     "v": "16, le 0 étant le plus urgent"
+    },
+    {
+     "k": "Position de TIM2",
+     "v": "28"
+    },
+    {
+     "k": "Position de USART2",
+     "v": "38"
+    },
+    {
+     "k": "Position des lignes EXTI 10 à 15",
+     "v": "40"
+    }
+   ],
+   "links": [
+    "exti",
+    "timers",
+    "vector-table",
+    "cortex-m4",
+    "usart2"
+   ],
+   "xref": [
+    "bare-metal:interrupts",
+    "hardware:interrupt-controller"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Réagir à un bouton sans le surveiller",
+    "Compter les millisecondes en arrière-plan"
+   ],
+   "further": [
+    "ST, PM0214, manuel de programmation du Cortex-M4 : section 4.3, NVIC",
+    "ST, RM0368, manuel de référence : chapitre 10, Interrupts and events"
+   ]
+  },
+  {
+   "id": "hsi",
+   "family": "clock",
+   "name": "Horloge interne HSI, 16 MHz",
+   "line": "Le battement qui fait avancer la puce dès la mise sous tension.",
+   "what": [
+    "HSI est un petit circuit oscillant gravé dans la puce, fait de résistances et de condensateurs. Il ne demande aucune pièce extérieure et démarre en quelques microsecondes. Après chaque reset, c’est toujours lui qui cadence le cœur et les bus, sans division.",
+    "Il est moins précis qu’un quartz et varie avec la température. ST le règle en usine à 1 % près, à 25 °C. Pour faire clignoter une LED, c’est invisible. Pour une liaison série, cela reste acceptable à température ambiante. Pour une montre, non."
+   ],
+   "focus": "Il cadence tout le programme de la LED. Un cycle dure 62,5 ns.",
+   "avoid": "Beaucoup de calculs trouvés en ligne supposent 84 MHz. Sans réglage, la puce tourne à 16 MHz : un clignotement prévu pour 84 MHz serait environ cinq fois trop lent.",
+   "inside": [
+    "Un oscillateur à résistance et condensateur",
+    "Un réglage d’usine, `HSICAL`",
+    "Un bit « prêt », `HSIRDY`"
+   ],
+   "numbers": [
+    {
+     "k": "Fréquence",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Période",
+     "v": "62,5 ns"
+    },
+    {
+     "k": "Précision à 25 °C, puce non soudée",
+     "v": "± 1 %"
+    },
+    {
+     "k": "Précision de −10 à 85 °C",
+     "v": "± 4 %"
+    },
+    {
+     "k": "Démarrage",
+     "v": "≈ 2,2 µs"
+    }
+   ],
+   "links": [
+    "rcc",
+    "mco-hse",
+    "timers",
+    "reset-button"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Tous les premiers essais de la roadmap"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : section 6.2.2, HSI clock",
+    "ST, datasheet STM32F401xD/xE (DS10086) : tableau 39"
+   ]
+  },
+  {
+   "id": "mco-hse",
+   "family": "clock",
+   "name": "Horloge externe HSE et MCO",
+   "line": "Un battement plus précis, prêté par la sonde.",
+   "what": [
+    "La puce accepte une horloge extérieure sur la broche PH0. Il y a deux façons d’en fournir une. Un quartz posé à côté, que la puce fait vibrer elle-même. Ou un signal déjà fabriqué ailleurs, qu’il suffit de laisser entrer : c’est le mode `bypass`, réglé par le bit `HSEBYP`.",
+    "Sur cette carte, l’emplacement du quartz, X3, est vide. À partir de la révision C-02, la sonde envoie son propre signal de 8 MHz, appelé MCO, à travers SB16 et SB50. C’est donc `bypass` qu’il faut choisir. Sur la révision C-01, ce fil n’est pas relié : HSE n’existe pas. La révision est écrite sur une étiquette, au dos."
+   ],
+   "focus": "La LED s’en passe : elle marche sur l’horloge interne.",
+   "avoid": "En mode quartz, `HSERDY` risque de ne jamais passer à 1, et un programme qui l’attend sans limite reste bloqué. Si la bande de la sonde est cassée, MCO disparaît avec elle.",
+   "inside": [
+    "X1, le quartz de la sonde",
+    "SB16 et SB50, les ponts de MCO",
+    "X3, emplacement vide",
+    "X2, quartz de 32,768 kHz, pour l’heure (C-02 et suivantes)"
+   ],
+   "numbers": [
+    {
+     "k": "Signal MCO",
+     "v": "8 MHz, non modifiable"
+    },
+    {
+     "k": "Broche",
+     "v": "PH0, patte 5"
+    },
+    {
+     "k": "Révision C-01",
+     "v": "HSE non reliée"
+    },
+    {
+     "k": "Révision C-02 et suivantes",
+     "v": "HSE par MCO"
+    }
+   ],
+   "links": [
+    "st-link",
+    "rcc",
+    "hsi",
+    "usart2"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency",
+    "hardware:clock"
+   ],
+   "layers": [
+    "circuits",
+    "devices"
+   ],
+   "examples": [
+    "Atteindre 84 MHz avec une bonne précision",
+    "Fournir les 48 MHz exacts qu’exige l’USB"
+   ],
+   "further": [
+    "ST, UM1724, manuel des cartes Nucleo-64, section 7.9",
+    "ST, RM0368, manuel de référence : section 6.2.1, HSE clock"
+   ]
+  },
+  {
+   "id": "rcc",
+   "family": "clock",
+   "name": "RCC : robinets d’horloge et PLL",
+   "line": "Le bloc qui distribue l’horloge, et qui la coupe à tout ce qui ne sert pas.",
+   "what": [
+    "Chaque périphérique a un robinet : un bit dans un registre d’activation. Au départ, presque tous sont fermés, pour économiser l’énergie. Un périphérique sans horloge ignore ce qu’on lui écrit, sans message d’erreur. Ouvrir le robinet est donc toujours le premier geste.",
+    "RCC choisit aussi la source générale, HSI ou HSE, et contient la PLL, un circuit qui multiplie une fréquence. On divise l’entrée par M pour obtenir 1 à 2 MHz, on multiplie par N, puis on divise par P. Exemple : 16 MHz ÷ 8 × 192 ÷ 8 = 48 MHz."
+   ],
+   "focus": "Il ouvre l’horloge du port A. Sans cela, PA5 ne bouge pas.",
+   "avoid": "Il faut deux cycles environ entre l’ouverture et le premier accès : ST conseille de relire le registre juste après. Pour accélérer, on règle les attentes de la flash avant de monter la fréquence, jamais après.",
+   "inside": [
+    "`RCC_AHB1ENR` : ports de broches, DMA",
+    "`RCC_APB1ENR` : `TIM2` à `TIM5`, `USART2`",
+    "`RCC_APB2ENR` : `TIM1`, `ADC1`, `SYSCFG`",
+    "`RCC_CR`, `RCC_PLLCFGR`, `RCC_CFGR` : sources et PLL"
+   ],
+   "numbers": [
+    {
+     "k": "Base",
+     "v": "`0x40023800`"
+    },
+    {
+     "k": "Entrée du multiplicateur",
+     "v": "1 à 2 MHz"
+    },
+    {
+     "k": "Sortie du multiplicateur",
+     "v": "192 à 432 MHz"
+    },
+    {
+     "k": "P",
+     "v": "2, 4, 6 ou 8"
+    },
+    {
+     "k": "Plafonds",
+     "v": "84 MHz ; 42 MHz pour APB1"
+    }
+   ],
+   "links": [
+    "hsi",
+    "mco-hse",
+    "gpio-port",
+    "timers",
+    "flash"
+   ],
+   "xref": [
+    "bare-metal:clock-frequency",
+    "bare-metal:memory-mapped-registers"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Le premier registre de tout programme pour STM32",
+    "Passer de 16 à 84 MHz"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 6, Reset and clock control",
+    "ST, ES0299, errata du STM32F401xD/xE : section 2.2.7"
+   ]
+  },
+  {
+   "id": "gpio-port",
+   "family": "io",
+   "name": "Port GPIO A et ses registres",
+   "line": "Le groupe de seize broches dont fait partie celle de la LED, et les cases qui les commandent.",
+   "what": [
+    "Un port réunit seize broches, numérotées de 0 à 15. PA5 se lit : port A, broche 5. Chaque port a les mêmes registres, à la même distance de son adresse de base. `MODER` donne le rôle de chaque broche sur deux bits : `00` entrée, `01` sortie, `10` fonction alternative, `11` analogique.",
+    "`ODR` contient les niveaux à sortir, `IDR` les niveaux lus. `BSRR` modifie `ODR` sans le relire : écrire 1 dans sa moitié basse met une broche à 1, écrire 1 dans sa moitié haute la met à 0, écrire 0 ne change rien. Une interruption ne peut donc pas se glisser au milieu."
+   ],
+   "focus": "La paire de bits de la broche 5 en fait une sortie ; un bit de `BSRR` la fait monter.",
+   "avoid": "Au reset, `MODER` du port A n’est pas à zéro : les broches 13 à 15 servent au débogage. Écrire une valeur entière par-dessus coupe la sonde. On ne modifie que ses deux bits.",
+   "inside": [
+    "`MODER` : rôle, 2 bits par broche",
+    "`OTYPER`, `OSPEEDR`, `PUPDR` : type, vitesse, rappel",
+    "`IDR` : ce qui est lu",
+    "`ODR` : ce qui est sorti",
+    "`BSRR` : mettre à 1 ou à 0 sans relire",
+    "`AFRL`, `AFRH` : choix de la fonction alternative"
+   ],
+   "numbers": [
+    {
+     "k": "Base du port A",
+     "v": "`0x40020000`"
+    },
+    {
+     "k": "Port suivant",
+     "v": "+ `0x400`"
+    },
+    {
+     "k": "Exemple : broche 9 dans MODER",
+     "v": "bits 19 et 18"
+    },
+    {
+     "k": "MODER du port A au reset",
+     "v": "`0xA8000000`"
+    }
+   ],
+   "links": [
+    "pin-driver",
+    "rcc",
+    "user-led",
+    "exti",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:gpio",
+    "bare-metal:masks-shifts",
+    "hardware:gpio"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Lire le port C pour connaître l’état du bouton",
+    "Commander huit LED d’une seule écriture"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 8, General-purpose I/Os"
+   ]
+  },
+  {
+   "id": "pin-driver",
+   "family": "io",
+   "name": "Étage de sortie d’une broche",
+   "line": "Les deux interrupteurs qui relient la patte au 3,3 V ou à la masse.",
+   "what": [
+    "Derrière chaque patte se trouvent deux transistors en série. Celui du haut, un P-MOS, la relie à l’alimentation. Celui du bas, un N-MOS, la relie à la masse. Le bit de `ODR` choisit : à 1 celui du haut conduit, à 0 celui du bas. Jamais les deux.",
+    "En entrée, les deux sont coupés. Un détecteur à deux seuils, le trigger de Schmitt, transforme la tension en 0 ou en 1. Deux résistances internes d’environ 40 kΩ peuvent tirer la broche vers le haut ou vers le bas. Des diodes de protection absorbent les petites décharges."
+   ],
+   "focus": "Le P-MOS de PA5 conduit : les 3,3 V atteignent la patte 21.",
+   "avoid": "Relier deux sorties entre elles crée un court-circuit dès que l’une est à 1 et l’autre à 0.",
+   "inside": [
+    "P-MOS, vers 3,3 V",
+    "N-MOS, vers la masse",
+    "Trigger de Schmitt",
+    "Résistances de rappel débrayables",
+    "Diodes de protection"
+   ],
+   "numbers": [
+    {
+     "k": "Niveau haut, jusqu’à 8 mA",
+     "v": "au moins 2,9 V"
+    },
+    {
+     "k": "Niveau bas, jusqu’à 8 mA",
+     "v": "au plus 0,4 V"
+    },
+    {
+     "k": "Lu comme 0",
+     "v": "sous 0,99 V (0,3 × 3,3)"
+    },
+    {
+     "k": "Lu comme 1",
+     "v": "au-dessus de 2,31 V (0,7 × 3,3)"
+    },
+    {
+     "k": "Rappel interne",
+     "v": "30 à 50 kΩ"
+    }
+   ],
+   "links": [
+    "gpio-port",
+    "pin-limits",
+    "user-led",
+    "stm32-package"
+   ],
+   "xref": [
+    "bare-metal:logic-levels",
+    "bare-metal:pull-up",
+    "hardware/cpu:transistor"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "Mode `open-drain` : seul le N-MOS travaille, utile à plusieurs sur un même fil"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : sections 8.3.9 et 8.3.10",
+    "ST, datasheet STM32F401xD/xE (DS10086) : tableaux 54 et 55"
+   ]
+  },
+  {
+   "id": "pin-limits",
+   "family": "io",
+   "name": "Limites des broches et 5 V",
+   "line": "Ce qu’une broche supporte, et ce qui la détruit.",
+   "what": [
+    "Une broche peut fournir ou absorber 8 mA en gardant de bons niveaux, 20 mA avec des niveaux dégradés. 25 mA est la limite absolue. L’ensemble des broches ne doit pas dépasser 120 mA. PC13, PC14 et PC15 font exception : 3 mA, et jamais pour allumer une LED.",
+    "Les sorties sont à 3,3 V, mais la datasheet marque toutes les broches d’entrée-sortie de ce boîtier « FT » : en entrée numérique, elles tolèrent 5 V. Quatre conditions : la puce est alimentée, la broche n’est pas en mode analogique, ses résistances de rappel internes sont coupées, et PC14, PC15, PH0, PH1 ne servent pas d’oscillateur."
+   ],
+   "focus": "2,5 mA pour LD2 : très loin de la limite, grâce à R31.",
+   "avoid": "Avec la carte débranchée, un signal de 5 V sur une broche dépasse la limite : l’alimentation de la puce est à 0 V. On coupe donc d’abord ce qui est à 5 V. Une tension négative n’est jamais admise.",
+   "inside": [
+    "Limite par broche",
+    "Limite pour l’ensemble",
+    "Broches PC13 à PC15",
+    "Tolérance au 5 V, sous conditions",
+    "`BOOT0`, qui n’est pas une broche FT"
+   ],
+   "numbers": [
+    {
+     "k": "Courant normal",
+     "v": "8 mA"
+    },
+    {
+     "k": "Limite absolue",
+     "v": "25 mA par broche, 120 mA au total"
+    },
+    {
+     "k": "PC13 à PC15",
+     "v": "3 mA"
+    },
+    {
+     "k": "Entrée FT",
+     "v": "alimentation + 4 V au plus, limite absolue"
+    },
+    {
+     "k": "Entrée analogique",
+     "v": "0 à 3,3 V"
+    }
+   ],
+   "links": [
+    "pin-driver",
+    "adc1",
+    "headers",
+    "regulators",
+    "user-button"
+   ],
+   "xref": [
+    "bare-metal:mixing-voltages",
+    "bare-metal:resistance-ohm",
+    "bare-metal:reading-datasheet"
+   ],
+   "layers": [
+    "circuits",
+    "physics"
+   ],
+   "examples": [
+    "LED externe : toujours une résistance, 330 Ω à 1 kΩ",
+    "Moteur ou relais : par un transistor, jamais en direct"
+   ],
+   "myth": "« Une puce tolérante au 5 V peut commander du 5 V » → non : elle accepte 5 V en entrée, mais ne sort jamais plus de 3,3 V.",
+   "further": [
+    "ST, datasheet STM32F401xD/xE (DS10086) : tableaux 8, 11, 12, 54 et 55"
+   ]
+  },
+  {
+   "id": "timers",
+   "family": "io",
+   "name": "Timers et SysTick",
+   "line": "Des compteurs qui mesurent le temps tout seuls, pendant que le programme fait autre chose.",
+   "what": [
+    "Un timer est un compteur qui avance à chaque battement. Un premier réglage, `PSC`, ralentit ce battement en le divisant par `PSC` + 1. Un second, `ARR`, fixe la valeur où le compteur repart de zéro. À chaque retour, le bit `UIF` passe à 1. Certains peuvent aussi commander une broche directement.",
+    "Leur horloge suit une règle piégeuse. Si le bus n’est pas divisé, le timer reçoit la fréquence du bus. S’il est divisé, il en reçoit le double. À 84 MHz avec APB1 divisé par 2, le bus est à 42 MHz mais `TIM2` compte à 84 MHz. SysTick, lui, est un compteur du cœur, simple et sur 24 bits."
+   ],
+   "focus": "Pour allumer LD2, il est inutile. Pour la faire clignoter juste, il remplace l’attente à vide.",
+   "avoid": "`UIF` s’efface en y écrivant 0, alors que les bits d’attente de `EXTI` s’effacent en y écrivant 1. La lettre exacte figure sous chaque bit : `rc_w0` ou `rc_w1`.",
+   "inside": [
+    "`PSC` : division, sur 16 bits",
+    "`ARR` : dernière valeur",
+    "`CNT` : valeur en cours",
+    "`SR`, bit `UIF` : un tour est fini",
+    "Quatre canaux sur `TIM2` à `TIM5`"
+   ],
+   "numbers": [
+    {
+     "k": "TIM2 et TIM5",
+     "v": "32 bits"
+    },
+    {
+     "k": "TIM3 et TIM4",
+     "v": "16 bits"
+    },
+    {
+     "k": "Horloge au départ",
+     "v": "16 MHz"
+    },
+    {
+     "k": "Durée d’un tour",
+     "v": "(`PSC` + 1) × (`ARR` + 1) ÷ horloge"
+    },
+    {
+     "k": "SysTick, 24 bits à 16 MHz",
+     "v": "≈ 1,05 s au plus"
+    }
+   ],
+   "links": [
+    "rcc",
+    "nvic",
+    "hsi",
+    "user-led",
+    "exti"
+   ],
+   "xref": [
+    "bare-metal:hardware-timer",
+    "bare-metal:pwm"
+   ],
+   "layers": [
+    "architecture",
+    "logic"
+   ],
+   "examples": [
+    "Exemple : 16 MHz, `PSC` = 1599, `ARR` = 99 → un tour toutes les 10 ms",
+    "PA5 est aussi le canal 1 de `TIM2`"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 13, General-purpose timers, et section 6.2, Clocks",
+    "ST, PM0214, manuel de programmation du Cortex-M4 : section 4.5, SysTick timer"
+   ]
+  },
+  {
+   "id": "exti",
+   "family": "io",
+   "name": "EXTI et SYSCFG",
+   "line": "Le détecteur qui remarque qu’une broche vient de changer.",
+   "what": [
+    "EXTI surveille des lignes numérotées. La ligne 13 s’occupe de la broche 13, mais d’un seul port à la fois : c’est `SYSCFG_EXTICR` qui choisit lequel. On indique ensuite le sens attendu, montée (`RTSR`) ou descente (`FTSR`), puis on autorise la ligne dans `IMR`.",
+    "Quand le changement arrive, le bit de la ligne passe à 1 dans `PR` et une demande part vers le NVIC. Les lignes 10 à 15 partagent une seule entrée : la fonction appelée doit vérifier laquelle a parlé, puis effacer son bit, en y écrivant 1."
+   ],
+   "focus": "Il ne sert pas à allumer la LED. Il servira à la commander d’un appui.",
+   "avoid": "SYSCFG a aussi son robinet d’horloge. Oublié, le choix du port est ignoré et la ligne 13 écoute PA13. Pour `PR`, écrire avec `|=` efface toutes les demandes en attente, pas une seule.",
+   "inside": [
+    "`SYSCFG_EXTICR` : quel port pour quelle ligne",
+    "`EXTI_RTSR`, `EXTI_FTSR` : montée, descente",
+    "`EXTI_IMR` : lignes autorisées",
+    "`EXTI_PR` : lignes en attente"
+   ],
+   "numbers": [
+    {
+     "k": "Lignes reliées aux broches",
+     "v": "16, de 0 à 15"
+    },
+    {
+     "k": "Bouton B1",
+     "v": "ligne 13, descente à l’appui"
+    },
+    {
+     "k": "Entrée du NVIC",
+     "v": "`EXTI15_10`, position 40"
+    },
+    {
+     "k": "Bases",
+     "v": "`0x40013C00` et `0x40013800`"
+    }
+   ],
+   "links": [
+    "user-button",
+    "nvic",
+    "gpio-port",
+    "rcc"
+   ],
+   "xref": [
+    "bare-metal:interrupts",
+    "bare-metal:contact-bounce"
+   ],
+   "layers": [
+    "architecture",
+    "firmware"
+   ],
+   "examples": [
+    "Un bouton qui répond tout de suite",
+    "Un capteur qui signale une mesure prête"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitres 7 et 10"
+   ]
+  },
+  {
+   "id": "usart2",
+   "family": "io",
+   "name": "USART2, la liaison série",
+   "line": "Le bloc qui envoie et reçoit des octets, un bit après l’autre.",
+   "what": [
+    "On dépose un octet dans `DR`. Le bloc ajoute un bit de départ et un bit de fin, puis fait sortir le tout sur PA2 au rythme convenu. Dans l’autre sens, il reconstitue l’octet qui arrive sur PA3 et le signale par le bit `RXNE`. `TXE` indique que l’on peut déposer le suivant.",
+    "Le rythme vient de l’horloge d’APB1, divisée par la valeur de `BRR`. Avec 16 MHz et 9 600 bits par seconde, RM0368 donne 104,1875, et une erreur de 0,02 %. Les deux broches passent en fonction alternative, numéro 7."
+   ],
+   "focus": "Il pourra annoncer « LED allumée » dans le terminal.",
+   "avoid": "Changer l’horloge sans refaire `BRR` donne des caractères illisibles. L’erreur de HSI s’ajoute à celle du calcul.",
+   "inside": [
+    "`SR` : `TXE`, `TC`, `RXNE`, erreurs",
+    "`DR` : l’octet",
+    "`BRR` : le rythme",
+    "`CR1` : mise en marche, émission, réception"
+   ],
+   "numbers": [
+    {
+     "k": "Broches",
+     "v": "PA2 (émission), PA3 (réception)"
+    },
+    {
+     "k": "Bus",
+     "v": "APB1, 16 MHz au départ"
+    },
+    {
+     "k": "Erreur à 115 200, sous 16 MHz",
+     "v": "0,08 %"
+    },
+    {
+     "k": "Base",
+     "v": "`0x40004400`"
+    }
+   ],
+   "links": [
+    "virtual-com-port",
+    "rcc",
+    "gpio-port",
+    "nvic"
+   ],
+   "xref": [
+    "bare-metal:serial-uart",
+    "hardware:serial-buses"
+   ],
+   "layers": [
+    "architecture",
+    "networks"
+   ],
+   "examples": [
+    "Un journal de bord du programme",
+    "Un menu commandé au clavier"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 19, USART",
+    "ST, datasheet STM32F401xD/xE (DS10086) : tableau 9, Alternate function mapping"
+   ]
+  },
+  {
+   "id": "adc1",
+   "family": "io",
+   "name": "Convertisseur ADC1",
+   "line": "Le bloc qui transforme une tension en nombre.",
+   "what": [
+    "Il compare la tension de la broche à celle de référence, 3,3 V ici, et répond par un nombre de 0 à 4095. La valeur 2048 correspond donc à environ 1,65 V. Il commence par charger un minuscule condensateur avec la tension mesurée, puis cherche le nombre bit par bit.",
+    "Une seule mesure à la fois, mais seize entrées au choix. La position A0 de la carte est PA0, entrée 0. Une source peu énergique, comme un potentiomètre de forte valeur, demande une durée de charge plus longue, réglable de 3 à 480 cycles."
+   ],
+   "focus": "Relié à un potentiomètre, il donnera la luminosité voulue pour LD2.",
+   "avoid": "En mode analogique, la tolérance au 5 V disparaît : jamais plus de 3,3 V sur l’entrée.",
+   "inside": [
+    "Choix de l’entrée",
+    "Condensateur d’échantillonnage",
+    "Recherche bit par bit, 12 cycles",
+    "`ADC_DR`, le résultat"
+   ],
+   "numbers": [
+    {
+     "k": "Résolution",
+     "v": "12 bits : 0 à 4095"
+    },
+    {
+     "k": "Un pas",
+     "v": "3,3 V ÷ 4096 ≈ 0,8 mV"
+    },
+    {
+     "k": "Horloge",
+     "v": "36 MHz au plus"
+    },
+    {
+     "k": "Durée",
+     "v": "charge + 12 cycles"
+    },
+    {
+     "k": "A0",
+     "v": "PA0, entrée 0"
+    }
+   ],
+   "links": [
+    "pin-limits",
+    "timers",
+    "headers",
+    "bus-matrix"
+   ],
+   "xref": [
+    "bare-metal:adc",
+    "hardware:adc-dac"
+   ],
+   "layers": [
+    "circuits",
+    "architecture"
+   ],
+   "examples": [
+    "Un potentiomètre de 10 kΩ",
+    "Un capteur de lumière"
+   ],
+   "further": [
+    "ST, RM0368, manuel de référence : chapitre 11, ADC",
+    "ST, datasheet STM32F401xD/xE (DS10086) : section 6.3.20"
+   ]
+  }
+ ],
+ "journey": {
+  "scenario": "On suit une seule LED : LD2, la petite lumière verte de la carte. Un programme de quelques lignes vient d’être écrit sur l’ordinateur ; il doit l’allumer. La carte est une NUCLEO-F401RE, modèle MB1136 révision C, telle qu’elle sort de sa boîte : cavaliers d’usine, câble USB branché, horloge interne de 16 MHz. Aucune bibliothèque, aucun système : seulement des écritures à des adresses.",
+  "phases": [
+   {
+    "id": "board",
+    "name": "La carte entière"
+   },
+   {
+    "id": "program",
+    "name": "Le trajet du programme"
+   },
+   {
+    "id": "chip",
+    "name": "Dans la puce"
+   },
+   {
+    "id": "pin",
+    "name": "De la broche à la lumière"
+   }
+  ],
+  "steps": [
+   {
+    "id": "n01",
+    "phase": "board",
+    "title": "Deux cartes en une",
+    "tag": "70 × 82,5 mm",
+    "body": "En haut, une bande avec la prise USB : c’est la sonde ST-LINK, l’outil qui programme. En dessous, la grande partie, avec le carré noir au milieu : c’est la puce STM32F401, celle que l’on programme. Des fentes les séparent, et la bande peut même être cassée. Deux microcontrôleurs, deux rôles ; on n’écrit un programme que pour le second.",
+    "cards": [
+     "st-link",
+     "stm32-package"
+    ],
+    "layers": [
+     "devices"
+    ]
+   },
+   {
+    "id": "n02",
+    "phase": "board",
+    "title": "Le 5 V arrive par l’USB",
+    "tag": "5 V · 300 mA au plus",
+    "body": "La sonde démarre la première et demande 300 mA à l’ordinateur. S’il accepte, elle ferme un interrupteur, le transistor T2, et le 5 V passe dans la grande partie. Il traverse le cavalier JP5, qui choisit entre l’USB et une alimentation extérieure. La LED rouge LD3 s’allume : cette moitié est alimentée.",
+    "cards": [
+     "usb-connector",
+     "power-jumpers",
+     "status-leds"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "n03",
+    "phase": "board",
+    "title": "Du 5 V au 3,3 V",
+    "tag": "5 V → 3,3 V · 500 mA au plus",
+    "body": "La puce ne supporte pas 5 V : au-delà de 4 V sur son alimentation, elle peut être détruite. Un petit régulateur, U4, fabrique donc 3,3 V. Ce 3,3 V passe par un dernier cavalier, JP6, avant d’entrer dans la puce. Si JP6 est retiré, tout paraît normal, LD3 comprise, mais la puce est éteinte.",
+    "cards": [
+     "regulators",
+     "power-jumpers"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "n04",
+    "phase": "board",
+    "title": "Deux boutons",
+    "tag": "B1 appuyé = 0 · B2 = reset",
+    "body": "Le bouton noir, B2, remet la puce à son point de départ. Le bouton bleu, B1, ne fait rien de lui-même : il change la tension de la broche PC13, et c’est au programme de la lire. Attention au sens : une résistance tire cette broche vers 3,3 V, et l’appui la relie à la masse. Appuyé se lit donc 0.",
+    "cards": [
+     "user-button",
+     "reset-button"
+    ],
+    "layers": [
+     "devices",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n05",
+    "phase": "board",
+    "title": "La LED, au bout d’une piste",
+    "tag": "PA5 = D13 = LD2",
+    "body": "LD2 est la petite LED verte sous le bouton noir. Une piste de cuivre part de la patte 21 de la puce, nommée PA5. Elle rejoint le connecteur, où elle s’appelle D13, puis une résistance de 510 Ω et la LED. Trois noms, un seul fil. Il suffit que PA5 soit à 3,3 V pour que LD2 éclaire.",
+    "cards": [
+     "user-led",
+     "headers"
+    ],
+    "layers": [
+     "circuits",
+     "devices"
+    ]
+   },
+   {
+    "id": "n06",
+    "phase": "program",
+    "title": "Le fichier quitte l’ordinateur",
+    "tag": "quelques centaines d’octets",
+    "body": "Le compilateur a produit un fichier ELF : les octets du programme, et l’adresse où chacun doit aller. Un outil comme OpenOCD l’ouvre et envoie ces octets par le câble USB. Ils n’arrivent pas à la puce visée : ils arrivent d’abord à celle de la sonde, derrière la prise.",
+    "cards": [
+     "usb-connector"
+    ],
+    "layers": [
+     "firmware",
+     "networks"
+    ]
+   },
+   {
+    "id": "n07",
+    "phase": "program",
+    "title": "La sonde traduit",
+    "tag": "USB → SWD",
+    "body": "La puce de la sonde reçoit des ordres : « arrête le cœur », « écris ces octets à cette adresse ». Elle les traduit en SWD, le langage de débogage des puces Arm. Pendant ce temps, LD1, près de la prise, alterne rouge et vert. La puce visée n’a besoin d’aucun programme pour répondre : cette porte est câblée dans le silicium.",
+    "cards": [
+     "st-link",
+     "status-leds"
+    ],
+    "layers": [
+     "firmware",
+     "devices"
+    ]
+   },
+   {
+    "id": "n08",
+    "phase": "program",
+    "title": "Deux fils, deux cavaliers",
+    "tag": "SWCLK → PA14 · SWDIO → PA13",
+    "body": "Le passage d’une moitié à l’autre se fait par les deux cavaliers de CN2. L’un porte le rythme, l’autre les bits. Les deux pistes finissent sur PA14 et PA13. Sans ces cavaliers, la sonde est coupée de la puce : l’ordinateur la voit encore, mais elle ne trouve plus personne au bout.",
+    "cards": [
+     "cn2-jumpers",
+     "stm32-package"
+    ],
+    "layers": [
+     "circuits"
+    ]
+   },
+   {
+    "id": "n09",
+    "phase": "program",
+    "title": "Effacer, puis écrire",
+    "tag": "0x08000000 · ≈ 0,3 s puis 16 µs par mot",
+    "body": "La flash s’efface par blocs. Le premier, de 16 Ko, est remis à 1 en un quart de seconde environ. Les octets y sont ensuite inscrits à partir de l’adresse 0x08000000, un mot après l’autre. L’outil peut tout relire pour comparer. À partir de là, le programme reste, même sans courant.",
+    "cards": [
+     "flash"
+    ],
+    "layers": [
+     "memory",
+     "devices"
+    ]
+   },
+   {
+    "id": "n10",
+    "phase": "program",
+    "title": "Relâcher le reset",
+    "tag": "NRST : 0 V → 3,3 V",
+    "body": "La sonde tient le fil NRST à 0 V, ce qui fige la puce, puis elle le relâche. C’est exactement ce que fait un appui sur le bouton noir. À cet instant, la sonde a fini son travail. Une carte alimentée autrement ferait la même chose sans ordinateur.",
+    "cards": [
+     "reset-button",
+     "st-link"
+    ],
+    "layers": [
+     "firmware"
+    ]
+   },
+   {
+    "id": "n11",
+    "phase": "chip",
+    "title": "Deux mots avant la première instruction",
+    "tag": "adresse 0 : pile · adresse 4 : départ",
+    "body": "Le cœur commence par lire deux nombres au début de la flash. Le premier dit où placer la pile : 0x20018000, le haut de la SRAM. Le second dit à quelle adresse commencer. Son dernier bit vaut 1, pour annoncer du code Thumb. Si l’un des deux est faux, le programme ne démarre pas, et rien ne l’explique.",
+    "cards": [
+     "vector-table",
+     "cortex-m4",
+     "sram"
+    ],
+    "layers": [
+     "architecture",
+     "firmware"
+    ]
+   },
+   {
+    "id": "n12",
+    "phase": "chip",
+    "title": "Seize millions de battements par seconde",
+    "tag": "16 MHz · 62,5 ns par cycle",
+    "body": "Rien n’avance sans horloge. Au départ, c’est l’oscillateur interne, HSI, qui bat à 16 MHz. Un cycle dure 62,5 milliardièmes de seconde. Le bloc RCC distribue ce battement au cœur et aux bus. La puce peut monter à 84 MHz, mais il faut le lui demander ; pour une LED, c’est inutile.",
+    "cards": [
+     "hsi",
+     "rcc"
+    ],
+    "layers": [
+     "circuits",
+     "architecture"
+    ]
+   },
+   {
+    "id": "n13",
+    "phase": "chip",
+    "title": "Les instructions sortent de la flash",
+    "tag": "128 bits par lecture",
+    "body": "Le cœur demande une adresse, la matrice de bus l’oriente vers la flash, et seize octets reviennent d’un coup : de quatre à huit instructions. Le programme n’est pas recopié en SRAM : il est lu là où il se trouve. Le cœur les exécute une par une.",
+    "cards": [
+     "flash",
+     "bus-matrix",
+     "cortex-m4"
+    ],
+    "layers": [
+     "architecture",
+     "memory"
+    ]
+   },
+   {
+    "id": "n14",
+    "phase": "chip",
+    "title": "Ouvrir l’horloge du port A",
+    "tag": "un bit de RCC_AHB1ENR",
+    "body": "Le port A est encore à l’arrêt : son horloge est coupée, pour économiser l’énergie. Tant qu’elle l’est, tout ce qu’on lui écrit est perdu. La première écriture utile du programme va donc vers RCC, pour mettre un bit à 1. C’est un oubli courant, et il ne produit aucun message.",
+    "cards": [
+     "rcc",
+     "gpio-port"
+    ],
+    "layers": [
+     "architecture",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n15",
+    "phase": "chip",
+    "title": "Une adresse qui n’est pas de la mémoire",
+    "tag": "0x4002… → AHB1 → port A",
+    "body": "Le cœur écrit ensuite à une adresse qui commence par 0x4002. Pour lui, c’est une écriture comme une autre. La matrice, elle, voit que cette adresse n’est ni en flash ni en SRAM, et l’envoie sur le bus AHB1. Au bout, il n’y a pas de mémoire, mais les cases de réglage du port A.",
+    "cards": [
+     "bus-matrix",
+     "gpio-port"
+    ],
+    "layers": [
+     "architecture",
+     "logic"
+    ]
+   },
+   {
+    "id": "n16",
+    "phase": "pin",
+    "title": "PA5 devient une sortie",
+    "tag": "MODER : deux bits par broche",
+    "body": "Au départ, PA5 est une entrée : elle écoute et ne pousse aucun courant. Le registre MODER réserve deux bits à chaque broche. Le programme change les deux qui concernent la broche 5, et seulement ceux-là. Les broches 13 et 14, juste à côté dans le même registre, servent à la sonde.",
+    "cards": [
+     "gpio-port"
+    ],
+    "layers": [
+     "logic",
+     "architecture"
+    ]
+   },
+   {
+    "id": "n17",
+    "phase": "pin",
+    "title": "Un bit passe à 1",
+    "tag": "BSRR → ODR",
+    "body": "Le programme écrit un seul 1 dans BSRR, à la place de la broche 5. Ce registre ne garde rien : il transmet l’ordre à ODR, où le bit 5 passe à 1 et y reste. Les quinze autres broches n’ont pas bougé, car un 0 écrit dans BSRR ne change rien.",
+    "cards": [
+     "gpio-port",
+     "pin-driver"
+    ],
+    "layers": [
+     "logic"
+    ]
+   },
+   {
+    "id": "n18",
+    "phase": "pin",
+    "title": "Le transistor du haut conduit",
+    "tag": "PA5 : 0 V → ≈ 3,3 V",
+    "body": "Ce bit commande deux transistors placés derrière la patte. Celui du bas se coupe, celui du haut conduit et relie la patte au 3,3 V. Un voltmètre entre D13 et GND afficherait alors un peu moins de 3,3 V. C’est la frontière : avant, des nombres ; après, une tension.",
+    "cards": [
+     "pin-driver"
+    ],
+    "layers": [
+     "circuits",
+     "physics"
+    ]
+   },
+   {
+    "id": "n19",
+    "phase": "pin",
+    "title": "Le courant traverse la LED",
+    "tag": "(3,3 − 2) ÷ 510 ≈ 2,5 mA",
+    "body": "Le courant sort par la patte 21, passe dans R31, puis dans LD2, et rejoint la masse. Si la LED garde 2 V, il reste 1,3 V sur les 510 Ω : environ 2,5 mA. La broche peut en fournir 8 sans peine, et 25 est la limite à ne jamais dépasser. LD2 éclaire.",
+    "cards": [
+     "user-led",
+     "pin-limits"
+    ],
+    "layers": [
+     "physics",
+     "circuits"
+    ]
+   },
+   {
+    "id": "n20",
+    "phase": "pin",
+    "title": "L’éteindre, par le même chemin",
+    "tag": "PA5 : 3,3 V → 0 V",
+    "body": "Un 1 écrit seize places plus haut dans BSRR remet le bit de ODR à 0. Le transistor du haut se coupe, celui du bas conduit : la patte est à 0 V, et plus aucun courant ne passe dans la LED. Recommencer sans attendre donnerait un clignotement invisible ; il faut du temps entre les deux.",
+    "cards": [
+     "pin-driver",
+     "gpio-port",
+     "user-led"
+    ],
+    "layers": [
+     "circuits",
+     "logic"
+    ]
+   }
+  ],
+  "takeaways": [
+   "La carte porte deux microcontrôleurs : la sonde, qui programme, et le STM32F401, que l’on programme.",
+   "Trois cavaliers doivent être en place pour que tout marche : CN2 (les deux), JP5 sur U5V et JP6.",
+   "La puce démarre sur deux mots : le haut de la pile, puis l’adresse de départ.",
+   "Un périphérique sans horloge ne répond pas : RCC d’abord, toujours.",
+   "Allumer la LED, c’est écrire un bit à une adresse ; tout le reste est du câblage."
+  ]
+ }
+}

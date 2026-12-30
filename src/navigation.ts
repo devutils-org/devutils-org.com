@@ -50,9 +50,9 @@ export function globalNavigation(lang: Lang='en', active?:SiteSection, current?:
   // The library's pages by name alone: their number grows, and the panel has to
   // show them all at once. The components fill two columns beside the others.
   const section = (title: string, items: string, cls = '') => `<div class="nav-section${cls}"><p class="nav-h">${title}</p><div class="nav-list">${items}</div></div>`
-  const [overview, documentation, foundations, trades] = SHELVES.map((s) => section(t(...s.name), s.pages.map((p) => item(shelfHref(p, lang), `${navIcon(NAV_ICONS[p.key])}${t(...p.name)}`)).join('')))
+  const [overview, documentation, boards, foundations, trades] = SHELVES.map((s) => section(t(...s.name), s.pages.map((p) => item(shelfHref(p, lang), `${navIcon(NAV_ICONS[p.key])}${t(...p.name)}`)).join('')))
   const components = section(t('Components', 'Composants'), GROUPS.map((g) => `<div><p>${g[lang]}</p>${COMPONENTS.filter((c) => c.group === g.id).map((c) => item(componentHref(c, lang), `${navIcon(c.icon)}${c.name[lang]}`)).join('')}</div>`).join(''), ' nav-components')
-  const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}</div><div class="nav-stack">${foundations}${trades}</div>${components}</div>`
+  const libraryPanel = `<div class="nav-sections"><div class="nav-stack">${overview}${documentation}${boards}</div><div class="nav-stack">${foundations}${trades}</div>${components}</div>`
 
   const design = entry('design', lang)
   const tile = (key: string) => `<i style="--tc:var(--cyan)" aria-hidden="true">${navIcon(NAV_ICONS[key])}</i>`
